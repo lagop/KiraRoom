@@ -47,6 +47,8 @@ export interface SaleItem {
   serviceId?: string;
   price: number;
   quantity: number;
+  /** The appointment the line charges, if any: a free service's redemption belongs to it. */
+  appointmentId?: string | null;
 }
 
 const HISTORY_LIMIT = 30;
@@ -587,6 +589,7 @@ export class LoyaltyService {
         discount: true,
         startTime: true,
         completionTime: true,
+        scheduledDate: true,
         service: { select: { price: true } },
         payments: { where: { status: "paid" }, select: { amount: true, method: true } },
       },
@@ -637,6 +640,11 @@ export class LoyaltyService {
 
     const points = this.pointsFor(program, basis, member.tier?.pointsMultiplier ?? 1);
     if (points <= 0) return { awarded: 0 };
+    // One visit, one stamp: in per-visit mode her appointments of the same
+    // day (a colour and a manicure) are one visit. Each used to earn its own.
+    if (program.earnMode === "per_visit" && (await this.dayStampedAlready(tenantId, member.id, apt))) {
+      return { awarded: 0 };
+    }
     const applied = await this.applyChange(tenantId, program.id, member.id, apt.clientId, {
       type: "earn",
       points,
@@ -646,6 +654,35 @@ export class LoyaltyService {
       metadata: { basisCents: basis },
     }, basis);
     return { awarded: applied ?? 0 };
+  }
+
+  /**
+   * Whether another appointment of hers the same day already earned its
+   * stamp (and kept it: a reversed one does not count, so the hourly sweep
+   * gives the stamp to the visit's other appointment instead).
+   */
+  private async dayStampedAlready(
+    tenantId: string,
+    memberId: string,
+    apt: { id: string; clientId: string | null; scheduledDate?: Date | null },
+  ): Promise<boolean> {
+    if (!apt.clientId || !apt.scheduledDate) return false;
+    const sameDay = await this.prisma.appointment.findMany({
+      where: { tenantId, clientId: apt.clientId, scheduledDate: apt.scheduledDate, id: { not: apt.id } },
+      select: { id: true },
+    });
+    if (sameDay.length === 0) return false;
+    const earned = await this.prisma.loyaltyTransaction.findMany({
+      where: { memberId, type: "earn", source: "appointment", sourceId: { in: sameDay.map((a) => a.id) } },
+      select: { sourceId: true },
+    });
+    if (earned.length === 0) return false;
+    const reversed = await this.prisma.loyaltyTransaction.findMany({
+      where: { memberId, type: "reversal", source: "appointment", sourceId: { in: earned.map((e) => e.sourceId!) } },
+      select: { sourceId: true },
+    });
+    const gone = new Set(reversed.map((r) => r.sourceId));
+    return earned.some((e) => !gone.has(e.sourceId));
   }
 
   /**
@@ -900,8 +937,11 @@ export class LoyaltyService {
     redemptionId: string;
     /** A product or "otro regalo" handed over: the till records it as a zero-price line (RewardGift). */
     gift: RewardGift | null;
+    /** The line of `items` a free-service reward comes off (rewardLineIndex); null: the whole ticket. */
+    lineIndex: number | null;
   }> {
     const { program, member, reward, discountCents } = await this.checkRedemption(tenantId, args);
+    const lineIndex = this.rewardLineIndex(reward, args.items);
     // The reward's limit, claimed in one conditional write: two tills
     // redeeming its last use at once cannot both get it (the check above
     // and a separate increment used to let both through).
@@ -943,7 +983,9 @@ export class LoyaltyService {
         valueReceived: discountCents,
         status: "completed",
         usedAt: new Date(),
-        appointmentId: args.appointmentId ?? null,
+        // A free service belongs to the visit it frees (or to none, a
+        // walk-in line): settleAppointment reads it to leave that money out.
+        appointmentId: lineIndex !== null ? (args.items[lineIndex].appointmentId ?? null) : (args.appointmentId ?? null),
         posSaleId: args.saleId,
       },
     });
@@ -953,6 +995,7 @@ export class LoyaltyService {
       rewardName: reward.name,
       redemptionId: redemption.id,
       gift: giftOf(reward),
+      lineIndex,
     };
   }
 
@@ -1053,14 +1096,26 @@ export class LoyaltyService {
         discount = reward.discountAmount;
       }
     } else if (reward.type === "free_service") {
-      const item = items.find((i) => i.serviceId && i.serviceId === reward.freeServiceId);
-      if (!item) {
+      const index = this.rewardLineIndex(reward, items);
+      if (index === null) {
         throw new BadRequestException(`"${reward.name}" regala un servicio que no está en el ticket`);
       }
-      discount = item.price;
+      discount = items[index].price;
     }
     // product / voucher: handed over at the desk, nothing comes off the ticket.
     return Math.max(0, Math.min(discount, subtotalCents));
+  }
+
+  /**
+   * The ticket line a free-service reward gives away (the first line of
+   * that service), or null: any other reward comes off the whole ticket.
+   * The till puts the discount on that line, so a ticket with two visits
+   * frees the one of that service, not the first one charged.
+   */
+  rewardLineIndex(reward: { type: string; freeServiceId: string | null }, items: SaleItem[]): number | null {
+    if (reward.type !== "free_service" || !reward.freeServiceId) return null;
+    const index = items.findIndex((i) => !!i.serviceId && i.serviceId === reward.freeServiceId);
+    return index >= 0 ? index : null;
   }
 
   // ----------------------------------------------------------------- sweep

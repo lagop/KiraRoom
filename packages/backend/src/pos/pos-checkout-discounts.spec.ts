@@ -278,7 +278,7 @@ describe("POS discounts: a walk-in ticket", () => {
     } as any);
     expect(t.loyalty.redeemAtSale).toHaveBeenCalledWith(
       "t1",
-      expect.objectContaining({ subtotalCents: 3000, items: [{ serviceId: "svc1", price: 3000, quantity: 1 }] }),
+      expect.objectContaining({ subtotalCents: 3000, items: [{ serviceId: "svc1", price: 3000, quantity: 1, appointmentId: null }] }),
     );
     expect(out.total).toBe(2500);
     expect(t.loyalty.earnForSale).toHaveBeenCalledWith("t1", expect.objectContaining({ basisCents: 2500 }));

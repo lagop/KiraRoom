@@ -123,7 +123,7 @@ function till(appointments: Row[], opts: { loyalty?: Row; failUpdate?: boolean }
     debitIn: jest.fn(async () => ({})),
   };
   const service = new PosService(prisma, wallet, loyalty);
-  return { service, prisma, loyalty, wallet, committed };
+  return { service, prisma, loyalty, wallet, committed, sales: sales.store };
 }
 
 const OWNER = { id: "u-owner", role: "owner" };
@@ -157,6 +157,43 @@ describe("POS: charging an appointment", () => {
     });
     // Points through the appointment, now that its payment is on it.
     expect(t.loyalty.settleAppointment).toHaveBeenCalledWith("t1", "a1");
+  });
+
+  it("a free-service reward frees the visit of that service, not the first one charged", async () => {
+    // Tinte (25,00) then Corte (40,00); the reward is "Corte gratis". It used
+    // to come off the tinte (25,00) and the corte's first 15,00.
+    const t = till([apt("a1", { totalAmount: 2500, serviceId: "svc2" }), apt("a2")], {
+      loyalty: {
+        redeemAtSale: jest.fn(async () => ({
+          discountCents: 4000,
+          pointsSpent: 10,
+          rewardName: "Corte gratis",
+          redemptionId: "r1",
+          gift: null,
+          lineIndex: 1,
+        })),
+      },
+    });
+    const out: any = await t.service.processCheckout({
+      tenantId: "t1",
+      clientId: "c1",
+      appointmentIds: ["a1", "a2"],
+      items: [item(2500, "svc2"), item(4000)],
+      payments: [{ method: "card", amount: 2500 }],
+      loyaltyRewardId: "rw1",
+      actor: OWNER,
+    } as any);
+    expect(out.total).toBe(2500);
+    // The card pays the tinte; the corte is paid with points (no money row).
+    expect(t.committed.payments.map((p) => [p.appointmentId ?? null, p.method, p.amount])).toEqual([["a1", "card", 2500]]);
+    expect(t.committed.appointments.get("a1")).toMatchObject({ amountPaid: 2500, paymentStatus: "paid", paymentMethod: "card" });
+    expect(t.committed.appointments.get("a2")).toMatchObject({ paymentStatus: "paid", paymentMethod: "loyalty_points" });
+    // The sale's lines: the corte carries the reward, the tinte none.
+    const lines = t.sales.lines.filter((l: Row) => l.appointmentId);
+    expect(lines.map((l: Row) => [l.appointmentId, l.totalCents, l.loyaltyDiscountCents ?? 0])).toEqual([
+      ["a1", 2500, 0],
+      ["a2", 0, 4000],
+    ]);
   });
 
   it("splits one ticket over several appointments, each with its own row", async () => {
@@ -434,6 +471,18 @@ describe("splitTicket", () => {
       [500, 2500, ["card"]],
       [0, 2000, ["cash"]],
     ]);
+  });
+
+  it("a reward for one line goes to that appointment only, or to none", () => {
+    const tenders = [{ method: "card", amount: 2500 }];
+    const toA2 = splitTicket([a("a1", 2500), a("a2", 4000)], tenders, 4000, undefined, { appointmentId: "a2" });
+    expect(toA2.shares.map((s) => [s.appointment.id, s.fromDiscount, s.fromMoney])).toEqual([
+      ["a1", 0, 2500],
+      ["a2", 4000, 0],
+    ]);
+    // A walk-in line's free service: no appointment takes it (the caller puts it on that line).
+    const toNone = splitTicket([a("a1", 2500)], [{ method: "card", amount: 2500 }], 1800, undefined, { appointmentId: null });
+    expect(toNone.shares.map((s) => [s.fromDiscount, s.fromMoney])).toEqual([[0, 2500]]);
   });
 
   it("never allocates past what is owed; the rest is a row of the ticket", () => {

@@ -130,7 +130,8 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                       {l.quantity > 1 ? `${l.quantity} × ` : ""}
                       {l.description}
                     </span>
-                    <span className="whitespace-nowrap">{euros(l.totalCents)}</span>
+                    {/* Before the loyalty reward: it is taken off once, below, as "Descuento por puntos". */}
+                    <span className="whitespace-nowrap">{euros(l.totalCents + (l.loyaltyDiscountCents ?? 0))}</span>
                   </div>
                   {l.discountCents > 0 && <div className="text-xs">  Descuento −{euros(l.discountCents)}</div>}
                   {l.kind === "gift_card" && <div className="text-xs">  Sin IVA (tarjeta regalo)</div>}

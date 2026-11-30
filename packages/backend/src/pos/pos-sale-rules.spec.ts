@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
-import { PosService } from "./pos.service";
+import { PosService, receiptPayments } from "./pos.service";
 import { InvoiceService } from "../invoices/invoices.service";
 import { InvoiceCalculator } from "../invoices/invoice-calculator.service";
 import { invoiceStore } from "../invoices/invoice-store.testing";
@@ -649,5 +649,21 @@ describe("staff see only their own sales", () => {
     expect(receipt).toMatchObject({ salon: { taxId: "B00000000" }, totalCents: 4000, tenderedCents: 5000, changeCents: 1000, taxNote: "IVA incluido" });
     expect(receipt.invoice.number).toMatch(/^T/);
     await expect(t.pos.getReceipt("t1", out.saleId, STAFF)).rejects.toThrow("Solo puedes ver los tickets");
+  });
+
+  it("receipt: one line per payment method, none at 0,00", () => {
+    // A card for two visits is two rows of the sale (one per visit): one "Tarjeta" on the ticket.
+    expect(
+      receiptPayments([
+        { method: "card", amount: 1700 },
+        { method: "card", amount: 2800 },
+        { method: "cash", amount: 500 },
+      ]),
+    ).toEqual([
+      { method: "card", amount: 4500 },
+      { method: "cash", amount: 500 },
+    ]);
+    // Paid in full with points: the sale keeps its zero tender, the ticket does not print it.
+    expect(receiptPayments([{ method: "cash", amount: 0 }])).toEqual([]);
   });
 });

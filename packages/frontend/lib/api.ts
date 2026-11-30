@@ -7273,7 +7273,10 @@ export interface PosReceipt {
     quantity: number;
     unitPriceCents: number;
     discountCents: number;
+    /** After the loyalty reward (as the invoice); the ticket prints totalCents + loyaltyDiscountCents. */
     totalCents: number;
+    /** The part of the loyalty reward that came off this line. */
+    loyaltyDiscountCents?: number;
     taxRate: number;
     taxCents: number;
   }>;

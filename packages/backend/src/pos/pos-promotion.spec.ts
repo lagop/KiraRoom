@@ -508,8 +508,8 @@ describe("with the loyalty reward and a gift card", () => {
       expect.objectContaining({
         subtotalCents: 5850,
         items: [
-          { serviceId: "svc1", price: 3599, quantity: 1 },
-          { serviceId: "svc2", price: 2251, quantity: 1 },
+          { serviceId: "svc1", price: 3599, quantity: 1, appointmentId: null },
+          { serviceId: "svc2", price: 2251, quantity: 1, appointmentId: null },
         ],
       }),
     );
