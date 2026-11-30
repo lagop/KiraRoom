@@ -118,18 +118,26 @@ export interface AppointmentShare<A> {
  * `manualDiscounts` (appointment id -> cents) are discounts given at the
  * till (pos-discounts.ts): unlike the loyalty reward they lower what the
  * visit costs, so they come off what it owes before anything is split.
+ *
+ * `discountTo`: a reward that frees one line of the ticket (a free
+ * service). Only that appointment takes the discount, or none when the
+ * line is not an appointment: what no appointment takes is the caller's to
+ * put on its own lines. It used to cover the first appointment, so a free
+ * haircut on a ticket with a colour came off the colour.
  */
 export function splitTicket<A extends PayableAppointment>(
   appointments: A[],
   tenders: { method: string; amount: number }[],
   discountCents: number,
   manualDiscounts?: ReadonlyMap<string, number>,
+  discountTo?: { appointmentId: string | null },
 ): { rows: TenderSplit<A>[]; shares: AppointmentShare<A>[] } {
   const owedOf = (a: A) => Math.max(0, appointmentOwedCents(a) - (manualDiscounts?.get(a.id) ?? 0));
   let discountLeft = Math.max(0, discountCents);
   const shares: AppointmentShare<A>[] = appointments.map((appointment) => {
     const owed = owedOf(appointment);
-    const fromDiscount = Math.min(owed, discountLeft);
+    const takes = !discountTo || discountTo.appointmentId === appointment.id;
+    const fromDiscount = takes ? Math.min(owed, discountLeft) : 0;
     discountLeft -= fromDiscount;
     return { appointment, fromDiscount, fromMoney: 0, methods: [] };
   });

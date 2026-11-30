@@ -222,6 +222,16 @@ function fakeDb(opts: { program?: Partial<Row>; unlocked?: boolean } = {}) {
     },
     appointment: {
       findFirst: jest.fn(async ({ where }: any) => appointments.find((a) => a.id === where.id && a.tenantId === where.tenantId) ?? null),
+      // Her other appointments of a day (dayStampedAlready).
+      findMany: jest.fn(async ({ where }: any) =>
+        appointments.filter(
+          (a) =>
+            a.tenantId === where.tenantId &&
+            a.clientId === where.clientId &&
+            a.id !== where.id?.not &&
+            a.scheduledDate?.getTime?.() === where.scheduledDate?.getTime?.(),
+        ),
+      ),
     },
     client: {
       findFirst: jest.fn(async ({ where }: any) => (where.tenantId === "t1" ? { id: where.id } : null)),
@@ -316,6 +326,23 @@ describe("LoyaltyService: earning", () => {
     await db.service.enroll("t1", "c1", "staff");
     db.appointments.push(paidVisit({ amountPaid: 99900 }));
     expect(await db.service.settleAppointment("t1", "a1")).toEqual({ awarded: 10 });
+  });
+
+  it("per-visit mode: two appointments of hers the same day are one stamp", async () => {
+    const db = fakeDb({ program: { earnMode: "per_visit", pointsPerVisit: 1 } });
+    await db.service.enroll("t1", "c1", "staff");
+    const day = new Date("2026-11-29T00:00:00.000Z");
+    db.appointments.push(paidVisit({ id: "a1", scheduledDate: day }), paidVisit({ id: "a2", scheduledDate: day }));
+    db.appointments.push(paidVisit({ id: "a3", scheduledDate: new Date("2026-12-06T00:00:00.000Z") }));
+    expect(await db.service.settleAppointment("t1", "a1")).toEqual({ awarded: 1 });
+    expect(await db.service.settleAppointment("t1", "a2")).toEqual({ awarded: 0 });
+    // Another day is another visit.
+    expect(await db.service.settleAppointment("t1", "a3")).toEqual({ awarded: 1 });
+    expect(db.member()!.currentPoints).toBe(2);
+    // The stamp's appointment is cancelled: the day's other one takes it (the sweep calls this again).
+    await db.service.reverseAppointment("t1", "a1", "Cita cancelada");
+    expect(await db.service.settleAppointment("t1", "a2")).toEqual({ awarded: 1 });
+    expect(db.member()!.currentPoints).toBe(2);
   });
 
   it("does nothing when the plan no longer includes loyalty", async () => {
@@ -471,6 +498,28 @@ describe("LoyaltyService: redemption at the till", () => {
     const reward = { type: "free_service", name: "Corte gratis", discountPercent: null, discountAmount: null, freeServiceId: "svc1" };
     expect(db.service.discountFor(reward, items, 4000)).toBe(4000);
     expect(() => db.service.discountFor({ ...reward, freeServiceId: "other" }, items, 4000)).toThrow(BadRequestException);
+  });
+
+  it("a free service's redemption belongs to the visit it frees, and says which line", async () => {
+    const db = withReward({ type: "free_service", name: "Corte gratis", discountPercent: null, freeServiceId: "svc1" });
+    await db.service.enroll("t1", "c1", "staff");
+    db.member()!.currentPoints = 130;
+    // A tinte (a1) first, the corte (a2) second: the reward frees a2.
+    const ticket = [
+      { serviceId: "svc2", price: 2500, quantity: 1, appointmentId: "a1" },
+      { serviceId: "svc1", price: 4000, quantity: 1, appointmentId: "a2" },
+    ];
+    const out = await db.service.redeemAtSale("t1", {
+      clientId: "c1",
+      rewardId: "rw1",
+      saleId: "s1",
+      items: ticket,
+      subtotalCents: 6500,
+      appointmentId: "a1",
+    });
+    expect(out).toMatchObject({ discountCents: 4000, lineIndex: 1 });
+    // settleAppointment leaves this money out of a2's points, not a1's.
+    expect(db.redemptions[0]).toMatchObject({ appointmentId: "a2", valueReceived: 4000 });
   });
 
   it("gives the points back when the sale fails, once", async () => {

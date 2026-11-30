@@ -684,7 +684,12 @@ export class PosService {
   private loyaltyItems(lines: TicketLine[]) {
     // At what the lines cost after the till's discounts: a free service is
     // worth what is left of its line, never more.
-    return lines.map((i) => ({ serviceId: i.serviceId, price: Math.floor(i.netCents / i.quantity), quantity: i.quantity }));
+    return lines.map((i) => ({
+      serviceId: i.serviceId,
+      price: Math.floor(i.netCents / i.quantity),
+      quantity: i.quantity,
+      appointmentId: i.appointmentId ?? null,
+    }));
   }
 
   // ----------------------------------------------------------------- checkout
@@ -777,6 +782,9 @@ export class PosService {
     let pointsSpent = 0;
     let rewardName: string | undefined;
     let rewardGift: RewardGift | null = null;
+    // A free-service reward's line: the discount comes off it (an
+    // appointment's or a walk-in line), not off the first visit charged.
+    let rewardLine: TicketLine | null = null;
     if (dto.loyaltyRewardId) {
       if (!this.loyalty) throw new BadRequestException('Los puntos no están disponibles ahora mismo.');
       const redeemed = await this.loyalty.redeemAtSale(tenantId, {
@@ -792,6 +800,7 @@ export class PosService {
       pointsSpent = redeemed.pointsSpent;
       rewardName = redeemed.rewardName;
       rewardGift = redeemed.gift ?? null;
+      rewardLine = redeemed.lineIndex != null ? (items[redeemed.lineIndex] ?? null) : null;
     }
     const giveBackPoints = async () => {
       if (pointsSpent) {
@@ -826,15 +835,25 @@ export class PosService {
 
     // Each appointment gets the part of the ticket that pays for it, as its
     // own payment row; what is left pays the rest, by kind (Payment.type).
-    const { rows, shares } = splitTicket(appointments, tenders, loyaltyDiscount, appointmentDiscounts);
+    const { rows, shares } = splitTicket(
+      appointments,
+      tenders,
+      loyaltyDiscount,
+      appointmentDiscounts,
+      rewardLine ? { appointmentId: rewardLine.appointmentId ?? null } : undefined,
+    );
     const loyaltyLeft = loyaltyDiscount - shares.reduce((s, sh) => s + sh.fromDiscount, 0);
     // The loyalty reward is a discount on the invoices (owner decision
     // 2026-11-02): each appointment's share goes on its visit's invoice
-    // (visitLoyalty), the rest is shared over the sale's own lines by their
-    // tax base (pos-ticket.ts loyaltyShares).
+    // (visitLoyalty), a free walk-in service on its own line, and the rest
+    // is shared over the sale's own lines by their tax base (pos-ticket.ts
+    // loyaltyShares).
     const loyaltyOfLine = new Map<TicketLine, number>();
-    loyaltyShares(invoiceable, Math.max(0, loyaltyLeft)).forEach((cents, i) => {
-      if (cents > 0) loyaltyOfLine.set(invoiceable[i], cents);
+    const onRewardLine =
+      rewardLine && !rewardLine.appointmentId ? Math.min(Math.max(0, loyaltyLeft), Math.max(0, rewardLine.netCents)) : 0;
+    if (rewardLine && onRewardLine > 0) loyaltyOfLine.set(rewardLine, onRewardLine);
+    loyaltyShares(invoiceable, Math.max(0, loyaltyLeft - onRewardLine)).forEach((cents, i) => {
+      if (cents > 0) loyaltyOfLine.set(invoiceable[i], (loyaltyOfLine.get(invoiceable[i]) ?? 0) + cents);
     });
     for (const share of shares) {
       const line = items.find((l) => l.appointmentId === share.appointment.id);
@@ -2097,7 +2116,12 @@ export class PosService {
         quantity: l.quantity,
         unitPriceCents: l.unitPriceCents,
         discountCents: l.discountCents,
+        // After the loyalty reward, as the invoice says; the ticket prints
+        // the line before it (totalCents + this) and the reward once, as
+        // "Descuento por puntos". It printed the line already at 0,00 and
+        // then took the reward off again.
         totalCents: l.totalCents,
+        loyaltyDiscountCents: l.loyaltyDiscountCents ?? 0,
         taxRate: Number(l.taxRate),
         taxCents: l.taxCents,
       })),
@@ -2114,10 +2138,7 @@ export class PosService {
           ? { code: sale.promotionCode, discountCents: sale.promotionDiscountCents }
           : null,
       totalCents: sale.totalCents,
-      payments: (Array.isArray(result.payments) ? result.payments : []).map((p: any) => ({
-        method: p.method,
-        amount: p.amount,
-      })),
+      payments: receiptPayments(Array.isArray(result.payments) ? result.payments : []),
       tenderedCents: result.tendered ?? sale.totalCents + sale.changeCents,
       changeCents: sale.changeCents,
       giftCards: (Array.isArray(result.giftCards) ? result.giftCards : []).map((c: any) => ({
@@ -2300,6 +2321,21 @@ function loyaltyInCatalogue(
     ...(tillCents > 0 ? { discount: { pos: { amountCents: tillCents } } } : {}),
   };
   return visitDiscountInCatalogue(visit, fiscalSettings, moneyCents).catalogueCents;
+}
+
+/**
+ * How the ticket was paid, one line per method, as the client handed it
+ * over. The sale keeps a row per appointment it paid (splitTicket), so a
+ * card payment for two visits printed "Tarjeta" twice; and a ticket paid
+ * in full with points printed "Efectivo 0,00 €".
+ */
+export function receiptPayments(rows: Array<{ method?: unknown; amount?: unknown }>): Array<{ method: string; amount: number }> {
+  const byMethod = new Map<string, number>();
+  for (const r of rows) {
+    const method = String(r.method ?? '');
+    byMethod.set(method, (byMethod.get(method) ?? 0) + Math.round(Number(r.amount ?? 0)));
+  }
+  return [...byMethod].filter(([, amount]) => amount !== 0).map(([method, amount]) => ({ method, amount }));
 }
 
 /**
