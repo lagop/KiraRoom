@@ -36,12 +36,15 @@ function makePrisma(services: any[], professionals: any[], tenant: any = null) {
       findFirst: jest.fn().mockImplementation(async ({ where }: any) =>
         services.find(
           (s) =>
-            s.id === where?.id && s.tenantId === where?.tenantId &&
+            // Without an id: any of the salon's (the booking-readiness check).
+            (where?.id === undefined || s.id === where.id) && s.tenantId === where?.tenantId &&
             (where?.isActive === undefined || s.isActive === where.isActive),
         ) ?? null,
       ),
     },
     professional: {
+      // The booking-readiness check: someone active to book with.
+      findFirst: jest.fn().mockResolvedValue({ id: 'p-1' }),
       findMany: jest.fn().mockImplementation(async ({ where }: any) =>
         professionals.filter(
           (p) =>
@@ -672,6 +675,60 @@ describe('VirtualReceptionistService orchestrator (L-2) -- failures, read-only s
     expect(conversationService.findOrCreateConversation).not.toHaveBeenCalled();
     expect(aiCounter.evaluate).not.toHaveBeenCalled();
     expect(out.content).toBe('Ahora mismo no puedo atenderte por aquí. Puedes llamar al salón al +34123456789.');
+  });
+
+  describe('a salon not set up for bookings yet (onboarding B)', () => {
+    it.each([
+      ['no service it takes online', (p: any) => p.service.findFirst.mockResolvedValue(null)],
+      ['nobody active to book with', (p: any) => p.professional.findFirst.mockResolvedValue(null)],
+    ])('%s: a fixed reply with the phone, no model call, nothing counted', async (_label, notReady) => {
+      for (const channel of ['web', 'whatsapp', 'instagram']) {
+        const generateResponse = jest.fn();
+        const { svc, prismaStub, conversationService, aiCounter, channelRegistry } = buildService({ generateResponse }) as any;
+        notReady(prismaStub);
+
+        const out: any = await send(svc, 'Quiero una cita', { channel });
+
+        expect(out.content).toBe('Hola, el salón todavía está preparando sus reservas online. Puedes llamar al +34123456789.');
+        expect(out.id).toBe('salon-not-ready');
+        expect(generateResponse).not.toHaveBeenCalled();
+        expect(aiCounter.evaluate).not.toHaveBeenCalled();
+        expect(aiCounter.increment).not.toHaveBeenCalled();
+        expect(conversationService.findOrCreateConversation).not.toHaveBeenCalled();
+        expect(channelRegistry.send).not.toHaveBeenCalled();
+      }
+    });
+
+    it('asks only about services taken online and active professionals', async () => {
+      const { svc, prismaStub } = buildService({ generateResponse: jest.fn().mockResolvedValue(ok('¡Hola!')) }) as any;
+      await send(svc, 'hola');
+      const serviceWhere = prismaStub.service.findFirst.mock.calls[0][0].where;
+      expect(serviceWhere).toMatchObject({ tenantId: TENANT_ID, isActive: true, isOnlineBookable: true });
+      expect(prismaStub.professional.findFirst.mock.calls[0][0].where).toMatchObject({ tenantId: TENANT_ID, isActive: true });
+    });
+
+    it('without a phone, just the sentence', async () => {
+      const generateResponse = jest.fn();
+      const { svc, prismaStub } = buildService({ generateResponse }) as any;
+      prismaStub.tenant.findUnique.mockResolvedValue({ ...SAMPLE_TENANT, phone: '  ' });
+      prismaStub.professional.findFirst.mockResolvedValue(null);
+
+      const out: any = await send(svc, 'hola');
+
+      expect(out.content).toBe('Hola, el salón todavía está preparando sus reservas online.');
+      expect(generateResponse).not.toHaveBeenCalled();
+    });
+
+    it('a failed readiness lookup does not silence the receptionist', async () => {
+      const generateResponse = jest.fn().mockResolvedValue(ok('¡Hola!'));
+      const { svc, prismaStub } = buildService({ generateResponse }) as any;
+      prismaStub.professional.findFirst.mockRejectedValue(new Error('db down'));
+
+      const out: any = await send(svc, 'hola');
+
+      expect(generateResponse).toHaveBeenCalledTimes(1);
+      expect(out.content).toBe('¡Hola!');
+    });
   });
 
   it('sends server notes as system notes, never inside the client message', async () => {

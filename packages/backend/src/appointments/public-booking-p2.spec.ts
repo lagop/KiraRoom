@@ -370,6 +370,7 @@ describe("the salon's owner and admins hear of online bookings and self-cancella
     const { svc, alerts } = harness(row());
     const s: any = svc;
     jest.spyOn(s, "assertBookableOnline").mockResolvedValue(undefined);
+    jest.spyOn(s, "assertOnlineBookingReady").mockResolvedValue(undefined);
     jest.spyOn(s, "onlineBookingWindow").mockResolvedValue({ minHours: 0, maxHours: 24 * 60 });
     jest.spyOn(s, "fitsOnlineWindow").mockReturnValue("ok");
     jest.spyOn(s, "isSlotFree").mockResolvedValue(true);

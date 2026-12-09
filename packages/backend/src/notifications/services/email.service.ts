@@ -176,6 +176,27 @@ export function displayDate(date: string): string {
   });
 }
 
+/**
+ * Copy of KiraRoom's emails to a salon during its trial. Plain text with no
+ * HTML special characters: each line goes as it is into both the HTML and
+ * the text version.
+ */
+export const TRIAL_TIPS_FOOTER =
+  "Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.";
+/** What confirming the owner's email turns on (VerifiedOwnerEmailGuard, the page's indexing). */
+export const VERIFY_UNLOCKS =
+  "Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.";
+export const SHARE_PLACES = [
+  "En la bio de Instagram: pégalo en «Editar perfil», en «Enlaces».",
+  "En tu estado de WhatsApp, con una foto de un trabajo tuyo.",
+  "En tu perfil de Google (Google Business Profile), como enlace de reservas o sitio web.",
+] as const;
+export const FIRST_BOOKING_TIPS = [
+  "Manda el enlace por WhatsApp a tus clientas de siempre: «Ya puedes pedir cita online aquí».",
+  "Imprime tu QR desde Compartir y ponlo en el mostrador o en el espejo.",
+  "Añade el enlace a la bio de Instagram y a tu perfil de Google, que es donde te buscan.",
+] as const;
+
 /** The appointment card's look in the confirmation and reminders. */
 const CARD_DEFAULT = {
   title: "📅 Detalles de la cita",
@@ -748,34 +769,20 @@ export class EmailService {
   }
 
   /**
-   * Day 2 after signup, to the owner, when a mandatory onboarding step is
-   * still missing (audit 7 D17, OnboardingNudgeService): what is missing,
-   * with a link to each. A tip from KiraRoom, so it carries an unsubscribe
-   * link and the RFC 8058 one-click headers.
+   * The layout of KiraRoom's emails to a salon during its trial (the day-2
+   * reminder and the day 1, 4 and 7 emails): a greeting, the body, one
+   * button and an optional small footer. `body` and `footer` are this
+   * file's own HTML with every value already escaped; the button's label
+   * is ours and its URL is escaped here.
    */
-  async sendOnboardingReminder(data: {
-    to: string;
+  private trialEmailHtml(parts: {
     firstName: string | null;
-    tenantName: string;
-    missing: Array<{ label: string; url: string }>;
-    unsubscribeUrl: string;
-    headers: Record<string, string>;
-  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
-    if (await this.shouldSkipBouncedUser(data.to)) {
-      return { success: false, skipped: true, error: "email_bounced" };
-    }
-    const one = data.missing.length === 1;
-    const subject = one
-      ? `Te falta un paso para recibir reservas en ${data.tenantName}`
-      : `Te faltan ${data.missing.length} pasos para recibir reservas en ${data.tenantName}`;
-    const hello = data.firstName ? `Hola, ${this.escapeHtml(data.firstName)}:` : "Hola:";
-    const items = data.missing
-      .map(
-        (m) =>
-          `<li style="margin:0 0 8px 0;"><a href="${this.escapeHtml(m.url)}" style="color:#4f46e5;font-weight:600;">${this.escapeHtml(m.label)}</a></li>`,
-      )
-      .join("");
-    const html = `
+    body: string;
+    button: { label: string; url: string };
+    footer?: string;
+  }): string {
+    const hello = parts.firstName ? `Hola, ${this.escapeHtml(parts.firstName)}:` : "Hola:";
+    return `
 <!DOCTYPE html>
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
@@ -786,30 +793,225 @@ export class EmailService {
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div>
           <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">${hello}</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">
-            Para que tus clientas puedan reservar en <strong>${this.escapeHtml(data.tenantName)}</strong>, ${one ? "te falta esto" : "te falta lo siguiente"}:
-          </p>
-          <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;">${items}</ul>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">Son unos minutos. Si te atascas, responde a este email y te ayudamos.</p>
-          <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">
-            Es el único recordatorio de este tipo que te enviaremos.
-            <a href="${this.escapeHtml(data.unsubscribeUrl)}" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.
-          </p>
+          ${parts.body}
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;">
+            <tr><td style="background:#4f46e5;border-radius:8px;">
+              <a href="${this.escapeHtml(parts.button.url)}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">${parts.button.label}</a>
+            </td></tr>
+          </table>
+          ${parts.footer ? `<p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">${parts.footer}</p>` : ""}
         </td></tr>
       </table>
     </td></tr>
   </table>
 </body>
 </html>`.trim();
+  }
+
+  /** The footer of KiraRoom's tips during the trial, with the one-click unsubscribe. */
+  private tipsFooterHtml(unsubscribeUrl: string): string {
+    return `${TRIAL_TIPS_FOOTER}
+            <a href="${this.escapeHtml(unsubscribeUrl)}" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.`;
+  }
+
+  private tipsFooterText(unsubscribeUrl: string): string[] {
+    return [TRIAL_TIPS_FOOTER, `No quiero recibir consejos de KiraRoom: ${unsubscribeUrl}`];
+  }
+
+  private static readonly P = `style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"`;
+
+  /**
+   * Day 2 after signup, to the owner, when a mandatory onboarding step is
+   * still missing (audit 7 D17, OnboardingNudgeService): what is missing,
+   * and one button to the panel, where the setup opens at the right step.
+   * A tip from KiraRoom, so it carries an unsubscribe link and the RFC 8058
+   * one-click headers.
+   */
+  async sendOnboardingReminder(data: {
+    to: string;
+    firstName: string | null;
+    tenantName: string;
+    missing: Array<{ label: string }>;
+    /** The panel (/dashboard): the setup screen opens there at the missing step. */
+    continueUrl: string;
+    unsubscribeUrl: string;
+    headers: Record<string, string>;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const one = data.missing.length === 1;
+    const subject = one
+      ? `Te falta un paso para recibir reservas en ${data.tenantName}`
+      : `Te faltan ${data.missing.length} pasos para recibir reservas en ${data.tenantName}`;
+    const items = data.missing
+      .map((m) => `<li style="margin:0 0 8px 0;font-weight:600;">${this.escapeHtml(m.label)}</li>`)
+      .join("");
+    const P = EmailService.P;
+    const html = this.trialEmailHtml({
+      firstName: data.firstName,
+      body: `
+          <p ${P}>
+            Para que tus clientas puedan reservar en <strong>${this.escapeHtml(data.tenantName)}</strong>, ${one ? "te falta esto" : "te falta lo siguiente"}:
+          </p>
+          <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;">${items}</ul>
+          <p ${P}>Son unos minutos. Si te atascas, responde a este email y te ayudamos.</p>`,
+      button: { label: "Terminar la configuración", url: data.continueUrl },
+      footer: this.tipsFooterHtml(data.unsubscribeUrl),
+    });
     const text = [
       data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
       "",
       `Para que tus clientas puedan reservar en ${data.tenantName}, ${one ? "te falta esto" : "te falta lo siguiente"}:`,
-      ...data.missing.map((m) => `- ${m.label}: ${m.url}`),
+      ...data.missing.map((m) => `- ${m.label}`),
+      "",
+      `Terminar la configuración: ${data.continueUrl}`,
       "",
       "Son unos minutos. Si te atascas, responde a este email y te ayudamos.",
       "",
-      `No quiero recibir consejos de KiraRoom: ${data.unsubscribeUrl}`,
+      ...this.tipsFooterText(data.unsubscribeUrl),
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text, headers: data.headers });
+  }
+
+  /**
+   * Day 1 of the trial (TrialLifecycleEmailsService), when the owner has not
+   * confirmed her email yet: a fresh verification link (the welcome one
+   * lasts 48 hours) and what confirming turns on. About the account, not a
+   * tip: no unsubscribe. The address is not confirmed, so the subject
+   * carries no text the person signing up typed (S7).
+   */
+  async sendVerifyEmailReminder(data: {
+    to: string;
+    firstName: string | null;
+    tenantName: string;
+    verifyUrl: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const subject = "Confirma tu correo para activarlo todo en KiraRoom";
+    const P = EmailService.P;
+    const html = this.trialEmailHtml({
+      firstName: data.firstName,
+      body: `
+          <p ${P}>
+            Todavía no has confirmado el correo con el que creaste <strong>${this.escapeHtml(data.tenantName)}</strong> en KiraRoom.
+          </p>
+          <p ${P}>${VERIFY_UNLOCKS}</p>`,
+      button: { label: "Confirmar mi correo", url: data.verifyUrl },
+      footer: "El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.",
+    });
+    const text = [
+      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      "",
+      `Todavía no has confirmado el correo con el que creaste ${data.tenantName} en KiraRoom.`,
+      VERIFY_UNLOCKS,
+      "",
+      `Confirmar mi correo: ${data.verifyUrl}`,
+      "",
+      "El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.",
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text });
+  }
+
+  /**
+   * Day 4 of the trial (TrialLifecycleEmailsService): the setup is done but
+   * the booking link has not been shared. The link, three places to put it
+   * and a button to Compartir. A tip: unsubscribe link and one-click headers.
+   */
+  async sendShareLinkTip(data: {
+    to: string;
+    firstName: string | null;
+    tenantName: string;
+    bookingUrl: string;
+    shareUrl: string;
+    unsubscribeUrl: string;
+    headers: Record<string, string>;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const subject = "Comparte tu enlace y recibe tu primera reserva";
+    const P = EmailService.P;
+    const html = this.trialEmailHtml({
+      firstName: data.firstName,
+      body: `
+          <p ${P}>
+            <strong>${this.escapeHtml(data.tenantName)}</strong> ya puede recibir reservas online. Este es tu enlace:
+          </p>
+          <p style="font-size:14px;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 16px 0;">
+            <a href="${this.escapeHtml(data.bookingUrl)}" style="color:#4f46e5;font-weight:600;">${this.escapeHtml(data.bookingUrl)}</a>
+          </p>
+          <p ${P}>Ponlo donde tus clientas ya te buscan:</p>
+          <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;">
+            ${SHARE_PLACES.map((s) => `<li style="margin:0 0 8px 0;">${s}</li>`).join("")}
+          </ul>`,
+      button: { label: "Ver mi enlace y mi QR", url: data.shareUrl },
+      footer: this.tipsFooterHtml(data.unsubscribeUrl),
+    });
+    const text = [
+      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      "",
+      `${data.tenantName} ya puede recibir reservas online. Este es tu enlace:`,
+      data.bookingUrl,
+      "",
+      "Ponlo donde tus clientas ya te buscan:",
+      ...SHARE_PLACES.map((s) => `- ${s}`),
+      "",
+      `Ver mi enlace y mi QR: ${data.shareUrl}`,
+      "",
+      ...this.tipsFooterText(data.unsubscribeUrl),
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text, headers: data.headers });
+  }
+
+  /**
+   * Day 7 of the trial (TrialLifecycleEmailsService): no client has booked
+   * yet. Three practical tips, the test booking, and a button to Compartir.
+   * A tip: unsubscribe link and one-click headers.
+   */
+  async sendFirstBookingTips(data: {
+    to: string;
+    firstName: string | null;
+    tenantName: string;
+    shareUrl: string;
+    testBookingUrl: string;
+    unsubscribeUrl: string;
+    headers: Record<string, string>;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const subject = "¿Aún sin reservas? Así llega la primera";
+    const P = EmailService.P;
+    const html = this.trialEmailHtml({
+      firstName: data.firstName,
+      body: `
+          <p ${P}>
+            Todavía no ha llegado ninguna reserva online a <strong>${this.escapeHtml(data.tenantName)}</strong>. Es normal al principio, y esto ayuda mucho:
+          </p>
+          <ol style="font-size:15px;line-height:1.6;margin:0 0 16px 0;padding-left:20px;">
+            ${FIRST_BOOKING_TIPS.map((s) => `<li style="margin:0 0 8px 0;">${s}</li>`).join("")}
+          </ol>
+          <p ${P}>
+            ¿Quieres ver lo que ve tu clienta? <a href="${this.escapeHtml(data.testBookingUrl)}" style="color:#4f46e5;font-weight:600;">Haz una reserva de prueba</a>: no cuenta como cita y se borra sola al día siguiente.
+          </p>`,
+      button: { label: "Compartir mi enlace", url: data.shareUrl },
+      footer: this.tipsFooterHtml(data.unsubscribeUrl),
+    });
+    const text = [
+      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      "",
+      `Todavía no ha llegado ninguna reserva online a ${data.tenantName}. Es normal al principio, y esto ayuda mucho:`,
+      ...FIRST_BOOKING_TIPS.map((s, i) => `${i + 1}. ${s}`),
+      "",
+      `¿Quieres ver lo que ve tu clienta? Haz una reserva de prueba: ${data.testBookingUrl}`,
+      "No cuenta como cita y se borra sola al día siguiente.",
+      "",
+      `Compartir mi enlace: ${data.shareUrl}`,
+      "",
+      ...this.tipsFooterText(data.unsubscribeUrl),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text, headers: data.headers });
   }

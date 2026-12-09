@@ -448,7 +448,7 @@
     },
     "workspace_business": {
       "title": "Business identity",
-      "desc": "Fill in name, address, phone and logo so your public site looks professional."
+      "desc": "Fill in the salon's name, address and phone for your booking page. The logo is optional: you can add it later."
     },
     "service_create": {
       "title": "Create your first service",
@@ -1049,7 +1049,8 @@
       "bugReports": "Bug reports",
       "settings": "Settings",
       "security": "Security",
-      "activity": "Activity"
+      "activity": "Activity",
+      "activation": "Activation"
     },
     "billing": {
       "title": "Salon billing",
@@ -1412,6 +1413,34 @@
     "totalUsers": "Total Users",
     "monthlyRecurringRevenue": "Monthly Recurring Revenue",
     "usersGrowth": "Users Growth",
+    "activation": {
+      "title": "Activation",
+      "subtitle": "From signup to first payment: how many salons reach each step and how long it takes.",
+      "load_error": "Could not load activation.",
+      "step_wizardDone": "Wizard finished",
+      "step_linkShared": "Link shared",
+      "step_firstAppointment": "First appointment",
+      "step_firstOnlineBooking": "First online booking",
+      "step_paid": "First payment",
+      "medians_title": "Time from signup (median)",
+      "medians_hint": "Of the salons that signed up in the last 12 weeks and have reached each step.",
+      "median_reached": "{count} salons",
+      "cohorts_title": "By signup week (last 12)",
+      "cohorts_hint": "How many salons from each week have reached each step so far. Recent weeks have not had time yet.",
+      "col_week": "Week of",
+      "col_signups": "Signups",
+      "recent_title": "Signups in the last 30 days",
+      "recent_empty": "No signups in the last 30 days.",
+      "col_salon": "Salon",
+      "col_signed_up": "Signed up",
+      "col_days": "Days",
+      "col_last_login": "Last login",
+      "col_status": "Status",
+      "recent_total": "Total",
+      "never": "Never",
+      "definitions": "Wizard: the 3 setup steps. Link: copied or shared the link or QR, created a widget or got an online booking. First appointment: any non-test appointment, imported ones included. First online booking: made by a client (web, widget, receptionist or Instagram). First payment: first KiraRoom invoice paid.",
+      "excluded_note": "Deleted, internal and test salons do not count, nor do test appointments."
+    },
     "weekly": {
       "title": "This week",
       "subtitle": "What is worth a look. The same summary arrives by email every Monday at 08:00.",
@@ -3625,9 +3654,9 @@
     "phoneOnly": "Book by phone",
     "noOnlineBooking": "Online booking is not available right now. Call the salon to book an appointment.",
     "noOnlineBookingTitle": "Book by phone",
-    "notTakingBookingsYetTitle": "This salon does not take online bookings yet",
-    "notTakingBookingsYet": "Call the salon to book an appointment.",
-    "notTakingBookingsYetNoPhone": "You will soon be able to book here.",
+    "notTakingBookingsYetTitle": "This salon is getting its online booking ready",
+    "notTakingBookingsYet": "Check back soon.",
+    "notTakingBookingsYetCall": "Meanwhile, you can call {phone}.",
     "cancelOnlineUntil": "You can cancel online up to {hours} h before.",
     "callSalon": "Call {phone}",
     "coverAlt": "Photo of {name}",

@@ -15,7 +15,7 @@ import { FeatureFlagService } from "../common/feature-flags/feature-flag.service
 import { publicPrice, publicPriceSettings } from "../common/public-price";
 import { clientLocations, formatLocationAddress, professionalLocationsOf } from "../multi-location/client-locations";
 import { publicPageGone } from "../common/guards/read-only-tenant.guard";
-import { bookingUnavailableReason } from "./booking-availability";
+import { bookingUnavailableReason, isBookingReady } from "./booking-availability";
 import { imageVersion, parseImageDataUrl, portfolioIndex, publicImageUrl, type PublicImageKind } from "./public-images";
 import { publicProfessionals, showsPhoto } from "./public-professional";
 
@@ -229,6 +229,14 @@ export class PublicSiteService {
     const openingHours: Record<string, SalonDayWindow> = salonOpenWeek(tenant.openingHours, professionals);
     const openingShifts: Record<string, SalonDayWindow[]> = salonOpenShifts(tenant.openingHours, professionals);
     const prices = publicPriceSettings(tenant.fiscalSettings);
+    // Set up to take bookings online: a service it takes online and someone
+    // to book with (booking-availability.ts). A new salon is not, until its
+    // setup wizard creates them.
+    const bookingReady = isBookingReady({
+      onlineServices: services.filter((s) => s.isOnlineBookable).length,
+      activeProfessionals: professionals.length,
+    });
+    const unavailable = bookingUnavailableReason(tenant.subscriptionStatus, bookingReady);
 
     return {
       id: tenant.id,
@@ -274,16 +282,19 @@ export class PublicSiteService {
       // (appointments.service), so the page shows the phone instead of the
       // form and asks search engines not to index it. The page itself stays.
       //
-      // Also false while it has no active professional (a new salon between
-      // its first service and its first professional): no slot can be booked
-      // (getAvailableSlots), so the page says "todavía no acepta reservas
-      // online" with its phone (audit 7 N11). bookingUnavailable says which.
-      acceptsBookings: bookingUnavailableReason(tenant.subscriptionStatus, professionals.length) === null,
+      // Also false while it is not set up yet (bookingReady below): the page
+      // says "Este salón está preparando sus reservas online" with its phone
+      // instead of an empty form, and shows no chat. bookingUnavailable says
+      // which.
+      acceptsBookings: unavailable === null,
+      // At least one active service it takes online and one active
+      // professional (booking-availability.ts), whatever the plan.
+      bookingReady,
       // D1: false until the salon's owner confirms their email. The page
       // works and takes bookings, but says noindex and stays out of the
       // sitemaps.
       indexable: (tenant.users ?? []).length > 0,
-      bookingUnavailable: bookingUnavailableReason(tenant.subscriptionStatus, professionals.length),
+      bookingUnavailable: unavailable,
       // The final price, tax included, whichever way the salon writes its
       // catalogue: 36.30 for a 30.00 net service at 21 % IVA.
       services: services.map((s) => withOnlinePayment({ ...s, price: publicPrice(s.price, prices) }, payment)),

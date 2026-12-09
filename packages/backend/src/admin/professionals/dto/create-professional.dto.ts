@@ -17,9 +17,11 @@ export class CreateProfessionalDto {
   @IsString()
   firstName: string;
 
-  @ApiProperty({ description: 'Last name', example: 'Doe' })
-  @IsString()
-  lastName: string;
+  /** Optional: left out or blank is stored as "" (the onboarding wizard's "Apellidos (opcional)"). */
+  @ApiProperty({ description: 'Last name (optional; stored as "" when left out)', example: 'Doe', required: false })
+  @IsString({ message: 'Los apellidos no son válidos.' })
+  @IsOptional()
+  lastName?: string;
 
   @ApiProperty({ description: 'Email address', example: 'john.doe@example.com' })
   @IsEmail()

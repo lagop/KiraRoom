@@ -15,12 +15,14 @@
  */
 
 import {
+  aroundPlaceholder,
   cancelDeadlineHours,
   canonicalUrl,
   formatAddress,
   metaDescription,
   metaTitle,
   openingHoursRows,
+  preparingOnlineBookings,
   priceOnRequest,
   publicImageSrc,
   salonJsonLd,
@@ -317,6 +319,19 @@ check("an unconfirmed salon lists nothing in its sitemap", salonSitemapXml({ ...
 check("no policy text: the online cancellation deadline", cancelDeadlineHours({ cancellationPolicy: null, minCancelHours: 24 }), 24);
 check("with a policy of its own: none", cancelDeadlineHours({ cancellationPolicy: "Avísanos", minCancelHours: 24 }), null);
 check("an older server that does not send it: none", cancelDeadlineHours({ cancellationPolicy: null }), null);
+
+// Onboarding B: a salon not set up yet says "preparando sus reservas online".
+check("not ready: preparing", preparingOnlineBookings({ bookingUnavailable: "not_ready" }), true);
+check("an older server's no_professional too", preparingOnlineBookings({ bookingUnavailable: "no_professional" }), true);
+check("read-only is not preparing", preparingOnlineBookings({ bookingUnavailable: "read_only" }), false);
+check("taking bookings is not preparing", preparingOnlineBookings({ bookingUnavailable: null }), false);
+check("an older server that says nothing is not preparing", preparingOnlineBookings({}), false);
+check(
+  "the phone sentence splits around the number",
+  aroundPlaceholder("Mientras tanto, puedes llamar al {phone}.", "phone"),
+  ["Mientras tanto, puedes llamar al ", "."],
+);
+check("without the placeholder, all of it first", aroundPlaceholder("Llámanos", "phone"), ["Llámanos", ""]);
 
 console.log("\n=== Summary ===");
 console.log(`Pass: ${pass}, Fail: ${fail}`);

@@ -144,12 +144,18 @@ export interface PublicSalonPage {
    */
   indexable?: boolean;
   /**
-   * Why acceptsBookings is false: "read_only" (as above) or
-   * "no_professional" (nobody active to book with yet: "Este salón todavía
-   * no acepta reservas online"). Null when it takes bookings; absent from
-   * older servers.
+   * Why acceptsBookings is false: "read_only" (as above) or "not_ready"
+   * (not set up yet: no service it takes online, or nobody active to book
+   * with; "Este salón está preparando sus reservas online"). Older servers
+   * said "no_professional" for the second. Null when it takes bookings;
+   * absent from older servers.
    */
-  bookingUnavailable?: "read_only" | "no_professional" | null;
+  bookingUnavailable?: BookingUnavailable;
+  /**
+   * The salon has a service it takes online and an active professional,
+   * whatever its plan. Absent from older servers.
+   */
+  bookingReady?: boolean;
   /** Set only once the salon's own domain serves the page over HTTPS. */
   customDomain: string | null;
   /** salon-lucia.kiraroom.net, set only once subdomains serve over HTTPS. */
@@ -225,6 +231,31 @@ export function cancelDeadlineHours(page: Pick<PublicSalonPage, "cancellationPol
 /** Whether the salon takes bookings online: older servers did not say, and took them. */
 export function acceptsBookings(page: Pick<PublicSalonPage, "acceptsBookings">): boolean {
   return page.acceptsBookings !== false;
+}
+
+/** Why a salon's page or widget takes no booking online (the server's bookingUnavailable). */
+export type BookingUnavailable = "read_only" | "not_ready" | "no_professional" | null;
+
+/**
+ * A salon not set up for bookings yet (a new one, before its setup wizard
+ * created a service and a professional): the page and the widget say "Este
+ * salón está preparando sus reservas online. Vuelve pronto." instead of the
+ * form. "no_professional" is what older servers said for part of it.
+ */
+export function preparingOnlineBookings(page: { bookingUnavailable?: BookingUnavailable }): boolean {
+  return page.bookingUnavailable === "not_ready" || page.bookingUnavailable === "no_professional";
+}
+
+/**
+ * "Mientras tanto, puedes llamar al {phone}." split around the placeholder,
+ * so the number can be a tel: link: ["Mientras tanto, puedes llamar al ", "."].
+ * Without the placeholder, the whole text before an empty end.
+ */
+export function aroundPlaceholder(template: string, name: string): [string, string] {
+  const token = `{${name}}`;
+  const at = template.indexOf(token);
+  if (at < 0) return [template, ""];
+  return [template.slice(0, at), template.slice(at + token.length)];
 }
 
 /**

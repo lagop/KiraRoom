@@ -57,11 +57,13 @@ export function onboardingSettled(state: OnboardingStateLike | null | undefined)
 }
 
 /**
- * Whether the checklist starts open. Only on the dashboard home, and not
- * once the owner has folded it away (remembered in this browser; I26).
+ * Whether the checklist starts open. Never on its own since 2026-12-09: on
+ * Inicio it covered the «Primeros pasos» card, the new salon's guide, so it
+ * starts folded (the pill with the count of what is left) everywhere and
+ * opens when clicked. The arguments stay for its callers.
  */
-export function checklistStartsOpen(pathname: string | null, foldedBefore: boolean): boolean {
-  return pathname === "/dashboard" && !foldedBefore;
+export function checklistStartsOpen(_pathname: string | null, _foldedBefore: boolean): boolean {
+  return false;
 }
 
 /** "Restaurar checklist" only when restoring it would show something. */
@@ -158,4 +160,99 @@ export function salonHoursFromProfessional(pro: WeeklySchedule | null | undefine
     }
   }
   return week;
+}
+
+// ─── Onboarding improvements (2026-12-09) ──────────────────────────
+
+/**
+ * The completion card ("¡Tu salón ya puede recibir reservas!") is shown only
+ * to a salon that finished the wizard in this browser session: the host saw
+ * the wizard pending and then sees it finished. A reload starts with
+ * `sawPending` false, so a salon that is already done never sees it again.
+ *
+ * Fed each new onboarding state; returns the next `sawPending` and whether
+ * the card opens now (once: `sawPending` is reset when it does).
+ */
+export function completionCardStep(
+  sawPending: boolean,
+  state: { wizardPending: boolean; finishedAt: string | null },
+): { sawPending: boolean; open: boolean } {
+  if (state.wizardPending) return { sawPending: true, open: false };
+  if (sawPending && state.finishedAt) return { sawPending: false, open: true };
+  return { sawPending, open: false };
+}
+
+/**
+ * Pages the wizard may send the salon to that the full-screen overlay must
+ * not cover: today the importer, reached from step 2 ("¿Vienes de otro
+ * programa? Importa tus servicios"). A small bar takes the salon back.
+ */
+export const WIZARD_IMPORT_HREF = "/dashboard/clients/import?tipo=servicios";
+
+export function overlayUncoveredRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const path = pathname.split("?")[0].replace(/\/+$/, "");
+  return path === "/dashboard/clients/import";
+}
+
+const POSTAL_CODE_RE = /^\d{5}$/;
+const CONTACT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Step 1's checks, in Spanish; null when it can be saved. The logo, the
+ * postcode and the contact email are optional: a postcode that is written
+ * must still be 5 digits (it decides IGIC/IPSI), and an email that is
+ * written must look like one.
+ */
+export function workspaceBusinessProblem(f: {
+  name: string;
+  street: string;
+  city: string;
+  phone: string;
+  postalCode: string;
+  email: string;
+}): string | null {
+  if (!f.name.trim() || !f.street.trim() || !f.city.trim() || !f.phone.trim()) {
+    return "Rellena el nombre, la dirección y el teléfono para continuar.";
+  }
+  const postal = f.postalCode.replace(/\s+/g, "");
+  if (postal && !POSTAL_CODE_RE.test(postal)) {
+    return "El código postal tiene que tener 5 números. Si no lo sabes ahora, déjalo vacío.";
+  }
+  if (f.email.trim() && !CONTACT_EMAIL_RE.test(f.email.trim())) {
+    return "Escribe un email de contacto válido para el salón, o déjalo vacío.";
+  }
+  return null;
+}
+
+/**
+ * The salon's contact email to save: the one written, or else the address of
+ * whoever is setting the salon up (the field starts with it anyway). Never
+ * blank while there is a fallback, so the web page and the aviso legal keep
+ * a way to write to the salon.
+ */
+export function contactEmailToSave(written: string, signedInEmail: string | null | undefined): string {
+  return written.trim() || (signedInEmail ?? "").trim();
+}
+
+/**
+ * "Soy yo quien atiende": the professional takes the signed-in user's name.
+ * Apellidos are optional, so a user with none gives "".
+ */
+export function selfProfessional(me: { firstName?: string | null; lastName?: string | null; email?: string | null } | null | undefined): {
+  firstName: string;
+  lastName: string;
+  email: string;
+} {
+  return {
+    firstName: (me?.firstName ?? "").trim(),
+    lastName: (me?.lastName ?? "").trim(),
+    email: (me?.email ?? "").trim(),
+  };
+}
+
+/** The day after a YYYY-MM-DD date (calendar arithmetic, no time zone). */
+export function nextDay(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 }

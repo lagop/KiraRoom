@@ -79,7 +79,15 @@ function build({
     professional: {
       findFirst: jest.fn(async ({ where }: any) => {
         const all = [PRO, PRO_2].map((p) => ({ ...p, isActive: !inactiveProfessionals.includes(p.id) }));
-        return all.find((p) => p.id === where.id && (!where.tenantId || where.tenantId === p.tenantId)) ?? null;
+        return (
+          all.find(
+            (p) =>
+              // Without an id: anyone active in the salon (the booking-readiness check).
+              (where.id === undefined || p.id === where.id) &&
+              (!where.tenantId || where.tenantId === p.tenantId) &&
+              (where.isActive === undefined || p.isActive === where.isActive),
+          ) ?? null
+        );
       }),
       findMany: async ({ where }: any) =>
         [PRO, PRO_2]
@@ -336,10 +344,49 @@ describe("online booking: who and where", () => {
 
   it("does not create a client when the booking fails on the service", async () => {
     const { service, prisma } = build();
-    prisma.service.findFirst.mockResolvedValue(null);
+    // The salon has a service to book online, just not the one named.
+    prisma.service.findFirst.mockImplementation(async ({ where }: any) => (where.id ? null : { id: "other-service" }));
 
     await expect(service.createOnline(BOOKING as any)).rejects.toThrow(NotFoundException);
     expect(prisma.client.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("online booking: a salon not set up yet (onboarding B)", () => {
+  it.each([
+    ["no service it takes online", (prisma: any) => prisma.service.findFirst.mockResolvedValue(null)],
+    ["nobody active to book with", (prisma: any) => prisma.professional.findFirst.mockImplementation(async ({ where }: any) =>
+      // The booking names Ana, who exists; the salon-wide lookup finds nobody active.
+      where.id ? { ...PRO } : null,
+    )],
+  ])("%s: refused with a clear Spanish message, before anything is written", async (_label, notReady) => {
+    const { service, prisma, created } = build();
+    notReady(prisma);
+
+    const err: any = await service.createOnline(BOOKING as any).catch((e) => e);
+
+    expect(err).toBeInstanceOf(ForbiddenException);
+    expect(err.getResponse()).toMatchObject({
+      code: "SALON_NOT_READY",
+      message: "Este salón está preparando sus reservas online. Vuelve pronto.",
+    });
+    expect(created).toHaveLength(0);
+    expect(prisma.client.create).not.toHaveBeenCalled();
+  });
+
+  it("asks for a service taken online and an active professional of this salon", async () => {
+    const { service, prisma } = build();
+    await service.createOnline(BOOKING as any);
+    const serviceWheres = prisma.service.findFirst.mock.calls.map((c: any[]) => c[0].where);
+    expect(serviceWheres).toContainEqual({ tenantId: "tenant-b", isActive: true, isOnlineBookable: true });
+    const proWheres = prisma.professional.findFirst.mock.calls.map((c: any[]) => c[0].where);
+    expect(proWheres).toContainEqual({ tenantId: "tenant-b", isActive: true });
+  });
+
+  it("the virtual receptionist's bookings (bookOnline) are refused the same way", async () => {
+    const { service, prisma } = build();
+    prisma.service.findFirst.mockResolvedValue(null);
+    await expect(service.bookOnline("tenant-b", BOOKING as any)).rejects.toBeInstanceOf(ForbiddenException);
   });
 });
 

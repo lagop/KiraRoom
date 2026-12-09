@@ -448,7 +448,7 @@
     },
     "workspace_business": {
       "title": "Identidad del negocio",
-      "desc": "Completa nombre, dirección, teléfono y logo para que tu sitio público se vea profesional."
+      "desc": "Completa el nombre, la dirección y el teléfono del salón para tu página de reservas. El logo es opcional: puedes añadirlo después."
     },
     "service_create": {
       "title": "Crea tu primer servicio",
@@ -1049,7 +1049,8 @@
       "bugReports": "Reportes de bugs",
       "settings": "Ajustes",
       "security": "Seguridad",
-      "activity": "Actividad"
+      "activity": "Actividad",
+      "activation": "Activación"
     },
     "billing": {
       "title": "Cobros de los salones",
@@ -1412,6 +1413,34 @@
     "totalUsers": "Total de usuarios",
     "monthlyRecurringRevenue": "Ingresos recurrentes mensuales",
     "usersGrowth": "Crecimiento de usuarios",
+    "activation": {
+      "title": "Activación",
+      "subtitle": "Del alta al primer pago: cuántos salones llegan a cada paso y cuánto tardan.",
+      "load_error": "No se pudo cargar la activación.",
+      "step_wizardDone": "Asistente terminado",
+      "step_linkShared": "Enlace compartido",
+      "step_firstAppointment": "Primera cita",
+      "step_firstOnlineBooking": "Primera reserva online",
+      "step_paid": "Primer pago",
+      "medians_title": "Tiempo desde el alta (mediana)",
+      "medians_hint": "De los salones dados de alta en las últimas 12 semanas que ya llegaron a cada paso.",
+      "median_reached": "{count} salones",
+      "cohorts_title": "Por semana de alta (últimas 12)",
+      "cohorts_hint": "Cuántos salones de cada semana han llegado ya a cada paso. Las semanas recientes aún no han tenido tiempo.",
+      "col_week": "Semana del",
+      "col_signups": "Altas",
+      "recent_title": "Altas de los últimos 30 días",
+      "recent_empty": "Ningún alta en los últimos 30 días.",
+      "col_salon": "Salón",
+      "col_signed_up": "Alta",
+      "col_days": "Días",
+      "col_last_login": "Último acceso",
+      "col_status": "Estado",
+      "recent_total": "Total",
+      "never": "Nunca",
+      "definitions": "Asistente: los 3 pasos del arranque. Enlace: copió o compartió el enlace o el QR, creó un widget o recibió una reserva online. Primera cita: cualquier cita que no sea de prueba, también las importadas. Primera reserva online: hecha por una clienta (web, widget, recepcionista o Instagram). Primer pago: primera factura de KiraRoom cobrada.",
+      "excluded_note": "No cuentan los salones eliminados ni los internos o de prueba, ni las citas de prueba."
+    },
     "weekly": {
       "title": "Esta semana",
       "subtitle": "Lo que conviene mirar. El mismo resumen llega por correo cada lunes a las 08:00.",
@@ -3625,9 +3654,9 @@
     "phoneOnly": "Reserva por teléfono",
     "noOnlineBooking": "Ahora mismo no se puede reservar online. Llama al salón para pedir cita.",
     "noOnlineBookingTitle": "Pide tu cita por teléfono",
-    "notTakingBookingsYetTitle": "Este salón todavía no acepta reservas online",
-    "notTakingBookingsYet": "Llama al salón para pedir cita.",
-    "notTakingBookingsYetNoPhone": "Muy pronto podrás reservar aquí tu cita.",
+    "notTakingBookingsYetTitle": "Este salón está preparando sus reservas online",
+    "notTakingBookingsYet": "Vuelve pronto.",
+    "notTakingBookingsYetCall": "Mientras tanto, puedes llamar al {phone}.",
     "cancelOnlineUntil": "Puedes cancelar online hasta {hours} h antes.",
     "callSalon": "Llamar al {phone}",
     "coverAlt": "Foto de {name}",

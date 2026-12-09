@@ -10,6 +10,8 @@ import { AuditLogService } from "./audit-log.service";
 import { SaaSRetentionScheduler } from "./saas-retention.scheduler";
 import { BugReportAdminController } from "./bug-report-admin.controller";
 import { TenantInternalController } from "./tenant-internal.controller";
+import { ActivationFunnelController } from "./activation-funnel.controller";
+import { ActivationFunnelService } from "./activation-funnel.service";
 import { WeeklyDigestService } from "./weekly/weekly-digest.service";
 import { WeeklyDigestScheduler } from "./weekly/weekly-digest.scheduler";
 import { WeeklyDigestController } from "./weekly/weekly-digest.controller";
@@ -48,8 +50,17 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     WeeklyDigestScheduler,
     PasswordResetService,
     AuthRateLimitsService,
+    ActivationFunnelService,
   ],
-  controllers: [SaasController, SubscriptionBillingController, BugReportAdminController, AuditLogAdminController, WeeklyDigestController, TenantInternalController],
+  controllers: [
+    SaasController,
+    SubscriptionBillingController,
+    BugReportAdminController,
+    AuditLogAdminController,
+    WeeklyDigestController,
+    TenantInternalController,
+    ActivationFunnelController,
+  ],
   exports: [SaasService, AuditLogService],
 })
 export class SaasModule {}

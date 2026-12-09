@@ -71,6 +71,15 @@ export class OnboardingDetectorService {
     this.logger.debug(`Marked onboarding step ${stepKey} done for tenant ${tenantId}`);
   }
 
+  /**
+   * Whether the salon has put its booking link out: the widget_qr_setup
+   * detector, read without touching the step's state (a dismissed step
+   * does not count as shared). For the trial's day-4 email.
+   */
+  async hasSharedBookingLink(tenantId: string): Promise<boolean> {
+    return this.hasWidgetOrQr(tenantId);
+  }
+
   // ----- private -----
 
   private async runDetector(tenantId: string, name: string): Promise<boolean> {

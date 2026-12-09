@@ -35,6 +35,7 @@ function setup(opts: { plan?: typeof PLAN | null; checkoutFails?: boolean } = {}
   );
   const s = service as any;
   s.assertBookableOnline = jest.fn(async () => undefined);
+  s.assertOnlineBookingReady = jest.fn(async () => undefined);
   s.onlineBookingWindow = jest.fn(async () => ({ minHours: 0, maxHours: 24 * 60 }));
   s.fitsOnlineWindow = jest.fn(() => 'ok');
   s.isSlotFree = jest.fn(async () => true);

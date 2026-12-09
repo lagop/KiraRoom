@@ -31,10 +31,12 @@ import {
 } from "@/lib/salon-legal";
 import {
   acceptsBookings,
+  aroundPlaceholder,
   cancelDeadlineHours,
   formatAddress,
   formatPrice,
   openingHoursRows,
+  preparingOnlineBookings,
   priceOnRequest,
   publicImageSrc,
   socialLinks,
@@ -265,8 +267,12 @@ export default function SalonBookingPage({
   // A read-only salon (trial ended, cancelled, suspended): its details and
   // phone, no form, which would be refused at the very end.
   const takesBookings = acceptsBookings(initialData);
-  // Nobody to book with yet (a new salon): "todavía no acepta reservas online".
-  const notTakingYet = initialData.bookingUnavailable === "no_professional";
+  // Not set up yet (a new salon: no service it takes online, or nobody to
+  // book with): "Este salón está preparando sus reservas online. Vuelve
+  // pronto." No form and no chat (takesBookings is false too).
+  const notTakingYet = preparingOnlineBookings(initialData);
+  // "Mientras tanto, puedes llamar al {phone}.", the number as a link.
+  const [callBefore, callAfter] = aroundPlaceholder(t("sites.notTakingBookingsYetCall"), "phone");
   // No policy text: how long before she can still cancel online.
   const cancelHours = cancelDeadlineHours(initialData);
   const phoneHref = salonData.phone ? `tel:${salonData.phone.replace(/\s+/g, "")}` : null;
@@ -845,17 +851,28 @@ export default function SalonBookingPage({
 
         {/* Booking Form */}
         <div className="max-w-4xl mx-auto">
+          {/* Not set up yet (a new salon): "preparando sus reservas online",
+              with its phone as a link when it has one. */}
+          {!takesBookings && notTakingYet && (
+            <div data-test="booking-not-ready" className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 text-center">
+              <h2 className="text-2xl font-bold text-purple-900 mb-3">{t("sites.notTakingBookingsYetTitle")}</h2>
+              <p className="text-gray-700">{t("sites.notTakingBookingsYet")}</p>
+              {phoneHref && (
+                <p className="mt-3 text-gray-700">
+                  {callBefore}
+                  <a href={phoneHref} className="font-semibold text-purple-700 underline hover:text-purple-900">
+                    {salonData.phone}
+                  </a>
+                  {callAfter}
+                </p>
+              )}
+            </div>
+          )}
           {/* No online booking while the salon is read-only: its phone. */}
-          {!takesBookings && (
+          {!takesBookings && !notTakingYet && (
             <div data-test="booking-unavailable" className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 text-center">
-              <h2 className="text-2xl font-bold text-purple-900 mb-3">
-                {t(notTakingYet ? "sites.notTakingBookingsYetTitle" : "sites.noOnlineBookingTitle")}
-              </h2>
-              <p className="text-gray-700">
-                {notTakingYet
-                  ? t(phoneHref ? "sites.notTakingBookingsYet" : "sites.notTakingBookingsYetNoPhone")
-                  : t("sites.noOnlineBooking")}
-              </p>
+              <h2 className="text-2xl font-bold text-purple-900 mb-3">{t("sites.noOnlineBookingTitle")}</h2>
+              <p className="text-gray-700">{t("sites.noOnlineBooking")}</p>
               {phoneHref && (
                 <a
                   href={phoneHref}
@@ -1379,11 +1396,15 @@ export default function SalonBookingPage({
           {/* Salon Information Section. Every service with its price and
               every professional are in the HTML (no "show more" that only
               renders on click): this is what a search engine reads. */}
+          {/* A salon still setting up has none of it yet: no empty
+              «Acerca de» and «Nuestros servicios» headings. */}
+          {(services.length > 0 || hoursRows.length > 0 || listedProfessionals.length > 0 || !!initialData.cancellationPolicy) && (
           <section className="mt-8 bg-white rounded-2xl shadow-lg p-4 sm:p-8">
             <h2 className="text-xl font-bold text-purple-900 mb-4">
               {t("sites.about", { name: salonData.name })}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {services.length > 0 && (
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">
                   {t("sites.ourServices")}
@@ -1427,6 +1448,7 @@ export default function SalonBookingPage({
                   ))}
                 </ul>
               </div>
+              )}
 
               <div className="space-y-6">
                 {hoursRows.length > 0 && (
@@ -1495,6 +1517,7 @@ export default function SalonBookingPage({
               </div>
             </div>
           </section>
+          )}
 
           {/* Professional Team Section */}
           {listedProfessionals.length > 0 && (
