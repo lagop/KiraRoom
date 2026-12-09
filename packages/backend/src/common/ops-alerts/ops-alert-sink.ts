@@ -7,7 +7,7 @@ import type { OpsAlertKind } from "./ops-alert.service";
  * service: OpsAlertService registers itself here when the app starts. In
  * unit tests nothing is registered and a failure is only logged.
  */
-type Sink = (kind: OpsAlertKind, title: string, detail: string) => Promise<unknown>;
+type Sink = (kind: OpsAlertKind, title: string, detail: string, scope?: string) => Promise<unknown>;
 
 let sink: Sink | null = null;
 
@@ -16,6 +16,20 @@ export function setOpsAlertSink(next: Sink | null): void {
 }
 
 const logger = new Logger("ScheduledJob");
+
+/**
+ * An ops alert from code that cannot inject OpsAlertService (the LLM layer,
+ * which the alerts module's own imports depend on). Never throws; nothing
+ * happens before the alerts module has started.
+ */
+export async function reportOpsAlert(kind: OpsAlertKind, title: string, detail: string, scope?: string): Promise<void> {
+  if (!sink) return;
+  try {
+    await sink(kind, title, detail, scope);
+  } catch {
+    /* the sink logs its own failures */
+  }
+}
 
 /**
  * Report a scheduled job that failed: the log, GlitchTip (when a DSN is

@@ -6658,6 +6658,18 @@ class ApiClient implements ApiClientInterface {
     });
   }
 
+  /** The month's AI spend (estimated from recorded tokens) and the limit it is warned against. */
+  async getAiSpend(): Promise<AiSpendSummary> {
+    return this.request(`/platform/ai-spend`);
+  }
+  /** The monthly limit set in Anthropic's console, typed again so the alerts follow it. */
+  async updateAiSpendLimit(monthlyLimitUsd: number): Promise<AiSpendSummary> {
+    return this.request(`/platform/ai-spend/limit`, {
+      method: "PUT",
+      body: JSON.stringify({ monthlyLimitUsd }),
+    });
+  }
+
   // Platform email (Resend). The key and the webhook secret are write-only:
   // GET says where each setting comes from, never its value.
   /** KiraRoom's Meta app: which settings exist (never their values) and the webhook URLs. */
@@ -6950,6 +6962,21 @@ export interface PlatformStripePreview {
     activePlansTotal: number;
     activePlans: Array<{ id: string; name: string; slug: string | null; plan: string | null; subscriptionStatus: string | null }>;
   } | null;
+}
+
+/** GET /platform/ai-spend: the month's AI spend against the Anthropic limit. */
+export interface AiSpendSummary {
+  period: string;
+  spentUsd: number;
+  calls: number;
+  limitUsd: number;
+  limitSet: boolean;
+  percent: number;
+  byModel: Array<{ model: string; calls: number; usd: number | null }>;
+  topSalons: Array<{ tenantId: string; name: string; usd: number }>;
+  unpricedModels: string[];
+  updatedAt: string | null;
+  updatedBy: string | null;
 }
 
 export interface PlatformLlmConfig {

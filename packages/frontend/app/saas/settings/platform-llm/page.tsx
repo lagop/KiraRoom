@@ -7,6 +7,7 @@ import apiClient, { PlatformLlmConfig } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { AiSpendCard } from "./ai-spend-card";
 
 // Anthropic only (audit 8 D9). Same ids as the backend's CLAUDE_MODELS
 // (virtual-receptionist/providers/anthropic-models.ts), which the server
@@ -176,6 +177,8 @@ export default function PlatformLlmConfigPage() {
         <h1 className="text-2xl font-bold text-gray-900">{t("platform_llm.title")}</h1>
         <p className="text-gray-500 mt-1 max-w-2xl">{t("platform_llm.subtitle")}</p>
       </div>
+
+      <AiSpendCard />
 
       {cfg?.keyState === "unreadable" && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 flex items-start gap-2">
