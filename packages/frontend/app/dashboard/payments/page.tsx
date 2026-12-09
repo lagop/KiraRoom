@@ -33,7 +33,8 @@ const SORTABLE = ["createdAt", "amount", "status", "method"] as const;
 type SortField = (typeof SORTABLE)[number];
 
 /** The methods a salon charges with at the till (the filter's options). */
-const FILTER_METHODS = ["cash", "card", "bank_transfer", "wallet"] as const;
+// Every way the till takes money (Bizum and gift cards were missing).
+const FILTER_METHODS = ["cash", "card", "bizum", "bank_transfer", "wallet", "gift_card"] as const;
 
 function statusColor(status: string, partlyRefunded: boolean): string {
   if (status === "paid") return partlyRefunded ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800";
