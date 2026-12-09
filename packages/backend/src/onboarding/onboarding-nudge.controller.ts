@@ -6,7 +6,7 @@ import { OnboardingNudgeService } from "./onboarding-nudge.service";
 
 /**
  * The unsubscribe link of KiraRoom's tips to salon owners (the day-2
- * onboarding reminder, audit 7 D17). Public and signed, like the salons'
+ * onboarding reminder, audit 7 D17, and the trial's day 4 and 7 emails). Public and signed, like the salons'
  * marketing unsubscribe: GET only describes, so a mail scanner that follows
  * links unsubscribes nobody; the POST does it, from the page's button or a
  * mail client's one-click button (RFC 8058).

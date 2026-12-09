@@ -56,15 +56,17 @@ function harness(opts: { detect?: Record<string, boolean>; createdAt?: Date; opt
 }
 
 describe("the day-2 onboarding reminder", () => {
-  it("names the missing mandatory steps with links, and carries the one-click unsubscribe", async () => {
+  it("names the missing mandatory steps with a button to the panel, and carries the one-click unsubscribe", async () => {
     const t = harness();
     expect(await t.service.run(NOW)).toBe(1);
     const sent = (t.email.sendOnboardingReminder.mock.calls as any[])[0][0];
     expect(sent).toMatchObject({ to: "duena@salon.test", firstName: "Ana", tenantName: "Salón Luna" });
     expect(sent.missing).toEqual([
-      { key: "service_create", label: "Tu primer servicio", url: "https://app.kiraroom.test/dashboard/services/new" },
-      { key: "schedule_set", label: "El horario de tu equipo", url: "https://app.kiraroom.test/dashboard/professionals" },
+      { key: "service_create", label: "Tu primer servicio" },
+      { key: "schedule_set", label: "El horario de tu equipo" },
     ]);
+    // Not the steps' own pages, which the setup screen covers: the panel, where it opens at the step.
+    expect(sent.continueUrl).toBe("https://app.kiraroom.test/dashboard");
     expect(sent.unsubscribeUrl).toMatch(/^https:\/\/app\.kiraroom\.test\/public\/baja-consejos\//);
     expect(sent.headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
     expect(sent.headers["List-Unsubscribe"]).toMatch(/^<https:\/\/api\.kiraroom\.test\/api\/v1\/public\/email\/tips-unsubscribe\//);

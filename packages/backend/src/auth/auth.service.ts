@@ -29,6 +29,7 @@ import {
   TENANT_SLUG_UNAVAILABLE,
 } from "../saas/saas.helpers";
 import { normalizeEmail } from "./email-normalize";
+import { hashVerificationToken, mintEmailVerificationToken } from "./email-verification-token";
 import { tenantOwnerEmailVerified } from "./email-verified/owner-email-verified";
 import { TERMS_LAST_UPDATED_LABEL, TERMS_VERSION } from "./legal-terms";
 import { normalizeWebAddress, WEB_ADDRESS_MESSAGES, webAddressShapeProblem } from "../web-address/web-address-rules";
@@ -36,7 +37,7 @@ import { webAddressTaken } from "../web-address/web-address.service";
 
 import { AuditLogService } from "../saas/audit-log.service";
 import { EmailService } from "../notifications/services/email.service";
-import { createHash, randomBytes } from "crypto";
+import { randomBytes } from "crypto";
 import { isKnownSalonTimezone, normalizePlan, suggestedSalonTimezone } from "@kira/shared";
 import {
   parseJwtDuration,
@@ -229,10 +230,8 @@ function emailAlreadyRegistered(): ConflictException {
   });
 }
 
-/** sha256 of an email-verification token: what is stored (S14). */
-export function hashVerificationToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
-}
+// Kept exported from here for the callers and specs that import it.
+export { hashVerificationToken };
 
 /**
  * A bcrypt hash with the configured cost, for a sign-in with an unknown
@@ -398,24 +397,9 @@ export class AuthService {
     };
   }
 
-  /** Token lifetime for the email-verification link. */
-  private static readonly EMAIL_VERIFY_TTL_MS = 48 * 60 * 60 * 1000;
-
-  /**
-   * A new verification link for this user: only its sha256 is stored, like
-   * the password-reset link, so a copy of the database confirms nothing.
-   */
-  private async mintEmailVerificationToken(userId: string): Promise<{ token: string; expiresAt: Date }> {
-    const token = randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + AuthService.EMAIL_VERIFY_TTL_MS);
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        emailVerificationToken: hashVerificationToken(token),
-        emailVerificationExpires: expiresAt,
-      },
-    });
-    return { token, expiresAt };
+  /** A new verification link for this user (email-verification-token.ts). */
+  private mintEmailVerificationToken(userId: string): Promise<{ token: string; expiresAt: Date }> {
+    return mintEmailVerificationToken(this.prisma, userId);
   }
 
   private frontendUrl(): string {

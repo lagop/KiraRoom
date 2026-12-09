@@ -209,6 +209,7 @@ export const TENANT_MODEL_ON_ERASURE: Readonly<Record<string, "deleted" | "clean
   TenantLlmUsage: "kept",
   CopilotUsageDay: "kept", // the Copilot's daily counts and cost, no personal data
   TrialNotificationLog: "kept",
+  TenantLifecycleEmail: "kept", // which trial emails went (kind and date), no personal data
   // The salon's catalogue and settings.
   Service: "kept",
   Product: "kept",
