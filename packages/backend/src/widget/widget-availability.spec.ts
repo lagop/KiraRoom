@@ -39,7 +39,8 @@ function build(tenant: Record<string, unknown>, professionals: any[] = [{ id: "p
     professional: { findMany: jest.fn(async () => professionals) },
     location: { findMany: jest.fn(async () => []) },
     professionalLocation: { findMany: jest.fn(async () => []) },
-    service: { findMany: jest.fn(async () => []) },
+    // One service it takes online (the query asks only for those).
+    service: { findMany: jest.fn(async () => [{ id: "s1", name: "Corte", duration: 30, price: 20, currency: "EUR" }]) },
     whatsAppConnection: { findUnique: jest.fn(async () => null) },
   };
   return { service: new WidgetService(prisma), prisma };
@@ -67,10 +68,26 @@ describe("widget availability", () => {
   it("with nobody active it takes no bookings yet, and says why (audit 7 N11)", async () => {
     const config = await build({}, []).service.getPublicConfig("w1");
     expect(config.acceptsBookings).toBe(false);
-    expect(config.bookingUnavailable).toBe("no_professional");
-    expect((await build({}).service.getPublicConfig("w1")).bookingUnavailable).toBeNull();
+    expect(config.bookingReady).toBe(false);
+    expect(config.bookingUnavailable).toBe("not_ready");
+    const ready = await build({}).service.getPublicConfig("w1");
+    expect(ready.bookingUnavailable).toBeNull();
+    expect(ready.bookingReady).toBe(true);
     const readOnly = await build({ subscriptionStatus: "suspended", readOnlyUntil: new Date(Date.now() + 86_400_000) }, []).service.getPublicConfig("w1");
     expect(readOnly.bookingUnavailable).toBe("read_only");
+  });
+
+  it("with no service it takes online it is not ready either (onboarding B)", async () => {
+    const { service, prisma } = build({});
+    prisma.service.findMany = jest.fn(async () => []);
+    const config = await service.getPublicConfig("w1");
+    expect(config.bookingReady).toBe(false);
+    expect(config.acceptsBookings).toBe(false);
+    expect(config.bookingUnavailable).toBe("not_ready");
+    // What the widget shows instead of the steps.
+    expect(config.tenant.phone).toBe("+34 600 000 000");
+    const where = (prisma.service.findMany.mock.calls[0] as any[])[0].where;
+    expect(where).toMatchObject({ tenantId: "t1", isActive: true, isOnlineBookable: true });
   });
 
   it("sends image URLs, not the stored data: URLs", async () => {

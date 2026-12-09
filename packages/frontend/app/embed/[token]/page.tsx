@@ -23,7 +23,15 @@ import {
   MapPin,
   Phone,
 } from "lucide-react";
-import { appBaseUrl, formatPrice, priceOnRequest, publicImageSrc, type PublicSalonLocation } from "@/lib/salon-seo";
+import {
+  appBaseUrl,
+  formatPrice,
+  preparingOnlineBookings,
+  priceOnRequest,
+  publicImageSrc,
+  type BookingUnavailable,
+  type PublicSalonLocation,
+} from "@/lib/salon-seo";
 import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
@@ -132,8 +140,14 @@ interface WidgetConfig {
    * servers (= true).
    */
   acceptsBookings?: boolean;
-  /** Why acceptsBookings is false; "no_professional": nobody to book with yet. */
-  bookingUnavailable?: "read_only" | "no_professional" | null;
+  /**
+   * Why acceptsBookings is false; "not_ready": not set up yet (no service
+   * it takes online, or nobody to book with). Older servers said
+   * "no_professional".
+   */
+  bookingUnavailable?: BookingUnavailable;
+  /** A service it takes online and someone to book with. Absent from older servers. */
+  bookingReady?: boolean;
 }
 
 interface Slot {
@@ -479,19 +493,35 @@ export default function EmbedWidgetPage() {
       </header>
 
       <main className="max-w-3xl mx-auto p-4 sm:p-6">
-        {/* No online booking while the salon is read-only: its phone. */}
-        {!takesBookings && (
-          <div data-test="widget-booking-unavailable" className="text-center space-y-4 py-8">
-            {config.bookingUnavailable === "no_professional" ? (
-              <p className="text-gray-700">
-                <span className="block font-semibold">Este salón todavía no acepta reservas online.</span>
-                {salonPhone ? "Llama al salón para pedir cita." : "Muy pronto podrás reservar aquí tu cita."}
-              </p>
-            ) : (
-              <p className="text-gray-700">
-                Ahora mismo no se puede reservar online. Llama al salón para pedir cita.
+        {/* Not set up yet (a new salon): "preparando sus reservas online",
+            with its phone as a link when it has one. */}
+        {!takesBookings && preparingOnlineBookings(config) && (
+          <div data-test="widget-booking-not-ready" className="text-center space-y-3 py-8 text-gray-700">
+            <p>
+              <span className="block font-semibold">Este salón está preparando sus reservas online.</span>
+              Vuelve pronto.
+            </p>
+            {salonPhone && (
+              <p>
+                Mientras tanto, puedes llamar al{" "}
+                <a
+                  href={`tel:${salonPhone.replace(/\s+/g, "")}`}
+                  target="_top"
+                  className="font-semibold text-purple-700 underline hover:text-purple-900"
+                >
+                  {salonPhone}
+                </a>
+                .
               </p>
             )}
+          </div>
+        )}
+        {/* No online booking while the salon is read-only: its phone. */}
+        {!takesBookings && !preparingOnlineBookings(config) && (
+          <div data-test="widget-booking-unavailable" className="text-center space-y-4 py-8">
+            <p className="text-gray-700">
+              Ahora mismo no se puede reservar online. Llama al salón para pedir cita.
+            </p>
             {salonPhone && (
               <a
                 href={`tel:${salonPhone.replace(/\s+/g, "")}`}

@@ -100,6 +100,7 @@ import {
   salonCountry,
 } from "../clients/client-contact";
 import { isReadOnlyStatus } from "../common/guards/read-only-tenant.guard";
+import { assertSalonBookingReady } from "../public-site/booking-availability";
 import type { OnlineBookingDto, StaffBookingDto } from "./dto/book-appointment.dto";
 import { UpdateAppointmentDto } from "./dto/update-appointment.dto";
 import type { UpdateAppointmentPaymentDto } from "./dto/update-appointment-payment.dto";
@@ -508,6 +509,9 @@ export class AppointmentsService {
   ) {
     const professionalId = dto.professionalId || undefined;
     const widgetProfessionals = allowedProfessionals;
+    // A salon not set up yet (no service it takes online, or nobody to book
+    // with): one clear refusal, before anything about the service named.
+    await this.assertOnlineBookingReady(tenantId);
     await this.assertBookableOnline(tenantId, dto);
     const window = await this.onlineBookingWindow(tenantId, dto.serviceId);
     if (!window) throw new NotFoundException("Servicio no encontrado");
@@ -641,6 +645,18 @@ export class AppointmentsService {
    * (createByStaff) do not come through here: the team may book any of
    * the salon's services by hand.
    */
+  /**
+   * Refuses (403 SALON_NOT_READY, "Este salón está preparando sus reservas
+   * online. Vuelve pronto.") while the salon is not set up to take bookings
+   * online: no active service it takes online, or no active professional
+   * (public-site/booking-availability.ts). For online bookings and the
+   * public availability of the page and the widget; the team's own bookings
+   * do not come through here.
+   */
+  async assertOnlineBookingReady(tenantId: string): Promise<void> {
+    await assertSalonBookingReady(this.prisma, tenantId);
+  }
+
   private async assertBookableOnline(tenantId: string, dto: OnlineBookingDto): Promise<void> {
     const professionalId = dto.professionalId || undefined;
     const [service, professional, widget] = await Promise.all([
