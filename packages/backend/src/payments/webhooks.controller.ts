@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Post, Body, Headers, RawBodyRequest, Req, HttpCode, HttpException, HttpStatus, Logger } from "@nestjs/common";
+import { BadRequestException, Controller, Post, Body, Headers, RawBodyRequest, Req, HttpCode, HttpException, HttpStatus, Logger, Optional } from "@nestjs/common";
 import { recordChargeRefund, recordSubscriptionInvoice } from './subscription-invoices';
 import { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -15,6 +15,7 @@ import { PlatformStripeConfigService } from '../platform/platform-stripe-config.
 import { creditEmailPackFromCheckout, isEmailPackSession } from '../email-campaigns/email-packs.service';
 import { appBaseUrl } from '../common/app-base-url';
 import { livemodeOf, webhookSecretsFor } from '../platform/stripe-settings';
+import { PRODUCT_EVENTS, ProductEventsService } from '../common/telemetry/product-events.service';
 
 /**
  * The event's `livemode` read from the payload before it is verified: only
@@ -53,6 +54,8 @@ export class WebhooksController {
     private readonly messageBundles: MessageBundlesService,
     private readonly readOnlyNotices: ReadOnlyNoticeService,
     private readonly platformStripe: PlatformStripeConfigService,
+    // The activation funnel's last step (TelemetryModule is global).
+    @Optional() private readonly events?: ProductEventsService,
   ) {}
 
   // Public: Stripe never has a session. It required one, so every event got
@@ -628,11 +631,20 @@ export class WebhooksController {
 
     // D2: the first invoice with money in it marks the salon as one that
     // has paid (its trial-only email cap no longer applies).
+    // Only the update that sets it records `subscription_started`, so a
+    // repeated or later invoice never records it again.
     if ((invoice.amount_paid ?? 0) > 0) {
-      await this.prisma.tenant.updateMany({
+      const first = await this.prisma.tenant.updateMany({
         where: { id: tenant.id, firstPaidAt: null },
         data: { firstPaidAt: new Date() },
       });
+      if (first?.count === 1) {
+        this.events?.record(PRODUCT_EVENTS.SUBSCRIPTION_STARTED, tenant.id, {
+          invoiceId: invoice.id,
+          amountPaidCents: invoice.amount_paid,
+          currency: invoice.currency,
+        });
+      }
     }
 
     // Sprint 2 / 2.2 — a successful payment after past_due /

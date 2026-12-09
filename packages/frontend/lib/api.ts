@@ -15,6 +15,7 @@ import type {
 import type { CreateClientPayload, UpdateClientPayload } from "./client-form";
 import type { RefundableSaleLine } from "./payments-format";
 import type { InvoiceIssuerStatus } from "./invoice-issuer";
+import type { ActivationFunnel } from "./console-activation";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
 import { apiErrorMessage } from "./api-error-message";
@@ -5690,6 +5691,11 @@ class ApiClient implements ApiClientInterface {
   /** "Esta semana" in the console (audit 8 D12). */
   async getSaasWeekly(): Promise<any> {
     return this.request("/saas/weekly");
+  }
+
+  /** «Activación» in the console: the funnel from signup to the first payment. */
+  async getPlatformActivation(): Promise<ActivationFunnel> {
+    return this.request("/platform/activation");
   }
 
   /** KiraRoom's plan invoices to the salons (a copy of Stripe's), newest first. */
