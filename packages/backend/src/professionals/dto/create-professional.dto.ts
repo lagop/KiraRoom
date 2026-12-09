@@ -14,10 +14,11 @@ export class CreateProfessionalDto {
   @IsNotEmpty({ message: 'Escribe el nombre del profesional.' })
   firstName: string;
 
-  @ApiProperty({ description: 'Last name' })
+  /** Optional: left out or blank is stored as "" (the onboarding wizard's "Apellidos (opcional)"). */
+  @ApiProperty({ description: 'Last name (optional; stored as "" when left out)', required: false })
   @IsString({ message: 'Los apellidos no son válidos.' })
-  @IsNotEmpty({ message: 'Escribe los apellidos del profesional.' })
-  lastName: string;
+  @IsOptional()
+  lastName?: string;
 
   // In Spanish: the onboarding's professional step shows it as it comes
   // ("email must be an email" reached the owner; O14).

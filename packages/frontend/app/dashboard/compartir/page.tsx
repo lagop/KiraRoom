@@ -14,6 +14,7 @@ import {
   Printer,
   Image as ImageIcon,
   QrCode,
+  UserPlus,
 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
@@ -29,23 +30,11 @@ import {
   shareMessage,
   whatsappShareUrl,
 } from "@/lib/share-page";
-import { downloadQrPng, downloadQrSvg, qrSvg, saveBlob, socialImage } from "@/lib/share-download";
+import { downloadQrPng, downloadQrSvg, saveBlob, socialImage } from "@/lib/share-download";
+import { BookingQr as Qr } from "@/components/share/BookingQr";
+import { TEST_BOOKING_EXPLAINER, TestBookingForm } from "../_components/onboarding/TestBookingForm";
 
 type Named = { id: string; label: string };
-
-/** A QR code drawn in the browser from the address. */
-function Qr({ url, className }: { url: string; className?: string }) {
-  const [svg, setSvg] = useState("");
-  useEffect(() => {
-    let alive = true;
-    qrSvg(url).then((s) => alive && setSvg(s));
-    return () => {
-      alive = false;
-    };
-  }, [url]);
-  // The SVG comes from the qrcode library, not from user input.
-  return <div className={className} aria-label={`Código QR de ${url}`} dangerouslySetInnerHTML={{ __html: svg }} />;
-}
 
 const card = "rounded-xl border border-gray-200 bg-white p-5";
 const btn =
@@ -60,6 +49,7 @@ export default function SharePage() {
   const [social, setSocial] = useState<{ blob: Blob; href: string } | null>(null);
   const [professionals, setProfessionals] = useState<Named[]>([]);
   const [services, setServices] = useState<Named[]>([]);
+  const [testOpen, setTestOpen] = useState(false);
 
   useEffect(() => {
     setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
@@ -191,7 +181,13 @@ export default function SharePage() {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <a href={whatsappShareUrl(info.name, info.url)} target="_blank" rel="noreferrer" className={btn}>
+          <a
+            href={whatsappShareUrl(info.name, info.url)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => shared("link_share")}
+            className={btn}
+          >
             <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
           </a>
           <a href={emailShareUrl(info.name, info.url)} className={btn}>
@@ -207,6 +203,29 @@ export default function SharePage() {
           Pon este enlace en tu perfil de Instagram, en tu ficha de Google y en tu estado de WhatsApp.
         </p>
       </section>
+
+      {/* Try it as a client would: the test booking (owners and admins, who
+          may create it), also in «Más ajustes» and the wizard's last screen. */}
+      {manager && (
+        <section className={card}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-gray-900">Hacer una reserva de prueba</h2>
+              <p className="mt-1 text-sm text-gray-600">{TEST_BOOKING_EXPLAINER}</p>
+            </div>
+            {!testOpen && (
+              <button type="button" className={`${btn} shrink-0`} onClick={() => setTestOpen(true)}>
+                <UserPlus className="h-4 w-4" /> Hacer una reserva de prueba
+              </button>
+            )}
+          </div>
+          {testOpen && (
+            <div className="mt-4">
+              <TestBookingForm showExplainer={false} />
+            </div>
+          )}
+        </section>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* 2. The QR code */}

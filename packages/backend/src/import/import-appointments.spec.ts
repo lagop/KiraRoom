@@ -124,6 +124,23 @@ describe("appointment import", () => {
     expect(out.preview[0].errors[0].msg).toBe('"Carmen" puede ser varios (Carmen Sánchez, Carmen Ruiz): pon el nombre completo en el archivo');
   });
 
+  // The onboarding wizard lets apellidos be left blank (stored as "").
+  it("matches a professional with no apellidos by first name, and names her without a trailing space", async () => {
+    const p = prisma({
+      professionals: [
+        { id: "p-ana", firstName: "Ana", lastName: "" },
+        { id: "p-carmen", firstName: "Carmen", lastName: "Sánchez" },
+      ],
+    });
+    const out: any = await new ImportService(p).dryRunAppointments(
+      "t1",
+      HEADER + `${day(2)};10:00;Lucía López;600000001;Corte mujer;ana;\n`,
+      "agenda.csv",
+    );
+    expect(out.preview[0].errors).toEqual([]);
+    expect(out.preview[0].data.professional).toBe("Ana");
+  });
+
   it("needs no professional column when the salon has only one", async () => {
     const p = prisma({ professionals: [{ id: "p-only", firstName: "Marta", lastName: "Gil" }] });
     const out: any = await new ImportService(p).commitAppointments(

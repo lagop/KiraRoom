@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useOnboardingState } from "./useOnboardingState";
-import { Loader2, Check, AlertCircle, Building2, Scissors, Clock, Upload, LogOut } from "lucide-react";
+import { Loader2, Check, AlertCircle, Building2, Scissors, Clock, Upload, LogOut, FileSpreadsheet } from "lucide-react";
 import { signOut } from "@/lib/sign-out";
 import { getCurrentUser } from "@/lib/utils";
-import { customServiceProblem, salonHoursFromProfessional } from "@/lib/onboarding-wizard";
+import {
+  WIZARD_IMPORT_HREF,
+  contactEmailToSave,
+  customServiceProblem,
+  salonHoursFromProfessional,
+  selfProfessional,
+  workspaceBusinessProblem,
+} from "@/lib/onboarding-wizard";
 import { useTranslations } from "@/lib/use-translation";
 import apiClient from "@/lib/api";
 import { CanaryTimezoneHint } from "@/components/settings/CanaryTimezoneHint";
@@ -232,28 +240,27 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
     setError(null);
     // The logo is optional on purpose: requiring it here blocked the
     // whole dashboard behind an image upload. It stays in the optional
-    // branding step of the checklist.
-    if (!name.trim() || !street.trim() || !city.trim() || !phone.trim()) {
-      setError("Rellena el nombre, la dirección y el teléfono para continuar.");
+    // branding step of the checklist. The postcode and the contact email
+    // are optional too (workspaceBusinessProblem): a postcode that is
+    // written is still checked, and a blank email is the signed-in one.
+    const problem = workspaceBusinessProblem({ name, street, city, phone, postalCode, email });
+    if (problem) {
+      setError(problem);
       return;
     }
-    if (!/^\d{5}$/.test(postalCode.replace(/\s+/g, ""))) {
-      setError("Escribe el código postal del salón (5 números).");
-      return;
-    }
-    if (!EMAIL_RE.test(email.trim())) {
-      setError("Escribe un email de contacto válido para el salón.");
-      return;
-    }
+    const contactEmail = contactEmailToSave(email, getCurrentUser()?.email);
     setSubmitting(true);
     try {
       await apiClient.updateTenant({
         name: name.trim(),
         street: street.trim(),
         city: city.trim(),
+        // "" clears it (the server stores null).
         postalCode: postalCode.replace(/\s+/g, ""),
         phone: phone.trim(),
-        email: email.trim(),
+        // Never blank while there is a signed-in address: left out, the
+        // salon's page and aviso legal would have no email.
+        ...(contactEmail ? { email: contactEmail } : {}),
         logo: logo.trim(),
       } as any);
       await onDone();
@@ -279,12 +286,12 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
         <Field label="Teléfono" value={phone} onChange={setPhone} required type="tel" />
         <Field label="Dirección" value={street} onChange={setStreet} required className="md:col-span-2" />
         <Field label="Ciudad" value={city} onChange={setCity} required />
-        <Field label="Código postal" value={postalCode} onChange={setPostalCode} required placeholder="28001" />
+        <Field label="Código postal (opcional)" value={postalCode} onChange={setPostalCode} placeholder="28001" />
         <div className="md:col-span-2">
-          <Field label="Email de contacto del salón" value={email} onChange={setEmail} required type="email" />
+          <Field label="Email de contacto del salón (opcional)" value={email} onChange={setEmail} type="email" />
           <p className="mt-1 text-xs text-slate-500">
             Se muestra en tu web y en el aviso legal, para que tus clientas puedan escribirte. Puede ser distinto del
-            email con el que entras.
+            email con el que entras. Si lo dejas vacío, usaremos el tuyo.
           </p>
         </div>
         <LogoUpload value={logo} onChange={setLogo} className="md:col-span-2" />
@@ -423,6 +430,21 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
           />
         </div>
       </div>
+      {/* Coming from another program: its services file instead. The
+          overlay leaves the importer uncovered and shows a way back
+          (OnboardingHost); once a service exists this step is done. */}
+      <div className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-3">
+        <FileSpreadsheet className="mt-0.5 h-5 w-5 flex-shrink-0 text-violet-600" aria-hidden="true" />
+        <div className="text-sm text-slate-700">
+          <p className="font-medium text-slate-900">¿Vienes de otro programa?</p>
+          <p className="mt-0.5">
+            Sube su exportación (CSV o Excel) y te ahorras escribirlos.{" "}
+            <Link href={WIZARD_IMPORT_HREF} className="font-medium text-violet-700 underline">
+              Importa tus servicios
+            </Link>
+          </p>
+        </div>
+      </div>
       <ErrorBanner message={error} />
       <div className="flex justify-end">
         <StepSubmitButton submitting={submitting} label="Guardar y continuar" />
@@ -441,6 +463,32 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  // "Soy yo quien atiende": the signed-in user's name (and email: creating a
+  // professional sends no invitation or access email, and giving them panel
+  // access later refuses an address that already has an account).
+  const [isMe, setIsMe] = useState(false);
+  const [me, setMe] = useState<ReturnType<typeof selfProfessional> | null>(null);
+  useEffect(() => {
+    apiClient
+      .getMe()
+      .then((u) => setMe(selfProfessional(u)))
+      .catch(() => setMe(null));
+  }, []);
+
+  function toggleIsMe(checked: boolean) {
+    setIsMe(checked);
+    const self = me ?? selfProfessional({ email: getCurrentUser()?.email });
+    if (checked) {
+      if (self.firstName) setFirstName(self.firstName);
+      setLastName(self.lastName);
+      if (!email.trim() && self.email) setEmail(self.email);
+    } else {
+      // Only what the box filled in.
+      if (firstName === self.firstName) setFirstName("");
+      if (lastName === self.lastName) setLastName("");
+      if (self.email && email.trim() === self.email) setEmail("");
+    }
+  }
   // Monday to Friday, 09:00 to 19:00 until the salon changes it; a day can
   // have several shifts (jornada partida).
   const [schedule, setSchedule] = useState<WeeklySchedule>(defaultSchedule);
@@ -498,8 +546,9 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!firstName.trim() || !lastName.trim()) {
-      setError("Rellena nombre y apellidos del profesional.");
+    // Apellidos are optional: a salon with one person often has none to give.
+    if (!firstName.trim()) {
+      setError("Escribe el nombre del profesional.");
       return;
     }
     // Refused here, before saving, as the server would: no working day, a
@@ -580,9 +629,24 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
         title={t("onboarding.schedule_set.title")}
         desc={t("onboarding.schedule_set.desc")}
       />
+      <label className="flex items-start gap-2 rounded-md border border-violet-100 bg-violet-50/50 px-3 py-2 text-sm text-slate-800">
+        <input
+          type="checkbox"
+          className="mt-0.5"
+          checked={isMe}
+          disabled={submitting}
+          onChange={(e) => toggleIsMe(e.target.checked)}
+        />
+        <span>
+          <span className="font-medium">Soy yo quien atiende</span>
+          <span className="block text-xs text-slate-500">
+            Usamos tu nombre. Podrás añadir más profesionales después, en Equipo.
+          </span>
+        </span>
+      </label>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Field label="Nombre" value={firstName} onChange={setFirstName} required />
-        <Field label="Apellidos" value={lastName} onChange={setLastName} required />
+        <Field label="Apellidos (opcional)" value={lastName} onChange={setLastName} />
         <Field
           label="Email (opcional)"
           value={email}

@@ -163,7 +163,9 @@ export class AdminProfessionalsService {
         data: {
           tenantId: professionalData.tenantId,
           firstName: professionalData.firstName,
-          lastName: professionalData.lastName,
+          // Optional (the wizard's "Apellidos (opcional)"); the column is not
+          // nullable, and every "firstName lastName" trims or tolerates "".
+          lastName: (professionalData.lastName ?? "").trim(),
           email: professionalData.email,
           phone: professionalData.phone,
           profileImage: professionalData.profileImage,
@@ -469,7 +471,7 @@ export class AdminProfessionalsService {
 
     return {
       professionalId: professional.id,
-      name: `${professional.firstName} ${professional.lastName}`,
+      name: `${professional.firstName} ${professional.lastName}`.trim(),
       workingHours: professional.workingHours,
       availability: professional.availability,
       upcomingAppointments: professional.appointments,

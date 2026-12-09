@@ -448,7 +448,7 @@
     },
     "workspace_business": {
       "title": "Identidad del negocio",
-      "desc": "Completa nombre, dirección, teléfono y logo para que tu sitio público se vea profesional."
+      "desc": "Completa el nombre, la dirección y el teléfono del salón para tu página de reservas. El logo es opcional: puedes añadirlo después."
     },
     "service_create": {
       "title": "Crea tu primer servicio",
