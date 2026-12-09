@@ -19,6 +19,7 @@ import { ChannelRegistry } from './channels/channel.registry';
 import { SalonToolsService, SALON_TOOLS, executeSalonTool } from './tools/salon-tools';
 import { AppointmentsService } from '../appointments/appointments.service';
 import { isReadOnlyStatus } from '../common/guards/read-only-tenant.guard';
+import { salonBookingReady } from '../public-site/booking-availability';
 import { logId } from './log-id';
 import { asksForPerson, AttentionReason, ReceptionistInboxService } from './inbox/receptionist-inbox.service';
 import { AI_USAGE_SELECT, aiUsageThisMonth } from '../common/ai-usage/ai-monthly-usage';
@@ -107,6 +108,24 @@ export class VirtualReceptionistService {
           content: this.unavailableText(salon),
           provider: LLMProvider.SYSTEM,
           model: 'salon-unavailable',
+          responseTime: Date.now() - startTime,
+          requiresHandoff: false,
+          intent: ChatIntent.OTHER,
+        };
+      }
+
+      // A salon not set up yet (no service it takes online, or nobody to
+      // book with; public-site/booking-availability.ts): nothing to book or
+      // to tell about, so a fixed message, on every channel (web chat,
+      // WhatsApp, Instagram, Messenger, Telegram all come through here).
+      // No model call, nothing counted, no conversation kept.
+      if (salon && !(await this.bookingReady(dto.salonId))) {
+        this.logger.log(`Salon ${dto.salonId} is not set up for bookings yet; fixed reply (${who})`);
+        return {
+          id: 'salon-not-ready',
+          content: this.notReadyText(salon),
+          provider: LLMProvider.SYSTEM,
+          model: 'salon-not-ready',
           responseTime: Date.now() - startTime,
           requiresHandoff: false,
           intent: ChatIntent.OTHER,
@@ -576,6 +595,30 @@ export class VirtualReceptionistService {
   private unavailableText(salon: SalonContact | null): string {
     const base = salon?.language === 'en' ? 'I cannot help you here right now.' : 'Ahora mismo no puedo atenderte por aquí.';
     return base + this.callSalonSentence(salon);
+  }
+
+  /**
+   * Whether the salon is set up to take bookings online. A failed lookup
+   * counts as ready: the receptionist answers as before rather than going
+   * quiet on a database hiccup.
+   */
+  private async bookingReady(tenantId: string): Promise<boolean> {
+    try {
+      return await salonBookingReady(this.prisma, tenantId);
+    } catch (err) {
+      this.logger.warn(`Booking readiness not checked for ${tenantId}: ${(err as Error).message}`);
+      return true;
+    }
+  }
+
+  /** A salon not set up for bookings yet: what the receptionist says instead. */
+  notReadyText(salon: SalonContact | null): string {
+    if (salon?.language === 'en') {
+      return 'Hi, the salon is still getting its online booking ready.' + (salon.phone ? ` You can call ${salon.phone}.` : '');
+    }
+    return (
+      'Hola, el salón todavía está preparando sus reservas online.' + (salon?.phone ? ` Puedes llamar al ${salon.phone}.` : '')
+    );
   }
 
   /** The model failed. No "contáctanos directamente" without saying how. */

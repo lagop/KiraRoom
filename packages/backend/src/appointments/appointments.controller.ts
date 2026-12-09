@@ -138,6 +138,9 @@ export class AppointmentsController {
     // The salon's own staff may book at short notice by hand; everyone else
     // is offered only what an online booking will accept.
     const { staff } = await this.publicViewer.resolve(req, tenantId);
+    // The page and the widget of a salon not set up yet show no form; a
+    // client asking anyway is told why (SALON_NOT_READY), not "no times".
+    if (!staff) await this.appointmentsService.assertOnlineBookingReady(tenantId);
     return this.appointmentsService.getAvailableSlots(
       tenantId,
       new Date(date),

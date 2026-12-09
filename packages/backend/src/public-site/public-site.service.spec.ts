@@ -87,7 +87,7 @@ function makeService({
     },
     service: {
       findMany: jest.fn(async () => [
-        { id: "s1", name: "Corte", description: null, duration: 30, price: { toString: () => "18.5", valueOf: () => 18.5 }, currency: "EUR", category: "hair" },
+        { id: "s1", name: "Corte", description: null, duration: 30, price: { toString: () => "18.5", valueOf: () => 18.5 }, currency: "EUR", category: "hair", isOnlineBookable: true },
       ]),
     },
     professional: {
@@ -173,6 +173,7 @@ describe("PublicSiteService.getPage", () => {
         price: 18.5,
         currency: "EUR",
         category: "hair",
+        isOnlineBookable: true,
         // The salon has not connected Stripe: nothing to pay online.
         onlinePayment: { mode: "none", totalCents: 1850, depositCents: null, depositRequired: false, canPayFull: false },
       },
@@ -393,8 +394,33 @@ describe("PublicSiteService.getPage", () => {
     t.prisma.professional.findMany.mockResolvedValue([]);
     const page = await t.svc.getPage("x");
     expect(page.acceptsBookings).toBe(false);
-    expect(page.bookingUnavailable).toBe("no_professional");
-    expect((await makeService().svc.getPage("x")).bookingUnavailable).toBeNull();
+    expect(page.bookingReady).toBe(false);
+    expect(page.bookingUnavailable).toBe("not_ready");
+    const ready = await makeService().svc.getPage("x");
+    expect(ready.bookingUnavailable).toBeNull();
+    expect(ready.bookingReady).toBe(true);
+  });
+
+  it("is not ready without a service it takes online, even with someone to book with (onboarding B)", async () => {
+    for (const services of [[], [{ id: "s1", name: "Corte", duration: 30, price: 20, currency: "EUR", category: "hair", isOnlineBookable: false }]]) {
+      const t = makeService();
+      t.prisma.service.findMany.mockResolvedValue(services as any);
+      const page = await t.svc.getPage("x");
+      expect(page.bookingReady).toBe(false);
+      expect(page.acceptsBookings).toBe(false);
+      expect(page.bookingUnavailable).toBe("not_ready");
+      // The rest of the page stays: name, phone, address, team.
+      expect(page.name).toBe("Salón Luna");
+      expect(page.phone).toBe("+34 600 000 000");
+      expect(page.professionals).toHaveLength(1);
+    }
+  });
+
+  it("a read-only salon says read_only, ready or not", async () => {
+    const inPeriod = new Date(Date.now() + 10 * 86_400_000);
+    const t = makeService({ tenant: { subscriptionStatus: "cancelled", readOnlyUntil: inPeriod } });
+    t.prisma.professional.findMany.mockResolvedValue([]);
+    expect((await t.svc.getPage("x")).bookingUnavailable).toBe("read_only");
   });
 
   it("is indexable only once the owner has confirmed their email (D1)", async () => {

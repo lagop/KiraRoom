@@ -8,7 +8,7 @@ import { FeatureFlagService } from "../common/feature-flags/feature-flag.service
 import { publicPrice, publicPriceSettings } from "../common/public-price";
 import { frameAncestorOrigins } from "./frame-origins";
 import { publicPageGone } from "../common/guards/read-only-tenant.guard";
-import { bookingUnavailableReason } from "../public-site/booking-availability";
+import { bookingUnavailableReason, isBookingReady } from "../public-site/booking-availability";
 import { publicImageUrl } from "../public-site/public-images";
 import { publicProfessionals } from "../public-site/public-professional";
 import { ownPrivacyPolicyUrl } from "../public-site/public-site.service";
@@ -273,6 +273,11 @@ export class WidgetService {
       await clientLocations(this.prisma as any, widget.tenantId, this.featureFlags),
       allProfessionals.map((p) => p.id),
     );
+    const bookingReady = isBookingReady({
+      onlineServices: allServices.length,
+      activeProfessionals: allProfessionals.length,
+    });
+    const unavailable = bookingUnavailableReason(widget.tenant.subscriptionStatus, bookingReady);
     return {
       tenant: {
         id: widget.tenant.id,
@@ -295,9 +300,11 @@ export class WidgetService {
       // False while the salon is read-only (trial ended, cancelled,
       // suspended), as on its public page: the booking would be refused at
       // the end, so the widget says to phone the salon instead.
-      // Or while nobody on the widget is active: nothing to book (audit 7 N11).
-      acceptsBookings: bookingUnavailableReason(widget.tenant.subscriptionStatus, allProfessionals.length) === null,
-      bookingUnavailable: bookingUnavailableReason(widget.tenant.subscriptionStatus, allProfessionals.length),
+      // Or while it is not set up yet (booking-availability.ts): no service
+      // it takes online, or nobody active, among what this widget offers.
+      acceptsBookings: unavailable === null,
+      bookingReady,
+      bookingUnavailable: unavailable,
       widget: {
         id: widget.id,
         name: widget.name,

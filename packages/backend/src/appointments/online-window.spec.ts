@@ -98,6 +98,8 @@ describe("GET /appointments/available-slots", () => {
   function controller(staff: boolean) {
     const svc = build();
     const spy = jest.spyOn(svc, "getAvailableSlots").mockResolvedValue([] as any);
+    // A salon set up to take bookings (public-site/booking-availability.spec.ts covers the rest).
+    jest.spyOn(svc, "assertOnlineBookingReady").mockResolvedValue(undefined);
     const viewer: any = { resolve: async () => ({ tenantId: TENANT, staff }) };
     return { controller: new AppointmentsController(svc, viewer, {} as any), spy };
   }
