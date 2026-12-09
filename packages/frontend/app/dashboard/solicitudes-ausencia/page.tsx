@@ -303,7 +303,7 @@ export default function TimeOffRequestsPage() {
             ))}
           </ul>
           <p className="text-xs text-gray-500">
-            Una ausencia aprobada se cambia o se elimina desde la ficha del profesional.
+            Una ausencia aprobada se cambia o se elimina en Profesionales, con el botón «Horario y ausencias» de cada profesional.
           </p>
         </section>
       )}

@@ -873,7 +873,7 @@
       "topServices": "Servicios más vendidos",
       "noServices": "Sin citas",
       "unassigned": "Sin local asignado",
-      "unassignedHint": "Citas cuyo profesional no tiene un local principal: asígnale uno en Profesionales para repartirlas.",
+      "unassignedHint": "Citas cuyo profesional no tiene un local principal: asígnale uno en Profesionales › «Horario y ausencias» para repartirlas.",
       "attributionNote": "Cada cita cuenta en su local; si no tiene, en el local principal de su profesional. La ocupación usa el horario de los profesionales de cada local.",
       "revenueHint": "Importe de las citas cobradas (no canceladas) con fecha en el período.",
       "occupancyHint": "Minutos reservados sobre minutos de trabajo según el horario de los profesionales del local.",
