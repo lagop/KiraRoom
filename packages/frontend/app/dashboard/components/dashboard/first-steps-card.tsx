@@ -163,7 +163,12 @@ export function FirstStepsCard() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt(t("firstSteps.copy"), info.url);
+      // No clipboard (an old browser or an embedded view): show it to copy by hand.
+      try {
+        window.prompt(t("firstSteps.copy"), info.url);
+      } catch {
+        /* nothing else to do: the link is on Compartir */
+      }
     }
   };
 
