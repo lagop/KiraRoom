@@ -5,6 +5,12 @@
  */
 import {
   checklistStartsOpen,
+  nextDay,
+  completionCardStep,
+  contactEmailToSave,
+  overlayUncoveredRoute,
+  selfProfessional,
+  workspaceBusinessProblem,
   onboardingSettled,
   pendingChecklistSteps,
   salonHoursFromProfessional,
@@ -68,7 +74,7 @@ check(
 check("wizard not finished: never settled", onboardingSettled({ ...base, finishedAt: null, checklistDismissed: true }), false);
 check("no data yet: not settled", onboardingSettled(null), false);
 
-check("opens on the home the first time", checklistStartsOpen("/dashboard", false), true);
+check("starts folded on the home too (Primeros pasos is the guide there)", checklistStartsOpen("/dashboard", false), false);
 check("stays folded on the home once folded", checklistStartsOpen("/dashboard", true), false);
 check("starts folded elsewhere", checklistStartsOpen("/dashboard/pos", false), false);
 
@@ -127,6 +133,57 @@ check("no professional week: 09:00 to 20:00", noWeek.saturday.shifts, [{ start: 
 const closed = defaultSchedule();
 for (const k of Object.keys(closed) as Array<keyof typeof closed>) closed[k] = { works: false, shifts: [] };
 check("a week with no working day falls back too", salonHoursFromProfessional(closed).friday.shifts, [{ start: "09:00", end: "20:00" }]);
+
+// The completion card: only after finishing in this session, once.
+const pending = { wizardPending: true, finishedAt: null };
+const done = { wizardPending: false, finishedAt: "2026-12-09T10:00:00.000Z" };
+check("pending: remembered, no card", completionCardStep(false, pending), { sawPending: true, open: false });
+check("finished after being pending: card opens", completionCardStep(true, done), { sawPending: false, open: true });
+check("finished on load (a reload): no card", completionCardStep(false, done), { sawPending: false, open: false });
+const afterOpen = completionCardStep(true, done);
+check("never twice: the next refetch keeps it closed", completionCardStep(afterOpen.sawPending, done).open, false);
+check(
+  "read-only or impersonated (not pending, not finished): nothing",
+  completionCardStep(true, { wizardPending: false, finishedAt: null }),
+  { sawPending: true, open: false },
+);
+
+// The importer is left uncovered by the overlay.
+check("import page uncovered", overlayUncoveredRoute("/dashboard/clients/import"), true);
+check("import page with a trailing slash", overlayUncoveredRoute("/dashboard/clients/import/"), true);
+check("clients list still covered", overlayUncoveredRoute("/dashboard/clients"), false);
+check("home still covered", overlayUncoveredRoute("/dashboard"), false);
+check("no path: covered", overlayUncoveredRoute(null), false);
+
+// Step 1: logo, postcode and email optional.
+const identity = { name: "Salón Luz", street: "Calle Mayor 1", city: "Madrid", phone: "600000000", postalCode: "", email: "" };
+check("no postcode and no email: fine", workspaceBusinessProblem(identity), null);
+check("a 5-digit postcode: fine", workspaceBusinessProblem({ ...identity, postalCode: "28 001" }), null);
+check(
+  "a wrong postcode is still refused",
+  workspaceBusinessProblem({ ...identity, postalCode: "2800" }),
+  "El código postal tiene que tener 5 números. Si no lo sabes ahora, déjalo vacío.",
+);
+check("a wrong email is refused", /email de contacto/.test(workspaceBusinessProblem({ ...identity, email: "ana@" }) ?? ""), true);
+check("name, address and phone still required", /Rellena/.test(workspaceBusinessProblem({ ...identity, phone: " " }) ?? ""), true);
+check("blank email falls back to the signed-in one", contactEmailToSave("  ", "ana@salon.test"), "ana@salon.test");
+check("a written email wins", contactEmailToSave(" info@salon.test ", "ana@salon.test"), "info@salon.test");
+check("no fallback: blank", contactEmailToSave("", null), "");
+
+// "Soy yo quien atiende".
+check(
+  "the signed-in user's name and email",
+  selfProfessional({ firstName: " Ana ", lastName: "Gil", email: "ana@salon.test" }),
+  { firstName: "Ana", lastName: "Gil", email: "ana@salon.test" },
+);
+check("no last name: empty string", selfProfessional({ firstName: "Ana", lastName: null }).lastName, "");
+check("nobody: all empty", selfProfessional(null), { firstName: "", lastName: "", email: "" });
+
+// The test booking's default date: tomorrow in the salon's calendar.
+check("next day: plain", nextDay("2026-12-10"), "2026-12-11");
+check("next day: end of month", nextDay("2026-11-30"), "2026-12-01");
+check("next day: end of year", nextDay("2026-12-31"), "2027-01-01");
+check("next day: leap day", nextDay("2028-02-28"), "2028-02-29");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

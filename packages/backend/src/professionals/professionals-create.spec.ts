@@ -1,4 +1,8 @@
+import { plainToInstance } from "class-transformer";
+import { validateSync } from "class-validator";
 import { ProfessionalsController } from "./professionals.controller";
+import { CreateProfessionalDto } from "./dto/create-professional.dto";
+import { CreateProfessionalDto as AdminCreateProfessionalDto } from "../admin/professionals/dto/create-professional.dto";
 import { ProfessionalsService } from "./professionals.service";
 import { AdminProfessionalsService } from "../admin/professionals/professionals.service";
 
@@ -84,6 +88,19 @@ describe("POST /professionals", () => {
     expect(prisma.$executeRaw).toHaveBeenCalledTimes(1);
   });
 
+  // The onboarding wizard's "Apellidos (opcional)".
+  it("a professional without apellidos is stored with an empty last name", async () => {
+    const { controller, calls } = setup();
+    await controller.create(OWNER, { firstName: "Ana", email: "ana@salon.test" } as any);
+    expect(calls[0].data.lastName).toBe("");
+  });
+
+  it("blank apellidos are stored as an empty string too", async () => {
+    const { controller, calls } = setup();
+    await controller.create(OWNER, { firstName: "Ana", lastName: "   ", email: "ana@salon.test" } as any);
+    expect(calls[0].data.lastName).toBe("");
+  });
+
   it("nobody becomes the salon's owner through the API", async () => {
     const { controller, calls } = setup();
     await controller.create(OWNER, { firstName: "Ana", lastName: "García", email: "ana@salon.test", isOwner: true } as any);
@@ -106,5 +123,35 @@ describe("PUT /professionals/:id", () => {
     expect(prisma.user.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: { isActive: false, tokenVersion: { increment: 1 } } }),
     );
+  });
+});
+
+describe("CreateProfessionalDto: apellidos optional", () => {
+  for (const [name, Dto] of [
+    ["POST /professionals", CreateProfessionalDto],
+    ["POST /admin/professionals (the panel and the wizard)", AdminCreateProfessionalDto],
+  ] as const) {
+    describe(name, () => {
+      const base = { firstName: "Ana", email: "ana@salon.test" };
+      const errorsOn = (body: Record<string, unknown>) =>
+        validateSync(plainToInstance(Dto as any, body) as object).map((e) => e.property);
+
+      it("accepts a body without lastName", () => {
+        expect(errorsOn(base)).toEqual([]);
+      });
+
+      it("accepts an empty lastName", () => {
+        expect(errorsOn({ ...base, lastName: "" })).toEqual([]);
+      });
+
+      it("still refuses a lastName that is not text", () => {
+        expect(errorsOn({ ...base, lastName: 42 })).toEqual(["lastName"]);
+      });
+    });
+  }
+
+  it("the first name is still required", () => {
+    const errors = validateSync(plainToInstance(CreateProfessionalDto, { email: "ana@salon.test" }) as object);
+    expect(errors.map((e) => e.property)).toContain("firstName");
   });
 });

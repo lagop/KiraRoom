@@ -2950,6 +2950,11 @@ class ApiClient implements ApiClientInterface {
     return this.request(`/auth/verify-email?token=${encodeURIComponent(token)}`);
   }
 
+  /** The signed-in panel user (GET /auth/me): the wizard's "Soy yo quien atiende" takes the name from here. */
+  async getMe(): Promise<{ id: string; email: string; firstName?: string | null; lastName?: string | null; role: string }> {
+    return this.request("/auth/me");
+  }
+
   /** Whether the signed-in user's email is confirmed (the panel's notice). */
   async getEmailVerification(): Promise<{
     verified: boolean;

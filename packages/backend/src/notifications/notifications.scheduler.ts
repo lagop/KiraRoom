@@ -263,7 +263,8 @@ export class NotificationsScheduler {
     kind: ReminderKind,
     firstAttempt: boolean,
   ): Promise<ChannelOutcome> {
-    const professionalName = `${appointment.professional.firstName} ${appointment.professional.lastName}`;
+    // Trimmed: apellidos are optional (""), and "con Ana ." read badly.
+    const professionalName = `${appointment.professional.firstName} ${appointment.professional.lastName}`.trim();
 
     // In-app, once: a retry is for the external channels.
     if (firstAttempt) {
@@ -355,7 +356,7 @@ export class NotificationsScheduler {
         clientName: `${appointment.client.firstName} ${appointment.client.lastName}`,
         clientEmail: email,
         serviceName: appointment.service.name,
-        professionalName: `${appointment.professional.firstName} ${appointment.professional.lastName}`,
+        professionalName: `${appointment.professional.firstName} ${appointment.professional.lastName}`.trim(),
         date: appointment.scheduledDate.toISOString().split('T')[0],
         time: appointment.scheduledTime,
         salonName: appointment.tenant.name,

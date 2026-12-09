@@ -448,7 +448,7 @@
     },
     "workspace_business": {
       "title": "Business identity",
-      "desc": "Fill in name, address, phone and logo so your public site looks professional."
+      "desc": "Fill in the salon's name, address and phone for your booking page. The logo is optional: you can add it later."
     },
     "service_create": {
       "title": "Create your first service",
