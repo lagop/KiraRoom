@@ -1396,11 +1396,15 @@ export default function SalonBookingPage({
           {/* Salon Information Section. Every service with its price and
               every professional are in the HTML (no "show more" that only
               renders on click): this is what a search engine reads. */}
+          {/* A salon still setting up has none of it yet: no empty
+              «Acerca de» and «Nuestros servicios» headings. */}
+          {(services.length > 0 || hoursRows.length > 0 || listedProfessionals.length > 0 || !!initialData.cancellationPolicy) && (
           <section className="mt-8 bg-white rounded-2xl shadow-lg p-4 sm:p-8">
             <h2 className="text-xl font-bold text-purple-900 mb-4">
               {t("sites.about", { name: salonData.name })}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {services.length > 0 && (
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">
                   {t("sites.ourServices")}
@@ -1444,6 +1448,7 @@ export default function SalonBookingPage({
                   ))}
                 </ul>
               </div>
+              )}
 
               <div className="space-y-6">
                 {hoursRows.length > 0 && (
@@ -1512,6 +1517,7 @@ export default function SalonBookingPage({
               </div>
             </div>
           </section>
+          )}
 
           {/* Professional Team Section */}
           {listedProfessionals.length > 0 && (
