@@ -24,7 +24,7 @@ const CUT = "33333333-3333-4333-8333-333333333333"; // 30 min
 const COLOUR = "44444444-4444-4444-8444-444444444444"; // 60 min
 const ELSEWHERE = "55555555-5555-4555-8555-555555555555"; // another salon's service
 const CLIENT = "66666666-6666-4666-8666-666666666666";
-const DAY = "2026-12-07"; // a Monday, in the future
+const DAY = "2030-12-02"; // a Monday, in the future (2026-12-07 went past)
 const MON_9_TO_17 = [{ day: "monday", openTime: "09:00", closeTime: "17:00" }];
 
 const STAFF = { id: "u-me", role: "staff", tenantId: TENANT };

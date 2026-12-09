@@ -99,7 +99,10 @@ export default function ProductsPage() {
       lowStockAlert: parseInt(formData.get('lowStockAlert') as string, 10) || 5,
       category: formData.get('category') || undefined,
       trackInventory: true,
-      isActive: true,
+      // A new product goes on sale; an edit keeps what the salon chose. It
+      // used to send true on every save, so editing a deactivated product
+      // put it back in the till without anyone asking.
+      isActive: editingProduct ? formData.get('isActive') === 'on' : true,
     }
 
     setSaving(true)
@@ -386,6 +389,12 @@ export default function ProductsPage() {
                     />
                   </div>
                 </div>
+                {editingProduct && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="isActive" defaultChecked={editingProduct.isActive} className="h-4 w-4" />
+                    A la venta en la caja
+                  </label>
+                )}
               </div>
               <div className="flex justify-end gap-3 mt-6">
                 <button

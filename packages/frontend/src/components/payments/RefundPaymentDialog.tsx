@@ -56,6 +56,9 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [invoice, setInvoice] = React.useState<PaymentRefundResult["invoice"]>(null);
+  // Whether the refunded payment was a visit's: the dialog closes (payment
+  // goes null) before the rectificativa notice shows.
+  const [invoiceOfVisit, setInvoiceOfVisit] = React.useState(false);
 
   const [lines, setLines] = React.useState<RefundableSaleLine[]>([]);
   const [picks, setPicks] = React.useState<Record<string, number>>({});
@@ -138,7 +141,10 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
       });
       onRefunded?.(result);
       onClose();
-      if (result.rectificationNeeded && result.invoice) setInvoice(result.invoice);
+      if (result.rectificationNeeded && result.invoice) {
+        setInvoiceOfVisit(!!payment.appointmentId);
+        setInvoice(result.invoice);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se ha podido registrar la devolución.");
     } finally {
@@ -239,7 +245,7 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
         description={
           invoice ? (
             <>
-              Esta cita tiene la factura <strong>{invoice.number}</strong> emitida. La devolución no la modifica: emite una
+              {invoiceOfVisit ? "Esta cita" : "Esta venta"} tiene la factura <strong>{invoice.number}</strong> emitida. La devolución no la modifica: emite una
               factura rectificativa por el importe devuelto desde Facturas.
             </>
           ) : undefined

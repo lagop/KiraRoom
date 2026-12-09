@@ -2,11 +2,12 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import apiClient from "@/lib/api";
 import { Card } from "@/src/components/ui/Card";
 import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
-import { Plus, Pencil, Trash2, Power } from "lucide-react";
+import { Plus, Pencil, Trash2, Power, CalendarClock } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
@@ -541,6 +542,16 @@ function ProfessionalsPageContent() {
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
+                    {/* The weekly schedule, time off and locations live on the
+                        professional's own page, which nothing here linked to:
+                        it was reachable only from an appointment («Ver perfil»). */}
+                    <Link
+                      href={`/dashboard/professionals/${professional.id}/edit`}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      <CalendarClock className="w-4 h-4" />
+                      Horario y ausencias
+                    </Link>
                   </div>
                   <PanelAccessBlock
                     professionalId={professional.id}

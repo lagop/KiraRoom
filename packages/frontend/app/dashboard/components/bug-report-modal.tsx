@@ -253,7 +253,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                   onChange={(e) => setSubject(e.target.value)}
                   maxLength={200}
                   required
-                  placeholder="Ej. El botón Guardar no hace nada en /dashboard/calendar"
+                  placeholder="Ej. El botón Guardar no hace nada en Citas"
                   style={{
                     display: "block",
                     width: "100%",

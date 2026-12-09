@@ -120,7 +120,13 @@ async function run() {
   console.log("billing page");
   const page = fs.readFileSync(path.join(__dirname, "../app/dashboard/billing/page.tsx"), "utf8");
   check("no Bonos de mensajes card", !/BundlesBalanceCard|getMessageBundlesBalance/.test(page));
-  check("only the owner stays on the page", /isOwner\(role\)/.test(page) && /router\.replace\("\/dashboard"\)/.test(page));
+  // Only the owner loads billing; anyone else is told who can do it (no
+  // silent bounce to the dashboard) and no billing request is made.
+  check("only the owner loads billing", /if \(isOwner\(role\)\) load\(\)/.test(page));
+  check(
+    "anyone else is told who can change the plan",
+    /role !== undefined && !isOwner\(role\)/.test(page) && /cuenta principal del\s+salón/.test(page),
+  );
   check("the plan change asks the plan check before Stripe", /getPlanCheck\(/.test(page));
 
   console.log(`\n${pass} passed, ${fail} failed`);

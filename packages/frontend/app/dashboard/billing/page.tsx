@@ -28,15 +28,14 @@ function BillingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Facturación is the owner's (every billing route answers admins 403):
-  // read the role after mount (the server has no token) and send anyone
-  // else to the dashboard before any request is made.
+  // read the role after mount (the server has no token) and make no request
+  // for anyone else. Admins reach this page from the "Ver planes" and
+  // "Ver complementos" links on Pro pages; they used to be bounced to the
+  // dashboard with no word, so they now get told who can do it.
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     setRole(getCurrentUser()?.role ?? null);
   }, []);
-  useEffect(() => {
-    if (role !== undefined && !isOwner(role)) router.replace("/dashboard");
-  }, [role, router]);
   const [sub, setSub] = useState<any>(null);
   const [plans, setPlans] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -518,6 +517,28 @@ function BillingPageContent() {
       setWorking(null);
     }
   };
+
+  if (role !== undefined && !isOwner(role)) {
+    return (
+      <div className="mx-auto max-w-xl p-6 sm:p-8">
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <h1 className="text-lg font-semibold text-gray-900">Facturación</h1>
+          <p className="mt-2 text-sm text-gray-600">
+            El plan, los complementos y la tarjeta de KiraRoom solo los cambia la cuenta principal del
+            salón, la que lo dio de alta. Pídele a esa persona que entre en Facturación si queréis
+            cambiar de plan o añadir algo.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard")}
+            className="mt-4 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Volver al panel
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (loading || !isOwner(role)) {
     return (

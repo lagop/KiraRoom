@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useState, useEffect, useMemo, useRef } from "react";
 import apiClient from "@/lib/api";
 import type { ClientLoyaltySummary, PosQuote, PosSaleProduct, Professional } from "@/lib/api";
@@ -127,6 +128,7 @@ export default function POSPage() {
   // Who is at the till (the token's user), to know whether they are one of the professionals.
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [showGiftCardSale, setShowGiftCardSale] = useState(false);
+  const giftCardsInPlan = useFeatureAccess("gift_cards").enabled;
   // The receipt of the sale just charged.
   const [receiptOf, setReceiptOf] = useState<{ saleId: string; email?: string | null } | null>(null);
   // The cash drawer (arqueo): open or not (null while loading), and a key
@@ -324,7 +326,7 @@ export default function POSPage() {
         title: "Límite de descuento guardado",
         description:
           saved.maxStaffDiscountPercent === 0
-            ? "Solo la propietaria o un encargado pueden aplicar descuentos."
+            ? "Solo la dirección del salón y los administradores pueden aplicar descuentos."
             : `El personal puede descontar hasta un ${saved.maxStaffDiscountPercent} % por línea.`,
       });
       setShowDiscountSettings(false);
@@ -696,13 +698,16 @@ export default function POSPage() {
               Descuentos del personal
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setShowGiftCardSale(true)}
-            className="px-4 py-2 rounded-lg border border-purple-300 bg-white text-purple-700 hover:bg-purple-50"
-          >
-            Vender tarjeta regalo
-          </button>
+          {/* Gift cards are Pro and up; the backend refuses them on Esencial too. */}
+          {giftCardsInPlan && (
+            <button
+              type="button"
+              onClick={() => setShowGiftCardSale(true)}
+              className="px-4 py-2 rounded-lg border border-purple-300 bg-white text-purple-700 hover:bg-purple-50"
+            >
+              Vender tarjeta regalo
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowAppointmentSelector(true)}
@@ -720,7 +725,7 @@ export default function POSPage() {
         <div className="bg-white p-4 rounded-lg shadow max-w-xl">
           <h2 className="text-lg font-semibold mb-1">Descuentos del personal</h2>
           <p className="text-sm text-gray-500 mb-3">
-            La propietaria y los encargados pueden descontar siempre. El personal, como mucho este porcentaje en cada
+            La dirección del salón y los administradores pueden descontar siempre. El personal, como mucho este porcentaje en cada
             línea (sumando el descuento de la línea y el del ticket). Con 0, el personal no puede aplicar descuentos.
           </p>
           <div className="flex flex-wrap items-center gap-2">
