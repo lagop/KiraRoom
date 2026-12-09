@@ -1482,6 +1482,8 @@ export interface SubscriptionContext {
   addOns: string[];
   /** Features those add-ons unlock on top of the plan. */
   addOnFeatures: string[];
+  /** The salon's IANA time zone: the trial's days are counted on its calendar. */
+  timezone?: string | null;
 }
 
 /** Back from a plan checkout: what Stripe says about the session. */
@@ -1932,6 +1934,14 @@ export interface OnboardingState {
   finishedAt: string | null;
   defs: OnboardingStepDef[];
   detectResults: Record<string, boolean>;
+}
+
+/** GET /onboarding/home: what the home's «Primeros pasos» needs besides the checklist. */
+export interface OnboardingHome {
+  /** When the salon signed up (ISO). */
+  signedUpAt: string | null;
+  /** The test booking was made (it is deleted the next day; this stays). */
+  testBookingMade: boolean;
 }
 
 // P1.4 â€” Rebooking types
@@ -2558,6 +2568,7 @@ export interface ApiClientInterface {
 
   // P1 â€” Onboarding wizard
   getOnboardingState(): Promise<OnboardingState>;
+  getOnboardingHome(): Promise<OnboardingHome>;
   skipOnboardingStep(key: string): Promise<{ ok: boolean }>;
   dismissOnboardingChecklist(): Promise<{ ok: boolean }>;
   restoreOnboardingChecklist(): Promise<{ ok: boolean }>;
@@ -6254,6 +6265,9 @@ class ApiClient implements ApiClientInterface {
   // ---- P1 Onboarding wizard ----
   async getOnboardingState(): Promise<OnboardingState> {
     return this.request(`/onboarding/state`);
+  }
+  async getOnboardingHome(): Promise<OnboardingHome> {
+    return this.request(`/onboarding/home`);
   }
   /**
    * Compartir: the QR downloaded or the booking link copied or shared. Marks

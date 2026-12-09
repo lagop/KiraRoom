@@ -8,6 +8,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { NotificationBell } from "./notification-bell";
 import { LanguageSwitcher } from "./language-switcher";
 import { TenantIdentityBadge } from "./tenant-identity-badge";
+import { TrialChip } from "./trial-chip";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager, isOwner, pageTitleKey } from "@/lib/dashboard-nav";
 import { signOut } from "@/lib/sign-out";
@@ -72,6 +73,8 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center flex-shrink-0 gap-2 sm:gap-3">
+          {/* Days left in the trial (owner and admins). */}
+          <TrialChip role={currentUser?.role} />
           <TenantIdentityBadge />
           <LanguageSwitcher />
           <NotificationBell />

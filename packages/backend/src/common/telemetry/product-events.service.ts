@@ -21,6 +21,11 @@ export const PRODUCT_EVENTS = {
   SUBSCRIPTION_STARTED: "subscription_started",
   /** The salon took its booking link or QR from Compartir (onboarding widget_qr_setup). */
   BOOKING_LINK_SHARED: "booking_link_shared",
+  /**
+   * The salon made the onboarding's test booking (D27). The booking itself is
+   * deleted the next day, so the home's «Primeros pasos» reads this instead.
+   */
+  TEST_BOOKING_MADE: "test_booking_made",
 } as const;
 
 export type ProductEventName =

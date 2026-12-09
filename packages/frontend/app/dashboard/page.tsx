@@ -33,13 +33,15 @@ import { IssuerDataBanner } from "@/components/invoices/issuer-data-banner";
 import { TerritoryTaxNotice } from "@/components/invoices/territory-tax-notice";
 import { ContactEmailNotice } from "@/components/onboarding/ContactEmailNotice";
 import { OnboardingRestoreLink } from "./_components/onboarding/OnboardingChecklist";
+import { FirstStepsCard } from "./components/dashboard/first-steps-card";
 
 export default function DashboardPage() {
   const t = useTranslations();
   // Empresa (D24): the whole salon (null) or one of its locations, as in Analítica.
   const [locationId, setLocationId] = useState<string | null>(null);
   const { data, loading, refreshing, error, partialFailures, salonFigures, refresh } = useDashboardData(locationId);
-  const multiLocation = useFeatureAccess("consolidated_reports").enabled && salonFigures;
+  const consolidated = useFeatureAccess("consolidated_reports");
+  const multiLocation = consolidated.enabled && salonFigures;
   const [locations, setLocations] = useState<SalonLocation[]>([]);
   useEffect(() => {
     if (!multiLocation) return;
@@ -124,8 +126,10 @@ export default function DashboardPage() {
         </div>
       )}
     <div className="space-y-6">
-      {/* No NIF, razón social or address for the invoices: owner and admins only. */}
-      <IssuerDataBanner />
+      {/* No NIF, razón social or address for the invoices: owner and admins only.
+          During the trial, not here until the first invoice (the checklist's
+          «Datos legales» covers it; Facturas and the till still warn). */}
+      <IssuerDataBanner home={{ inTrial: consolidated.inTrial }} />
       {/* No contact email for the web and the aviso legal (D15): owner and admins only. */}
       <ContactEmailNotice />
       {/* In the Canaries, Ceuta or Melilla but invoicing with another tax. */}
@@ -156,6 +160,9 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {/* A new salon's first three steps (owner and admins; lib/first-steps.ts). */}
+      <FirstStepsCard />
 
       {/* Action banner when there's pending work (the true totals, not the five shown) */}
       {pendingParts.length > 0 && (

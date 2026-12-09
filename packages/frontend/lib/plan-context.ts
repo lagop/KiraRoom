@@ -24,6 +24,8 @@ export interface PlanContextView {
   readOnlyUntil: string | null;
   /** Features the salon's active add-ons unlock on top of its plan. */
   addOnFeatures: string[];
+  /** The salon's IANA time zone (the trial's days are its calendar days); null until the server answers. */
+  timezone: string | null;
 }
 
 export function planContextFromServer(sub: SubscriptionContext): PlanContextView {
@@ -39,6 +41,7 @@ export function planContextFromServer(sub: SubscriptionContext): PlanContextView
     cancelledAt: sub.cancelledAt ?? null,
     readOnlyUntil: sub.readOnlyUntil ?? null,
     addOnFeatures: Array.isArray(sub.addOnFeatures) ? sub.addOnFeatures : [],
+    timezone: typeof sub.timezone === "string" && sub.timezone ? sub.timezone : null,
   };
 }
 

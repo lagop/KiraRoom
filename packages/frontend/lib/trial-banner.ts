@@ -4,7 +4,12 @@
  * the trial, never once she has already subscribed during the trial, and
  * never before the server has confirmed the status. She can hide it for the
  * rest of the day; it comes back the next morning.
+ *
+ * The days are counted on the salon's calendar (trial-countdown.ts), as the
+ * header's trial chip counts them, so both always say the same number: 0 is
+ * the trial's last day, and the last 7 days are 6 to 0.
  */
+import { trialDaysLeftInZone } from "./trial-countdown";
 
 export const TRIAL_BANNER_DAYS = 7;
 export const TRIAL_BANNER_DISMISS_KEY = "kr.trialBanner.dismissedOn";
@@ -20,6 +25,8 @@ export interface TrialBannerInput {
   subscribed: boolean;
   /** The local day the banner was hidden on (YYYY-MM-DD), if any. */
   dismissedOn: string | null;
+  /** The salon's time zone (Madrid when unknown). */
+  timezone?: string | null;
   now: Date;
 }
 
@@ -37,12 +44,15 @@ export function trialDaysLeft(trialEnd: string, now: Date): number {
   return Math.max(0, Math.ceil(ms / DAY_MS));
 }
 
-/** Days left to show in the banner, or null when it is not shown. */
+/**
+ * Days left to show in the banner (0 = the last day), or null when it is not
+ * shown.
+ */
 export function trialBannerDays(input: TrialBannerInput): number | null {
   if (input.role !== "owner") return null;
   if (!input.confirmed || !input.inTrial || !input.trialEnd || input.subscribed) return null;
-  const days = trialDaysLeft(input.trialEnd, input.now);
-  if (days < 1 || days > TRIAL_BANNER_DAYS) return null;
+  const days = trialDaysLeftInZone(input.trialEnd, input.now, input.timezone);
+  if (days === null || days >= TRIAL_BANNER_DAYS) return null;
   if (input.dismissedOn === localDayKey(input.now)) return null;
   return days;
 }

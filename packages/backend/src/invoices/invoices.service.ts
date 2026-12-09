@@ -254,13 +254,19 @@ export class InvoiceService {
   /**
    * The issuer data the salon is missing (NIF, razón social, fiscal
    * address), whether invoices are refused for it yet, and the message.
+   * `hasInvoices`: the salon has issued at least one invoice. During the
+   * trial the home leaves the warning out until then (the checklist's «Datos
+   * legales» covers it); Facturas, the invoice form and the till keep it.
    */
   async issuerStatus(tenantId: string) {
-    const tenant = await this.prisma.tenant.findUnique({
-      where: { id: tenantId },
-      select: { ...ISSUER_SELECT, timezone: true },
-    });
-    return issuerStatus(tenant);
+    const [tenant, invoice] = await Promise.all([
+      this.prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { ...ISSUER_SELECT, timezone: true },
+      }),
+      this.prisma.invoice.findFirst({ where: { tenantId }, select: { id: true } }),
+    ]);
+    return { ...issuerStatus(tenant), hasInvoices: !!invoice };
   }
 
   /**

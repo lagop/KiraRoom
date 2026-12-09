@@ -30,6 +30,7 @@ const EMPTY: TenantContext = {
   cancelledAt: null,
   readOnlyUntil: null,
   addOnFeatures: [],
+  timezone: null,
   loading: true,
   confirmed: false,
 };
@@ -104,6 +105,7 @@ function readFromJwt(): TenantContext {
     cancelledAt: null,
     readOnlyUntil: null,
     addOnFeatures: [],
+    timezone: null,
     loading: false,
     confirmed: false,
   };
