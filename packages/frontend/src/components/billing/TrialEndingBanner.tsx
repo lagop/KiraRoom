@@ -47,6 +47,8 @@ export function TrialEndingBanner() {
     trialEnd: ctx.trialEnd,
     subscribed: ctx.subscribed,
     dismissedOn,
+    // Counted on the salon's calendar, as the header's trial chip counts them.
+    timezone: ctx.timezone,
     now: new Date(),
   });
   if (days === null) return null;
@@ -66,7 +68,7 @@ export function TrialEndingBanner() {
     <div
       role="status"
       className={`flex flex-col gap-2 border-b px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 ${
-        days <= 2
+        days <= 1
           ? "border-red-200 bg-red-50 text-red-900"
           : "border-amber-200 bg-amber-50 text-amber-900"
       }`}
@@ -75,9 +77,11 @@ export function TrialEndingBanner() {
         <Clock className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
         <p>
           <strong className="font-semibold">
-            {days === 1
-              ? t("trialBanner.lastDay", { plan })
-              : t("trialBanner.daysLeft", { days, plan })}
+            {days === 0
+              ? t("trialBanner.today", { plan })
+              : days === 1
+                ? t("trialBanner.lastDay", { plan })
+                : t("trialBanner.daysLeft", { days, plan })}
           </strong>{" "}
           {t("trialBanner.body")}
         </p>

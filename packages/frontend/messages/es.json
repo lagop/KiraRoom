@@ -848,9 +848,39 @@
   "trialBanner": {
     "daysLeft": "Te quedan {days} días de prueba del plan {plan}.",
     "lastDay": "Te queda 1 día de prueba del plan {plan}.",
+    "today": "Hoy es el último día de prueba del plan {plan}.",
     "body": "Elige un plan para seguir usándolo todo sin cortes.",
     "cta": "Elegir plan",
     "dismiss": "Ocultar hasta mañana"
+  },
+  "trialChip": {
+    "days": "Prueba: quedan {days} días",
+    "oneDay": "Prueba: queda 1 día",
+    "lastDay": "Prueba: último día",
+    "title": "Los días que te quedan de prueba. Elige un plan en Facturación cuando quieras."
+  },
+  "firstSteps": {
+    "title": "Primeros pasos",
+    "subtitle": "Tres cosas para empezar a recibir reservas.",
+    "progress": "{done} de 3 hechos",
+    "dismiss": "Ocultar",
+    "done": "Hecho",
+    "share_title": "Comparte tu enlace de reservas",
+    "share_desc": "Ponlo en tu Instagram, mándalo por WhatsApp o imprime el QR para el mostrador.",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "whatsapp": "Enviar por WhatsApp",
+    "qr": "Descargar QR",
+    "link_error": "No se ha podido cargar tu enlace. Lo tienes también en Compartir.",
+    "test_title": "Haz una reserva de prueba",
+    "test_desc": "Así ves cómo llega una cita a tu agenda. Se borra sola al día siguiente.",
+    "test_cta": "Hacer la prueba",
+    "import_title": "Importa tus clientas",
+    "import_desc": "Trae tu lista desde tu programa anterior o desde un Excel.",
+    "import_cta": "Importar clientas",
+    "all_done_title": "¡Todo listo!",
+    "all_done_body": "Tu salón ya está preparado para recibir reservas. Mucha suerte con las primeras.",
+    "close": "Cerrar"
   },
   "multiLocation": {
     "consolidated": {

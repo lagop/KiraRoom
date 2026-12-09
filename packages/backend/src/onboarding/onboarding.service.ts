@@ -66,6 +66,24 @@ export class OnboardingService {
     return { ok: true };
   }
 
+  /**
+   * What the home's «Primeros pasos» card needs besides the checklist: when
+   * the salon signed up (the card is for its first days) and whether it has
+   * made the test booking. That booking is deleted the next salon day (D27),
+   * so it counts while it is there or once its event was recorded.
+   */
+  async getHome(tenantId: string): Promise<{ signedUpAt: Date | null; testBookingMade: boolean }> {
+    const [tenant, event, testBooking] = await Promise.all([
+      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { createdAt: true } }),
+      this.prisma.productEvent.findFirst({
+        where: { tenantId, name: PRODUCT_EVENTS.TEST_BOOKING_MADE },
+        select: { id: true },
+      }),
+      this.prisma.appointment.findFirst({ where: { tenantId, isTest: true }, select: { id: true } }),
+    ]);
+    return { signedUpAt: tenant?.createdAt ?? null, testBookingMade: !!event || !!testBooking };
+  }
+
   async getState(tenantId: string): Promise<{
     currentStep: number;
     steps: Record<string, StepStatusRecord>;
@@ -458,6 +476,8 @@ export class OnboardingService {
         saved.appointment = true;
       }
     });
+    // After the commit: the booking goes the next day, the event stays (getHome).
+    if (saved.appointment) await this.events?.recordOnce(PRODUCT_EVENTS.TEST_BOOKING_MADE, tenantId);
 
     const completed = (saved.services > 0 ? 1 : 0) + (saved.hours ? 1 : 0) + (saved.appointment ? 1 : 0);
     return {

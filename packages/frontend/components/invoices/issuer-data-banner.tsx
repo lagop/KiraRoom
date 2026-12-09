@@ -8,15 +8,24 @@ import apiClient from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
 import { useTranslations } from "@/lib/use-translation";
-import { issuerBannerState, issuerBlockDate, issuerLinks, joinList } from "@/lib/invoice-issuer";
+import { issuerBannerState, issuerBannerStateOnHome, issuerBlockDate, issuerLinks, joinList } from "@/lib/invoice-issuer";
 
 /**
  * The warning for the owner and admins when the salon is missing the data
  * every invoice needs as its issuer (NIF, razón social, fiscal address), with
  * links to where each is filled in. Shown on the dashboard, Facturas and the
  * till. Nothing for staff, nor once the data is complete.
+ *
+ * `home`: on Inicio. During the trial, before the first invoice, it is left
+ * out there (issuerBannerStateOnHome); the other screens always show it.
  */
-export function IssuerDataBanner({ className = "" }: { className?: string }) {
+export function IssuerDataBanner({
+  className = "",
+  home,
+}: {
+  className?: string;
+  home?: { inTrial: boolean };
+}) {
   const t = useTranslations();
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -30,7 +39,11 @@ export function IssuerDataBanner({ className = "" }: { className?: string }) {
     staleTime: 60_000,
   });
 
-  const state = manager ? issuerBannerState(status.data) : "none";
+  const state = !manager
+    ? "none"
+    : home
+      ? issuerBannerStateOnHome(status.data, home.inTrial)
+      : issuerBannerState(status.data);
   if (state === "none" || !status.data) return null;
 
   const fields = joinList(

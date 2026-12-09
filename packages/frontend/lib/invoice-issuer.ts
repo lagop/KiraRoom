@@ -18,6 +18,8 @@ export interface InvoiceIssuerStatus {
   blocking: boolean;
   /** The backend's Spanish message. */
   message: string | null;
+  /** The salon has issued at least one invoice (absent from an older backend). */
+  hasInvoices?: boolean;
 }
 
 /** Where each missing piece is filled in. */
@@ -47,4 +49,23 @@ export function issuerBannerState(status: InvoiceIssuerStatus | null | undefined
   if (!status || status.complete || status.missing.length === 0) return "none";
   if (status.blocking) return "blocking";
   return status.blockFrom ? "scheduled" : "warn";
+}
+
+/**
+ * The same warning on the home (Inicio), where a salon that has just signed
+ * up met it in its first minute. During the trial, while the salon has not
+ * issued any invoice yet, the home leaves it out: the «Datos legales» step of
+ * the checklist covers it, and Facturas, the invoice form and the till still
+ * show it where an invoice is made. Once invoices are refused for it
+ * ("blocking"), or after the trial, or once there is an invoice, it shows.
+ * An older backend without `hasInvoices` keeps the warning.
+ */
+export function issuerBannerStateOnHome(
+  status: InvoiceIssuerStatus | null | undefined,
+  inTrial: boolean,
+): "none" | "warn" | "scheduled" | "blocking" {
+  const state = issuerBannerState(status);
+  if (state === "none" || state === "blocking") return state;
+  if (inTrial && status?.hasInvoices === false) return "none";
+  return state;
 }

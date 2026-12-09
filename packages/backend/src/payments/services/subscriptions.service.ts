@@ -520,6 +520,7 @@ export class SubscriptionsService {
         subscriptionCancelAt: true,
         stripeSubscriptionId: true,
         addons: true,
+        timezone: true,
         tenantAddOns: {
           where: { status: 'active' },
           select: { addOn: { select: { key: true, unlocks: true } } },
@@ -560,6 +561,8 @@ export class SubscriptionsService {
       subscribed: !!tenant.stripeSubscriptionId && tenant.subscriptionStatus !== 'cancelled',
       addOns: addOnKeys,
       addOnFeatures: [...unlocks],
+      // The trial's days are counted on the salon's calendar (header chip).
+      timezone: tenant.timezone ?? null,
     };
   }
 

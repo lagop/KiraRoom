@@ -6,7 +6,14 @@
  */
 import * as fs from "fs";
 import * as path from "path";
-import { issuerBannerState, issuerBlockDate, issuerLinks, joinList, type InvoiceIssuerStatus } from "./invoice-issuer";
+import {
+  issuerBannerState,
+  issuerBannerStateOnHome,
+  issuerBlockDate,
+  issuerLinks,
+  joinList,
+  type InvoiceIssuerStatus,
+} from "./invoice-issuer";
 
 let pass = 0;
 let fail = 0;
@@ -35,6 +42,22 @@ check("nothing when complete", issuerBannerState(status({ complete: true, missin
 check("warn only when no date is set", issuerBannerState(status({})) === "warn");
 check("the date ahead when one is set", issuerBannerState(status({ blockFrom: "2027-01-01" })) === "scheduled");
 check("refused already", issuerBannerState(status({ blockFrom: "2026-01-01", blocking: true })) === "blocking");
+
+console.log("on the home, during the trial");
+check("trial, no invoice yet: hidden on the home", issuerBannerStateOnHome(status({ hasInvoices: false }), true) === "none");
+check(
+  "trial, no invoice yet, date ahead: hidden too",
+  issuerBannerStateOnHome(status({ hasInvoices: false, blockFrom: "2027-01-01" }), true) === "none",
+);
+check("trial, an invoice issued: shown", issuerBannerStateOnHome(status({ hasInvoices: true }), true) === "warn");
+check(
+  "trial, invoices refused already: shown",
+  issuerBannerStateOnHome(status({ hasInvoices: false, blockFrom: "2026-01-01", blocking: true }), true) === "blocking",
+);
+check("after the trial: shown", issuerBannerStateOnHome(status({ hasInvoices: false }), false) === "warn");
+check("an older backend without hasInvoices: shown", issuerBannerStateOnHome(status({}), true) === "warn");
+check("complete: nothing", issuerBannerStateOnHome(status({ complete: true, missing: [] }), false) === "none");
+check("not read yet: nothing", issuerBannerStateOnHome(undefined, true) === "none");
 
 console.log("links");
 const both = issuerLinks(["taxId", "address"]);

@@ -208,6 +208,7 @@ describe('B2: the plan context for the whole team', () => {
           stripeSubscriptionId: 'sub_secret',
           addons: { web_domain: { enabled: true }, other: { token: 'x' } },
           tenantAddOns: [{ addOn: { key: 'multichannel', unlocks: ['multichannel'] } }],
+          timezone: 'Atlantic/Canary',
         }),
       },
     } as any;
@@ -220,6 +221,8 @@ describe('B2: the plan context for the whole team', () => {
       trialEnd,
       subscribed: true,
       addOns: ['multichannel'],
+      // The header's trial chip counts the days on the salon's calendar.
+      timezone: 'Atlantic/Canary',
     });
     expect(ctx.addOnFeatures.sort()).toEqual(['multichannel', 'web_domain']);
     expect(JSON.stringify(ctx)).not.toMatch(/sub_secret|cus_|token/);

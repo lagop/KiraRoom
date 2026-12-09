@@ -848,9 +848,39 @@
   "trialBanner": {
     "daysLeft": "{days} days left in your {plan} trial.",
     "lastDay": "1 day left in your {plan} trial.",
+    "today": "Today is the last day of your {plan} trial.",
     "body": "Choose a plan to keep using everything without interruption.",
     "cta": "Choose plan",
     "dismiss": "Hide until tomorrow"
+  },
+  "trialChip": {
+    "days": "Trial: {days} days left",
+    "oneDay": "Trial: 1 day left",
+    "lastDay": "Trial: last day",
+    "title": "The days left in your trial. Choose a plan in Billing whenever you like."
+  },
+  "firstSteps": {
+    "title": "First steps",
+    "subtitle": "Three things to start getting bookings.",
+    "progress": "{done} of 3 done",
+    "dismiss": "Hide",
+    "done": "Done",
+    "share_title": "Share your booking link",
+    "share_desc": "Put it on your Instagram, send it on WhatsApp or print the QR for the front desk.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "whatsapp": "Send on WhatsApp",
+    "qr": "Download QR",
+    "link_error": "Your link could not be loaded. You also have it in Share.",
+    "test_title": "Make a test booking",
+    "test_desc": "See how an appointment reaches your calendar. It deletes itself the next day.",
+    "test_cta": "Try it",
+    "import_title": "Import your clients",
+    "import_desc": "Bring your list from your previous software or from a spreadsheet.",
+    "import_cta": "Import clients",
+    "all_done_title": "All set!",
+    "all_done_body": "Your salon is ready to take bookings. Good luck with the first ones.",
+    "close": "Close"
   },
   "multiLocation": {
     "consolidated": {

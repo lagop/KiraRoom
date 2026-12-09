@@ -21,6 +21,14 @@ export class OnboardingController {
     return this.onboarding.getState(tenantId);
   }
 
+  /** The home's «Primeros pasos»: signup date and the test booking (owner and admins). */
+  @Get("home")
+  @Roles(...SALON_MANAGERS)
+  async getHome(@Req() req: AuthedRequest) {
+    const tenantId = this.requireTenantId(req);
+    return this.onboarding.getHome(tenantId);
+  }
+
   @Post("step/:key/skip")
   @Roles(...SALON_MANAGERS)
   async skipStep(@Req() req: AuthedRequest, @Param("key") key: string) {

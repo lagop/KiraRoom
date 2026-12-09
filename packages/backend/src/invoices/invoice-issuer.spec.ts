@@ -103,6 +103,27 @@ describe("INVOICE_ISSUER_BLOCK_FROM", () => {
   });
 });
 
+describe("InvoiceService.issuerStatus: hasInvoices (the home hides the warning until the first invoice, in the trial)", () => {
+  function service(invoice: { id: string } | null) {
+    const prisma = {
+      tenant: { findUnique: jest.fn(async () => EMPTY) },
+      invoice: { findFirst: jest.fn(async () => invoice) },
+    } as any;
+    return { prisma, svc: new InvoiceService(prisma, new InvoiceCalculator(), {} as any) };
+  }
+
+  it("false while the salon has issued none", async () => {
+    const { prisma, svc } = service(null);
+    await expect(svc.issuerStatus("t1")).resolves.toMatchObject({ complete: false, hasInvoices: false });
+    expect(prisma.invoice.findFirst).toHaveBeenCalledWith({ where: { tenantId: "t1" }, select: { id: true } });
+  });
+
+  it("true once it has one", async () => {
+    const { svc } = service({ id: "inv-1" });
+    await expect(svc.issuerStatus("t1")).resolves.toMatchObject({ hasInvoices: true });
+  });
+});
+
 describe("InvoiceService: issuing without issuer data", () => {
   const saved = process.env.INVOICE_ISSUER_BLOCK_FROM;
   afterEach(() => {
