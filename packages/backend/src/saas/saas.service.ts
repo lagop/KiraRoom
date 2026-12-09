@@ -27,6 +27,7 @@ import {
   slugify,
 } from "./saas.helpers";
 import { AuditLogService } from "./audit-log.service";
+import { NOT_TEST_APPOINTMENT } from "../onboarding/test-booking";
 import { loadSharedIdentityWarnings, type SharedIdentityWarning } from "./shared-identity";
 import { invalidateTenantWidgets } from "../widget/widget.service";
 import { SubscriptionsService } from "../payments/services/subscriptions.service";
@@ -832,6 +833,10 @@ export class SaasService {
    *
    * Surfaced on the SaaS admin dashboard so the founder can spot
    * tenants who have signed up but never finished onboarding.
+   *
+   * "First appointment" is any non-test appointment, as the checklist's
+   * `first_booking` (activation-funnel.ts explains the booking signals): the
+   * wizard's test booking used to tick it for every salon that finished.
    */
   async getTenantProgress(id: string) {
     const tenant = await getActiveTenant(this.prisma, id);
@@ -840,7 +845,7 @@ export class SaasService {
       await Promise.all([
         this.prisma.service.count({ where: { tenantId: id } }),
         this.prisma.professional.count({ where: { tenantId: id } }),
-        this.prisma.appointment.count({ where: { tenantId: id } }),
+        this.prisma.appointment.count({ where: { tenantId: id, ...NOT_TEST_APPOINTMENT } }),
       ]);
 
     const workingHoursSet =
