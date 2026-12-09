@@ -1,6 +1,7 @@
 import {
   AssistantTierService,
   COPILOT_DAILY_QUESTIONS,
+  COPILOT_MONTHLY_COST_CAP_USD,
   COPILOT_TRIAL_DAILY_QUESTIONS,
   CopilotTier,
 } from './assistant-tier.service';
@@ -180,7 +181,7 @@ describe('AssistantTierService (L-4)', () => {
       const prisma = makePrisma({
         rows: [
           { tenantId: 't-1', day: '2026-10-31', costMicroUsd: 99_000_000n },
-          { tenantId: 't-1', day: '2026-11-02', costMicroUsd: 24_000_000n },
+          { tenantId: 't-1', day: '2026-11-02', costMicroUsd: 4_000_000n },
         ],
       });
       const svc = svcWith(prisma);
@@ -190,9 +191,11 @@ describe('AssistantTierService (L-4)', () => {
       expect(await svc.claimQuestion('t-1', NOW)).toMatchObject({ ok: false, reason: 'monthly' });
     });
 
-    it('the cap can be set in the environment', async () => {
-      const prisma = makePrisma({ rows: [{ tenantId: 't-1', day: '2026-11-02', costMicroUsd: 6_000_000n }] });
-      expect(await svcWith(prisma, { COPILOT_MONTHLY_COST_CAP_USD: '5' }).isOverCostCap('t-1', NOW)).toBe(true);
+    it('the cap is 5 $ a month, shared with the support assistant, and can be set in the environment', async () => {
+      expect(COPILOT_MONTHLY_COST_CAP_USD).toBe(5);
+      const prisma = makePrisma({ rows: [{ tenantId: 't-1', day: '2026-11-02', costMicroUsd: 4_000_000n }] });
+      expect(await svcWith(prisma).isOverCostCap('t-1', NOW)).toBe(false);
+      expect(await svcWith(prisma, { COPILOT_MONTHLY_COST_CAP_USD: '3' }).isOverCostCap('t-1', NOW)).toBe(true);
     });
 
     it('a model with no price adds nothing (and does not crash)', async () => {

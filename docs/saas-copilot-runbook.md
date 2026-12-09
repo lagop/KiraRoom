@@ -29,7 +29,7 @@ a todos los planes que lo incluyen. Los límites ahora son:
 - 20 preguntas por minuto por usuario;
 - 300 preguntas al día por salón (30 durante la prueba gratuita);
 - un tope de gasto real por salón y mes (`COPILOT_MONTHLY_COST_CAP_USD`,
-  25 USD por defecto), con su propio contador (`copilot_usage_days`),
+  5 USD por defecto, compartido con el asistente de Ayuda), con su propio contador (`copilot_usage_days`),
   separado del de la recepcionista;
 - las conversaciones se borran a los 90 días sin actividad y los registros
   de acciones al año.
@@ -49,7 +49,7 @@ a todos los planes que lo incluyen. Los límites ahora son:
 
 | Flag | Efecto | Default |
 |---|---|---|
-| `COPILOT_MONTHLY_COST_CAP_USD` | Tope de gasto real del copiloto por salón y mes | 25 |
+| `COPILOT_MONTHLY_COST_CAP_USD` | Tope de gasto real de la IA del panel (copiloto + asistente de Ayuda) por salón y mes | 5 |
 | `COPILOT_DISABLED` (en plan_matrix) | Desactiva `copilot_read` globalmente | false |
 | `COPILOT_WRITE_DISABLED` (en plan_matrix) | Desactiva `copilot_write` globalmente | false |
 | Tenant `aiFairUseAction='block'` | Auto-pausa el LLM cuando se supera el cap | degrade |

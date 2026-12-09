@@ -10,6 +10,7 @@ import { buildSupportSystemPrompt } from './support-assistant-prompt';
 function make(opts: {
   llm?: (prompt: string, history: unknown[], tenantId: string, fb: unknown, o: any) => Promise<any>;
   counter?: () => number;
+  overCap?: boolean;
 } = {}) {
   let n = 0;
   const redis = { increment: jest.fn(async () => (opts.counter ? opts.counter() : ++n)) };
@@ -21,8 +22,12 @@ function make(opts: {
     ),
   };
   const bugReports = { submit: jest.fn(async () => 'report-id') };
-  const service = new SupportAssistantService(prisma as any, redis as any, flags as any, llm as any, bugReports as any);
-  return { service, redis, llm, bugReports };
+  const tiers = {
+    isOverCostCap: jest.fn(async () => !!opts.overCap),
+    recordCost: jest.fn(async () => undefined),
+  };
+  const service = new SupportAssistantService(prisma as any, redis as any, flags as any, llm as any, bugReports as any, tiers as any);
+  return { service, redis, llm, bugReports, tiers };
 }
 
 const USER = { id: 'u1', tenantId: 't1', role: 'owner', email: 'salon@example.com' };
@@ -115,6 +120,32 @@ describe('SupportAssistantService.ask', () => {
     const { service } = make({ llm: async () => { throw new Error('boom'); } });
     const res = await service.ask(USER, [{ role: 'user', content: 'hola' }]);
     expect(res.reply).toMatch(/ha fallado/);
+  });
+
+  it('spends from the monthly AI budget it shares with the Copilot', async () => {
+    const usage = { promptTokens: 3000, completionTokens: 400 };
+    const { service, tiers } = make({ llm: async () => ({ text: 'Así.', model: 'claude-haiku-5-5', usage }) });
+    await service.ask(USER, [{ role: 'user', content: '¿cómo cierro la caja?' }]);
+    expect(tiers.isOverCostCap).toHaveBeenCalledWith('t1');
+    expect(tiers.recordCost).toHaveBeenCalledWith('t1', 'claude-haiku-5-5', usage);
+  });
+
+  it('past the shared monthly budget: no model call, and it says why', async () => {
+    const { service, llm, tiers } = make({ overCap: true });
+    const res = await service.ask(USER, [{ role: 'user', content: 'hola' }]);
+    expect(llm.generateResponse).not.toHaveBeenCalled();
+    expect(tiers.recordCost).not.toHaveBeenCalled();
+    expect(res.reply).toMatch(/comparten el copiloto y el asistente de Ayuda/);
+    expect(res.reply).toMatch(/día 1/);
+  });
+
+  it('what a failed call had already spent still counts', async () => {
+    const usage = { promptTokens: 2000 };
+    const { service, tiers } = make({
+      llm: async () => { throw Object.assign(new Error('boom'), { usage, model: 'claude-haiku-5-5' }); },
+    });
+    await service.ask(USER, [{ role: 'user', content: 'hola' }]);
+    expect(tiers.recordCost).toHaveBeenCalledWith('t1', 'claude-haiku-5-5', usage);
   });
 });
 
