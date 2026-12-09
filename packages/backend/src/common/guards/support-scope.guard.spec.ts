@@ -49,6 +49,9 @@ const BLOCKED_DURING_SUPPORT = [
   "DELETE /admin/professionals/:id/access",
   // The owner's choice whether support may come in
   "PATCH /settings/support-access",
+  // The support assistant spends the salon's AI and files cases as the salon
+  "POST /help/assistant",
+  "POST /help/cases",
   // Client exports and GDPR
   "GET /admin/clients/:id/export",
   "POST /admin/clients/:id/anonymize",
