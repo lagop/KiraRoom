@@ -19,6 +19,7 @@ import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-
 import { inboxQuery } from "./receptionist-inbox";
 import { apiErrorMessage } from "./api-error-message";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
+import type { HelpArticleFull, HelpArticleSummary, HelpIndex, SupportAssistantReply, SupportCaseProposal, SupportChatMessage } from "./help";
 
 /** A GDPR request of a salon, for the console's history (audit 8 T12). */
 export interface SaasGdprRequest {
@@ -5776,6 +5777,30 @@ class ApiClient implements ApiClientInterface {
 
   async getSaasBugReportStats(): Promise<Record<string, number>> {
     return this.request(`/saas/bug-reports/stats`);
+  }
+
+  // ---- Ayuda: help articles and the support assistant ----
+
+  async getHelpArticles(): Promise<HelpIndex> {
+    return this.request(`/help/articles`);
+  }
+
+  async getHelpArticle(slug: string): Promise<HelpArticleFull> {
+    return this.request(`/help/articles/${encodeURIComponent(slug)}`);
+  }
+
+  async searchHelpArticles(q: string): Promise<{ results: HelpArticleSummary[] }> {
+    return this.request(`/help/search?q=${encodeURIComponent(q)}`);
+  }
+
+  async askSupportAssistant(messages: SupportChatMessage[]): Promise<SupportAssistantReply> {
+    return this.request(`/help/assistant`, { method: "POST", body: JSON.stringify({ messages }) });
+  }
+
+  async sendSupportCase(
+    data: SupportCaseProposal & { messages?: SupportChatMessage[]; currentUrl?: string },
+  ): Promise<{ ok: true; id: string }> {
+    return this.request(`/help/cases`, { method: "POST", body: JSON.stringify(data) });
   }
 
   async updateSaasBugReport(

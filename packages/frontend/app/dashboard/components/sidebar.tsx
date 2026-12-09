@@ -20,6 +20,7 @@ import {
   Gift,
   Globe,
   Home,
+  LifeBuoy,
   Hourglass,
   LogOut,
   LucideIcon,
@@ -349,9 +350,20 @@ export function DashboardSidebar({
           effectiveCollapsed ? "p-1" : "p-2 pr-0"
         }`}
       >
+        {/* Ayuda: the help articles and the support assistant, for every role and plan. */}
+        <Link
+          href="/dashboard/ayuda"
+          className={`${ROW} ${effectiveCollapsed ? "justify-center py-2" : "py-1.5 px-3"} ${
+            pathname === "/dashboard/ayuda" || pathname?.startsWith("/dashboard/ayuda/") ? ACTIVE : IDLE
+          }`}
+          title={effectiveCollapsed ? "Ayuda" : undefined}
+        >
+          <LifeBuoy className={`w-4 h-4 ${effectiveCollapsed ? "" : "mr-3"}`} />
+          {!effectiveCollapsed && <span suppressHydrationWarning>Ayuda</span>}
+        </Link>
         <button
           onClick={() => setShowBugReport(true)}
-          className={`${ROW} ${effectiveCollapsed ? "justify-center py-2" : "py-1.5 px-3"} ${IDLE}`}
+          className={`${ROW} mt-0.5 ${effectiveCollapsed ? "justify-center py-2" : "py-1.5 px-3"} ${IDLE}`}
           title={effectiveCollapsed ? "Reportar un bug" : undefined}
         >
           <Bug className={`w-4 h-4 ${effectiveCollapsed ? "" : "mr-3"}`} />
