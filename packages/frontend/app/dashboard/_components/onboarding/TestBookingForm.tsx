@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import apiClient from "@/lib/api";
-import { todayIn, wizardOutcome } from "@/lib/onboarding-wizard";
+import { nextDay, todayIn, wizardOutcome } from "@/lib/onboarding-wizard";
 
 /**
  * The test booking: an appointment labelled «Prueba» that notifies nobody,
@@ -26,6 +26,9 @@ type WizardData = {
 
 type SubmitResult = Awaited<ReturnType<typeof apiClient.submitOwnerOnboardingWizard>>;
 
+/** The test client's name, filled in so the form can go as it is. */
+export const DEFAULT_TEST_CLIENT = "Clienta de prueba";
+
 export const TEST_BOOKING_EXPLAINER =
   "Aparece en la agenda con la etiqueta «Prueba». No avisa a nadie, no cuenta en las cifras y se borra sola al día siguiente, aunque la marques como completada. Solo se queda si la cobras o la facturas.";
 
@@ -46,7 +49,7 @@ export function TestBookingForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<SubmitResult | null>(null);
 
-  const [clientName, setClientName] = useState("");
+  const [clientName, setClientName] = useState(DEFAULT_TEST_CLIENT);
   const [apService, setApService] = useState("");
   const [apDate, setApDate] = useState("");
   const [apTime, setApTime] = useState("10:00");
@@ -56,6 +59,9 @@ export function TestBookingForm({
       .getOwnerOnboardingWizard()
       .then((d) => {
         setData(d);
+        // Ready to send in one click: the first service, tomorrow at 10:00.
+        setApService((cur) => cur || d.services?.[0]?.name || "");
+        setApDate((cur) => cur || nextDay(todayIn(d.timezone)));
         onLoaded?.({ hasFirstAppointment: !!d.hasFirstAppointment });
       })
       .catch((e) => {
@@ -87,7 +93,6 @@ export function TestBookingForm({
       });
       setResult(res);
       if (res.saved?.appointment) {
-        setClientName("");
         setData({ ...data, hasFirstAppointment: true });
         onLoaded?.({ hasFirstAppointment: true });
         onCreated?.();

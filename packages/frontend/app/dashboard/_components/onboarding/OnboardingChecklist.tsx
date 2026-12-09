@@ -132,7 +132,8 @@ export function OnboardingChecklist() {
                   <div className={done ? "text-gray-400 line-through" : "text-gray-900"}>
                     {t(def.titleI18nKey)}
                   </div>
-                  {def.href && (
+                  {/* A done step has nothing left to do: no «Pendiente →» under it. */}
+                  {def.href && !done && (
                     <a
                       href={def.href}
                       className="text-[10px] text-violet-600 hover:underline"

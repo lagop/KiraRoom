@@ -100,8 +100,14 @@ export function OnboardingHost() {
     if (!data) return;
     const next = completionCardStep(sawPending.current, { wizardPending, finishedAt });
     sawPending.current = next.sawPending;
-    if (next.open) setCompletionOpen(true);
-  }, [data, wizardPending, finishedAt]);
+    if (next.open) {
+      setCompletionOpen(true);
+      // The page under the overlay loaded before the wizard saved anything
+      // (Inicio's «Primeros pasos», the contact-email notice...): reload
+      // what it read, so the panel is current behind the card.
+      void qc.invalidateQueries();
+    }
+  }, [data, wizardPending, finishedAt, qc]);
 
   if (!setsUpSalon || isLoading || !data) return null;
 
@@ -111,8 +117,18 @@ export function OnboardingHost() {
     <>
       {wizardPending && !uncovered && <OnboardingLinearOverlay />}
       {uncovered && <BackToWizardBar />}
-      {completionOpen && <OnboardingCompletionCard onClose={() => setCompletionOpen(false)} />}
-      <OnboardingChecklistOrLoader />
+      {completionOpen && (
+        <OnboardingCompletionCard
+          onClose={() => {
+            setCompletionOpen(false);
+            // What the card did (link shared, test booking) shows at once.
+            void qc.invalidateQueries();
+          }}
+        />
+      )}
+      {/* Not over the wizard nor over the importer reached from it: one
+          thing at a time until the salon is set up. */}
+      {!wizardPending && <OnboardingChecklistOrLoader />}
     </>
   );
 }

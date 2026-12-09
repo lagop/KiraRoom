@@ -57,11 +57,13 @@ export function onboardingSettled(state: OnboardingStateLike | null | undefined)
 }
 
 /**
- * Whether the checklist starts open. Only on the dashboard home, and not
- * once the owner has folded it away (remembered in this browser; I26).
+ * Whether the checklist starts open. Never on its own since 2026-12-09: on
+ * Inicio it covered the «Primeros pasos» card, the new salon's guide, so it
+ * starts folded (the pill with the count of what is left) everywhere and
+ * opens when clicked. The arguments stay for its callers.
  */
-export function checklistStartsOpen(pathname: string | null, foldedBefore: boolean): boolean {
-  return pathname === "/dashboard" && !foldedBefore;
+export function checklistStartsOpen(_pathname: string | null, _foldedBefore: boolean): boolean {
+  return false;
 }
 
 /** "Restaurar checklist" only when restoring it would show something. */
@@ -247,4 +249,10 @@ export function selfProfessional(me: { firstName?: string | null; lastName?: str
     lastName: (me?.lastName ?? "").trim(),
     email: (me?.email ?? "").trim(),
   };
+}
+
+/** The day after a YYYY-MM-DD date (calendar arithmetic, no time zone). */
+export function nextDay(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
 }

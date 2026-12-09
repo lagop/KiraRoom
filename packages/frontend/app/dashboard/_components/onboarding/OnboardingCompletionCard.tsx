@@ -44,7 +44,12 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copia la dirección:", info.url);
+      // No clipboard (an old browser or an embedded view): show it to copy by hand.
+      try {
+        window.prompt("Copia la dirección:", info.url);
+      } catch {
+        /* nothing else to do: the link is on screen */
+      }
     }
   };
 

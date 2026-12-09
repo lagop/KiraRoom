@@ -526,6 +526,9 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
           .filter((s) => s && s.id && s.name)
           .map((s) => ({ id: s.id as string, name: s.name as string }));
         setServices(list);
+        // The first professional usually does everything the salon just
+        // added: all ticked, untick what they don't do.
+        setSelectedServiceIds((prev) => (prev.size > 0 ? prev : new Set(list.map((s) => s.id))));
       })
       .catch(() => {
         /* First-time tenants may have no services yet — render an empty

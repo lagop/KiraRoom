@@ -5,6 +5,7 @@
  */
 import {
   checklistStartsOpen,
+  nextDay,
   completionCardStep,
   contactEmailToSave,
   overlayUncoveredRoute,
@@ -73,7 +74,7 @@ check(
 check("wizard not finished: never settled", onboardingSettled({ ...base, finishedAt: null, checklistDismissed: true }), false);
 check("no data yet: not settled", onboardingSettled(null), false);
 
-check("opens on the home the first time", checklistStartsOpen("/dashboard", false), true);
+check("starts folded on the home too (Primeros pasos is the guide there)", checklistStartsOpen("/dashboard", false), false);
 check("stays folded on the home once folded", checklistStartsOpen("/dashboard", true), false);
 check("starts folded elsewhere", checklistStartsOpen("/dashboard/pos", false), false);
 
@@ -177,6 +178,12 @@ check(
 );
 check("no last name: empty string", selfProfessional({ firstName: "Ana", lastName: null }).lastName, "");
 check("nobody: all empty", selfProfessional(null), { firstName: "", lastName: "", email: "" });
+
+// The test booking's default date: tomorrow in the salon's calendar.
+check("next day: plain", nextDay("2026-12-10"), "2026-12-11");
+check("next day: end of month", nextDay("2026-11-30"), "2026-12-01");
+check("next day: end of year", nextDay("2026-12-31"), "2027-01-01");
+check("next day: leap day", nextDay("2028-02-28"), "2028-02-29");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
