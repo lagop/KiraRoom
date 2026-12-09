@@ -5,6 +5,8 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { RedisService } from "../common/cache/redis.service";
 
 interface BugReportInput {
+  /** A support case from Ayuda (the support assistant) instead of a bug report. */
+  kind?: "bug" | "support";
   subject: string;
   description: string;
   currentUrl?: string;
@@ -127,7 +129,7 @@ export class BugReportService {
       // the log used to say "accepted" for a notice that never left (D13).
       const sent = await this.email.sendEmail({
         to: recipient,
-        subject: `[KiraRoom bug] ${input.subject} (${id.slice(0, 8)})`,
+        subject: `[KiraRoom ${input.kind === "support" ? "soporte" : "bug"}] ${input.subject} (${id.slice(0, 8)})`,
         html: `<pre style="font-family: ui-monospace, monospace; white-space: pre-wrap;">${escapeHtml(body)}</pre>`,
       });
       if (sent && sent.success === false) {

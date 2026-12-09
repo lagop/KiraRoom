@@ -9,5 +9,6 @@ import { PrismaModule } from "../common/prisma/prisma.module";
   imports: [NotificationsModule, PrismaModule],
   controllers: [BugReportController],
   providers: [BugReportService, BugReportRetentionScheduler],
+  exports: [BugReportService],
 })
 export class BugReportModule {}
