@@ -115,6 +115,7 @@ export const EXPORT_GLOBAL_MODELS = [
   "PlatformEmailConfig",
   "PlatformLlmConfig",
   "PlatformRetentionConfig",
+  "PlatformAiSpendConfig",
   "StripeWebhookEvent",
 ] as const;
 
