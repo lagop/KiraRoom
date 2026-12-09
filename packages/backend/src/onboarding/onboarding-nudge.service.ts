@@ -19,7 +19,7 @@ const SIGNATURE_CHARS = 32;
 
 /**
  * The mandatory steps in Spanish, as the panel's checklist names them
- * (messages/es.json onboarding.*.title), with where to do each.
+ * (messages/es.json onboarding.*.title).
  */
 const STEP_LABELS: Record<string, string> = {
   workspace_business: "Los datos de tu salón: nombre, dirección y teléfono",
@@ -30,13 +30,23 @@ const STEP_LABELS: Record<string, string> = {
 export interface MissingStep {
   key: string;
   label: string;
-  url: string;
 }
+
+/**
+ * Where the email sends the owner: the panel. The setup screen covers every
+ * dashboard page until the mandatory steps are done and opens at the one
+ * missing, so the steps' own pages (the step definitions' hrefs,
+ * /dashboard/settings/salon and /dashboard/professionals) would only show
+ * it on top of another page.
+ */
+export const NUDGE_CONTINUE_PATH = "/dashboard";
 
 /**
  * Audit 7 D17: one email to the owner on day 2 after signup, only when a
  * mandatory onboarding step (OnboardingGroup.linear_required) is still
- * missing, naming what is missing with a link to each.
+ * missing, naming what is missing with a button to the panel. The trial's
+ * other tips (day 4 and 7, TrialLifecycleEmailsService) share its
+ * unsubscribe.
  *
  * - Once per salon: claimed by a conditional update on
  *   Tenant.onboardingNudgeSentAt, so a second run or instance never sends it
@@ -103,15 +113,10 @@ export class OnboardingNudgeService {
   /** The mandatory steps still missing (the detectors are the truth). */
   async missingSteps(tenantId: string): Promise<MissingStep[]> {
     const state = await runUnscoped(() => this.onboarding.getState(tenantId));
-    const base = this.appBase();
     return state.defs
       .filter((d: any) => d.group === OnboardingGroup.linear_required)
       .filter((d: any) => !state.detectResults[d.key] && state.steps[d.key]?.status !== "done")
-      .map((d: any) => ({
-        key: d.key,
-        label: STEP_LABELS[d.key] ?? d.key,
-        url: `${base}${d.href || "/dashboard"}`,
-      }));
+      .map((d: any) => ({ key: d.key, label: STEP_LABELS[d.key] ?? d.key }));
   }
 
   private async nudge(t: { id: string; name: string }, now: Date): Promise<boolean> {
@@ -134,14 +139,13 @@ export class OnboardingNudgeService {
     );
     if (claimed.count !== 1) return false;
 
-    const token = this.tokenFor(owner.id);
     const result = await this.email.sendOnboardingReminder({
       to: owner.email,
       firstName: owner.firstName ?? null,
       tenantName: t.name,
       missing,
-      unsubscribeUrl: this.pageUrl(token),
-      headers: this.unsubscribeHeaders(token),
+      continueUrl: `${this.appBase()}${NUDGE_CONTINUE_PATH}`,
+      ...this.unsubscribeFor(owner.id),
     });
     if (!result.success) {
       if (!result.skipped) {
@@ -159,6 +163,16 @@ export class OnboardingNudgeService {
   }
 
   // ------------------------------------------------------------ unsubscribe
+
+  /**
+   * The footer link and RFC 8058 headers of a KiraRoom tip to this user (the
+   * day-2 reminder and the trial's day 4 and 7 emails): one opt-out,
+   * User.productTipsOptOutAt, for all of them.
+   */
+  unsubscribeFor(userId: string): { unsubscribeUrl: string; headers: Record<string, string> } {
+    const token = this.tokenFor(userId);
+    return { unsubscribeUrl: this.pageUrl(token), headers: this.unsubscribeHeaders(token) };
+  }
 
   tokenFor(userId: string): string {
     const payload = Buffer.from(`t.${userId}`).toString("base64url");

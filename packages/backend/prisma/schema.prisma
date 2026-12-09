@@ -308,6 +308,8 @@ model Tenant {
   /// we've sent so the daily cron doesn't re-email a tenant who has
   /// already received the warning for this trial window.
   trialNotifications   TrialNotificationLog[]
+  /// The trial's onboarding emails (day 1, 4 and 7) already sent: one row per kind.
+  lifecycleEmails      TenantLifecycleEmail[]
   /// Terms (with the art. 28 GDPR processing agreement) and privacy policy acceptances.
   legalAcceptances     LegalAcceptance[]
   slugRedirects        TenantSlugRedirect[]
@@ -3153,6 +3155,21 @@ model TrialNotificationLog {
   @@unique([tenantId, daysLeft, trialEnd])
   @@index([tenantId])
   @@map("trial_notification_logs")
+}
+
+/// The trial's onboarding emails to the owner (TrialLifecycleEmailsService):
+/// "verify_email" (day 1), "share_link" (day 4), "first_booking" (day 7).
+/// Once per salon and kind: the row is the claim, written before the send
+/// and deleted again when the send fails, so the next hour retries.
+model TenantLifecycleEmail {
+  id       String   @id @default(uuid())
+  tenantId String
+  kind     String
+  sentAt   DateTime @default(now())
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, kind])
+  @@map("tenant_lifecycle_emails")
 }
 
 // Catalog of onboarding steps. Tenant-independent; seeded idempotently.

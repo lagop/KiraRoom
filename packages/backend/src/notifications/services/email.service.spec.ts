@@ -23,6 +23,10 @@ import {
   isRetryableSendError,
   bugReportExcerpt,
   BUG_REPORT_ACK_EXCERPT_CHARS,
+  FIRST_BOOKING_TIPS,
+  SHARE_PLACES,
+  TRIAL_TIPS_FOOTER,
+  VERIFY_UNLOCKS,
 } from "./email.service";
 import { isPlaceholderEmail, placeholderEmail, realEmail } from "../../common/placeholder-email";
 
@@ -830,24 +834,115 @@ describe("EmailService.sendSalonBookingAlert (audit 7 D12)", () => {
 });
 
 describe("EmailService.sendOnboardingReminder (audit 7 D17)", () => {
-  it("lists what is missing with links, and carries the unsubscribe link and headers", async () => {
+  it("lists what is missing, one button to the panel, and carries the unsubscribe link and headers", async () => {
     const { service, calls } = makeService();
     await service.sendOnboardingReminder({
       to: "duena@salon.test",
       firstName: "Ana",
       tenantName: "Salón Luna",
-      missing: [
-        { label: "Tu primer servicio", url: "https://app.kiraroom.com/dashboard/services/new" },
-        { label: "El horario de tu equipo", url: "https://app.kiraroom.com/dashboard/professionals" },
-      ],
+      missing: [{ label: "Tu primer servicio" }, { label: "El horario de tu equipo" }],
+      continueUrl: "https://app.kiraroom.com/dashboard",
       unsubscribeUrl: "https://app.kiraroom.com/public/baja-consejos/tok",
       headers: { "List-Unsubscribe": "<https://api.kiraroom.com/x>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     });
     const sent = calls[0];
     expect(sent.subject).toBe("Te faltan 2 pasos para recibir reservas en Salón Luna");
-    expect(sent.html).toContain('href="https://app.kiraroom.com/dashboard/services/new"');
+    // The setup screen covers the settings pages: the link is the panel, where it opens at the step.
+    expect(sent.html).toContain('href="https://app.kiraroom.com/dashboard"');
+    expect(sent.html).not.toContain("/dashboard/services/new");
+    expect(sent.html).not.toContain("/dashboard/professionals");
+    expect(sent.html).toContain("Terminar la configuración");
     expect(sent.html).toContain("No quiero recibir consejos de KiraRoom");
-    expect(sent.text).toContain("- El horario de tu equipo: https://app.kiraroom.com/dashboard/professionals");
+    expect(sent.text).toContain("- El horario de tu equipo");
+    expect(sent.text).toContain("Terminar la configuración: https://app.kiraroom.com/dashboard");
+    expect(sent.headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+  });
+
+  it("no longer says it is the only reminder: there are a few tips during the trial", async () => {
+    const { service, calls } = makeService();
+    await service.sendOnboardingReminder({
+      to: "duena@salon.test",
+      firstName: null,
+      tenantName: "Salón Luna",
+      missing: [{ label: "Tu primer servicio" }],
+      continueUrl: "https://app.kiraroom.com/dashboard",
+      unsubscribeUrl: "https://app.kiraroom.com/public/baja-consejos/tok",
+      headers: {},
+    });
+    expect(calls[0].html).not.toContain("único recordatorio");
+    expect(calls[0].html).toContain(TRIAL_TIPS_FOOTER);
+    expect(calls[0].text).toContain(TRIAL_TIPS_FOOTER);
+  });
+});
+
+describe("EmailService trial emails: day 1, 4 and 7", () => {
+  const tips = {
+    to: "duena@salon.test",
+    firstName: "Ana",
+    tenantName: "Salón <Luna>",
+    unsubscribeUrl: "https://app.kiraroom.com/public/baja-consejos/tok",
+    headers: { "List-Unsubscribe": "<https://api.kiraroom.com/x>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+
+  it("day 1: confirm your email, with the fresh link and what it turns on, no unsubscribe", async () => {
+    const { service, calls } = makeService();
+    await service.sendVerifyEmailReminder({
+      to: "duena@salon.test",
+      firstName: "Ana",
+      tenantName: "Salón <Luna>",
+      verifyUrl: "https://app.kiraroom.com/verify-email?token=abc",
+    });
+    const sent = calls[0];
+    // No text the person signing up typed in the subject (S7).
+    expect(sent.subject).toBe("Confirma tu correo para activarlo todo en KiraRoom");
+    expect(sent.html).toContain('href="https://app.kiraroom.com/verify-email?token=abc"');
+    expect(sent.html).toContain("Confirmar mi correo");
+    expect(sent.html).toContain(VERIFY_UNLOCKS);
+    expect(sent.html).toContain("Salón &lt;Luna&gt;");
+    expect(sent.text).toContain("Confirmar mi correo: https://app.kiraroom.com/verify-email?token=abc");
+    expect(sent.html).not.toContain("No quiero recibir consejos");
+    expect(sent.headers).toBeUndefined();
+  });
+
+  it("day 4: the link, three places to share it, a button to Compartir and the unsubscribe", async () => {
+    const { service, calls } = makeService();
+    await service.sendShareLinkTip({
+      ...tips,
+      bookingUrl: "https://app.kiraroom.com/sites/luna",
+      shareUrl: "https://app.kiraroom.com/dashboard/compartir",
+    });
+    const sent = calls[0];
+    expect(sent.subject).toBe("Comparte tu enlace y recibe tu primera reserva");
+    expect(sent.html).toContain('href="https://app.kiraroom.com/sites/luna"');
+    expect(sent.html).toContain('href="https://app.kiraroom.com/dashboard/compartir"');
+    for (const place of SHARE_PLACES) {
+      expect(sent.html).toContain(place);
+      expect(sent.text).toContain(place);
+    }
+    expect(sent.html).toMatch(/Instagram/);
+    expect(sent.html).toMatch(/WhatsApp/);
+    expect(sent.html).toMatch(/Google/);
+    expect(sent.html).toContain("No quiero recibir consejos de KiraRoom");
+    expect(sent.html).toContain("Salón &lt;Luna&gt;");
+    expect(sent.headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+  });
+
+  it("day 7: three tips, the test booking and a button to Compartir, with the unsubscribe", async () => {
+    const { service, calls } = makeService();
+    await service.sendFirstBookingTips({
+      ...tips,
+      shareUrl: "https://app.kiraroom.com/dashboard/compartir",
+      testBookingUrl: "https://app.kiraroom.com/dashboard/onboarding",
+    });
+    const sent = calls[0];
+    expect(sent.subject).toBe("¿Aún sin reservas? Así llega la primera");
+    expect(FIRST_BOOKING_TIPS).toHaveLength(3);
+    for (const tip of FIRST_BOOKING_TIPS) expect(sent.html).toContain(tip);
+    expect(sent.html).toContain('href="https://app.kiraroom.com/dashboard/onboarding"');
+    expect(sent.html).toContain("reserva de prueba");
+    expect(sent.html).toContain('href="https://app.kiraroom.com/dashboard/compartir"');
+    expect(sent.text).toContain("Compartir mi enlace: https://app.kiraroom.com/dashboard/compartir");
+    expect(sent.html).toContain("No quiero recibir consejos de KiraRoom");
     expect(sent.headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
   });
 });

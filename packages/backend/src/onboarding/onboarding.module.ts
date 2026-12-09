@@ -7,10 +7,11 @@ import { OnboardingStepSeeder } from "./onboarding-step.seeder";
 import { TestBookingCleanupService } from "./test-booking-cleanup.service";
 import { OnboardingNudgeService } from "./onboarding-nudge.service";
 import { OnboardingNudgeController } from "./onboarding-nudge.controller";
+import { TrialLifecycleEmailsService } from "./trial-lifecycle-emails.service";
 import { NotificationsModule } from "../notifications/notifications.module";
 
 @Module({
-  // NotificationsModule: the day-2 reminder's email (audit 7 D17).
+  // NotificationsModule: the day-2 reminder's email (audit 7 D17) and the trial's day 1, 4 and 7 emails.
   imports: [PrismaModule, NotificationsModule],
   controllers: [OnboardingController, OnboardingNudgeController],
   providers: [
@@ -19,6 +20,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
     OnboardingStepSeeder,
     TestBookingCleanupService,
     OnboardingNudgeService,
+    TrialLifecycleEmailsService,
   ],
   exports: [OnboardingDetectorService, OnboardingService],
 })

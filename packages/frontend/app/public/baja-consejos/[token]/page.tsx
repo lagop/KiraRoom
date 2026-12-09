@@ -93,7 +93,7 @@ export default function TipsUnsubscribePage() {
       <MailX className="w-10 h-10 text-gray-500 mx-auto" />
       <h1 className="text-xl font-semibold">¿Dejar de recibir consejos de KiraRoom?</h1>
       <p className="text-sm text-gray-600">
-        No te enviaremos más recordatorios para terminar de configurar tu salón. Los emails necesarios de tu cuenta
+        No te enviaremos más consejos para poner en marcha tu salón durante la prueba. Los emails necesarios de tu cuenta
         seguirán llegando.
       </p>
       <button
