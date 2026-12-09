@@ -326,7 +326,7 @@ export default function POSPage() {
         title: "Límite de descuento guardado",
         description:
           saved.maxStaffDiscountPercent === 0
-            ? "Solo la propietaria o un encargado pueden aplicar descuentos."
+            ? "Solo la dirección del salón y los administradores pueden aplicar descuentos."
             : `El personal puede descontar hasta un ${saved.maxStaffDiscountPercent} % por línea.`,
       });
       setShowDiscountSettings(false);
@@ -725,7 +725,7 @@ export default function POSPage() {
         <div className="bg-white p-4 rounded-lg shadow max-w-xl">
           <h2 className="text-lg font-semibold mb-1">Descuentos del personal</h2>
           <p className="text-sm text-gray-500 mb-3">
-            La propietaria y los encargados pueden descontar siempre. El personal, como mucho este porcentaje en cada
+            La dirección del salón y los administradores pueden descontar siempre. El personal, como mucho este porcentaje en cada
             línea (sumando el descuento de la línea y el del ticket). Con 0, el personal no puede aplicar descuentos.
           </p>
           <div className="flex flex-wrap items-center gap-2">

@@ -174,7 +174,7 @@
       "pricesTaxLoading": "Cargando los Ajustes fiscales...",
       "pricesTaxUnavailable": "No se pudieron cargar los Ajustes fiscales: no se sabe si los precios incluyen el impuesto. Recarga la página para emitir la factura."
     },
-    "empty": "Aún no hay facturas. Se crean al completar o cobrar una cita (si tienes activada la facturación automática en Ajustes fiscales) o a mano con «Nueva factura».",
+    "empty": "Aún no hay facturas. Se crean al completar una cita (si tienes activada la facturación automática en Ajustes fiscales), al vender en la caja servicios sin cita o productos, o a mano con «Nueva factura».",
     "fiscalSettings": {
       "title": "Cumplimiento fiscal español",
       "subtitle": "Configura el régimen fiscal de tu salón.",
@@ -3053,7 +3053,7 @@
     "customer": "Clienta",
     "customers_will_appear": "Las clientas aparecerán aquí cuando se unan al programa",
     "delete": "Eliminar",
-    "description": "Resumen de comisiones de tu equipo",
+    "description": "Puntos, recompensas y sellos para tus clientas",
     "discount_percent": "Porcentaje de descuento",
     "inactive": "Inactiva",
     "lifetime": "De por vida",
@@ -3078,7 +3078,7 @@
     "select_a_program": "Seleccionar un programa",
     "select_program": "Seleccionar programa",
     "status": "Estado",
-    "title": "Comisiones",
+    "title": "Fidelización",
     "total_spent": "Total gastado",
     "type": "Tipo",
     "view_members": "Ver miembros",

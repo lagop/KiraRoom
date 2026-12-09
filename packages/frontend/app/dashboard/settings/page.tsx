@@ -561,7 +561,7 @@ export default function SettingsPage() {
           ) : (
             <div className="text-center py-8">
               <p className="text-gray-500">
-                No settings available for this tab.
+                Esta pestaña no tiene ajustes.
               </p>
             </div>
           )}
