@@ -103,6 +103,8 @@ export class AssistantTierService {
       'get_wait_list',
       // M8: a draft is text for her to copy; nothing is sent, no approval.
       'draft_follow_up_message',
+      // How KiraRoom works, from the help articles.
+      'search_help',
     ];
     if (tier === 'premium' || tier === 'pro') return all;
     return [];

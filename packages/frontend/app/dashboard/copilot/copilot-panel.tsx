@@ -291,7 +291,7 @@ function AssistantBubble({ content }: { content: string }) {
   return (
     <div className="flex justify-start">
       <div className="max-w-[90%] bg-white border border-gray-200 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm leading-relaxed shadow-sm">
-        <ChatMarkdownText text={content} />
+        <ChatMarkdownText links text={content} />
       </div>
     </div>
   );
