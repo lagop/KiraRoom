@@ -78,6 +78,7 @@ console.log("plan badges");
   // Not in Esencial (PLAN_MATRIX, backend subscriptions.service.ts): the menu says so.
   check("Promociones and Fidelización show the Pro badge", pro.includes("promotions") && pro.includes("loyalty"), pro);
   check("gift cards keep theirs", pro.includes("gift-cards"), pro);
+  check("Campañas de email shows it (backend gates email_marketing)", pro.includes("email-campaigns"), pro);
   check("Comisiones shows it too (Pro and up)", pro.includes("commissions"), pro);
   // C4: in every plan, the backend gates none of them.
   check("Fiscal, Contabilidad and Rebooking carry no Pro badge", !["fiscal", "accounting", "rebooking"].some((id) => pro.includes(id)), pro);

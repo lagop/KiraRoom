@@ -106,7 +106,8 @@ export const DASHBOARD_NAV: NavEntry[] = [
     label: "nav.group_marketing",
     icon: "megaphone",
     items: [
-      link("email-campaigns", "/dashboard/email-campaigns", "nav.email_campaigns", "mail", { managers: true }),
+      // Not in Esencial: the backend gates it with @Feature("email_marketing").
+      link("email-campaigns", "/dashboard/email-campaigns", "nav.email_campaigns", "mail", { managers: true, pro: true }),
       link("whatsapp", "/dashboard/marketing/whatsapp", "nav.whatsapp_campaigns", "message", { managers: true, pro: true }),
       link("promotions", "/dashboard/promotions", "nav.promotions", "tag", { managers: true, pro: true }),
       // Not in Esencial (PLAN_MATRIX, subscriptions.service.ts): the Pro badge, like gift cards.
