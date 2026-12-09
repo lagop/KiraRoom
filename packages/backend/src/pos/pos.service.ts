@@ -7,6 +7,7 @@ import {
   Logger,
   Optional,
 } from '@nestjs/common';
+import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { randomUUID } from 'crypto';
 import { Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
@@ -238,6 +239,7 @@ export class PosService {
     @Optional() private readonly invoices?: InvoiceService,
     @Optional() private readonly giftCards?: GiftCardsService,
     @Optional() private readonly auditLog?: AuditLogService,
+    @Optional() private readonly flags?: FeatureFlagService,
   ) {}
 
   /** Who a team member is at the till: null for the owner and managers (they see everything). */
@@ -501,6 +503,15 @@ export class PosService {
     }
     if (giftCards.length > 0 && !this.giftCards) {
       throw new BadRequestException('Ahora mismo no se pueden vender tarjetas regalo desde la caja.');
+    }
+    // Gift cards are Pro and up (PLAN_MATRIX). The Tarjetas regalo page is
+    // gated with @Feature('gift_cards'), but the till sold them on any plan.
+    if (giftCards.length > 0 && this.flags && !(await this.flags.isEnabled(tenantId, 'gift_cards'))) {
+      throw new ForbiddenException({
+        code: 'FEATURE_NOT_IN_PLAN',
+        message: 'Las tarjetas regalo están en el plan Pro y superiores.',
+        upgradeUrl: '/dashboard/billing',
+      });
     }
 
     // Discounts asked for at the till, worked out on those prices and

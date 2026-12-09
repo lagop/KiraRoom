@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useState, useEffect, useMemo, useRef } from "react";
 import apiClient from "@/lib/api";
 import type { ClientLoyaltySummary, PosQuote, PosSaleProduct, Professional } from "@/lib/api";
@@ -127,6 +128,7 @@ export default function POSPage() {
   // Who is at the till (the token's user), to know whether they are one of the professionals.
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [showGiftCardSale, setShowGiftCardSale] = useState(false);
+  const giftCardsInPlan = useFeatureAccess("gift_cards").enabled;
   // The receipt of the sale just charged.
   const [receiptOf, setReceiptOf] = useState<{ saleId: string; email?: string | null } | null>(null);
   // The cash drawer (arqueo): open or not (null while loading), and a key
@@ -696,13 +698,16 @@ export default function POSPage() {
               Descuentos del personal
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setShowGiftCardSale(true)}
-            className="px-4 py-2 rounded-lg border border-purple-300 bg-white text-purple-700 hover:bg-purple-50"
-          >
-            Vender tarjeta regalo
-          </button>
+          {/* Gift cards are Pro and up; the backend refuses them on Esencial too. */}
+          {giftCardsInPlan && (
+            <button
+              type="button"
+              onClick={() => setShowGiftCardSale(true)}
+              className="px-4 py-2 rounded-lg border border-purple-300 bg-white text-purple-700 hover:bg-purple-50"
+            >
+              Vender tarjeta regalo
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowAppointmentSelector(true)}

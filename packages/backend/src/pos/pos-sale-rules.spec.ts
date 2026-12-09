@@ -28,7 +28,7 @@ const STAFF = { id: "u-me", role: "staff" };
 const LONER = { id: "u-nopro", role: "staff" };
 const SALE_ID = "0b8f2c3a-5d4e-4f6a-9b1c-2d3e4f5a6b7c";
 
-function harness(opts: { fiscal?: Row; clients?: Row[]; stock?: number; appointments?: Row[]; tenant?: Row } = {}) {
+function harness(opts: { fiscal?: Row; clients?: Row[]; stock?: number; appointments?: Row[]; tenant?: Row; giftCardsInPlan?: boolean } = {}) {
   const fiscalSettings = { defaultSeries: "A", ...(opts.fiscal ?? TAX_INCLUDED) };
   const store = invoiceStore(fiscalSettings);
   const prisma: any = store.prisma;
@@ -183,7 +183,8 @@ function harness(opts: { fiscal?: Row; clients?: Row[]; stock?: number; appointm
   const invoices = new InvoiceService(prisma, new InvoiceCalculator(), { dispatchInvoice: jest.fn(async () => undefined) } as any);
   jest.spyOn(invoices, "afterIssue").mockImplementation(() => undefined as any);
   const wallet: any = { debitIn: jest.fn(), deductFunds: jest.fn(), addFunds: jest.fn() };
-  const pos = new PosService(prisma, wallet, undefined, invoices, giftCards);
+  const flags: any = { isEnabled: jest.fn(async (_t: string, key: string) => key !== "gift_cards" || opts.giftCardsInPlan !== false) };
+  const pos = new PosService(prisma, wallet, undefined, invoices, giftCards, undefined, flags);
   const sell = (body: Row, actor: Row = OWNER) => pos.processCheckout({ tenantId: "t1", actor, ...body } as any);
   const issued = () => [...store.invoices.values()];
   return { prisma, store, pos, sell, issued, payments, movements, discounts, products, cards, giftCards, invoices, tables, appointments, professionals: pros };
@@ -376,6 +377,21 @@ describe("idempotency: the client's saleId", () => {
 });
 
 describe("what the till refuses", () => {
+  it("a gift card on a plan without gift cards (Esencial), before anything is written", async () => {
+    const t = harness({ giftCardsInPlan: false });
+    const err = await t.sell({ giftCards: [{ amountCents: 2000 }], payments: [{ method: "cash", amount: 2000 }] }).catch((e) => e);
+    expect(err.getStatus?.()).toBe(403);
+    expect(err.getResponse().code).toBe("FEATURE_NOT_IN_PLAN");
+    expect(t.giftCards.sellInTx).not.toHaveBeenCalled();
+    expect(t.payments).toHaveLength(0);
+  });
+
+  it("products and services still sell on that plan", async () => {
+    const t = harness({ giftCardsInPlan: false, stock: 5 });
+    await t.sell({ items: [{ productId: "prod1", quantity: 1 }], payments: [{ method: "cash", amount: 1000 }] });
+    expect(t.payments).toHaveLength(1);
+  });
+
   it("an inactive service, in Spanish", async () => {
     const t = harness();
     await expect(t.sell({ items: [{ serviceId: "svc-off", quantity: 1 }], payments: [{ method: "cash", amount: 6000 }] })).rejects.toThrow(
