@@ -93,6 +93,7 @@ import { AuthRateLimitsService } from "./auth/abuse/auth-rate-limits.service";
 import { RolesGuard } from "./auth/guards/roles.guard";
 import { ReadOnlyTenantGuard } from "./common/guards/read-only-tenant.guard";
 import { BugReportModule } from "./bug-reports/bug-report.module";
+import { HelpModule } from "./help/help.module";
 import { InvitesModule } from "./saas/invites/invites.module";
 import { PublicModule } from "./public-site/public.module";
 // Last: it imports NotificationsModule, and loading that file first changes
@@ -256,6 +257,7 @@ import { OpsAlertsModule } from "./common/ops-alerts/ops-alerts.module";
 
     // Zero-budget launch â€” bug reports endpoint
     BugReportModule,
+    HelpModule,
 
     // Sprint 2 / Workstream 2.1 â€” self-serve tenant onboarding
     // (invite flow + accept-invite wizard + trial state machine)

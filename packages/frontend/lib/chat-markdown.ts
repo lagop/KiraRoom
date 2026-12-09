@@ -11,11 +11,21 @@
  * bold, since the same templates serve WhatsApp), "#" headings as bold
  * lines, "-", "*" or "•" bullet lists, "1." or "1)" numbered lists, line
  * breaks and blank-line paragraphs. Anything else is shown as written.
+ *
+ * With `links` on (the copilot and Ayuda, never the clients' widget), also
+ * [text](/dashboard/...) links to panel screens. Only paths inside the panel:
+ * any other address stays as written, so a reply cannot link elsewhere.
  */
 
 export interface ChatInline {
   text: string;
   bold?: boolean;
+  /** A panel path (/dashboard/...), only when links are on. */
+  href?: string;
+}
+
+export interface ChatMarkdownOptions {
+  links?: boolean;
 }
 
 export type ChatBlock =
@@ -28,8 +38,22 @@ const HEADING = /^\s*#{1,6}\s+(.*)$/;
 // **bold** first, then *bold*. The single-asterisk form must hug its text,
 // so "5 * 3" or a lone "*" stays as written.
 const EMPHASIS = /\*\*(.+?)\*\*|\*(\S(?:.*?\S)?)\*/g;
+// [text](/dashboard/...): a panel path, letters, digits and - _ / only.
+const PANEL_LINK = /\[([^\]\n]+)\]\((\/dashboard(?:\/[A-Za-z0-9_\-/]*)?)\)/g;
 
-export function parseInline(text: string): ChatInline[] {
+export function parseInline(text: string, opts: ChatMarkdownOptions = {}): ChatInline[] {
+  if (opts.links) {
+    const out: ChatInline[] = [];
+    let last = 0;
+    for (const m of text.matchAll(PANEL_LINK)) {
+      const at = m.index ?? 0;
+      if (at > last) out.push(...parseInline(text.slice(last, at)));
+      out.push({ text: m[1].replace(/\*/g, ""), href: m[2] });
+      last = at + m[0].length;
+    }
+    if (last < text.length) out.push(...parseInline(text.slice(last)));
+    return out;
+  }
   const out: ChatInline[] = [];
   let last = 0;
   for (const m of text.matchAll(EMPHASIS)) {
@@ -42,7 +66,7 @@ export function parseInline(text: string): ChatInline[] {
   return out;
 }
 
-export function parseChatMarkdown(text: string): ChatBlock[] {
+export function parseChatMarkdown(text: string, opts: ChatMarkdownOptions = {}): ChatBlock[] {
   const blocks: ChatBlock[] = [];
   let paragraph: ChatInline[][] | null = null;
   let list: { ordered: boolean; start: number; items: ChatInline[][] } | null = null;
@@ -72,13 +96,13 @@ export function parseChatMarkdown(text: string): ChatBlock[] {
         // a new list -- that must still read 2, not 1 again.
         list = { ordered, start: numbered ? Number(numbered[1]) : 1, items: [] };
       }
-      list.items.push(parseInline(bullet ? bullet[1] : numbered![2]));
+      list.items.push(parseInline(bullet ? bullet[1] : numbered![2], opts));
       continue;
     }
 
     if (list) close();
     const heading = HEADING.exec(line);
-    const inline = heading ? [{ text: heading[1].replace(/\*/g, ""), bold: true }] : parseInline(line);
+    const inline = heading ? [{ text: heading[1].replace(/\*/g, ""), bold: true }] : parseInline(line, opts);
     if (!paragraph) paragraph = [];
     paragraph.push(inline);
   }

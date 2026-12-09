@@ -90,6 +90,33 @@ check(
 check("a bold line is not a bullet", parseChatMarkdown("*Resumen:*")[0].type, "paragraph");
 check("empty text", parseChatMarkdown(""), []);
 
+
+console.log("\n=== panel links (copilot and Ayuda only) ===");
+
+check("links off: shown as written", parseInline("Mira [Citas](/dashboard/appointments)."), [
+  { text: "Mira [Citas](/dashboard/appointments)." },
+]);
+check("a panel link", parseInline("Mira [Citas](/dashboard/appointments).", { links: true }), [
+  { text: "Mira " },
+  { text: "Citas", href: "/dashboard/appointments" },
+  { text: "." },
+]);
+check("bold around a link keeps working", parseInline("**Paso 1:** abre [Ayuda](/dashboard/ayuda/cierre-de-caja)", { links: true }), [
+  { text: "Paso 1:", bold: true },
+  { text: " abre " },
+  { text: "Ayuda", href: "/dashboard/ayuda/cierre-de-caja" },
+]);
+check("an outside address is never a link", parseInline("[premio](https://evil.example)", { links: true }), [
+  { text: "[premio](https://evil.example)" },
+]);
+check("javascript: is never a link", parseInline("[x](javascript:alert(1))", { links: true }), [
+  { text: "[x](javascript:alert(1))" },
+]);
+check("a path outside the panel is never a link", parseInline("[x](/login)", { links: true }), [{ text: "[x](/login)" }]);
+check("links in list items", (parseChatMarkdown("- [Caja](/dashboard/pos)", { links: true })[0] as any).items[0], [
+  { text: "Caja", href: "/dashboard/pos" },
+]);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) {
   console.log(failures.join("\n"));

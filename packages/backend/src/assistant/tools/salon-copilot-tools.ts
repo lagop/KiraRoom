@@ -20,6 +20,8 @@ import { clientReachWhere } from '../../clients/client-reach';
 import { clientSearchSql, normaliseSearchText, phoneDigitVariants } from '../../clients/client-search';
 import { salonNowMinutes } from '../briefing-gaps';
 import { loadProfessionalGaps, loadWaitListCandidates, suggestForGaps } from './copilot-gaps';
+import { HELP_ARTICLES } from '../../help/help-articles';
+import { searchHelp } from '../../help/help-search';
 
 /**
  * P2A-staff-copilot: tools the in-app copilot exposes to the LLM.
@@ -123,6 +125,24 @@ export const COPILOT_TOOLS = [
         query: { type: 'string', description: "Optional. Name or part of it (e.g. 'corte', 'mechas')." },
       },
       required: [],
+    },
+  },
+
+  // How KiraRoom works (the help articles): the copilot answered
+  // «eso se hace desde el panel» to every «¿cómo se hace…?».
+  {
+    name: 'search_help',
+    description:
+      "Search KiraRoom's help articles (how the panel works: screens, settings, plans). Returns up to 3 articles " +
+      '(slug, title, url, plans, audience, body). Use it for every question about HOW to do something in KiraRoom ' +
+      "('¿cómo activo los recordatorios?', '¿dónde cambio el horario?'), never for the salon's own data. Answer from the " +
+      'body only and end with the article link as [title](url).',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        query: { type: 'string', description: 'What to look for, in Spanish.' },
+      },
+      required: ['query'],
     },
   },
 
@@ -425,6 +445,23 @@ export function visitServices(a: BookedServiceRow & { services: BookedServiceRow
   return rows.map((r) => ({ id: r.service?.id ?? null, name: bookedServiceName(r, 'Servicio') }));
 }
 
+/** search_help: the articles that answer the question, bodies included. */
+export function copilotHelpSearch(query: unknown): Record<string, unknown> {
+  const q = typeof query === 'string' ? query.slice(0, 200) : '';
+  const hits = searchHelp(HELP_ARTICLES, q, { limit: 3 });
+  if (hits.length === 0) return { results: [], note: 'Ningún artículo de ayuda trata de esto.' };
+  return {
+    results: hits.map(({ article }) => ({
+      slug: article.slug,
+      title: article.title,
+      url: `/dashboard/ayuda/${article.slug}`,
+      plans: article.plans ?? 'todos',
+      audience: article.audience ?? 'todo el equipo',
+      body: article.body,
+    })),
+  };
+}
+
 /** find_client lists at most this many matches. */
 const FIND_CLIENT_MAX = 8;
 
@@ -469,6 +506,8 @@ export class SalonCopilotToolsService {
         return this.listServices(args, ctx);
       case 'get_client_360':
         return this.getClient360(args, ctx);
+      case 'search_help':
+        return copilotHelpSearch(args.query);
       case 'find_filling_opportunities':
         return this.findFillingOpportunities(args, ctx);
       case 'get_low_stock':
