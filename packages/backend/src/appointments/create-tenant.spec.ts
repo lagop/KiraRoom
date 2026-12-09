@@ -195,17 +195,18 @@ describe("online booking: who and where", () => {
 
   it("writes the real start instant the reminder jobs select on", async () => {
     // Through the staff path, which has no booking window, so the date can be
-    // fixed: 10:00 in Madrid on 2026-12-01 (UTC+1) is 09:00 UTC.
+    // fixed (a future Tuesday, so the past-booking guard lets it in): 10:00 in
+    // Madrid on 2030-12-03 (UTC+1) is 09:00 UTC.
     const { service, created } = build({
       existingClients: [{ id: "c1", email: "x@mail.test", tenantId: "tenant-b" }],
     });
 
     await service.createByStaff(
-      { ...BOOKING, scheduledDate: "2026-12-01", clientInfo: undefined, clientId: "c1" } as any,
+      { ...BOOKING, scheduledDate: "2030-12-03", clientInfo: undefined, clientId: "c1" } as any,
       { id: "u1", role: "owner", tenantId: "tenant-b" },
     );
 
-    expect(created[0].startTime.toISOString()).toBe("2026-12-01T09:00:00.000Z");
+    expect(created[0].startTime.toISOString()).toBe("2030-12-03T09:00:00.000Z");
   });
 
   it("finds a returning client within this salon only", async () => {
@@ -399,7 +400,7 @@ describe("online booking: confirmed automatically when the salon says so", () =>
       existingClients: [{ id: "c1", email: "x@mail.test", tenantId: "tenant-b" }],
     });
     await service.createByStaff(
-      { ...BOOKING, scheduledDate: "2026-12-01", clientInfo: undefined, clientId: "c1" } as any,
+      { ...BOOKING, scheduledDate: "2030-12-03", clientInfo: undefined, clientId: "c1" } as any,
       { id: "u1", role: "owner", tenantId: "tenant-b" },
     );
     expect(created[0].status).toBe("pending");
@@ -743,7 +744,7 @@ describe("online booking: a client the salon blocked", () => {
   it("still lets the team book her from the panel", async () => {
     const { service, created } = build({ existingClients: blocked() });
     await service.createByStaff(
-      { ...BOOKING, scheduledDate: "2026-12-01", clientInfo: undefined, clientId: "blocked-ana" } as any,
+      { ...BOOKING, scheduledDate: "2030-12-03", clientInfo: undefined, clientId: "blocked-ana" } as any,
       { id: "u1", role: "owner", tenantId: "tenant-b" },
     );
     expect(created[0].clientId).toBe("blocked-ana");
@@ -785,7 +786,7 @@ describe("the booked service is kept on the appointment", () => {
   it("from the panel", async () => {
     const { service, created } = build({ existingClients: [{ id: "c1", email: "x@mail.test", tenantId: "tenant-b" }] });
     await service.createByStaff(
-      { ...BOOKING, scheduledDate: "2026-12-01", clientInfo: undefined, clientId: "c1" } as any,
+      { ...BOOKING, scheduledDate: "2030-12-03", clientInfo: undefined, clientId: "c1" } as any,
       { id: "u1", role: "owner", tenantId: "tenant-b" },
     );
     expect(created[0]).toMatchObject(SNAPSHOT);
