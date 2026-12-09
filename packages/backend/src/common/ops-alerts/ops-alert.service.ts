@@ -11,7 +11,11 @@ import { setOpsAlertSink } from "./ops-alert-sink";
  *                      finally rejected or that failed for good;
  *   - job_failed       a scheduled job threw (see @MonitoredJob);
  *   - email_bounces    more permanent bounces in a day than the threshold;
- *   - email_complaints more spam complaints in a day than the threshold.
+ *   - email_complaints more spam complaints in a day than the threshold;
+ *   - ai_spend         the month's AI spend passed 50 %, 80 % or 100 % of
+ *                      the limit set in Anthropic (AiSpendService);
+ *   - ai_spend_limit_reached  Anthropic refused a call: its spend limit was
+ *                      reached and every AI call stops.
  *
  * At most one email per kind (and scope, when it has one: one salon's alert
  * must not hide another's) per hour, across instances (Redis SET NX; the
@@ -22,7 +26,13 @@ import { setOpsAlertSink } from "./ops-alert-sink";
  * Recipient: OPS_ALERT_EMAIL, else FOUNDER_EMAIL, else admin@kiraroom.net.
  * Never throws: an alert that cannot be sent is logged.
  */
-export type OpsAlertKind = "fiscal_rejected" | "job_failed" | "email_bounces" | "email_complaints";
+export type OpsAlertKind =
+  | "fiscal_rejected"
+  | "job_failed"
+  | "email_bounces"
+  | "email_complaints"
+  | "ai_spend"
+  | "ai_spend_limit_reached";
 
 export const OPS_ALERT_DEFAULT_EMAIL = "admin@kiraroom.net";
 export const OPS_ALERT_WINDOW_SECONDS = 3600;
@@ -42,6 +52,8 @@ const SUBJECTS: Record<OpsAlertKind, string> = {
   job_failed: "Ha fallado una tarea programada",
   email_bounces: "Muchos rebotes de correo hoy",
   email_complaints: "Quejas de spam hoy",
+  ai_spend: "Gasto de IA del mes",
+  ai_spend_limit_reached: "La IA está parada: límite de gasto de Anthropic",
 };
 
 @Injectable()
@@ -54,7 +66,7 @@ export class OpsAlertService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
-    setOpsAlertSink((kind, title, detail) => this.notify(kind, title, detail));
+    setOpsAlertSink((kind, title, detail, scope) => this.notify(kind, title, detail, scope));
   }
 
   onModuleDestroy(): void {

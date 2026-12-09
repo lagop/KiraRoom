@@ -3765,6 +3765,19 @@ model PlatformEmailConfig {
 // saas_owner in the console. Off (dry run: nothing is warned or anonymised)
 // until turned on. The env var RETENTION_ANONYMIZE_ENABLED=true also turns it
 // on, as an override that the console cannot turn off.
+// The monthly AI spend limit set in Anthropic's console, typed again here so
+// KiraRoom warns at 50 %, 80 % and 100 % of it (AiSpendService). Not the
+// limit itself: Anthropic enforces that, and stops every AI call when it is
+// reached.
+model PlatformAiSpendConfig {
+  id              String   @id @default("global")
+  monthlyLimitUsd Int      @default(50)
+  updatedAt       DateTime @updatedAt
+  updatedBy       String?
+
+  @@map("platform_ai_spend_config")
+}
+
 model PlatformRetentionConfig {
   id        String   @id @default("global")
   enabled   Boolean  @default(false)

@@ -11,6 +11,8 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { FeatureFlagService } from '../../common/feature-flags/feature-flag.service';
 import { LlmUsageService } from '../../common/telemetry/llm-usage.service';
+import { reportOpsAlert } from '../../common/ops-alerts/ops-alert-sink';
+import { isSpendLimitError } from '../../platform/ai-spend';
 import {
   getSystemPrompt,
   getDynamicContext,
@@ -396,6 +398,26 @@ export class LLMService {
       const spent = error as { usage?: unknown; model?: string };
       this.recordUsage(salonId, providerType, spent?.model ?? config.model, spent?.usage);
 
+      // Anthropic stopped every call: its monthly spend limit was reached.
+      // The platform owner hears it now (one email an hour at most), not
+      // from a salon whose receptionist went quiet.
+      if (isSpendLimitError(error)) {
+        void reportOpsAlert(
+          'ai_spend_limit_reached',
+          'Anthropic rechaza las llamadas a la IA',
+          [
+            'Anthropic ha rechazado una llamada porque se ha llegado al límite de gasto mensual.',
+            '',
+            'Toda la IA de KiraRoom está parada (recepcionista, copiloto y asistente de Ayuda) hasta el día 1 ' +
+              'o hasta que subas el límite en platform.claude.com > Spend limits > Workspace limits > Monthly spend limit.',
+            'Después, pon el mismo número en la consola de KiraRoom > Ajustes > Proveedor de IA > Gasto de IA.',
+            '',
+            `Salón de la llamada rechazada: ${salonId ?? '(ninguno)'}`,
+            `Error de Anthropic: ${String((error as Error)?.message ?? error).slice(0, 500)}`,
+          ].join('\n'),
+        );
+      }
+
       // Try fallback provider if primary fails
       const fallbackProviderType = this.getFallbackProvider();
       // A request that needs tools is not handed to a provider that cannot
@@ -469,6 +491,9 @@ export class LLMService {
    */
   isRetryableError(error: any): boolean {
     if (error instanceof NoToolProviderError) return false;
+    // A spend limit holds until the 1st or until it is raised: retrying
+    // only delays the honest "the AI failed" reply.
+    if (isSpendLimitError(error)) return false;
     // The HTTP status when the error has one (the SDKs' API errors do, and
     // the providers keep it when they wrap them): it is the answer.
     const status = typeof error?.status === 'number' ? error.status : undefined;
