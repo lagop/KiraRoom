@@ -29,12 +29,23 @@ export type CopilotTier = 'free' | 'pro' | 'premium';
 export const COPILOT_DAILY_QUESTIONS = 300;
 export const COPILOT_TRIAL_DAILY_QUESTIONS = 30;
 /**
- * What the Copilot may cost the platform per salon and month, in US dollars
- * of model calls (the providers bill in dollars). About 50,000 questions on
- * Claude Haiku 5.5: a runaway guard, not a limit anyone reaches by using it.
+ * What the panel's AI may cost the platform per salon and month, in US
+ * dollars of model calls (the providers bill in dollars). The Copilot and
+ * the support assistant in Ayuda share it: both add to copilot_usage_days.
+ *
+ * Measured on Claude Haiku 5.5 (2026-12-09): about 0,001 $ a Copilot
+ * question and 0,0006 $ a support question, so 5 $ is some 4,500 questions
+ * a month -- no salon reaches it by using the panel. It is there for a
+ * pricier model in the console (Sonnet 5.5 costs some 20 times more) or a
+ * runaway loop. It was 25 $, which the daily question caps never let a salon
+ * reach on Haiku 5.5 (about 10 $ at 300 questions every day).
  * COPILOT_MONTHLY_COST_CAP_USD overrides it.
  */
-export const COPILOT_MONTHLY_COST_CAP_USD = 25;
+export const COPILOT_MONTHLY_COST_CAP_USD = 5;
+
+/** What a salon is told once the shared monthly AI budget is spent. */
+export const PANEL_AI_MONTHLY_CAP_MESSAGE =
+  'Este mes el salón ya ha usado toda la IA del panel, que comparten el copiloto y el asistente de Ayuda. Vuelve a estar disponible el día 1. Si lo necesitas antes, escríbenos a info@kiraroom.com.';
 
 /** YYYY-MM-DD in UTC: the day the copilot counters belong to. */
 export function copilotUsageDay(now: Date = new Date()): string {
@@ -147,7 +158,7 @@ export class AssistantTierService {
     return Number.isFinite(raw) && raw > 0 ? raw : COPILOT_MONTHLY_COST_CAP_USD;
   }
 
-  /** What the Copilot has cost this salon this month (UTC), in US dollars. */
+  /** What the panel's AI (Copilot + support assistant) has cost this salon this month (UTC), in US dollars. */
   async costThisMonthUsd(tenantId: string, now: Date = new Date()): Promise<number> {
     const agg = await this.prisma.copilotUsageDay.aggregate({
       where: { tenantId, day: { startsWith: copilotUsageDay(now).slice(0, 8) } },
@@ -176,8 +187,7 @@ export class AssistantTierService {
       return {
         ok: false,
         reason: 'monthly',
-        message:
-          'El copiloto ha llegado al límite de uso de este mes. Vuelve a estar disponible el día 1. Si lo necesitas antes, escríbenos a soporte.',
+        message: PANEL_AI_MONTHLY_CAP_MESSAGE,
       };
     }
     const day = copilotUsageDay(now);

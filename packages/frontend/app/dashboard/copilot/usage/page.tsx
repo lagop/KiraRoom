@@ -90,8 +90,8 @@ export default function CopilotUsagePage() {
             <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-lg p-3 flex items-start gap-2 text-sm">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
               <div>
-                <div className="font-medium">Has llegado al límite de gasto mensual del Copiloto.</div>
-                <div>Vuelve a funcionar el día 1 del próximo mes.</div>
+                <div className="font-medium">Has llegado al límite de gasto mensual de la IA del panel.</div>
+                <div>Lo comparten el Copiloto y el asistente de Ayuda. Vuelven a funcionar el día 1 del próximo mes.</div>
               </div>
             </div>
           )}

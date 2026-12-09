@@ -4,6 +4,8 @@ import { RedisService } from '../common/cache/redis.service';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { LLMService } from '../virtual-receptionist/services/llm.service';
 import { BugReportService } from '../bug-reports/bug-report.service';
+import { AssistantTierService, PANEL_AI_MONTHLY_CAP_MESSAGE } from '../assistant/assistant-tier.service';
+import type { TokenCounts } from '../virtual-receptionist/providers/anthropic-models';
 import type { HelpPlan } from './help-article';
 import { HELP_ARTICLES } from './help-articles';
 import { searchHelp } from './help-search';
@@ -89,6 +91,8 @@ export class SupportAssistantService {
     private readonly flags: FeatureFlagService,
     private readonly llm: LLMService,
     private readonly bugReports: BugReportService,
+    // The salon's monthly AI budget, shared with the Copilot (copilot_usage_days).
+    private readonly tiers: AssistantTierService,
   ) {}
 
   private async withinLimits(user: SupportUser): Promise<boolean> {
@@ -131,6 +135,12 @@ export class SupportAssistantService {
         articles: [],
         supportCase: null,
       };
+    }
+
+    // The Copilot and this assistant spend from one monthly budget per salon:
+    // past it, no model call. The articles and the contact form still work.
+    if (await this.tiers.isOverCostCap(user.tenantId)) {
+      return { reply: PANEL_AI_MONTHLY_CAP_MESSAGE, articles: [], supportCase: null };
     }
 
     const ctx = await this.salonContext(user);
@@ -183,6 +193,7 @@ export class SupportAssistantService {
           timer = setTimeout(() => reject(new Error('support_chat_timeout')), TIMEOUT_MS);
         }),
       ]);
+      await this.tiers.recordCost(user.tenantId, generation.model, generation.usage as TokenCounts | undefined);
       const reply = (generation as { finishReason?: string }).finishReason === 'refusal'
         ? 'No puedo ayudarte con eso. Si es una duda sobre KiraRoom, prueba a preguntarla de otra forma.'
         : generation.text?.trim() || FAILED_REPLY;
@@ -193,6 +204,9 @@ export class SupportAssistantService {
       };
     } catch (err) {
       this.logger.error(`Support chat failed for tenant=${user.tenantId}: ${(err as Error)?.message ?? err}`);
+      // What a failed call had already spent still counts.
+      const spent = err as { usage?: TokenCounts; model?: string };
+      if (spent?.usage) await this.tiers.recordCost(user.tenantId, spent.model, spent.usage);
       return { reply: FAILED_REPLY, articles: [], supportCase: null };
     } finally {
       if (timer) clearTimeout(timer);

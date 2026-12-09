@@ -3697,7 +3697,7 @@
     "close": "Close the Copilot",
     "plan_label": "Copilot · {plan} plan",
     "not_in_plan": "Not included in your current plan",
-    "cost_cap": "You've reached the copilot's monthly usage limit. It comes back on the 1st of next month.",
+    "cost_cap": "This month the salon has used up the panel's AI, which the copilot and the Help assistant share. It comes back on the 1st of next month.",
     "not_ready": "The conversation is not ready yet. Try again in a moment.",
     "plans": {
       "free": "Esencial",

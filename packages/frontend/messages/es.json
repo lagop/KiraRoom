@@ -3697,7 +3697,7 @@
     "close": "Cerrar el Copiloto",
     "plan_label": "Copiloto · Plan {plan}",
     "not_in_plan": "No incluido en tu plan actual",
-    "cost_cap": "Has alcanzado el límite de uso mensual del copiloto. Se reactiva el día 1 del próximo mes.",
+    "cost_cap": "Este mes el salón ya ha usado toda la IA del panel, que comparten el copiloto y el asistente de Ayuda. Vuelve a estar disponible el día 1 del próximo mes.",
     "not_ready": "La conversación aún no está lista. Inténtalo en un momento.",
     "plans": {
       "free": "Esencial",
