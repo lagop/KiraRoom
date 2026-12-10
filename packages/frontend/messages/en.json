@@ -671,6 +671,7 @@
     "currentPlan": "Current plan",
     "currentPlanLabel": "Your current plan",
     "trialUntil": "Trial until {date}",
+    "graceUntil": "Trial ended: grace period until {date}",
     "nextCharge": "Next charge: {date}",
     "managePortal": {
       "title": "Payment methods and billing details",
@@ -799,6 +800,7 @@
     "switchConfirm": "Switch to the {plan} plan?",
     "switchDone": "Done: you are now on the {plan} plan.",
     "trialCheckoutNote": "You can subscribe now without losing your trial: you keep Pro until {date} and the first charge comes that day. In its last two days you are charged at once, but you keep Pro until the trial ends.",
+    "graceCheckoutNote": "Your trial has ended. If you subscribe now, your plan starts today and you are charged at once. You have until {date} to choose; after that your account becomes read-only.",
     "checkoutDescription": "You will go to Stripe's secure payment page to enter your card. {price} a month, final price with no taxes added.",
     "checkoutGo": "Go to payment",
     "switchDescription": "{price} a month, final price with no taxes added. Stripe adjusts your next charge for the days left in the period. If you move down, you lose what the new plan does not include.",
@@ -857,7 +859,11 @@
     "days": "Trial: {days} days left",
     "oneDay": "Trial: 1 day left",
     "lastDay": "Trial: last day",
-    "title": "The days left in your trial. Choose a plan in Billing whenever you like."
+    "title": "The days left in your trial. Choose a plan in Billing whenever you like.",
+    "graceDays": "Grace period: {days} days left",
+    "graceOneDay": "Grace period: 1 day left",
+    "graceLastDay": "Grace period: last day",
+    "graceTitle": "Your trial has ended. Choose a plan in Billing before the grace period ends to keep working without interruption."
   },
   "firstSteps": {
     "title": "First steps",
@@ -1483,6 +1489,7 @@
     "console": {
       "status_active": "Active",
       "status_trialing": "On trial",
+      "status_trialing_grace": "Trial ended · grace period",
       "status_past_due": "Payment pending",
       "status_suspended": "Suspended for non-payment",
       "status_cancelled": "Cancelled (read-only)",

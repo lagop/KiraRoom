@@ -336,8 +336,17 @@ describe("T13: plan and status edits stay consistent", () => {
     await expect(svc.updateTenant("t-1", { subscriptionStatus: "suspended" as any })).rejects.toThrow(BadRequestException);
   });
 
-  it("refuses En prueba with a trial that has ended, unless a new end date extends it", async () => {
-    const past = new Date(Date.now() - 2 * DAY);
+  it("a salon in the margin after its trial can be edited without touching the trial", async () => {
+    const ended = new Date(Date.now() - DAY);
+    const { svc, tenants } = makeService(tenantRow({ subscriptionStatus: "trialing", trialEnd: ended }));
+    await svc.updateTenant("t-1", { subscriptionStatus: "trialing" as any, name: "Salón Nuevo" } as any);
+    expect(tenants.get("t-1")).toMatchObject({ subscriptionStatus: "trialing", trialEnd: ended });
+    // A new end date still has to be in the future.
+    await expect(svc.updateTenant("t-1", { trialEnd: new Date(Date.now() - 1000) })).rejects.toThrow(/posterior a hoy/);
+  });
+
+  it("refuses En prueba with a trial (and margin) that has ended, unless a new end date extends it", async () => {
+    const past = new Date(Date.now() - 4 * DAY);
     const { svc, tenants } = makeService(tenantRow({ subscriptionStatus: "trialing", trialEnd: past }));
     await expect(svc.updateTenant("t-1", { subscriptionStatus: "trialing" as any })).rejects.toThrow(/ya ha terminado/);
     await expect(svc.updateTenant("t-1", { subscriptionStatus: "trialing" as any, trialEnd: past })).rejects.toThrow(/posterior a hoy/);

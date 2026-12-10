@@ -7,7 +7,7 @@ import { AiFairUseAction } from '@prisma/client';
 import { SubscriptionsService } from '../../payments/services/subscriptions.service';
 import { MetricsService, COUNTERS } from '../../common/observability/metrics.service';
 import { NotificationsService } from '../../notifications/notifications.service';
-import { AI_PACK_ADDON_KEYS, aiDailyCap } from '@kira/shared';
+import { AI_PACK_ADDON_KEYS, aiDailyCap, hasTrialAccess } from '@kira/shared';
 import {
   AI_USAGE_SELECT,
   aiUsagePeriod,
@@ -98,7 +98,8 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
 
 
   /**
-   * The month's AI message cap for the tenant: 500 in the trial, else the
+   * The month's AI message cap for the tenant: 500 in the trial (and its
+   * margin after it), else the
    * plan's (Empresa: per location) plus 1,000 per AI pack. Never unlimited:
    * each message is a paid model call. null only for an unknown tenant.
    */
@@ -118,10 +119,8 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
     });
     if (!ctx) return null;
     const packs = (ctx.tenantAddOns ?? []).filter((a) => AI_PACK_ADDON_KEYS.has(a.addOn?.key ?? '')).length;
-    const inTrial =
-      ctx.subscriptionStatus === 'trialing' &&
-      !!ctx.trialEnd &&
-      ctx.trialEnd.getTime() > Date.now();
+    // The trial's cap until the margin after trialEnd ends (TRIAL_GRACE_DAYS).
+    const inTrial = hasTrialAccess(ctx.subscriptionStatus, ctx.trialEnd);
     return this.subs.aiCap(ctx.plan, { inTrial, locations: ctx.maxLocations, packs });
   }
 

@@ -228,11 +228,29 @@ describe('B2: the plan context for the whole team', () => {
     expect(JSON.stringify(ctx)).not.toMatch(/sub_secret|cus_|token/);
   });
 
-  it('a trialing salon past its trial end is not in trial', async () => {
+  it('a trialing salon in the margin after its trial keeps the trial (Pro), flagged inGrace', async () => {
+    const trialEnd = new Date(Date.now() - 1000);
     const prisma = {
       tenant: {
         findUnique: jest.fn().mockResolvedValue({
-          plan: 'esencial', subscriptionStatus: 'trialing', trialEnd: new Date(Date.now() - 1000),
+          plan: 'esencial', subscriptionStatus: 'trialing', trialEnd,
+          readOnlyUntil: null, cancelledAt: null, subscriptionCancelAt: null, stripeSubscriptionId: null,
+          addons: {}, tenantAddOns: [],
+        }),
+      },
+    } as any;
+    const ctx = await subscriptions(prisma).getSubscriptionContext('t1');
+    expect(ctx.inTrial).toBe(true);
+    expect(ctx.inGrace).toBe(true);
+    expect(ctx.effectivePlan).toBe('pro');
+    expect(ctx.trialAccessUntil?.getTime()).toBe(trialEnd.getTime() + 3 * 86400_000);
+  });
+
+  it('a trialing salon past its trial and its margin is not in trial', async () => {
+    const prisma = {
+      tenant: {
+        findUnique: jest.fn().mockResolvedValue({
+          plan: 'esencial', subscriptionStatus: 'trialing', trialEnd: new Date(Date.now() - 3 * 86400_000 - 1000),
           readOnlyUntil: null, cancelledAt: null, subscriptionCancelAt: null, stripeSubscriptionId: null,
           addons: {}, tenantAddOns: [],
         }),
@@ -240,6 +258,7 @@ describe('B2: the plan context for the whole team', () => {
     } as any;
     const ctx = await subscriptions(prisma).getSubscriptionContext('t1');
     expect(ctx.inTrial).toBe(false);
+    expect(ctx.inGrace).toBe(false);
     expect(ctx.effectivePlan).toBe('esencial');
   });
 

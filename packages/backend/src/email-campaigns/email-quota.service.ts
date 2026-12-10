@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { formatCountEs } from "@kira/shared";
+import { formatCountEs, hasTrialAccess } from "@kira/shared";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { MarketingEmailPack, PlatformEmailConfigService } from "../platform/platform-email-config.service";
 import { EMAIL_MARKETING_MONTHLY_CAP, LEGACY_TO_REV3 } from "../payments/services/subscriptions.service";
@@ -174,8 +174,8 @@ export class EmailQuotaService {
       },
     });
     const timeZone = safeTimeZone(tenant?.timezone);
-    const inTrial =
-      tenant?.subscriptionStatus === "trialing" && !!tenant.trialEnd && new Date(tenant.trialEnd).getTime() > now.getTime();
+    // The trial's access, its margin after trialEnd included (TRIAL_GRACE_DAYS).
+    const inTrial = hasTrialAccess(tenant?.subscriptionStatus, tenant?.trialEnd, now);
     const addOn = (tenant?.tenantAddOns ?? []).some(
       (row: { addOn?: { unlocks?: unknown } | null }) =>
         Array.isArray(row.addOn?.unlocks) && (row.addOn!.unlocks as unknown[]).includes("email_marketing"),

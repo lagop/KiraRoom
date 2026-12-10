@@ -9,6 +9,7 @@ import type { TokenCounts } from '../virtual-receptionist/providers/anthropic-mo
 import type { HelpPlan } from './help-article';
 import { HELP_ARTICLES } from './help-articles';
 import { searchHelp } from './help-search';
+import { inTrialGrace } from '@kira/shared';
 import { SUPPORT_TOOLS, buildSupportSystemPrompt } from './support-assistant-prompt';
 
 export interface SupportUser {
@@ -108,7 +109,7 @@ export class SupportAssistantService {
     const [tenant, flags] = await Promise.all([
       this.prisma.tenant.findUnique({
         where: { id: user.tenantId },
-        select: { name: true, subscriptionStatus: true },
+        select: { name: true, subscriptionStatus: true, trialEnd: true },
       }),
       this.flags.getContext(user.tenantId),
     ]);
@@ -119,6 +120,7 @@ export class SupportAssistantService {
       salonName: tenant?.name ?? 'tu salón',
       plan,
       inTrial: tenant?.subscriptionStatus === 'trialing',
+      inGrace: inTrialGrace(tenant?.subscriptionStatus, tenant?.trialEnd),
       role: user.role,
     };
   }

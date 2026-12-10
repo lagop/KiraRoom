@@ -17,7 +17,8 @@ export function TrialBanner() {
     if (!ctx.inTrial) setDismissed(false);
   }, [ctx.inTrial]);
 
-  if (!ctx.inTrial || dismissed || !ctx.trialEnd) return null;
+  // In the margin after the trial the red TrialGraceBanner says it, on every page.
+  if (!ctx.inTrial || ctx.inGrace || dismissed || !ctx.trialEnd) return null;
 
   const daysRemaining = Math.max(
     0,

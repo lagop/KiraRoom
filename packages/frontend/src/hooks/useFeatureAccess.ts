@@ -9,6 +9,7 @@ import {
   type PlanContextView,
 } from "../../lib/plan-context";
 import { FeatureKey, PlanId, normalizePlan } from "../lib/plans";
+import { hasTrialAccess, inTrialGrace, trialAccessUntil } from "@kira/shared";
 
 interface TenantContext extends PlanContextView {
   loading: boolean;
@@ -25,6 +26,8 @@ const EMPTY: TenantContext = {
   effectivePlan: "esencial",
   inTrial: false,
   trialEnd: null,
+  inGrace: false,
+  trialAccessUntil: null,
   subscriptionStatus: "cancelled",
   subscribed: false,
   cancelledAt: null,
@@ -85,14 +88,9 @@ function readFromJwt(): TenantContext {
   const token = getToken();
   if (!token) return { ...EMPTY, loading: false };
   const decoded = decodeJwtToken(token) || {};
-  const now = Date.now();
-  const trialEndMs = decoded.trialEnd
-    ? new Date(decoded.trialEnd).getTime()
-    : null;
-  const inTrial =
-    decoded.subscriptionStatus === "trialing" &&
-    trialEndMs !== null &&
-    trialEndMs > now;
+  const now = new Date();
+  // The trial's access, its margin after trialEnd included (TRIAL_GRACE_DAYS).
+  const inTrial = hasTrialAccess(decoded.subscriptionStatus, decoded.trialEnd, now);
 
   const plan = normalizePlan(decoded.plan);
   return {
@@ -100,6 +98,8 @@ function readFromJwt(): TenantContext {
     effectivePlan: inTrial ? "pro" : plan,
     inTrial,
     trialEnd: decoded.trialEnd ?? null,
+    inGrace: inTrialGrace(decoded.subscriptionStatus, decoded.trialEnd, now),
+    trialAccessUntil: trialAccessUntil(decoded.trialEnd)?.toISOString() ?? null,
     subscriptionStatus: decoded.subscriptionStatus ?? "cancelled",
     subscribed: false,
     cancelledAt: null,
@@ -129,7 +129,7 @@ export interface FeatureAccess {
 /**
  * Single hook the UI uses to ask "is feature X enabled for me?".
  * - cancelled tenants: never enabled (read-only mode)
- * - trialing tenants: behave as `pro` until the trial ends
+ * - trialing tenants: behave as `pro` until the trial and its margin end
  * - add-ons unlock their features on top of the plan
  */
 export function useFeatureAccess(key: FeatureKey): FeatureAccess {

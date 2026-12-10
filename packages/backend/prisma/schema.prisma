@@ -3146,7 +3146,7 @@ model OnboardingState {
 model TrialNotificationLog {
   id       String   @id @default(uuid())
   tenantId String
-  daysLeft Int /// 3 or 1
+  daysLeft Int /// 3 or 1 (T-3/T-1); 0 = trial ended, margin started; -3 = margin's last day (TRIAL_GRACE_DAYS, trial-expiry.scheduler.ts)
   trialEnd DateTime /// snapshot of Tenant.trialEnd at send time
   sentAt   DateTime @default(now())
   resendId String? /// Resend email id, for traceability

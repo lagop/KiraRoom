@@ -411,9 +411,13 @@ export class PaymentsController {
       ? Math.max(0, Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24)))
       : 0;
     return {
-      inTrial: sub.status === "trialing" && trialEnd !== null && trialEnd > now,
+      // The trial's access, its margin after trialEnd included; daysRemaining
+      // counts the trial itself (0 once it has ended, also in the margin).
+      inTrial: sub.inTrial,
+      inGrace: sub.inGrace,
       daysRemaining,
       trialEnd: sub.trialEnd ?? null,
+      trialAccessUntil: sub.trialAccessUntil ?? null,
       subscriptionStatus: sub.status,
     };
   }

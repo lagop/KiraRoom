@@ -56,9 +56,14 @@ describe("GET subscription: the plan the salon has", () => {
     expect(sub).toMatchObject({ plan: "esencial", inTrial: true, effectivePlan: "pro", canBuyAddOns: false });
   });
 
-  it("a trial that has ended is not Pro", async () => {
+  it("a trial that has ended is still Pro during its 3-day margin", async () => {
     const sub = await service({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - 1000) }).getSubscription("t1");
-    expect(sub).toMatchObject({ inTrial: false, effectivePlan: "esencial" });
+    expect(sub).toMatchObject({ inTrial: true, inGrace: true, effectivePlan: "pro" });
+  });
+
+  it("a trial whose margin has ended too is not Pro", async () => {
+    const sub = await service({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - 3 * 86400_000 - 1000) }).getSubscription("t1");
+    expect(sub).toMatchObject({ inTrial: false, inGrace: false, effectivePlan: "esencial" });
   });
 
   it("paying: its plan, and add-ons can be bought", async () => {

@@ -8,6 +8,7 @@ import {
 } from '../../payments/services/subscriptions.service';
 import { AiFairUseAction } from '@prisma/client';
 import { aiUsageThisMonth } from '../ai-usage/ai-monthly-usage';
+import { hasTrialAccess } from '@kira/shared';
 
 /**
  * Gating context returned by `getContext()`. v2 expands the legacy
@@ -98,10 +99,8 @@ export class FeatureFlagService {
     });
     if (!tenant) return null;
 
-    const inTrial =
-      tenant.subscriptionStatus === 'trialing' &&
-      !!tenant.trialEnd &&
-      tenant.trialEnd.getTime() > Date.now();
+    // The trial's access, its margin after trialEnd included (TRIAL_GRACE_DAYS).
+    const inTrial = hasTrialAccess(tenant.subscriptionStatus, tenant.trialEnd);
 
     const effectivePlan = this.subscriptions.effectivePlan(tenant.plan, inTrial);
     const planFeatures = this.subscriptions.plans[effectivePlan]?.featureKeys ?? [];

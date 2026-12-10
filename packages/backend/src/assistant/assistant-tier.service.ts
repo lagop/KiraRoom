@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { estimateCostUsd, type TokenCounts } from '../virtual-receptionist/providers/anthropic-models';
+import { hasTrialAccess } from '@kira/shared';
 
 /**
  * P2A-staff-copilot: tier-gating + cost-protection + soft-launch flag.
@@ -143,13 +144,13 @@ export class AssistantTierService {
   //  real model cost per month. Copilot audit M2/M3, decisions D3/D4.
   // ------------------------------------------------------------------
 
-  /** Questions per day for this salon: fewer while it is in its free trial (D4). */
+  /** Questions per day for this salon: fewer while it is in its free trial or its margin after it (D4). */
   async dailyQuestionCap(tenantId: string): Promise<number> {
     const t = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { subscriptionStatus: true, trialEnd: true },
     });
-    const inTrial = t?.subscriptionStatus === 'trialing' && !!t.trialEnd && t.trialEnd.getTime() > Date.now();
+    const inTrial = hasTrialAccess(t?.subscriptionStatus, t?.trialEnd);
     return inTrial ? COPILOT_TRIAL_DAILY_QUESTIONS : COPILOT_DAILY_QUESTIONS;
   }
 

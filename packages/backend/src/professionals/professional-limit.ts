@@ -1,6 +1,6 @@
 import { ForbiddenException } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
-import { normalizePlan, PLAN_LABELS_ES, PLAN_MAX_PROFESSIONALS, type PlanId } from "@kira/shared";
+import { hasTrialAccess, normalizePlan, PLAN_LABELS_ES, PLAN_MAX_PROFESSIONALS, type PlanId } from "@kira/shared";
 import type { PrismaService } from "../common/prisma/prisma.service";
 
 /** What the check reads: the salon's plan and its active professionals. */
@@ -42,13 +42,12 @@ export async function assertProfessionalSlot(prisma: SlotReader, tenantId: strin
   }
 }
 
-/** The plan whose limit applies: Pro in a trial with no subscription, else the stored plan. */
+/** The plan whose limit applies: Pro in a trial (or its margin) with no subscription, else the stored plan. */
 export function professionalLimitPlan(
   tenant: { plan: string | null; subscriptionStatus: string | null; trialEnd: Date | null; stripeSubscriptionId?: string | null },
   now: Date = new Date(),
 ): PlanId {
-  const inTrial =
-    tenant.subscriptionStatus === "trialing" && !!tenant.trialEnd && tenant.trialEnd.getTime() > now.getTime();
+  const inTrial = hasTrialAccess(tenant.subscriptionStatus, tenant.trialEnd, now);
   return inTrial && !tenant.stripeSubscriptionId ? "pro" : normalizePlan(tenant.plan);
 }
 

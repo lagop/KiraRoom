@@ -34,11 +34,15 @@ describe("assertProfessionalSlot", () => {
     expect(prisma.professional.count).not.toHaveBeenCalled();
   });
 
-  it("treats the trial as Pro, and an ended trial as the stored plan", async () => {
+  it("treats the trial and its 3-day margin as Pro, and an ended margin as the stored plan", async () => {
     const trial = { plan: "esencial", subscriptionStatus: "trialing", trialEnd: new Date(Date.now() + DAY) };
     await expect(assertProfessionalSlot(prismaWith(trial, 6), "t1")).resolves.toBeUndefined();
+    // Trial over a day ago: in the margin, still Pro.
     await expect(
       assertProfessionalSlot(prismaWith({ ...trial, trialEnd: new Date(Date.now() - DAY) }, 6), "t1"),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertProfessionalSlot(prismaWith({ ...trial, trialEnd: new Date(Date.now() - 3 * DAY - 1000) }, 6), "t1"),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 

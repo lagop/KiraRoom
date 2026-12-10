@@ -1450,6 +1450,11 @@ export interface Subscription {
   currentPeriodStart: string;
   currentPeriodEnd: string;
   trialEnd?: string | null;
+  /** The trial's access: the trial and the margin after it (TRIAL_GRACE_DAYS). */
+  inTrial?: boolean;
+  /** The trial is over and its margin runs (until trialAccessUntil). */
+  inGrace?: boolean;
+  trialAccessUntil?: string | null;
   cancelledAt?: string | null;
   readOnlyUntil?: string | null;
   maxLocations?: number;
@@ -1471,8 +1476,12 @@ export interface SubscriptionContext {
   plan: string;
   effectivePlan: string;
   status: string;
+  /** The trial's access: the trial and the margin after it (TRIAL_GRACE_DAYS). */
   inTrial: boolean;
   trialEnd: string | null;
+  /** The trial is over and its margin runs (until trialAccessUntil). */
+  inGrace?: boolean;
+  trialAccessUntil?: string | null;
   readOnlyUntil: string | null;
   cancelledAt: string | null;
   cancelAt: string | null;
@@ -4714,8 +4723,10 @@ class ApiClient implements ApiClientInterface {
 
   async getTenantTrialStatus(): Promise<{
     inTrial: boolean;
+    inGrace?: boolean;
     daysRemaining: number;
     trialEnd: string | null;
+    trialAccessUntil?: string | null;
     subscriptionStatus: string;
   }> {
     return this.request("/payments/subscription/trial-status");

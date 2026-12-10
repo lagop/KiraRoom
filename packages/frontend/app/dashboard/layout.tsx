@@ -12,6 +12,7 @@ import CookieBanner from "../components/cookie-banner";
 import { VerifactuBanner } from "@/components/verifactu/verifactu-banner";
 import { ReadOnlyBanner } from "@/components/billing/ReadOnlyBanner";
 import { TrialEndingBanner } from "@/components/billing/TrialEndingBanner";
+import { TrialGraceBanner } from "@/components/billing/TrialGraceBanner";
 import { EmailVerificationBanner } from "@/components/auth/email-verification-banner";
 import { TermsAcceptanceModal } from "@/components/auth/terms-acceptance-modal";
 import { managersOnlyPage } from "@/lib/dashboard-nav";
@@ -247,6 +248,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <ReadOnlyBanner />
         {/* Last 7 days of the trial, owner only (D25). */}
         <TrialEndingBanner />
+        {/* Trial over, its margin running (TRIAL_GRACE_DAYS): owner and admins, not dismissable. */}
+        <TrialGraceBanner />
         {/* Owner whose email is not confirmed: a new link (audit 7A, S1). */}
         <EmailVerificationBanner />
 

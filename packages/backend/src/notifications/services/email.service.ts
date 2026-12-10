@@ -8,6 +8,7 @@ import { EmailSettings, senderWithName } from "../../platform/email-settings";
 import { isPlaceholderEmail } from "../../common/placeholder-email";
 import { anonymizationDate } from "../../saas/retention/salon-retention";
 import { escapeHtml } from "../../common/html-escape";
+import { TRIAL_GRACE_DAYS } from "@kira/shared";
 
 /**
  * How long a send may take before the caller gives up on it. Resend's client
@@ -1073,8 +1074,8 @@ export class EmailService {
             <strong>${this.escapeHtml(data.tenantName)}</strong> termina el
             <strong>${formattedDate}</strong>.
             ${data.daysLeft === 1
-              ? "Mañana tu cuenta pasará a modo lectura."
-              : `Te quedan ${data.daysLeft} días. Pasado ese plazo, tu cuenta pasará a modo lectura.`
+              ? `Después tendrás ${TRIAL_GRACE_DAYS} días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.`
+              : `Te quedan ${data.daysLeft} días. Después tendrás ${TRIAL_GRACE_DAYS} días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.`
             }
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
@@ -1104,7 +1105,7 @@ export class EmailService {
       `Tu prueba gratuita de KiraRoom termina ${data.daysLeft === 1 ? "mañana" : `en ${data.daysLeft} días`}.`,
       `Fecha de fin: ${formattedDate}.`,
       ``,
-      `Pasado ese plazo tu cuenta pasará a modo lectura.`,
+      `Después tendrás ${TRIAL_GRACE_DAYS} días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.`,
       `Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago:`,
       data.upgradeUrl,
     ].join("\n");
@@ -1115,6 +1116,129 @@ export class EmailService {
       html,
       text,
     });
+  }
+
+  /**
+   * The trial has ended without a plan and its margin (TRIAL_GRACE_DAYS)
+   * starts: sent once, in the first hours after `trialEnd`, by
+   * TrialExpiryScheduler.sendGraceNotices. Everything keeps working until
+   * `accessUntil`; then the account goes read-only.
+   */
+  async sendTrialGraceStarted(data: {
+    to: string;
+    firstName?: string | null;
+    tenantName: string;
+    trialEnd: Date;
+    accessUntil: Date;
+    billingUrl: string;
+    timeZone?: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const P = EmailService.P;
+    const ended = this.longDateIn(data.trialEnd, data.timeZone);
+    const until = this.longDateTimeIn(data.accessUntil, data.timeZone);
+    const subject = `Tu prueba ha terminado: tienes ${TRIAL_GRACE_DAYS} días para elegir plan`;
+    const lines = [
+      `La prueba gratuita de KiraRoom para ${data.tenantName} terminó el ${ended}.`,
+      `Hasta el ${until} todo sigue funcionando como hasta ahora, y la página del salón sigue aceptando reservas.`,
+      "Después, si no has elegido un plan, tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y tu página dejará de aceptar reservas.",
+    ];
+    const html = this.trialEmailHtml({
+      firstName: data.firstName ?? null,
+      body: `
+          <p ${P}>La prueba gratuita de KiraRoom para <strong>${this.escapeHtml(data.tenantName)}</strong> terminó el <strong>${ended}</strong>.</p>
+          <p ${P}>Hasta el <strong>${until}</strong> todo sigue funcionando como hasta ahora, y la página del salón sigue aceptando reservas.</p>
+          <p ${P}>${lines[2]}</p>`,
+      button: { label: "Elegir plan", url: data.billingUrl },
+      footer: "Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.",
+    });
+    const text = [
+      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      "",
+      ...lines,
+      "",
+      `Elegir plan: ${data.billingUrl}`,
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text });
+  }
+
+  /**
+   * The last day of the margin after the trial (TRIAL_GRACE_DAYS): about 24
+   * hours before the account goes read-only, once, by
+   * TrialExpiryScheduler.sendGraceNotices.
+   */
+  async sendTrialGraceLastDay(data: {
+    to: string;
+    firstName?: string | null;
+    tenantName: string;
+    accessUntil: Date;
+    billingUrl: string;
+    timeZone?: string;
+    now?: Date;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const P = EmailService.P;
+    const until = this.longDateTimeIn(data.accessUntil, data.timeZone);
+    // Sent up to 24 hours before: "mañana" unless the end falls on the
+    // salon's same calendar day (a margin ending late at night).
+    const sameDay = this.dayKeyIn(data.accessUntil, data.timeZone) === this.dayKeyIn(data.now ?? new Date(), data.timeZone);
+    const subject = sameDay ? "Hoy tu cuenta pasa a modo lectura" : "Mañana tu cuenta pasa a modo lectura";
+    const lines = [
+      `Es el último día de margen para elegir un plan para ${data.tenantName}.`,
+      `El ${until} tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.`,
+      "Si eliges un plan antes, todo sigue igual, sin perder nada.",
+    ];
+    const html = this.trialEmailHtml({
+      firstName: data.firstName ?? null,
+      body: `
+          <p ${P}>Es el último día de margen para elegir un plan para <strong>${this.escapeHtml(data.tenantName)}</strong>.</p>
+          <p ${P}>El <strong>${until}</strong> tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.</p>
+          <p ${P}>${lines[2]}</p>`,
+      button: { label: "Elegir plan", url: data.billingUrl },
+      footer: "Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.",
+    });
+    const text = [
+      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      "",
+      ...lines,
+      "",
+      `Elegir plan: ${data.billingUrl}`,
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text });
+  }
+
+  /** "2026-12-13": the calendar day of an instant in the salon's zone (Madrid when unknown or invalid). */
+  private dayKeyIn(date: Date, timeZone?: string): string {
+    const key = (zone: string) => date.toLocaleDateString("en-CA", { timeZone: zone });
+    try {
+      return key(timeZone || "Europe/Madrid");
+    } catch {
+      return key("Europe/Madrid");
+    }
+  }
+
+  /** "13 de diciembre de 2026" in the salon's zone (Madrid when unknown or invalid). */
+  private longDateIn(date: Date, timeZone?: string): string {
+    try {
+      return formatLongDateEs(date, timeZone || "Europe/Madrid");
+    } catch {
+      return formatLongDateEs(date);
+    }
+  }
+
+  /** "13 de diciembre de 2026 a las 15:32" in the salon's zone (Madrid when unknown or invalid). */
+  private longDateTimeIn(date: Date, timeZone?: string): string {
+    const at = (zone: string) =>
+      `${formatLongDateEs(date, zone)} a las ${date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: zone })}`;
+    try {
+      return at(timeZone || "Europe/Madrid");
+    } catch {
+      return at("Europe/Madrid");
+    }
   }
 
   /**
@@ -1416,7 +1540,7 @@ export class EmailService {
             ? "Fin del período de cortesía"
             : "Suscripción cancelada";
     const lead = trial
-      ? "La prueba gratuita de 14 días ha terminado sin un plan elegido, así que tu cuenta ha pasado a modo lectura."
+      ? `Tu prueba gratuita y los ${TRIAL_GRACE_DAYS} días de margen han terminado sin un plan elegido, así que tu cuenta ha pasado a modo lectura.`
       : deletion
         ? "Has pedido borrar tu salón. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar."
         : platform

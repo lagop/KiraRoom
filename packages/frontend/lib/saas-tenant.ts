@@ -4,6 +4,7 @@
  * "Crear salón", Spanish dates, and the typed-name check of the GDPR
  * erasure. Pure, tested in saas-tenant.spec.ts.
  */
+import { inTrialGrace } from "@kira/shared";
 
 export type TenantStatus = "active" | "trialing" | "past_due" | "suspended" | "cancelled";
 
@@ -13,8 +14,15 @@ const STATUSES: readonly TenantStatus[] = ["active", "trialing", "past_due", "su
  * The es.json key of a status: the same names everywhere (T18). "cancelled"
  * used to read "Cancelada" in the list and "Suspended" on the salon's page,
  * past_due "Pendiente". Unknown statuses fall back to their own text.
+ * Given the trial's end, a salon still trialing past it, in its margin
+ * (TRIAL_GRACE_DAYS), reads "Prueba terminada · margen".
  */
-export function tenantStatusKey(status: string | null | undefined): string | null {
+export function tenantStatusKey(
+  status: string | null | undefined,
+  trialEnd?: string | null,
+  now: Date = new Date(),
+): string | null {
+  if (inTrialGrace(status, trialEnd, now)) return "saas.console.status_trialing_grace";
   return STATUSES.includes(status as TenantStatus) ? `saas.console.status_${status}` : null;
 }
 
@@ -26,7 +34,12 @@ export const TENANT_STATUS_CLASS: Record<TenantStatus, string> = {
   cancelled: "bg-red-100 text-red-800",
 };
 
-export function tenantStatusClass(status: string | null | undefined): string {
+export function tenantStatusClass(
+  status: string | null | undefined,
+  trialEnd?: string | null,
+  now: Date = new Date(),
+): string {
+  if (inTrialGrace(status, trialEnd, now)) return "bg-amber-100 text-amber-800";
   return TENANT_STATUS_CLASS[status as TenantStatus] ?? "bg-gray-100 text-gray-800";
 }
 

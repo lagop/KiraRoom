@@ -147,7 +147,7 @@ export class TrialLifecycleEmailsService {
         where: {
           createdAt: { gt: from, lte: to },
           subscriptionStatus: "trialing",
-          // A trial past its end is read-only until the billing job moves it.
+          // Tips are for the trial itself: none once it has ended (also not in its margin).
           OR: [{ trialEnd: null }, { trialEnd: { gt: now } }],
           deletedAt: null,
           blockedAt: null,

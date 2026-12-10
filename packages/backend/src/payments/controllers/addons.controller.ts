@@ -12,7 +12,7 @@ import {
   TenantAddOnResponseSchema,
 } from '../dto/addon.dto';
 import { SaasOwner } from "../../saas/decorators/saas-owner.decorator";
-import { AI_PACK_ADDON_KEYS } from '@kira/shared';
+import { AI_PACK_ADDON_KEYS, hasTrialAccess } from '@kira/shared';
 import { aiUsageThisMonth, nextAiUsagePeriodStart } from '../../common/ai-usage/ai-monthly-usage';
 import { AuditLogService } from '../../saas/audit-log.service';
 import { UserRole } from '@prisma/client';
@@ -94,10 +94,7 @@ export class AddOnsAdminController {
     if (!ctx) {
       return { tenantId: id, used: 0, cap: null, resetsAt: null, addonsUnlocked: [] };
     }
-    const inTrial =
-      ctx.subscriptionStatus === 'trialing' &&
-      !!ctx.trialEnd &&
-      ctx.trialEnd.getTime() > Date.now();
+    const inTrial = hasTrialAccess(ctx.subscriptionStatus, ctx.trialEnd);
     const packs = (ctx.tenantAddOns ?? []).filter((a) => AI_PACK_ADDON_KEYS.has(a.addOn?.key ?? '')).length;
     const cap = this.subs.aiCap(ctx.plan, { inTrial, locations: ctx.maxLocations, packs });
     const addonsUnlocked: string[] = [];

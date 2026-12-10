@@ -5,6 +5,7 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { TRIAL_GRACE_DAYS, trialAccessUntil } from "@kira/shared";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /**
@@ -14,6 +15,34 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * the T-3 warning at T-2.
  */
 const WINDOW_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * The margin's two emails share trial_notification_logs with T-3/T-1; its
+ * `daysLeft` is then the day of the trial they are about, counted from
+ * `trialEnd`: 0 = the trial has ended and the margin starts, minus the
+ * margin = the margin ends (the last-day reminder). Unique per trialEnd as
+ * T-3/T-1, so a trial extended from the console gets them again.
+ */
+export const GRACE_STARTED_LOG_DAYS = 0;
+export const GRACE_LAST_DAY_LOG_DAYS = -TRIAL_GRACE_DAYS;
+/** Each margin email goes out in the first run of its 24-hour window. */
+const GRACE_WINDOW_MS = DAY_MS;
+
+export type GraceNotice = "started" | "last_day";
+
+/**
+ * Which margin email a trialing salon is due now, if any: "started" in the
+ * 24 hours after its trial ended, "last_day" in the 24 hours before its
+ * margin ends. Pure, for the spec.
+ */
+export function graceNoticeDue(trialEnd: Date, now: Date): GraceNotice | null {
+  const t = now.getTime();
+  const end = trialEnd.getTime();
+  const until = trialAccessUntil(trialEnd)!.getTime();
+  if (end <= t && t < end + GRACE_WINDOW_MS && t < until) return "started";
+  if (until - GRACE_WINDOW_MS <= t && t < until) return "last_day";
+  return null;
+}
 
 /**
  * The length of a trial in whole days, from the signup to its end (the
@@ -40,6 +69,9 @@ export function trialDaysOf(createdAt: Date | null | undefined, trialEnd: Date):
  *
  * Runs daily at 07:00 UTC (`EVERY_DAY_AT_7AM`; the server runs in UTC):
  * 08:00 in Madrid in winter (CET) and 09:00 in summer (CEST).
+ *
+ * The two emails of the margin after the trial (TRIAL_GRACE_DAYS) go out
+ * hourly from sendGraceNotices, below.
  */
 @Injectable()
 export class TrialExpiryScheduler {
@@ -74,6 +106,136 @@ export class TrialExpiryScheduler {
         `Trial warnings: T-3 sent=${results.t3}, T-1 sent=${results.t1}, skipped=${results.skipped}, errors=${results.errors}`,
       );
     }
+  }
+
+  /**
+   * The margin after the trial (TRIAL_GRACE_DAYS): an email once the trial
+   * has ended ("tienes 3 días para elegir plan") and one the last day
+   * ("mañana tu cuenta pasa a modo lectura"). Hourly, so a trial ending at
+   * any hour gets the first in its first hour; each is claimed in
+   * trial_notification_logs before it is sent (once per salon and trial
+   * end) and released if the send fails, so the next hour retries.
+   *
+   * Only salons still trialing with no plan chosen (no Stripe subscription),
+   * not blocked, not deleted and not KiraRoom's own (isInternal).
+   */
+  @Cron(CronExpression.EVERY_HOUR)
+  @MonitoredJob("TrialExpiryScheduler.sendGraceNotices")
+  async sendGraceNotices(): Promise<void> {
+    const now = this.now();
+    // Both windows: trial ended in the last 24 hours, or margin ending in
+    // the next 24 hours (trialEnd between now - margin and now - margin + 1 day).
+    const graceMs = TRIAL_GRACE_DAYS * DAY_MS;
+    const tenants = await this.prisma.tenant.findMany({
+      where: {
+        subscriptionStatus: "trialing",
+        OR: [
+          { trialEnd: { gt: new Date(now.getTime() - GRACE_WINDOW_MS), lte: now } },
+          { trialEnd: { gt: new Date(now.getTime() - graceMs), lte: new Date(now.getTime() - graceMs + GRACE_WINDOW_MS) } },
+        ],
+        stripeSubscriptionId: null,
+        deletedAt: null,
+        blockedAt: null,
+        isInternal: false,
+      },
+      select: { id: true, name: true, trialEnd: true, timezone: true },
+    });
+
+    let sent = 0;
+    let errors = 0;
+    for (const tenant of tenants) {
+      if (!tenant.trialEnd) continue;
+      const due = graceNoticeDue(tenant.trialEnd, now);
+      if (!due) continue;
+      try {
+        if (await this.sendGraceOne({ ...tenant, trialEnd: tenant.trialEnd }, due, now)) sent++;
+      } catch (err) {
+        errors++;
+        this.logger.error(
+          `Failed trial margin email (${due}) for ${tenant.name} (${tenant.id}): ${(err as Error).message}`,
+        );
+      }
+    }
+    if (sent + errors > 0) {
+      this.logger.log(`Trial margin emails: sent=${sent}, errors=${errors}`);
+    }
+  }
+
+  private async sendGraceOne(
+    tenant: { id: string; name: string; trialEnd: Date; timezone?: string | null },
+    due: GraceNotice,
+    now: Date,
+  ): Promise<boolean> {
+    const owner = await this.prisma.user.findFirst({
+      where: { tenantId: tenant.id, role: "owner", isActive: true },
+      orderBy: { createdAt: "asc" },
+      select: { email: true, firstName: true },
+    });
+    if (!owner?.email) {
+      this.logger.warn(`Tenant ${tenant.id} (${tenant.name}) has no owner email; trial margin email (${due}) not sent.`);
+      return false;
+    }
+
+    const daysLeft = due === "started" ? GRACE_STARTED_LOG_DAYS : GRACE_LAST_DAY_LOG_DAYS;
+    // The claim: a second run, or a second instance, finds the row and stops.
+    let claimId: string;
+    try {
+      const row = await this.prisma.trialNotificationLog.create({
+        data: { tenantId: tenant.id, daysLeft, trialEnd: tenant.trialEnd },
+        select: { id: true },
+      });
+      claimId = row.id;
+    } catch (err) {
+      if ((err as { code?: string })?.code === "P2002") return false;
+      throw err;
+    }
+
+    const billingUrl = `${appBaseUrl((k) => this.config.get<string>(k)).replace(/\/+$/, "")}/dashboard/billing`;
+    const accessUntil = trialAccessUntil(tenant.trialEnd)!;
+    const timeZone = tenant.timezone || undefined;
+    let result: { success: boolean; id?: string; error?: string; skipped?: boolean };
+    try {
+      result =
+        due === "started"
+          ? await this.email.sendTrialGraceStarted({
+              to: owner.email,
+              firstName: owner.firstName,
+              tenantName: tenant.name,
+              trialEnd: tenant.trialEnd,
+              accessUntil,
+              billingUrl,
+              timeZone,
+            })
+          : await this.email.sendTrialGraceLastDay({
+              to: owner.email,
+              firstName: owner.firstName,
+              tenantName: tenant.name,
+              accessUntil,
+              billingUrl,
+              timeZone,
+              now,
+            });
+    } catch (err) {
+      await this.release(claimId);
+      throw err;
+    }
+    if (result.skipped) {
+      // A bounced address: kept as sent, so it is not retried every hour.
+      this.logger.log(`Trial margin email (${due}) for tenant ${tenant.id} skipped (recipient bounced)`);
+      return false;
+    }
+    if (!result.success) {
+      await this.release(claimId);
+      throw new Error(result.error || "send failed");
+    }
+    if (result.id) {
+      await this.prisma.trialNotificationLog.update({ where: { id: claimId }, data: { resendId: result.id } });
+    }
+    return true;
+  }
+
+  private async release(claimId: string): Promise<void> {
+    await this.prisma.trialNotificationLog.delete({ where: { id: claimId } }).catch(() => undefined);
   }
 
   private async sendForWindow(

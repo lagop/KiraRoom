@@ -10,7 +10,15 @@ import { keyMode, livemodeOf, paymentsTestMode, sameStripeMode, TEST_MODE_PAYMEN
 export const OTHER_MODE_SUBSCRIPTION =
   'Tu suscripción se contrató cuando KiraRoom cobraba en otro modo de Stripe (de pruebas o real) y ya no se puede gestionar aquí: contrata el plan de nuevo desde Facturación.';
 import { billingCustomerDetails, syncBillingCustomer, syncBillingTaxId } from '../billing-customer';
-import { aiConversationsApprox, aiMessageCap, formatCountEs, PLAN_AI_CONVERSATIONS } from '@kira/shared';
+import {
+  aiConversationsApprox,
+  aiMessageCap,
+  formatCountEs,
+  hasTrialAccess,
+  inTrialGrace,
+  PLAN_AI_CONVERSATIONS,
+  trialAccessUntil,
+} from '@kira/shared';
 
 /** "500 mensajes al mes, unas 70 conversaciones", as kiraroom.com puts it. */
 /** A plan limit with no cap: null in the catalog (-1 in older rows). */
@@ -456,10 +464,8 @@ export class SubscriptionsService {
 
     const planId = this.normalizePlan(tenant.plan);
     const planDetails = this.plans[planId];
-    const inTrial =
-      tenant.subscriptionStatus === "trialing" &&
-      !!tenant.trialEnd &&
-      tenant.trialEnd.getTime() > Date.now();
+    // The trial's access: the trial and its margin after trialEnd (TRIAL_GRACE_DAYS).
+    const inTrial = hasTrialAccess(tenant.subscriptionStatus, tenant.trialEnd);
     const cancelAt = tenant.subscriptionCancelAt ?? null;
 
     return {
@@ -483,9 +489,13 @@ export class SubscriptionsService {
       stripeCustomerId: tenant.stripeCustomerId,
       stripeSubscriptionId: tenant.stripeSubscriptionId,
       planDetails,
-      // The plan the salon actually has: Pro during the trial, whatever is
-      // stored (a new salon is saved as esencial).
+      // The plan the salon actually has: Pro during the trial and its
+      // margin, whatever is stored (a new salon is saved as esencial).
+      // inTrial is the trial's access (margin included); inGrace says the
+      // trial itself is over and the margin runs until trialAccessUntil.
       inTrial,
+      inGrace: inTrialGrace(tenant.subscriptionStatus, tenant.trialEnd),
+      trialAccessUntil: trialAccessUntil(tenant.trialEnd),
       effectivePlan: this.effectivePlan(tenant.plan, inTrial),
       // Add-ons are items of the paid subscription (AddOnsService.purchase):
       // in trial, or without a subscription, they cannot be bought yet.
@@ -530,10 +540,8 @@ export class SubscriptionsService {
     if (!tenant) {
       throw new NotFoundException('Tenant not found');
     }
-    const inTrial =
-      tenant.subscriptionStatus === 'trialing' &&
-      !!tenant.trialEnd &&
-      tenant.trialEnd.getTime() > Date.now();
+    // The trial's access: the trial and its margin after trialEnd (TRIAL_GRACE_DAYS).
+    const inTrial = hasTrialAccess(tenant.subscriptionStatus, tenant.trialEnd);
 
     const addOnKeys: string[] = [];
     const unlocks = new Set<string>();
@@ -554,6 +562,10 @@ export class SubscriptionsService {
       status: tenant.subscriptionStatus,
       inTrial,
       trialEnd: tenant.trialEnd,
+      // The trial is over and its margin runs (the panel's red banner and
+      // the chip's "Margen"); the salon keeps the trial's access until then.
+      inGrace: inTrialGrace(tenant.subscriptionStatus, tenant.trialEnd),
+      trialAccessUntil: trialAccessUntil(tenant.trialEnd),
       readOnlyUntil: tenant.readOnlyUntil,
       cancelledAt: tenant.cancelledAt,
       cancelAt: tenant.subscriptionCancelAt ?? null,
@@ -1084,8 +1096,8 @@ export class SubscriptionsService {
    * any payment, so closing Stripe's page left it active for free, with its
    * plan card disabled as "Tu plan actual" and no way to pay.
    *
-   * Still in the free trial, it returns the salon to `trialing` (nothing to
-   * pay yet).
+   * Still in the free trial or its margin (TRIAL_GRACE_DAYS), it returns
+   * the salon to `trialing` (nothing to pay yet).
    */
   async reactivateSubscription(tenantId: string) {
     const tenant = await this.prisma.tenant.findUnique({
@@ -1105,7 +1117,8 @@ export class SubscriptionsService {
     }
 
     const now = new Date();
-    const inTrial = !!tenant.trialEnd && tenant.trialEnd.getTime() > now.getTime();
+    // In the trial or its margin: back to trialing (BillingScheduler ends it).
+    const inTrial = hasTrialAccess('trialing', tenant.trialEnd, now);
 
     if (inTrial) {
       await this.prisma.tenant.update({
@@ -1638,10 +1651,7 @@ export class SubscriptionsService {
         }),
       ]);
 
-    const inTrial =
-      tenant.subscriptionStatus === "trialing" &&
-      !!tenant.trialEnd &&
-      tenant.trialEnd.getTime() > Date.now();
+    const inTrial = hasTrialAccess(tenant.subscriptionStatus, tenant.trialEnd);
     const planId = this.effectivePlan(tenant.plan, inTrial);
     const planDetails = this.plans[planId];
 

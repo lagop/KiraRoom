@@ -230,6 +230,55 @@ export const PLAN_AI_CONVERSATIONS: Readonly<Record<PlanId, number>> = {
 /** AI messages in the trial, whatever the trial unlocks otherwise. */
 export const TRIAL_AI_MESSAGES = 500;
 
+/**
+ * Days of margin after the trial ends (`trialEnd`) before a salon that has
+ * not chosen a plan goes read-only. During them the salon keeps working
+ * exactly as in the trial (Pro, trial caps, writes, bookings on its page)
+ * and stays `trialing`; only the panel and the emails say the trial is over.
+ */
+export const TRIAL_GRACE_DAYS = 3;
+
+const TRIAL_DAY_MS = 24 * 60 * 60 * 1000;
+
+function trialInstant(value: Date | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const ms = value instanceof Date ? value.getTime() : new Date(value).getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/**
+ * Until when a trialing salon keeps the trial's access: its trial end plus
+ * the margin (TRIAL_GRACE_DAYS). Null without a valid trial end. Every
+ * access decision (plan, caps, read-only) reads this, not `trialEnd`;
+ * what is about the trial itself (its countdown, the T-3/T-1 emails)
+ * keeps reading `trialEnd`.
+ */
+export function trialAccessUntil(trialEnd: Date | string | null | undefined): Date | null {
+  const end = trialInstant(trialEnd);
+  return end === null ? null : new Date(end + TRIAL_GRACE_DAYS * TRIAL_DAY_MS);
+}
+
+/** Whether a salon has the trial's access now: trialing, before trialEnd + margin. */
+export function hasTrialAccess(
+  status: string | null | undefined,
+  trialEnd: Date | string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (status !== 'trialing') return false;
+  const until = trialAccessUntil(trialEnd);
+  return until !== null && until.getTime() > now.getTime();
+}
+
+/** Whether a salon is in the margin: trialing, its trial over, the margin not. */
+export function inTrialGrace(
+  status: string | null | undefined,
+  trialEnd: Date | string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  const end = trialInstant(trialEnd);
+  return end !== null && end <= now.getTime() && hasTrialAccess(status, trialEnd, now);
+}
+
 /** Messages each AI pack add-on adds to the month. */
 export const AI_PACK_MESSAGES = 1000;
 

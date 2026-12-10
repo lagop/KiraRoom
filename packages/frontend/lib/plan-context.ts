@@ -10,13 +10,19 @@
  */
 import { isFeatureEnabledForPlan, normalizePlan, type FeatureKey, type PlanId } from "../src/lib/plans";
 import type { SubscriptionContext } from "./api";
+import { inTrialGrace, trialAccessUntil } from "@kira/shared";
 
 export interface PlanContextView {
   plan: PlanId;
-  /** What the salon uses now: Pro during the trial, else its plan. */
+  /** What the salon uses now: Pro during the trial (and its margin), else its plan. */
   effectivePlan: PlanId;
+  /** The trial's access: the trial itself and the margin after it (TRIAL_GRACE_DAYS). */
   inTrial: boolean;
   trialEnd: string | null;
+  /** The trial is over and its margin runs: everything still works until trialAccessUntil. */
+  inGrace: boolean;
+  /** When the margin ends (trialEnd + TRIAL_GRACE_DAYS); null without a trial end. */
+  trialAccessUntil: string | null;
   subscriptionStatus: string;
   /** A paid subscription exists (it may have been taken during the trial). */
   subscribed: boolean;
@@ -36,6 +42,9 @@ export function planContextFromServer(sub: SubscriptionContext): PlanContextView
     effectivePlan: sub.effectivePlan ? normalizePlan(sub.effectivePlan) : inTrial ? "pro" : plan,
     inTrial,
     trialEnd: sub.trialEnd ?? null,
+    // The server says it; an older backend did not, so it is derived then.
+    inGrace: typeof sub.inGrace === "boolean" ? sub.inGrace : inTrialGrace(sub.status, sub.trialEnd),
+    trialAccessUntil: sub.trialAccessUntil ?? trialAccessUntil(sub.trialEnd)?.toISOString() ?? null,
     subscriptionStatus: sub.status ?? "cancelled",
     subscribed: !!sub.subscribed,
     cancelledAt: sub.cancelledAt ?? null,
