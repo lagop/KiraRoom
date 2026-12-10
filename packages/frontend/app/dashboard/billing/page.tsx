@@ -13,7 +13,7 @@ import { empresaLocations, planAction, paysSubscription, scheduledCancellation, 
 import { getCurrentUser } from "@/lib/utils";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { isOwner } from "@/lib/dashboard-nav";
-import { aiConversationsApprox } from "@kira/shared";
+import { aiConversationsApprox, hasTrialAccess, trialAccessUntil } from "@kira/shared";
 import { Check, FlaskConical, Loader2, Sparkles, X } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
 import { useToast } from "@/components/ui/use-toast";
@@ -554,8 +554,11 @@ function BillingPageContent() {
   // The plan the salon has now: Pro during the trial, though it is stored
   // as Esencial until it subscribes.
   const shownPlan: PlanId = (sub?.effectivePlan as PlanId) || currentPlan;
-  const inTrial: boolean =
-    sub?.inTrial ?? (isTrialing && !!sub?.trialEnd && new Date(sub.trialEnd).getTime() > Date.now());
+  // The trial's access: the trial and its margin after it (TRIAL_GRACE_DAYS).
+  const inTrial: boolean = sub?.inTrial ?? hasTrialAccess(sub?.status, sub?.trialEnd);
+  // The trial is over and its margin runs: the first charge is immediate.
+  const inGrace: boolean = !!sub?.inGrace;
+  const graceUntil = sub?.trialAccessUntil ?? trialAccessUntil(sub?.trialEnd)?.toISOString() ?? null;
   const canBuyAddOns = canBuyAddOnsOf(sub);
   // Cancelled at the end of the paid period: still everything until then (B3).
   const cancelsOn = scheduledCancellation(sub);
@@ -654,9 +657,9 @@ function BillingPageContent() {
                 ? t("billing.reactivate.doing")
                 : t("billing.reactivate.cta")}
             </button>
-            {!(sub?.trialEnd && new Date(sub.trialEnd).getTime() > Date.now()) && (
-              // Out of trial, reactivating is a payment (in trial it just
-              // returns to the trial).
+            {!(graceUntil && new Date(graceUntil).getTime() > Date.now()) && (
+              // Out of trial, reactivating is a payment (in the trial or its
+              // margin it just returns to the trial).
               <p className="mt-2 text-xs text-red-800">{t("billing.reactivate.hint")}</p>
             )}
           </div>
@@ -669,10 +672,17 @@ function BillingPageContent() {
             {t(`plans.${shownPlan}`)}
           </span>
           <StatusBadge status={sub?.status} t={t} />
-          {sub?.trialEnd && isTrialing && (
+          {sub?.trialEnd && isTrialing && !inGrace && (
             <span className="text-xs text-gray-500">
               {t("billing.trialUntil", {
                 date: new Date(sub.trialEnd).toLocaleDateString(dateLocale),
+              })}
+            </span>
+          )}
+          {inGrace && !paysSubscription(sub) && graceUntil && (
+            <span className="text-xs text-red-700">
+              {t("billing.graceUntil", {
+                date: new Date(graceUntil).toLocaleDateString(dateLocale),
               })}
             </span>
           )}
@@ -773,10 +783,17 @@ function BillingPageContent() {
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-700">
           {t("billing.changePlan")}
         </h2>
-        {isTrialing && !paysSubscription(sub) && sub?.trialEnd && (
+        {isTrialing && !paysSubscription(sub) && sub?.trialEnd && !inGrace && (
           <p className="mb-3 text-sm text-gray-600">
             {t("billing.trialCheckoutNote", {
               date: new Date(sub.trialEnd).toLocaleDateString(dateLocale),
+            })}
+          </p>
+        )}
+        {isTrialing && !paysSubscription(sub) && inGrace && graceUntil && (
+          <p className="mb-3 text-sm text-gray-600">
+            {t("billing.graceCheckoutNote", {
+              date: new Date(graceUntil).toLocaleDateString(dateLocale),
             })}
           </p>
         )}

@@ -56,6 +56,8 @@ interface Tenant {
   country: string;
   plan: string;
   subscriptionStatus: string;
+  /** In the margin after it (TRIAL_GRACE_DAYS) the status reads "Prueba terminada · margen". */
+  trialEnd?: string | null;
   createdAt: string;
   // Set when the tenant has been soft-deleted by a SaaS admin. When
   // present the API list view (without `includeDeleted=true`) hides
@@ -295,10 +297,10 @@ export default function TenantsPage() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const key = tenantStatusKey(status);
+  const getStatusBadge = (status: string, trialEnd?: string | null) => {
+    const key = tenantStatusKey(status, trialEnd);
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tenantStatusClass(status)}`}>
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${tenantStatusClass(status, trialEnd)}`}>
         {status === "active" && <CheckCircle className="w-3 h-3 mr-1" />}
         {status === "cancelled" && <XCircle className="w-3 h-3 mr-1" />}
         {(status === "past_due" || status === "suspended") && <AlertTriangle className="w-3 h-3 mr-1" />}
@@ -474,7 +476,7 @@ export default function TenantsPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex flex-wrap items-center gap-1">
-                          {getStatusBadge(tenant.subscriptionStatus)}
+                          {getStatusBadge(tenant.subscriptionStatus, tenant.trialEnd)}
                           <TenantStatusExtraBadges tenant={tenant} />
                         </div>
                       </td>

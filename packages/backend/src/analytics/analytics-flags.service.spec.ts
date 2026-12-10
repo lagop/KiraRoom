@@ -56,9 +56,19 @@ describe("AnalyticsFlagsService", () => {
     });
   });
 
-  it("a trial that has ended is Esencial again", async () => {
+  it("in the 3-day margin after the trial it is still Pro", async () => {
     const flags = setup(
       tenantRow({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - DAY) }),
+    );
+    expect(await flags.getFeatureFlags("t1", "owner")).toMatchObject({
+      hasAdvancedAnalytics: true,
+      maxMonths: 6,
+    });
+  });
+
+  it("a trial whose margin has ended too is Esencial again", async () => {
+    const flags = setup(
+      tenantRow({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - 3 * DAY - 1000) }),
     );
     expect(await flags.getFeatureFlags("t1", "owner")).toMatchObject({
       hasAdvancedAnalytics: false,

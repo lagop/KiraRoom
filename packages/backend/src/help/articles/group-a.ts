@@ -265,7 +265,7 @@ Todo lo de Pro y además:
 - Copiloto que, además de consultar, también hace gestiones
 
 ## Prueba gratis
-Al darte de alta tienes 14 días con todo lo del plan Pro, sin tarjeta y con 500 mensajes de la recepcionista IA. Si al terminar no has elegido plan, el salón pasa a modo solo lectura: durante 30 días puedes consultar y exportar tus datos, pero no crear citas ni recibir reservas.
+Al darte de alta tienes 14 días con todo lo del plan Pro, sin tarjeta y con 500 mensajes de la recepcionista IA. Si al terminar no has elegido plan, tienes 3 días de margen en los que todo sigue funcionando igual y tu página sigue aceptando reservas. Pasado el margen, el salón pasa a modo solo lectura: durante 30 días puedes consultar y exportar tus datos, pero no crear citas ni recibir reservas.
 
 El plan se contrata en [Plan y suscripción](/dashboard/billing), solo desde la cuenta de la dirección del salón. Mira [cómo contratar o cambiar de plan](/dashboard/ayuda/contratar-o-cambiar-de-plan).`,
   },
@@ -283,7 +283,7 @@ El plan se contrata en [Plan y suscripción](/dashboard/billing), solo desde la 
 2. Irás a la página de pago segura de Stripe para poner la tarjeta.
 3. Al volver, tu plan aparece activo en unos segundos.
 
-Si contratas durante la prueba no la pierdes: sigues con Pro hasta que termine y el primer cobro llega ese día. Si contratas en sus dos últimos días, se cobra al momento, pero mantienes Pro hasta el final de la prueba.
+Si contratas durante la prueba no la pierdes: sigues con Pro hasta que termine y el primer cobro llega ese día. Si contratas en sus dos últimos días, se cobra al momento, pero mantienes Pro hasta el final de la prueba. Si la prueba ya ha terminado y estás en los 3 días de margen, se cobra al momento y tu plan empieza ese mismo día.
 
 ## Cambiar de plan
 Si ya pagas, pulsa **Cambiar a este plan** y confirma. Stripe ajusta el próximo cobro según los días que quedan del periodo. Si bajas de plan, dejas de tener lo que el nuevo no incluye; si tu salón tiene más de lo que permite (por ejemplo, más profesionales), te dirá qué desactivar antes.

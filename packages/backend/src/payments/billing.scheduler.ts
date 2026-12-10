@@ -5,6 +5,7 @@ import { runUnscoped } from '../common/tenancy/tenant.context';
 import { ProductEventsService, PRODUCT_EVENTS } from '../common/telemetry/product-events.service';
 import { ReadOnlyNoticeService } from './read-only-notice.service';
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { TRIAL_GRACE_DAYS } from '@kira/shared';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const READ_ONLY_DAYS = 30;
@@ -37,8 +38,14 @@ export class BillingScheduler {
   ) {}
 
   /**
-   * Trials past `trialEnd` become `cancelled` with a 30-day read-only
-   * window. The data stays intact and `FeatureGuard` keeps allowing GETs
+   * Trials past their margin (`trialEnd` + TRIAL_GRACE_DAYS, the shared
+   * trialAccessUntil) without a plan become `cancelled` with a 30-day
+   * read-only window, counted from that moment. During the margin the salon
+   * stays `trialing` and keeps working as in the trial (emails:
+   * TrialExpiryScheduler.sendGraceNotices); the feature flags, caps and
+   * the panel read the same margin through hasTrialAccess.
+   *
+   * The data stays intact and `FeatureGuard` keeps allowing GETs
    * and the CSV/Excel exports, so a tenant that comes back can reactivate
    * without having lost anything.
    *
@@ -48,7 +55,8 @@ export class BillingScheduler {
    *
    * A salon that subscribed during its trial kept the trial (Pro) until its
    * end with its Stripe subscription already in place (see liveStatusFor):
-   * it becomes `active` instead, on the plan it pays for. Stripe's own
+   * it becomes `active` instead, on the plan it pays for, at `trialEnd`
+   * itself (no margin: it is already paying from then). Stripe's own
    * webhook usually gets there first; this covers the last-two-days case,
    * where Stripe was already charging, and a webhook that never arrived.
    * If that subscription was cancelled at the end of its period and the
@@ -58,17 +66,19 @@ export class BillingScheduler {
    *
    * Hourly rather than daily (B9). Running it hourly is safe: every change
    * is a conditional update on `trialing`, so overlapping or repeated runs
-   * neither flip a salon twice nor email it twice. Handling "trialing with
-   * a past trialEnd" in the guards and the panel instead would mean
-   * teaching every reader of the status (guards, feature flags, limits,
-   * the panel) a second meaning of `trialing`; keeping one transition in
-   * one place leaves at most an hour of slack.
+   * neither flip a salon twice nor email it twice. Every reader of the
+   * status that decides access (feature flags, caps, limits, the panel)
+   * asks the shared hasTrialAccess, which has the same margin as this job,
+   * so `trialing` keeps one meaning: the trial's access; this one
+   * transition leaves at most an hour of slack.
    */
   @Cron(CronExpression.EVERY_HOUR)
   @MonitoredJob("BillingScheduler.expireTrials")
   async expireTrials(): Promise<void> {
     const now = new Date();
     const readOnlyUntil = new Date(now.getTime() + READ_ONLY_DAYS * MS_PER_DAY);
+    // trialAccessUntil < now  <=>  trialEnd < now - margin.
+    const graceCutoff = new Date(now.getTime() - TRIAL_GRACE_DAYS * MS_PER_DAY);
 
     // Schedulers run outside any request, so there is no tenant context;
     // being explicit documents that crossing tenants here is intended.
@@ -76,8 +86,13 @@ export class BillingScheduler {
       this.prisma.tenant.findMany({
         where: {
           subscriptionStatus: 'trialing',
-          trialEnd: { lt: now },
           deletedAt: null,
+          OR: [
+            // Already subscribed: its plan starts when the trial ends.
+            { trialEnd: { lt: now }, stripeSubscriptionId: { not: null } },
+            // No plan: read-only once the margin after the trial is over.
+            { trialEnd: { lt: graceCutoff } },
+          ],
         },
         select: {
           id: true,

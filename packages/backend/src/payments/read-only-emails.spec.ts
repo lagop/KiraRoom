@@ -21,7 +21,12 @@ function trialPrisma(tenants: any[]) {
         [...rows.values()].filter(
           (t) =>
             t.subscriptionStatus === args.where.subscriptionStatus &&
-            t.trialEnd < args.where.trialEnd.lt &&
+            // The query's OR: subscribed and past trialEnd, or past the margin.
+            (args.where.OR as any[]).some(
+              (c) =>
+                t.trialEnd < c.trialEnd.lt &&
+                (c.stripeSubscriptionId?.not !== null || !!t.stripeSubscriptionId),
+            ) &&
             !t.deletedAt,
         ),
       ),
@@ -36,7 +41,8 @@ function trialPrisma(tenants: any[]) {
 }
 
 describe("trial ended: BillingScheduler.expireTrials", () => {
-  const expired = { id: "t1", name: "Salón Lucía", plan: "esencial", subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - DAY_MS) };
+  // Past the trial and its 3-day margin (TRIAL_GRACE_DAYS).
+  const expired = { id: "t1", name: "Salón Lucía", plan: "esencial", subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - 3 * DAY_MS - 60_000) };
 
   function scheduler(prisma: any) {
     const notices = { notify: jest.fn(async () => undefined) };
@@ -55,6 +61,38 @@ describe("trial ended: BillingScheduler.expireTrials", () => {
     expect(notices.notify).toHaveBeenCalledTimes(1);
     expect(notices.notify).toHaveBeenCalledWith("t1", "trial_ended", t.readOnlyUntil);
     expect(prisma.rows.get("t2").subscriptionStatus).toBe("trialing");
+  });
+
+  it("not during the margin: a trial that ended a day (or almost 3) ago stays trialing, unemailed", async () => {
+    const prisma = trialPrisma([
+      { ...expired, id: "t3", trialEnd: new Date(Date.now() - DAY_MS) },
+      { ...expired, id: "t4", trialEnd: new Date(Date.now() - 3 * DAY_MS + 60_000) },
+    ]);
+    const { s, notices, events } = scheduler(prisma);
+    await s.expireTrials();
+    expect(prisma.rows.get("t3").subscriptionStatus).toBe("trialing");
+    expect(prisma.rows.get("t4").subscriptionStatus).toBe("trialing");
+    expect(notices.notify).not.toHaveBeenCalled();
+    expect(events.record).not.toHaveBeenCalled();
+  });
+
+  it("the read-only period counts from the end of the margin, when the job runs", async () => {
+    const prisma = trialPrisma([expired]);
+    const { s } = scheduler(prisma);
+    await s.expireTrials();
+    const t = prisma.rows.get("t1");
+    expect(t.cancelledAt.getTime()).toBeGreaterThan(expired.trialEnd.getTime() + 3 * DAY_MS);
+    expect(Math.abs(t.readOnlyUntil.getTime() - (t.cancelledAt.getTime() + 30 * DAY_MS))).toBeLessThan(1000);
+  });
+
+  it("a salon that subscribed in its trial becomes active when the trial ends, without waiting for the margin", async () => {
+    const prisma = trialPrisma([
+      { ...expired, id: "t5", trialEnd: new Date(Date.now() - 60 * 60_000), stripeSubscriptionId: "sub_1", subscriptionCancelAt: null },
+    ]);
+    const { s, notices } = scheduler(prisma);
+    await s.expireTrials();
+    expect(prisma.rows.get("t5").subscriptionStatus).toBe("active");
+    expect(notices.notify).not.toHaveBeenCalled();
   });
 
   it("a second run the same day sends nothing", async () => {

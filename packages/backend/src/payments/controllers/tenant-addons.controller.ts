@@ -8,6 +8,7 @@ import { Roles, SALON_MANAGERS } from "../../auth/decorators/roles.decorator";
 import { SaasOwner } from "../../saas/decorators/saas-owner.decorator";
 import { AuditLogService } from "../../saas/audit-log.service";
 import { UserRole } from "@prisma/client";
+import { hasTrialAccess } from "@kira/shared";
 import { NotDuringSupport } from "../../common/decorators/not-during-support.decorator";
 
 /**
@@ -159,10 +160,7 @@ export class TenantAddOnsController {
       where: { id: tenantId },
       select: { plan: true, subscriptionStatus: true, trialEnd: true } });
     if (!t) return 'esencial';
-    const inTrial =
-      t.subscriptionStatus === 'trialing' &&
-      !!t.trialEnd &&
-      new Date(t.trialEnd).getTime() > Date.now();
+    const inTrial = hasTrialAccess(t.subscriptionStatus, t.trialEnd);
     return this.subs.effectivePlan(t.plan, inTrial);
   }
 }

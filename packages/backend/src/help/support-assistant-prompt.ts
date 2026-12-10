@@ -1,4 +1,5 @@
 import type { HelpPlan } from './help-article';
+import { TRIAL_GRACE_DAYS } from '@kira/shared';
 
 /**
  * The support assistant: answers the salon team's questions about how
@@ -53,6 +54,8 @@ export interface SupportPromptContext {
   salonName: string;
   plan: HelpPlan | null;
   inTrial: boolean;
+  /** The trial is over and its margin (TRIAL_GRACE_DAYS) runs. */
+  inGrace?: boolean;
   role: string;
 }
 
@@ -66,7 +69,13 @@ function roleLine(role: string): string {
 
 export function buildSupportSystemPrompt(ctx: SupportPromptContext): string {
   const plan = ctx.plan
-    ? `Plan del salón: ${PLAN_NAMES[ctx.plan]}${ctx.inTrial ? ' (en prueba gratuita)' : ''}.`
+    ? `Plan del salón: ${PLAN_NAMES[ctx.plan]}${
+        ctx.inGrace
+          ? ` (la prueba gratuita ha terminado; está en los ${TRIAL_GRACE_DAYS} días de margen para elegir plan, con todo funcionando; después la cuenta pasa a modo lectura)`
+          : ctx.inTrial
+            ? ' (en prueba gratuita)'
+            : ''
+      }.`
     : 'Plan del salón: desconocido.';
   return `Eres el asistente de ayuda de KiraRoom, el programa de gestión de salones de belleza y barberías. Atiendes al equipo de «${ctx.salonName}» dentro de su panel. No atiendes a sus clientas.
 

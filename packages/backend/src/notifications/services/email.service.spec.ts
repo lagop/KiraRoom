@@ -267,8 +267,11 @@ describe("EmailService.sendTrialExpiry (Sprint 2.3 — T-3 / T-1)", () => {
       upgradeUrl: "https://app.kiraroom.com/dashboard/billing",
     });
     expect(calls[0].subject).toMatch(/Mañana/);
-    expect(calls[0].html).toMatch(/Mañana/);
+    // The trial ends tomorrow; read-only comes after the 3 days of margin.
+    expect(calls[0].html).toMatch(/3 días de margen/);
     expect(calls[0].html).toMatch(/modo lectura/);
+    expect(calls[0].html).not.toMatch(/Mañana tu cuenta pasará a modo lectura/);
+    expect(calls[0].text).toMatch(/3 días de margen/);
   });
 
   it("offers no unsubscribe: it is a service email (audit 7 N4)", async () => {

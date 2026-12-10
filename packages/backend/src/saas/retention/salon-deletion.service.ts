@@ -14,6 +14,7 @@ import { TwoFactorService } from "../../auth/two-factor/two-factor.service";
 import { EmailService } from "../../notifications/services/email.service";
 import { AuditLogService } from "../audit-log.service";
 import { DAY_MS, READ_ONLY_DAYS, anonymizationDate } from "./salon-retention";
+import { hasTrialAccess } from "@kira/shared";
 
 /** What "Borrar mi salón" restores when the owner changes her mind. */
 export interface DeletionRestore {
@@ -167,7 +168,8 @@ export class SalonDeletionService {
           cancelledAt: tenant.cancelledAt ?? now,
         };
       }
-    } else if (restore && restore.status === "trialing" && tenant.trialEnd && tenant.trialEnd > now) {
+    } else if (restore && restore.status === "trialing" && hasTrialAccess("trialing", tenant.trialEnd, now)) {
+      // Still in the trial or its margin: back to it; BillingScheduler ends it.
       data = { subscriptionStatus: "trialing", readOnlyUntil: null, cancelledAt: null, stripeSubscriptionId: null };
     } else if (restore && ["cancelled", "suspended"].includes(restore.status)) {
       // It was read-only already: its own period again, at least a fresh

@@ -17,7 +17,8 @@ describe('D8: the professional limit of the plan being paid for', () => {
   function checkoutFor(status: string, activeProfessionals: number) {
     const tenant = {
       id: 't1', name: 'S', email: 'a@example.test', plan: 'pro', subscriptionStatus: status,
-      trialEnd: new Date(Date.now() - 86400_000), stripeCustomerId: 'cus_1', stripeSubscriptionId: null,
+      // Past the trial and its 3-day margin: reactivating is a payment.
+      trialEnd: new Date(Date.now() - 4 * 86400_000), stripeCustomerId: 'cus_1', stripeSubscriptionId: null,
     };
     const stripe = {
       customers: { update: jest.fn(), listTaxIds: jest.fn().mockResolvedValue({ data: [] }) },

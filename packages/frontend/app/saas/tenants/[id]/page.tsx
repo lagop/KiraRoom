@@ -238,7 +238,7 @@ export default function TenantDetailPage() {
 
   const deleted = !!tenant.deletedAt;
   const anonymized = !!tenant.anonymizedAt;
-  const statusKey = tenantStatusKey(tenant.subscriptionStatus);
+  const statusKey = tenantStatusKey(tenant.subscriptionStatus, tenant.trialEnd);
   const needsForce = anonymizeNeedsForce(tenant);
   const nameMatches = sameSalonName(confirmName, tenant.name);
   const nextStepLabel =
@@ -278,7 +278,7 @@ export default function TenantDetailPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <span
-            className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${tenantStatusClass(tenant.subscriptionStatus)}`}
+            className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${tenantStatusClass(tenant.subscriptionStatus, tenant.trialEnd)}`}
           >
             {tenant.subscriptionStatus === "active" && <CheckCircle className="w-4 h-4 mr-1" />}
             {tenant.subscriptionStatus === "cancelled" && <XCircle className="w-4 h-4 mr-1" />}

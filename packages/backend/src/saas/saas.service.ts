@@ -31,7 +31,7 @@ import { NOT_TEST_APPOINTMENT } from "../onboarding/test-booking";
 import { loadSharedIdentityWarnings, type SharedIdentityWarning } from "./shared-identity";
 import { invalidateTenantWidgets } from "../widget/widget.service";
 import { SubscriptionsService } from "../payments/services/subscriptions.service";
-import { normalizePlan, PLAN_PRICES } from "@kira/shared";
+import { hasTrialAccess, normalizePlan, PLAN_PRICES } from "@kira/shared";
 import { assertNotPlatformTenant, NOT_PLATFORM_TENANT_WHERE } from "./platform-tenant";
 import { supportAccessAllowed, supportAccessOffException } from "../auth/support-access/support-access";
 import { isReadOnlyStatus } from "../common/guards/read-only-tenant.guard";
@@ -511,7 +511,10 @@ export class SaasService {
 
     if (to === "trialing") {
       const trialEnd = patch.trialEnd ?? existing.trialEnd;
-      if (!trialEnd || trialEnd.getTime() <= now.getTime()) {
+      // A salon in the margin after its trial (TRIAL_GRACE_DAYS) is still
+      // trialing: editing its other fields leaves its trial as it is.
+      const untouchedInMargin = !statusChanged && !patch.trialEnd && hasTrialAccess(from, existing.trialEnd, now);
+      if (!untouchedInMargin && (!trialEnd || trialEnd.getTime() <= now.getTime())) {
         throw new BadRequestException(
           patch.trialEnd ? CONSOLE_EDIT_MESSAGES.trialEndPast : CONSOLE_EDIT_MESSAGES.trialEnded,
         );

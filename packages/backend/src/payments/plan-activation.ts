@@ -116,8 +116,12 @@ export function cancelAtOf(
  * free trial (Pro) while the trial runs, though it has already subscribed:
  * the checkout delays the first charge to the trial's end (checkoutTrialEnd),
  * so Stripe says "trialing" until then; in the trial's last two days Stripe
- * charges at once, and the salon keeps its Pro days all the same. The daily
+ * charges at once, and the salon keeps its Pro days all the same. The hourly
  * BillingScheduler moves it to active once the trial is over.
+ *
+ * Reads `trialEnd`, not the margin after it (TRIAL_GRACE_DAYS): a salon
+ * that pays during the margin is charged at once and becomes active on the
+ * plan it chose; the margin is only for salons that have not chosen yet.
  */
 export function liveStatusFor(
   tenant: { subscriptionStatus: string | null; trialEnd: Date | null },
@@ -142,7 +146,9 @@ const MIN_TRIAL_LEFT_MS = 49 * 60 * 60 * 1000;
  * When a salon in its free trial subscribes, the first charge waits for the
  * trial to end (Unix seconds for subscription_data.trial_end): subscribing
  * early must not cost it the days it has left. Undefined (charge now) out of
- * trial, or in its last two days.
+ * trial, or in its last two days, and in the margin after it
+ * (TRIAL_GRACE_DAYS): `trialEnd` is then in the past, and Stripe must
+ * charge at once instead of receiving a past trial_end.
  */
 export function checkoutTrialEnd(
   tenant: { subscriptionStatus: string | null; trialEnd: Date | null },

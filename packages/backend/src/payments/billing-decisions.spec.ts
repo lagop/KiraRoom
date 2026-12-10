@@ -318,7 +318,8 @@ describe("the end of a trial with a subscription (B6)", () => {
   it("becomes active instead of read-only, and no 'trial ended' email", async () => {
     const rows = new Map<string, any>([
       ["t1", { id: "t1", name: "Con plan", plan: "esencial", subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - DAY_MS), stripeSubscriptionId: "sub_1" }],
-      ["t2", { id: "t2", name: "Sin plan", plan: "esencial", subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - DAY_MS), stripeSubscriptionId: null }],
+      // Without a plan: read-only only once the 3-day margin is over too.
+      ["t2", { id: "t2", name: "Sin plan", plan: "esencial", subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - 4 * DAY_MS), stripeSubscriptionId: null }],
     ]);
     const prisma: any = {
       tenant: {
