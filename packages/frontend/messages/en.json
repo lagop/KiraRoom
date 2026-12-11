@@ -1701,6 +1701,9 @@
         "saas_impersonate_end": "Left support mode",
         "team_access_granted": "Panel access given to a professional",
         "team_access_revoked": "Panel access removed from a professional",
+        "auth_session_ended": "Session ended on a device from «Your devices»",
+        "team_session_ended": "A professional's session ended on one device",
+        "team_sessions_ended": "A professional signed out of all her devices",
         "team_password_reset": "Professional's password changed by the salon",
         "team_deactivated": "Professional deactivated",
         "team_reactivated": "Professional reactivated",
@@ -3735,6 +3738,59 @@
     "hide_key": "Hide the key",
     "provider_only_anthropic": "The receptionist and the copilot run on Anthropic only.",
     "stored_other_provider": "What is saved ({stored}) is not a Claude model: {model} is used now. Save to keep it that way."
+  },
+  "copilotMobile": {
+    "quick_label": "Quick questions",
+    "quick": {
+      "next_appointment": {
+        "label": "My next appointment?",
+        "prompt": "What is my next appointment?"
+      },
+      "rest_of_today": {
+        "label": "What's left today?",
+        "prompt": "What do I have left today?"
+      },
+      "current_client": {
+        "label": "Current client",
+        "prompt": "Who is my current client and what are we doing today?"
+      }
+    },
+    "panel": "Panel",
+    "full_panel": "Open the full panel",
+    "back_to_copilot": "Copilot"
+  },
+  "installApp": {
+    "title": "Install KiraRoom on your phone",
+    "android_text": "Open it like an app, straight to the Copilot.",
+    "install": "Install",
+    "ios_before": "Tap",
+    "ios_share": "Share",
+    "ios_add": "Add to Home Screen",
+    "dismiss": "Close this tip"
+  },
+  "deviceSessions": {
+    "title": "Your devices",
+    "body": "Where you are signed in. If you lose your phone or signed in on a computer that isn't yours, sign out from here.",
+    "empty": "No open sessions.",
+    "load_failed": "Your devices could not be loaded.",
+    "this_device": "This device",
+    "kind_app": "Installed app",
+    "kind_browser": "Browser",
+    "last_used": "Last used: {when}",
+    "sign_out": "Sign out",
+    "confirm_title": "Sign out on {device}?",
+    "confirm_body": "That device will have to sign in again with the password. It stops working within a few minutes at most.",
+    "confirm_current_title": "Sign out on this device?",
+    "confirm_current_body": "You will leave the panel and need your password to sign in again.",
+    "ended": "Signed out on {device}.",
+    "end_failed": "The session could not be ended.",
+    "member_signed_in": "Signed in on:",
+    "member_none": "No open sessions.",
+    "member_sign_out": "Sign out of her devices",
+    "member_confirm_title": "Sign {name} out of all her devices?",
+    "member_confirm_body": "She leaves the panel now on her phone and computer. She keeps her access and can sign in again with her password.",
+    "member_ended_one": "Signed out on 1 device.",
+    "member_ended_many": "Signed out on {count} devices."
   },
   "copilot": {
     "title": "Salon Copilot",

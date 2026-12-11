@@ -158,6 +158,8 @@ export default function CookieBanner() {
         <button
           type="button"
           onClick={() => setMode("configure")}
+          // The phone Copilot hides it: it covered the send button there.
+          className="kira-cookie-reopen"
           aria-label="Configurar cookies"
           title="Configurar cookies"
           style={{

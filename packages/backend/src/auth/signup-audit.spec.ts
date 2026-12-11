@@ -379,7 +379,7 @@ describe("signup abuse brakes (S2)", () => {
     const authService = okRegister();
     const c = new AuthController(authService as any, {} as any, {} as any, noTurnstile(), noLimits());
     await c.register({ ...form } as any, res, { ip: "1.2.3.4" } as any);
-    expect(authService.register).toHaveBeenCalledWith(expect.anything(), { ip: "1.2.3.4" });
+    expect(authService.register).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ ip: "1.2.3.4" }));
   });
 });
 

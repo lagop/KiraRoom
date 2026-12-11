@@ -78,7 +78,8 @@ COPY --from=builder /repo/packages/frontend/next.config.js ./next.config.js
 # ...and next.config.js requires the CSP builder: without it next start
 # cannot load the config and the container restarts in a loop.
 COPY --from=builder /repo/packages/frontend/csp.js ./csp.js
-# Static files served from the site's root: the push notices' service worker (/sw.js).
+# Static files (public/): the installed app's icons (manifest, home screen)
+# and the push notices' service worker (/sw.js).
 COPY --from=builder /repo/packages/frontend/public ./public
 # 'next start' needs next CLI + frontend deps; both live at /repo/node_modules
 # because npm ci --workspaces hoists all workspace deps to the root.

@@ -196,6 +196,8 @@ services:
       # minutes; write the unit, e.g. JWT_EXPIRES_IN=15m.
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-}
+      # The installed app's session (60d by default, renewed on every use).
+      JWT_APP_REFRESH_EXPIRES_IN: ${JWT_APP_REFRESH_EXPIRES_IN:-}
       OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET}
       REBOOKING_OPT_OUT_SECRET: ${REBOOKING_OPT_OUT_SECRET}
       ICS_TOKEN_SECRET: ${ICS_TOKEN_SECRET:-}

@@ -50,6 +50,12 @@ const BLOCKED_DURING_SUPPORT = [
   "PATCH /admin/professionals/:id/password",
   "POST /admin/professionals/:id/access",
   "DELETE /admin/professionals/:id/access",
+  // Signed-in devices: the owner's own («Tus dispositivos») and her team's
+  "GET /auth/sessions",
+  "DELETE /auth/sessions/:id",
+  "GET /admin/professionals/:professionalId/sessions",
+  "DELETE /admin/professionals/:professionalId/sessions",
+  "DELETE /admin/professionals/:professionalId/sessions/:id",
   // The owner's choice whether support may come in
   "PATCH /settings/support-access",
   // The support assistant spends the salon's AI and files cases as the salon

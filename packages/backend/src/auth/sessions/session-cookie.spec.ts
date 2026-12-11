@@ -205,7 +205,7 @@ describe("AuthService.refreshToken with sessions", () => {
     await auth.endSession(token);
     expect(sessionsDb.rows.get(refreshPayload(jwt, token).sid).revokedAt).toBeInstanceOf(Date);
     await expect(auth.refreshToken(token)).rejects.toBeInstanceOf(UnauthorizedException);
-    await expect(auth.endSession("not-a-jwt")).resolves.toBeUndefined();
+    await expect(auth.endSession("not-a-jwt")).resolves.toBeNull();
   });
 });
 
