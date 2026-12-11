@@ -559,3 +559,58 @@ describe("the cleanup time after each appointment (Service.bufferTime)", () => {
     expect(db.appointments.filter((a) => a.source === "staff")).toHaveLength(1);
   });
 });
+
+describe("a dry run (the copilot's proposal, previewStaffBooking)", () => {
+  /** The preview also reads the visit's names and the client's notice channels. */
+  function preview(opts: Parameters<typeof build>[0] = {}) {
+    const built = build(opts);
+    built.prisma.professional.findMany = jest.fn(async () => []);
+    (built.service as any).notificationsService = { shouldSendNotification: jest.fn(async () => true) };
+    return built;
+  }
+
+  it("runs the whole booking and keeps nothing: no appointment, no notice", async () => {
+    const { service, db, notify } = preview();
+    const p = await service.previewStaffBooking(
+      { ...BOOKING, services: [{ serviceId: CUT }, { serviceId: COLOUR }] } as any,
+      STAFF,
+    );
+    expect(db.appointments).toHaveLength(0);
+    expect(db.serviceRows).toHaveLength(0);
+    expect(notify).not.toHaveBeenCalled();
+    expect(p).toMatchObject({
+      professional: { id: ME.id },
+      services: ["Corte", "Color"],
+      day: DAY,
+      time: "10:00",
+      durationMinutes: 90,
+      status: "pending",
+      chargeTotalCents: 7000,
+      depositCents: null,
+      client: { id: CLIENT, isNew: false },
+    });
+  });
+
+  it("refuses exactly as the booking would: an overlap, a colleague's agenda", async () => {
+    const taken = preview({ existing: [{ professionalId: ME.id, scheduledTime: "10:00", duration: 30 }] });
+    await expect(taken.service.previewStaffBooking(BOOKING as any, STAFF)).rejects.toMatchObject({
+      response: { code: SCHEDULE_CONFLICT },
+    });
+    const colleague = preview();
+    await expect(
+      colleague.service.previewStaffBooking({ ...BOOKING, professionalId: COLLEAGUE.id } as any, STAFF),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it("shows the señal the management records, and none from a professional", async () => {
+    const owner = preview();
+    const p = await owner.service.previewStaffBooking(
+      { ...BOOKING, professionalId: ME.id, depositRequired: true, depositAmount: 1000 } as any,
+      OWNER,
+    );
+    expect(p.depositCents).toBe(1000);
+    const staff = preview();
+    const q = await staff.service.previewStaffBooking({ ...BOOKING, depositRequired: true, depositAmount: 1000 } as any, STAFF);
+    expect(q.depositCents).toBeNull();
+  });
+});

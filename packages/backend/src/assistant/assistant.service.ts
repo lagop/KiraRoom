@@ -52,6 +52,8 @@ class CopilotTimeoutError extends Error {
 const WRITE_TOOLS = new Set<string>([
   'send_message',
   'reschedule_appointment',
+  'create_appointment',
+  'cancel_appointment',
   'mark_no_show',
   'create_coupon',
   'close_waitlist_slot',
@@ -363,6 +365,14 @@ export class AssistantService {
         };
       }
       if (WRITE_TOOLS.has(name)) {
+        // A booking's professional («cualquiera», a name) becomes one id here,
+        // so the card and the approval are the same booking.
+        input = await this.salonTools.approvalInput(name, input, {
+          prisma: this.prisma,
+          tenantId: user.tenantId,
+          userId: user.id,
+          role: user.role as any,
+        });
         // Not proposed when it cannot be done (a WhatsApp with no connection):
         // the model gets the reason and tells it, no card to approve in vain.
         const blocked = await this.salonTools.approvalPrecheck(name, input, {
@@ -631,25 +641,33 @@ export class AssistantService {
 
   /**
    * Per-role list of write tools. Mirrors RFC §5.
-   *  - staff: send (own clients only), reschedule (own); drafting is a
-   *    read tool (Copilot audit M8)
-   *  - receptionist / manager: all except create_coupon
-   *  - owner / admin / saas_owner: all
+   *  - staff: send (own clients only), reschedule (own), book and cancel
+   *    (own agenda, as the panel allows); drafting is a read tool (Copilot
+   *    audit M8)
+   *  - receptionist / manager: all except create_coupon and the agenda's
+   *    book/cancel
+   *  - owner / admin: all; saas_owner: all but book/cancel
    */
   private writeToolsForRole(role: CopilotPromptContext['role']): string[] {
     const all = [
       'send_message',
       'reschedule_appointment',
+      'create_appointment',
+      'cancel_appointment',
       'mark_no_show',
       'create_coupon',
       'close_waitlist_slot',
     ];
-    if (['owner', 'admin', 'saas_owner'].includes(role)) return all;
+    if (['owner', 'admin'].includes(role)) return all;
+    // Booking and cancelling go through the agenda's routes, which only the
+    // salon's owner, admins and professionals use (AppointmentsController).
+    const agenda = new Set(['create_appointment', 'cancel_appointment']);
+    if (role === 'saas_owner') return all.filter((t) => !agenda.has(t));
     if (['manager', 'receptionist'].includes(role)) {
-      return all.filter((t) => t !== 'create_coupon');
+      return all.filter((t) => t !== 'create_coupon' && !agenda.has(t));
     }
     if (role === 'staff') {
-      return ['send_message', 'reschedule_appointment'];
+      return ['send_message', 'reschedule_appointment', 'create_appointment', 'cancel_appointment'];
     }
     return [];
   }

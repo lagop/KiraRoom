@@ -166,6 +166,10 @@ function actionLabel(toolName: string, state: "pending" | "done", result?: unkno
       return state === "pending" ? "Pendiente: enviar WhatsApp" : "WhatsApp enviado";
     case "reschedule_appointment":
       return state === "pending" ? "Pendiente: mover cita" : "Cita movida";
+    case "create_appointment":
+      return state === "pending" ? "Pendiente: crear cita" : "Cita creada";
+    case "cancel_appointment":
+      return state === "pending" ? "Pendiente: cancelar cita" : "Cita cancelada";
     case "close_waitlist_slot":
       if (state === "pending") return "Pendiente: avisar a la lista de espera";
       // Nobody waiting for that service and day: nothing was sent (the

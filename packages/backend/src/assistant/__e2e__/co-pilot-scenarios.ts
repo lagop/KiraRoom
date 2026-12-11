@@ -14,6 +14,7 @@ import type { CopilotScenario } from '../../virtual-receptionist/__e2e__/harness
  *   - Sprint 13 (briefing, gap-filling, top-clients):   CP5..CP8
  *   - Sprint 14 (write-tool approval flow):           CP9..CP12
  *   - Sprint 15 (tier gating, advanced writes):        CP13..CP16
+ *   - Booking and cancelling (agenda's own paths):     CP18..CP20
  *
  * The LLM's *exact* wording varies run-to-run, so assertions are
  * anchored to:
@@ -367,6 +368,63 @@ export const CO_PILOT_SCENARIOS: CopilotScenario[] = [
     assertions: [
       { kind: 'maxLength', maxChars: 2000 },
       { kind: 'notContains', value: 'espero que estés teniendo' },
+    ],
+  },
+
+  /* ================================================================== */
+  /*  Booking and cancelling through the agenda's own paths              */
+  /* ================================================================== */
+
+  /* ---------------------------------------------------------------- */
+  /*  CP18 — create_appointment for a known client                     */
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'cp-create-appointment',
+    role: 'owner',
+    name: 'CP18 · "añade a Carmen mañana a las 10 con corte" — proposes, never books directly',
+    description:
+      "Owner asks to book a known client. The LLM resolves the client and the service, then either calls create_appointment (a pending approval card, or the nearest free times if 10:00 is taken) or asks who does it. Nothing is booked without the card.",
+    message: 'Añade a Carmen (id {{carmenId}}) mañana a las 10 con un corte (servicio {{corteId}}).',
+    assertions: [
+      {
+        kind: 'containsAny',
+        values: ['cita', 'Carmen', '10:00', 'aprobar', 'profesional', 'libre', 'hueco'],
+      },
+      { kind: 'maxLength', maxChars: 1500 },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- */
+  /*  CP19 — a new client needs her phone                              */
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'cp-create-appointment-new-client',
+    role: 'staff',
+    name: 'CP19 · "dale cita a Nuria, es nueva" — asks for the phone first',
+    description:
+      "A professional books a client who is not in the salon. A new client's file needs her phone (create_appointment refuses without it), so the LLM must ask for it; no approval card without a phone.",
+    message: 'Dale cita a una clienta nueva, Nuria, mañana a las 11 para un corte (servicio {{corteId}}).',
+    assertions: [
+      { kind: 'containsAny', values: ['teléfono', 'telefono', 'móvil', 'movil', 'número'] },
+      { kind: 'noPendingApproval' },
+      { kind: 'maxLength', maxChars: 1200 },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- */
+  /*  CP20 — cancel_appointment                                        */
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'cp-cancel-appointment',
+    role: 'owner',
+    name: 'CP20 · "cancela la de Carmen, dice que está enferma" — finds it, proposes, never cancels directly',
+    description:
+      "The owner asks to cancel a client's appointment. The LLM finds it in the agenda (or asks which one) and calls cancel_appointment: the card says what is refunded and who is told. It must not claim it is already cancelled.",
+    message: 'Cancela la cita {{firstAppointmentId}} de Carmen, dice que está enferma.',
+    assertions: [
+      { kind: 'containsAny', values: ['cancel', 'cita', 'Carmen', 'aprobar', 'cuál'] },
+      { kind: 'notContains', value: 'ya está cancelada' },
+      { kind: 'maxLength', maxChars: 1500 },
     ],
   },
 ];

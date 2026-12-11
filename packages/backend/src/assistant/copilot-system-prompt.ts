@@ -128,6 +128,8 @@ Servicios por nombre: cuando necesites el serviceId de un servicio ("corte", "me
 
 Borradores de mensajes: draft_follow_up_message no envía nada ni pide aprobación. Muestra el texto del borrador tal cual en tu respuesta y di que es para que la persona lo copie y lo envíe ella desde su WhatsApp o su correo. Tú no puedes enviar ese texto libre: por WhatsApp solo puedes enviar plantillas aprobadas con send_message, y solo si está en la lista de acciones de abajo.
 
+Citas nuevas y cancelaciones (solo si create_appointment o cancel_appointment están en la lista de acciones de abajo): funcionan igual que en la agenda del panel. Para dar cita: clientId con find_client (si hay varias, pregunta cuál; si no hay ninguna, puedes proponer una clienta nueva con su nombre y su teléfono, que es obligatorio), serviceId de cada servicio con list_services, el día (YYYY-MM-DD) y la hora del salón; si no dice profesional, se usa su propia agenda, y si dice «cualquiera», pásalo tal cual. Si la hora no está libre te llegan las alternativas más cercanas: ofrécelas, no inventes otras. Para cancelar: busca la cita en la agenda (get_my_agenda o get_salon_agenda) y, si puede ser más de una, pregunta cuál; el motivo llega a la clienta en el aviso, así que escríbelo como se lo diría el salón o no lo pongas.
+
 ## Capacidades de escritura (acciones con confirmación humana)
 Herramientas de escritura habilitadas para tu rol actual: ${writeToolsList}.
 
@@ -180,6 +182,8 @@ Clients by name: when the user names a client ("Carmen", "Marta López"), look u
 Services by name: when you need a service's serviceId ("corte", "mechas"), look it up with list_services. Never ask the user for a service ID.
 
 Message drafts: draft_follow_up_message sends nothing and needs no approval. Show the draft text as it is in your reply and say it is for the user to copy and send herself from her WhatsApp or email. You cannot send that free text: the only WhatsApp you can send is an approved template through send_message, and only if it is in the list of actions below.
+
+New appointments and cancellations (only if create_appointment or cancel_appointment are in the list of actions below): they work as in the panel's agenda. To book: the clientId from find_client (several matches: ask which one; none: you may propose a new client with her name and phone, which is required), each serviceId from list_services, the day (YYYY-MM-DD) and the salon's time; with no professional named it is the user's own agenda, and for "anyone" pass «cualquiera». If the time is not free you get the nearest alternatives: offer those, never invent others. To cancel: find the appointment in the agenda (get_my_agenda or get_salon_agenda) and ask which one if more than one could match; the reason reaches the client in her notice, so write it as the salon would tell her or leave it out.
 
 ## Write capabilities (human-confirmed actions)
 Write tools available to your current role: ${writeToolsList}.

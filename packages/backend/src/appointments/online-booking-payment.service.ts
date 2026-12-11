@@ -346,11 +346,7 @@ export class OnlineBookingPaymentService {
   ): Promise<{ refundedCents: number; failed: number } | null> {
     const payments = this.moduleRef?.get(PaymentsService, { strict: false });
     if (!payments) return null;
-    const rows = await this.prisma.payment.findMany({
-      where: { tenantId: appointment.tenantId, appointmentId: appointment.id, status: 'paid', stripePaymentId: { not: null } },
-      select: { id: true, amount: true, metadata: true, refunds: { where: { status: 'succeeded' }, select: { amount: true } } },
-    });
-    const online = rows.filter((p) => onlineBookingAccountOf(p));
+    const online = await this.onlinePaymentsOf(appointment);
     if (online.length === 0) return null;
     let refundedCents = 0;
     let failed = 0;
@@ -377,6 +373,27 @@ export class OnlineBookingPaymentService {
       });
     }
     return { refundedCents, failed };
+  }
+
+  /**
+   * What refundForCancellation would give back if the booking were cancelled
+   * now, in cents, without touching anything: the copilot's cancellation card
+   * shows it before the salon approves. 0 when nothing was paid online, or
+   * when refunds cannot run here (then cancelling gives nothing back either).
+   */
+  async refundableOnCancellation(appointment: { id: string; tenantId: string }): Promise<number> {
+    if (!this.moduleRef?.get(PaymentsService, { strict: false })) return 0;
+    const online = await this.onlinePaymentsOf(appointment);
+    return online.reduce((sum, p) => sum + Math.max(0, p.amount - p.refunds.reduce((s, r) => s + r.amount, 0)), 0);
+  }
+
+  /** The booking's payments taken online on the salon's Stripe account, with what was refunded of each. */
+  private async onlinePaymentsOf(appointment: { id: string; tenantId: string }) {
+    const rows = await this.prisma.payment.findMany({
+      where: { tenantId: appointment.tenantId, appointmentId: appointment.id, status: 'paid', stripePaymentId: { not: null } },
+      select: { id: true, amount: true, metadata: true, refunds: { where: { status: 'succeeded' }, select: { amount: true } } },
+    });
+    return rows.filter((p) => onlineBookingAccountOf(p));
   }
 
   private alerts(): OnlinePaymentAlertsService | null {

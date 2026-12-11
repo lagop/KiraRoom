@@ -2,7 +2,17 @@ import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { WaitListService, NotifyResult } from '../../wait-list/wait-list.service';
-import { AppointmentsService } from '../../appointments/appointments.service';
+import { plainToInstance } from 'class-transformer';
+import { validate, type ValidationError } from 'class-validator';
+import {
+  AppointmentsService,
+  type CancellationPreview,
+  type StaffBookingPreview,
+} from '../../appointments/appointments.service';
+import { StaffBookingDto } from '../../appointments/dto/book-appointment.dto';
+import { CancelAppointmentDto } from '../../appointments/dto/appointment-status.dto';
+import { OUTSIDE_HOURS, SCHEDULE_CONFLICT } from '../../appointments/reschedule-check';
+import { findClientIdByPhone } from '../../clients/client-contact';
 import { canTransition, transitionRefusal } from '../../appointments/appointment-status';
 import { NO_SHOW_BEFORE_START_MESSAGE, startsLater } from '../../appointments/no-show-timing';
 import { VISIT_ROW_ORDER } from '../../appointments/visit-totals';
@@ -358,6 +368,91 @@ export const COPILOT_TOOLS = [
     },
   },
 
+  // Booking and cancelling go through the agenda's own paths (createByStaff,
+  // cancel): the same checks, notices, señal, refunds and wait list.
+  {
+    name: 'create_appointment',
+    description:
+      "Book a NEW appointment, exactly as from the panel's agenda (same checks: working hours, time off, closures, " +
+      'overlaps, cleanup time, several services or professionals). Before calling: the clientId from find_client ' +
+      '(several matches: ask which one; none: you may propose a new client with newClient, her first name and ' +
+      'phone, asking for the phone if you do not have it) and each serviceId from list_services. If the time is not ' +
+      'free you get `slot_unavailable` with the nearest free `alternatives`: offer those, never another time of your ' +
+      "own. If you get `choose_professional`, ask who does it (the free ones are listed). A `staff` user books on her " +
+      'own agenda, for clients she has attended or a new one. Always goes through human approval; the card shows ' +
+      'the client, services, professional, day and time, price, señal and how the client is told.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        clientId: { type: 'string', description: 'The clientId from find_client. Leave it out for a new client.' },
+        newClient: {
+          type: 'object',
+          description: 'Only for a client who is not in the salon yet (find_client found none).',
+          properties: {
+            firstName: { type: 'string' },
+            lastName: { type: 'string', description: 'Optional.' },
+            phone: { type: 'string', description: 'Required: her phone as the user gave it.' },
+          },
+          required: ['firstName', 'phone'],
+        },
+        services: {
+          type: 'array',
+          description: 'The services in the order they are done (serviceId from list_services). professionalId only for a service done by someone else.',
+          items: {
+            type: 'object',
+            properties: {
+              serviceId: { type: 'string' },
+              professionalId: { type: 'string' },
+            },
+            required: ['serviceId'],
+          },
+        },
+        professional: {
+          type: 'string',
+          description:
+            "Who does it: her professionalId, her name as the user said it, or 'cualquiera' (the first professional " +
+            "free then, as the agenda's 'cualquiera'). Leave it out when it is the signed-in user's own agenda.",
+        },
+        date: { type: 'string', description: 'ISO date YYYY-MM-DD (the salon\'s calendar).' },
+        time: { type: 'string', description: 'HH:MM 24h (the salon\'s clock).' },
+        notes: { type: 'string', description: 'Optional note for the appointment.' },
+        depositEuros: {
+          type: 'number',
+          description: 'Optional señal to record on the appointment, in euros. Only when the user asks for one; owner / admin only.',
+        },
+      },
+      required: ['services', 'date', 'time'],
+    },
+  },
+
+  {
+    name: 'cancel_appointment',
+    description:
+      "Cancel ONE appointment, exactly as from the panel's agenda: the client gets the cancellation notice by her " +
+      'channels, what she paid online is refunded automatically (unless keepOnlinePayment) and the freed slot goes ' +
+      'to the wait list. Get the appointmentId from get_my_agenda / get_salon_agenda (or get_client_360 for her next ' +
+      'visits); if more than one could match, ask which one. A completed, cancelled or no-show appointment cannot be ' +
+      'cancelled. A `staff` user can only cancel her own appointments. Always goes through human approval; the card ' +
+      'shows the refund and who is told.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        appointmentId: { type: 'string' },
+        reason: {
+          type: 'string',
+          description:
+            "Optional. It goes in the client's cancellation notice and the appointment's history: write it as the salon " +
+            "would tell the client (e.g. 'Nos has avisado de que no te encuentras bien'), or leave it out.",
+        },
+        keepOnlinePayment: {
+          type: 'boolean',
+          description: 'Only when the user says to keep what the client paid online (a late cancellation). Default: refunded.',
+        },
+      },
+      required: ['appointmentId'],
+    },
+  },
+
   // --------------------------------------------------------------------
   //  Sprint 15: 3 more write tools + tier gating (Premium+).
   // --------------------------------------------------------------------
@@ -443,6 +538,8 @@ export const COPILOT_TOOLS = [
 export const COPILOT_WRITE_TOOLS = [
   'send_message',
   'reschedule_appointment',
+  'create_appointment',
+  'cancel_appointment',
   'mark_no_show',
   'create_coupon',
   'close_waitlist_slot',
@@ -545,6 +642,21 @@ const STAFF_NOT_LINKED = {
   message: 'Tu cuenta no está vinculada a ninguna ficha de profesional. Pide a quien gestiona el salón que lo revise.',
 } as const;
 
+/** A write the agenda would refuse, told to the model (extra fields: alternatives, who is free...). */
+type CopilotRefusal = { error: string; message?: string; [key: string]: unknown };
+
+const BOOKING_FORBIDDEN = { error: 'forbidden', message: 'Tu cuenta no puede dar citas desde la agenda.' } as const;
+const CANCEL_FORBIDDEN = { error: 'forbidden', message: 'Tu cuenta no puede cancelar citas desde la agenda.' } as const;
+
+/** What «cualquiera» sounds like when the model passes it through. */
+const ANYONE = new Set(['cualquiera', 'cualquier', 'cualquier profesional', 'quien sea', 'da igual', 'me da igual', 'any', 'anyone']);
+
+/** create_appointment: professionals tried for «cualquiera», and dry runs spent looking for other times. */
+const MAX_BOOKING_CANDIDATES = 12;
+const MAX_SLOT_TRIES = 12;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class SalonCopilotToolsService {
   private readonly logger = new Logger(SalonCopilotToolsService.name);
@@ -598,6 +710,10 @@ export class SalonCopilotToolsService {
         return this.sendMessage(args, ctx);
       case 'reschedule_appointment':
         return this.rescheduleAppointment(args, ctx);
+      case 'create_appointment':
+        return this.createAppointment(args, ctx);
+      case 'cancel_appointment':
+        return this.cancelAppointment(args, ctx);
       case 'mark_no_show':
         return this.markNoShow(args, ctx);
       case 'create_coupon':
@@ -629,6 +745,8 @@ export class SalonCopilotToolsService {
     input: unknown,
     ctx: CopilotToolContext,
   ): Promise<{ error: string; message?: string } | null> {
+    if (name === 'create_appointment') return this.bookingRefusal((input ?? {}) as Record<string, unknown>, ctx);
+    if (name === 'cancel_appointment') return this.cancellationRefusal((input ?? {}) as Record<string, unknown>, ctx);
     if (name === 'mark_no_show') {
       if (!['owner', 'admin', 'manager', 'receptionist', 'saas_owner'].includes(ctx.role)) return null;
       const id = (input as { appointmentId?: unknown } | null)?.appointmentId;
@@ -639,10 +757,31 @@ export class SalonCopilotToolsService {
     return 'error' in checked ? checked : null;
   }
 
+  /**
+   * The input an approval freezes, before its precheck and card. Only a
+   * booking changes: its professional ("cualquiera", a name, the signed-in
+   * user's own agenda) becomes one professionalId, so what the card shows is
+   * what runs on approval. Anything that cannot be resolved is left as it
+   * is, and the precheck says why.
+   */
+  async approvalInput(name: string, input: unknown, ctx: CopilotToolContext): Promise<unknown> {
+    if (name !== 'create_appointment' || !input || typeof input !== 'object') return input;
+    const args = input as Record<string, unknown>;
+    if (!this.bookingRoleAllowed(ctx)) return input;
+    const resolved = await this.bookingProfessional(args, ctx).catch(() => null);
+    if (!resolved || 'error' in resolved || !resolved.id) return input;
+    const { professional: _named, ...rest } = args;
+    return { ...rest, professionalId: resolved.id };
+  }
+
   async approvalPreview(name: string, input: unknown, ctx: CopilotToolContext): Promise<string> {
     const i = (input ?? {}) as Record<string, any>;
     try {
       switch (name) {
+        case 'create_appointment':
+          return await this.bookingCard(i, ctx);
+        case 'cancel_appointment':
+          return await this.cancellationCard(i, ctx);
         case 'send_message': {
           const client = await this.previewClient(i.clientId, ctx, true);
           if (!client) return 'Clienta no encontrada en tu salón: no se enviará nada.';
@@ -1922,6 +2061,593 @@ private async rescheduleAppointment(
   };
 }
 
+  // ====================================================================
+  //  create_appointment / cancel_appointment: through the panel agenda's
+  //  own paths (AppointmentsService.createByStaff and cancel), so the
+  //  availability, señal, refunds, notices, wait list, commissions and
+  //  history are the agenda's. Nothing here writes an appointment itself.
+  // ====================================================================
+
+  /** Who books and cancels from the agenda: the routes' roles (AppointmentsController). */
+  private bookingRoleAllowed(ctx: CopilotToolContext): boolean {
+    return ['owner', 'admin', 'staff'].includes(ctx.role);
+  }
+
+  /** The caller as the appointments' service reads it, from the copilot's context (salon from the session). */
+  private panelUser(ctx: CopilotToolContext) {
+    return { id: ctx.userId, tenantId: ctx.tenantId, role: ctx.role };
+  }
+
+  /**
+   * The booking the panel's drawer would send (POST /appointments/staff),
+   * checked by the same DTO, plus what the drawer itself limits: a
+   * professional only books clients she reaches (her client list) or a new
+   * one, and only the salon's management records a señal. A "new" client
+   * whose phone the salon already has is not created twice.
+   */
+  private async bookingDto(
+    args: Record<string, unknown>,
+    professionalId: string | undefined,
+    ctx: CopilotToolContext,
+  ): Promise<{ dto: StaffBookingDto } | CopilotRefusal> {
+    const rows = bookingRows(args);
+    if ('error' in rows) return rows;
+    const clientId = typeof args.clientId === 'string' && args.clientId.trim() ? args.clientId.trim() : undefined;
+    const fresh = args.newClient && typeof args.newClient === 'object' ? (args.newClient as Record<string, unknown>) : null;
+    if (!clientId && !fresh) {
+      return {
+        error: 'missing_client',
+        message: 'Falta la clienta: búscala con find_client o, si es nueva, pide su nombre y su teléfono.',
+      };
+    }
+    if (clientId && fresh) {
+      return { error: 'invalid_input', message: 'Indica una clienta de la ficha (clientId) o una nueva (newClient), no las dos.' };
+    }
+    const phone = fresh ? text(fresh.phone) : '';
+    if (fresh && !text(fresh.firstName)) {
+      return { error: 'missing_name', message: 'Para crear la ficha de una clienta nueva hace falta su nombre: pídeselo.' };
+    }
+    if (fresh && !phone) {
+      return { error: 'missing_phone', message: 'Para crear la ficha de una clienta nueva hace falta su teléfono: pídeselo.' };
+    }
+
+    let depositCents: number | undefined;
+    if (args.depositEuros !== undefined && args.depositEuros !== null && args.depositEuros !== 0) {
+      const euros = Number(args.depositEuros);
+      if (!Number.isFinite(euros) || euros < 0) return { error: 'invalid_input', message: 'La señal no es válida.' };
+      // The drawer shows the señal to the salon's management only, and the
+      // server ignores it from anyone else.
+      if (!['owner', 'admin'].includes(ctx.role)) {
+        return { error: 'forbidden', message: 'Solo la dirección del salón puede pedir una señal.' };
+      }
+      depositCents = Math.round(euros * 100);
+    }
+
+    // As buildStaffBookingPayload: the visit's professional, or the first
+    // service's; several services go as rows, each with its professional.
+    const main = professionalId ?? rows.find((r) => r.professionalId)?.professionalId;
+    const notes = text(args.notes);
+    const body: Record<string, unknown> = {
+      serviceId: rows[0].serviceId,
+      ...(main ? { professionalId: main } : {}),
+      scheduledDate: text(args.date),
+      scheduledTime: text(args.time),
+      ...(notes ? { notes } : {}),
+      ...(clientId
+        ? { clientId }
+        : { clientInfo: { firstName: text(fresh!.firstName), lastName: text(fresh!.lastName), phone } }),
+      ...(depositCents ? { depositRequired: true, depositAmount: depositCents } : {}),
+      ...(rows.length > 1
+        ? {
+            services: rows.map((r) => ({
+              serviceId: r.serviceId,
+              ...(r.professionalId || main ? { professionalId: r.professionalId || main } : {}),
+              isParallel: r.isParallel,
+            })),
+          }
+        : {}),
+    };
+    const dto = plainToInstance(StaffBookingDto, body);
+    const problems = await validate(dto, { whitelist: true });
+    if (problems.length) return { error: 'invalid_input', message: validationMessage(problems) };
+
+    let own: string | null = null;
+    if (ctx.role === 'staff') {
+      own = await this.findStaffProfessionalId(ctx);
+      if (!own) return STAFF_NOT_LINKED;
+    }
+    if (clientId && own) {
+      const reached = await this.prisma.client.findFirst({
+        where: { id: clientId, tenantId: ctx.tenantId, ...clientReachWhere({ professionalId: own }) },
+        select: { id: true },
+      });
+      if (!reached) {
+        return { error: 'forbidden', message: 'Solo puedes dar cita a clientas que hayas atendido, o a una clienta nueva.' };
+      }
+    }
+    if (fresh) {
+      const existing = await findClientIdByPhone(this.prisma as any, ctx.tenantId, phone);
+      if (existing) {
+        const known = await this.prisma.client.findFirst({
+          where: { id: existing, tenantId: ctx.tenantId, ...(own ? clientReachWhere({ professionalId: own }) : {}) },
+          select: { id: true, firstName: true, lastName: true },
+        });
+        return known
+          ? {
+              error: 'client_exists',
+              message: `Ya hay una clienta con ese teléfono: ${`${known.firstName} ${known.lastName ?? ''}`.trim()}. Pregunta si es ella y, si lo es, usa su clientId.`,
+              clientId: known.id,
+              name: `${known.firstName} ${known.lastName ?? ''}`.trim(),
+            }
+          : {
+              error: 'client_exists',
+              message: 'Ya hay una clienta con ese teléfono en el salón, pero no es de las tuyas: pide a la dirección del salón que le dé la cita.',
+            };
+      }
+    }
+    return { dto };
+  }
+
+  /**
+   * The visit's professional: the one named (id or name, among the salon's
+   * active team), the signed-in user's own agenda when none is named, or for
+   * «cualquiera» the first professional free then who does every service (as
+   * the agenda's "cualquiera"). A professional (staff) books on her own
+   * agenda unless she names a colleague; the agenda decides if she may.
+   */
+  private async bookingProfessional(
+    args: Record<string, unknown>,
+    ctx: CopilotToolContext,
+  ): Promise<{ id: string | undefined } | CopilotRefusal> {
+    const raw = text(args.professionalId) || text(args.professional);
+    const anyone = !!raw && ANYONE.has(foldName(raw));
+    if (!raw || anyone) {
+      if (ctx.role === 'staff') return { id: undefined };
+      if (!raw) {
+        const own = await this.findStaffProfessionalId(ctx);
+        if (own) return { id: own };
+      }
+      const team = await this.bookingTeam(args, ctx);
+      const free = await this.freeProfessionals(args, team, ctx);
+      if (anyone && free.length) return { id: free[0].professionalId };
+      if (free.length) {
+        return {
+          error: 'choose_professional',
+          message: 'Pregunta con qué profesional quiere la cita, o si le vale cualquiera. Libres a esa hora: ' +
+            `${spanishList(free.map((f) => f.name))}.`,
+          freeProfessionals: free,
+        };
+      }
+      return {
+        error: 'slot_unavailable',
+        message: 'Nadie del equipo que haga esos servicios está libre a esa hora.',
+        alternatives: await this.nearestFreeSlots(args, team.map((p) => p.id), ctx),
+      };
+    }
+
+    const team = await this.prisma.professional.findMany({
+      where: { tenantId: ctx.tenantId, isActive: true },
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }],
+    });
+    const byId = team.find((p) => p.id === raw);
+    if (byId) return { id: byId.id };
+    const wanted = foldName(raw);
+    const full = (p: { firstName: string; lastName: string | null }) => `${p.firstName} ${p.lastName ?? ''}`.trim();
+    const exact = team.filter((p) => foldName(full(p)) === wanted || foldName(p.firstName) === wanted);
+    const found = exact.length ? exact : team.filter((p) => foldName(full(p)).includes(wanted));
+    if (found.length === 1) return { id: found[0].id };
+    if (found.length > 1) {
+      return {
+        error: 'ambiguous_professional',
+        message: `Hay varias profesionales «${raw}»: ${spanishList(found.map(full))}. Pregunta cuál.`,
+        professionals: found.map((p) => ({ professionalId: p.id, name: full(p) })),
+      };
+    }
+    return {
+      error: 'professional_not_found',
+      message: `No hay ninguna profesional «${raw}» en el salón.${team.length ? ` El equipo: ${spanishList(team.map(full))}.` : ''}`,
+    };
+  }
+
+  /** Active professionals who do every service of the visit (a service nobody is linked to is everyone's). */
+  private async bookingTeam(args: Record<string, unknown>, ctx: CopilotToolContext) {
+    const rows = bookingRows(args);
+    const serviceIds = 'error' in rows ? [] : rows.map((r) => r.serviceId);
+    const team = await this.prisma.professional.findMany({
+      where: { tenantId: ctx.tenantId, isActive: true },
+      select: { id: true, firstName: true, lastName: true, services: { select: { serviceId: true } } },
+      orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }],
+    });
+    const linked = (sid: string) => team.some((x) => (x.services ?? []).some((s) => s.serviceId === sid));
+    return team
+      .filter((p) => serviceIds.every((sid) => !linked(sid) || (p.services ?? []).some((s) => s.serviceId === sid)))
+      .slice(0, MAX_BOOKING_CANDIDATES);
+  }
+
+  /** Who of `team` could take the booking as asked, by the agenda's own check. */
+  private async freeProfessionals(
+    args: Record<string, unknown>,
+    team: Array<{ id: string; firstName: string; lastName: string | null }>,
+    ctx: CopilotToolContext,
+  ): Promise<Array<{ professionalId: string; name: string }>> {
+    const free: Array<{ professionalId: string; name: string }> = [];
+    if (!this.appointments) return free;
+    for (const p of team) {
+      const built = await this.bookingDto(args, p.id, ctx);
+      if ('error' in built) return free;
+      if (await this.bookable(built.dto, ctx)) free.push({ professionalId: p.id, name: `${p.firstName} ${p.lastName ?? ''}`.trim() });
+    }
+    return free;
+  }
+
+  /** Whether the agenda would take this booking now (its dry run passes). */
+  private async bookable(dto: StaffBookingDto, ctx: CopilotToolContext): Promise<boolean> {
+    try {
+      await this.appointments!.previewStaffBooking(dto, this.panelUser(ctx));
+      return true;
+    } catch (err) {
+      if (err instanceof HttpException) return false;
+      throw err;
+    }
+  }
+
+  /**
+   * The nearest times the agenda would take instead (at most 3): the free
+   * starts the booking page computes for these professionals, the asked day
+   * first and nearest to the asked time, then the following days (up to a
+   * week), each one checked with the agenda's own dry run.
+   */
+  private async nearestFreeSlots(
+    args: Record<string, unknown>,
+    professionalIds: string[],
+    ctx: CopilotToolContext,
+  ): Promise<Array<{ date: string; day: string; time: string; professionalId: string; professionalFirstName: string }>> {
+    const found: Array<{ date: string; day: string; time: string; professionalId: string; professionalFirstName: string }> = [];
+    const rows = bookingRows(args);
+    if (!this.appointments || professionalIds.length === 0 || 'error' in rows) return found;
+    const today = await this.salonDay(ctx);
+    const asked = /^\d{4}-\d{2}-\d{2}$/.test(text(args.date)) ? text(args.date) : today;
+    const from = asked < today ? today : asked;
+    const askedMinutes = clockMinutes(text(args.time));
+    const names = new Map(
+      (
+        await this.prisma.professional.findMany({
+          where: { tenantId: ctx.tenantId, id: { in: professionalIds } },
+          select: { id: true, firstName: true },
+        })
+      ).map((p) => [p.id, p.firstName] as const),
+    );
+
+    let tries = 0;
+    for (let d = 0; d < 7 && found.length < 3 && tries < MAX_SLOT_TRIES; d++) {
+      const day = addDays(from, d);
+      const candidates: Array<{ time: string; professionalId: string; minutes: number }> = [];
+      for (const professionalId of professionalIds) {
+        const slots: any[] = await this.appointments
+          .getAvailableSlots(ctx.tenantId, new Date(`${day}T00:00:00.000Z`), professionalId, rows[0].serviceId)
+          .catch(() => []);
+        for (const s of slots ?? []) {
+          const minutes = clockMinutes(s?.time);
+          if (s?.isAvailable === false || minutes === null) continue;
+          candidates.push({ time: s.time, professionalId, minutes });
+        }
+      }
+      const distance = (m: number) => (day === asked && askedMinutes !== null ? Math.abs(m - askedMinutes) : m);
+      candidates.sort((a, b) => distance(a.minutes) - distance(b.minutes) || a.minutes - b.minutes);
+      for (const c of candidates) {
+        if (found.length >= 3 || tries >= MAX_SLOT_TRIES) break;
+        if (day === asked && c.time === text(args.time)) continue;
+        if (found.some((f) => f.date === day && f.time === c.time)) continue;
+        tries += 1;
+        const built = await this.bookingDto({ ...args, date: day, time: c.time }, c.professionalId, ctx);
+        if ('error' in built) return found;
+        if (await this.bookable(built.dto, ctx)) {
+          found.push({
+            date: day,
+            day: spanishDate(new Date(`${day}T00:00:00.000Z`)),
+            time: c.time,
+            professionalId: c.professionalId,
+            professionalFirstName: names.get(c.professionalId) ?? '',
+          });
+        }
+      }
+    }
+    return found;
+  }
+
+  /** Why the agenda refused a booking, for the model: a taken slot comes with the nearest free ones. */
+  private async bookingFailure(
+    err: unknown,
+    args: Record<string, unknown>,
+    professionalId: string | undefined,
+    ctx: CopilotToolContext,
+  ): Promise<CopilotRefusal> {
+    if (!(err instanceof HttpException)) throw err;
+    const status = err.getStatus();
+    const response = err.getResponse();
+    const code = response && typeof response === 'object' ? (response as { code?: unknown }).code : undefined;
+    if (status === 409 && (code === SCHEDULE_CONFLICT || code === OUTSIDE_HOURS)) {
+      const who = professionalId ?? (ctx.role === 'staff' ? await this.findStaffProfessionalId(ctx) : null);
+      return {
+        error: 'slot_unavailable',
+        message: err.message,
+        alternatives: who ? await this.nearestFreeSlots(args, [who], ctx) : [],
+      };
+    }
+    if (status === 403) return { error: 'forbidden', message: err.message };
+    return { error: 'invalid_input', message: err.message };
+  }
+
+  /** create_appointment, before its card: whatever would make the agenda refuse it (null = propose it). */
+  private async bookingRefusal(args: Record<string, unknown>, ctx: CopilotToolContext): Promise<CopilotRefusal | null> {
+    if (!this.bookingRoleAllowed(ctx)) return BOOKING_FORBIDDEN;
+    if (!this.appointments) return { error: 'unavailable', message: 'Ahora mismo no se pueden crear citas desde el copiloto.' };
+    const shape = await this.bookingDto(args, undefined, ctx);
+    if ('error' in shape) return shape;
+    const professional = await this.bookingProfessional(args, ctx);
+    if ('error' in professional) return professional;
+    const built = await this.bookingDto(args, professional.id, ctx);
+    if ('error' in built) return built;
+    try {
+      await this.appointments.previewStaffBooking(built.dto, this.panelUser(ctx));
+      return null;
+    } catch (err) {
+      return this.bookingFailure(err, args, professional.id, ctx);
+    }
+  }
+
+  /** The booking card: built from the agenda's dry run, never from the model's words. */
+  private async bookingCard(args: Record<string, unknown>, ctx: CopilotToolContext): Promise<string> {
+    const refused = (why: string) => `No se puede crear esta cita: ${why}`;
+    if (!this.bookingRoleAllowed(ctx)) return refused(BOOKING_FORBIDDEN.message);
+    if (!this.appointments) return refused('el servicio de citas no está disponible.');
+    const professional = await this.bookingProfessional(args, ctx);
+    if ('error' in professional) return refused(professional.message ?? professional.error);
+    const built = await this.bookingDto(args, professional.id, ctx);
+    if ('error' in built) return refused(built.message ?? built.error);
+    let p: StaffBookingPreview;
+    try {
+      p = await this.appointments.previewStaffBooking(built.dto, this.panelUser(ctx));
+    } catch (err) {
+      if (err instanceof HttpException) return refused(err.message);
+      throw err;
+    }
+
+    const lastInitial = p.client.lastName.trim() ? ` ${p.client.lastName.trim()[0]}.` : '';
+    const masked = maskedPhone(p.client.phone);
+    const who = p.client.isNew
+      ? `Clienta nueva: ${`${p.client.firstName} ${p.client.lastName}`.trim()}, tel. ${p.client.phone ?? '?'} (se crea su ficha)`
+      : `Clienta: ${p.client.firstName}${lastInitial}${masked ? ` (tel. ${masked})` : ''}`;
+    const others = p.otherProfessionals.length ? ` (con ${spanishList(p.otherProfessionals.map((o) => o.firstName))} en parte de la visita)` : '';
+    const pending = p.status === 'pending';
+    const channels = [p.notices.email && 'email', p.notices.sms && 'SMS', p.notices.whatsapp && !pending && 'WhatsApp'].filter(
+      (c): c is string => !!c,
+    );
+    const later = p.notices.whatsapp && pending;
+    const notice = channels.length
+      ? `Aviso a la clienta: por ${spanishList(channels)}${later ? '; el WhatsApp, cuando confirmes la cita' : ''}.`
+      : later
+        ? 'Aviso a la clienta: por WhatsApp, cuando confirmes la cita.'
+        : 'Aviso a la clienta: ninguno (no tiene email ni avisos por SMS o WhatsApp activos).';
+    return [
+      `Crear una cita. ${who}.`,
+      `Servicios: ${p.services.join(' + ')} · ${p.durationMinutes} min`,
+      `Profesional: ${`${p.professional.firstName} ${p.professional.lastName}`.trim()}${others}`,
+      `Cuándo: ${spanishDate(new Date(`${p.day}T00:00:00.000Z`))} a las ${p.time} (hora del salón)`,
+      `Precio: ${eurosOf(p.chargeTotalCents)}`,
+      p.depositCents
+        ? `Señal: ${eurosOf(p.depositCents)}, anotada en la cita (no se envía enlace de pago, como al crearla desde la agenda).`
+        : 'Señal: no se pide.',
+      notice,
+      ...(pending ? ['Queda pendiente de confirmar, como las citas que creas desde la agenda.'] : []),
+    ].join('\n');
+  }
+
+  /**
+   * create_appointment, approved: booked through the agenda's own path
+   * (createByStaff), every check run again now. The slot may have been taken
+   * since the card was shown: then nothing is booked and the nearest free
+   * times come back. A second approval of the same card never gets here
+   * (ActionApprovalService claims it once); a second card for the same
+   * booking finds the slot taken by the first.
+   */
+  private async createAppointment(args: Record<string, unknown>, ctx: CopilotToolContext) {
+    if (!this.bookingRoleAllowed(ctx)) return BOOKING_FORBIDDEN;
+    if (!this.appointments) return { error: 'unavailable', message: 'Ahora mismo no se pueden crear citas desde el copiloto. No se ha creado nada.' };
+    const shape = await this.bookingDto(args, undefined, ctx);
+    if ('error' in shape) return shape;
+    const professional = await this.bookingProfessional(args, ctx);
+    if ('error' in professional) return professional;
+    const built = await this.bookingDto(args, professional.id, ctx);
+    if ('error' in built) return built;
+
+    let created: any;
+    try {
+      created = await this.appointments.createByStaff(built.dto, this.panelUser(ctx));
+    } catch (err) {
+      const failure = await this.bookingFailure(err, args, professional.id, ctx);
+      if (failure.error !== 'slot_unavailable') {
+        return { ...failure, message: `${failure.message ?? ''} No se ha creado nada.`.trim() };
+      }
+      // The card shows this message: the free times go in it too.
+      const free = (failure.alternatives ?? []) as Array<{ day: string; time: string; professionalFirstName: string }>;
+      // One day and professional said once: "lunes, 14 de diciembre a las 17:00 y 15:30 con Lola".
+      const groups = new Map<string, string[]>();
+      for (const a of free) {
+        const key = `${a.day}|${a.professionalFirstName}`;
+        groups.set(key, [...(groups.get(key) ?? []), a.time]);
+      }
+      const nearby = free.length
+        ? ` Libre cerca: ${spanishList(
+            [...groups].map(([key, times]) => {
+              const [day, who] = key.split('|');
+              return `${day} a las ${spanishList(times)}${who ? ` con ${who}` : ''}`;
+            }),
+          )}.`
+        : '';
+      return { ...failure, message: `Ese hueco ya no está libre: ${failure.message} No se ha creado nada.${nearby}` };
+    }
+
+    const day = new Date(created.scheduledDate).toISOString().slice(0, 10);
+    const name = created.client ? `${created.client.firstName} ${created.client.lastName ?? ''}`.trim() : 'la clienta';
+    return {
+      ok: true,
+      appointmentId: created.id,
+      status: created.status,
+      date: day,
+      time: created.scheduledTime,
+      clientId: created.clientId,
+      clientFirstName: created.client?.firstName ?? null,
+      professionalFirstName: created.professional?.firstName ?? null,
+      message:
+        `Cita creada: ${name}, ${spanishDate(new Date(`${day}T00:00:00.000Z`))} a las ${created.scheduledTime}` +
+        `${created.professional?.firstName ? ` con ${created.professional.firstName}` : ''}.` +
+        (created.status === 'pending' ? ' Queda pendiente de confirmar.' : ''),
+    };
+  }
+
+  /** cancel_appointment's input, checked as the cancel route checks its body. */
+  private async cancelArgs(
+    args: Record<string, unknown>,
+  ): Promise<{ id: string; reason?: string; keepOnlinePayment: boolean } | CopilotRefusal> {
+    const id = text(args.appointmentId);
+    if (!id) return { error: 'missing_appointmentId' };
+    if (!UUID.test(id)) return { error: 'appointment_not_found', message: 'Esa cita no existe: búscala con get_my_agenda.' };
+    const reason = text(args.reason) || undefined;
+    const body = plainToInstance(CancelAppointmentDto, {
+      ...(reason ? { reason } : {}),
+      ...(args.keepOnlinePayment === true ? { keepOnlinePayment: true } : {}),
+    });
+    const problems = await validate(body, { whitelist: true });
+    if (problems.length) return { error: 'invalid_input', message: validationMessage(problems) };
+    return { id, reason, keepOnlinePayment: args.keepOnlinePayment === true };
+  }
+
+  /** Why the agenda would not cancel it, for the model. */
+  private cancelFailure(err: unknown, ctx: CopilotToolContext): CopilotRefusal {
+    if (!(err instanceof HttpException)) throw err;
+    const status = err.getStatus();
+    // The cancel route's reach: a professional's colleague's appointment is
+    // "not found" for her, as in the panel.
+    if (status === 404) {
+      return ctx.role === 'staff'
+        ? { error: 'forbidden', message: 'Solo puedes cancelar tus propias citas.' }
+        : { error: 'appointment_not_found', message: 'Esa cita no está en tu salón.' };
+    }
+    if (status === 409) return { error: 'invalid_status', message: err.message };
+    if (status === 403) return { error: 'forbidden', message: err.message };
+    return { error: 'invalid_input', message: err.message };
+  }
+
+  /** cancel_appointment, before its card (null = propose it). */
+  private async cancellationRefusal(args: Record<string, unknown>, ctx: CopilotToolContext): Promise<CopilotRefusal | null> {
+    if (!this.bookingRoleAllowed(ctx)) return CANCEL_FORBIDDEN;
+    if (!this.appointments) return { error: 'unavailable', message: 'Ahora mismo no se pueden cancelar citas desde el copiloto.' };
+    const input = await this.cancelArgs(args);
+    if ('error' in input) return input;
+    try {
+      await this.appointments.previewCancellation(this.panelUser(ctx), input.id, { keepOnlinePayment: input.keepOnlinePayment });
+      return null;
+    } catch (err) {
+      return this.cancelFailure(err, ctx);
+    }
+  }
+
+  /** The cancellation card: what the agenda's cancel would do, from the database. */
+  private async cancellationCard(args: Record<string, unknown>, ctx: CopilotToolContext): Promise<string> {
+    const refused = (why: string) => `No se puede cancelar esta cita: ${why}`;
+    if (!this.bookingRoleAllowed(ctx)) return refused(CANCEL_FORBIDDEN.message);
+    if (!this.appointments) return refused('el servicio de citas no está disponible.');
+    const input = await this.cancelArgs(args);
+    if ('error' in input) return refused(input.message ?? input.error);
+    let p: CancellationPreview;
+    try {
+      p = await this.appointments.previewCancellation(this.panelUser(ctx), input.id, { keepOnlinePayment: input.keepOnlinePayment });
+    } catch (err) {
+      const failure = this.cancelFailure(err, ctx);
+      return refused(failure.message ?? failure.error);
+    }
+
+    const who = `${p.client.firstName || 'la clienta'}${p.client.lastName.trim() ? ` ${p.client.lastName.trim()[0]}.` : ''}`;
+    const lines = [
+      `Cancelar la cita de ${who}${p.professional.firstName ? ` con ${p.professional.firstName}` : ''}: ` +
+        `${spanishDate(new Date(`${p.day}T00:00:00.000Z`))}, ${p.time} (${p.services.join(' + ')}).`,
+    ];
+    if (input.reason) lines.push(`Motivo, que va en el aviso a la clienta: «${input.reason}»`);
+    if (p.awaitingOnlinePayment) lines.push('Está esperando el pago online de la clienta: al cancelarla se libera el hueco.');
+    if (p.onlinePaidCents > 0) {
+      lines.push(
+        p.refundCents > 0
+          ? `Pago online: se le devuelven ${eurosOf(p.refundCents)} automáticamente.`
+          : `Pago online: te quedas los ${eurosOf(p.onlinePaidCents)} (cancelación tardía); no se le devuelve nada.`,
+      );
+    } else {
+      lines.push('No hay nada pagado online que devolver.');
+    }
+    if (p.otherPaidCents > 0) {
+      lines.push(`Cobrado en Caja: ${eurosOf(p.otherPaidCents)}. Cancelar no lo devuelve; si toca, hazlo desde Caja.`);
+    }
+    const channels = [p.notices.email && 'email', p.notices.sms && 'SMS', p.notices.whatsapp && 'WhatsApp'].filter(
+      (c): c is string => !!c,
+    );
+    lines.push(
+      channels.length
+        ? `Aviso a la clienta: por ${spanishList(channels)}.`
+        : 'Aviso a la clienta: ninguno (no tiene email ni avisos por SMS o WhatsApp activos).',
+    );
+    lines.push(
+      p.past
+        ? 'La hora de la cita ya ha pasado: el hueco no se ofrece a la lista de espera.'
+        : p.offeredToWaitList
+          ? 'El hueco se ofrece a la lista de espera, como al cancelar desde la agenda.'
+          : 'El hueco no se ofrece a la lista de espera.',
+    );
+    return lines.join('\n');
+  }
+
+  /**
+   * cancel_appointment, approved: the agenda's cancel (status table checked
+   * again, the client's notice, the refund of what she paid online unless
+   * the salon keeps it, the wait list, the history). Cancelling twice is
+   * refused by the status table: a cancelled appointment stays as it is.
+   */
+  private async cancelAppointment(args: Record<string, unknown>, ctx: CopilotToolContext) {
+    if (!this.bookingRoleAllowed(ctx)) return CANCEL_FORBIDDEN;
+    if (!this.appointments) return { error: 'unavailable', message: 'Ahora mismo no se pueden cancelar citas desde el copiloto. No se ha cancelado nada.' };
+    const input = await this.cancelArgs(args);
+    if ('error' in input) return input;
+    let cancelled: any;
+    try {
+      cancelled = await this.appointments.cancel(
+        this.panelUser(ctx),
+        input.id,
+        input.reason,
+        input.keepOnlinePayment ? { keepOnlinePayment: true } : {},
+      );
+    } catch (err) {
+      const failure = this.cancelFailure(err, ctx);
+      return { ...failure, message: `${failure.message ?? ''} No se ha cancelado nada.`.trim() };
+    }
+    const refund = cancelled?.onlineRefund as { refundedCents?: number; failed?: number } | undefined;
+    const day = new Date(cancelled.scheduledDate).toISOString().slice(0, 10);
+    const name = cancelled.client?.firstName ?? 'la clienta';
+    const money =
+      refund && Number(refund.failed) > 0
+        ? ' Stripe no ha podido devolver el pago online: devuélveselo desde Pagos.'
+        : refund && Number(refund.refundedCents) > 0
+          ? ` Se le han devuelto ${eurosOf(Number(refund.refundedCents))} (puede tardar unos días en verlo en su tarjeta).`
+          : '';
+    return {
+      ok: true,
+      appointmentId: cancelled.id,
+      status: cancelled.status,
+      clientFirstName: cancelled.client?.firstName ?? null,
+      ...(refund ? { refundedCents: Number(refund.refundedCents) || 0, refundFailed: Number(refund.failed) || 0 } : {}),
+      message: `Cita cancelada: ${name}, ${spanishDate(new Date(`${day}T00:00:00.000Z`))} a las ${cancelled.scheduledTime}.${money}`,
+    };
+  }
+
   private async staffProfessionalIds(ctx: CopilotToolContext): Promise<string[]> {
   const prof = await this.prisma.professional.findFirst({
     where: { tenantId: ctx.tenantId, user: { id: ctx.userId } },
@@ -2372,4 +3098,67 @@ async function templateCategory(token: string, wabaId: string | null | undefined
   } catch {
     return null;
   }
+}
+
+/* create_appointment / cancel_appointment helpers */
+
+/** A trimmed string, or '' for anything else. */
+function text(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/** Lower case, no accents, single spaces: how a name the user typed is compared. */
+function foldName(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** The visit's services as the model sent them (ids, or objects with one), in order. */
+function bookingRows(
+  args: Record<string, unknown>,
+): Array<{ serviceId: string; professionalId?: string; isParallel: boolean }> | { error: string; message: string } {
+  const list = Array.isArray(args.services) ? args.services : [];
+  if (list.length === 0) return { error: 'missing_services', message: 'Falta el servicio: búscalo con list_services.' };
+  if (list.length > 10) return { error: 'invalid_input', message: 'Como mucho 10 servicios en una cita.' };
+  const rows: Array<{ serviceId: string; professionalId?: string; isParallel: boolean }> = [];
+  for (const item of list) {
+    const row = typeof item === 'string' ? { serviceId: item } : ((item ?? {}) as Record<string, unknown>);
+    const serviceId = text(row.serviceId);
+    if (!serviceId) return { error: 'missing_services', message: 'A un servicio le falta su serviceId: búscalo con list_services.' };
+    const professionalId = text(row.professionalId);
+    rows.push({ serviceId, ...(professionalId ? { professionalId } : {}), isParallel: row.isParallel === true });
+  }
+  return rows;
+}
+
+/** The first message of a DTO's validation errors, nested ones included. */
+function validationMessage(errors: ValidationError[]): string {
+  for (const e of errors) {
+    const own = Object.values(e.constraints ?? {})[0];
+    if (own) return own;
+    const nested = e.children?.length ? validationMessage(e.children) : '';
+    if (nested) return nested;
+  }
+  return 'Los datos de la cita no son válidos.';
+}
+
+/** "10:30" → 630, or null. */
+function clockMinutes(value: unknown): number | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(typeof value === 'string' ? value : '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** Cents as the panel writes them: "65,00 €". */
+function eurosOf(cents: number): string {
+  return `${(Math.round(cents) / 100).toFixed(2).replace('.', ',')} €`;
+}
+
+/** "a", "a y b", "a, b y c". */
+function spanishList(items: string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
 }
