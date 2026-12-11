@@ -78,6 +78,8 @@ export const EXPORT_OMITTED_COLUMNS: Readonly<Record<string, readonly string[]>>
   // The same record as the invoice's data, as sent to the AEAT, and its raw answers.
   VerifactuRecord: ["xml"],
   VerifactuSubmission: ["response"],
+  // A device's push address and keys: they let someone send it notices.
+  PushSubscription: ["endpoint", "p256dh", "auth"],
 };
 
 /** Columns that look like secrets but are data the export keeps, and why. */
@@ -103,6 +105,7 @@ export const EXPORT_SECRET_LOOKALIKES_KEPT: Readonly<Record<string, string>> = {
   "TenantLlmUsage.outputTokens": "a count",
   "User.passwordResetExpires": "a date",
   "ChatConversation.hasHandoff": "a yes/no",
+  "PushSubscription.tokenVersion": "a counter of the account's sign-outs, not a token",
 };
 
 /** Tables with no link to a salon: platform configuration, sessions, catalogues. Not exported. */
@@ -155,6 +158,7 @@ export const TENANT_MODEL_ON_ERASURE: Readonly<Record<string, "deleted" | "clean
   WaitList: "deleted",
   Notification: "deleted", // to the team and to clients; deliveries cascade
   NotificationPreference: "deleted",
+  PushSubscription: "deleted", // the team's devices (push endpoints)
   GiftCard: "cleaned", // recipient name, email and message
   Order: "cleaned", // notes
   EmailCampaign: "cleaned", // recipients and their open/click events deleted
@@ -495,6 +499,7 @@ export class GdprService {
     await tx.waitList.deleteMany({ where });
     await tx.notification.deleteMany({ where });
     await tx.notificationPreference.deleteMany({ where });
+    await tx.pushSubscription.deleteMany({ where });
     await tx.giftCard.updateMany({ where, data: { recipientName: null, recipientEmail: null, message: null } });
     await tx.order.updateMany({ where, data: { notes: null } });
     await tx.emailCampaignAnalytics.deleteMany({ where: { campaign: where } });

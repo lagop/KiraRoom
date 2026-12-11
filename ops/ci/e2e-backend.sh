@@ -15,6 +15,10 @@
 # AWS key is set, so emails, SMS and WhatsApp messages are skipped ("not
 # configured") and nothing outside this machine is called. Never point it at
 # a real database.
+#
+# Optional: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY, a throwaway pair from
+# `npx web-push generate-vapid-keys`, to try the team's push notices locally.
+# Without them push is off, as in CI.
 
 set -euo pipefail
 
@@ -46,4 +50,6 @@ exec env -i \
   META_TOKEN_ENCRYPTION_KEY="$(secret 32 base64)" \
   FRONTEND_URL="$FRONTEND_URL" \
   CORS_ORIGINS="$FRONTEND_URL" \
+  ${VAPID_PUBLIC_KEY:+VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY"} \
+  ${VAPID_PRIVATE_KEY:+VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY"} \
   node "$BACKEND_DIR/dist/main.js"

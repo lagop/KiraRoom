@@ -22,6 +22,7 @@ import { InvoicesModule } from "../invoices/invoices.module";
 import { WaitListModule } from "../wait-list/wait-list.module";
 import { LoyaltyModule } from "../loyalty/loyalty.module";
 import { WhatsAppMessagingModule } from "../whatsapp/whatsapp-messaging.module";
+import { PushModule } from "../push/push.module";
 
 @Module({
   imports: [
@@ -43,6 +44,8 @@ import { WhatsAppMessagingModule } from "../whatsapp/whatsapp-messaging.module";
     // connected-accounts webhook the payment events arrive on.
     PlatformModule,
     PaymentsModule,
+    // The team's push notices (new booking, cancellation, change of time).
+    PushModule,
   ],
   controllers: [AppointmentsController, AppointmentServicesController, PublicAppointmentController],
   providers: [

@@ -53,6 +53,7 @@ import {
 } from "../professionals/working-hours-input";
 import { TwoFactorService } from "./two-factor/two-factor.service";
 import { sessionRevocations } from "./sessions/session-revocations";
+import { forgetPushForSession } from "../push/push-sessions";
 import { SALON_BLOCKED_MESSAGE, SALON_DELETED_MESSAGE } from "./salon-deleted";
 import { fiscalSettingsForTerritory, territoryTaxRegime } from "../invoices/salon-tax-settings";
 import {
@@ -929,6 +930,8 @@ export class AuthService {
     try {
       const payload = this.jwtService.verify(refreshToken, { secret: process.env.JWT_REFRESH_SECRET });
       if (payload?.sid) await this.sessions.revoke(payload.sid);
+      // That browser's appointment notices stop with it (src/push).
+      if (payload?.sid) await forgetPushForSession(this.prisma as any, payload.sid);
     } catch {
       // An expired or forged token has no session worth ending.
     }

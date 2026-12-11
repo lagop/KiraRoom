@@ -50,6 +50,8 @@ import { refreshClientStats } from "../clients/client-stats";
 import { salonInstant } from "./salon-time";
 import { NO_SHOW_BEFORE_START_MESSAGE, startsLater } from "./no-show-timing";
 import { SalonBookingAlertsService } from "./salon-booking-alerts.service";
+import { PushService } from "../push/push.service";
+import type { PushEvent } from "../push/push-message";
 import { assertCanBook, assertCanReschedule, salonDayAndTime } from "./reschedule-check";
 import {
   MoveScope,
@@ -324,7 +326,32 @@ export class AppointmentsService {
     @Optional() private readonly salonAlerts?: SalonBookingAlertsService,
     // Online payment when booking (señal / pago anticipado) on the salon's own Stripe account.
     @Optional() private readonly onlinePayments?: OnlineBookingPaymentService,
+    // Notices on the team's phones and browsers (web push): new booking, cancellation, change of time.
+    @Optional() private readonly push?: PushService,
   ) {}
+
+  /**
+   * The team's push notices for this appointment (push/push.service.ts):
+   * the one place every path that books, cancels or moves an appointment
+   * goes through (afterAppointmentCreated, afterStatusChange, update,
+   * applyVisit). Not awaited: a slow push service never holds up the
+   * booking, and PushService logs its own errors. `actorUserId` is whoever
+   * made the change (never told); none for a client or the system.
+   */
+  private pushTeam(
+    kind: PushEvent,
+    appointment: any,
+    actorUserId?: unknown,
+    move: { oldDate?: Date | string | null; oldTime?: string | null } = {},
+  ): void {
+    if (!this.push || !appointment?.id || isTestBooking(appointment)) return;
+    void this.push
+      .appointmentEvent(kind, appointment.id, {
+        actorUserId: typeof actorUserId === "string" ? actorUserId : null,
+        ...move,
+      })
+      .catch(() => undefined);
+  }
 
   /**
    * Loyalty points follow the appointment: completed and paid earns,
@@ -1199,10 +1226,13 @@ export class AppointmentsService {
   private async afterAppointmentCreated(
     appointment: any,
     source?: string,
-    opts: { publicBooking?: boolean } = {},
+    opts: { publicBooking?: boolean; actorUserId?: string } = {},
   ): Promise<{ emailSent: boolean; smsSent: boolean }> {
+    const { actorUserId, ...notify } = opts;
     // Send notifications for appointment creation
-    const notified = await this.sendAppointmentCreatedNotifications(appointment, opts);
+    const notified = await this.sendAppointmentCreatedNotifications(appointment, notify);
+    // The team's phones (whoever booked it from the panel is not told).
+    this.pushTeam("booked", appointment, actorUserId);
 
     // P1.4 — Cancel any pending rebooking reminders for this client/service
     // now that they have a fresh booking.
@@ -1431,7 +1461,7 @@ export class AppointmentsService {
     });
 
     // After the commit: notifications never run for a booking that rolled back.
-    await this.afterAppointmentCreated(appointment);
+    await this.afterAppointmentCreated(appointment, undefined, { actorUserId: user.id });
     return appointment;
   }
 
@@ -2112,6 +2142,7 @@ export class AppointmentsService {
           oldDate,
           oldTime,
         );
+        this.pushTeam("rescheduled", updatedAppointment, user?.id, { oldDate, oldTime });
       }
 
       if (statusTo) {
@@ -2631,6 +2662,9 @@ export class AppointmentsService {
           : opts.notConfirmed
             ? this.sendAppointmentCancelledNotifications(updated, opts.reason, { notConfirmed: true })
             : this.sendAppointmentCancelledNotifications(updated, opts.reason));
+        // The team's phones: the client's own cancel link, the copilot, the
+        // panel, a booking the salon never confirmed (not whoever cancelled it).
+        this.pushTeam("cancelled", updated, user?.id);
         // A slot time off blocks is nobody's to take.
         if (!opts.blockedSlot) this.offerFreedSlot(updated);
         break;
@@ -3288,6 +3322,7 @@ export class AppointmentsService {
     const dayOf = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : new Date(d).toISOString().slice(0, 10));
     if (dayOf(oldDate) !== day || oldTime !== time) {
       await this.sendAppointmentRescheduledNotifications(updated, oldDate, oldTime);
+      this.pushTeam("rescheduled", updated, user?.id, { oldDate, oldTime });
     }
     return { appointmentId: appointment.id, moved: changed.length, scheduledDate: day, scheduledTime: time, duration };
   }
