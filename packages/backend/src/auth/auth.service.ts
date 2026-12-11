@@ -51,6 +51,7 @@ import {
 } from "../professionals/working-hours-input";
 import { TwoFactorService } from "./two-factor/two-factor.service";
 import { sessionRevocations } from "./sessions/session-revocations";
+import { forgetPushForSession } from "../push/push-sessions";
 import { SALON_BLOCKED_MESSAGE, SALON_DELETED_MESSAGE } from "./salon-deleted";
 import { fiscalSettingsForTerritory, territoryTaxRegime } from "../invoices/salon-tax-settings";
 import {
@@ -980,6 +981,8 @@ export class AuthService {
       // installed app stays the installed app after a new password.
       const longLived = await this.sessions.isLongLived(payload.sid);
       await this.sessions.revoke(payload.sid);
+      // That browser's appointment notices stop with it (src/push).
+      await forgetPushForSession(this.prisma as any, payload.sid);
       return { longLived };
     } catch {
       // An expired or forged token has no session worth ending.

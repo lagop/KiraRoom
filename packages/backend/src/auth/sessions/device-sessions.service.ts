@@ -4,6 +4,7 @@ import { PrismaService } from "../../common/prisma/prisma.service";
 import { AuditLogService } from "../../saas/audit-log.service";
 import { AuthSessionsService, DeviceSession } from "./auth-sessions.service";
 import { sessionRevocations } from "./session-revocations";
+import { forgetPushForSession } from "../../push/push-sessions";
 
 /** The signed-in panel user, as JwtStrategy puts it on the request. */
 export interface SessionActor {
@@ -93,6 +94,8 @@ export class DeviceSessionsService {
     )?.deviceLabel;
     if (!(await this.sessions.revokeForUser(actor.id, sessionId))) throw new NotFoundException(SESSION_NOT_FOUND);
     sessionRevocations.revoke({ sessionId });
+    // Its appointment notices stop now too (src/push), not at the next send.
+    await forgetPushForSession(this.prisma as any, sessionId);
     await this.audit(actor, "auth.session_ended", { sessionId, deviceLabel: label ?? null });
     return { ended: true, current: actor.sessionId === sessionId };
   }
@@ -131,6 +134,8 @@ export class DeviceSessionsService {
     const member = await this.memberUser(actor, professionalId);
     if (!(await this.sessions.revokeForUser(member.id, sessionId))) throw new NotFoundException(SESSION_NOT_FOUND);
     sessionRevocations.revoke({ sessionId });
+    // Its appointment notices stop now too (src/push), not at the next send.
+    await forgetPushForSession(this.prisma as any, sessionId);
     await this.audit(actor, "team.session_ended", { professionalId, sessionId });
     return { ended: 1 };
   }

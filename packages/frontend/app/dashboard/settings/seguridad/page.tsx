@@ -4,6 +4,7 @@ import { ChangePasswordForm } from "@/src/components/auth/change-password-form";
 import { TwoFactorSettings } from "@/src/components/auth/two-factor-settings";
 import { DeviceSessionsSettings } from "@/src/components/auth/device-sessions-settings";
 import { BookingAlertsSettings } from "@/src/components/auth/booking-alerts-settings";
+import { PushNoticesSettings } from "@/src/components/auth/push-notices-settings";
 import { DeleteSalonSettings } from "@/src/components/auth/delete-salon-settings";
 import { SupportAccessSettings } from "@/src/components/auth/support-access-settings";
 
@@ -23,6 +24,7 @@ export default function SecurityPage() {
       <TwoFactorSettings />
       <DeviceSessionsSettings />
       <BookingAlertsSettings />
+      <PushNoticesSettings />
       <SupportAccessSettings />
       <DeleteSalonSettings />
     </div>

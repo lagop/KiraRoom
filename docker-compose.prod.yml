@@ -242,6 +242,10 @@ services:
       SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
       # Captcha on signup / forgot-password / login after failures (empty = off)
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      # Web push to the team's devices (VAPID; both keys empty = off)
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       EMAIL_CAMPAIGN_RATE_PER_MINUTE: ${EMAIL_CAMPAIGN_RATE_PER_MINUTE:-}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}

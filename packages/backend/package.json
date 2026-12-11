@@ -92,6 +92,7 @@
     "socket.io": "^4.8.3",
     "stripe": "^14.7.0",
     "twilio": "^4.23.0",
+    "web-push": "^3.6.7",
     "winston": "^3.11.0",
     "xml-crypto": "^6.1.2",
     "zod": "^3.22.4"
@@ -110,6 +111,7 @@
     "@types/nodemailer": "^6.4.14",
     "@types/supertest": "^2.0.16",
     "@types/twilio": "^3.19.3",
+    "@types/web-push": "^3.6.4",
     "@typescript-eslint/eslint-plugin": "^6.12.0",
     "@typescript-eslint/parser": "^6.12.0",
     "eslint": "^8.54.0",
