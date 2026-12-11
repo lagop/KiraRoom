@@ -11,6 +11,7 @@ import { Plus, Pencil, Trash2, Power, CalendarClock } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { HelpHint } from "@/components/help/help-hint";
 import { PanelAccessBlock } from "@/src/components/team/panel-access";
 import type { PanelAccess } from "@/lib/panel-access";
 import {
@@ -740,9 +741,16 @@ function ProfessionalsPageContent() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">
-                    {t("professionals.commission_rate")}
-                  </label>
+                  <div className="mb-1 flex items-center gap-1">
+                    <label className="block text-sm font-medium">
+                      {t("professionals.commission_rate")}
+                    </label>
+                    <HelpHint
+                      topic={t("helpHint.commission_rate_topic")}
+                      text={t("helpHint.commission_rate")}
+                      slug="como-se-calculan-las-comisiones"
+                    />
+                  </div>
                   <Input
                     type="number"
                     value={formData.commissionRate}

@@ -12,6 +12,7 @@ import {
   AssistantSendResponse,
   AssistantConversationPublic,
   AssistantMessagePublic,
+  withPageContext,
 } from '@kira/shared';
 import { SalonCopilotToolsService, COPILOT_TOOLS } from './tools/salon-copilot-tools';
 import { ActionApprovalService } from './action-approval.service';
@@ -441,7 +442,9 @@ export class AssistantService {
     try {
       generation = await Promise.race([
         this.llmService.generateResponse(
-          dto.content,
+          // The screen she asked from rides on this turn only (not stored, not
+          // in the cached system prompt); its ids are a hint, never access.
+          withPageContext(dto.content, dto.pageContext),
           historyForLlm,
           user.tenantId,
           undefined,  // no fallback provider

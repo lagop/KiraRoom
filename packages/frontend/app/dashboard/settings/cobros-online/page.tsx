@@ -8,6 +8,7 @@ import { AlertCircle, CheckCircle2, CreditCard, ExternalLink, Loader2, RefreshCw
 import apiClient, { ConnectStatus, ConnectSummary } from "@/lib/api";
 import { euros } from "@/lib/booking-payment";
 import { useTranslations } from "@/lib/use-translation";
+import { HelpHint } from "@/components/help/help-hint";
 import { useToast } from "@/components/ui/use-toast";
 import {
   connectAction,
@@ -208,7 +209,14 @@ function CobrosOnlineContent() {
 
       {data && (
         <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
-          <h2 className="font-semibold text-gray-900">{t("onlinePayments.rules_title")}</h2>
+          <div className="flex items-center gap-1">
+            <h2 className="font-semibold text-gray-900">{t("onlinePayments.rules_title")}</h2>
+            <HelpHint
+              topic={t("helpHint.deposit_topic")}
+              text={t("helpHint.deposit_rules")}
+              slug="cobrar-senal-al-reservar"
+            />
+          </div>
           <label className="flex items-start gap-3 text-sm text-gray-700">
             <input
               type="checkbox"

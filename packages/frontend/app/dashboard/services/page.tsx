@@ -12,6 +12,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Plus, Pencil, Trash2, Search, Filter } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { HelpHint } from "@/components/help/help-hint";
 import { formatEuros } from "../appointments/components/appointment-drawer.utils";
 import {
   EMPTY_SERVICE_FORM,
@@ -522,9 +523,12 @@ function ServicesPageContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="service-buffer" className="block text-sm font-medium text-gray-700 mb-1">
-                    {t("services.buffer_label")}
-                  </label>
+                  <div className="mb-1 flex items-center gap-1">
+                    <label htmlFor="service-buffer" className="block text-sm font-medium text-gray-700">
+                      {t("services.buffer_label")}
+                    </label>
+                    <HelpHint topic={t("helpHint.buffer_topic")} text={t("helpHint.buffer")} slug="crear-servicio" />
+                  </div>
                   <input
                     id="service-buffer"
                     type="number"
@@ -644,9 +648,16 @@ function ServicesPageContent() {
                         <p className="text-sm font-medium text-gray-900">{t("services.pay_title")}</p>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label htmlFor="service-pay-kind" className="block text-sm font-medium text-gray-700 mb-1">
-                              {t("services.pay_kind")}
-                            </label>
+                            <div className="mb-1 flex items-center gap-1">
+                              <label htmlFor="service-pay-kind" className="block text-sm font-medium text-gray-700">
+                                {t("services.pay_kind")}
+                              </label>
+                              <HelpHint
+                                topic={t("helpHint.deposit_topic")}
+                                text={t("helpHint.deposit")}
+                                slug="cobrar-senal-al-reservar"
+                              />
+                            </div>
                             <select
                               id="service-pay-kind"
                               value={formData.paymentKind}

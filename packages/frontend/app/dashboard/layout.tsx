@@ -208,7 +208,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col transition-all duration-300">
+      <div className="flex-1 min-w-0 flex flex-col transition-all duration-300">
         {impersonation && (
           <div
             role="alert"

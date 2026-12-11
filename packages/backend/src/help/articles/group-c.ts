@@ -11,6 +11,7 @@ export const GROUP_C_ARTICLES: HelpArticle[] = [
     category: 'reservas-online',
     title: 'Cómo compartir tu página de reservas',
     summary: 'Dónde está el enlace de tu página de reservas, su código QR y los carteles y tarjetas para imprimir.',
+    pages: ['/dashboard/compartir'],
     keywords: ['enlace', 'link', 'QR', 'Instagram', 'cartel', 'tarjetas', 'pegatinas', 'imprimir', 'comparte tu página'],
     body: `Tu página de reservas es donde tus clientas eligen servicio, profesional y hora desde el móvil. Su enlace, el código QR y el material para imprimir están en Marketing > [Comparte tu página](/dashboard/compartir).
 
@@ -38,6 +39,7 @@ Solo los servicios activos que tienen **Reservable online** activado en [Servici
     category: 'reservas-online',
     title: 'Cómo poner la reserva en tu propia web',
     summary: 'Crear el widget de reservas, limitar en qué webs se muestra y pegar su código en la web del salón.',
+    pages: ['/dashboard/settings/widget', '/dashboard/compartir'],
     keywords: ['widget', 'insertar', 'código', 'iframe', 'snippet', 'página web', 'wordpress', 'incrustar'],
     audience: 'managers',
     body: `Si tu salón tiene web propia, puedes insertar en ella el widget de reservas: tus clientas reservan sin salir de tu web. Para Instagram o WhatsApp es mejor el enlace de [Comparte tu página](/dashboard/compartir).
@@ -64,6 +66,7 @@ Si revocas un widget, deja de funcionar en tu web. Las reservas ya hechas no se 
     category: 'reservas-online',
     title: 'Cómo usar tu propio dominio en la página de reservas',
     summary: 'Conectar un dominio que ya tienes con dos registros DNS, y cambiar una vez la dirección de KiraRoom.',
+    pages: ['/dashboard/settings/domain'],
     keywords: ['DNS', 'misalon.com', 'web y dominio', 'registro TXT', 'CNAME', 'cambiar dirección', 'subdominio'],
     audience: 'managers',
     body: `En Ajustes > [Web y dominio](/dashboard/settings/domain) ves la dirección de tu página pública y puedes conectar un dominio que ya tengas. KiraRoom no vende dominios: necesitas uno tuyo y acceso a su configuración DNS, en la empresa donde lo compraste.
@@ -88,6 +91,7 @@ La sección **La dirección de tu web** solo la ve la cuenta propietaria del sal
     category: 'reservas-online',
     title: 'Cómo funciona la recepcionista virtual y cuándo te avisa',
     summary: 'Qué hace la recepcionista virtual, dónde atiende y qué hacer cuando una clienta pide hablar con el salón.',
+    pages: ['/dashboard/conversaciones', '/dashboard/settings/channels'],
     keywords: ['chat', 'asistente', 'IA', 'conversaciones', 'esperan al salón', 'pausar', 'bot', 'chat en mi web'],
     audience: 'managers',
     body: `La recepcionista virtual atiende a tus clientas por chat: responde sobre servicios, precios, equipo y horario, busca huecos libres y, cuando la clienta acepta una hora, crea la cita.
@@ -115,6 +119,7 @@ Si prefieres llevar tú una conversación, pulsa **Pausar el asistente en esta c
     category: 'reservas-online',
     title: 'Cómo cobrar una señal o el pago por adelantado al reservar',
     summary: 'Conectar la cuenta de Stripe del salón y elegir qué servicios piden señal o admiten pago anticipado.',
+    pages: ['/dashboard/settings/cobros-online', '/dashboard/services'],
     keywords: ['depósito', 'fianza', 'Stripe', 'cobros online', 'prepago', 'pagar al reservar', 'anticipo', 'devolución'],
     audience: 'managers',
     body: `Tus clientas pueden pagar una señal o el servicio entero al reservar online. El dinero va directamente a la cuenta de Stripe de tu salón: KiraRoom no lo toca ni cobra comisión. Stripe cobra sus comisiones por cada pago.
@@ -148,6 +153,7 @@ El detalle de cada cobro está en [Pagos](/dashboard/payments).`,
     category: 'whatsapp-avisos',
     title: 'Cómo funcionan los recordatorios de cita',
     summary: 'Cuándo y por qué canal salen los recordatorios, y cómo se cambian los avisos de una clienta.',
+    pages: ['/dashboard/settings$', '/dashboard/settings/whatsapp'],
     keywords: ['aviso', 'confirmación', 'email', 'SMS', 'WhatsApp', '24 horas', 'notificaciones', 'avisos de sus citas'],
     body: `KiraRoom envía sola la confirmación y los recordatorios de cada cita pendiente o confirmada; no tienes que activar nada. La hora sale de la zona horaria de [Ajustes](/dashboard/settings), pestaña Preferencias.
 
@@ -172,6 +178,7 @@ Tus clientas no tienen cuenta en la web, así que los cambios los haces tú. En 
     category: 'whatsapp-avisos',
     title: 'Cómo conectar el WhatsApp Business del salón',
     summary: 'Conectar el número de WhatsApp Business con los datos de Meta y dejar aprobadas las plantillas de avisos.',
+    pages: ['/dashboard/settings/whatsapp', '/dashboard/marketing/whatsapp'],
     keywords: ['Meta', 'token', 'plantillas', 'número', 'Administrador comercial', 'conectar WhatsApp', 'probar recepción', 'WABA'],
     audience: 'managers',
     body: `Con el WhatsApp Business del salón conectado, la recepcionista virtual atiende por WhatsApp y los avisos de cita salen desde tu número. Se conecta en [WhatsApp Business](/dashboard/settings/whatsapp); también llegas desde [Canales](/dashboard/settings/channels), en la tarjeta de WhatsApp.
@@ -199,6 +206,7 @@ Si desconectas WhatsApp, las campañas pendientes no se envían y los avisos vue
     category: 'whatsapp-avisos',
     title: 'Cómo funcionan los avisos por SMS',
     summary: 'Qué planes envían SMS, a qué países y qué pasa cuando un SMS no se puede enviar.',
+    pages: ['/dashboard/settings$'],
     keywords: ['mensaje de texto', 'recordatorio', 'extranjero', 'país', 'prefijo', 'móvil', 'no llega'],
     plans: ['pro', 'empresa'],
     body: `Los SMS de confirmación y de recordatorio de cita están en los planes Pro y Empresa. En el plan Esencial no se envían SMS, aunque en la ficha de la clienta aparezcan como activados.
@@ -225,6 +233,7 @@ Si en la ficha de una clienta, en **Avisos de sus citas**, ves «El envío de SM
     category: 'whatsapp-avisos',
     title: 'Cómo conectar Instagram, Messenger y Telegram a la recepcionista',
     summary: 'Conectar la página de Facebook (con su Instagram) y un bot de Telegram para que la recepcionista virtual conteste.',
+    pages: ['/dashboard/settings/channels', '/dashboard/conversaciones'],
     keywords: ['canales', 'Facebook', 'mensajes directos', 'DM', 'bot', 'BotFather', 'multicanal', 'redes sociales'],
     plans: ['pro', 'empresa'],
     audience: 'managers',
@@ -250,6 +259,7 @@ Puedes apagar un canal sin desconectarlo. Si una tarjeta dice que el canal aún 
     category: 'whatsapp-avisos',
     title: 'Cómo recordar a tus clientas que les toca volver',
     summary: 'Los emails automáticos que invitan a una clienta a reservar cuando se acerca su próxima visita habitual.',
+    pages: ['/dashboard/settings/rebooking'],
     keywords: ['rebooking', 'volver a reservar', 'reprogramación', 'cadencia', 'próxima visita', 'recordatorios proactivos', 'fidelizar'],
     audience: 'managers',
     body: `KiraRoom calcula cada cuánto viene cada clienta a cada servicio y, cuando se acerca su próxima visita, le envía un email invitándola a reservar. Se configura en Ajustes > [Recordatorios para volver a reservar](/dashboard/settings/rebooking).
@@ -276,6 +286,7 @@ Abajo ves los **Últimos recordatorios enviados**. En la ficha de cada clienta, 
     category: 'marketing',
     title: 'Cómo enviar una campaña de email a tus clientas',
     summary: 'Quién puede recibir una campaña de email, cómo crearla, enviarla o programarla, y las campañas de reactivación.',
+    pages: ['/dashboard/email-campaigns'],
     keywords: ['newsletter', 'boletín', 'promoción', 'email marketing', 'destinatarias', 'reactivación', 'darse de baja', 'consentimiento'],
     plans: ['pro', 'empresa'],
     audience: 'managers',
@@ -304,6 +315,7 @@ Los emails salen poco a poco y el avance se ve en la tarjeta. Arriba ves cuánto
     category: 'marketing',
     title: 'Cómo enviar promociones por WhatsApp',
     summary: 'Quién puede recibir promociones por WhatsApp, cómo anotar que una clienta acepta y cómo crear la campaña.',
+    pages: ['/dashboard/marketing/whatsapp'],
     keywords: ['WhatsApp masivo', 'difusión', 'campaña', 'BAJA', 'consentimiento', 'Meta', 'mensaje masivo', 'promoción'],
     plans: ['pro', 'empresa'],
     audience: 'managers',
@@ -335,6 +347,7 @@ Meta cobra los mensajes de promoción directamente a la cuenta de WhatsApp Busin
     category: 'marketing',
     title: 'Cómo crear un código de descuento',
     summary: 'Crear promociones con código, limitarlas por fechas, usos o servicios, y aplicarlas al cobrar.',
+    pages: ['/dashboard/promotions'],
     keywords: ['promociones', 'cupón', 'código promocional', 'oferta', 'porcentaje', 'rebaja'],
     plans: ['pro', 'empresa'],
     audience: 'managers',
@@ -362,6 +375,7 @@ El código no se puede cambiar después: es el que ya tienen tus clientas. Puede
     category: 'marketing',
     title: 'Cómo crear un programa de puntos o tarjeta de sellos',
     summary: 'Configurar cómo se ganan los puntos, crear recompensas y canjearlas al cobrar.',
+    pages: ['/dashboard/loyalty'],
     keywords: ['fidelización', 'recompensas', 'socios', 'canjear', 'niveles', 'tarjeta de fidelidad'],
     plans: ['pro', 'empresa'],
     audience: 'managers',
@@ -390,6 +404,7 @@ Con **Nueva recompensa** creas lo que se puede canjear: descuento en el ticket, 
     category: 'marketing',
     title: 'Cómo pedir reseñas y moderarlas',
     summary: 'Pedir opinión tras la cita, añadir el botón de Google y aprobar o rechazar las reseñas.',
+    pages: ['/dashboard/reviews'],
     keywords: ['opiniones', 'valoraciones', 'Google', 'estrellas', 'Place ID', 'reseñas tras la cita', 'rechazar', 'ocultar'],
     audience: 'managers',
     body: `En Marketing > [Reseñas](/dashboard/reviews) ves las opiniones de tus clientas. Las aprobadas se muestran en tu página de reservas.

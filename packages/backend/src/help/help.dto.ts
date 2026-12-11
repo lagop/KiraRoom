@@ -1,10 +1,13 @@
+import { BadRequestException } from '@nestjs/common';
 import { Type } from 'class-transformer';
+import { PageContextSchema, type PageContext } from '@kira/shared';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsIn,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   MaxLength,
@@ -24,6 +27,21 @@ export class SupportChatDto {
   @ValidateNested({ each: true })
   @Type(() => SupportChatMessageDto)
   messages!: SupportChatMessageDto[];
+
+  /** The screen the question was asked from (checked by parsePageContext). */
+  @IsOptional() @IsObject()
+  pageContext?: Record<string, unknown>;
+}
+
+/**
+ * The panel screen a question came from, checked: a panel path, a short
+ * screen name and record ids, nothing else. A hint for the model only.
+ */
+export function parsePageContext(input: unknown): PageContext | undefined {
+  if (input === undefined || input === null) return undefined;
+  const parsed = PageContextSchema.safeParse(input);
+  if (!parsed.success) throw new BadRequestException('La pantalla enviada no es válida.');
+  return parsed.data;
 }
 
 export class SupportCaseDto {

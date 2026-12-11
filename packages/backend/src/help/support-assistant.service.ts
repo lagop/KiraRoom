@@ -9,7 +9,7 @@ import type { TokenCounts } from '../virtual-receptionist/providers/anthropic-mo
 import type { HelpPlan } from './help-article';
 import { HELP_ARTICLES } from './help-articles';
 import { searchHelp } from './help-search';
-import { inTrialGrace } from '@kira/shared';
+import { inTrialGrace, withPageContext, type PageContext } from '@kira/shared';
 import { SUPPORT_TOOLS, buildSupportSystemPrompt } from './support-assistant-prompt';
 
 export interface SupportUser {
@@ -125,7 +125,7 @@ export class SupportAssistantService {
     };
   }
 
-  async ask(user: SupportUser, messages: SupportChatMessage[]): Promise<SupportReply> {
+  async ask(user: SupportUser, messages: SupportChatMessage[], pageContext?: PageContext): Promise<SupportReply> {
     const recent = messages.slice(-SUPPORT_HISTORY_MESSAGES);
     const question = recent[recent.length - 1];
     if (!question || question.role !== 'user') {
@@ -179,7 +179,9 @@ export class SupportAssistantService {
     try {
       const generation = await Promise.race([
         this.llm.generateResponse(
-          question.content,
+          // The screen she asks from: one line on this turn, never in the
+          // system prompt (its bytes are the cached prefix).
+          withPageContext(question.content, pageContext),
           recent.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
           user.tenantId,
           undefined,

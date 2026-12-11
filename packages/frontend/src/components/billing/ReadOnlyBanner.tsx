@@ -6,6 +6,11 @@ import { Lock } from "lucide-react";
 import { useTenantContext } from "../../hooks/useFeatureAccess";
 import { canManageBilling, readOnlyNotice } from "../../../lib/read-only-notice";
 import { getCurrentUser } from "../../../lib/utils";
+import { HelpHint } from "../../../components/help/help-hint";
+
+/** The «?» beside the notice: how the salon gets out of it. */
+const READ_ONLY_HINT =
+  "En cuanto se confirma el pago del plan, el salón vuelve a funcionar como antes, con todos sus datos.";
 
 /**
  * Across the dashboard while the salon is read-only: its trial ended without
@@ -31,7 +36,14 @@ export function ReadOnlyBanner() {
       <div className="flex items-start gap-3">
         <Lock className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-700" aria-hidden="true" />
         <p>
-          <strong className="font-semibold">{notice.title}</strong> {notice.body}
+          <strong className="font-semibold">{notice.title}</strong> {notice.body}{" "}
+          <HelpHint
+            topic="modo solo lectura"
+            text={READ_ONLY_HINT}
+            // Suspended: a payment is pending (the card); cancelled or trial over: choose or reactivate a plan.
+            slug={ctx.subscriptionStatus === "suspended" ? "contratar-o-cambiar-de-plan" : "cancelar-la-suscripcion"}
+            className="text-red-700 hover:text-red-900"
+          />
         </p>
       </div>
       {notice.cta && (

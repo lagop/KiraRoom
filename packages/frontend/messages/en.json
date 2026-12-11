@@ -4279,5 +4279,38 @@
     "less_than_minute": "Under 1 min",
     "hours_minutes": "{h} h {m} min",
     "no_reason": "No reason"
+  },
+  "helpPanel": {
+    "open": "Help and Copilot",
+    "title": "Help and Copilot",
+    "tabs_label": "Help or Copilot",
+    "tab_help": "Help",
+    "tab_copilot": "Copilot",
+    "close": "Close help",
+    "for_screen": "On this screen",
+    "general": "To get started",
+    "all_help": "See all Help",
+    "loading": "Loading…",
+    "load_error": "The articles could not be loaded. Try again in a moment.",
+    "back": "Back",
+    "open_page": "Open as a page",
+    "missing": "That article does not exist or has been renamed."
+  },
+  "helpHint": {
+    "label": "Help: {topic}",
+    "more": "Learn more",
+    "verifactu_topic": "Verifactu",
+    "verifactu": "With VERI*FACTU each invoice is sent to the AEAT as it is issued and carries a QR code; while you cannot choose it here, your invoices are kept in KiraRoom but not sent to the tax agency.",
+    "prices_include_tax_topic": "prices including tax",
+    "prices_include_tax": "If ticked, each service's price already includes the tax and is what the client pays; if not, the tax is added on top of the price.",
+    "deposit_topic": "deposit",
+    "deposit": "A fixed amount or a percentage of the price the client pays online when booking; it is only asked for if your Stripe account is connected in Online payments.",
+    "deposit_rules": "The deposit is chosen on each service and the client pays it online when booking; the money goes straight to the salon's Stripe account.",
+    "commission_rate_topic": "commission rate",
+    "commission_rate": "The percentage this professional earns on their services; left empty, the salon's default commission applies (Commissions → Settings), and 0 means no commission.",
+    "commission_base_topic": "commission on",
+    "commission_base": "With «Price without VAT» the percentage is worked out on the price without tax; with «Price with VAT», on what the client pays.",
+    "buffer_topic": "cleanup time",
+    "buffer": "The minutes the professional stays busy after each appointment for this service, to clean or prepare: no other appointment can be given to them in that time."
   }
 }

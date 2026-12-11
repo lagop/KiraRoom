@@ -2,8 +2,8 @@
 
 /**
  * P2A-staff-copilot: slide-over chat panel for the in-app assistant.
- * Used both as a docked panel from the main dashboard (via the FAB) and
- * as a focused page on /dashboard/copilot.
+ * Used in the Copiloto tab of the header's «?» panel (embedded) and as a
+ * focused page on /dashboard/copilot.
  */
 
 import { useState, useRef, useEffect } from "react";
@@ -17,18 +17,23 @@ import { UpgradePrompt } from "./upgrade-prompt";
 import { FeedbackBar } from "./feedback-bar";
 import { getCurrentUser } from "@/lib/utils";
 import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
+import type { PageContext } from "@kira/shared";
 
 export interface CopilotPanelProps {
   /** When true the panel takes the full width (used on the focused /copilot page). */
   fullPage?: boolean;
   /** Optional close handler — if omitted, the panel renders without an X button (full-page mode). */
   onClose?: () => void;
+  /** Inside another panel (the header's «?» panel): fills it, no fixed position of its own. */
+  embedded?: boolean;
+  /** The screen the person is on, sent with each question as a hint. */
+  pageContext?: PageContext | null;
 }
 
-export function CopilotPanel({ fullPage = false, onClose }: CopilotPanelProps) {
+export function CopilotPanel({ fullPage = false, onClose, embedded = false, pageContext = null }: CopilotPanelProps) {
   const t = useTranslations();
   const { state, send, clear, refresh, openConversation, conversations, tier, costCapReached } =
-    useCopilotConversation();
+    useCopilotConversation(pageContext);
   // Read after mount, as in the dashboard header: the server has no
   // localStorage, and /dashboard/copilot is rendered there first.
   const [user, setUser] = useState<ReturnType<typeof getCurrentUser>>(null);
@@ -58,7 +63,7 @@ export function CopilotPanel({ fullPage = false, onClose }: CopilotPanelProps) {
   // downgraded mid-session we still want to show a clean message.
   if (tier === "free") {
     return (
-      <div className={fullPage ? "flex flex-col h-full bg-white" : "fixed inset-y-0 right-0 w-full sm:w-[480px] bg-white shadow-2xl flex flex-col z-40 border-l border-gray-200"}>
+      <div className={fullPage || embedded ? "flex flex-col h-full bg-white" : "fixed inset-y-0 right-0 w-full sm:w-[480px] bg-white shadow-2xl flex flex-col z-40 border-l border-gray-200"}>
         <header className="flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-white">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white shrink-0">
@@ -93,7 +98,7 @@ export function CopilotPanel({ fullPage = false, onClose }: CopilotPanelProps) {
   return (
     <div
       className={
-        fullPage
+        fullPage || embedded
           ? "flex flex-col h-full bg-white"
           : "fixed inset-y-0 right-0 w-full sm:w-[480px] bg-white shadow-2xl flex flex-col z-40 border-l border-gray-200"
       }

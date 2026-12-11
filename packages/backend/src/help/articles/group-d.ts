@@ -12,6 +12,7 @@ export const GROUP_D_ARTICLES: HelpArticle[] = [
     category: 'caja',
     title: 'Cómo cobrar una cita o una venta en la caja',
     summary: 'Los pasos para cobrar en Caja: citas, servicios sin cita y productos, con una o varias formas de pago.',
+    pages: ['/dashboard/pos', '/dashboard/appointments/*'],
     keywords: ['TPV', 'ticket', 'cobro', 'efectivo', 'datáfono', 'bizum', 'cambio', 'venta rápida', 'pagar'],
     body: `Todo se cobra desde [Caja](/dashboard/pos) (en el menú, Caja y ventas › TPV).
 
@@ -33,6 +34,7 @@ export const GROUP_D_ARTICLES: HelpArticle[] = [
     category: 'caja',
     title: 'Cómo añadir productos y controlar el stock',
     summary: 'Dar de alta los productos que vendes en caja, sus unidades y el aviso de poco stock.',
+    pages: ['/dashboard/pos/products'],
     keywords: ['inventario', 'existencias', 'unidades', 'referencia', 'champú', 'reventa', 'poco stock', 'almacén'],
     audience: 'managers',
     body: `Los productos se gestionan en [Productos](/dashboard/pos/products) (Caja y ventas › Productos).
@@ -61,6 +63,7 @@ Para volver a venderlo, o para retirarlo sin eliminarlo, pulsa **Editar** y marc
     category: 'caja',
     title: 'Cómo aplicar un descuento al cobrar',
     summary: 'Descuentos por línea o en todo el ticket, códigos promocionales y el límite de descuento del equipo.',
+    pages: ['/dashboard/pos$'],
     keywords: ['rebaja', 'oferta', 'porcentaje', 'código promocional', 'cupón', 'dto', 'límite', 'personal'],
     body: `Los descuentos se ponen en el ticket de [Caja](/dashboard/pos), antes de cobrar.
 
@@ -86,6 +89,7 @@ Si la cita ya tiene su factura emitida, la caja emite sola una rectificativa por
     category: 'caja',
     title: 'Cómo abrir la caja y hacer el cierre de caja',
     summary: 'Abrir la caja con el fondo, apuntar entradas y salidas de dinero y hacer el arqueo al final del día.',
+    pages: ['/dashboard/pos$'],
     keywords: ['arqueo', 'cierre', 'cuadrar', 'fondo de caja', 'cajón', 'efectivo', 'descuadre', 'a ciegas', 'fin del día'],
     body: `La caja (el cajón del efectivo) se abre y se cierra desde [Caja](/dashboard/pos). Solo hay una caja abierta a la vez en el salón.
 
@@ -115,6 +119,7 @@ La dirección ve todos los cierres en **Historial de cajas**, con fechas, y pued
     category: 'caja',
     title: 'Cómo ver los cobros del salón y devolver uno',
     summary: 'La lista de Pagos, sus filtros y cómo registrar una devolución total o parcial.',
+    pages: ['/dashboard/payments', '/dashboard/appointments/*'],
     keywords: ['reembolso', 'devolución', 'pagos', 'historial', 'exportar', 'señal', 'abono', 'cobro duplicado'],
     audience: 'managers',
     body: `En [Pagos](/dashboard/payments) están todos los cobros del salón: los de la caja y los pagados online al reservar. Puedes filtrar por estado, forma de pago y fechas, y descargarlos con **Exportar CSV**. **Ingresos** es lo cobrado, ya descontadas las devoluciones.
@@ -142,6 +147,7 @@ La devolución no modifica la factura ya emitida. Si la venta o la cita tenía f
     category: 'caja',
     title: 'Cómo vender y cobrar con tarjetas regalo',
     summary: 'Vender una tarjeta regalo en caja, pagar con ella y gestionarlas en Tarjetas regalo.',
+    pages: ['/dashboard/gift-cards'],
     keywords: ['bono regalo', 'cheque regalo', 'gift card', 'saldo', 'código', 'canjear', 'regalar', 'caducidad'],
     plans: ['pro', 'empresa'],
     body: `## Venderla
@@ -170,6 +176,7 @@ En [Tarjetas regalo](/dashboard/gift-cards) la dirección del salón ve todas: c
     category: 'facturas',
     title: 'Cómo se hacen las facturas de tus ventas y citas',
     summary: 'Qué factura emite KiraRoom sola al cobrar en caja y al completar una cita, y dónde encontrarlas.',
+    pages: ['/dashboard/billing/invoices'],
     keywords: ['factura simplificada', 'ticket', 'serie T', 'facturación automática', 'NIF', 'razón social', 'emitir'],
     audience: 'managers',
     body: `## Ventas en caja
@@ -193,6 +200,7 @@ En [Facturas](/dashboard/billing/invoices) (Caja y ventas › Facturas). Busca p
     category: 'facturas',
     title: 'Cómo hacer una factura a mano',
     summary: 'Crear una factura desde Nueva factura, con los datos del receptor y sus líneas, y enviarla.',
+    pages: ['/dashboard/billing/invoices/new', '/dashboard/billing/invoices'],
     keywords: ['nueva factura', 'factura completa', 'receptor', 'CIF', 'NIE', 'líneas', 'enviar factura', 'PDF'],
     audience: 'managers',
     body: `1. En [Facturas](/dashboard/billing/invoices), pulsa **Nueva factura**.
@@ -213,6 +221,7 @@ Una factura emitida no se puede editar. Si algo está mal, corrígela con una re
     category: 'facturas',
     title: 'Cómo corregir una factura: rectificativa o anulación',
     summary: 'Cuándo emitir una factura rectificativa y cuándo anular, y cómo hacerlo en Facturas.',
+    pages: ['/dashboard/billing/invoices'],
     keywords: ['rectificativa', 'abono', 'anular', 'error en factura', 'devolución', 'serie R', 'corregir'],
     audience: 'managers',
     body: `Una factura emitida no se edita. Hay dos formas de corregirla, las dos desde los iconos de cada fila en [Facturas](/dashboard/billing/invoices).
@@ -243,6 +252,7 @@ Si dudas entre rectificar o anular, consúltalo con tu gestoría.`,
     category: 'facturas',
     title: 'Cómo poner los datos fiscales del salón',
     summary: 'NIF, razón social, serie, impuesto y precios con o sin IVA en Cumplimiento fiscal español.',
+    pages: ['/dashboard/settings/fiscal'],
     keywords: ['NIF', 'CIF', 'razón social', 'IVA', 'IGIC', 'IPSI', 'serie', 'precios con IVA', 'ajustes fiscales'],
     audience: 'owner',
     body: `Los datos fiscales están en [Cumplimiento fiscal español](/dashboard/settings/fiscal), dentro de Ajustes. Los administradores pueden verlos; solo quien dirige el salón puede cambiarlos.
@@ -267,6 +277,7 @@ Qué tipo y qué régimen te corresponden no lo decide KiraRoom: consúltalo con
     category: 'facturas',
     title: '¿KiraRoom envía mis facturas a Hacienda con Verifactu o TicketBAI?',
     summary: 'Qué hace hoy KiraRoom con Verifactu, TicketBAI y SII, y cómo comprobarlo en tu panel.',
+    pages: ['/dashboard/settings/fiscal', '/dashboard/billing/invoices'],
     keywords: ['VERI*FACTU', 'AEAT', 'Hacienda', 'TicketBAI', 'SII', 'certificado digital', 'QR', 'País Vasco'],
     audience: 'managers',
     body: `KiraRoom emite tus facturas, pero el envío a Hacienda todavía no está disponible.
@@ -296,6 +307,7 @@ Qué obligaciones y plazos tienes tú con Verifactu o TicketBAI: consúltalo con
     category: 'facturas',
     title: 'Cómo pasar las facturas a tu gestoría',
     summary: 'Descargar el libro de facturas emitidas, conectar Holded y preparar los borradores de los modelos trimestrales.',
+    pages: ['/dashboard/settings/accounting'],
     keywords: ['gestor', 'contabilidad', 'libro de facturas', 'Excel', 'Holded', 'modelo 303', 'modelo 130', 'trimestre'],
     audience: 'managers',
     body: `Todo está en [Contabilidad](/dashboard/settings/accounting), dentro de Ajustes.

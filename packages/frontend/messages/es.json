@@ -4279,5 +4279,38 @@
     "less_than_minute": "Menos de 1 min",
     "hours_minutes": "{h} h {m} min",
     "no_reason": "Sin motivo"
+  },
+  "helpPanel": {
+    "open": "Ayuda y Copiloto",
+    "title": "Ayuda y Copiloto",
+    "tabs_label": "Ayuda o Copiloto",
+    "tab_help": "Ayuda",
+    "tab_copilot": "Copiloto",
+    "close": "Cerrar la ayuda",
+    "for_screen": "En esta pantalla",
+    "general": "Para empezar",
+    "all_help": "Ver toda la Ayuda",
+    "loading": "Cargando…",
+    "load_error": "No se han podido cargar los artículos. Prueba otra vez en un momento.",
+    "back": "Volver",
+    "open_page": "Abrir en su página",
+    "missing": "Ese artículo no existe o ha cambiado de nombre."
+  },
+  "helpHint": {
+    "label": "Ayuda: {topic}",
+    "more": "Saber más",
+    "verifactu_topic": "Verifactu",
+    "verifactu": "Con VERI*FACTU cada factura se envía sola a la AEAT al emitirla y lleva un código QR; mientras no puedas elegirlo aquí, tus facturas se guardan en KiraRoom pero no se envían a Hacienda.",
+    "prices_include_tax_topic": "precios con el impuesto incluido",
+    "prices_include_tax": "Si la marcas, el precio de cada servicio ya lleva el impuesto dentro y es lo que paga la clienta; si no, el impuesto se suma encima del precio.",
+    "deposit_topic": "señal",
+    "deposit": "Es un importe fijo o un porcentaje del precio que la clienta paga online al reservar; solo se le pide si tienes conectada tu cuenta de Stripe en Cobros online.",
+    "deposit_rules": "La señal se elige en cada servicio y la clienta la paga online al reservar; el dinero va directo a la cuenta de Stripe del salón.",
+    "commission_rate_topic": "tasa de comisión",
+    "commission_rate": "Es el porcentaje que se lleva este profesional por sus servicios; si lo dejas vacío se usa la comisión por defecto del salón (Comisiones → Ajustes) y un 0 significa sin comisión.",
+    "commission_base_topic": "comisión sobre",
+    "commission_base": "Con «Base sin IVA» el porcentaje se calcula sobre el precio sin el impuesto; con «Precio con IVA», sobre lo que paga la clienta.",
+    "buffer_topic": "tiempo de limpieza",
+    "buffer": "Son los minutos que el profesional queda ocupado después de cada cita de este servicio, para limpiar o preparar: en ese tiempo no se le puede dar otra cita."
   }
 }

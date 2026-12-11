@@ -12,6 +12,7 @@ export const GROUP_B_ARTICLES: HelpArticle[] = [
     category: 'clientas',
     title: 'Cómo añadir una clienta y consultar su ficha',
     summary: 'Dar de alta a una clienta, qué muestra su ficha y cómo bloquearla para que no reserve online.',
+    pages: ['/dashboard/clients/*', '/dashboard/clients'],
     keywords: ['datos de la clienta', 'nueva clienta', 'historial', 'bloquear', 'bloqueada', 'notas', 'NIF', 'eliminar clienta'],
     body: `Todas tus clientas están en [Clientas](/dashboard/clients). Puedes buscarlas por nombre, email o teléfono y filtrarlas por estado.
 
@@ -39,6 +40,7 @@ Ves solo a las clientas con alguna cita contigo. De sus visitas con otras compa�
     category: 'clientas',
     title: 'Cómo importar tus clientas desde otro programa o un Excel',
     summary: 'Subir un CSV o un Excel con tus clientas, revisar la vista previa y evitar duplicados.',
+    pages: ['/dashboard/clients/import', '/dashboard/clients$'],
     keywords: ['CSV', 'xlsx', 'Booksy', 'Treatwell', 'Fresha', 'plantilla', 'migrar', 'cambiar de programa'],
     audience: 'managers',
     body: `Si vienes de otro programa (Booksy, Treatwell, Fresha…), exporta tus clientas a CSV o Excel y súbelas tal cual. Solo la dirección del salón puede importar.
@@ -67,6 +69,7 @@ En la misma pantalla puedes importar también tus **Servicios** y tus **Citas** 
     category: 'clientas',
     title: 'Cómo unir dos fichas de la misma clienta',
     summary: 'Fusionar dos fichas duplicadas en una sola, con todo su historial.',
+    pages: ['/dashboard/clients/*'],
     keywords: ['fusionar', 'duplicada', 'repetida', 'juntar', 'mezclar'],
     audience: 'managers',
     body: `A veces la misma persona acaba con dos fichas, por ejemplo una de la reserva online y otra creada en caja. Puedes unirlas en una sola.
@@ -89,6 +92,7 @@ Todo lo de la ficha que se elimina (citas, pagos, ventas, facturas, saldo, punto
     category: 'clientas',
     title: 'Cómo dar a una clienta una copia de sus datos o borrarlos',
     summary: 'Descargar todo lo que el salón guarda de una clienta o anonimizar sus datos personales.',
+    pages: ['/dashboard/clients/*'],
     keywords: ['RGPD', 'protección de datos', 'anonimizar', 'derecho al olvido', 'LOPD', 'descargar datos', 'privacidad'],
     audience: 'managers',
     body: `Si una clienta te pide una copia de sus datos o que los borres, hazlo desde su ficha, en el apartado **Protección de datos (RGPD)**. Solo la dirección del salón lo ve.
@@ -115,6 +119,7 @@ Ojo: eliminar a una clienta desde la lista no borra sus datos si tiene historial
     category: 'clientas',
     title: 'Cómo apuntar clientas en la lista de espera y avisarlas',
     summary: 'Guardar a quien quiere un hueco que está lleno y avisarla cuando se libere, a mano o automáticamente.',
+    pages: ['/dashboard/wait-list'],
     keywords: ['hueco libre', 'cancelación', 'notificar', 'agenda llena', 'aviso automático', 'esperando'],
     body: `En [Lista de espera](/dashboard/wait-list) apuntas a las clientas que quieren un hueco que ahora está lleno. Cuando se libere, les mandas un aviso con un enlace para reservarlo.
 
@@ -144,6 +149,7 @@ Pasa sola a **Ha reservado** cuando reserva ese servicio. Caduca si las fechas q
     category: 'equipo-servicios',
     title: 'Cómo añadir a una persona a tu equipo',
     summary: 'Dar de alta a un profesional, qué servicios hace y qué pasa al desactivarlo.',
+    pages: ['/dashboard/professionals'],
     keywords: ['profesional', 'empleada', 'trabajador', 'estilista', 'alta', 'desactivar', 'dar de baja', 'Profesionales'],
     audience: 'managers',
     body: `Tu equipo está en **Equipo y servicios → [Profesionales](/dashboard/professionals)**.
@@ -168,6 +174,7 @@ Si pulsas **Eliminar** y tiene citas en su historial, se desactiva en lugar de b
     category: 'equipo-servicios',
     title: 'Cómo dar acceso al panel a un profesional y qué puede ver',
     summary: 'Crear el usuario de un profesional, cambiar su contraseña o quitarle el acceso, y qué ve en el menú.',
+    pages: ['/dashboard/professionals'],
     keywords: ['contraseña', 'usuario', 'login', 'entrar', 'permisos', 'roles', 'administrador', 'quitar acceso'],
     audience: 'managers',
     body: `Cada profesional puede entrar al panel con su propio usuario para ver y gestionar sus citas. Se lo das desde [Profesionales](/dashboard/professionals).
@@ -191,6 +198,7 @@ Recomiéndale activar la verificación en dos pasos en **Seguridad**.`,
     category: 'equipo-servicios',
     title: 'Cómo pedir y aprobar vacaciones y días libres',
     summary: 'Cómo pide un profesional una ausencia y cómo la aprueba o rechaza la dirección del salón.',
+    pages: ['/dashboard/solicitudes-ausencia', '/dashboard/mis-ausencias'],
     keywords: ['ausencia', 'Mis ausencias', 'Solicitudes de ausencia', 'baja', 'permiso', 'horas sueltas', 'rechazar'],
     body: `## Si eres profesional
 1. Entra en [Mis ausencias](/dashboard/mis-ausencias).
@@ -214,6 +222,7 @@ Para apuntar tú una ausencia (por ejemplo, una baja) o cambiar una ya aprobada,
     category: 'equipo-servicios',
     title: 'Cómo crear un servicio con su duración, precio y tiempo de limpieza',
     summary: 'Añadir un servicio, cómo se aplica el IVA a su precio y cómo decidir qué profesionales lo hacen.',
+    pages: ['/dashboard/services'],
     keywords: ['catálogo', 'tarifa', 'IVA', 'buffer', 'categoría', 'reservable online', 'señal', 'quién lo hace'],
     audience: 'managers',
     body: `Tus servicios están en **Equipo y servicios → [Servicios](/dashboard/services)**.
@@ -241,6 +250,7 @@ Desactívalo con su interruptor. Si lo eliminas y tiene citas en su historial, s
     category: 'informes',
     title: 'Qué significa cada dato de Analítica',
     summary: 'Cómo se calculan los ingresos, las citas, las clientas nuevas, la ocupación y las tasas de Analítica.',
+    pages: ['/dashboard/analytics'],
     keywords: ['estadísticas', 'ingresos', 'ocupación', 'retención', 'ticket medio', 'cancelaciones', 'no presentadas', 'métricas'],
     audience: 'managers',
     body: `[Analítica](/dashboard/analytics) calcula las cifras con tus datos. Elige el período arriba: cada dato se compara con el período anterior y, junto a cada uno, puedes ver qué cuenta.
@@ -265,6 +275,7 @@ El período más largo depende del plan: 3 meses en Esencial, 6 en Pro y 12 en E
     category: 'informes',
     title: 'Cómo se calculan las comisiones',
     summary: 'Qué genera comisión, qué porcentaje se aplica, sobre qué importe y qué pasa con las devoluciones.',
+    pages: ['/dashboard/commissions', '/dashboard/mis-comisiones'],
     keywords: ['porcentaje', 'comisión por defecto', 'base sin IVA', 'Mis comisiones', 'devolución', 'productos', 'nóminas'],
     plans: ['pro', 'empresa'],
     body: `La comisión de cada profesional sale de dos sitios:
@@ -288,6 +299,7 @@ En [Mis comisiones](/dashboard/mis-comisiones) ves lo que llevas generado, lo pe
     category: 'informes',
     title: 'Cómo pagar las comisiones a tu equipo',
     summary: 'Marcar como pagadas las comisiones de un profesional, sacar el informe de nóminas y deshacer un pago.',
+    pages: ['/dashboard/commissions'],
     keywords: ['liquidar', 'marcar como pagadas', 'informe de nóminas', 'extracto', 'deshacer pago', 'fin de mes', 'CSV'],
     plans: ['pro', 'empresa'],
     audience: 'managers',
@@ -313,6 +325,7 @@ Los de cada profesional y los del salón se explican en «Cómo se calculan las 
     category: 'informes',
     title: 'Cómo descargar tus citas, pagos y otros datos en CSV',
     summary: 'Dónde exportar citas, pagos, comisiones y facturas, y cómo descargar todos los datos del salón.',
+    pages: ['/dashboard/payments', '/dashboard/analytics', '/dashboard/commissions'],
     keywords: ['exportar', 'Excel', 'exportación', 'copia de seguridad', 'gestoría', 'listado', 'backup', 'informe'],
     audience: 'managers',
     body: `Puedes descargar tus datos en archivos CSV, que se abren con Excel. Estas descargas son de la dirección del salón.
@@ -332,6 +345,7 @@ Descargar estos archivos no borra nada. El salón solo se borra si después lo p
     category: 'informes',
     title: 'Cómo comparar tus locales en el informe consolidado',
     summary: 'Ver ingresos, citas y ocupación de cada local lado a lado, y filtrar Analítica por local.',
+    pages: ['/dashboard/multi-location', '/dashboard/analytics'],
     keywords: ['multi-local', 'varios locales', 'sucursales', 'centros', 'por local', 'cadena', 'Empresa'],
     plans: ['empresa'],
     audience: 'managers',

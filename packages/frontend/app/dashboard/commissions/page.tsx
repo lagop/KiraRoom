@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import apiClient, { type CommissionPayout, type CommissionSettings } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { HelpHint } from "@/components/help/help-hint";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { errorMessage, isPlanBlocked } from "@/lib/email-campaigns";
@@ -938,8 +939,14 @@ export default function CommissionsPage() {
                 )}
               </div>
               <fieldset>
-                <legend className="block text-sm font-medium text-gray-700 mb-1">{t("commissions.base_label")}</legend>
-                <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+                {/* Floated, so the «?» sits beside it outside the legend (the group's name stays short). */}
+                <legend className="float-left mb-1 mr-1 text-sm font-medium text-gray-700">{t("commissions.base_label")}</legend>
+                <HelpHint
+                  topic={t("helpHint.commission_base_topic")}
+                  text={t("helpHint.commission_base")}
+                  slug="como-se-calculan-las-comisiones"
+                />
+                <div className="clear-left flex flex-col gap-2 sm:flex-row sm:gap-6">
                   {(["net", "gross"] as const).map((base) => (
                     <label key={base} className="inline-flex items-center gap-2 text-sm text-gray-800">
                       <input

@@ -9,6 +9,7 @@ import { NotificationBell } from "./notification-bell";
 import { LanguageSwitcher } from "./language-switcher";
 import { TenantIdentityBadge } from "./tenant-identity-badge";
 import { TrialChip } from "./trial-chip";
+import { HelpPanelButton } from "./help-panel";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager, isOwner, pageTitleKey } from "@/lib/dashboard-nav";
 import { signOut } from "@/lib/sign-out";
@@ -77,6 +78,8 @@ export function DashboardHeader({
           <TrialChip role={currentUser?.role} />
           <TenantIdentityBadge />
           <LanguageSwitcher />
+          {/* Ayuda for this screen and the Copiloto, on every page. */}
+          <HelpPanelButton />
           <NotificationBell />
           {/* The account menu: plan, security and signing out. */}
           <DropdownMenu.Root>
