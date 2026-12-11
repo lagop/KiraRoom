@@ -313,6 +313,8 @@ model Tenant {
   /// Terms (with the art. 28 GDPR processing agreement) and privacy policy acceptances.
   legalAcceptances     LegalAcceptance[]
   slugRedirects        TenantSlugRedirect[]
+  /// The team's phones and browsers that get appointment notices (web push).
+  pushSubscriptions    PushSubscription[]
 
   @@index([deletedAt])
   @@index([courtesyUntil])
@@ -517,6 +519,17 @@ model AuthSession {
   expiresAt   DateTime
   revokedAt   DateTime?
   createdAt   DateTime  @default(now())
+  /// Signed in from the installed app (the PWA): lasts JWT_APP_REFRESH_EXPIRES_IN
+  /// (60 days by default), renewed on every refresh, instead of the browser's 7.
+  longLived   Boolean   @default(false)
+  /// What «Tus dispositivos» shows («iPhone · app», «Windows · Chrome»), from the User-Agent.
+  deviceLabel String?
+  /// The last refresh (the device was in use); null on rows from before it was kept.
+  lastUsedAt  DateTime?
+  /// The account's tokenVersion when it started: a later logout everywhere or
+  /// a new password ends it without touching this row, so the list leaves it
+  /// out. Null on rows from before it was kept.
+  tokenVersion Int?
 
   @@index([subjectId])
   @@index([expiresAt])
@@ -657,6 +670,7 @@ model User {
   actionApprovalsCreated   ActionApproval[]        @relation("ActionApprovalCreator")
   actionApprovalsResolved  ActionApproval[]        @relation("ActionApprovalResolver")
   copilotFeedbackAuthored  CopilotFeedback[]       @relation("CopilotFeedbackAuthor")
+  pushSubscriptions        PushSubscription[]
 
   @@unique([tenantId, email])
   @@index([tenantId, createdAt])
@@ -1472,6 +1486,46 @@ model NotificationPreference {
   tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("notification_preferences")
+}
+
+/// One phone or browser of a team member that gets appointment notices by
+/// web push (src/push). Its choices are per device: the reception computer
+/// may show the whole salon, the personal phone only her own appointments,
+/// and only a device she trusts may show the client's name.
+model PushSubscription {
+  id            String    @id @default(uuid())
+  tenantId      String
+  userId        String
+  /// The push service's address for this device (personal data of the team member).
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  /// "iPhone · Safari", "Windows · Chrome": for the person to recognise it.
+  deviceLabel   String?
+  /// AuthSession.id of the browser that turned it on. A plain column (no
+  /// relation): the notices stop when that session ends or is revoked.
+  sessionId     String?
+  /// User.tokenVersion when it was turned on: a logout everywhere or a new password ends it.
+  tokenVersion  Int       @default(0)
+  /// Which events: "booked", "cancelled", "rescheduled".
+  events        String[]  @default([])
+  /// Owner/admin only: the whole salon's appointments, not just her own.
+  salonWide     Boolean   @default(false)
+  /// Show the client's name and the service on the lock screen.
+  showDetails   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastSuccessAt DateTime?
+  /// Failed sends in a row (not counting 404/410, which delete it at once).
+  failureCount  Int       @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([sessionId])
+  @@map("push_subscriptions")
 }
 
 enum NotificationType {

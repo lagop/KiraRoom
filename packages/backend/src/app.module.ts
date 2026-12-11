@@ -63,6 +63,7 @@ import { AuthController } from "./auth/auth.controller";
 import { WebAddressController } from "./web-address/web-address.controller";
 import { WebAddressService } from "./web-address/web-address.service";
 import { AuthSessionsModule } from "./auth/sessions/auth-sessions.module";
+import { DeviceSessionsModule } from "./auth/sessions/device-sessions.module";
 import { SalonRetentionModule } from "./saas/retention/salon-retention.module";
 import { SalonDeletionController } from "./saas/retention/salon-deletion.controller";
 import { SupportAccessController, SupportAccessService } from "./auth/support-access/support-access.controller";
@@ -111,6 +112,7 @@ import { OpsAlertsModule } from "./common/ops-alerts/ops-alerts.module";
 
     // Refresh-token sessions (global: sign-in, refresh, invite acceptance)
     AuthSessionsModule,
+    DeviceSessionsModule,
 
     // Passport
     PassportModule.register({ defaultStrategy: "jwt" }),

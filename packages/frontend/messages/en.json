@@ -1701,6 +1701,9 @@
         "saas_impersonate_end": "Left support mode",
         "team_access_granted": "Panel access given to a professional",
         "team_access_revoked": "Panel access removed from a professional",
+        "auth_session_ended": "Session ended on a device from «Your devices»",
+        "team_session_ended": "A professional's session ended on one device",
+        "team_sessions_ended": "A professional signed out of all her devices",
         "team_password_reset": "Professional's password changed by the salon",
         "team_deactivated": "Professional deactivated",
         "team_reactivated": "Professional reactivated",
@@ -3736,6 +3739,59 @@
     "provider_only_anthropic": "The receptionist and the copilot run on Anthropic only.",
     "stored_other_provider": "What is saved ({stored}) is not a Claude model: {model} is used now. Save to keep it that way."
   },
+  "copilotMobile": {
+    "quick_label": "Quick questions",
+    "quick": {
+      "next_appointment": {
+        "label": "My next appointment?",
+        "prompt": "What is my next appointment?"
+      },
+      "rest_of_today": {
+        "label": "What's left today?",
+        "prompt": "What do I have left today?"
+      },
+      "current_client": {
+        "label": "Current client",
+        "prompt": "Who is my current client and what are we doing today?"
+      }
+    },
+    "panel": "Panel",
+    "full_panel": "Open the full panel",
+    "back_to_copilot": "Copilot"
+  },
+  "installApp": {
+    "title": "Install KiraRoom on your phone",
+    "android_text": "Open it like an app, straight to the Copilot.",
+    "install": "Install",
+    "ios_before": "Tap",
+    "ios_share": "Share",
+    "ios_add": "Add to Home Screen",
+    "dismiss": "Close this tip"
+  },
+  "deviceSessions": {
+    "title": "Your devices",
+    "body": "Where you are signed in. If you lose your phone or signed in on a computer that isn't yours, sign out from here.",
+    "empty": "No open sessions.",
+    "load_failed": "Your devices could not be loaded.",
+    "this_device": "This device",
+    "kind_app": "Installed app",
+    "kind_browser": "Browser",
+    "last_used": "Last used: {when}",
+    "sign_out": "Sign out",
+    "confirm_title": "Sign out on {device}?",
+    "confirm_body": "That device will have to sign in again with the password. It stops working within a few minutes at most.",
+    "confirm_current_title": "Sign out on this device?",
+    "confirm_current_body": "You will leave the panel and need your password to sign in again.",
+    "ended": "Signed out on {device}.",
+    "end_failed": "The session could not be ended.",
+    "member_signed_in": "Signed in on:",
+    "member_none": "No open sessions.",
+    "member_sign_out": "Sign out of her devices",
+    "member_confirm_title": "Sign {name} out of all her devices?",
+    "member_confirm_body": "She leaves the panel now on her phone and computer. She keeps her access and can sign in again with her password.",
+    "member_ended_one": "Signed out on 1 device.",
+    "member_ended_many": "Signed out on {count} devices."
+  },
   "copilot": {
     "title": "Salon Copilot",
     "fab_label": "Open Copilot",
@@ -4279,6 +4335,33 @@
     "less_than_minute": "Under 1 min",
     "hours_minutes": "{h} h {m} min",
     "no_reason": "No reason"
+  },
+  "pushNotices": {
+    "title": "Notifications on this device",
+    "body": "A notification on this phone or computer when a booking comes in, an appointment is cancelled or its time changes. By default, only for your appointments and without the client's name.",
+    "toggle": "Get notifications on this device",
+    "on_hint": "On for {device}. Each device is turned on separately.",
+    "off_hint": "Each device is turned on separately: your phone, the front desk computer…",
+    "events_title": "Notify me of",
+    "event_booked": "New bookings",
+    "event_cancelled": "Cancellations",
+    "event_rescheduled": "Time changes",
+    "salon_wide": "The whole salon's schedule, not just my appointments",
+    "salon_wide_hint": "Notifications about other team members' appointments say who they are with.",
+    "show_details": "Show the client's name and the service in notifications",
+    "show_details_hint": "They will show on the lock screen. Without this, a notification only says what happened and when.",
+    "test": "Send a test notification",
+    "test_sent": "Test notification sent: it will arrive in a few seconds",
+    "test_failed": "The test notification could not be sent",
+    "turned_on": "Notifications turned on for this device",
+    "turned_off": "You will no longer get notifications on this device",
+    "saved": "Saved",
+    "save_failed": "Could not save",
+    "pick_one": "Pick at least one kind of notification, or turn notifications off on this device.",
+    "ios": "On iPhone and iPad, notifications only work with KiraRoom on the home screen (iOS 16.4 or later). In Safari, tap Share and then \"Add to Home Screen\"; open KiraRoom from that icon and come back here to turn them on.",
+    "unsupported": "This browser cannot receive notifications. Try an up-to-date Chrome, Edge, Firefox or Safari.",
+    "denied": "You have blocked KiraRoom's notifications in this browser. To allow them, tap the padlock or settings icon next to the page address, set Notifications to \"Allow\" and reload the page. On a phone you can also do it in the phone's settings: Notifications, then KiraRoom or your browser.",
+    "dismissed": "You did not allow notifications. Turn the switch on again and choose \"Allow\"."
   },
   "helpPanel": {
     "open": "Help and Copilot",

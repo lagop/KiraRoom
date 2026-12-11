@@ -39,12 +39,10 @@ import { AuditLogService } from "../saas/audit-log.service";
 import { EmailService } from "../notifications/services/email.service";
 import { randomBytes } from "crypto";
 import { isKnownSalonTimezone, normalizePlan, suggestedSalonTimezone } from "@kira/shared";
-import {
-  parseJwtDuration,
-  DEFAULT_ACCESS_TOKEN_SECONDS,
-  DEFAULT_REFRESH_TOKEN_SECONDS,
-} from "../common/jwt-duration";
-import { AuthSessionsService } from "./sessions/auth-sessions.service";
+import { parseJwtDuration, DEFAULT_ACCESS_TOKEN_SECONDS } from "../common/jwt-duration";
+import { AuthSessionsService, SessionStartMeta } from "./sessions/auth-sessions.service";
+import { appRefreshSeconds, browserRefreshSeconds, refreshSecondsFor } from "./sessions/session-lifetime";
+import { deviceLabel } from "./sessions/device-label";
 import { AuthRateLimitsService } from "./abuse/auth-rate-limits.service";
 import {
   normalizeWorkingHours,
@@ -53,6 +51,7 @@ import {
 } from "../professionals/working-hours-input";
 import { TwoFactorService } from "./two-factor/two-factor.service";
 import { sessionRevocations } from "./sessions/session-revocations";
+import { forgetPushForSession } from "../push/push-sessions";
 import { SALON_BLOCKED_MESSAGE, SALON_DELETED_MESSAGE } from "./salon-deleted";
 import { fiscalSettingsForTerritory, territoryTaxRegime } from "../invoices/salon-tax-settings";
 import {
@@ -159,8 +158,34 @@ export const TENANT_SETTINGS_SELECT = {
  */
 export const TENANT_SLUG_TAKEN = "Ya hay otro salón con esa dirección en KiraRoom. Prueba con otra.";
 
-/** How a new token pair relates to the sign-in it continues. */
-type SessionOptions = { session?: { sid: string; jti: string }; accessOnly?: boolean };
+/**
+ * How a new token pair relates to the sign-in it continues: a refresh
+ * continues its session (`session`, with whether it is the installed app's
+ * long one) or, inside the rotation grace, only renews the access token of
+ * session `sid`; a sign-in starts one, described by `start`.
+ */
+type SessionOptions = {
+  session?: { sid: string; jti: string; longLived?: boolean };
+  accessOnly?: boolean;
+  sid?: string;
+  start?: Omit<SessionStartMeta, "tokenVersion">;
+};
+
+/** Where a sign-in comes from: the browser's User-Agent and whether it is the installed app. */
+export interface SignInDevice {
+  userAgent?: string | null;
+  /** Sent by the panel when it runs as the installed app (display-mode: standalone). */
+  app?: boolean;
+}
+
+/** A support session (the platform owner inside the salon) in the owner's list of devices. */
+export const SUPPORT_DEVICE_LABEL = "Soporte de KiraRoom";
+
+/** The session a sign-in from this device starts. */
+export function sessionStartFor(device: SignInDevice | undefined): Omit<SessionStartMeta, "tokenVersion"> {
+  const app = device?.app === true;
+  return { longLived: app, deviceLabel: deviceLabel(device?.userAgent, app) };
+}
 
 export interface AuthUser {
   id: string;
@@ -262,7 +287,7 @@ export class AuthService {
 
   async register(
     registerDto: RegisterDto,
-    context: { ip?: string | null } = {},
+    context: { ip?: string | null; userAgent?: string | null } = {},
   ): Promise<{ user: AuthUser; tokens: TokenResponse }> {
     // The DTO lower-cases the email; older rows may still have capitals
     // (the lower-casing migration leaves case-insensitive duplicates as
@@ -377,11 +402,15 @@ export class AuthService {
       this.logger.warn(`welcome email not sent: ${err.message}`);
     });
 
+    // A browser session, named after the device in «Tus dispositivos».
     const tokens = await this.generateTokens(
       user.id,
       user.email,
       user.role,
       createdTenant.id,
+      undefined,
+      undefined,
+      { start: sessionStartFor({ userAgent: context.userAgent ?? undefined }) },
     );
 
     return {
@@ -580,8 +609,9 @@ export class AuthService {
 
   async login(
     loginDto: LoginDto,
-    context: { ip?: string | null } = {},
+    context: { ip?: string | null; userAgent?: string | null } = {},
   ): Promise<{ user: AuthUser; tokens: TokenResponse } | TwoFactorChallenge> {
+    const device: SignInDevice = { userAgent: context.userAgent, app: loginDto.app === true };
     const email = normalizeEmail(loginDto.email);
     const candidates = await this.loginCandidates(email);
 
@@ -670,7 +700,9 @@ export class AuthService {
         return {
           twoFactorRequired: true,
           challenge: this.jwtService.sign(
-            { sub: user.id, purpose: "2fa-login" },
+            // `app`: the code step finishes the installed app's sign-in, so
+            // its session is the long one too.
+            { sub: user.id, purpose: "2fa-login", ...(device.app ? { app: true } : {}) },
             { audience: TWO_FACTOR_AUDIENCE, expiresIn: TWO_FACTOR_CHALLENGE_SECONDS },
           ),
         };
@@ -693,6 +725,8 @@ export class AuthService {
         user.role,
         user.tenantId,
         user.professional?.id,
+        undefined,
+        { start: sessionStartFor(device) },
       );
 
       return {
@@ -825,23 +859,23 @@ export class AuthService {
     endsAt?: Date,
   ): Promise<SessionOptions> {
     if (!payload.sid || !payload.jti) return {};
-    const expiry = this.refreshExpiry();
+    const now = Date.now();
+    const capped = (seconds: number) => {
+      const expiry = new Date(now + seconds * 1000);
+      return endsAt && endsAt < expiry ? endsAt : expiry;
+    };
+    // A browser's session moves its end to 7 days from now; the installed
+    // app's to 60 (sliding): the row says which it is.
     const outcome = await this.sessions.rotate(
       payload.sid,
       payload.jti,
-      endsAt && endsAt < expiry ? endsAt : expiry,
+      capped(browserRefreshSeconds()),
+      new Date(now),
+      endsAt ? undefined : capped(appRefreshSeconds()),
     );
     return outcome.kind === "rotated"
-      ? { session: { sid: payload.sid, jti: outcome.jti } }
-      : { accessOnly: true };
-  }
-
-  private refreshTokenSeconds(): number {
-    return parseJwtDuration(process.env.JWT_REFRESH_EXPIRES_IN, DEFAULT_REFRESH_TOKEN_SECONDS);
-  }
-
-  private refreshExpiry(): Date {
-    return new Date(Date.now() + this.refreshTokenSeconds() * 1000);
+      ? { session: { sid: payload.sid, jti: outcome.jti, longLived: outcome.longLived === true && !endsAt } }
+      : { accessOnly: true, sid: payload.sid };
   }
 
   /**
@@ -859,8 +893,9 @@ export class AuthService {
   async completeTwoFactorLogin(
     challenge: string,
     code: string,
+    context: { userAgent?: string | null } = {},
   ): Promise<{ user: AuthUser; tokens: TokenResponse }> {
-    let payload: { sub?: string; purpose?: string };
+    let payload: { sub?: string; purpose?: string; app?: boolean };
     try {
       payload = this.jwtService.verify(challenge ?? "", { audience: TWO_FACTOR_AUDIENCE });
     } catch {
@@ -901,6 +936,8 @@ export class AuthService {
       user.role,
       user.tenantId,
       user.professional?.id,
+      undefined,
+      { start: sessionStartFor({ userAgent: context.userAgent, app: payload.app === true }) },
     );
     return {
       user: {
@@ -924,13 +961,32 @@ export class AuthService {
    * cookie), leaving the account's other devices signed in. Its access
    * token, already removed from the page, expires within minutes.
    */
-  async endSession(refreshToken: string | undefined): Promise<void> {
-    if (!refreshToken) return;
+  /** Whether this refresh token's session is the installed app's (long) one. */
+  async isAppSession(refreshToken: string | undefined): Promise<boolean> {
+    if (!refreshToken) return false;
     try {
       const payload = this.jwtService.verify(refreshToken, { secret: process.env.JWT_REFRESH_SECRET });
-      if (payload?.sid) await this.sessions.revoke(payload.sid);
+      return payload?.sid ? await this.sessions.isLongLived(payload.sid) : false;
+    } catch {
+      return false;
+    }
+  }
+
+  async endSession(refreshToken: string | undefined): Promise<{ longLived: boolean } | null> {
+    if (!refreshToken) return null;
+    try {
+      const payload = this.jwtService.verify(refreshToken, { secret: process.env.JWT_REFRESH_SECRET });
+      if (!payload?.sid) return null;
+      // What the next session of this device keeps (renewSession): the
+      // installed app stays the installed app after a new password.
+      const longLived = await this.sessions.isLongLived(payload.sid);
+      await this.sessions.revoke(payload.sid);
+      // That browser's appointment notices stop with it (src/push).
+      await forgetPushForSession(this.prisma as any, payload.sid);
+      return { longLived };
     } catch {
       // An expired or forged token has no session worth ending.
+      return null;
     }
   }
 
@@ -995,6 +1051,7 @@ export class AuthService {
     userId: string,
     currentPassword: string,
     newPassword: string,
+    device?: SignInDevice,
   ): Promise<{ user: AuthUser; tokens: TokenResponse }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -1031,7 +1088,7 @@ export class AuthService {
     // The other sessions' live sockets close now; this browser reconnects
     // with the tokens below.
     sessionRevocations.revoke({ userId: user.id });
-    return this.sessionAfterSignInChange(user.id);
+    return this.sessionAfterSignInChange(user.id, device);
   }
 
   /**
@@ -1040,7 +1097,10 @@ export class AuthService {
    * tokenVersion, which ended every session, this browser's included; this
    * one goes on with the tokens answered here.
    */
-  async sessionAfterSignInChange(userId: string): Promise<{ user: AuthUser; tokens: TokenResponse }> {
+  async sessionAfterSignInChange(
+    userId: string,
+    device?: SignInDevice,
+  ): Promise<{ user: AuthUser; tokens: TokenResponse }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { professional: { select: { id: true } } },
@@ -1052,6 +1112,8 @@ export class AuthService {
       user.role,
       user.tenantId,
       user.professional?.id,
+      undefined,
+      device ? { start: sessionStartFor(device) } : {},
     );
     return {
       user: {
@@ -1230,6 +1292,8 @@ export class AuthService {
         impersonationEndsAt: endsAt,
         impersonatorTv: impersonator.tokenVersion,
       },
+      // How the owner's «Tus dispositivos» names it while it lasts.
+      { start: { deviceLabel: SUPPORT_DEVICE_LABEL } },
     );
 
     return {
@@ -1400,7 +1464,12 @@ export class AuthService {
       process.env.JWT_EXPIRES_IN,
       DEFAULT_ACCESS_TOKEN_SECONDS,
     );
-    let refreshTokenExpiresIn = this.refreshTokenSeconds();
+    // The installed app's session lasts longer (session-lifetime.ts); its
+    // cookie and its token end together, at the row's expiresAt.
+    const longLived = sessionOptions.session
+      ? sessionOptions.session.longLived === true
+      : sessionOptions.start?.longLived === true && !extraClaims;
+    let refreshTokenExpiresIn = refreshSecondsFor(longLived);
     // A support session never outlives its cap (C2): neither token is
     // valid past impersonationEndsAt.
     if (extraClaims) {
@@ -1409,13 +1478,16 @@ export class AuthService {
       refreshTokenExpiresIn = Math.min(refreshTokenExpiresIn, left);
     }
 
-    const accessToken = this.jwtService.sign(
-      { ...payload, typ: ACCESS_TOKEN_TYPE },
-      { expiresIn: accessTokenExpiresIn },
-    );
+    // The access token names its session (sid), so the devices list can
+    // mark "this device" and ending one session closes its live sockets.
+    const accessFor = (sid: string | undefined) =>
+      this.jwtService.sign(
+        { ...payload, typ: ACCESS_TOKEN_TYPE, ...(sid ? { sid } : {}) },
+        { expiresIn: accessTokenExpiresIn },
+      );
 
     if (sessionOptions.accessOnly) {
-      return { accessToken, expiresIn: accessTokenExpiresIn, tokenType: "Bearer" };
+      return { accessToken: accessFor(sessionOptions.sid), expiresIn: accessTokenExpiresIn, tokenType: "Bearer" };
     }
 
     // A new sign-in starts a session; a refresh continues its own.
@@ -1424,7 +1496,13 @@ export class AuthService {
       (await this.sessions.start(
         { id: userId, type: role === "client" ? "client" : "user" },
         new Date(Date.now() + refreshTokenExpiresIn * 1000),
+        {
+          longLived,
+          deviceLabel: sessionOptions.start?.deviceLabel ?? null,
+          tokenVersion: owner?.tokenVersion ?? 0,
+        },
       ));
+    const accessToken = accessFor(session.sid);
 
     const refreshToken = this.jwtService.sign(
       { ...payload, typ: REFRESH_TOKEN_TYPE, sid: session.sid, jti: session.jti },

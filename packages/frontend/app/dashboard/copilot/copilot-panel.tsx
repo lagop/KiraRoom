@@ -6,7 +6,7 @@
  * focused page on /dashboard/copilot.
  */
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useTranslations } from "@/lib/use-translation";
 import { X, Send, Loader2, Sparkles, AlertCircle, MessageSquarePlus, Lock } from "lucide-react";
 import type { AssistantConversation } from "@/lib/api";
@@ -15,6 +15,7 @@ import { BriefingCard } from "./briefing-card";
 import { ApprovalChip } from "./approval-chip";
 import { UpgradePrompt } from "./upgrade-prompt";
 import { FeedbackBar } from "./feedback-bar";
+import { QuickPrompts } from "./quick-prompts";
 import { getCurrentUser } from "@/lib/utils";
 import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
 import type { PageContext } from "@kira/shared";
@@ -28,9 +29,30 @@ export interface CopilotPanelProps {
   embedded?: boolean;
   /** The screen the person is on, sent with each question as a hint. */
   pageContext?: PageContext | null;
+  /** «¿Mi siguiente cita?», «¿Qué me queda hoy?», «Clienta actual» above the input. */
+  quickPrompts?: boolean;
+  /**
+   * The phone's layout (mobile-copilot-shell.tsx): a slim top bar, big tap
+   * targets, 16 px text in the input (iOS zooms into smaller), and room for
+   * the notch and the home bar (safe-area insets).
+   */
+  compact?: boolean;
+  /** Compact only: at the start of the top bar (the way back to the full panel). */
+  headerStart?: ReactNode;
+  /** Compact only: pad the top bar for the notch (the installed app, full screen). */
+  safeAreaTop?: boolean;
 }
 
-export function CopilotPanel({ fullPage = false, onClose, embedded = false, pageContext = null }: CopilotPanelProps) {
+export function CopilotPanel({
+  fullPage = false,
+  onClose,
+  embedded = false,
+  pageContext = null,
+  quickPrompts = false,
+  compact = false,
+  headerStart = null,
+  safeAreaTop = false,
+}: CopilotPanelProps) {
   const t = useTranslations();
   const { state, send, clear, refresh, openConversation, conversations, tier, costCapReached } =
     useCopilotConversation(pageContext);
@@ -104,10 +126,21 @@ export function CopilotPanel({ fullPage = false, onClose, embedded = false, page
       }
     >
       {/* Header */}
-      <header className="flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-white">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center text-white shrink-0">
-            <Sparkles className="w-5 h-5" />
+      <header
+        className={
+          compact
+            ? `flex items-center justify-between gap-2 px-2 py-1.5 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-white ${
+                safeAreaTop ? "pt-[max(0.375rem,env(safe-area-inset-top))]" : ""
+              }`
+            : "flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-white"
+        }
+      >
+        <div className={`flex items-center min-w-0 ${compact ? "gap-2" : "gap-3"}`}>
+          {compact && headerStart}
+          <div
+            className={`${compact ? "w-8 h-8" : "w-10 h-10"} rounded-full bg-purple-600 flex items-center justify-center text-white shrink-0`}
+          >
+            <Sparkles className={compact ? "w-4 h-4" : "w-5 h-5"} />
           </div>
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-gray-900 truncate">
@@ -141,9 +174,9 @@ export function CopilotPanel({ fullPage = false, onClose, embedded = false, page
             onClick={clear}
             title={t("copilot.clear")}
             aria-label={t("copilot.clear")}
-            className="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
+            className={`${compact ? "h-11 w-11 flex items-center justify-center" : "p-2"} text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg`}
           >
-            <MessageSquarePlus className="w-4 h-4" aria-hidden="true" />
+            <MessageSquarePlus className={compact ? "w-5 h-5" : "w-4 h-4"} aria-hidden="true" />
           </button>
           {onClose && (
             <button
@@ -162,7 +195,7 @@ export function CopilotPanel({ fullPage = false, onClose, embedded = false, page
       {/* Messages */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-5 py-4 space-y-4 bg-gray-50"
+        className={`flex-1 overflow-y-auto overscroll-contain ${compact ? "px-3" : "px-5"} py-4 space-y-4 bg-gray-50`}
       >
         {costCapReached && (
           <div className="bg-amber-50 border border-amber-300 text-amber-900 text-sm rounded-lg p-3">
@@ -232,8 +265,21 @@ export function CopilotPanel({ fullPage = false, onClose, embedded = false, page
           setInput("");
           send(value);
         }}
-        className="border-t border-gray-200 p-4 bg-white"
+        className={
+          compact
+            ? "border-t border-gray-200 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white"
+            : "border-t border-gray-200 p-4 bg-white"
+        }
       >
+        {quickPrompts && (
+          <QuickPrompts
+            disabled={state.sending || state.loading}
+            onPick={(text) => {
+              if (state.sending) return;
+              send(text);
+            }}
+          />
+        )}
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
@@ -247,14 +293,18 @@ export function CopilotPanel({ fullPage = false, onClose, embedded = false, page
             }}
             placeholder={t("copilot.placeholder")}
             aria-label={t("copilot.input_label")}
-            rows={2}
+            rows={compact ? 1 : 2}
             disabled={state.sending || state.loading}
-            className="flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+            className={`flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 ${
+              compact ? "text-base min-h-[44px]" : "text-sm"
+            } focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50`}
           />
           <button
             type="submit"
             disabled={state.sending || !input.trim()}
-            className="bg-purple-600 text-white p-2.5 rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+            className={`bg-purple-600 text-white ${
+              compact ? "h-11 w-11 flex items-center justify-center" : "p-2.5"
+            } rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed shrink-0`}
             title={t("copilot.send")}
             aria-label={t("copilot.send")}
           >
@@ -265,9 +315,11 @@ export function CopilotPanel({ fullPage = false, onClose, embedded = false, page
             )}
           </button>
         </div>
-        <p className="text-[11px] text-gray-400 mt-1.5 leading-snug">
-          {t("copilot.free_input_intro")}
-        </p>
+        {(!compact || state.messages.length === 0) && (
+          <p className="text-[11px] text-gray-400 mt-1.5 leading-snug">
+            {t("copilot.free_input_intro")}
+          </p>
+        )}
       </form>
     </div>
   );

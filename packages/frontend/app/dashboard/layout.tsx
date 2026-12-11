@@ -14,6 +14,7 @@ import { ReadOnlyBanner } from "@/components/billing/ReadOnlyBanner";
 import { TrialEndingBanner } from "@/components/billing/TrialEndingBanner";
 import { TrialGraceBanner } from "@/components/billing/TrialGraceBanner";
 import { EmailVerificationBanner } from "@/components/auth/email-verification-banner";
+import { InstalledApp } from "@/components/installed-app/installed-app";
 import { TermsAcceptanceModal } from "@/components/auth/terms-acceptance-modal";
 import { managersOnlyPage } from "@/lib/dashboard-nav";
 import { getCurrentUser } from "@/lib/utils";
@@ -252,6 +253,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <TrialGraceBanner />
         {/* Owner whose email is not confirmed: a new link (audit 7A, S1). */}
         <EmailVerificationBanner />
+        {/* Installable on the phone, and «Instala KiraRoom en tu móvil» there. */}
+        <InstalledApp />
 
         {/* Page content */}
         <main className="flex-1 p-6 bg-white shadow-sm min-w-0 overflow-x-hidden">

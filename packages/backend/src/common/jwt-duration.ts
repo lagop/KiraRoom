@@ -48,3 +48,12 @@ export const DEFAULT_ACCESS_TOKEN_SECONDS = 15 * 60;
 
 /** Refresh-token lifetime in seconds. Default: 7 days. */
 export const DEFAULT_REFRESH_TOKEN_SECONDS = 7 * 24 * 60 * 60;
+
+/**
+ * Refresh-token lifetime of a sign-in from the installed app (the PWA on the
+ * phone), in seconds. Default: 60 days, renewed on every refresh, so a
+ * professional who opens the Copilot every week never signs in again; ending
+ * it from «Tus dispositivos» (or the salon's team screen) signs the phone out.
+ * JWT_APP_REFRESH_EXPIRES_IN overrides it ("60d", "90d"...).
+ */
+export const DEFAULT_APP_REFRESH_TOKEN_SECONDS = 60 * 24 * 60 * 60;

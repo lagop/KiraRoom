@@ -1701,6 +1701,9 @@
         "saas_impersonate_end": "Salida del modo soporte",
         "team_access_granted": "Acceso al panel dado a una profesional",
         "team_access_revoked": "Acceso al panel quitado a una profesional",
+        "auth_session_ended": "Sesión cerrada en un dispositivo desde «Tus dispositivos»",
+        "team_session_ended": "Sesión de una profesional cerrada en un dispositivo",
+        "team_sessions_ended": "Sesiones de una profesional cerradas en todos sus dispositivos",
         "team_password_reset": "Contraseña de una profesional cambiada por el salón",
         "team_deactivated": "Profesional desactivada",
         "team_reactivated": "Profesional reactivada",
@@ -3736,6 +3739,59 @@
     "provider_only_anthropic": "La recepcionista y el copiloto funcionan solo con Anthropic.",
     "stored_other_provider": "Lo guardado ({stored}) no es un modelo de Claude: ahora se usa {model}. Guarda para dejarlo así."
   },
+  "copilotMobile": {
+    "quick_label": "Preguntas rápidas",
+    "quick": {
+      "next_appointment": {
+        "label": "¿Mi siguiente cita?",
+        "prompt": "¿Cuál es mi siguiente cita?"
+      },
+      "rest_of_today": {
+        "label": "¿Qué me queda hoy?",
+        "prompt": "¿Qué me queda hoy?"
+      },
+      "current_client": {
+        "label": "Clienta actual",
+        "prompt": "¿Quién es mi clienta actual y qué le hacemos hoy?"
+      }
+    },
+    "panel": "Panel",
+    "full_panel": "Abrir el panel completo",
+    "back_to_copilot": "Copiloto"
+  },
+  "installApp": {
+    "title": "Instala KiraRoom en tu móvil",
+    "android_text": "Ábrelo como una app, directo al Copiloto.",
+    "install": "Instalar",
+    "ios_before": "Toca",
+    "ios_share": "Compartir",
+    "ios_add": "Añadir a pantalla de inicio",
+    "dismiss": "Cerrar el aviso"
+  },
+  "deviceSessions": {
+    "title": "Tus dispositivos",
+    "body": "Dónde tienes la sesión abierta. Si pierdes el móvil o entraste en un ordenador que no es tuyo, cierra la sesión desde aquí.",
+    "empty": "No hay ninguna sesión abierta.",
+    "load_failed": "No se han podido cargar tus dispositivos.",
+    "this_device": "Este dispositivo",
+    "kind_app": "App instalada",
+    "kind_browser": "Navegador",
+    "last_used": "Último uso: {when}",
+    "sign_out": "Cerrar sesión",
+    "confirm_title": "¿Cerrar la sesión en {device}?",
+    "confirm_body": "Ese dispositivo tendrá que volver a entrar con la contraseña. Deja de funcionar en unos minutos como mucho.",
+    "confirm_current_title": "¿Cerrar la sesión en este dispositivo?",
+    "confirm_current_body": "Saldrás del panel y tendrás que volver a entrar con tu contraseña.",
+    "ended": "Sesión cerrada en {device}.",
+    "end_failed": "No se ha podido cerrar la sesión.",
+    "member_signed_in": "Con sesión abierta en:",
+    "member_none": "No tiene ninguna sesión abierta.",
+    "member_sign_out": "Cerrar sesión en sus dispositivos",
+    "member_confirm_title": "¿Cerrar la sesión de {name} en todos sus dispositivos?",
+    "member_confirm_body": "Saldrá del panel ahora en el móvil y en el ordenador. Conserva su acceso: podrá volver a entrar con su contraseña.",
+    "member_ended_one": "Sesión cerrada en 1 dispositivo.",
+    "member_ended_many": "Sesión cerrada en {count} dispositivos."
+  },
   "copilot": {
     "title": "Copiloto del salón",
     "fab_label": "Abrir copiloto",
@@ -4279,6 +4335,33 @@
     "less_than_minute": "Menos de 1 min",
     "hours_minutes": "{h} h {m} min",
     "no_reason": "Sin motivo"
+  },
+  "pushNotices": {
+    "title": "Avisos en este dispositivo",
+    "body": "Un aviso en este móvil u ordenador cuando entra una reserva, se cancela una cita o cambia de hora. Por defecto, solo de tus citas y sin el nombre de la clienta.",
+    "toggle": "Recibir avisos en este dispositivo",
+    "on_hint": "Activados en {device}. Cada dispositivo se activa por separado.",
+    "off_hint": "Cada dispositivo se activa por separado: tu móvil, el ordenador de la recepción…",
+    "events_title": "Avisarme de",
+    "event_booked": "Nuevas reservas",
+    "event_cancelled": "Cancelaciones",
+    "event_rescheduled": "Cambios de hora",
+    "salon_wide": "Toda la agenda del salón, no solo mis citas",
+    "salon_wide_hint": "Los avisos de citas de otras personas del equipo dicen con quién son.",
+    "show_details": "Mostrar el nombre de la clienta y el servicio en los avisos",
+    "show_details_hint": "Se verán en la pantalla de bloqueo. Sin esto, el aviso solo dice qué ha pasado y a qué hora.",
+    "test": "Enviar aviso de prueba",
+    "test_sent": "Aviso de prueba enviado: te llegará en unos segundos",
+    "test_failed": "No se ha podido enviar el aviso de prueba",
+    "turned_on": "Avisos activados en este dispositivo",
+    "turned_off": "Ya no recibirás avisos en este dispositivo",
+    "saved": "Guardado",
+    "save_failed": "No se ha podido guardar",
+    "pick_one": "Elige al menos un tipo de aviso, o desactiva los avisos en este dispositivo.",
+    "ios": "En iPhone y iPad, los avisos solo funcionan con KiraRoom en la pantalla de inicio (iOS 16.4 o posterior). En Safari, toca Compartir y después «Añadir a pantalla de inicio»; abre KiraRoom desde ese icono y vuelve aquí para activarlos.",
+    "unsupported": "Este navegador no puede recibir avisos. Prueba con Chrome, Edge, Firefox o Safari actualizados.",
+    "denied": "Has bloqueado los avisos de KiraRoom en este navegador. Para permitirlos, toca el candado o el icono de ajustes junto a la dirección de la página, en Notificaciones elige «Permitir» y recarga la página. En el móvil también puedes hacerlo en los ajustes del teléfono: Notificaciones, y ahí KiraRoom o tu navegador.",
+    "dismissed": "No has dado permiso para los avisos. Vuelve a activar el interruptor y elige «Permitir»."
   },
   "helpPanel": {
     "open": "Ayuda y Copiloto",

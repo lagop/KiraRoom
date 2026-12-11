@@ -102,6 +102,7 @@ describe("PATCH /auth/password", () => {
         tokens: { accessToken: "a", refreshToken: "r", refreshExpiresIn: 60, expiresIn: 900, tokenType: "Bearer" },
       })),
       endSession: jest.fn(async () => undefined),
+      isAppSession: jest.fn(async () => false),
     };
     return { ctl: new AuthController(authService, {} as any, {} as any, noTurnstile(), noLimits()), authService };
   }
