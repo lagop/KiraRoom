@@ -61,6 +61,12 @@ function clientIp(req: Request | undefined): string | null {
   return req?.ip ?? req?.socket?.remoteAddress ?? null;
 }
 
+/** The caller's User-Agent: only a device label («iPhone · app») is kept from it. */
+function userAgentOf(req: Request | undefined): string | null {
+  const ua = req?.headers?.["user-agent"];
+  return typeof ua === "string" ? ua : null;
+}
+
 export const DISPOSABLE_EMAIL_MESSAGE =
   "No admitimos direcciones de email temporales. Usa el email que consultas a diario: ahí te llegarán los avisos del salón.";
 export const TOO_MANY_SIGNUPS_MESSAGE =
@@ -242,7 +248,7 @@ export class AuthController {
     if (await this.limits.signupAttempt(ip, normalizeEmail(registerDto.email))) {
       throw new HttpException(TOO_MANY_SIGNUPS_MESSAGE, HttpStatus.TOO_MANY_REQUESTS);
     }
-    return deliverSession(res, await this.authService.register(registerDto, { ip }));
+    return deliverSession(res, await this.authService.register(registerDto, { ip, userAgent: userAgentOf(req) }));
   }
 
   @Public()
@@ -262,7 +268,7 @@ export class AuthController {
     }
     let result: Awaited<ReturnType<AuthService["login"]>>;
     try {
-      result = await this.authService.login(loginDto, { ip });
+      result = await this.authService.login(loginDto, { ip, userAgent: userAgentOf(req) });
     } catch (err) {
       if (err instanceof UnauthorizedException) {
         const needsCaptcha = await this.limits.loginFailed(email, ip);
@@ -281,8 +287,15 @@ export class AuthController {
   @Throttle({ default: { ttl: 60_000, limit: 10 } }) // with the per-account lockout
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Finish a sign-in with a code from the authenticator app or a recovery code" })
-  async verifyTwoFactor(@Body() dto: TwoFactorVerifyDto, @Res({ passthrough: true }) res: Response) {
-    return deliverSession(res, await this.authService.completeTwoFactorLogin(dto.challenge, dto.code));
+  async verifyTwoFactor(
+    @Body() dto: TwoFactorVerifyDto,
+    @Res({ passthrough: true }) res: Response,
+    @Req() req?: Request,
+  ) {
+    return deliverSession(
+      res,
+      await this.authService.completeTwoFactorLogin(dto.challenge, dto.code, { userAgent: userAgentOf(req) }),
+    );
   }
 
   @AllowWithoutTwoFactor()
@@ -376,8 +389,10 @@ export class AuthController {
    * as after a password change, so the person who did it stays signed in.
    */
   private async renewSession(user: PanelUser, req: Request, res: Response) {
-    await this.authService.endSession(readRefreshCookie(req, cookieKindForRole(user.role)));
-    return deliverSession(res, await this.authService.sessionAfterSignInChange(user.id));
+    const ended = await this.authService.endSession(readRefreshCookie(req, cookieKindForRole(user.role)));
+    // The installed app stays the installed app (its long session).
+    const device = { userAgent: userAgentOf(req), app: ended?.longLived === true };
+    return deliverSession(res, await this.authService.sessionAfterSignInChange(user.id, device));
   }
 
   /**
@@ -409,7 +424,11 @@ export class AuthController {
       throw new ForbiddenException("No se puede cambiar la contraseña desde una sesión de soporte.");
     }
     const kind = cookieKindForRole(user.role);
-    const result = await this.authService.changeOwnPassword(user.id, dto.currentPassword, dto.newPassword);
+    const appSession = await this.authService.isAppSession(readRefreshCookie(req, kind));
+    const result = await this.authService.changeOwnPassword(user.id, dto.currentPassword, dto.newPassword, {
+      userAgent: userAgentOf(req),
+      app: appSession,
+    });
     // The session this browser had is over (tokenVersion); end its record too.
     await this.authService.endSession(readRefreshCookie(req, kind));
     return deliverSession(res, result);

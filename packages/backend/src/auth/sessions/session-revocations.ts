@@ -23,6 +23,12 @@ export interface SessionRevocation {
   userId?: string;
   /** A salon's client (the booking site's account). */
   clientId?: string;
+  /**
+   * One session (one device) of a panel user, ended from «Tus dispositivos»
+   * or the team screen: only the sockets opened with that session's access
+   * tokens close; the account's other devices stay connected.
+   */
+  sessionId?: string;
 }
 
 type Listener = (revocation: SessionRevocation) => void | Promise<void>;
@@ -43,7 +49,7 @@ class SessionRevocationBus {
    * ended the sessions is already saved.
    */
   revoke(revocation: SessionRevocation): void {
-    if (!revocation.userId && !revocation.clientId) return;
+    if (!revocation.userId && !revocation.clientId && !revocation.sessionId) return;
     for (const listener of this.listeners) {
       try {
         const done = listener(revocation);

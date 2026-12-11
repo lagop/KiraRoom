@@ -10,6 +10,8 @@ import { useTranslations } from "@/lib/use-translation";
 import { LanguageSwitcher } from "@/app/dashboard/components/language-switcher";
 import { AlertCircle } from "lucide-react";
 import { authStorage, endSupportTab, startSupportTab, updateSupportTab } from "@/lib/auth-storage";
+import { isStandaloneApp, postLoginPath } from "@/lib/installed-app";
+import { InstalledAppHead } from "@/components/installed-app/installed-app-head";
 
 function LoginPageContent() {
   const t = useTranslations();
@@ -80,7 +82,8 @@ function LoginPageContent() {
     if (typeof window !== "undefined") {
       authStorage().setItem("user", JSON.stringify(response.user));
     }
-    router.push("/dashboard");
+    // The installed app goes back to the Copilot it opened at.
+    router.push(postLoginPath(searchParams?.get("next"), isStandaloneApp()));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -112,6 +115,7 @@ function LoginPageContent() {
 
   return (
     <div className="min-h-screen flex">
+      <InstalledAppHead />
       {/* Left side - Branding */}
       <div className="hidden md:flex md:w-1/2 bg-purple-600 flex-col justify-center px-12 text-white">
         <div className="max-w-lg">

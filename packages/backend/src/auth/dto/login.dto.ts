@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { NormalizeEmail } from '../email-normalize';
 
 export class LoginDto {
@@ -32,4 +32,14 @@ export class LoginDto {
   @IsString()
   @MaxLength(4096)
   turnstileToken?: string;
+
+  /**
+   * Signed in from the installed app (the panel runs in display-mode:
+   * standalone): the session lasts JWT_APP_REFRESH_EXPIRES_IN (60 days),
+   * renewed on each use, instead of a browser's 7 days.
+   */
+  @ApiProperty({ required: false, description: 'Sign-in from the installed app (long session)' })
+  @IsOptional()
+  @IsBoolean()
+  app?: boolean;
 }

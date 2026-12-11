@@ -517,6 +517,17 @@ model AuthSession {
   expiresAt   DateTime
   revokedAt   DateTime?
   createdAt   DateTime  @default(now())
+  /// Signed in from the installed app (the PWA): lasts JWT_APP_REFRESH_EXPIRES_IN
+  /// (60 days by default), renewed on every refresh, instead of the browser's 7.
+  longLived   Boolean   @default(false)
+  /// What «Tus dispositivos» shows («iPhone · app», «Windows · Chrome»), from the User-Agent.
+  deviceLabel String?
+  /// The last refresh (the device was in use); null on rows from before it was kept.
+  lastUsedAt  DateTime?
+  /// The account's tokenVersion when it started: a later logout everywhere or
+  /// a new password ends it without touching this row, so the list leaves it
+  /// out. Null on rows from before it was kept.
+  tokenVersion Int?
 
   @@index([subjectId])
   @@index([expiresAt])

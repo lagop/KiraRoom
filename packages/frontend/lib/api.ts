@@ -1,6 +1,7 @@
 ﻿// Next.js API Client for Kira Room
 
 import type { PageContext, TaxRegime } from "@kira/shared";
+import { isStandaloneApp } from "./installed-app";
 import type { PublicSalonPage } from "./salon-seo";
 import type { WorkingHoursEntry } from "./weekly-schedule";
 import { requestBody } from "./time-off";
@@ -2870,6 +2871,8 @@ class ApiClient implements ApiClientInterface {
           password,
           ...(tenantSlug && { tenantSlug }),
           ...(turnstileToken && { turnstileToken }),
+          // From the installed app: a long session (60 days, renewed on use).
+          ...(isStandaloneApp() && { app: true }),
         }),
       },
     );

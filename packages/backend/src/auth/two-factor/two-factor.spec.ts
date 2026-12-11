@@ -314,7 +314,8 @@ describe("two-step verification on or off ends the other sessions", () => {
     const out: any = await c.twoFactorEnable(panelUser, { code: "123456" } as any, req as any, res as any);
     expect(out.recoveryCodes).toEqual(["a", "b"]);
     expect(authService.endSession).toHaveBeenCalledWith("old-refresh");
-    expect(authService.sessionAfterSignInChange).toHaveBeenCalledWith("u1");
+    // A new session for this device, the installed app's long one when it was (here, a browser).
+    expect(authService.sessionAfterSignInChange).toHaveBeenCalledWith("u1", expect.objectContaining({ app: false }));
     expect(res.cookie).toHaveBeenCalledWith(STAFF_REFRESH_COOKIE, "r2", expect.anything());
     expect(out.tokens).toMatchObject({ accessToken: "a2" });
     expect(out.tokens.refreshToken).toBeUndefined();
@@ -324,7 +325,8 @@ describe("two-step verification on or off ends the other sessions", () => {
     const { c, authService, res, req, panelUser } = controller();
     const out: any = await c.twoFactorDisable(panelUser, { password: "p", code: "123456" } as any, req as any, res as any);
     expect(out).toMatchObject({ enabled: false, tokens: { accessToken: "a2" } });
-    expect(authService.sessionAfterSignInChange).toHaveBeenCalledWith("u1");
+    // A new session for this device, the installed app's long one when it was (here, a browser).
+    expect(authService.sessionAfterSignInChange).toHaveBeenCalledWith("u1", expect.objectContaining({ app: false }));
   });
 
   it("a failed code starts no new session", async () => {

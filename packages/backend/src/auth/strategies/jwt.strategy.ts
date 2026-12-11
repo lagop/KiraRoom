@@ -26,6 +26,8 @@ export interface JwtPayload {
   impersonatorTv?: number;
   /** "access" on a session's access token (C11); see session-token.ts. */
   typ?: string;
+  /** The session (AuthSession.id) the token was issued for; absent on older tokens. */
+  sid?: string;
 }
 
 @Injectable()
@@ -138,6 +140,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         impersonatedBy: payload.impersonatedBy,
         impersonationId: payload.impersonationId,
         impersonatedTenantId: payload.impersonatedTenantId,
+        // This device's session, so «Tus dispositivos» can mark it.
+        ...(typeof payload.sid === 'string' && payload.sid ? { sessionId: payload.sid } : {}),
         // D15: the platform owner's 2FA, for SaasOwnerTwoFactorGuard and the
         // console (it sends her to set it up when it is required).
         ...(user.role === 'saas_owner' && {
