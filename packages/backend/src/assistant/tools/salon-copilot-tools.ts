@@ -165,6 +165,29 @@ export const COPILOT_TOOLS = [
     },
   },
 
+  // «Clienta actual» on the phone: the client in the chair right now,
+  // found by the clock and the agenda, not by a name typed in the chat.
+  {
+    name: 'get_current_client',
+    description:
+      "Return the client the professional is attending NOW: the appointment in progress (or the next one starting " +
+      'within 15 minutes) today, with what is booked for today (services, time, professional) and her file ' +
+      "(same as get_client_360: allergies and recent visits). Use it for '¿quién es mi clienta?', 'clienta actual', " +
+      "'¿qué le hago ahora?'. A `staff` user always gets her own; owner / admin get their own when they have a " +
+      'professional profile, or the professional given in professionalId. Without either, when several professionals ' +
+      'have a client now it returns them in `current` and you must ask which professional she means.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        professionalId: {
+          type: 'string',
+          description: 'Optional. Owner / admin only: whose current client. Not for `staff` (she only sees her own).',
+        },
+      },
+      required: [],
+    },
+  },
+
   // --------------------------------------------------------------------
   //  Sprint 13: the next-4 read tools from the RFC.
   // --------------------------------------------------------------------
@@ -465,6 +488,57 @@ export function copilotHelpSearch(query: unknown): Record<string, unknown> {
 /** find_client lists at most this many matches. */
 const FIND_CLIENT_MAX = 8;
 
+/** get_current_client also takes an appointment starting within this many minutes. */
+export const CURRENT_CLIENT_LOOKAHEAD_MINUTES = 15;
+
+/** The roles that may ask for any professional's current client. */
+const MANAGER_ROLES: CopilotRole[] = ['owner', 'admin', 'manager', 'saas_owner', 'receptionist'];
+
+/** "HH:MM" -> minutes since midnight; null when it is not a time. */
+export function clockToMinutes(value: string | null | undefined): number | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(value ?? '');
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  return h < 24 && min < 60 ? h * 60 + min : null;
+}
+
+function minutesToClock(minutes: number): string {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+type ClockedAppointment = { scheduledTime: string; endTime?: string | null; duration?: number | null; status: string };
+
+/**
+ * Today's appointments -> the ones going on now and the next one later
+ * today. "Now" is an appointment marked in progress, or one whose time has
+ * started and not ended; failing those, one starting within
+ * CURRENT_CLIENT_LOOKAHEAD_MINUTES. The latest started comes first (the
+ * client who just sat down, not the one finishing).
+ */
+export function pickCurrentAppointments<T extends ClockedAppointment>(
+  rows: T[],
+  nowMinutes: number,
+): { current: T[]; next: T | null } {
+  const timed = rows
+    .map((a) => {
+      const start = clockToMinutes(a.scheduledTime);
+      const end = clockToMinutes(a.endTime ?? null) ?? (start !== null ? start + Math.max(0, a.duration ?? 0) : null);
+      return { a, start, end };
+    })
+    .filter((x): x is { a: T; start: number; end: number } => x.start !== null && x.end !== null);
+  const running = timed
+    .filter(({ a, start, end }) => a.status === 'in_progress' || (start <= nowMinutes && nowMinutes < end))
+    .sort((x, y) => y.start - x.start)
+    .map((x) => x.a);
+  const upcoming = timed.filter(({ start }) => start > nowMinutes).sort((x, y) => x.start - y.start);
+  if (running.length > 0) return { current: running, next: upcoming[0]?.a ?? null };
+  const soon = upcoming.filter(({ start }) => start - nowMinutes <= CURRENT_CLIENT_LOOKAHEAD_MINUTES).map((x) => x.a);
+  return { current: soon, next: soon.length > 0 ? null : (upcoming[0]?.a ?? null) };
+}
+
 /** A staff account linked to no professional: nothing of anyone's, not the whole salon's. */
 const STAFF_NOT_LINKED = {
   error: 'forbidden',
@@ -506,6 +580,8 @@ export class SalonCopilotToolsService {
         return this.listServices(args, ctx);
       case 'get_client_360':
         return this.getClient360(args, ctx);
+      case 'get_current_client':
+        return this.getCurrentClient(args, ctx);
       case 'search_help':
         return copilotHelpSearch(args.query);
       case 'find_filling_opportunities':
@@ -931,6 +1007,120 @@ export class SalonCopilotToolsService {
       allergies: client.allergies,
       visits: allVisits,
       stats,
+    };
+  }
+
+  /**
+   * get_current_client: the appointment in progress now (or starting within
+   * CURRENT_CLIENT_LOOKAHEAD_MINUTES) for the caller's professional, today in
+   * the salon's time zone, and the file of its client (get_client_360's, with
+   * the same role rules). Deterministic: the clock and the agenda decide, not
+   * the model.
+   */
+  private async getCurrentClient(args: Record<string, unknown>, ctx: CopilotToolContext) {
+    const asked = typeof args.professionalId === 'string' && args.professionalId ? args.professionalId : null;
+    let professionalId: string | null;
+    if (ctx.role === 'staff') {
+      const own = await this.findStaffProfessionalId(ctx);
+      if (!own) return STAFF_NOT_LINKED;
+      if (asked && asked !== own) {
+        return { error: 'forbidden', message: 'No puedes ver la clienta de otro profesional.' };
+      }
+      professionalId = own;
+    } else if (MANAGER_ROLES.includes(ctx.role)) {
+      if (asked) {
+        const exists = await this.prisma.professional.findFirst({
+          where: { id: asked, tenantId: ctx.tenantId },
+          select: { id: true },
+        });
+        if (!exists) return { error: 'professional_not_found' };
+        professionalId = asked;
+      } else {
+        // Her own when she also attends clients; the whole salon otherwise.
+        professionalId = await this.findStaffProfessionalId(ctx);
+      }
+    } else {
+      return { error: 'forbidden', message: 'Esta consulta es para el equipo del salón.' };
+    }
+
+    const clock = await this.salonClock(ctx);
+    const dayStart = new Date(`${clock.today}T00:00:00.000Z`);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setUTCDate(dayStart.getUTCDate() + 1);
+    const rows = await this.prisma.appointment.findMany({
+      where: {
+        tenantId: ctx.tenantId,
+        isTest: false,
+        scheduledDate: { gte: dayStart, lt: dayEnd },
+        status: { in: ['confirmed', 'pending', 'in_progress'] },
+        ...(professionalId ? { professionalId } : {}),
+      },
+      orderBy: { scheduledTime: 'asc' },
+      select: {
+        id: true,
+        scheduledTime: true,
+        endTime: true,
+        duration: true,
+        status: true,
+        client: { select: { id: true, firstName: true } },
+        professional: { select: { id: true, firstName: true } },
+        serviceName: true,
+        service: { select: { id: true, name: true } },
+        services: {
+          select: { serviceName: true, service: { select: { id: true, name: true } } },
+          orderBy: VISIT_ROW_ORDER as any,
+        },
+      },
+    });
+
+    const { current, next } = pickCurrentAppointments(rows, clock.nowMinutes);
+    const now = minutesToClock(clock.nowMinutes);
+    const brief = (a: (typeof rows)[number]) => ({
+      appointmentId: a.id,
+      time: a.scheduledTime,
+      endTime: a.endTime,
+      status: a.status,
+      professional: a.professional ? { id: a.professional.id, firstName: a.professional.firstName } : null,
+      clientFirstName: a.client?.firstName ?? null,
+      services: visitServices(a).map((v) => v.name),
+    });
+
+    if (current.length === 0) {
+      return {
+        found: false,
+        now,
+        message: `No hay ninguna cita en curso ni que empiece en los próximos ${CURRENT_CLIENT_LOOKAHEAD_MINUTES} minutos.`,
+        ...(next ? { nextAppointment: brief(next) } : {}),
+      };
+    }
+    // The whole salon (a manager with no professional profile) and several
+    // professionals with a client now: ask whose, with the salon's current appointments.
+    if (!professionalId && new Set(current.map((a) => a.professional?.id)).size > 1) {
+      return {
+        found: false,
+        needsProfessional: true,
+        now,
+        message: 'Hay varias profesionales con clienta ahora: pregunta de cuál quiere saberlo.',
+        current: current.map(brief),
+      };
+    }
+
+    const appointment = current[0];
+    if (!appointment.client) return { found: false, now, message: 'La cita en curso no tiene clienta.' };
+    const startMinutes = clockToMinutes(appointment.scheduledTime) ?? clock.nowMinutes;
+    const startsLater = startMinutes > clock.nowMinutes && appointment.status !== 'in_progress';
+    const file: Record<string, unknown> = await this.getClient360({ clientId: appointment.client.id, maxVisits: 10 }, ctx);
+    // Today's visit is what is being done now, not part of her history.
+    const visits = Array.isArray(file.visits)
+      ? (file.visits as Array<{ id: string }>).filter((v) => v.id !== appointment.id)
+      : undefined;
+    return {
+      found: true,
+      now,
+      phase: startsLater ? 'starting_soon' : 'in_progress',
+      ...(startsLater ? { startsInMinutes: startMinutes - clock.nowMinutes } : {}),
+      today: brief(appointment),
+      client: visits ? { ...file, visits } : file,
     };
   }
 

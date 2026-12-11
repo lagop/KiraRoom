@@ -11,6 +11,7 @@ import {
   panelAccessText,
   passwordProblem,
 } from "@/lib/panel-access";
+import { MemberSessions } from "./member-sessions";
 
 interface PanelAccessBlockProps {
   professionalId: string;
@@ -97,6 +98,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
     <div className="mt-3 pt-3 border-t border-gray-100 text-sm">
       <p className="font-medium text-gray-700">Acceso al panel</p>
       <p className="text-xs text-gray-500">{panelAccessText(access)}</p>
+      {status === "active" && <MemberSessions professionalId={professionalId} name={name} />}
 
       {instructions && (
         <div className="mt-2 rounded-lg bg-green-50 p-3 text-xs text-green-900 space-y-2">

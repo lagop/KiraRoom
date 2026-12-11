@@ -27,6 +27,8 @@ export interface SocketIdentity {
   /** The token's session version (tv) and expiry (exp, seconds): see recheckSockets. */
   tokenVersion?: number;
   expiresAt?: number;
+  /** The session (device) the access token belongs to (its sid claim), when it says. */
+  sessionId?: string;
 }
 
 interface SocketWithAuth extends Socket {
@@ -80,6 +82,8 @@ export class NotificationsGateway
   async endSessions(revocation: SessionRevocation): Promise<void> {
     if (!this.server) return;
     if (revocation.userId) this.server.in(`user:${revocation.userId}`).disconnectSockets(true);
+    // One device signed out from «Tus dispositivos» or the team screen.
+    if (revocation.sessionId) this.server.in(`session:${revocation.sessionId}`).disconnectSockets(true);
   }
 
   /**
@@ -146,6 +150,7 @@ export class NotificationsGateway
     client.data = identity;
     client.join(`user:${identity.userId}`);
     client.join(`tenant:${identity.tenantId}`);
+    if (identity.sessionId) client.join(`session:${identity.sessionId}`);
   }
 
   /** The token's owner, if the token is valid and the account still active. */
@@ -165,9 +170,9 @@ export class NotificationsGateway
       return null;
     }
 
-    let payload: { sub?: string; role?: string; tv?: number; exp?: number };
+    let payload: { sub?: string; role?: string; tv?: number; exp?: number; sid?: string };
     try {
-      payload = verify(token, secret) as { sub?: string; role?: string; tv?: number; exp?: number };
+      payload = verify(token, secret) as { sub?: string; role?: string; tv?: number; exp?: number; sid?: string };
     } catch {
       this.logger.warn(`Socket ${client.id} refused: invalid token`);
       return null;
@@ -187,7 +192,13 @@ export class NotificationsGateway
     if (user.tenant?.blockedAt || user.tenant?.deletedAt) return null;
     // Same rule as JwtStrategy: a logged-out session gets no socket.
     if ((payload.tv ?? 0) !== user.tokenVersion) return null;
-    return { userId: user.id, tenantId: user.tenantId, tokenVersion: user.tokenVersion, expiresAt: payload.exp };
+    return {
+      userId: user.id,
+      tenantId: user.tenantId,
+      tokenVersion: user.tokenVersion,
+      expiresAt: payload.exp,
+      ...(typeof payload.sid === "string" && payload.sid ? { sessionId: payload.sid } : {}),
+    };
   }
 
   async handleDisconnect(client: SocketWithAuth) {

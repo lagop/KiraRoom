@@ -108,6 +108,8 @@ export class AssistantTierService {
       'find_client',
       'list_services',
       'get_client_360',
+      // «Clienta actual» (the quick button on the phone): the client in the chair now.
+      'get_current_client',
       'find_filling_opportunities',
       'get_low_stock',
       'get_no_show_history',

@@ -1701,6 +1701,9 @@
         "saas_impersonate_end": "Salida del modo soporte",
         "team_access_granted": "Acceso al panel dado a una profesional",
         "team_access_revoked": "Acceso al panel quitado a una profesional",
+        "auth_session_ended": "Sesión cerrada en un dispositivo desde «Tus dispositivos»",
+        "team_session_ended": "Sesión de una profesional cerrada en un dispositivo",
+        "team_sessions_ended": "Sesiones de una profesional cerradas en todos sus dispositivos",
         "team_password_reset": "Contraseña de una profesional cambiada por el salón",
         "team_deactivated": "Profesional desactivada",
         "team_reactivated": "Profesional reactivada",
@@ -3735,6 +3738,59 @@
     "hide_key": "Ocultar la clave",
     "provider_only_anthropic": "La recepcionista y el copiloto funcionan solo con Anthropic.",
     "stored_other_provider": "Lo guardado ({stored}) no es un modelo de Claude: ahora se usa {model}. Guarda para dejarlo así."
+  },
+  "copilotMobile": {
+    "quick_label": "Preguntas rápidas",
+    "quick": {
+      "next_appointment": {
+        "label": "¿Mi siguiente cita?",
+        "prompt": "¿Cuál es mi siguiente cita?"
+      },
+      "rest_of_today": {
+        "label": "¿Qué me queda hoy?",
+        "prompt": "¿Qué me queda hoy?"
+      },
+      "current_client": {
+        "label": "Clienta actual",
+        "prompt": "¿Quién es mi clienta actual y qué le hacemos hoy?"
+      }
+    },
+    "panel": "Panel",
+    "full_panel": "Abrir el panel completo",
+    "back_to_copilot": "Copiloto"
+  },
+  "installApp": {
+    "title": "Instala KiraRoom en tu móvil",
+    "android_text": "Ábrelo como una app, directo al Copiloto.",
+    "install": "Instalar",
+    "ios_before": "Toca",
+    "ios_share": "Compartir",
+    "ios_add": "Añadir a pantalla de inicio",
+    "dismiss": "Cerrar el aviso"
+  },
+  "deviceSessions": {
+    "title": "Tus dispositivos",
+    "body": "Dónde tienes la sesión abierta. Si pierdes el móvil o entraste en un ordenador que no es tuyo, cierra la sesión desde aquí.",
+    "empty": "No hay ninguna sesión abierta.",
+    "load_failed": "No se han podido cargar tus dispositivos.",
+    "this_device": "Este dispositivo",
+    "kind_app": "App instalada",
+    "kind_browser": "Navegador",
+    "last_used": "Último uso: {when}",
+    "sign_out": "Cerrar sesión",
+    "confirm_title": "¿Cerrar la sesión en {device}?",
+    "confirm_body": "Ese dispositivo tendrá que volver a entrar con la contraseña. Deja de funcionar en unos minutos como mucho.",
+    "confirm_current_title": "¿Cerrar la sesión en este dispositivo?",
+    "confirm_current_body": "Saldrás del panel y tendrás que volver a entrar con tu contraseña.",
+    "ended": "Sesión cerrada en {device}.",
+    "end_failed": "No se ha podido cerrar la sesión.",
+    "member_signed_in": "Con sesión abierta en:",
+    "member_none": "No tiene ninguna sesión abierta.",
+    "member_sign_out": "Cerrar sesión en sus dispositivos",
+    "member_confirm_title": "¿Cerrar la sesión de {name} en todos sus dispositivos?",
+    "member_confirm_body": "Saldrá del panel ahora en el móvil y en el ordenador. Conserva su acceso: podrá volver a entrar con su contraseña.",
+    "member_ended_one": "Sesión cerrada en 1 dispositivo.",
+    "member_ended_many": "Sesión cerrada en {count} dispositivos."
   },
   "copilot": {
     "title": "Copiloto del salón",
