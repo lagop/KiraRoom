@@ -51,3 +51,6 @@ e3468b53eeacf6d3f83e609ab1f19362e88b4feb:packages/backend/src/payments/services/
 
 # Fictitious key in a test that a failed refund never shows a key (the spec now builds it at runtime).
 96c9b5e00002aa1966b656b4ba15ac5d52bc9256:packages/backend/src/payments/online-refund.l2.spec.ts:stripe-access-token:166
+
+# Made-up client id in a support-assistant spec (replaced by a placeholder in the next commit).
+e5dfffe4d9da23f5a8c19d20f768cb2bffd428f8:packages/backend/src/help/support-assistant.service.spec.ts:generic-api-key:87
