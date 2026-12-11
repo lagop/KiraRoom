@@ -132,6 +132,8 @@ export class AssistantTierService {
     const all = [
       'send_message',
       'reschedule_appointment',
+      'create_appointment',
+      'cancel_appointment',
       'mark_no_show',
       'create_coupon',
       'close_waitlist_slot',

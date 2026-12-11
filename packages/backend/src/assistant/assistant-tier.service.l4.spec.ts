@@ -117,10 +117,12 @@ describe('AssistantTierService (L-4)', () => {
       const svc = new AssistantTierService(makePrisma({}) as any, makeFlags({ 't-1': PRO }) as any, makeConfig() as any);
       expect(await svc.allowedWriteTools('t-1')).toEqual([]);
     });
-    it('premium → 5 tools; a draft is not an action (Copilot audit M8)', async () => {
+    it('premium → 7 tools; a draft is not an action (Copilot audit M8)', async () => {
       const svc = new AssistantTierService(makePrisma({}) as any, makeFlags({ 't-1': PREMIUM }) as any, makeConfig() as any);
       const tools = await svc.allowedWriteTools('t-1');
-      expect(tools).toHaveLength(5);
+      expect(tools).toHaveLength(7);
+      expect(tools).toContain('create_appointment');
+      expect(tools).toContain('cancel_appointment');
       expect(tools).not.toContain('draft_follow_up_message');
       expect(tools).toContain('create_coupon');
       expect(tools).toContain('mark_no_show');

@@ -300,6 +300,72 @@ export function asSeenBy<T extends { professionalId?: string | null; professiona
   return { ...appointment, professional: colleagueProfessional(appointment.professional) };
 }
 
+/**
+ * Rolls back a dry run of createByStaff once the appointment is written in
+ * its transaction, carrying what would have been created.
+ */
+class StaffBookingDryRun extends Error {
+  constructor(readonly appointment: any) {
+    super("staff_booking_dry_run");
+  }
+}
+
+/** Which of the client's channels a notice would go by (her preferences, the salon's plan and connections). */
+export interface ClientNoticeChannels {
+  email: boolean;
+  sms: boolean;
+  /** Only from the salon's own WhatsApp number, when it is connected. */
+  whatsapp: boolean;
+}
+
+/**
+ * A panel booking as it would be made now (previewStaffBooking): the same
+ * checks as POST /appointments/staff, nothing written. Amounts in cents.
+ */
+export interface StaffBookingPreview {
+  client: { id: string | null; firstName: string; lastName: string; phone: string | null; isNew: boolean };
+  professional: { id: string; firstName: string; lastName: string };
+  /** The visit's professionals other than the main one (a service with a colleague). */
+  otherProfessionals: Array<{ id: string; firstName: string }>;
+  services: string[];
+  day: string;
+  time: string;
+  durationMinutes: number;
+  /** The status it starts in (a panel booking starts pending). */
+  status: string;
+  /** What the client pays, tax included. */
+  chargeTotalCents: number;
+  currency: string;
+  /** The señal recorded on the appointment, or null. */
+  depositCents: number | null;
+  /** The confirmation's channels; WhatsApp goes once the salon confirms a pending booking. */
+  notices: ClientNoticeChannels;
+}
+
+/** What cancelling an appointment now would do (previewCancellation). Amounts in cents. */
+export interface CancellationPreview {
+  appointmentId: string;
+  status: string;
+  client: { id: string | null; firstName: string; lastName: string };
+  professional: { id: string | null; firstName: string };
+  services: string[];
+  day: string;
+  time: string;
+  /** It has started or is over in the salon's clock. */
+  past: boolean;
+  /** Still held while the client pays online: not a booking yet. */
+  awaitingOnlinePayment: boolean;
+  /** Paid online and still held: given back on cancelling unless the salon keeps it. */
+  onlinePaidCents: number;
+  /** What cancelling gives back to the client (0 when the salon keeps it). */
+  refundCents: number;
+  /** Paid at the till: cancelling does not give it back. */
+  otherPaidCents: number;
+  notices: ClientNoticeChannels;
+  /** The freed slot is offered to the wait list (ahead, and not a test booking). */
+  offeredToWaitList: boolean;
+}
+
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
@@ -1276,7 +1342,7 @@ export class AppointmentsService {
    *   overlap is always refused; the past and the hours only an owner or
    *   manager may override, after confirming (allowOutsideHours).
    */
-  async createByStaff(dto: StaffBookingDto, user: AuthenticatedUser) {
+  async createByStaff(dto: StaffBookingDto, user: AuthenticatedUser, opts: { dryRun?: boolean } = {}) {
     const tenantId = user.tenantId;
     const manager = user.role === "owner" || user.role === "admin";
     let professionalId = dto.professionalId || undefined;
@@ -1416,7 +1482,9 @@ export class AppointmentsService {
                 ? { amountCents: Math.max(0, Math.round(Number(depositAmount ?? 0))) }
                 : undefined,
           },
-        );
+          // A dry run (previewStaffBooking) stops here: the transaction rolls
+          // back, nothing is kept and nobody is told.
+        ).then((created: any) => (opts.dryRun ? Promise.reject(new StaffBookingDryRun(created)) : created));
       },
       { timeout: 15_000 },
     );
@@ -1442,6 +1510,150 @@ export class AppointmentsService {
       select: { id: true },
     });
     return own?.id ?? null;
+  }
+
+  /**
+   * A panel booking as it would be made now, nothing written: createByStaff
+   * runs whole (who may book for whom, the services and the client of this
+   * salon, the hours, time off, overlaps and cleanup time of every
+   * professional of the visit, the price) and its transaction is rolled back
+   * once the appointment is in it. Refuses exactly as the real booking would.
+   * The copilot proposes a booking with this before the salon approves it,
+   * and the approval books through createByStaff itself, checked again.
+   */
+  async previewStaffBooking(dto: StaffBookingDto, user: AuthenticatedUser): Promise<StaffBookingPreview> {
+    let draft: any;
+    try {
+      await this.createByStaff(dto, user, { dryRun: true });
+    } catch (err) {
+      if (!(err instanceof StaffBookingDryRun)) throw err;
+      draft = err.appointment;
+    }
+    if (!draft) throw new Error("A dry run of a booking was not rolled back");
+
+    const tenantId = user.tenantId;
+    const rows = (dto.services ?? []).length ? dto.services! : [{ serviceId: dto.serviceId, professionalId: undefined }];
+    const [kept, catalog, others, basis] = await Promise.all([
+      // Rolled back: a client the booking would create is not there.
+      this.prisma.client.findFirst({ where: { id: draft.clientId, tenantId }, select: { id: true } }),
+      this.prisma.service.findMany({
+        where: { tenantId, id: { in: rows.map((r) => r.serviceId) } },
+        select: { id: true, name: true },
+      }),
+      this.prisma.professional.findMany({
+        where: {
+          tenantId,
+          id: {
+            in: rows
+              .map((r) => r.professionalId)
+              .filter((id): id is string => !!id && id !== draft.professionalId),
+          },
+        },
+        select: { id: true, firstName: true },
+      }),
+      this.chargeBasisOf(tenantId),
+    ]);
+    const priced = this.enrichAppointment({ ...draft, services: undefined }, basis);
+    const deposit = draft.depositRequired ? Math.round(Number(draft.depositAmount ?? 0)) : 0;
+    return {
+      client: {
+        id: kept ? draft.clientId : null,
+        firstName: draft.client?.firstName ?? "",
+        lastName: draft.client?.lastName ?? "",
+        phone: draft.client?.phone ?? null,
+        isNew: !kept,
+      },
+      professional: {
+        id: draft.professionalId,
+        firstName: draft.professional?.firstName ?? "",
+        lastName: draft.professional?.lastName ?? "",
+      },
+      otherProfessionals: others,
+      services: rows.map((r) => catalog.find((s) => s.id === r.serviceId)?.name ?? "Servicio"),
+      day: new Date(draft.scheduledDate).toISOString().slice(0, 10),
+      time: draft.scheduledTime,
+      durationMinutes: Number(draft.duration) || 0,
+      status: draft.status,
+      chargeTotalCents: Math.round(Number(priced.chargeTotal ?? 0)),
+      currency: draft.currency ?? "EUR",
+      depositCents: deposit > 0 ? deposit : null,
+      notices: await this.clientNoticeChannels(draft, "appointment_confirmed"),
+    };
+  }
+
+  /**
+   * What cancelling the appointment now would do, nothing changed: the same
+   * reach as the cancel route (a professional, only her own appointments)
+   * and the same transition table; what the client paid online that the
+   * cancellation gives back (unless the salon keeps it), what was paid at
+   * the till, who is told and whether the slot goes to the wait list.
+   */
+  async previewCancellation(
+    user: any,
+    id: string,
+    opts: { keepOnlinePayment?: boolean } = {},
+  ): Promise<CancellationPreview> {
+    const appointment = await this.findOne(user, id);
+    assertTransition(appointment.status as AppointmentStatus, AppointmentStatus.cancelled);
+
+    const timeZone = appointment.tenant?.timezone || "Europe/Madrid";
+    const day = new Date(appointment.scheduledDate).toISOString().slice(0, 10);
+    const time = clockOf(appointment.scheduledTime ?? "", timeZone) ?? appointment.scheduledTime;
+    const past = salonInstant(day, time || "00:00", timeZone).getTime() <= Date.now();
+    const onlinePaidCents =
+      (await this.onlinePayments?.refundableOnCancellation({ id: appointment.id, tenantId: appointment.tenantId })) ?? 0;
+    const rows = ((appointment.services ?? []) as any[]).filter((r) => r.status !== "cancelled");
+    const test = isTestBooking(appointment);
+    return {
+      appointmentId: appointment.id,
+      status: appointment.status,
+      client: {
+        id: appointment.clientId ?? null,
+        firstName: appointment.client?.firstName ?? "",
+        lastName: appointment.client?.lastName ?? "",
+      },
+      professional: { id: appointment.professionalId ?? null, firstName: appointment.professional?.firstName ?? "" },
+      services: rows.length
+        ? rows.map((r) => bookedServiceName(r, "Servicio"))
+        : [bookedServiceName(appointment, "Servicio")],
+      day,
+      time,
+      past,
+      awaitingOnlinePayment: !!appointment.paymentHoldUntil && !appointment.depositPaid,
+      onlinePaidCents,
+      refundCents: opts.keepOnlinePayment ? 0 : onlinePaidCents,
+      otherPaidCents: Math.max(0, Math.round(Number(appointment.amountPaid ?? 0)) - onlinePaidCents),
+      notices: test
+        ? { email: false, sms: false, whatsapp: false }
+        : await this.clientNoticeChannels(appointment, "appointment_cancelled"),
+      offeredToWaitList: !test && !past && !!appointment.serviceId && !!appointment.professionalId,
+    };
+  }
+
+  /**
+   * The channels a notice to the appointment's client would use: the same
+   * conditions the senders check (her details and preferences, the salon's
+   * plan for SMS, its own WhatsApp number connected).
+   */
+  private async clientNoticeChannels(
+    appointment: { tenantId: string; clientId?: string | null; client?: { email?: string | null; phone?: string | null } | null },
+    type: "appointment_confirmed" | "appointment_cancelled",
+  ): Promise<ClientNoticeChannels> {
+    const clientId = appointment.clientId;
+    if (!clientId) return { email: false, sms: false, whatsapp: false };
+    const email = !!appointment.client?.email && (await this.notificationsService.shouldSendNotification(clientId, type, "email"));
+    const sms =
+      !!appointment.client?.phone &&
+      (await this.notificationsService.shouldSendNotification(clientId, type, "sms")) &&
+      (await salonHasSmsNotices(this.featureFlags, appointment.tenantId, this.logger));
+    let whatsapp = false;
+    if (appointment.client?.phone && (await this.notificationsService.shouldSendNotification(clientId, type, "whatsapp"))) {
+      const conn = await (this.prisma as any).whatsAppConnection
+        ?.findUnique?.({ where: { tenantId: appointment.tenantId }, select: { isActive: true, phoneNumberId: true, authErrorAt: true } })
+        .catch(() => null);
+      whatsapp = !!conn?.isActive && !!conn.phoneNumberId && !conn.authErrorAt;
+    }
+    return { email, sms, whatsapp };
   }
 
   async findAll(user: any, filters?: AppointmentFiltersDto) {
