@@ -65,7 +65,7 @@ export function postLoginPath(next: string | null | undefined, standalone: boole
 /** Running as the installed app (display-mode: standalone, or iOS's navigator.standalone). */
 export function isStandaloneApp(): boolean {
   if (typeof window === "undefined") return false;
-  const iosStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const iosStandalone = (window.navigator as (Navigator & { standalone?: boolean }) | undefined)?.standalone === true;
   const media =
     typeof window.matchMedia === "function" &&
     (window.matchMedia("(display-mode: standalone)").matches ||
