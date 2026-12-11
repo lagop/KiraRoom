@@ -139,6 +139,36 @@ describe('AssistantService: limits and failures (Copilot audit M2, B5, B6)', () 
   });
 });
 
+describe('AssistantService: the screen she asks from (pageContext)', () => {
+  const PAGE = {
+    path: '/dashboard/appointments/0b7e2a52-5c1e-4c8e-9a51-0d8d3f0e1a2b',
+    screen: 'Ficha de cita',
+    appointmentId: '0b7e2a52-5c1e-4c8e-9a51-0d8d3f0e1a2b',
+  };
+
+  it('goes on the user turn only: same system prompt, raw question stored', async () => {
+    const { svc, llm, prisma } = setup({ overCap: false });
+    await svc.sendMessage(USER, { content: '¿Cómo cobro esto?' });
+    await svc.sendMessage(USER, { content: '¿Cómo cobro esto?', pageContext: PAGE });
+    const [plainPrompt, , , , plain] = llm.generateResponse.mock.calls[0];
+    const [prompt, , , , withPage] = llm.generateResponse.mock.calls[1];
+    expect(plainPrompt).toBe('¿Cómo cobro esto?');
+    // Byte-identical system prompt: the cached prefix does not move.
+    expect(withPage.systemPromptOverride).toBe(plain.systemPromptOverride);
+    expect(withPage.systemNotes).toBe(plain.systemNotes);
+    expect(withPage.tools).toEqual(plain.tools);
+    expect(prompt).toBe(
+      '(La persona está en la pantalla «Ficha de cita» (' + PAGE.path + '), id de la cita: ' + PAGE.appointmentId + '.)\n¿Cómo cobro esto?',
+    );
+    // What is stored is what she wrote.
+    const stored = prisma.assistantMessage.create.mock.calls
+      .map((c: any) => c[0].data)
+      .filter((d: any) => d.role === 'user')
+      .map((d: any) => d.content);
+    expect(stored).toEqual(['¿Cómo cobro esto?', '¿Cómo cobro esto?']);
+  });
+});
+
 describe('AssistantService: the conversation a message goes to', () => {
   it('uses the conversation the panel names, when it is the caller\'s', async () => {
     const { svc, prisma } = setup({ conversations: [conv(), conv({ id: 'c-2' })] });

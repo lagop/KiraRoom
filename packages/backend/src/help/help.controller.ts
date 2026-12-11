@@ -8,8 +8,9 @@ import { NotDuringSupport } from '../common/decorators/not-during-support.decora
 import { HELP_CATEGORIES } from './help-article';
 import { HELP_ARTICLES, helpArticle } from './help-articles';
 import { searchHelp } from './help-search';
+import { helpForPage } from './help-for-page';
 import { SupportAssistantService } from './support-assistant.service';
-import { SupportCaseDto, SupportChatDto } from './help.dto';
+import { SupportCaseDto, SupportChatDto, parsePageContext } from './help.dto';
 
 interface AuthedRequest {
   user: { id: string; tenantId: string; role: string; email?: string | null };
@@ -61,6 +62,15 @@ export class HelpController {
     return { results: searchHelp(HELP_ARTICLES, query, { limit: 8 }).map((h) => listed(h.article)) };
   }
 
+  /** The articles for the screen the person is on (the «?» panel), best first. */
+  @Get('for-page')
+  @ApiOperation({ summary: 'Help articles for a panel screen' })
+  forPage(@Req() req: AuthedRequest, @Query('path') path?: string) {
+    const p = typeof path === 'string' ? path.slice(0, 200) : '';
+    const { articles, matched } = helpForPage(HELP_ARTICLES, p, { role: req.user.role });
+    return { matched, articles: articles.map(listed) };
+  }
+
   /** A question for the support assistant; the panel sends the conversation so far. */
   @Post('assistant')
   @HttpCode(HttpStatus.OK)
@@ -68,7 +78,7 @@ export class HelpController {
   @Throttle({ default: { ttl: 60_000, limit: 20 } })
   @ApiOperation({ summary: 'Ask the support assistant' })
   ask(@Req() req: AuthedRequest, @Body() body: SupportChatDto) {
-    return this.support.ask(req.user, body.messages);
+    return this.support.ask(req.user, body.messages, parsePageContext(body.pageContext));
   }
 
   /** The case the assistant prepared, sent by the person to the KiraRoom team. */

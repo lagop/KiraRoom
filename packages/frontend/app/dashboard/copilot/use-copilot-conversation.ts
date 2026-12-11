@@ -20,6 +20,7 @@ import apiClient, {
   SendAssistantMessageDto,
 } from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
+import type { PageContext } from "@kira/shared";
 
 export interface ChatState {
   conversation: AssistantConversation | null;
@@ -32,7 +33,13 @@ export interface ChatState {
 const POLL_INTERVAL_MS = 1500;
 const POLL_TIMEOUT_MS = 60_000;
 
-export function useCopilotConversation() {
+/**
+ * `pageContext`: the screen the panel is open on (the «?» panel), sent with
+ * each question as a hint; the /dashboard/copilot page sends none.
+ */
+export function useCopilotConversation(pageContext?: PageContext | null) {
+  const pageContextRef = useRef(pageContext);
+  pageContextRef.current = pageContext;
   const user = getCurrentUser();
   const tenantId: string = user?.tenantId ?? '';
   const [state, setState] = useState<ChatState>({
@@ -182,7 +189,8 @@ export function useCopilotConversation() {
         messages: [...s.messages, optimisticUser],
       }));
       try {
-        const dto: SendAssistantMessageDto = { content: trimmed };
+        const screen = pageContextRef.current;
+        const dto: SendAssistantMessageDto = screen ? { content: trimmed, pageContext: screen } : { content: trimmed };
         const reply: AssistantSendResponse =
           await apiClient.sendAssistantMessage(state.conversation.id, dto);
         if ((reply as any).costCapReached) {

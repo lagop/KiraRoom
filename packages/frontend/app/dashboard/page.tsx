@@ -18,7 +18,6 @@ import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { formatCents, formatRate } from "@/lib/analytics-format";
 import { countKey, remainingToday } from "@/lib/home-dashboard";
 import { DeltaStatCard } from "./components/dashboard/delta-stat-card";
-import { CopilotFab } from "./copilot/copilot-fab";
 import { PendingConfirmationsWidget } from "./components/dashboard/pending-confirmations-widget";
 import { PendingPaymentsWidget } from "./components/dashboard/pending-payments-widget";
 import { ProfessionalAgenda } from "./components/dashboard/professional-agenda";
@@ -406,7 +405,6 @@ export default function DashboardPage() {
         </div>
       </div>
      </div>
-     <CopilotFab />
     </>
    );
 }

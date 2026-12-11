@@ -43,6 +43,14 @@ export interface HelpArticle {
   /** Who can do it: 'managers' = owner and admin only. Omitted = everyone. */
   audience?: 'managers' | 'owner';
   /**
+   * The panel screens it helps on, for the «?» panel (help-for-page.ts):
+   * route prefixes such as '/dashboard/pos' (that page and every page under
+   * it), with '*' for one segment of any value ('/dashboard/clients/*' = a
+   * client's file) and a trailing '$' for that page only. '/dashboard' alone
+   * is the home page only.
+   */
+  pages?: string[];
+  /**
    * The article. A small Markdown subset, nothing else: paragraphs separated
    * by a blank line, `## ` subheadings, `1. ` and `- ` lists, `**bold**`, and
    * links to panel screens as `[Citas](/dashboard/appointments)`.

@@ -1,6 +1,6 @@
 ﻿// Next.js API Client for Kira Room
 
-import type { TaxRegime } from "@kira/shared";
+import type { PageContext, TaxRegime } from "@kira/shared";
 import type { PublicSalonPage } from "./salon-seo";
 import type { WorkingHoursEntry } from "./weekly-schedule";
 import { requestBody } from "./time-off";
@@ -5826,8 +5826,17 @@ class ApiClient implements ApiClientInterface {
     return this.request(`/help/search?q=${encodeURIComponent(q)}`);
   }
 
-  async askSupportAssistant(messages: SupportChatMessage[]): Promise<SupportAssistantReply> {
-    return this.request(`/help/assistant`, { method: "POST", body: JSON.stringify({ messages }) });
+  /** The help articles for the screen the person is on (the «?» panel), best first. */
+  async getHelpForPage(path: string): Promise<{ matched: boolean; articles: HelpArticleSummary[] }> {
+    return this.request(`/help/for-page?path=${encodeURIComponent(path)}`);
+  }
+
+  /** pageContext: the screen the question is asked from (a hint for the assistant, never access). */
+  async askSupportAssistant(messages: SupportChatMessage[], pageContext?: PageContext | null): Promise<SupportAssistantReply> {
+    return this.request(`/help/assistant`, {
+      method: "POST",
+      body: JSON.stringify(pageContext ? { messages, pageContext } : { messages }),
+    });
   }
 
   async sendSupportCase(
@@ -7088,6 +7097,8 @@ export interface AssistantSendResponse {
 export interface SendAssistantMessageDto {
   content: string;
   conversationId?: string;
+  /** The screen the question is asked from (the «?» panel): a hint for the Copilot, never access. */
+  pageContext?: PageContext;
 }
 
 export interface CreateAssistantConversationDto {

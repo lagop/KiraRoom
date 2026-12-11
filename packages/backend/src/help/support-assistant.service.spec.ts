@@ -77,6 +77,28 @@ describe('SupportAssistantService.ask', () => {
     expect(options.systemPromptOverride).toContain('Salón Aurora');
   });
 
+  it('adds the screen to the question only: the system prompt stays byte-identical (prompt cache)', async () => {
+    const { service, llm } = make();
+    const question = [{ role: 'user' as const, content: '¿Qué es esto?' }];
+    await service.ask(USER, question);
+    await service.ask(USER, question, {
+      path: '/dashboard/clients/0b7e2a52-5c1e-4c8e-9a51-0d8d3f0e1a2b',
+      screen: 'Ficha de clienta',
+      clientId: '0b7e2a52-5c1e-4c8e-9a51-0d8d3f0e1a2b',
+    });
+    const [plainPrompt, , , , plain] = llm.generateResponse.mock.calls[0] as any[];
+    const [prompt, history, , , withPage] = llm.generateResponse.mock.calls[1] as any[];
+    expect(plainPrompt).toBe('¿Qué es esto?');
+    expect(withPage.systemPromptOverride).toBe(plain.systemPromptOverride);
+    expect(withPage.systemPromptOverride).not.toContain('Ficha de clienta');
+    expect(prompt).toBe(
+      '(La persona está en la pantalla «Ficha de clienta» (/dashboard/clients/0b7e2a52-5c1e-4c8e-9a51-0d8d3f0e1a2b), ' +
+        'id de la clienta: 0b7e2a52-5c1e-4c8e-9a51-0d8d3f0e1a2b.)\n¿Qué es esto?',
+    );
+    expect(prompt.split('\n')).toHaveLength(2);
+    expect(history).toEqual([]);
+  });
+
   it('search_help returns articles with their link, and the answer lists the ones it used', async () => {
     let toolResult: any;
     const { service } = make({

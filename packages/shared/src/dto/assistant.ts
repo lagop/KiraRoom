@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PageContextSchema } from './page-context';
 
 /**
  * DTOs for the staff-side Copilot (separate from the customer-side
@@ -21,6 +22,8 @@ export const SendAssistantMessageSchema = z.object({
   content: z.string().min(1, 'Message cannot be empty').max(4000),
   conversationId: z.string().optional(),
   sessionId: z.string().optional(),  // null/undefined = use the persistent thread
+  /** The screen the question was asked from: a hint for the model, never an authorization. */
+  pageContext: PageContextSchema.optional(),
 });
 export type SendAssistantMessageDto = z.infer<typeof SendAssistantMessageSchema>;
 

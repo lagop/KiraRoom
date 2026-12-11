@@ -14,6 +14,7 @@ export const GROUP_A_ARTICLES: HelpArticle[] = [
     category: 'primeros-pasos',
     title: 'Cómo configurar tu salón al empezar',
     summary: 'Los tres pasos que te pide KiraRoom la primera vez que entras: datos del salón, primer servicio y horarios.',
+    pages: ['/dashboard/onboarding', '/dashboard/settings/salon'],
     keywords: ['alta', 'empezar', 'asistente', 'configuración inicial', 'primer servicio', 'primer profesional', 'horario de apertura', 'logo'],
     audience: 'managers',
     body: `La primera vez que entras al panel, KiraRoom te guía con la pantalla «Vamos a configurar tu salón en 3 pasos». Cada paso se guarda con su botón y pasa solo al siguiente.
@@ -33,6 +34,7 @@ Estos pasos solo los ven la dirección del salón y los encargados. Los profesio
     category: 'primeros-pasos',
     title: 'Cómo completar las recomendaciones de «Optimiza tu salón»',
     summary: 'Qué es la lista de recomendaciones de la esquina del panel, cómo se marcan sus pasos y cómo recuperarla si la cierras.',
+    pages: ['/dashboard', '/dashboard/onboarding'],
     keywords: ['checklist', 'recomendaciones', 'pasos pendientes', 'más ajustes', 'cita de prueba', 'omitir', 'recuperar lista'],
     audience: 'managers',
     body: `Después de la configuración inicial, abajo a la derecha aparece **Optimiza tu salón**: recomendaciones para sacarle más partido a KiraRoom. En el inicio del panel se muestra abierta; en las demás pantallas, como un botón con el número de pasos pendientes.
@@ -58,6 +60,7 @@ Al pie de la lista, **Más ajustes** te lleva a [una pantalla](/dashboard/onboar
     category: 'primeros-pasos',
     title: 'Cómo traer tus servicios y tus citas de otro programa',
     summary: 'Importar desde un CSV o un Excel tus servicios y las citas pendientes de tu programa anterior, revisando antes lo que se va a guardar.',
+    pages: ['/dashboard/clients/import', '/dashboard/services'],
     keywords: ['importar', 'migrar', 'CSV', 'Excel', 'Booksy', 'Treatwell', 'Fresha', 'plantilla', 'cambiar de programa', 'agenda pendiente'],
     audience: 'managers',
     body: `Si vienes de otro programa, puedes traer a KiraRoom tus servicios y tu agenda pendiente sin apuntarlos a mano. Pulsa **Importar** en [Servicios](/dashboard/services) o en [Citas](/dashboard/appointments), o entra en [Importar](/dashboard/clients/import) y elige arriba **Servicios** o **Citas**.
@@ -82,6 +85,7 @@ Para las clientas, mira [cómo importar tus clientas](/dashboard/ayuda/importar-
     category: 'primeros-pasos',
     title: 'Cómo dejar el salón listo para la primera reserva online',
     summary: 'Lo que conviene revisar para que tus clientas puedan reservar desde tu página, y dónde está el enlace para compartirla.',
+    pages: ['/dashboard', '/dashboard/compartir'],
     keywords: ['página de reservas', 'reservar online', 'enlace', 'QR', 'huecos', 'primera cita', 'confirmar reservas', 'no salen horas'],
     audience: 'managers',
     body: `Tus clientas reservan desde tu página de reservas. Antes de compartirla, revisa estos puntos:
@@ -103,6 +107,7 @@ Si quieres un email cada vez que alguien reserve online, actívalo en [Seguridad
     category: 'agenda',
     title: 'Cómo crear una cita desde el panel',
     summary: 'Apuntar una cita a mano eligiendo clienta, servicios y una hora libre, desde el listado o desde el calendario.',
+    pages: ['/dashboard/appointments', '/dashboard'],
     keywords: ['nueva cita', 'dar cita', 'apuntar', 'agendar', 'reservar por teléfono', 'hueco libre', 'calendario', 'varios servicios'],
     body: `1. Ve a [Citas](/dashboard/appointments) y pulsa **Nueva cita**.
 2. **Clienta:** escribe su nombre y elígela de la lista. Si es nueva, créala antes en [Clientas](/dashboard/clients) con **Añadir clienta**.
@@ -124,6 +129,7 @@ Un profesional crea citas para sí mismo. Si quieres que también pueda darlas a
     category: 'agenda',
     title: 'Cómo mover una cita a otra hora, día o profesional',
     summary: 'Cambiar la hora o el profesional arrastrando en el calendario, o el día y la hora desde la ficha de la cita.',
+    pages: ['/dashboard/appointments'],
     keywords: ['cambiar hora', 'reprogramar', 'arrastrar', 'cambiar de día', 'otro profesional', 'editar cita', 'aplazar', 'reagendar'],
     body: `## Arrastrando en el calendario
 1. En [Citas](/dashboard/appointments), cambia a la vista **Calendario** y busca el día.
@@ -146,6 +152,7 @@ Al cambiar el día o la hora de una cita, KiraRoom avisa a la clienta del cambio
     category: 'agenda',
     title: 'Cómo cancelar una cita o marcar que no se presentó',
     summary: 'Los cambios de estado de una cita: confirmar, empezar, completar, cancelar y «No se presentó».',
+    pages: ['/dashboard/appointments', '/dashboard/appointments/*'],
     keywords: ['anular', 'no show', 'falta', 'no vino', 'completar', 'confirmar', 'estado de la cita', 'devolver pago'],
     body: `Los botones de estado están en cada fila del listado de [Citas](/dashboard/appointments) y arriba en la ficha de la cita. Solo aparecen los que sirven para el estado en que está.
 
@@ -166,6 +173,7 @@ Una cita cancelada queda en el historial de la clienta. Si una cita se apuntó p
     category: 'agenda',
     title: 'Cómo poner el horario del salón y el de cada profesional',
     summary: 'Días y horas de apertura del salón y horario semanal de cada profesional, con jornada partida.',
+    pages: ['/dashboard/settings$', '/dashboard/professionals'],
     keywords: ['horario de apertura', 'turnos', 'jornada partida', 'cerrar a mediodía', 'días libres', 'tramos', 'horario semanal', 'apertura'],
     audience: 'managers',
     body: `Para reservar online solo se ofrecen huecos cuando abre el salón y trabaja el profesional.
@@ -192,6 +200,7 @@ Un profesional sin horario se puede reservar a cualquier hora en que abre el sal
     category: 'agenda',
     title: 'Cómo cerrar el salón un festivo o por vacaciones',
     summary: 'Marcar los días u horas en que el salón no abre para que nadie pueda reservar en ese tiempo.',
+    pages: ['/dashboard/settings/cierres'],
     keywords: ['festivo', 'vacaciones', 'cierre', 'Navidad', 'fiesta local', 'reforma', 'bloquear agenda', 'días cerrados'],
     audience: 'managers',
     body: `1. Ve a [Cierres y festivos](/dashboard/settings/cierres), dentro de Ajustes.
@@ -215,6 +224,7 @@ Para el día libre o las vacaciones de una sola persona del equipo, mira [vacaci
     category: 'agenda',
     title: 'Cómo ver las citas en Google Calendar, Apple o Outlook',
     summary: 'Suscribirte a la agenda del salón o de cada profesional desde tu app de calendario con un enlace privado.',
+    pages: ['/dashboard/settings/calendar-feeds'],
     keywords: ['ics', 'sincronizar', 'calendario del móvil', 'suscribirse', 'iPhone', 'enlace privado', 'agenda personal', 'Calendarios'],
     audience: 'managers',
     body: `En [Calendarios](/dashboard/settings/calendar-feeds), dentro de Ajustes, tienes enlaces privados para suscribirte a la agenda desde Google Calendar, Apple Calendar u Outlook:
@@ -238,6 +248,7 @@ Quien tenga un enlace puede ver esas citas, así que no los compartas. Si uno ha
     category: 'cuenta',
     title: 'Qué incluye cada plan de KiraRoom',
     summary: 'Esencial, Pro y Empresa: precio y qué tiene cada uno, y cómo funciona la prueba de 14 días.',
+    pages: ['/dashboard/billing$', '/dashboard/multi-location'],
     keywords: ['precio', 'tarifa', 'Esencial', 'Pro', 'Empresa', 'prueba gratis', 'cuánto cuesta', 'límite de profesionales'],
     body: `Los tres planes tienen clientas y citas ilimitadas. Los precios son finales, sin impuestos añadidos.
 
@@ -274,6 +285,7 @@ El plan se contrata en [Plan y suscripción](/dashboard/billing), solo desde la 
     category: 'cuenta',
     title: 'Cómo contratar o cambiar de plan y cambiar la tarjeta',
     summary: 'Elegir plan, subir o bajar de plan, cambiar la tarjeta y descargar los recibos de tu suscripción a KiraRoom.',
+    pages: ['/dashboard/billing$'],
     keywords: ['suscripción', 'pagar', 'subir de plan', 'bajar de plan', 'método de pago', 'tarjeta', 'recibos', 'Stripe', 'facturas de KiraRoom'],
     audience: 'owner',
     body: `Todo lo de tu suscripción está en [Plan y suscripción](/dashboard/billing), dentro de Ajustes. Solo lo ve la cuenta de la dirección del salón, que es quien paga.
@@ -298,6 +310,7 @@ En **Métodos de pago y datos de facturación**, pulsa **Gestionar en Stripe** p
     category: 'cuenta',
     title: 'Cómo cancelar la suscripción',
     summary: 'Qué pasa al cancelar, hasta cuándo mantienes todo y cómo anular la cancelación o reactivar el plan.',
+    pages: ['/dashboard/billing$'],
     keywords: ['darse de baja', 'dar de baja', 'anular', 'modo lectura', 'reactivar', 'exportar datos', 'dejar KiraRoom'],
     audience: 'owner',
     body: `1. Ve a [Plan y suscripción](/dashboard/billing), dentro de Ajustes.
@@ -319,6 +332,7 @@ Solo la dirección del salón puede cancelar o reactivar la suscripción; el res
     category: 'cuenta',
     title: 'Cómo activar la verificación en dos pasos',
     summary: 'Proteger tu cuenta con un código del móvil al entrar, guardar los códigos de recuperación y cambiar la contraseña.',
+    pages: ['/dashboard/settings/seguridad'],
     keywords: ['seguridad', '2FA', 'código', 'app de autenticación', 'Google Authenticator', 'códigos de recuperación', 'contraseña', 'móvil perdido'],
     body: `Con la verificación en dos pasos, al entrar se te pide la contraseña y un código de tu móvil: aunque alguien conozca tu contraseña, no podrá entrar. Cada persona del equipo la activa en su propia cuenta.
 
@@ -340,6 +354,7 @@ En la misma pantalla, en **Cambiar contraseña**, escribe la actual y la nueva d
     category: 'cuenta',
     title: 'Cómo avisar de un problema o pedir ayuda a soporte',
     summary: 'Enviar un reporte desde el panel y decidir si el equipo de soporte de KiraRoom puede entrar en tu panel para ayudarte.',
+    pages: ['/dashboard/settings/seguridad', '/dashboard/ayuda'],
     keywords: ['bug', 'error', 'fallo', 'incidencia', 'no funciona', 'soporte técnico', 'acceso de soporte', 'contactar', 'asistente', 'ayuda'],
     body: `## Reportar un problema
 1. Abajo del menú lateral, pulsa **Reportar bug**.

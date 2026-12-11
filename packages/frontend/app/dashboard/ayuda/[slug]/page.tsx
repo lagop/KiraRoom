@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import apiClient from "@/lib/api";
-import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
-import { HelpArticleFull, audienceLabel, helpSections, plansLabel } from "@/lib/help";
+import { HelpArticleFull } from "@/lib/help";
+import { HelpArticleContent } from "../article-content";
 
 /** One help article, its sections, who has it, and the articles next to it. */
 export default function HelpArticlePage({ params }: { params: { slug: string } }) {
@@ -25,9 +25,6 @@ export default function HelpArticlePage({ params }: { params: { slug: string } }
     };
   }, [params.slug]);
 
-  const plans = article ? plansLabel(article.plans) : null;
-  const audience = article ? audienceLabel(article.audience) : null;
-
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <Link href="/dashboard/ayuda" className="inline-flex items-center gap-1 text-sm font-medium text-violet-700 hover:underline">
@@ -45,22 +42,7 @@ export default function HelpArticlePage({ params }: { params: { slug: string } }
       {article && (
         <>
           <article className="rounded-xl border border-gray-200 bg-white p-6">
-            <h1 className="text-2xl font-bold text-gray-900">{article.title}</h1>
-            <p className="mt-1 text-gray-600">{article.summary}</p>
-            {(plans || audience) && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {plans && <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">{plans}</span>}
-                {audience && <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{audience}</span>}
-              </div>
-            )}
-            <div className="mt-5 space-y-5 text-gray-800">
-              {helpSections(article.body).map((s, i) => (
-                <section key={i}>
-                  {s.heading && <h2 className="mb-2 text-lg font-semibold text-gray-900">{s.heading}</h2>}
-                  {s.text && <ChatMarkdownText links text={s.text} className="space-y-3 text-[15px] leading-relaxed break-words" />}
-                </section>
-              ))}
-            </div>
+            <HelpArticleContent article={article} />
           </article>
 
           <div className="flex flex-col gap-3 rounded-xl border border-violet-200 bg-violet-50 p-5 sm:flex-row sm:items-center sm:justify-between">

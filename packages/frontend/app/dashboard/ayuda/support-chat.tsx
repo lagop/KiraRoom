@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Loader2, Send, LifeBuoy, CheckCircle2 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
@@ -10,6 +10,7 @@ import {
   SupportChatMessage,
   supportHistory,
 } from "@/lib/help";
+import type { PageContext } from "@kira/shared";
 
 /** The conversation survives going to an article and back (this tab only). */
 const STORAGE_KEY = "kira-support-chat-v1";
@@ -97,11 +98,20 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
   );
 }
 
+interface SupportChatProps {
+  /** The screen the person is on, sent with each question (the «?» panel). */
+  pageContext?: PageContext | null;
+  /** Inside the «?» panel: no card of its own, the panel scrolls. */
+  compact?: boolean;
+}
+
 /**
  * The support assistant: answers from the help articles and, when they do
- * not, prepares a case the person sends to the KiraRoom team herself.
+ * not, prepares a case the person sends to the KiraRoom team herself. The
+ * same conversation in Ayuda and in the «?» panel (this tab's sessionStorage).
  */
-export function SupportChat() {
+export function SupportChat({ pageContext = null, compact = false }: SupportChatProps = {}) {
+  const inputId = useId();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -138,7 +148,7 @@ export function SupportChat() {
     setBusy(true);
     setError("");
     try {
-      const res = await apiClient.askSupportAssistant(supportHistory(next));
+      const res = await apiClient.askSupportAssistant(supportHistory(next), pageContext);
       setTurns([...next, { role: "assistant", content: res.reply, supportCase: res.supportCase }]);
     } catch (err) {
       setError((err as Error)?.message || "No he podido responder. Prueba otra vez en un momento.");
@@ -153,11 +163,17 @@ export function SupportChat() {
   };
 
   return (
-    <section id="asistente" className="rounded-xl border border-gray-200 bg-white p-5">
+    <section
+      id={compact ? undefined : "asistente"}
+      aria-labelledby={`${inputId}-title`}
+      className={compact ? "" : "rounded-xl border border-gray-200 bg-white p-5"}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Pregunta al asistente</h2>
-          <p className="mt-0.5 text-sm text-gray-600">
+          <h2 id={`${inputId}-title`} className={compact ? "text-base font-semibold text-gray-900" : "text-lg font-semibold text-gray-900"}>
+            Pregunta al asistente
+          </h2>
+          <p className={compact ? "mt-0.5 text-xs text-gray-600" : "mt-0.5 text-sm text-gray-600"}>
             Responde con los artículos de ayuda a cualquier hora. Si no lo resuelve, te prepara el caso para el equipo de KiraRoom.
           </p>
         </div>
@@ -172,7 +188,7 @@ export function SupportChat() {
         )}
       </div>
 
-      <div className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto" aria-live="polite">
+      <div className={compact ? "mt-3 space-y-3" : "mt-4 max-h-[28rem] space-y-3 overflow-y-auto"} aria-live="polite">
         {turns.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
@@ -214,11 +230,11 @@ export function SupportChat() {
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       <form onSubmit={onSubmit} className="mt-4 flex gap-2">
-        <label htmlFor="support-question" className="sr-only">
+        <label htmlFor={inputId} className="sr-only">
           Tu pregunta
         </label>
         <input
-          id="support-question"
+          id={inputId}
           value={input}
           maxLength={2000}
           onChange={(e) => setInput(e.target.value)}
