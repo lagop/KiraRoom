@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import apiClient, { getToken } from "./api";
 
-// Import translation files directly
-import esTranslations from "../messages/es.json";
-import enTranslations from "../messages/en.json";
+import { getTranslation, salonLanguage, translatorFor } from "./translate";
+
+// The lookup itself lives in ./translate (no browser in it, so server
+// components can use it too); these stay importable from here.
+export { salonLanguage, translatorFor };
 
 /**
  * Which source should supply the UI language, without doing any I/O.
@@ -42,54 +44,6 @@ export function resolveLanguageSource(
   // what caused the login reload loop.
   if (!hasToken) return { kind: "default" };
   return { kind: "fetch" };
-}
-
-type Translations = Record<string, any>;
-
-const translations: Record<string, Translations> = {
-  es: esTranslations,
-  en: enTranslations,
-};
-
-// Simple translation function
-function getTranslation(
-  language: string,
-  key: string,
-  params?: Record<string, any>,
-): string {
-  const keys = key.split(".");
-  let value: any = translations[language] ?? translations.es;
-
-  for (const k of keys) {
-    value = value?.[k];
-    if (value === undefined) break;
-  }
-
-  if (typeof value !== "string") {
-    return key; // Return key if translation not found
-  }
-
-  if (params) {
-    return value.replace(/\{(\w+)\}/g, (_, param) =>
-      String(params[param] ?? `{${param}}`),
-    );
-  }
-
-  return value;
-}
-
-/**
- * A translator in a fixed language, for pages that speak the salon's
- * language whoever visits (its public page, widget, error page): never the
- * visitor's panel language from localStorage. Anything but "en" is Spanish.
- */
-export function salonLanguage(language: string | null | undefined): "es" | "en" {
-  return language === "en" ? "en" : "es";
-}
-
-export function translatorFor(language: string | null | undefined) {
-  const lang = salonLanguage(language);
-  return (key: string, params?: Record<string, any>) => getTranslation(lang, key, params);
 }
 
 export function useTranslations() {

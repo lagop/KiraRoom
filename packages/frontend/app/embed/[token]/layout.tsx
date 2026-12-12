@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageText as t } from "@/lib/translate";
 
 /**
  * The widget's page inside the salon's iframe. It inherited the root
@@ -7,7 +8,7 @@ import type { Metadata } from "next";
  * salon's page that should be found, not its widget.
  */
 export const metadata: Metadata = {
-  title: "Reservar cita",
+  title: t("publicPages.widget.defaultTitle"),
   robots: { index: false, follow: false },
 };
 

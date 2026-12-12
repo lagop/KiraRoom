@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Check, AlertCircle, MailX } from "lucide-react";
+import { RichText, bold } from "@/components/rich-text";
+import { publicPageText as t } from "@/lib/translate";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -72,31 +74,26 @@ export default function UnsubscribePage() {
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
         <h1 className="font-semibold">
-          {error === "invalid" ? "Enlace no válido" : "Algo ha fallado"}
+          {error === "invalid" ? t("publicPages.common.invalidLink") : t("publicPages.common.somethingFailed")}
         </h1>
         <p className="text-sm text-gray-500">
-          {error === "invalid"
-            ? "Comprueba que has abierto el enlace completo del email. Si sigue fallando, responde al email y pide que no te envíen más."
-            : "Inténtalo de nuevo en un momento."}
+          {error === "invalid" ? t("publicPages.unsubscribe.invalidHelp") : t("publicPages.common.tryAgainSoon")}
         </p>
       </>,
     );
   }
 
   if (!info) {
-    return shell(<p className="text-sm text-gray-500">Cargando…</p>);
+    return shell(<p className="text-sm text-gray-500">{t("publicPages.common.loading")}</p>);
   }
 
   if (done) {
     return shell(
       <>
         <Check className="w-12 h-12 text-green-600 mx-auto" />
-        <h1 className="text-xl font-semibold">Te has dado de baja</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.unsubscribe.doneTitle")}</h1>
         <p className="text-sm text-gray-600">
-          {info.salonName} no te enviará más emails de promociones ni recordatorios para volver a
-          reservar a {info.email}. Seguirás
-          recibiendo los avisos de las citas que reserves, como las confirmaciones y los
-          recordatorios del día antes.
+          {t("publicPages.unsubscribe.doneBody", { salon: info.salonName, email: info.email })}
         </p>
       </>,
     );
@@ -105,12 +102,13 @@ export default function UnsubscribePage() {
   return shell(
     <>
       <MailX className="w-10 h-10 text-gray-500 mx-auto" />
-      <h1 className="text-xl font-semibold">¿Dejar de recibir promociones?</h1>
+      <h1 className="text-xl font-semibold">{t("publicPages.unsubscribe.askTitle")}</h1>
       <p className="text-sm text-gray-600">
-        Dejarás de recibir los emails de promociones, novedades y recordatorios para volver a
-        reservar de{" "}
-        <strong>{info.salonName}</strong> en {info.email}. Los avisos de tus citas seguirán
-        llegando.
+        <RichText
+          text={t("publicPages.unsubscribe.askBody")}
+          params={{ salon: info.salonName, email: info.email }}
+          marks={bold}
+        />
       </p>
       <button
         type="button"
@@ -118,7 +116,7 @@ export default function UnsubscribePage() {
         disabled={sending}
         className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
       >
-        {sending ? "Un momento…" : "Darme de baja"}
+        {sending ? t("publicPages.common.oneMoment") : t("publicPages.unsubscribe.button")}
       </button>
     </>,
   );

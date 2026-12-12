@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Check, AlertCircle, MailX } from "lucide-react";
+import { publicPageText as t } from "@/lib/translate";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -61,29 +62,26 @@ export default function TipsUnsubscribePage() {
     return shell(
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
-        <h1 className="font-semibold">{error === "invalid" ? "Enlace no válido" : "Algo ha fallado"}</h1>
+        <h1 className="font-semibold">
+          {error === "invalid" ? t("publicPages.common.invalidLink") : t("publicPages.common.somethingFailed")}
+        </h1>
         <p className="text-sm text-gray-500">
-          {error === "invalid"
-            ? "Comprueba que has abierto el enlace completo del email. Si sigue fallando, responde al email y pide que no te enviemos más consejos."
-            : "Inténtalo de nuevo en un momento."}
+          {error === "invalid" ? t("publicPages.tipsUnsubscribe.invalidHelp") : t("publicPages.common.tryAgainSoon")}
         </p>
       </>,
     );
   }
 
   if (!loaded && !done) {
-    return shell(<p className="text-sm text-gray-500">Cargando…</p>);
+    return shell(<p className="text-sm text-gray-500">{t("publicPages.common.loading")}</p>);
   }
 
   if (done) {
     return shell(
       <>
         <Check className="w-12 h-12 text-green-600 mx-auto" />
-        <h1 className="text-xl font-semibold">No te enviaremos más consejos</h1>
-        <p className="text-sm text-gray-600">
-          Seguirás recibiendo los emails necesarios de tu cuenta, como las facturas de KiraRoom, los avisos de tu
-          suscripción y los de las reservas de tu salón.
-        </p>
+        <h1 className="text-xl font-semibold">{t("publicPages.tipsUnsubscribe.doneTitle")}</h1>
+        <p className="text-sm text-gray-600">{t("publicPages.tipsUnsubscribe.doneBody")}</p>
       </>,
     );
   }
@@ -91,18 +89,15 @@ export default function TipsUnsubscribePage() {
   return shell(
     <>
       <MailX className="w-10 h-10 text-gray-500 mx-auto" />
-      <h1 className="text-xl font-semibold">¿Dejar de recibir consejos de KiraRoom?</h1>
-      <p className="text-sm text-gray-600">
-        No te enviaremos más consejos para poner en marcha tu salón durante la prueba. Los emails necesarios de tu cuenta
-        seguirán llegando.
-      </p>
+      <h1 className="text-xl font-semibold">{t("publicPages.tipsUnsubscribe.askTitle")}</h1>
+      <p className="text-sm text-gray-600">{t("publicPages.tipsUnsubscribe.askBody")}</p>
       <button
         type="button"
         onClick={unsubscribe}
         disabled={sending}
         className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
       >
-        {sending ? "Un momento…" : "Darme de baja"}
+        {sending ? t("publicPages.common.oneMoment") : t("publicPages.unsubscribe.button")}
       </button>
     </>,
   );

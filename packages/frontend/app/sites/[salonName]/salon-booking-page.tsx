@@ -461,7 +461,7 @@ export default function SalonBookingPage({
         console.error("Error fetching available slots:", error);
         toast({
           title: "Error",
-          description: "No se pudieron cargar los horarios disponibles",
+          description: t("publicPages.salonSite.slotsFailed"),
           variant: "destructive",
         });
       } finally {
@@ -1114,7 +1114,7 @@ export default function SalonBookingPage({
                       {priceOnRequest(service.price)
                         ? t("sites.priceOnRequest")
                         : formatPrice(service.price, salonData.currency)}{" "}
-                      ({service.duration} min)
+                      {t("publicPages.salonSite.minutesInBrackets", { n: service.duration })}
                     </option>
                   ))}
                 </select>
