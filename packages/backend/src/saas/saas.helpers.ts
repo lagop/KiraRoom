@@ -14,7 +14,7 @@ import {
   TRIAL_DAYS,
 } from "./saas.constants";
 import type { Tenant } from "@prisma/client";
-import { RESERVED_SUBDOMAINS } from "@kira/shared";
+import { countryPackOf, DEFAULT_COUNTRY, RESERVED_SUBDOMAINS } from "@kira/shared";
 import { newSalonFiscalSettings } from "../invoices/salon-tax-settings";
 
 /** Read an "active" (non-soft-deleted) tenant by id. */
@@ -268,6 +268,10 @@ async function createTenantAndUserOnTx(
   finalOwnerRole: "saas_owner" | "owner" | "admin" | "staff" | "client",
   passwordHash: string,
 ): Promise<CreateTenantWithOwnerResult> {
+  // The country as given (the console can name one with no pack yet), and the
+  // pack that says what a salon there starts with.
+  const country = input.country ?? DEFAULT_COUNTRY;
+  const pack = countryPackOf(country);
   const tenant = await tx.tenant.create({
     data: {
       name: input.name,
@@ -283,9 +287,9 @@ async function createTenantAndUserOnTx(
       city: input.city ?? null,
       state: input.state ?? null,
       postalCode: input.postalCode ?? null,
-      country: input.country ?? "ES",
-      timezone: input.timezone ?? "Europe/Madrid",
-      currency: input.currency ?? "EUR",
+      country,
+      timezone: input.timezone ?? pack.defaultTimezone,
+      currency: input.currency ?? pack.currency,
       language: finalLanguage,
       plan: (input.plan as any),
       subscriptionStatus: "trialing",
@@ -298,7 +302,7 @@ async function createTenantAndUserOnTx(
       // Canaries starts on IGIC 7 %, one in Ceuta or Melilla on IPSI (audit 7
       // N6), from its address or, with none yet, a Canary timezone.
       fiscalSettings: newSalonFiscalSettings(
-        { street: input.street, city: input.city, state: input.state, postalCode: input.postalCode, country: input.country ?? "ES" },
+        { street: input.street, city: input.city, state: input.state, postalCode: input.postalCode, country },
         input.timezone,
       ) as any,
       rebookingSettings: { ...NEW_SALON_REBOOKING_SETTINGS },
