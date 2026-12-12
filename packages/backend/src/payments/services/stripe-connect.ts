@@ -13,6 +13,7 @@
  * Pure, so it is tested without Stripe (stripe-connect.spec.ts).
  */
 import type Stripe from 'stripe';
+import { countryPackOf, DEFAULT_COUNTRY, isSupportedCountry } from '@kira/shared';
 
 /** Where a salon stands with its connection, in the terms the panel shows. */
 export type ConnectState =
@@ -138,7 +139,9 @@ function usableWebsite(url: string | null): string | undefined {
  * responsibilities cannot be changed once set.
  */
 export function connectAccountParams(t: ConnectTenantIdentity): ConnectAccountV2Params {
-  const country = (t.country || 'ES').toLowerCase();
+  const country = (t.country || DEFAULT_COUNTRY).toLowerCase();
+  // The account's currency and language, for a country we have a pack for.
+  const pack = isSupportedCountry(country) ? countryPackOf(country) : null;
   const url = usableWebsite(t.website);
   const name = t.legalName || t.name;
   return {
@@ -154,7 +157,7 @@ export function connectAccountParams(t: ConnectTenantIdentity): ConnectAccountV2
       merchant: { capabilities: { card_payments: { requested: true } }, mcc: '7230' },
     },
     defaults: {
-      ...(country === 'es' ? { currency: 'eur', locales: ['es-ES'] } : {}),
+      ...(pack ? { currency: pack.currency.toLowerCase(), locales: [pack.locale] } : {}),
       responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
       profile: { doing_business_as: t.name, ...(url ? { business_url: url } : {}) },
     },

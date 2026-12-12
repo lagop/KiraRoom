@@ -153,6 +153,20 @@ describe('plan: who has to pay, and how much', () => {
     expect(await build({ client: { id: 'c1' }, visits: 3 }).service.plan(TENANT, { serviceId: 's1', clientInfo: { email: 'lucia@mail.test' } })).toMatchObject({ kind: 'deposit' });
   });
 
+  it('charges in euros, the currency of the salon\'s country', async () => {
+    expect(await build().service.plan(TENANT, dto)).toMatchObject({ currency: 'eur' });
+    expect(await build({ service: serviceRow({ currency: null }) }).service.plan(TENANT, dto)).toMatchObject({ currency: 'eur' });
+    expect(await build({ tenant: connectRow({ country: 'ES', currency: 'EUR' }) }).service.plan(TENANT, dto)).toMatchObject({ currency: 'eur' });
+  });
+
+  it('a service priced in another currency is not charged online: 60 "USD" is not 60 €', async () => {
+    const t = build({ service: serviceRow({ currency: 'USD' }) });
+    expect(await t.service.plan(TENANT, dto)).toBeNull();
+    expect((t.service as any).logger.error).toHaveBeenCalledTimes(1);
+    // Nor a salon whose own currency is not its country's, for a service that says nothing.
+    expect(await build({ tenant: connectRow({ country: 'ES', currency: 'USD' }), service: serviceRow({ currency: null }) }).service.plan(TENANT, dto)).toBeNull();
+  });
+
   it('the salon can switch the exemption off', async () => {
     jest.spyOn(require('../clients/client-contact'), 'findClientIdByPhone').mockResolvedValue('c1');
     const t = build({ tenant: connectRow({ depositExemptReturning: false }), client: { id: 'c1' }, visits: 3 });

@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import type Stripe from "stripe";
 import { formatCountEs } from "@kira/shared";
 import { PrismaService } from "../common/prisma/prisma.service";
+import { PLATFORM_BILLING_CURRENCY } from "../payments/charge-currency";
 import { PlatformEmailConfigService } from "../platform/platform-email-config.service";
 import { PlatformStripeConfigService } from "../platform/platform-stripe-config.service";
 import {
@@ -133,7 +134,7 @@ export class EmailPacksService {
       line_items: [
         {
           price_data: {
-            currency: "eur",
+            currency: PLATFORM_BILLING_CURRENCY,
             product_data: { name: `Bono de ${formatCountEs(pack.emails)} emails de marketing` },
             unit_amount: pack.priceCents,
           },
