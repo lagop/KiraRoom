@@ -1,0 +1,582 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`KiraRoom's emails to the salon's owner, word by word account read-only: cancelled 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Suscripción cancelada</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Tu suscripción está cancelada y tu cuenta ha pasado a modo lectura. No se te volverá a cobrar. Cuenta: <strong>Salón Lucía &amp; Co</strong>. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Reactivar mi suscripción </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Hemos cancelado tu suscripción de KiraRoom",
+  "text": "Suscripción cancelada.
+
+Tu suscripción está cancelada y tu cuenta ha pasado a modo lectura. No se te volverá a cobrar. Cuenta: Salón Lucía & Co.
+
+Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.
+
+Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada.
+
+Reactivar mi suscripción:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word account read-only: courtesy_ended 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Fin del período de cortesía</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> El período de cortesía que te dimos ha terminado, así que tu cuenta ha pasado a modo lectura. Cuenta: <strong>Salón Lucía &amp; Co</strong>. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si eliges un plan antes, sigues donde lo dejaste, sin perder nada. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Elegir un plan </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu período de cortesía en KiraRoom ha terminado: tu cuenta está en modo lectura",
+  "text": "Fin del período de cortesía.
+
+El período de cortesía que te dimos ha terminado, así que tu cuenta ha pasado a modo lectura. Cuenta: Salón Lucía & Co.
+
+Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.
+
+Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si eliges un plan antes, sigues donde lo dejaste, sin perder nada.
+
+Elegir un plan:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word account read-only: deletion_requested 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Borrado del salón solicitado</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Has pedido borrar tu salón. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar. Cuenta: <strong>Salón Lucía &amp; Co</strong>. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Hasta entonces puedes anular el borrado desde Ajustes > Seguridad. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Anular el borrado </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Hemos recibido tu petición para borrar tu salón de KiraRoom",
+  "text": "Borrado del salón solicitado.
+
+Has pedido borrar tu salón. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar. Cuenta: Salón Lucía & Co.
+
+Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.
+
+Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Hasta entonces puedes anular el borrado desde Ajustes > Seguridad.
+
+Anular el borrado:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word account read-only: platform_cancelled 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Suscripción dada de baja</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hemos dado de baja la suscripción de tu salón en KiraRoom. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar. Cuenta: <strong>Salón Lucía &amp; Co</strong>. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Reactivar mi suscripción </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "KiraRoom ha dado de baja la suscripción de tu salón",
+  "text": "Suscripción dada de baja.
+
+Hemos dado de baja la suscripción de tu salón en KiraRoom. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar. Cuenta: Salón Lucía & Co.
+
+Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.
+
+Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada.
+
+Reactivar mi suscripción:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word account read-only: trial_ended 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba gratuita ha terminado</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Tu prueba gratuita y los 3 días de margen han terminado sin un plan elegido, así que tu cuenta ha pasado a modo lectura. Cuenta: <strong>Salón Lucía &amp; Co</strong>. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si eliges un plan antes, sigues donde lo dejaste, sin perder nada. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Elegir un plan </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu prueba de KiraRoom ha terminado: tu cuenta está en modo lectura",
+  "text": "Tu prueba gratuita ha terminado.
+
+Tu prueba gratuita y los 3 días de margen han terminado sin un plan elegido, así que tu cuenta ha pasado a modo lectura. Cuenta: Salón Lucía & Co.
+
+Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.
+
+Puedes exportar tus datos hasta el 11 de enero de 2027; después se anonimizan, el 10 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. Si eliges un plan antes, sigues donde lo dejaste, sin perder nada.
+
+Elegir un plan:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word account suspended 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">Cuenta suspendida</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu suscripción lleva más de 7 días sin poder cobrarse</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> No hemos podido procesar el cargo de tu suscripción de KiraRoom para <strong>Salón Lucía &amp; Co</strong>, y el plazo para actualizar el pago terminó el <strong>10 de diciembre de 2026</strong>. Tu cuenta ha pasado a modo lectura. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no podrás emitir facturas nuevas, registrar citas, ni modificar información, y tu página no acepta reservas hasta que actualices tu método de pago. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Puedes exportar tus datos hasta el 9 de enero de 2027; después se anonimizan, el 8 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Reactivar mi suscripción </a> </td></tr> </table> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Si estás teniendo problemas con el cargo, responde a este correo y te ayudamos a resolverlo antes de perder el acceso a tus datos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Hemos suspendido tu cuenta de KiraRoom",
+  "text": "Hemos suspendido tu cuenta de KiraRoom.
+
+No pudimos procesar el cargo de tu suscripción y el plazo para
+actualizar el pago terminó el 10 de diciembre de 2026. Tu cuenta ha pasado a modo lectura:
+puedes consultar y exportar tus datos, pero no emitir facturas, registrar citas
+ni modificar información, y tu página no acepta reservas, hasta actualizar tu método de pago.
+
+Puedes exportar tus datos hasta el 9 de enero de 2027; después se anonimizan, el 8 de febrero de 2027. Las facturas emitidas se conservan, como exige la ley.
+
+Reactivar:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word anonymisation warning 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso: Salón Lucía &amp; Co</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">El 18 de enero de 2027 anonimizaremos los datos personales de tu salón en KiraRoom: las fichas de tus clientas, sus citas y conversaciones, y los datos de tu equipo.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Las facturas emitidas se conservan, como exige la ley.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si quieres guardar una copia, expórtala antes de esa fecha. Si quieres seguir usando KiraRoom, elige un plan antes y no perderás nada.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;"> <a href="https://app.example/dashboard/settings/seguridad" style="color:#4f46e5;font-weight:600;">Exportar mis datos</a> &nbsp;·&nbsp; <a href="https://app.example/dashboard/billing" style="color:#4f46e5;font-weight:600;">Elegir un plan</a> </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "El 18 de enero de 2027 se anonimizan los datos de Salón Lucía & Co en KiraRoom",
+  "text": "Hola,
+
+El 18 de enero de 2027 anonimizaremos los datos personales de tu salón en KiraRoom: las fichas de tus clientas, sus citas y conversaciones, y los datos de tu equipo.
+Las facturas emitidas se conservan, como exige la ley.
+Si quieres guardar una copia, expórtala antes de esa fecha. Si quieres seguir usando KiraRoom, elige un plan antes y no perderás nada.
+
+Exportar mis datos: https://app.example/dashboard/settings/seguridad
+Elegir un plan: https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word anonymisation warning, salon deleted from the console 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso: Salón Lucía &amp; Co</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">El 18 de enero de 2027 anonimizaremos los datos personales de tu salón en KiraRoom: las fichas de tus clientas, sus citas y conversaciones, y los datos de tu equipo.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Las facturas emitidas se conservan, como exige la ley.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Tu salón se dio de baja en KiraRoom. Si necesitas una copia de tus datos antes de esa fecha, o crees que es un error, escríbenos a info@kiraroom.com.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "El 18 de enero de 2027 se anonimizan los datos de Salón Lucía & Co en KiraRoom",
+  "text": "Hola,
+
+El 18 de enero de 2027 anonimizaremos los datos personales de tu salón en KiraRoom: las fichas de tus clientas, sus citas y conversaciones, y los datos de tu equipo.
+Las facturas emitidas se conservan, como exige la ley.
+Tu salón se dio de baja en KiraRoom. Si necesitas una copia de tus datos antes de esa fecha, o crees que es un error, escríbenos a info@kiraroom.com.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word booking alert: booked 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"><strong>Ana García</strong> ha reservado online en <strong>Salón Lucía &amp; Co</strong>.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Corte &amp; peinado con Lucía Pérez<br><strong>martes, 15 de diciembre de 2026 a las 10:30</strong> </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/appointments?id=1" style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Ver la cita </a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;"> Te llega porque diriges o administras el salón. Puedes dejar de recibir estos avisos en <a href="https://app.example/dashboard/settings/seguridad" style="color:#64748b;">Ajustes &gt; Seguridad</a>. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Nueva reserva online: Ana García, martes, 15 de diciembre de 2026 a las 10:30",
+  "text": "Ana García ha reservado online en Salón Lucía & Co.
+Corte & peinado con Lucía Pérez
+martes, 15 de diciembre de 2026 a las 10:30
+
+Ver la cita: https://app.example/dashboard/appointments?id=1
+
+Puedes dejar de recibir estos avisos en Ajustes > Seguridad: https://app.example/dashboard/settings/seguridad",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word booking alert: cancelled, with no service, professional or time 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"><strong>Ana García</strong> ha anulado su cita en <strong>Salón Lucía &amp; Co</strong> desde el enlace del email.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> <strong>martes, 15 de diciembre de 2026</strong> </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/appointments?id=1" style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Ver la cita </a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;"> Te llega porque diriges o administras el salón. Puedes dejar de recibir estos avisos en <a href="https://app.example/dashboard/settings/seguridad" style="color:#64748b;">Ajustes &gt; Seguridad</a>. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Ana García ha anulado su cita del martes, 15 de diciembre de 2026",
+  "text": "Ana García ha anulado su cita en Salón Lucía & Co desde el enlace del email.
+
+martes, 15 de diciembre de 2026
+
+Ver la cita: https://app.example/dashboard/appointments?id=1
+
+Puedes dejar de recibir estos avisos en Ajustes > Seguridad: https://app.example/dashboard/settings/seguridad",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word bug report received 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Recibido · te responderemos en 2-3 días laborables</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hemos recibido tu reporte: <em>La agenda &quot;no carga&quot; &lt;hoy&gt;</em>. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Te responderemos en 2-3 días laborables. Si necesitamos más información te responderemos a este mismo correo. </p> <p style="font-size:13px;color:#94a3b8;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;"> Identificador de seguimiento: <strong>0f8fad5b</strong> (referencia este código si vuelves a escribirnos) </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Hemos recibido tu reporte (0f8fad5b)",
+  "text": "Hemos recibido tu reporte: "La agenda "no carga" <hoy>".
+Te responderemos en 2-3 días laborables.
+
+Identificador de seguimiento: 0f8fad5b",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word courtesy period ending 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso: Salón Lucía &amp; Co</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">El período de cortesía que te dimos en KiraRoom para Salón Lucía &amp; Co termina el 15 de diciembre de 2026.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si eliges un plan antes de esa fecha, sigues como hasta ahora, sin perder nada.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si no, tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;"> <a href="https://app.example/dashboard/billing" style="color:#4f46e5;font-weight:600;">Elegir un plan</a> </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu período de cortesía en KiraRoom termina el 15 de diciembre de 2026",
+  "text": "Hola,
+
+El período de cortesía que te dimos en KiraRoom para Salón Lucía & Co termina el 15 de diciembre de 2026.
+Si eliges un plan antes de esa fecha, sigues como hasta ahora, sin perder nada.
+Si no, tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas.
+
+Elegir un plan: https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word email verification 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Lucía,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Confirma que este correo es tuyo para que los avisos de <strong>Salón Lucía &amp; Co</strong> te lleguen de verdad. El enlace caduca en 48 hora(s). </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/verify-email?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a> </td></tr> </table> <p style="font-size:12px;color:#94a3b8;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;"> https://app.example/verify-email?token=abc </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Confirma tu correo en KiraRoom",
+  "text": "Hola Lucía,
+
+Confirma que este correo es tuyo para que los avisos de Salón Lucía & Co te lleguen:
+https://app.example/verify-email?token=abc
+
+El enlace caduca en 48 hora(s).",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word email verification, no name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Confirma que este correo es tuyo para que los avisos de <strong>Salón Lucía &amp; Co</strong> te lleguen de verdad. El enlace caduca en 1 hora(s). </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/verify-email?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a> </td></tr> </table> <p style="font-size:12px;color:#94a3b8;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;"> https://app.example/verify-email?token=abc </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Confirma tu correo en KiraRoom",
+  "text": "Hola,
+
+Confirma que este correo es tuyo para que los avisos de Salón Lucía & Co te lleguen:
+https://app.example/verify-email?token=abc
+
+El enlace caduca en 1 hora(s).",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word first-booking tips 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> Todavía no ha llegado ninguna reserva online a <strong>Salón Lucía &amp; Co</strong>. Es normal al principio, y esto ayuda mucho: </p> <ol style="font-size:15px;line-height:1.6;margin:0 0 16px 0;padding-left:20px;"> <li style="margin:0 0 8px 0;">Manda el enlace por WhatsApp a tus clientas de siempre: «Ya puedes pedir cita online aquí».</li><li style="margin:0 0 8px 0;">Imprime tu QR desde Compartir y ponlo en el mostrador o en el espejo.</li><li style="margin:0 0 8px 0;">Añade el enlace a la bio de Instagram y a tu perfil de Google, que es donde te buscan.</li> </ol> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> ¿Quieres ver lo que ve tu clienta? <a href="https://salon-lucia.example/?prueba=1" style="color:#4f46e5;font-weight:600;">Haz una reserva de prueba</a>: no cuenta como cita y se borra sola al día siguiente. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/compartir" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Compartir mi enlace</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic. <a href="https://app.example/baja/abc" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "¿Aún sin reservas? Así llega la primera",
+  "text": "Hola:
+
+Todavía no ha llegado ninguna reserva online a Salón Lucía & Co. Es normal al principio, y esto ayuda mucho:
+1. Manda el enlace por WhatsApp a tus clientas de siempre: «Ya puedes pedir cita online aquí».
+2. Imprime tu QR desde Compartir y ponlo en el mostrador o en el espejo.
+3. Añade el enlace a la bio de Instagram y a tu perfil de Google, que es donde te buscan.
+
+¿Quieres ver lo que ve tu clienta? Haz una reserva de prueba: https://salon-lucia.example/?prueba=1
+No cuenta como cita y se borra sola al día siguiente.
+
+Compartir mi enlace: https://app.example/dashboard/compartir
+
+Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.
+No quiero recibir consejos de KiraRoom: https://app.example/baja/abc",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word invite, with a name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> </head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr> <td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr> <td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Invitación para gestionar tu salón</p> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Lucía,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Has sido invitado/a a configurar <strong>Salón Lucía &amp; Co</strong> en KiraRoom, la plataforma SaaS de gestión para salones de belleza en España. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Para crear tu cuenta y empezar tu prueba gratuita de 14 días, haz clic en el siguiente botón. Tendrás 7 día(s) para hacerlo. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr> <td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/accept-invite?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Aceptar invitación </a> </td> </tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;"> Si el botón no funciona, copia y pega este enlace en tu navegador: </p> <p style="font-size:12px;color:#94a3b8;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 24px 0;"> https://app.example/accept-invite?token=abc </p> <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;"> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Si no esperabas este correo, puedes ignorarlo de forma segura. Nadie podrá crear una cuenta en tu nombre sin tu confirmación. </p> </td> </tr> </table> <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;"> © 2026 KiraRoom SaaS · España </p> </td> </tr> </table> </body> </html>",
+  "subject": "Tu invitación a KiraRoom para Salón Lucía & Co",
+  "text": "Hola Lucía,
+
+Has sido invitado/a a configurar Salón Lucía & Co en KiraRoom.
+Para crear tu cuenta y empezar tu prueba gratuita de 14 días:
+https://app.example/accept-invite?token=abc
+
+El enlace caduca en 7 día(s).
+
+Si no esperabas este correo, puedes ignorarlo de forma segura.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word invite, without a name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> </head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr> <td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr> <td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Invitación para gestionar tu salón</p> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Has sido invitado/a a configurar <strong>Salón Lucía &amp; Co</strong> en KiraRoom, la plataforma SaaS de gestión para salones de belleza en España. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Para crear tu cuenta y empezar tu prueba gratuita de 14 días, haz clic en el siguiente botón. Tendrás 1 día(s) para hacerlo. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr> <td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/accept-invite?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Aceptar invitación </a> </td> </tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;"> Si el botón no funciona, copia y pega este enlace en tu navegador: </p> <p style="font-size:12px;color:#94a3b8;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 24px 0;"> https://app.example/accept-invite?token=abc </p> <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;"> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Si no esperabas este correo, puedes ignorarlo de forma segura. Nadie podrá crear una cuenta en tu nombre sin tu confirmación. </p> </td> </tr> </table> <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;"> © 2026 KiraRoom SaaS · España </p> </td> </tr> </table> </body> </html>",
+  "subject": "Tu invitación a KiraRoom para Salón Lucía & Co",
+  "text": "Hola,
+
+Has sido invitado/a a configurar Salón Lucía & Co en KiraRoom.
+Para crear tu cuenta y empezar tu prueba gratuita de 14 días:
+https://app.example/accept-invite?token=abc
+
+El enlace caduca en 1 día(s).
+
+Si no esperabas este correo, puedes ignorarlo de forma segura.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word multichannel activated 1`] = `
+{
+  "html": "<p>Hola Lucía,</p> <p>Confirmamos la activación del <strong>add-on Multicanal</strong> en <strong>Salón Lucía &amp; Co</strong>. Ya puedes conectar Messenger, Instagram y Telegram a tu recepcionista virtual para responder a tus clientas en su canal favorito.</p> <p><a href="https://app.example/dashboard/settings/channels" style="display:inline-block;padding:10px 18px;background:#7c3aed;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;"> Configurar canales ahora </a></p> <p style="color:#6b7280;font-size:14px;"> Esta misma URL está disponible en tu dashboard: <strong>Ajustes &rarr; Canales del recepcionista virtual</strong>. </p> <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;"> <p style="font-size:13px;color:#6b7280;"> Guías paso a paso: </p> <ul style="font-size:13px;color:#6b7280;"> <li><a href="https://docs.example/meta">Conectar Facebook Messenger + Instagram</a></li> <li><a href="https://docs.example/telegram">Conectar Telegram (BotFather)</a></li> </ul> <p style="font-size:13px;color:#9ca3af;margin-top:24px;"> Si tienes cualquier duda, responde a este correo y te ayudamos. </p>",
+  "subject": "Multicanal ya está activo en tu cuenta de KiraRoom",
+  "text": "Hola Lucía,
+
+Confirmamos la activación del add-on Multicanal en Salón Lucía & Co.
+Ya puedes conectar Messenger, Instagram y Telegram a tu recepcionista virtual.
+
+Configurar canales ahora:
+https://app.example/dashboard/settings/channels
+
+Guias paso a paso:
+- Conectar Facebook Messenger + Instagram: https://docs.example/meta
+- Conectar Telegram (BotFather): https://docs.example/telegram
+
+Si tienes cualquier duda, responde a este correo y te ayudamos.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word multichannel activated, no name 1`] = `
+{
+  "html": "<p>Hola,</p> <p>Confirmamos la activación del <strong>add-on Multicanal</strong> en <strong>Salón Lucía &amp; Co</strong>. Ya puedes conectar Messenger, Instagram y Telegram a tu recepcionista virtual para responder a tus clientas en su canal favorito.</p> <p><a href="https://app.example/dashboard/settings/channels" style="display:inline-block;padding:10px 18px;background:#7c3aed;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;"> Configurar canales ahora </a></p> <p style="color:#6b7280;font-size:14px;"> Esta misma URL está disponible en tu dashboard: <strong>Ajustes &rarr; Canales del recepcionista virtual</strong>. </p> <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;"> <p style="font-size:13px;color:#6b7280;"> Guías paso a paso: </p> <ul style="font-size:13px;color:#6b7280;"> <li><a href="https://docs.example/meta">Conectar Facebook Messenger + Instagram</a></li> <li><a href="https://docs.example/telegram">Conectar Telegram (BotFather)</a></li> </ul> <p style="font-size:13px;color:#9ca3af;margin-top:24px;"> Si tienes cualquier duda, responde a este correo y te ayudamos. </p>",
+  "subject": "Multicanal ya está activo en tu cuenta de KiraRoom",
+  "text": "Hola,
+
+Confirmamos la activación del add-on Multicanal en Salón Lucía & Co.
+Ya puedes conectar Messenger, Instagram y Telegram a tu recepcionista virtual.
+
+Configurar canales ahora:
+https://app.example/dashboard/settings/channels
+
+Guias paso a paso:
+- Conectar Facebook Messenger + Instagram: https://docs.example/meta
+- Conectar Telegram (BotFather): https://docs.example/telegram
+
+Si tienes cualquier duda, responde a este correo y te ayudamos.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word onboarding reminder: one step missing 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> Para que tus clientas puedan reservar en <strong>Salón Lucía &amp; Co</strong>, te falta esto: </p> <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;"><li style="margin:0 0 8px 0;font-weight:600;">Añade tus servicios</li></ul> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Son unos minutos. Si te atascas, responde a este email y te ayudamos.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Terminar la configuración</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic. <a href="https://app.example/baja/abc" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Te falta un paso para recibir reservas en Salón Lucía & Co",
+  "text": "Hola, Lucía:
+
+Para que tus clientas puedan reservar en Salón Lucía & Co, te falta esto:
+- Añade tus servicios
+
+Terminar la configuración: https://app.example/dashboard
+
+Son unos minutos. Si te atascas, responde a este email y te ayudamos.
+
+Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.
+No quiero recibir consejos de KiraRoom: https://app.example/baja/abc",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word onboarding reminder: several steps missing, no name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> Para que tus clientas puedan reservar en <strong>Salón Lucía &amp; Co</strong>, te falta lo siguiente: </p> <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;"><li style="margin:0 0 8px 0;font-weight:600;">Añade tus servicios</li><li style="margin:0 0 8px 0;font-weight:600;">Pon tu horario</li><li style="margin:0 0 8px 0;font-weight:600;">Añade a tu equipo</li></ul> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Son unos minutos. Si te atascas, responde a este email y te ayudamos.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Terminar la configuración</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic. <a href="https://app.example/baja/abc" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Te faltan 3 pasos para recibir reservas en Salón Lucía & Co",
+  "text": "Hola:
+
+Para que tus clientas puedan reservar en Salón Lucía & Co, te falta lo siguiente:
+- Añade tus servicios
+- Pon tu horario
+- Añade a tu equipo
+
+Terminar la configuración: https://app.example/dashboard
+
+Son unos minutos. Si te atascas, responde a este email y te ayudamos.
+
+Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.
+No quiero recibir consejos de KiraRoom: https://app.example/baja/abc",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word password reset, a salon's client, no name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Alguien ha pedido restablecer la contraseña de tu cuenta de cliente en <strong>Salón Lucía &amp; Co</strong>. Si has sido tú, elige una nueva con este enlace. Caduca en una hora y solo sirve una vez. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/reset?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Elegir una contraseña nueva</a> </td></tr> </table> <p style="font-size:14px;line-height:1.6;margin:0 0 16px 0;color:#475569;"> Si no lo has pedido tú, ignora este correo: tu contraseña no cambia. </p> <p style="font-size:12px;color:#64748b;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;"> https://app.example/reset?token=abc </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Restablece tu contraseña de KiraRoom",
+  "text": "Hola,
+
+Alguien ha pedido restablecer la contraseña de tu cuenta de cliente en Salón Lucía & Co.
+Si has sido tú, elige una nueva aquí (caduca en una hora y solo sirve una vez):
+https://app.example/reset?token=abc
+
+Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word password reset, salon team 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Lucía,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;"> Alguien ha pedido restablecer la contraseña de tu cuenta de KiraRoom. Si has sido tú, elige una nueva con este enlace. Caduca en una hora y solo sirve una vez. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/reset?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Elegir una contraseña nueva</a> </td></tr> </table> <p style="font-size:14px;line-height:1.6;margin:0 0 16px 0;color:#475569;"> Si no lo has pedido tú, ignora este correo: tu contraseña no cambia. </p> <p style="font-size:12px;color:#64748b;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;"> https://app.example/reset?token=abc </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Restablece tu contraseña de KiraRoom",
+  "text": "Hola Lucía,
+
+Alguien ha pedido restablecer la contraseña de tu cuenta de KiraRoom.
+Si has sido tú, elige una nueva aquí (caduca en una hora y solo sirve una vez):
+https://app.example/reset?token=abc
+
+Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word payment failed, no retry 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">⚠️ Pago fallido</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">No pudimos cobrar tu suscripción</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hola, </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> El cargo de <strong>98,50 €</strong> correspondiente a tu suscripción de KiraRoom para <strong>Salón Lucía &amp; Co</strong> no se ha podido procesar (tarjeta caducada, fondos insuficientes, etc.). </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Actualiza tu método de pago cuanto antes para evitar la suspensión del servicio. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#dc2626;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Actualizar método de pago </a> </td></tr> </table> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Si tu suscripción entra en mora durante 7 días, pasaremos la cuenta a modo lectura para no acumular cargos adicionales. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "No hemos podido cobrar tu suscripción de KiraRoom",
+  "text": "No hemos podido cobrar tu suscripción de KiraRoom.
+Importe: 98,50 €.
+Actualiza tu método de pago cuanto antes.
+
+Actualizar método de pago:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word payment failed, with a retry date 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">⚠️ Pago fallido</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">No pudimos cobrar tu suscripción</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hola, </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> El cargo de <strong>49,00 €</strong> correspondiente a tu suscripción de KiraRoom para <strong>Salón Lucía &amp; Co</strong> no se ha podido procesar (tarjeta caducada, fondos insuficientes, etc.). </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Stripe volverá a intentarlo automáticamente el <strong>16 de diciembre</strong>. Si quieres actualizar tu método de pago ahora, usa el botón de abajo. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#dc2626;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Actualizar método de pago </a> </td></tr> </table> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Si tu suscripción entra en mora durante 7 días, pasaremos la cuenta a modo lectura para no acumular cargos adicionales. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "No hemos podido cobrar tu suscripción de KiraRoom",
+  "text": "No hemos podido cobrar tu suscripción de KiraRoom.
+Importe: 49,00 €.
+Stripe volverá a intentarlo el 16 de diciembre.
+
+Actualizar método de pago:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word share-link tip 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> <strong>Salón Lucía &amp; Co</strong> ya puede recibir reservas online. Este es tu enlace: </p> <p style="font-size:14px;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 16px 0;"> <a href="https://salon-lucia.example" style="color:#4f46e5;font-weight:600;">https://salon-lucia.example</a> </p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Ponlo donde tus clientas ya te buscan:</p> <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;"> <li style="margin:0 0 8px 0;">En la bio de Instagram: pégalo en «Editar perfil», en «Enlaces».</li><li style="margin:0 0 8px 0;">En tu estado de WhatsApp, con una foto de un trabajo tuyo.</li><li style="margin:0 0 8px 0;">En tu perfil de Google (Google Business Profile), como enlace de reservas o sitio web.</li> </ul> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/compartir" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Ver mi enlace y mi QR</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic. <a href="https://app.example/baja/abc" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Comparte tu enlace y recibe tu primera reserva",
+  "text": "Hola, Lucía:
+
+Salón Lucía & Co ya puede recibir reservas online. Este es tu enlace:
+https://salon-lucia.example
+
+Ponlo donde tus clientas ya te buscan:
+- En la bio de Instagram: pégalo en «Editar perfil», en «Enlaces».
+- En tu estado de WhatsApp, con una foto de un trabajo tuyo.
+- En tu perfil de Google (Google Business Profile), como enlace de reservas o sitio web.
+
+Ver mi enlace y mi QR: https://app.example/dashboard/compartir
+
+Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.
+No quiero recibir consejos de KiraRoom: https://app.example/baja/abc",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word support session started 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso de seguridad: Salón Lucía &amp; Co</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Marta, del equipo de soporte de KiraRoom, ha entrado en el panel de tu salón el 12 de diciembre de 2026 a las 09:30.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Motivo: Revisar una factura &lt;duplicada&gt;</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">La sesión termina sola, como muy tarde, el 12 de diciembre de 2026 a las 10:30. Soporte no puede cambiar tu contraseña, pagar ni cambiar tu plan, tocar tus datos fiscales ni exportar tus clientas.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si no lo esperabas, o prefieres que soporte no pueda entrar, desactívalo en Ajustes &gt; Seguridad. Allí ves también las últimas sesiones de soporte.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;"> <a href="https://app.example/dashboard/settings/seguridad" style="color:#4f46e5;font-weight:600;">Ir a Ajustes &gt; Seguridad</a> </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Soporte de KiraRoom ha entrado en el panel de Salón Lucía & Co",
+  "text": "Hola,
+
+Marta, del equipo de soporte de KiraRoom, ha entrado en el panel de tu salón el 12 de diciembre de 2026 a las 09:30.
+Motivo: Revisar una factura <duplicada>
+La sesión termina sola, como muy tarde, el 12 de diciembre de 2026 a las 10:30. Soporte no puede cambiar tu contraseña, pagar ni cambiar tu plan, tocar tus datos fiscales ni exportar tus clientas.
+Si no lo esperabas, o prefieres que soporte no pueda entrar, desactívalo en Ajustes > Seguridad. Allí ves también las últimas sesiones de soporte.
+
+Ajustes > Seguridad: https://app.example/dashboard/settings/seguridad",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word trial ends in 3 days 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba gratuita está a punto de terminar</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hola, </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Tu prueba gratuita de <strong>14 días</strong> de KiraRoom para <strong>Salón Lucía &amp; Co</strong> termina el <strong>15 de diciembre de 2026</strong>. Te quedan 3 días. Después tendrás 3 días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago antes de esa fecha. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Activar mi suscripción </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu prueba gratuita en KiraRoom termina en 3 días",
+  "text": "Tu prueba gratuita de KiraRoom termina en 3 días.
+Fecha de fin: 15 de diciembre de 2026.
+
+Después tendrás 3 días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.
+Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word trial ends tomorrow, a one-day trial 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba gratuita está a punto de terminar</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hola, </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Tu prueba gratuita de <strong>1 día</strong> de KiraRoom para <strong>Salón Lucía &amp; Co</strong> termina el <strong>13 de diciembre de 2026</strong>. Después tendrás 3 días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago antes de esa fecha. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Activar mi suscripción </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Mañana termina tu prueba gratuita en KiraRoom",
+  "text": "Tu prueba gratuita de KiraRoom termina mañana.
+Fecha de fin: 13 de diciembre de 2026.
+
+Después tendrás 3 días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.
+Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word trial ends tomorrow, length unknown, an invalid zone 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba gratuita está a punto de terminar</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Hola, </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Tu prueba gratuita de KiraRoom para <strong>Salón Lucía &amp; Co</strong> termina el <strong>13 de diciembre de 2026</strong>. Después tendrás 3 días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago antes de esa fecha. </p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Activar mi suscripción </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Mañana termina tu prueba gratuita en KiraRoom",
+  "text": "Tu prueba gratuita de KiraRoom termina mañana.
+Fecha de fin: 13 de diciembre de 2026.
+
+Después tendrás 3 días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.
+Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago:
+https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word trial margin started 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">La prueba gratuita de KiraRoom para <strong>Salón Lucía &amp; Co</strong> terminó el <strong>12 de diciembre de 2026</strong>.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hasta el <strong>15 de diciembre de 2026 a las 09:00</strong> todo sigue funcionando como hasta ahora, y la página del salón sigue aceptando reservas.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Después, si no has elegido un plan, tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y tu página dejará de aceptar reservas.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Elegir plan</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu prueba ha terminado: tienes 3 días para elegir plan",
+  "text": "Hola, Lucía:
+
+La prueba gratuita de KiraRoom para Salón Lucía & Co terminó el 12 de diciembre de 2026.
+Hasta el 15 de diciembre de 2026 a las 09:00 todo sigue funcionando como hasta ahora, y la página del salón sigue aceptando reservas.
+Después, si no has elegido un plan, tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y tu página dejará de aceptar reservas.
+
+Elegir plan: https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word trial margin: last day, ends today 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Es el último día de margen para elegir un plan para <strong>Salón Lucía &amp; Co</strong>.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">El <strong>12 de diciembre de 2026 a las 22:30</strong> tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Si eliges un plan antes, todo sigue igual, sin perder nada.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Elegir plan</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Hoy tu cuenta pasa a modo lectura",
+  "text": "Hola, Lucía:
+
+Es el último día de margen para elegir un plan para Salón Lucía & Co.
+El 12 de diciembre de 2026 a las 22:30 tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.
+Si eliges un plan antes, todo sigue igual, sin perder nada.
+
+Elegir plan: https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word trial margin: last day, ends tomorrow 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Es el último día de margen para elegir un plan para <strong>Salón Lucía &amp; Co</strong>.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">El <strong>13 de diciembre de 2026 a las 09:00</strong> tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Si eliges un plan antes, todo sigue igual, sin perder nada.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Elegir plan</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Mañana tu cuenta pasa a modo lectura",
+  "text": "Hola:
+
+Es el último día de margen para elegir un plan para Salón Lucía & Co.
+El 13 de diciembre de 2026 a las 09:00 tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.
+Si eliges un plan antes, todo sigue igual, sin perder nada.
+
+Elegir plan: https://app.example/dashboard/billing",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word verify-email reminder 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> Todavía no has confirmado el correo con el que creaste <strong>Salón Lucía &amp; Co</strong> en KiraRoom. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/verify-email?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Confirma tu correo para activarlo todo en KiraRoom",
+  "text": "Hola, Lucía:
+
+Todavía no has confirmado el correo con el que creaste Salón Lucía & Co en KiraRoom.
+Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.
+
+Confirmar mi correo: https://app.example/verify-email?token=abc
+
+El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word verify-email reminder, no name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> Todavía no has confirmado el correo con el que creaste <strong>Salón Lucía &amp; Co</strong> en KiraRoom. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/verify-email?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Confirma tu correo para activarlo todo en KiraRoom",
+  "text": "Hola:
+
+Todavía no has confirmado el correo con el que creaste Salón Lucía & Co en KiraRoom.
+Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.
+
+Confirmar mi correo: https://app.example/verify-email?token=abc
+
+El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word welcome, no name and no verification link 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba de 14 días ya está activa</p> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>Salón Lucía &amp; Co</strong> ya está creado. Tienes 14 días con todo el plan Pro incluido, sin tarjeta. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">Tres pasos y empiezas a recibir reservas:</p> <ol style="font-size:15px;line-height:1.7;margin:0 0 24px 0;padding-left:20px;"> <li>Configura tus datos, tus servicios y el horario del equipo.</li><li>Comparte tu enlace de reservas o imprime tu QR.</li><li>Importa tus clientas desde un CSV si ya las tienes en otro sistema.</li> </ol> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Entrar en mi salón</a> </td></tr> </table> <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;"> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Responde a este correo si te atascas en algo. Contesta una persona. </p> </td></tr> </table> <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;">(c) 2026 KiraRoom SaaS - España</p> </td></tr> </table> </body> </html>",
+  "subject": "Te damos la bienvenida a KiraRoom",
+  "text": "Hola,
+
+Salón Lucía & Co ya está creado en KiraRoom. Tienes 14 días con todo el plan Pro incluido, sin tarjeta.
+
+Tres pasos y empiezas a recibir reservas:
+1. Configura tus datos, tus servicios y el horario del equipo.
+2. Comparte tu enlace de reservas o imprime tu QR.
+3. Importa tus clientas desde un CSV si ya las tienes en otro sistema.
+
+Entra en tu salón: https://app.example/dashboard
+
+Responde a este correo si te atascas. Contesta una persona.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word welcome, with the verification link 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;margin-bottom:8px;">KiraRoom</div> <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba de 14 días ya está activa</p> <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Lucía,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;"> <strong>Salón Lucía &amp; Co</strong> ya está creado. Tienes 14 días con todo el plan Pro incluido, sin tarjeta. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">Tres pasos y empiezas a recibir reservas:</p> <ol style="font-size:15px;line-height:1.7;margin:0 0 24px 0;padding-left:20px;"> <li>Configura tus datos, tus servicios y el horario del equipo.</li><li>Comparte tu enlace de reservas o imprime tu QR.</li><li>Importa tus clientas desde un CSV si ya las tienes en otro sistema.</li> </ol> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Entrar en mi salón</a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 24px 0;">Confirma tu correo para que no perdamos el contacto contigo: <a href="https://app.example/verify-email?token=abc" style="color:#4f46e5;">verificar mi email</a>.</p> <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;"> <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;"> Responde a este correo si te atascas en algo. Contesta una persona. </p> </td></tr> </table> <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;">(c) 2026 KiraRoom SaaS - España</p> </td></tr> </table> </body> </html>",
+  "subject": "Te damos la bienvenida a KiraRoom",
+  "text": "Hola Lucía,
+
+Salón Lucía & Co ya está creado en KiraRoom. Tienes 14 días con todo el plan Pro incluido, sin tarjeta.
+
+Tres pasos y empiezas a recibir reservas:
+1. Configura tus datos, tus servicios y el horario del equipo.
+2. Comparte tu enlace de reservas o imprime tu QR.
+3. Importa tus clientas desde un CSV si ya las tienes en otro sistema.
+
+Entra en tu salón: https://app.example/dashboard
+
+Confirma tu correo: https://app.example/verify-email?token=abc
+
+Responde a este correo si te atascas. Contesta una persona.",
+}
+`;

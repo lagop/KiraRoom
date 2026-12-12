@@ -1,8 +1,10 @@
 import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
-import es from "./locales/client.es.json";
+import esClient from "./locales/client.es.json";
+import esOwner from "./locales/owner.es.json";
 
 /**
- * What a salon's client reads from us: her emails, her SMS, her notices.
+ * What we write to people: a salon's client (her emails, her SMS, her notices)
+ * and the salon's owner (KiraRoom's own emails, under `owner.`).
  *
  * These sentences were typed into the code that sends them. A second country
  * speaks the same language with other words (the «móvil» is a «celular», the
@@ -17,7 +19,9 @@ import es from "./locales/client.es.json";
 type Catalogue = { readonly [key: string]: string | Catalogue };
 
 const CATALOGUES: Readonly<Record<string, Catalogue>> = {
-  es,
+  // client.es.json: what a salon's client reads. owner.es.json, under
+  // `owner.`: what KiraRoom writes to the salon itself.
+  es: { ...esClient, owner: esOwner },
 };
 
 /** The catalogues a locale reads, most specific first: "es-MX" → es-MX, es. */

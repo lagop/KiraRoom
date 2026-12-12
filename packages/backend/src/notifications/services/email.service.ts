@@ -145,8 +145,14 @@ export interface AppointmentEmailData {
  * the privacy policy and the panel's read-only notice.
  */
 export function retentionSentence(readOnlyUntil: Date): string {
-  return `Puedes exportar tus datos hasta el ${formatLongDateEs(readOnlyUntil)}; después se anonimizan, el ${formatLongDateEs(anonymizationDate(readOnlyUntil))}. Las facturas emitidas se conservan, como exige la ley.`;
+  return t("owner.retention", {
+    until: formatLongDateEs(readOnlyUntil),
+    anonymized: formatLongDateEs(anonymizationDate(readOnlyUntil)),
+  });
 }
+
+/** `<strong>…</strong>` around a value that is already escaped. */
+const strong = (html: string | number) => `<strong>${html}</strong>`;
 
 /** "23 de noviembre de 2026", in Madrid time so a late-UTC instant shows the right day. */
 export function formatLongDateEs(date: Date, timeZone = "Europe/Madrid"): string {
@@ -183,20 +189,18 @@ export function displayDate(date: string): string {
  * HTML special characters: each line goes as it is into both the HTML and
  * the text version.
  */
-export const TRIAL_TIPS_FOOTER =
-  "Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.";
+export const TRIAL_TIPS_FOOTER = t("owner.tips.footer");
 /** What confirming the owner's email turns on (VerifiedOwnerEmailGuard, the page's indexing). */
-export const VERIFY_UNLOCKS =
-  "Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.";
+export const VERIFY_UNLOCKS = t("owner.verifyReminder.unlocks");
 export const SHARE_PLACES = [
-  "En la bio de Instagram: pégalo en «Editar perfil», en «Enlaces».",
-  "En tu estado de WhatsApp, con una foto de un trabajo tuyo.",
-  "En tu perfil de Google (Google Business Profile), como enlace de reservas o sitio web.",
+  t("owner.shareTip.placeInstagram"),
+  t("owner.shareTip.placeWhatsapp"),
+  t("owner.shareTip.placeGoogle"),
 ] as const;
 export const FIRST_BOOKING_TIPS = [
-  "Manda el enlace por WhatsApp a tus clientas de siempre: «Ya puedes pedir cita online aquí».",
-  "Imprime tu QR desde Compartir y ponlo en el mostrador o en el espejo.",
-  "Añade el enlace a la bio de Instagram y a tu perfil de Google, que es donde te buscan.",
+  t("owner.firstBooking.tipWhatsapp"),
+  t("owner.firstBooking.tipQr"),
+  t("owner.firstBooking.tipProfiles"),
 ] as const;
 
 /** The appointment card's look in the confirmation and reminders. */
@@ -591,14 +595,14 @@ export class EmailService {
       return { success: false, skipped: true, error: "email_bounced" };
     }
 
-    const greeting = data.firstName ? `Hola ${this.escapeHtml(data.firstName)},` : "Hola,";
+    const greeting = data.firstName ? t("email.greeting", { name: this.escapeHtml(data.firstName) }) : t("email.greetingNoName");
     const expiresInDays = Math.max(
       1,
       Math.ceil(
         (data.expiresAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000),
       ),
     );
-    const subject = `Tu invitación a KiraRoom para ${data.tenantName}`;
+    const subject = t("owner.invite.subject", { salon: data.tenantName });
 
     const html = `
 <!DOCTYPE html>
@@ -615,19 +619,16 @@ export class EmailService {
           <tr>
             <td>
               <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
-              <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Invitación para gestionar tu salón</p>
+              <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.invite.tagline")}</p>
 
               <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">${greeting}</p>
 
               <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-                Has sido invitado/a a configurar <strong>${this.escapeHtml(data.tenantName)}</strong>
-                en KiraRoom, la plataforma SaaS de gestión para salones de belleza en España.
+                ${t("owner.invite.body", { salon: strong(this.escapeHtml(data.tenantName)) })}
               </p>
 
               <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
-                Para crear tu cuenta y empezar tu prueba gratuita de 14 días,
-                haz clic en el siguiente botón. Tendrás ${expiresInDays} día(s)
-                para hacerlo.
+                ${t("owner.invite.cta", { days: expiresInDays })}
               </p>
 
               <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
@@ -635,14 +636,14 @@ export class EmailService {
                   <td style="background:#4f46e5;border-radius:8px;">
                     <a href="${data.inviteLink}"
                        style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                      Aceptar invitación
+                      ${t("owner.invite.button")}
                     </a>
                   </td>
                 </tr>
               </table>
 
               <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">
-                Si el botón no funciona, copia y pega este enlace en tu navegador:
+                ${t("owner.invite.fallback")}
               </p>
               <p style="font-size:12px;color:#94a3b8;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 24px 0;">
                 ${data.inviteLink}
@@ -651,14 +652,13 @@ export class EmailService {
               <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
 
               <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
-                Si no esperabas este correo, puedes ignorarlo de forma segura.
-                Nadie podrá crear una cuenta en tu nombre sin tu confirmación.
+                ${t("owner.invite.ignore")}
               </p>
             </td>
           </tr>
         </table>
         <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;">
-          © ${new Date().getFullYear()} KiraRoom SaaS · España
+          ${t("owner.invite.copyright", { year: new Date().getFullYear() })}
         </p>
       </td>
     </tr>
@@ -667,15 +667,15 @@ export class EmailService {
 </html>`.trim();
 
     const text = [
-      data.firstName ? `Hola ${data.firstName},` : "Hola,",
+      data.firstName ? t("email.greeting", { name: data.firstName }) : t("email.greetingNoName"),
       ``,
-      `Has sido invitado/a a configurar ${data.tenantName} en KiraRoom.`,
-      `Para crear tu cuenta y empezar tu prueba gratuita de 14 días:`,
+      t("owner.invite.bodyText", { salon: data.tenantName }),
+      t("owner.invite.ctaText"),
       data.inviteLink,
       ``,
-      `El enlace caduca en ${expiresInDays} día(s).`,
+      t("owner.invite.expiresText", { days: expiresInDays }),
       ``,
-      `Si no esperabas este correo, puedes ignorarlo de forma segura.`,
+      t("owner.invite.ignoreText"),
     ].join("\n");
 
     return this.sendEmail({
@@ -724,14 +724,18 @@ export class EmailService {
       return { success: false, skipped: true, error: "email_bounced" };
     }
     const booked = data.kind === "booked";
-    const when = `${displayDate(data.date)}${data.time ? ` a las ${data.time}` : ""}`;
-    const what = [data.serviceName, data.professionalName ? `con ${data.professionalName}` : null].filter(Boolean).join(" ");
+    const when = data.time ? t("owner.dateTime", { date: displayDate(data.date), time: data.time }) : displayDate(data.date);
+    const what = [
+      data.serviceName,
+      data.professionalName ? t("owner.bookingAlert.with", { professional: data.professionalName }) : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
     const subject = booked
-      ? `Nueva reserva online: ${data.clientName}, ${when}`
-      : `${data.clientName} ha anulado su cita del ${when}`;
-    const lead = booked
-      ? `<strong>${this.escapeHtml(data.clientName)}</strong> ha reservado online en <strong>${this.escapeHtml(data.tenantName)}</strong>.`
-      : `<strong>${this.escapeHtml(data.clientName)}</strong> ha anulado su cita en <strong>${this.escapeHtml(data.tenantName)}</strong> desde el enlace del email.`;
+      ? t("owner.bookingAlert.subjectBooked", { client: data.clientName, when })
+      : t("owner.bookingAlert.subjectCancelled", { client: data.clientName, when });
+    const who = { client: strong(this.escapeHtml(data.clientName)), salon: strong(this.escapeHtml(data.tenantName)) };
+    const lead = booked ? t("owner.bookingAlert.booked", who) : t("owner.bookingAlert.cancelled", who);
     const html = `
 <!DOCTYPE html>
 <html lang="es">
@@ -750,13 +754,14 @@ export class EmailService {
             <tr><td style="background:#4f46e5;border-radius:8px;">
               <a href="${this.escapeHtml(data.appointmentUrl)}"
                  style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                Ver la cita
+                ${t("owner.bookingAlert.button")}
               </a>
             </td></tr>
           </table>
           <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">
-            Te llega porque diriges o administras el salón. Puedes dejar de recibir estos avisos en
-            <a href="${this.escapeHtml(data.settingsUrl)}" style="color:#64748b;">Ajustes &gt; Seguridad</a>.
+            ${t("owner.bookingAlert.why", {
+              settings: `<a href="${this.escapeHtml(data.settingsUrl)}" style="color:#64748b;">${this.escapeHtml(t("owner.securitySettings"))}</a>`,
+            })}
           </p>
         </td></tr>
       </table>
@@ -766,14 +771,14 @@ export class EmailService {
 </html>`.trim();
     const text = [
       booked
-        ? `${data.clientName} ha reservado online en ${data.tenantName}.`
-        : `${data.clientName} ha anulado su cita en ${data.tenantName} desde el enlace del email.`,
+        ? t("owner.bookingAlert.booked", { client: data.clientName, salon: data.tenantName })
+        : t("owner.bookingAlert.cancelled", { client: data.clientName, salon: data.tenantName }),
       what,
       when,
       "",
-      `Ver la cita: ${data.appointmentUrl}`,
+      t("owner.bookingAlert.buttonText", { url: data.appointmentUrl }),
       "",
-      `Puedes dejar de recibir estos avisos en Ajustes > Seguridad: ${data.settingsUrl}`,
+      t("owner.bookingAlert.whyText", { url: data.settingsUrl }),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
@@ -791,7 +796,7 @@ export class EmailService {
     button: { label: string; url: string };
     footer?: string;
   }): string {
-    const hello = parts.firstName ? `Hola, ${this.escapeHtml(parts.firstName)}:` : "Hola:";
+    const hello = parts.firstName ? t("owner.hello", { name: this.escapeHtml(parts.firstName) }) : t("owner.helloNoName");
     return `
 <!DOCTYPE html>
 <html lang="es">
@@ -821,11 +826,16 @@ export class EmailService {
   /** The footer of KiraRoom's tips during the trial, with the one-click unsubscribe. */
   private tipsFooterHtml(unsubscribeUrl: string): string {
     return `${TRIAL_TIPS_FOOTER}
-            <a href="${this.escapeHtml(unsubscribeUrl)}" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.`;
+            <a href="${this.escapeHtml(unsubscribeUrl)}" style="color:#64748b;">${t("owner.tips.unsubscribe")}</a>.`;
   }
 
   private tipsFooterText(unsubscribeUrl: string): string[] {
-    return [TRIAL_TIPS_FOOTER, `No quiero recibir consejos de KiraRoom: ${unsubscribeUrl}`];
+    return [TRIAL_TIPS_FOOTER, t("owner.tips.unsubscribeText", { url: unsubscribeUrl })];
+  }
+
+  /** "Hola, Lucía:" or "Hola:", as the plain-text part of the trial emails opens. */
+  private helloText(firstName?: string | null): string {
+    return firstName ? t("owner.hello", { name: firstName }) : t("owner.helloNoName");
   }
 
   private static readonly P = `style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"`;
@@ -852,8 +862,8 @@ export class EmailService {
     }
     const one = data.missing.length === 1;
     const subject = one
-      ? `Te falta un paso para recibir reservas en ${data.tenantName}`
-      : `Te faltan ${data.missing.length} pasos para recibir reservas en ${data.tenantName}`;
+      ? t("owner.onboarding.subjectOne", { salon: data.tenantName })
+      : t("owner.onboarding.subjectMany", { count: data.missing.length, salon: data.tenantName });
     const items = data.missing
       .map((m) => `<li style="margin:0 0 8px 0;font-weight:600;">${this.escapeHtml(m.label)}</li>`)
       .join("");
@@ -862,22 +872,22 @@ export class EmailService {
       firstName: data.firstName,
       body: `
           <p ${P}>
-            Para que tus clientas puedan reservar en <strong>${this.escapeHtml(data.tenantName)}</strong>, ${one ? "te falta esto" : "te falta lo siguiente"}:
+            ${one ? t("owner.onboarding.missingOne", { salon: strong(this.escapeHtml(data.tenantName)) }) : t("owner.onboarding.missingMany", { salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
           <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;">${items}</ul>
-          <p ${P}>Son unos minutos. Si te atascas, responde a este email y te ayudamos.</p>`,
-      button: { label: "Terminar la configuración", url: data.continueUrl },
+          <p ${P}>${t("owner.onboarding.help")}</p>`,
+      button: { label: t("owner.onboarding.button"), url: data.continueUrl },
       footer: this.tipsFooterHtml(data.unsubscribeUrl),
     });
     const text = [
-      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      this.helloText(data.firstName),
       "",
-      `Para que tus clientas puedan reservar en ${data.tenantName}, ${one ? "te falta esto" : "te falta lo siguiente"}:`,
+      one ? t("owner.onboarding.missingOne", { salon: data.tenantName }) : t("owner.onboarding.missingMany", { salon: data.tenantName }),
       ...data.missing.map((m) => `- ${m.label}`),
       "",
-      `Terminar la configuración: ${data.continueUrl}`,
+      t("owner.onboarding.buttonText", { url: data.continueUrl }),
       "",
-      "Son unos minutos. Si te atascas, responde a este email y te ayudamos.",
+      t("owner.onboarding.help"),
       "",
       ...this.tipsFooterText(data.unsubscribeUrl),
     ].join("\n");
@@ -900,27 +910,27 @@ export class EmailService {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const subject = "Confirma tu correo para activarlo todo en KiraRoom";
+    const subject = t("owner.verifyReminder.subject");
     const P = EmailService.P;
     const html = this.trialEmailHtml({
       firstName: data.firstName,
       body: `
           <p ${P}>
-            Todavía no has confirmado el correo con el que creaste <strong>${this.escapeHtml(data.tenantName)}</strong> en KiraRoom.
+            ${t("owner.verifyReminder.body", { salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
           <p ${P}>${VERIFY_UNLOCKS}</p>`,
-      button: { label: "Confirmar mi correo", url: data.verifyUrl },
-      footer: "El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.",
+      button: { label: t("owner.confirmEmail"), url: data.verifyUrl },
+      footer: t("owner.verifyReminder.expires"),
     });
     const text = [
-      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      this.helloText(data.firstName),
       "",
-      `Todavía no has confirmado el correo con el que creaste ${data.tenantName} en KiraRoom.`,
+      t("owner.verifyReminder.body", { salon: data.tenantName }),
       VERIFY_UNLOCKS,
       "",
-      `Confirmar mi correo: ${data.verifyUrl}`,
+      t("owner.verifyReminder.buttonText", { url: data.verifyUrl }),
       "",
-      "El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.",
+      t("owner.verifyReminder.expires"),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
@@ -942,34 +952,34 @@ export class EmailService {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const subject = "Comparte tu enlace y recibe tu primera reserva";
+    const subject = t("owner.shareTip.subject");
     const P = EmailService.P;
     const html = this.trialEmailHtml({
       firstName: data.firstName,
       body: `
           <p ${P}>
-            <strong>${this.escapeHtml(data.tenantName)}</strong> ya puede recibir reservas online. Este es tu enlace:
+            ${t("owner.shareTip.ready", { salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
           <p style="font-size:14px;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 16px 0;">
             <a href="${this.escapeHtml(data.bookingUrl)}" style="color:#4f46e5;font-weight:600;">${this.escapeHtml(data.bookingUrl)}</a>
           </p>
-          <p ${P}>Ponlo donde tus clientas ya te buscan:</p>
+          <p ${P}>${t("owner.shareTip.where")}</p>
           <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;">
             ${SHARE_PLACES.map((s) => `<li style="margin:0 0 8px 0;">${s}</li>`).join("")}
           </ul>`,
-      button: { label: "Ver mi enlace y mi QR", url: data.shareUrl },
+      button: { label: t("owner.shareTip.button"), url: data.shareUrl },
       footer: this.tipsFooterHtml(data.unsubscribeUrl),
     });
     const text = [
-      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      this.helloText(data.firstName),
       "",
-      `${data.tenantName} ya puede recibir reservas online. Este es tu enlace:`,
+      t("owner.shareTip.ready", { salon: data.tenantName }),
       data.bookingUrl,
       "",
-      "Ponlo donde tus clientas ya te buscan:",
+      t("owner.shareTip.where"),
       ...SHARE_PLACES.map((s) => `- ${s}`),
       "",
-      `Ver mi enlace y mi QR: ${data.shareUrl}`,
+      t("owner.shareTip.buttonText", { url: data.shareUrl }),
       "",
       ...this.tipsFooterText(data.unsubscribeUrl),
     ].join("\n");
@@ -993,33 +1003,36 @@ export class EmailService {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const subject = "¿Aún sin reservas? Así llega la primera";
+    const subject = t("owner.firstBooking.subject");
     const P = EmailService.P;
     const html = this.trialEmailHtml({
       firstName: data.firstName,
       body: `
           <p ${P}>
-            Todavía no ha llegado ninguna reserva online a <strong>${this.escapeHtml(data.tenantName)}</strong>. Es normal al principio, y esto ayuda mucho:
+            ${t("owner.firstBooking.none", { salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
           <ol style="font-size:15px;line-height:1.6;margin:0 0 16px 0;padding-left:20px;">
             ${FIRST_BOOKING_TIPS.map((s) => `<li style="margin:0 0 8px 0;">${s}</li>`).join("")}
           </ol>
           <p ${P}>
-            ¿Quieres ver lo que ve tu clienta? <a href="${this.escapeHtml(data.testBookingUrl)}" style="color:#4f46e5;font-weight:600;">Haz una reserva de prueba</a>: no cuenta como cita y se borra sola al día siguiente.
+            ${t("owner.firstBooking.try", {
+              linkStart: `<a href="${this.escapeHtml(data.testBookingUrl)}" style="color:#4f46e5;font-weight:600;">`,
+              linkEnd: "</a>",
+            })}
           </p>`,
-      button: { label: "Compartir mi enlace", url: data.shareUrl },
+      button: { label: t("owner.firstBooking.button"), url: data.shareUrl },
       footer: this.tipsFooterHtml(data.unsubscribeUrl),
     });
     const text = [
-      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      this.helloText(data.firstName),
       "",
-      `Todavía no ha llegado ninguna reserva online a ${data.tenantName}. Es normal al principio, y esto ayuda mucho:`,
+      t("owner.firstBooking.none", { salon: data.tenantName }),
       ...FIRST_BOOKING_TIPS.map((s, i) => `${i + 1}. ${s}`),
       "",
-      `¿Quieres ver lo que ve tu clienta? Haz una reserva de prueba: ${data.testBookingUrl}`,
-      "No cuenta como cita y se borra sola al día siguiente.",
+      t("owner.firstBooking.tryText", { url: data.testBookingUrl }),
+      t("owner.firstBooking.tryNoteText"),
       "",
-      `Compartir mi enlace: ${data.shareUrl}`,
+      t("owner.firstBooking.buttonText", { url: data.shareUrl }),
       "",
       ...this.tipsFooterText(data.unsubscribeUrl),
     ].join("\n");
@@ -1047,8 +1060,8 @@ export class EmailService {
 
     const subject =
       data.daysLeft === 1
-        ? `Mañana termina tu prueba gratuita en KiraRoom`
-        : `Tu prueba gratuita en KiraRoom termina en ${data.daysLeft} días`;
+        ? t("owner.trialExpiry.subjectTomorrow")
+        : t("owner.trialExpiry.subjectDays", { days: data.daysLeft });
 
     let formattedDate: string;
     try {
@@ -1060,9 +1073,11 @@ export class EmailService {
     const trialLength =
       data.trialDays && data.trialDays > 0
         ? data.trialDays === 1
-          ? "1 día"
-          : `${data.trialDays} días`
+          ? t("owner.trialExpiry.lengthOne")
+          : t("owner.trialExpiry.lengthDays", { days: data.trialDays })
         : null;
+    const after = t("owner.trialExpiry.after", { grace: TRIAL_GRACE_DAYS });
+    const ends = { salon: strong(this.escapeHtml(data.tenantName)), date: strong(formattedDate) };
 
     const html = `
 <!DOCTYPE html>
@@ -1074,34 +1089,27 @@ export class EmailService {
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba gratuita está a punto de terminar</p>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.trialExpiry.tagline")}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            Hola,
+            ${t("email.greetingNoName")}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            Tu prueba gratuita${trialLength ? ` de <strong>${trialLength}</strong>` : ""} de KiraRoom para
-            <strong>${this.escapeHtml(data.tenantName)}</strong> termina el
-            <strong>${formattedDate}</strong>.
-            ${data.daysLeft === 1
-              ? `Después tendrás ${TRIAL_GRACE_DAYS} días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.`
-              : `Te quedan ${data.daysLeft} días. Después tendrás ${TRIAL_GRACE_DAYS} días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.`
-            }
+            ${trialLength ? t("owner.trialExpiry.endsWithLength", { ...ends, length: strong(trialLength) }) : t("owner.trialExpiry.ends", ends)}
+            ${data.daysLeft === 1 ? after : `${t("owner.trialExpiry.daysLeft", { days: data.daysLeft })} ${after}`}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            Para no perder el acceso a tus citas, clientes y datos fiscales,
-            añade un método de pago antes de esa fecha.
+            ${t("owner.trialExpiry.addPayment")}
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#4f46e5;border-radius:8px;">
               <a href="${data.upgradeUrl}"
                  style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                Activar mi suscripción
+                ${t("owner.trialExpiry.button")}
               </a>
             </td></tr>
           </table>
           <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;">
-            Si tienes cualquier duda sobre qué plan encaja con tu salón,
-            responde a este correo y te ayudamos.
+            ${t("owner.planHelp")}
           </p>
         </td></tr>
       </table>
@@ -1111,11 +1119,11 @@ export class EmailService {
 </html>`.trim();
 
     const text = [
-      `Tu prueba gratuita de KiraRoom termina ${data.daysLeft === 1 ? "mañana" : `en ${data.daysLeft} días`}.`,
-      `Fecha de fin: ${formattedDate}.`,
+      data.daysLeft === 1 ? t("owner.trialExpiry.endsTomorrowText") : t("owner.trialExpiry.endsDaysText", { days: data.daysLeft }),
+      t("owner.trialExpiry.endDateText", { date: formattedDate }),
       ``,
-      `Después tendrás ${TRIAL_GRACE_DAYS} días de margen para elegir plan; pasados esos días, tu cuenta pasará a modo lectura.`,
-      `Para no perder el acceso a tus citas, clientes y datos fiscales, añade un método de pago:`,
+      after,
+      t("owner.trialExpiry.addPaymentText"),
       data.upgradeUrl,
     ].join("\n");
 
@@ -1148,27 +1156,27 @@ export class EmailService {
     const P = EmailService.P;
     const ended = this.longDateIn(data.trialEnd, data.timeZone);
     const until = this.longDateTimeIn(data.accessUntil, data.timeZone);
-    const subject = `Tu prueba ha terminado: tienes ${TRIAL_GRACE_DAYS} días para elegir plan`;
+    const subject = t("owner.grace.startedSubject", { grace: TRIAL_GRACE_DAYS });
     const lines = [
-      `La prueba gratuita de KiraRoom para ${data.tenantName} terminó el ${ended}.`,
-      `Hasta el ${until} todo sigue funcionando como hasta ahora, y la página del salón sigue aceptando reservas.`,
-      "Después, si no has elegido un plan, tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y tu página dejará de aceptar reservas.",
+      t("owner.grace.ended", { salon: data.tenantName, date: ended }),
+      t("owner.grace.until", { until }),
+      t("owner.grace.then"),
     ];
     const html = this.trialEmailHtml({
       firstName: data.firstName ?? null,
       body: `
-          <p ${P}>La prueba gratuita de KiraRoom para <strong>${this.escapeHtml(data.tenantName)}</strong> terminó el <strong>${ended}</strong>.</p>
-          <p ${P}>Hasta el <strong>${until}</strong> todo sigue funcionando como hasta ahora, y la página del salón sigue aceptando reservas.</p>
+          <p ${P}>${t("owner.grace.ended", { salon: strong(this.escapeHtml(data.tenantName)), date: strong(ended) })}</p>
+          <p ${P}>${t("owner.grace.until", { until: strong(until) })}</p>
           <p ${P}>${lines[2]}</p>`,
-      button: { label: "Elegir plan", url: data.billingUrl },
-      footer: "Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.",
+      button: { label: t("owner.choosePlan"), url: data.billingUrl },
+      footer: t("owner.planHelp"),
     });
     const text = [
-      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      this.helloText(data.firstName),
       "",
       ...lines,
       "",
-      `Elegir plan: ${data.billingUrl}`,
+      t("owner.choosePlanText", { url: data.billingUrl }),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
@@ -1195,27 +1203,27 @@ export class EmailService {
     // Sent up to 24 hours before: "mañana" unless the end falls on the
     // salon's same calendar day (a margin ending late at night).
     const sameDay = this.dayKeyIn(data.accessUntil, data.timeZone) === this.dayKeyIn(data.now ?? new Date(), data.timeZone);
-    const subject = sameDay ? "Hoy tu cuenta pasa a modo lectura" : "Mañana tu cuenta pasa a modo lectura";
+    const subject = sameDay ? t("owner.grace.lastSubjectToday") : t("owner.grace.lastSubjectTomorrow");
     const lines = [
-      `Es el último día de margen para elegir un plan para ${data.tenantName}.`,
-      `El ${until} tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.`,
-      "Si eliges un plan antes, todo sigue igual, sin perder nada.",
+      t("owner.grace.lastDay", { salon: data.tenantName }),
+      t("owner.grace.readOnlyOn", { until }),
+      t("owner.grace.keep"),
     ];
     const html = this.trialEmailHtml({
       firstName: data.firstName ?? null,
       body: `
-          <p ${P}>Es el último día de margen para elegir un plan para <strong>${this.escapeHtml(data.tenantName)}</strong>.</p>
-          <p ${P}>El <strong>${until}</strong> tu cuenta pasará a modo lectura: podrás consultar y exportar tus datos, pero no crear ni cambiar citas, y la página del salón dejará de aceptar reservas.</p>
+          <p ${P}>${t("owner.grace.lastDay", { salon: strong(this.escapeHtml(data.tenantName)) })}</p>
+          <p ${P}>${t("owner.grace.readOnlyOn", { until: strong(until) })}</p>
           <p ${P}>${lines[2]}</p>`,
-      button: { label: "Elegir plan", url: data.billingUrl },
-      footer: "Si tienes cualquier duda sobre qué plan encaja con tu salón, responde a este correo y te ayudamos.",
+      button: { label: t("owner.choosePlan"), url: data.billingUrl },
+      footer: t("owner.planHelp"),
     });
     const text = [
-      data.firstName ? `Hola, ${data.firstName}:` : "Hola:",
+      this.helloText(data.firstName),
       "",
       ...lines,
       "",
-      `Elegir plan: ${data.billingUrl}`,
+      t("owner.choosePlanText", { url: data.billingUrl }),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
@@ -1242,7 +1250,10 @@ export class EmailService {
   /** "13 de diciembre de 2026 a las 15:32" in the salon's zone (Madrid when unknown or invalid). */
   private longDateTimeIn(date: Date, timeZone?: string): string {
     const at = (zone: string) =>
-      `${formatLongDateEs(date, zone)} a las ${date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: zone })}`;
+      t("owner.dateTime", {
+        date: formatLongDateEs(date, zone),
+        time: date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: zone }),
+      });
     try {
       return at(timeZone || "Europe/Madrid");
     } catch {
@@ -1267,7 +1278,7 @@ export class EmailService {
       return { success: false, skipped: true, error: "email_bounced" };
     }
 
-    const subject = `No hemos podido cobrar tu suscripción de KiraRoom`;
+    const subject = t("owner.paymentFailed.subject");
     const formattedAmount = new Intl.NumberFormat("es-ES", {
       style: "currency",
       currency: data.currency,
@@ -1289,37 +1300,32 @@ export class EmailService {
     <tr><td align="center">
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
-          <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">⚠️ Pago fallido</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">No pudimos cobrar tu suscripción</p>
+          <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">${t("owner.paymentFailed.title")}</div>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.paymentFailed.tagline")}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            Hola,
+            ${t("email.greetingNoName")}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            El cargo de <strong>${formattedAmount}</strong> correspondiente a tu
-            suscripción de KiraRoom para <strong>${this.escapeHtml(data.tenantName)}</strong>
-            no se ha podido procesar (tarjeta caducada, fondos insuficientes, etc.).
+            ${t("owner.paymentFailed.body", { amount: strong(formattedAmount), salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
           ${formattedRetry
             ? `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-                 Stripe volverá a intentarlo automáticamente el
-                 <strong>${formattedRetry}</strong>. Si quieres actualizar tu método
-                 de pago ahora, usa el botón de abajo.
+                 ${t("owner.paymentFailed.retry", { date: strong(formattedRetry) })}
                </p>`
             : `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-                 Actualiza tu método de pago cuanto antes para evitar la suspensión del servicio.
+                 ${t("owner.paymentFailed.noRetry")}
                </p>`
           }
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#dc2626;border-radius:8px;">
               <a href="${data.updatePaymentUrl}"
                  style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                Actualizar método de pago
+                ${t("owner.paymentFailed.button")}
               </a>
             </td></tr>
           </table>
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
-            Si tu suscripción entra en mora durante 7 días, pasaremos la cuenta
-            a modo lectura para no acumular cargos adicionales.
+            ${t("owner.paymentFailed.arrears")}
           </p>
         </td></tr>
       </table>
@@ -1329,13 +1335,13 @@ export class EmailService {
 </html>`.trim();
 
     const text = [
-      `No hemos podido cobrar tu suscripción de KiraRoom.`,
-      `Importe: ${formattedAmount}.`,
+      t("owner.paymentFailed.headlineText"),
+      t("owner.paymentFailed.amountText", { amount: formattedAmount }),
       formattedRetry
-        ? `Stripe volverá a intentarlo el ${formattedRetry}.`
-        : "Actualiza tu método de pago cuanto antes.",
+        ? t("owner.paymentFailed.retryText", { date: formattedRetry })
+        : t("owner.paymentFailed.noRetryText"),
       ``,
-      `Actualizar método de pago:`,
+      t("owner.paymentFailed.buttonText"),
       data.updatePaymentUrl,
     ].join("\n");
 
@@ -1365,7 +1371,7 @@ export class EmailService {
     const shortId = data.reportId.slice(0, 8);
     // The reporter's own words, cut short: this goes out from the KiraRoom domain.
     const excerpt = bugReportExcerpt(data.subject);
-    const subject = `Hemos recibido tu reporte (${shortId})`;
+    const subject = t("owner.bugAck.subject", { id: shortId });
     const html = `
 <!DOCTYPE html>
 <html lang="es">
@@ -1376,18 +1382,18 @@ export class EmailService {
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Recibido · te responderemos en 2-3 días laborables</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.bugAck.tagline")}</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${t("email.greetingNoName")}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            Hemos recibido tu reporte: <em>${this.escapeHtml(excerpt)}</em>.
+            ${t("owner.bugAck.received", { excerpt: `<em>${this.escapeHtml(excerpt)}</em>` })}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            Te responderemos en 2-3 días laborables.
-            Si necesitamos más información te responderemos a este mismo correo.
+            ${t("owner.bugAck.reply")}
+            ${t("owner.bugAck.more")}
           </p>
           <p style="font-size:13px;color:#94a3b8;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;">
-            Identificador de seguimiento: <strong>${shortId}</strong>
-            (referencia este código si vuelves a escribirnos)
+            ${t("owner.bugAck.tracking", { id: strong(shortId) })}
+            ${t("owner.bugAck.trackingNote")}
           </p>
         </td></tr>
       </table>
@@ -1397,10 +1403,10 @@ export class EmailService {
 </html>`.trim();
 
     const text = [
-      `Hemos recibido tu reporte: "${excerpt}".`,
-      `Te responderemos en 2-3 días laborables.`,
+      t("owner.bugAck.received", { excerpt: `"${excerpt}"` }),
+      t("owner.bugAck.reply"),
       ``,
-      `Identificador de seguimiento: ${shortId}`,
+      t("owner.bugAck.tracking", { id: shortId }),
     ].join("\n");
 
     return this.sendEmail({
@@ -1431,7 +1437,7 @@ export class EmailService {
       return { success: false, skipped: true, error: "email_bounced" };
     }
 
-    const subject = `Hemos suspendido tu cuenta de KiraRoom`;
+    const subject = t("owner.suspended.subject");
     const formattedDate = formatLongDateEs(data.gracePeriodEndsAt);
     const keep = retentionSentence(data.readOnlyUntil);
 
@@ -1444,20 +1450,14 @@ export class EmailService {
     <tr><td align="center">
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
-          <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">Cuenta suspendida</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu suscripción lleva más de 7 días sin poder cobrarse</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <div style="font-size:24px;font-weight:700;color:#dc2626;margin-bottom:8px;">${t("owner.suspended.title")}</div>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.suspended.tagline")}</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${t("email.greetingNoName")}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            No hemos podido procesar el cargo de tu suscripción de
-            KiraRoom para <strong>${this.escapeHtml(data.tenantName)}</strong>,
-            y el plazo para actualizar el pago terminó el <strong>${formattedDate}</strong>.
-            Tu cuenta ha pasado a modo lectura.
+            ${t("owner.suspended.body", { salon: strong(this.escapeHtml(data.tenantName)), date: strong(formattedDate) })}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            <strong>¿Qué significa esto?</strong> Puedes iniciar sesión, consultar
-            y exportar tus datos y los de tus clientas, pero no podrás emitir facturas
-            nuevas, registrar citas, ni modificar información, y tu página no
-            acepta reservas hasta que actualices tu método de pago.
+            ${strong(t("owner.whatItMeans"))} ${t("owner.suspended.meaning")}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
             ${this.escapeHtml(keep)}
@@ -1466,13 +1466,12 @@ export class EmailService {
             <tr><td style="background:#4f46e5;border-radius:8px;">
               <a href="${data.updatePaymentUrl}"
                  style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                Reactivar mi suscripción
+                ${t("owner.reactivate")}
               </a>
             </td></tr>
           </table>
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
-            Si estás teniendo problemas con el cargo, responde a este correo
-            y te ayudamos a resolverlo antes de perder el acceso a tus datos.
+            ${t("owner.suspended.help")}
           </p>
         </td></tr>
       </table>
@@ -1482,16 +1481,13 @@ export class EmailService {
 </html>`.trim();
 
     const text = [
-      `Hemos suspendido tu cuenta de KiraRoom.`,
+      t("owner.suspended.headlineText"),
       ``,
-      `No pudimos procesar el cargo de tu suscripción y el plazo para`,
-      `actualizar el pago terminó el ${formattedDate}. Tu cuenta ha pasado a modo lectura:`,
-      `puedes consultar y exportar tus datos, pero no emitir facturas, registrar citas`,
-      `ni modificar información, y tu página no acepta reservas, hasta actualizar tu método de pago.`,
+      t("owner.suspended.bodyText", { date: formattedDate }),
       ``,
       keep,
       ``,
-      `Reactivar:`,
+      t("owner.suspended.reactivateText"),
       data.updatePaymentUrl,
     ].join("\n");
 
@@ -1531,41 +1527,39 @@ export class EmailService {
     const platform = data.reason === "platform_cancelled";
     const courtesy = data.reason === "courtesy_ended";
     const subject = trial
-      ? `Tu prueba de KiraRoom ha terminado: tu cuenta está en modo lectura`
+      ? t("owner.readOnly.subjectTrial")
       : deletion
-        ? `Hemos recibido tu petición para borrar tu salón de KiraRoom`
+        ? t("owner.readOnly.subjectDeletion")
         : platform
-          ? `KiraRoom ha dado de baja la suscripción de tu salón`
+          ? t("owner.readOnly.subjectPlatform")
           : courtesy
-            ? `Tu período de cortesía en KiraRoom ha terminado: tu cuenta está en modo lectura`
-            : `Hemos cancelado tu suscripción de KiraRoom`;
+            ? t("owner.readOnly.subjectCourtesy")
+            : t("owner.readOnly.subjectCancelled");
     const heading = trial
-      ? "Tu prueba gratuita ha terminado"
+      ? t("owner.readOnly.headingTrial")
       : deletion
-        ? "Borrado del salón solicitado"
+        ? t("owner.readOnly.headingDeletion")
         : platform
-          ? "Suscripción dada de baja"
+          ? t("owner.readOnly.headingPlatform")
           : courtesy
-            ? "Fin del período de cortesía"
-            : "Suscripción cancelada";
+            ? t("owner.readOnly.headingCourtesy")
+            : t("owner.readOnly.headingCancelled");
     const lead = trial
-      ? `Tu prueba gratuita y los ${TRIAL_GRACE_DAYS} días de margen han terminado sin un plan elegido, así que tu cuenta ha pasado a modo lectura.`
+      ? t("owner.readOnly.leadTrial", { grace: TRIAL_GRACE_DAYS })
       : deletion
-        ? "Has pedido borrar tu salón. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar."
+        ? t("owner.readOnly.leadDeletion")
         : platform
-          ? "Hemos dado de baja la suscripción de tu salón en KiraRoom. Tu cuenta ha pasado a modo lectura y no se te volverá a cobrar."
+          ? t("owner.readOnly.leadPlatform")
           : courtesy
-            ? "El período de cortesía que te dimos ha terminado, así que tu cuenta ha pasado a modo lectura."
-            : "Tu suscripción está cancelada y tu cuenta ha pasado a modo lectura. No se te volverá a cobrar.";
-    const cta = trial || courtesy ? "Elegir un plan" : deletion ? "Anular el borrado" : "Reactivar mi suscripción";
-    const meaning =
-      "Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, " +
-      "pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.";
+            ? t("owner.readOnly.leadCourtesy")
+            : t("owner.readOnly.leadCancelled");
+    const cta = trial || courtesy ? t("owner.chooseAPlan") : deletion ? t("owner.readOnly.cancelDeletion") : t("owner.reactivate");
+    const meaning = t("owner.readOnly.meaning");
     const keep = trial || courtesy
-      ? `${retentionSentence(data.readOnlyUntil)} Si eliges un plan antes, sigues donde lo dejaste, sin perder nada.`
+      ? `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepPlan")}`
       : deletion
-        ? `${retentionSentence(data.readOnlyUntil)} Hasta entonces puedes anular el borrado desde Ajustes > Seguridad.`
-        : `${retentionSentence(data.readOnlyUntil)} Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada.`;
+        ? `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepDeletion")}`
+        : `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepReactivate")}`;
 
     const html = `
 <!DOCTYPE html>
@@ -1578,12 +1572,12 @@ export class EmailService {
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
           <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${heading}</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${t("email.greetingNoName")}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            ${lead} Cuenta: <strong>${this.escapeHtml(data.tenantName)}</strong>.
+            ${lead} ${t("owner.readOnly.account", { salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            <strong>¿Qué significa esto?</strong> ${meaning}
+            ${strong(t("owner.whatItMeans"))} ${meaning}
           </p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
             ${keep}
@@ -1597,8 +1591,7 @@ export class EmailService {
             </td></tr>
           </table>
           <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;">
-            Si tienes cualquier duda sobre qué plan encaja con tu salón,
-            responde a este correo y te ayudamos.
+            ${t("owner.planHelp")}
           </p>
         </td></tr>
       </table>
@@ -1610,7 +1603,7 @@ export class EmailService {
     const text = [
       `${heading}.`,
       ``,
-      `${lead} Cuenta: ${data.tenantName}.`,
+      `${lead} ${t("owner.readOnly.account", { salon: data.tenantName })}`,
       ``,
       meaning,
       ``,
@@ -1650,13 +1643,11 @@ export class EmailService {
       return { success: false, skipped: true, error: "email_bounced" };
     }
     const day = formatLongDateEs(data.anonymizeOn);
-    const subject = `El ${day} se anonimizan los datos de ${data.tenantName} en KiraRoom`;
+    const subject = t("owner.anonymization.subject", { date: day, salon: data.tenantName });
     const lines = [
-      `El ${day} anonimizaremos los datos personales de tu salón en KiraRoom: las fichas de tus clientas, sus citas y conversaciones, y los datos de tu equipo.`,
-      "Las facturas emitidas se conservan, como exige la ley.",
-      data.deleted
-        ? "Tu salón se dio de baja en KiraRoom. Si necesitas una copia de tus datos antes de esa fecha, o crees que es un error, escríbenos a info@kiraroom.com."
-        : "Si quieres guardar una copia, expórtala antes de esa fecha. Si quieres seguir usando KiraRoom, elige un plan antes y no perderás nada.",
+      t("owner.anonymization.what", { date: day }),
+      t("owner.anonymization.invoices"),
+      data.deleted ? t("owner.anonymization.deleted") : t("owner.anonymization.export"),
     ];
     const e = (v: unknown) => this.escapeHtml(v);
     const html = `
@@ -1669,16 +1660,16 @@ export class EmailService {
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso: ${e(data.tenantName)}</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.notice", { salon: e(data.tenantName) })}</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${t("email.greetingNoName")}</p>
           ${lines.map((l) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${e(l)}</p>`).join("\n          ")}
           ${
             data.deleted
               ? ""
               : `<p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">
-            <a href="${e(data.exportUrl)}" style="color:#4f46e5;font-weight:600;">Exportar mis datos</a>
+            <a href="${e(data.exportUrl)}" style="color:#4f46e5;font-weight:600;">${t("owner.anonymization.exportLink")}</a>
             &nbsp;·&nbsp;
-            <a href="${e(data.billingUrl)}" style="color:#4f46e5;font-weight:600;">Elegir un plan</a>
+            <a href="${e(data.billingUrl)}" style="color:#4f46e5;font-weight:600;">${t("owner.chooseAPlan")}</a>
           </p>`
           }
         </td></tr>
@@ -1688,10 +1679,12 @@ export class EmailService {
 </body>
 </html>`.trim();
     const text = [
-      "Hola,",
+      t("email.greetingNoName"),
       "",
       ...lines,
-      ...(data.deleted ? [] : ["", `Exportar mis datos: ${data.exportUrl}`, `Elegir un plan: ${data.billingUrl}`]),
+      ...(data.deleted
+        ? []
+        : ["", t("owner.anonymization.exportLinkText", { url: data.exportUrl }), t("owner.chooseAPlanText", { url: data.billingUrl })]),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
@@ -1710,11 +1703,11 @@ export class EmailService {
       return { success: false, skipped: true, error: "email_bounced" };
     }
     const day = formatLongDateEs(data.endsOn);
-    const subject = `Tu período de cortesía en KiraRoom termina el ${day}`;
+    const subject = t("owner.courtesy.subject", { date: day });
     const lines = [
-      `El período de cortesía que te dimos en KiraRoom para ${data.tenantName} termina el ${day}.`,
-      "Si eliges un plan antes de esa fecha, sigues como hasta ahora, sin perder nada.",
-      "Si no, tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas.",
+      t("owner.courtesy.ends", { salon: data.tenantName, date: day }),
+      t("owner.courtesy.keep"),
+      t("owner.courtesy.otherwise"),
     ];
     const e = (v: unknown) => this.escapeHtml(v);
     const html = `
@@ -1727,11 +1720,11 @@ export class EmailService {
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso: ${e(data.tenantName)}</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.notice", { salon: e(data.tenantName) })}</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${t("email.greetingNoName")}</p>
           ${lines.map((l) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${e(l)}</p>`).join("\n          ")}
           <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">
-            <a href="${e(data.billingUrl)}" style="color:#4f46e5;font-weight:600;">Elegir un plan</a>
+            <a href="${e(data.billingUrl)}" style="color:#4f46e5;font-weight:600;">${t("owner.chooseAPlan")}</a>
           </p>
         </td></tr>
       </table>
@@ -1739,7 +1732,7 @@ export class EmailService {
   </table>
 </body>
 </html>`.trim();
-    const text = ["Hola,", "", ...lines, "", `Elegir un plan: ${data.billingUrl}`].join("\n");
+    const text = [t("email.greetingNoName"), "", ...lines, "", t("owner.chooseAPlanText", { url: data.billingUrl })].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
 
@@ -1765,13 +1758,16 @@ export class EmailService {
     }
     const timeZone = data.timeZone || "Europe/Madrid";
     const when = (d: Date) =>
-      `${formatLongDateEs(d, timeZone)} a las ${d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone })}`;
-    const subject = `Soporte de KiraRoom ha entrado en el panel de ${data.tenantName}`;
+      t("owner.dateTime", {
+        date: formatLongDateEs(d, timeZone),
+        time: d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone }),
+      });
+    const subject = t("owner.support.subject", { salon: data.tenantName });
     const lines = [
-      `${data.supportName}, del equipo de soporte de KiraRoom, ha entrado en el panel de tu salón el ${when(data.startedAt)}.`,
-      `Motivo: ${data.reason}`,
-      `La sesión termina sola, como muy tarde, el ${when(data.endsAt)}. Soporte no puede cambiar tu contraseña, pagar ni cambiar tu plan, tocar tus datos fiscales ni exportar tus clientas.`,
-      "Si no lo esperabas, o prefieres que soporte no pueda entrar, desactívalo en Ajustes > Seguridad. Allí ves también las últimas sesiones de soporte.",
+      t("owner.support.entered", { name: data.supportName, when: when(data.startedAt) }),
+      t("owner.support.reason", { reason: data.reason }),
+      t("owner.support.ends", { when: when(data.endsAt) }),
+      t("owner.support.turnOff"),
     ];
     const e = (v: unknown) => this.escapeHtml(v);
     const html = `
@@ -1784,11 +1780,11 @@ export class EmailService {
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:8px;">KiraRoom</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Aviso de seguridad: ${e(data.tenantName)}</p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.support.tagline", { salon: e(data.tenantName) })}</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${t("email.greetingNoName")}</p>
           ${lines.map((l) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${e(l)}</p>`).join("\n          ")}
           <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">
-            <a href="${e(data.settingsUrl)}" style="color:#4f46e5;font-weight:600;">Ir a Ajustes &gt; Seguridad</a>
+            <a href="${e(data.settingsUrl)}" style="color:#4f46e5;font-weight:600;">${e(t("owner.support.link"))}</a>
           </p>
         </td></tr>
       </table>
@@ -1796,7 +1792,7 @@ export class EmailService {
   </table>
 </body>
 </html>`.trim();
-    const text = ["Hola,", "", ...lines, "", `Ajustes > Seguridad: ${data.settingsUrl}`].join("\n");
+    const text = [t("email.greetingNoName"), "", ...lines, "", t("owner.support.linkText", { url: data.settingsUrl })].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
 
@@ -1824,50 +1820,51 @@ export class EmailService {
     }
 
     const firstName = data.ownerName?.split(" ")[0] ?? "";
-    const greeting = firstName ? `Hola ${this.escapeHtml(firstName)},` : "Hola,";
-    const subject = `Multicanal ya está activo en tu cuenta de KiraRoom`;
+    const greeting = firstName ? t("email.greeting", { name: this.escapeHtml(firstName) }) : t("email.greetingNoName");
+    const subject = t("owner.multichannel.subject");
 
     const html = `
       <p>${greeting}</p>
-      <p>Confirmamos la activación del <strong>add-on Multicanal</strong>
-      en <strong>${this.escapeHtml(data.tenantName)}</strong>. Ya puedes
-      conectar Messenger, Instagram y Telegram a tu recepcionista virtual
-      para responder a tus clientas en su canal favorito.</p>
+      <p>${t("owner.multichannel.confirm", {
+        addon: strong(t("owner.multichannel.addon")),
+        salon: strong(this.escapeHtml(data.tenantName)),
+      })}</p>
       <p><a href="${data.channelsWizardUrl}"
             style="display:inline-block;padding:10px 18px;background:#7c3aed;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">
-        Configurar canales ahora
+        ${t("owner.multichannel.button")}
       </a></p>
       <p style="color:#6b7280;font-size:14px;">
-        Esta misma URL está disponible en tu dashboard:
-        <strong>Ajustes &rarr; Canales del recepcionista virtual</strong>.
+        ${t("owner.multichannel.sameUrl", {
+          path: strong(`${t("owner.multichannel.pathSettings")} &rarr; ${t("owner.multichannel.pathChannels")}`),
+        })}
       </p>
       <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;">
       <p style="font-size:13px;color:#6b7280;">
-        Guías paso a paso:
+        ${t("owner.multichannel.guides")}
       </p>
       <ul style="font-size:13px;color:#6b7280;">
-        <li><a href="${data.metaDocsUrl}">Conectar Facebook Messenger + Instagram</a></li>
-        <li><a href="${data.telegramDocsUrl}">Conectar Telegram (BotFather)</a></li>
+        <li><a href="${data.metaDocsUrl}">${t("owner.multichannel.guideMeta")}</a></li>
+        <li><a href="${data.telegramDocsUrl}">${t("owner.multichannel.guideTelegram")}</a></li>
       </ul>
       <p style="font-size:13px;color:#9ca3af;margin-top:24px;">
-        Si tienes cualquier duda, responde a este correo y te ayudamos.
+        ${t("owner.multichannel.help")}
       </p>
     `;
 
     const text = [
-      firstName ? `Hola ${firstName},` : "Hola,",
+      firstName ? t("email.greeting", { name: firstName }) : t("email.greetingNoName"),
       "",
-      `Confirmamos la activación del add-on Multicanal en ${data.tenantName}.`,
-      "Ya puedes conectar Messenger, Instagram y Telegram a tu recepcionista virtual.",
+      t("owner.multichannel.confirmText", { salon: data.tenantName }),
+      t("owner.multichannel.connectText"),
       "",
-      `Configurar canales ahora:`,
+      t("owner.multichannel.buttonText"),
       data.channelsWizardUrl,
       "",
-      "Guias paso a paso:",
-      `- Conectar Facebook Messenger + Instagram: ${data.metaDocsUrl}`,
-      `- Conectar Telegram (BotFather): ${data.telegramDocsUrl}`,
+      t("owner.multichannel.guidesText"),
+      t("owner.multichannel.guideText", { guide: t("owner.multichannel.guideMeta"), url: data.metaDocsUrl }),
+      t("owner.multichannel.guideText", { guide: t("owner.multichannel.guideTelegram"), url: data.telegramDocsUrl }),
       "",
-      "Si tienes cualquier duda, responde a este correo y te ayudamos.",
+      t("owner.multichannel.help"),
     ].join("\n");
 
     return this.sendEmail({
@@ -2315,19 +2312,18 @@ export class EmailService {
     }
 
     const greeting = data.ownerName
-      ? `Hola ${this.escapeHtml(data.ownerName)},`
-      : "Hola,";
+      ? t("email.greeting", { name: this.escapeHtml(data.ownerName) })
+      : t("email.greetingNoName");
     // No user text in the subject: anyone can sign up with someone else's
     // address, and the salon name went straight into a subject sent from
     // KiraRoom's domain (S7). The name stays in the body, escaped.
-    const subject = "Te damos la bienvenida a KiraRoom";
-    const steps = [
-      "Configura tus datos, tus servicios y el horario del equipo.",
-      "Comparte tu enlace de reservas o imprime tu QR.",
-      "Importa tus clientas desde un CSV si ya las tienes en otro sistema.",
-    ];
+    const subject = t("owner.welcome.subject");
+    const steps = [t("owner.welcome.stepSetup"), t("owner.welcome.stepShare"), t("owner.welcome.stepImport")];
     const verifyBlock = data.verifyUrl
-      ? `<p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 24px 0;">Confirma tu correo para que no perdamos el contacto contigo: <a href="${data.verifyUrl}" style="color:#4f46e5;">verificar mi email</a>.</p>`
+      ? `<p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 24px 0;">${t("owner.welcome.verify", {
+          linkStart: `<a href="${data.verifyUrl}" style="color:#4f46e5;">`,
+          linkEnd: "</a>",
+        })}</p>`
       : "";
 
     const html = `
@@ -2340,46 +2336,45 @@ export class EmailService {
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
         <tr><td>
           <div style="font-size:24px;font-weight:700;margin-bottom:8px;">KiraRoom</div>
-          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">Tu prueba de 14 días ya está activa</p>
+          <p style="font-size:14px;color:#64748b;margin:0 0 24px 0;">${t("owner.welcome.tagline")}</p>
           <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">${greeting}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
-            <strong>${this.escapeHtml(data.tenantName)}</strong> ya está creado. Tienes 14 días
-            con todo el plan Pro incluido, sin tarjeta.
+            ${t("owner.welcome.created", { salon: strong(this.escapeHtml(data.tenantName)) })}
           </p>
-          <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">Tres pasos y empiezas a recibir reservas:</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 8px 0;">${t("owner.welcome.stepsTitle")}</p>
           <ol style="font-size:15px;line-height:1.7;margin:0 0 24px 0;padding-left:20px;">
             ${steps.map((s) => `<li>${s}</li>`).join("")}
           </ol>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#4f46e5;border-radius:8px;">
-              <a href="${data.dashboardUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Entrar en mi salón</a>
+              <a href="${data.dashboardUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">${t("owner.welcome.button")}</a>
             </td></tr>
           </table>
           ${verifyBlock}
           <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
-            Responde a este correo si te atascas en algo. Contesta una persona.
+            ${t("owner.welcome.reply")}
           </p>
         </td></tr>
       </table>
-      <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;">(c) ${new Date().getFullYear()} KiraRoom SaaS - España</p>
+      <p style="font-size:11px;color:#94a3b8;margin:16px 0 0 0;">${t("owner.welcome.copyright", { year: new Date().getFullYear() })}</p>
     </td></tr>
   </table>
 </body>
 </html>`.trim();
 
     const text = [
-      data.ownerName ? `Hola ${data.ownerName},` : "Hola,",
+      data.ownerName ? t("email.greeting", { name: data.ownerName }) : t("email.greetingNoName"),
       ``,
-      `${data.tenantName} ya está creado en KiraRoom. Tienes 14 días con todo el plan Pro incluido, sin tarjeta.`,
+      t("owner.welcome.createdText", { salon: data.tenantName }),
       ``,
-      `Tres pasos y empiezas a recibir reservas:`,
+      t("owner.welcome.stepsTitle"),
       ...steps.map((s, i) => `${i + 1}. ${s}`),
       ``,
-      `Entra en tu salón: ${data.dashboardUrl}`,
-      ...(data.verifyUrl ? [``, `Confirma tu correo: ${data.verifyUrl}`] : []),
+      t("owner.welcome.buttonText", { url: data.dashboardUrl }),
+      ...(data.verifyUrl ? [``, t("owner.welcome.verifyText", { url: data.verifyUrl })] : []),
       ``,
-      `Responde a este correo si te atascas. Contesta una persona.`,
+      t("owner.welcome.replyText"),
     ].join("\n");
 
     // "Responde a este correo": the answer goes to a mailbox someone reads
@@ -2406,13 +2401,13 @@ export class EmailService {
     }
 
     const greeting = data.ownerName
-      ? `Hola ${this.escapeHtml(data.ownerName)},`
-      : "Hola,";
+      ? t("email.greeting", { name: this.escapeHtml(data.ownerName) })
+      : t("email.greetingNoName");
     const hours = Math.max(
       1,
       Math.round((data.expiresAt.getTime() - Date.now()) / 3600000),
     );
-    const subject = "Confirma tu correo en KiraRoom";
+    const subject = t("owner.verification.subject");
 
     const html = `
 <!DOCTYPE html>
@@ -2426,13 +2421,11 @@ export class EmailService {
           <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div>
           <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">${greeting}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
-            Confirma que este correo es tuyo para que los avisos de
-            <strong>${this.escapeHtml(data.tenantName)}</strong> te lleguen de verdad.
-            El enlace caduca en ${hours} hora(s).
+            ${t("owner.verification.body", { salon: strong(this.escapeHtml(data.tenantName)), hours })}
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#4f46e5;border-radius:8px;">
-              <a href="${data.verifyUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a>
+              <a href="${data.verifyUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">${t("owner.confirmEmail")}</a>
             </td></tr>
           </table>
           <p style="font-size:12px;color:#94a3b8;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;">
@@ -2448,10 +2441,10 @@ export class EmailService {
     const text = [
       greeting,
       ``,
-      `Confirma que este correo es tuyo para que los avisos de ${data.tenantName} te lleguen:`,
+      t("owner.verification.bodyText", { salon: data.tenantName }),
       data.verifyUrl,
       ``,
-      `El enlace caduca en ${hours} hora(s).`,
+      t("owner.verification.expiresText", { hours }),
     ].join("\n");
 
     return this.sendEmail({ to: data.to, subject, html, text });
@@ -2467,11 +2460,11 @@ export class EmailService {
     salon?: string | null;
     resetUrl: string;
   }): Promise<{ success: boolean; id?: string; error?: string }> {
-    const greeting = data.name ? `Hola ${this.escapeHtml(data.name)},` : "Hola,";
+    const greeting = data.name ? t("email.greeting", { name: this.escapeHtml(data.name) }) : t("email.greetingNoName");
     const where = data.salon
-      ? `tu cuenta de cliente en <strong>${this.escapeHtml(data.salon)}</strong>`
-      : "tu cuenta de KiraRoom";
-    const subject = "Restablece tu contraseña de KiraRoom";
+      ? t("owner.passwordReset.accountClient", { salon: strong(this.escapeHtml(data.salon)) })
+      : t("owner.passwordReset.accountKira");
+    const subject = t("owner.passwordReset.subject");
     const html = `
 <!DOCTYPE html>
 <html lang="es">
@@ -2484,16 +2477,15 @@ export class EmailService {
           <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div>
           <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">${greeting}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
-            Alguien ha pedido restablecer la contraseña de ${where}.
-            Si has sido tú, elige una nueva con este enlace. Caduca en una hora y solo sirve una vez.
+            ${t("owner.passwordReset.asked", { account: where })}
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#4f46e5;border-radius:8px;">
-              <a href="${data.resetUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Elegir una contraseña nueva</a>
+              <a href="${data.resetUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">${t("owner.passwordReset.button")}</a>
             </td></tr>
           </table>
           <p style="font-size:14px;line-height:1.6;margin:0 0 16px 0;color:#475569;">
-            Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.
+            ${t("owner.passwordReset.ignore")}
           </p>
           <p style="font-size:12px;color:#64748b;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0;">
             ${data.resetUrl}
@@ -2505,13 +2497,15 @@ export class EmailService {
 </body>
 </html>`.trim();
     const text = [
-      data.name ? `Hola ${data.name},` : "Hola,",
+      data.name ? t("email.greeting", { name: data.name }) : t("email.greetingNoName"),
       "",
-      `Alguien ha pedido restablecer la contraseña de ${data.salon ? `tu cuenta de cliente en ${data.salon}` : "tu cuenta de KiraRoom"}.`,
-      "Si has sido tú, elige una nueva aquí (caduca en una hora y solo sirve una vez):",
+      t("owner.passwordReset.askedText", {
+        account: data.salon ? t("owner.passwordReset.accountClient", { salon: data.salon }) : t("owner.passwordReset.accountKira"),
+      }),
+      t("owner.passwordReset.chooseText"),
       data.resetUrl,
       "",
-      "Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.",
+      t("owner.passwordReset.ignore"),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
   }
