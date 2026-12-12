@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsBoolean, IsOptional, IsString, MaxLength } from "class-validator";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * Bodies of PUT /appointments/:id/cancel and /complete. They were read as a
@@ -14,9 +15,9 @@ export const COMPLETION_NOTES_MAX = 5000;
 export class CancelAppointmentDto {
   @ApiPropertyOptional({ maxLength: CANCEL_REASON_MAX })
   @IsOptional()
-  @IsString({ message: "El motivo no es válido" })
+  @IsString({ message: t("appointment.form.reasonInvalid") })
   @MaxLength(CANCEL_REASON_MAX, {
-    message: `El motivo es demasiado largo (máximo ${CANCEL_REASON_MAX} caracteres)`,
+    message: t("appointment.form.reasonTooLong", { max: CANCEL_REASON_MAX }),
   })
   reason?: string;
 
@@ -25,16 +26,16 @@ export class CancelAppointmentDto {
       "The salon keeps what the client paid online (a late cancellation it charges for). Without it, cancelling gives the online payment back in full.",
   })
   @IsOptional()
-  @IsBoolean({ message: "keepOnlinePayment no es válido" })
+  @IsBoolean({ message: t("appointment.form.keepOnlinePaymentInvalid") })
   keepOnlinePayment?: boolean;
 }
 
 export class CompleteAppointmentDto {
   @ApiPropertyOptional({ maxLength: COMPLETION_NOTES_MAX })
   @IsOptional()
-  @IsString({ message: "Las notas no son válidas" })
+  @IsString({ message: t("appointment.form.notesInvalid") })
   @MaxLength(COMPLETION_NOTES_MAX, {
-    message: `Las notas son demasiado largas (máximo ${COMPLETION_NOTES_MAX} caracteres)`,
+    message: t("appointment.form.notesTooLong", { max: COMPLETION_NOTES_MAX }),
   })
   notes?: string;
 }

@@ -21,6 +21,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { PHONE_PATTERN } from "../../common/phone";
+import { clientText as t } from "../../translations/client-texts";
 import { AppointmentServiceItemDto } from "./update-appointment.dto";
 
 /**
@@ -41,20 +42,20 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 // arrive, and "phone must be a phone number" reached people booking a
 // haircut. NestJS puts a nested field's path in front ("clientInfo."); the
 // frontend strips it (lib/public-booking.ts, bookingErrorMessage).
-const PHONE_INVALID = "Introduce un teléfono válido (al menos 9 cifras)";
-const PHONE_TOO_LONG = "El teléfono es demasiado largo";
-const EMAIL_INVALID = "Introduce un email válido";
+const PHONE_INVALID = t("appointment.form.phoneInvalid");
+const PHONE_TOO_LONG = t("appointment.form.phoneTooLong");
+const EMAIL_INVALID = t("appointment.form.emailInvalid");
 
 class ClientNameDto {
   @ApiProperty()
-  @IsString({ message: "Escribe tu nombre" })
-  @MinLength(1, { message: "Escribe tu nombre" })
-  @MaxLength(100, { message: "El nombre es demasiado largo (máximo 100 caracteres)" })
+  @IsString({ message: t("appointment.form.firstNameMissing") })
+  @MinLength(1, { message: t("appointment.form.firstNameMissing") })
+  @MaxLength(100, { message: t("appointment.form.firstNameTooLong", { max: 100 }) })
   firstName!: string;
 
   @ApiProperty()
-  @IsString({ message: "Los apellidos no son válidos" })
-  @MaxLength(100, { message: "Los apellidos son demasiado largos (máximo 100 caracteres)" })
+  @IsString({ message: t("appointment.form.lastNameInvalid") })
+  @MaxLength(100, { message: t("appointment.form.lastNameTooLong", { max: 100 }) })
   lastName!: string;
 }
 
@@ -84,7 +85,7 @@ export class BookingClientInfoDto extends ClientNameDto {
  */
 export class OnlineClientInfoDto extends ClientNameDto {
   @ApiProperty()
-  @IsDefined({ message: "El teléfono es obligatorio" })
+  @IsDefined({ message: t("appointment.form.phoneRequired") })
   @Matches(PHONE_PATTERN, { message: PHONE_INVALID })
   @MaxLength(30, { message: PHONE_TOO_LONG })
   phone!: string;
@@ -97,20 +98,20 @@ export class OnlineClientInfoDto extends ClientNameDto {
 
 class BookingSlotDto {
   @ApiProperty()
-  @IsUUID(undefined, { message: "Elige un servicio" })
+  @IsUUID(undefined, { message: t("appointment.form.chooseService") })
   serviceId!: string;
 
   @ApiProperty({ example: "2026-10-01" })
-  @Matches(DATE, { message: "Elige una fecha válida" })
+  @Matches(DATE, { message: t("appointment.form.chooseDate") })
   scheduledDate!: string;
 
   @ApiProperty({ example: "10:30" })
-  @Matches(TIME, { message: "Elige una hora válida" })
+  @Matches(TIME, { message: t("appointment.form.chooseTime") })
   scheduledTime!: string;
 
   @ApiPropertyOptional()
-  @IsString({ message: "Las notas no son válidas" })
-  @MaxLength(2000, { message: "Las notas son demasiado largas (máximo 2000 caracteres)" })
+  @IsString({ message: t("appointment.form.notesInvalid") })
+  @MaxLength(2000, { message: t("appointment.form.notesTooLong", { max: 2000 }) })
   @IsOptional()
   notes?: string;
 
@@ -121,12 +122,12 @@ class BookingSlotDto {
    */
   @ApiPropertyOptional()
   @ValidateIf((o) => o.locationId !== undefined && o.locationId !== null && o.locationId !== "")
-  @IsUUID(undefined, { message: "El local no es válido" })
+  @IsUUID(undefined, { message: t("appointment.form.locationInvalid") })
   locationId?: string;
 
   /** Ignored: the server decides the salon. Accepted so old clients validate. */
   @ApiPropertyOptional({ description: "Ignored" })
-  @IsString({ message: "El salón no es válido" })
+  @IsString({ message: t("appointment.form.salonInvalid") })
   @IsOptional()
   tenantId?: string;
 }
@@ -149,23 +150,23 @@ export class OnlineBookingDto extends BookingSlotDto {
    */
   @ApiPropertyOptional()
   @ValidateIf((o) => o.professionalId !== undefined && o.professionalId !== "")
-  @IsUUID(undefined, { message: "Elige un profesional" })
+  @IsUUID(undefined, { message: t("appointment.form.chooseProfessional") })
   professionalId?: string;
 
   /** Who is booking. No clientId here: an anonymous caller cannot book as an existing client. */
   @ApiProperty({ type: OnlineClientInfoDto })
-  @IsDefined({ message: "Faltan tus datos de contacto" })
-  @ValidateNested({ message: "Tus datos de contacto no son válidos" })
+  @IsDefined({ message: t("appointment.form.contactMissing") })
+  @ValidateNested({ message: t("appointment.form.contactInvalid") })
   @Type(() => OnlineClientInfoDto)
   clientInfo!: OnlineClientInfoDto;
 
   @ApiPropertyOptional({ enum: ["online", "widget"] })
-  @IsIn(["online", "widget"], { message: "El origen de la reserva no es válido" })
+  @IsIn(["online", "widget"], { message: t("appointment.form.sourceInvalid") })
   @IsOptional()
   source?: "online" | "widget";
 
   @ApiPropertyOptional()
-  @IsUUID(undefined, { message: "El widget de reservas no es válido" })
+  @IsUUID(undefined, { message: t("appointment.form.widgetInvalid") })
   @IsOptional()
   widgetInstanceId?: string;
 
@@ -175,7 +176,7 @@ export class OnlineBookingDto extends BookingSlotDto {
    * Unticked or absent records nothing.
    */
   @ApiPropertyOptional()
-  @IsBoolean({ message: "La opción de promociones no es válida" })
+  @IsBoolean({ message: t("appointment.form.marketingChoiceInvalid") })
   @IsOptional()
   refusesMarketingEmail?: boolean;
 
@@ -185,7 +186,7 @@ export class OnlineBookingDto extends BookingSlotDto {
    * WhatsApp too, starting with this booking's confirmation.
    */
   @ApiPropertyOptional()
-  @IsBoolean({ message: "La opción de avisos por WhatsApp no es válida" })
+  @IsBoolean({ message: t("appointment.form.whatsappNoticesChoiceInvalid") })
   @IsOptional()
   wantsWhatsAppNotices?: boolean;
 
@@ -196,7 +197,7 @@ export class OnlineBookingDto extends BookingSlotDto {
    * shown. Unticked or absent records nothing; it is not a refusal.
    */
   @ApiPropertyOptional()
-  @IsBoolean({ message: "La opción de promociones por WhatsApp no es válida" })
+  @IsBoolean({ message: t("appointment.form.whatsappPromotionsChoiceInvalid") })
   @IsOptional()
   wantsWhatsAppPromotions?: boolean;
 

@@ -1,5 +1,6 @@
 import { AppointmentStatus, PaymentStatus } from "@prisma/client";
 import type { PrismaService } from "../common/prisma/prisma.service";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Whether an appointment may be hard-deleted, and why not.
@@ -24,7 +25,7 @@ export async function appointmentDeleteBlocker(
   },
 ): Promise<string | null> {
   if (appointment.status === AppointmentStatus.completed) {
-    return "No se puede eliminar una cita completada: forma parte del historial del salón.";
+    return t("appointment.reason.deleteCompleted");
   }
 
   // Money can be on the appointment itself (marked paid from the agenda)
@@ -38,7 +39,7 @@ export async function appointmentDeleteBlocker(
     ? 1
     : await prisma.payment.count({ where: { tenantId: appointment.tenantId, appointmentId: appointment.id } });
   if (payments > 0) {
-    return "No se puede eliminar una cita con pagos registrados: forma parte de la contabilidad. Cancélala en su lugar.";
+    return t("appointment.reason.deleteHasPayments");
   }
 
   const invoices = await prisma.invoice.count({
@@ -51,7 +52,7 @@ export async function appointmentDeleteBlocker(
     },
   });
   if (invoices > 0) {
-    return "No se puede eliminar una cita facturada: la factura debe conservarse. Cancélala en su lugar.";
+    return t("appointment.reason.deleteInvoiced");
   }
 
   return null;

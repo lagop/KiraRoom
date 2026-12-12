@@ -1,12 +1,12 @@
 import { salonInstant } from "./salon-time";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * A client can only fail to turn up once her appointment has begun. Marking
  * a no-show earlier (from the panel or the copilot) closed an appointment
  * two days ahead, and its reminder never went out.
  */
-export const NO_SHOW_BEFORE_START_MESSAGE =
-  "La cita todavía no ha empezado: solo se puede marcar como no presentada a partir de su hora.";
+export const NO_SHOW_BEFORE_START_MESSAGE = t("appointment.reason.noShowBeforeStart");
 
 /** Whether the appointment's start, on the salon's clock, is still ahead. */
 export function startsLater(

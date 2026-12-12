@@ -17,6 +17,7 @@ import {
   visitSchedule,
 } from './visit-totals';
 import { salonInstant } from './salon-time';
+import { clientText as t } from '../translations/client-texts';
 import { CreateAppointmentServiceDto, UpdateAppointmentServiceDto, AppointmentServiceFiltersDto, AppointmentServiceType, AppointmentServiceStatus } from './dto/appointment-services.dto';
 
 /** Whoever calls a route of this controller: req.user. */
@@ -89,7 +90,7 @@ export class AppointmentServicesService {
         throw new NotFoundException('Appointment not found');
       }
       if (professionalIds.some((id) => !!id && id !== own)) {
-        throw new ForbiddenException('Solo puedes añadir a tu cita servicios que haces tú.');
+        throw new ForbiddenException(t('appointment.error.ownServicesOnly'));
       }
     }
     return appointment;
@@ -315,10 +316,10 @@ export class AppointmentServicesService {
         select: { id: true },
       });
       if (!own || rowProfessional !== own.id) {
-        throw new NotFoundException('No tienes permiso para modificar esta cita');
+        throw new NotFoundException(t('appointment.error.noPermissionEdit'));
       }
       if (updateDto.professionalId && updateDto.professionalId !== own.id) {
-        throw new ForbiddenException('Solo puedes mover tus citas dentro de tu agenda.');
+        throw new ForbiddenException(t('appointment.error.ownAgendaOnly'));
       }
     }
 
@@ -390,7 +391,7 @@ export class AppointmentServicesService {
     const row = await this.findOne(id, user);
     // A service already done is part of what the client is charged for.
     if (row.status === AppointmentServiceStatus.completed) {
-      throw new ConflictException('Este servicio ya está completado: no se puede quitar de la cita.');
+      throw new ConflictException(t('appointment.error.serviceDone'));
     }
 
     await this.prisma.appointmentService.delete({
