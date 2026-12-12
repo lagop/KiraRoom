@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoneyCents } from "@kira/shared";
 import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -30,11 +31,8 @@ import {
 import { IssuerDataBanner } from "@/components/invoices/issuer-data-banner";
 import { CancelInvoiceDialog, EmailInvoiceDialog, RectifyInvoiceDialog } from "./components/invoice-dialogs";
 
-function formatMoney(cents: number, currency = "EUR") {
-  return (cents / 100).toLocaleString("es-ES", {
-    style: "currency",
-    currency,
-  });
+function formatMoney(cents: number, currency?: string | null) {
+  return formatMoneyCents(cents, { currency });
 }
 
 /** Series R or a negative total: a rectificativa (as the backend tells them). */

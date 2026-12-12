@@ -11,6 +11,7 @@
  * No React and no Next imports, so lib/salon-seo.spec.ts can run them.
  */
 
+import { formatMoney } from "@kira/shared";
 import type { ServiceOnlinePayment } from "./booking-payment";
 
 export interface PublicSalonService {
@@ -566,10 +567,6 @@ export function salonSitemapXml(
 }
 
 /** "35,00 €" -- prices as the salon's clients read them. */
-export function formatPrice(amount: number, currency = "EUR"): string {
-  try {
-    return new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(amount);
-  } catch {
-    return `${amount} ${currency}`;
-  }
+export function formatPrice(amount: number, currency?: string | null): string {
+  return formatMoney(amount, { currency });
 }

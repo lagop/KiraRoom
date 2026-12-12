@@ -5,6 +5,8 @@
  * can create, and a code that does not change once created.
  */
 
+import { formatMoney } from "@kira/shared";
+
 export type PromotionTypeKey = "PERCENTAGE" | "FIXED" | "BUY_X_GET_Y";
 
 /** What the form can create. "Compra X lleva Y" has no fields to say X or Y. */
@@ -19,10 +21,7 @@ export function promotionTypeLabel(type: string): string {
 
 /** 5 -> "5,00 €" (euros, not cents). */
 export function formatEuros(value: number | string | null | undefined): string {
-  const n = typeof value === "string" ? Number(value) : value;
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(
-    typeof n === "number" && Number.isFinite(n) ? n : 0,
-  );
+  return formatMoney(value);
 }
 
 /** "10 %" or "5,00 €". */

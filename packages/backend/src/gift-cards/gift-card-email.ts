@@ -1,3 +1,4 @@
+import { formatMoneyCents } from "@kira/shared";
 import { escapeHtml } from "../common/html-escape";
 
 export interface GiftCardEmailData {
@@ -14,7 +15,7 @@ export interface GiftCardEmailData {
 
 /** "50,00 €" */
 export function formatEuros(cents: number): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
+  return formatMoneyCents(cents);
 }
 
 /** "31 de diciembre de 2026" from a calendar day. */

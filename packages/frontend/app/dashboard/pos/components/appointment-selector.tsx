@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoneyCents } from "@kira/shared";
 import { useState, useEffect } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
@@ -184,8 +185,7 @@ export default function AppointmentSelector({
   };
 
   // Cents from the API, shown as euros the Spanish way.
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(amount / 100);
+  const formatCurrency = (amount: number) => formatMoneyCents(amount);
   const totalOf = (a: Appointment) => a.chargeTotal ?? a.totalAmount;
   const dueOf = (a: Appointment) => a.amountDue ?? totalOf(a);
 
