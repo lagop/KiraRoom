@@ -4,6 +4,7 @@ import * as QRCode from "qrcode";
 import { buildInvoiceDocument, InvoiceDocument, InvoicePdfInput } from "./invoice-document";
 import { renderInvoiceHtml } from "./invoice-template";
 import { renderPlainInvoicePdf } from "./plain-pdf-writer";
+import { clientText as t } from "../../translations/client-texts";
 
 export type { InvoiceLine, InvoicePdfInput } from "./invoice-document";
 
@@ -68,7 +69,11 @@ export class InvoicePdfService {
         headerTemplate: "<span></span>",
         footerTemplate:
           '<div style="font-size:7pt;color:#6b7280;width:100%;padding:0 12mm;text-align:right;font-family:sans-serif">' +
-          'Página <span class="pageNumber"></span> de <span class="totalPages"></span></div>',
+          t("invoice.pdf.page", {
+            page: '<span class="pageNumber"></span>',
+            total: '<span class="totalPages"></span>',
+          }) +
+          "</div>",
         margin: { top: "12mm", bottom: "16mm", left: "12mm", right: "12mm" },
         timeout: RENDER_TIMEOUT_MS,
       });

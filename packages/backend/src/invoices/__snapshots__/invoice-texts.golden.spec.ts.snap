@@ -1,0 +1,1306 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`invoice PDF, word by word a full invoice, cancelled, with discounts and a fiscal reference: the HTML that Chromium prints 1`] = `
+"<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Factura A2026-000012</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif;
+      color: #111;
+      margin: 0;
+      padding: 0;
+      font-size: 10.5pt;
+    }
+    header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 20px; }
+    header .brand { flex: 1; font-weight: 700; font-size: 15pt; }
+    header .meta { text-align: right; }
+    header .meta h1 { font-size: 20pt; margin: 0 0 4px 0; color: #4c1d95; }
+    header .meta p { margin: 1px 0; color: #374151; font-size: 10pt; }
+    .cancelled { color: #b91c1c; font-weight: 700; }
+    section.parties { display: flex; gap: 16px; margin-bottom: 16px; }
+    section.parties .party { flex: 1; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; }
+    section.parties .party h2 {
+      font-size: 8.5pt; text-transform: uppercase; color: #6b21a8;
+      margin: 0 0 6px 0; letter-spacing: 0.5px;
+    }
+    section.parties .party .name { font-weight: 600; font-size: 11pt; margin-bottom: 2px; }
+    section.parties .party .meta { font-size: 9pt; color: #4b5563; }
+    section.rectification { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    table.lines { margin-bottom: 16px; }
+    table.lines th, table.breakdown th {
+      text-align: left; padding: 6px; font-size: 8.5pt; text-transform: uppercase;
+      color: #6b21a8; border-bottom: 2px solid #6b21a8;
+    }
+    table.lines th.qty, table.lines th.price, table.lines th.tax, table.lines th.total,
+    table.breakdown th.num { text-align: right; }
+    table.lines td { padding: 6px; border-bottom: 1px solid #f1f1f4; vertical-align: top; }
+    table.lines td.qty, table.lines td.price, table.lines td.tax, table.lines td.total,
+    table.breakdown td.num, table.totals td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .discount { font-size: 8.5pt; color: #555; }
+    .bottom { display: flex; gap: 24px; align-items: flex-start; break-inside: avoid; }
+    .bottom .left { flex: 1; }
+    table.breakdown td { padding: 5px 6px; border-bottom: 1px solid #f1f1f4; }
+    table.totals { width: 260px; }
+    table.totals td { padding: 4px 6px; }
+    table.totals td.label { text-align: right; color: #4b5563; }
+    table.totals tr.total td { border-top: 2px solid #4c1d95; font-weight: 700; font-size: 12.5pt; color: #4c1d95; padding-top: 8px; }
+    footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; break-inside: avoid; }
+    footer .fiscal { font-size: 8pt; color: #6b7280; max-width: 70%; word-break: break-all; }
+    .qr-block { text-align: center; margin: 0 auto 18px auto; font-size: 11pt; }
+    .qr-block .qr { width: 35mm; height: 35mm; margin: 2mm auto; display: block; }
+  </style>
+</head>
+<body>
+  <div class="qr-block"><div>QR tributario:</div><img class="qr" src="data:image/png;base64,QR" alt="QR tributario" /><div>VERI*FACTU</div></div>
+  <header>
+    <div class="brand">Luna Estética SL</div>
+    <div class="meta">
+      <h1>Factura</h1>
+      <p>Número: <strong>A2026-000012</strong> (serie A)</p>
+      <p>Fecha de expedición: 31/10/2026</p>
+      <p class="cancelled">ANULADA</p>
+    </div>
+  </header>
+
+  <section class="parties">
+    
+    <div class="party">
+      <h2>Emisor</h2>
+      <div class="name">Luna Estética SL</div>
+      <div class="meta">Salón Luna</div><div class="meta">NIF: B12345674</div><div class="meta">Calle Mayor 1</div><div class="meta">28001 Madrid</div><div class="meta">España</div><div class="meta">hola@salonluna.test</div><div class="meta">912 345 678</div>
+    </div>
+    
+    <div class="party">
+      <h2>Cliente</h2>
+      <div class="name">Ana López García</div>
+      <div class="meta">NIF: 12345678Z</div><div class="meta">Calle Luna 5</div><div class="meta">28901 Getafe (Madrid)</div><div class="meta">FR</div>
+    </div>
+  </section>
+  
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th class="qty">Cant.</th>
+        <th class="price">Precio unit.</th>
+        <th class="tax">IVA</th>
+        <th class="total">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr>
+          <td class="desc">Corte y peinado</td>
+          <td class="qty">1</td>
+          <td class="price">24,79 €</td>
+          <td class="tax">21 %</td>
+          <td class="total">30,00 €</td>
+        </tr>
+        <tr>
+          <td class="desc">Color<div class="discount">Dto. 10 %</div></td>
+          <td class="qty">1</td>
+          <td class="price">44,63 €</td>
+          <td class="tax">21 %</td>
+          <td class="total">54,00 €</td>
+        </tr>
+        <tr>
+          <td class="desc">Tratamiento<div class="discount">Descuento fidelidad 5,00 €</div></td>
+          <td class="qty">2</td>
+          <td class="price">7,50 €</td>
+          <td class="tax">21 %</td>
+          <td class="total">18,15 €</td>
+        </tr>
+        <tr>
+          <td class="desc">Manicura<div class="discount">Dto. 30 % (incluye Descuento promoción VERANO10 3,00 € y Descuento fidelidad 2,00 €)</div></td>
+          <td class="qty">1</td>
+          <td class="price">14,00 €</td>
+          <td class="tax">10 %</td>
+          <td class="total">15,40 €</td>
+        </tr>
+        <tr>
+          <td class="desc">Champú<div class="discount">Dto. 40 % (incluye Descuento fidelidad 1,00 €)</div></td>
+          <td class="qty">1</td>
+          <td class="price">6,00 €</td>
+          <td class="tax">21 %</td>
+          <td class="total">7,26 €</td>
+        </tr></tbody>
+  </table>
+
+  <div class="bottom">
+    <div class="left">
+      <table class="breakdown">
+        <thead><tr><th>Impuesto</th><th class="num">Base imponible</th><th class="num">Tipo</th><th class="num">Cuota</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>IVA 21 %</td>
+          <td class="num">85,17 €</td>
+          <td class="num">21 %</td>
+          <td class="num">17,89 €</td>
+        </tr>
+        <tr>
+          <td>IVA 10 %</td>
+          <td class="num">14,00 €</td>
+          <td class="num">10 %</td>
+          <td class="num">1,40 €</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <table class="totals">
+      <tbody>
+        <tr><td class="label">Base imponible</td><td class="num">99,17 €</td></tr>
+        <tr><td class="label">IVA 21 %</td><td class="num">17,89 €</td></tr><tr><td class="label">IVA 10 %</td><td class="num">1,40 €</td></tr>
+        <tr class="total"><td class="label">Total</td><td class="num">120,00 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div class="fiscal">
+      <div>Referencia fiscal: <code>VF-REF-0001</code></div>
+      <div>Huella: <code>A1B2C3D4E5F6</code></div>
+    </div>
+  </footer>
+</body>
+</html>"
+`;
+
+exports[`invoice PDF, word by word a full invoice, cancelled, with discounts and a fiscal reference: the content 1`] = `
+{
+  "cancelled": true,
+  "fiscal": {
+    "hash": "A1B2C3D4E5F6",
+    "reference": "VF-REF-0001",
+  },
+  "fullNumber": "A2026-000012",
+  "issueDate": "31/10/2026",
+  "issuer": {
+    "details": [
+      "Salón Luna",
+      "NIF: B12345674",
+      "Calle Mayor 1",
+      "28001 Madrid",
+      "España",
+      "hola@salonluna.test",
+      "912 345 678",
+    ],
+    "name": "Luna Estética SL",
+  },
+  "kind": "invoice",
+  "lines": [
+    {
+      "description": "Corte y peinado",
+      "discount": null,
+      "quantity": "1",
+      "taxRate": "21 %",
+      "total": "30,00 €",
+      "unitPrice": "24,79 €",
+    },
+    {
+      "description": "Color",
+      "discount": "Dto. 10 %",
+      "quantity": "1",
+      "taxRate": "21 %",
+      "total": "54,00 €",
+      "unitPrice": "44,63 €",
+    },
+    {
+      "description": "Tratamiento",
+      "discount": "Descuento fidelidad 5,00 €",
+      "quantity": "2",
+      "taxRate": "21 %",
+      "total": "18,15 €",
+      "unitPrice": "7,50 €",
+    },
+    {
+      "description": "Manicura",
+      "discount": "Dto. 30 % (incluye Descuento promoción VERANO10 3,00 € y Descuento fidelidad 2,00 €)",
+      "quantity": "1",
+      "taxRate": "10 %",
+      "total": "15,40 €",
+      "unitPrice": "14,00 €",
+    },
+    {
+      "description": "Champú",
+      "discount": "Dto. 40 % (incluye Descuento fidelidad 1,00 €)",
+      "quantity": "1",
+      "taxRate": "21 %",
+      "total": "7,26 €",
+      "unitPrice": "6,00 €",
+    },
+  ],
+  "number": "2026-000012",
+  "recipient": {
+    "details": [
+      "NIF: 12345678Z",
+      "Calle Luna 5",
+      "28901 Getafe (Madrid)",
+      "FR",
+    ],
+    "name": "Ana López García",
+  },
+  "rectification": null,
+  "series": "A",
+  "taxBreakdown": [
+    {
+      "base": "85,17 €",
+      "label": "IVA 21 %",
+      "rate": "21 %",
+      "tax": "17,89 €",
+    },
+    {
+      "base": "14,00 €",
+      "label": "IVA 10 %",
+      "rate": "10 %",
+      "tax": "1,40 €",
+    },
+  ],
+  "taxLabel": "IVA",
+  "title": "Factura",
+  "totals": {
+    "base": "99,17 €",
+    "taxes": [
+      {
+        "amount": "17,89 €",
+        "label": "IVA 21 %",
+      },
+      {
+        "amount": "1,40 €",
+        "label": "IVA 10 %",
+      },
+    ],
+    "total": "120,00 €",
+  },
+}
+`;
+
+exports[`invoice PDF, word by word a full invoice, cancelled, with discounts and a fiscal reference: the plain PDF 1`] = `
+[
+  "(QR tributario:) Tj",
+  "(VERI*FACTU) Tj",
+  "(Luna Estética SL) Tj",
+  "(Factura) Tj",
+  "(Número: A2026-000012 \\(serie A\\)) Tj",
+  "(Fecha de expedición: 31/10/2026) Tj",
+  "(ANULADA) Tj",
+  "(EMISOR) Tj",
+  "(Luna Estética SL) Tj",
+  "(Salón Luna) Tj",
+  "(NIF: B12345674) Tj",
+  "(Calle Mayor 1) Tj",
+  "(28001 Madrid) Tj",
+  "(España) Tj",
+  "(hola@salonluna.test) Tj",
+  "(912 345 678) Tj",
+  "(CLIENTE) Tj",
+  "(Ana López García) Tj",
+  "(NIF: 12345678Z) Tj",
+  "(Calle Luna 5) Tj",
+  "(28901 Getafe \\(Madrid\\)) Tj",
+  "(FR) Tj",
+  "(DESCRIPCIÓN) Tj",
+  "(CANT.) Tj",
+  "(PRECIO UNIT.) Tj",
+  "(IVA) Tj",
+  "(TOTAL) Tj",
+  "(Corte y peinado) Tj",
+  "(1) Tj",
+  "(24,79 ) Tj",
+  "(21 %) Tj",
+  "(30,00 ) Tj",
+  "(Color) Tj",
+  "(Dto. 10 %) Tj",
+  "(1) Tj",
+  "(44,63 ) Tj",
+  "(21 %) Tj",
+  "(54,00 ) Tj",
+  "(Tratamiento) Tj",
+  "(Descuento fidelidad 5,00 ) Tj",
+  "(2) Tj",
+  "(7,50 ) Tj",
+  "(21 %) Tj",
+  "(18,15 ) Tj",
+  "(Manicura) Tj",
+  "(Dto. 30 % \\(incluye Descuento promoción VERANO10 3,00  y Descuento fidelidad 2,00 \\)) Tj",
+  "(1) Tj",
+  "(14,00 ) Tj",
+  "(10 %) Tj",
+  "(15,40 ) Tj",
+  "(Champú) Tj",
+  "(Dto. 40 % \\(incluye Descuento fidelidad 1,00 \\)) Tj",
+  "(1) Tj",
+  "(6,00 ) Tj",
+  "(21 %) Tj",
+  "(7,26 ) Tj",
+  "(IMPUESTO) Tj",
+  "(BASE IMPONIBLE) Tj",
+  "(TIPO) Tj",
+  "(CUOTA) Tj",
+  "(IVA 21 %) Tj",
+  "(85,17 ) Tj",
+  "(21 %) Tj",
+  "(17,89 ) Tj",
+  "(IVA 10 %) Tj",
+  "(14,00 ) Tj",
+  "(10 %) Tj",
+  "(1,40 ) Tj",
+  "(Base imponible) Tj",
+  "(99,17 ) Tj",
+  "(IVA 21 %) Tj",
+  "(17,89 ) Tj",
+  "(IVA 10 %) Tj",
+  "(1,40 ) Tj",
+  "(Total) Tj",
+  "(120,00 ) Tj",
+  "(Referencia fiscal: VF-REF-0001) Tj",
+  "(Huella: A1B2C3D4E5F6) Tj",
+  "(Factura A2026-000012) Tj",
+  "(Página 1 de 1) Tj",
+]
+`;
+
+exports[`invoice PDF, word by word a full invoice, cancelled, with discounts and a fiscal reference: the plain PDF 2`] = `"362f3b9e81b6d6245106dfe7214452b31b34b916fabc4e123750b367e09f6372"`;
+
+exports[`invoice PDF, word by word a line's discount, in each of its forms 1`] = `
+[
+  "Dto. 10 %",
+  "Dto. 12,5 %",
+  "Descuento fidelidad 2,50 €",
+  "Descuento promoción VERANO10 3,00 € + Descuento fidelidad 2,00 €",
+  "Dto. 60 % (incluye Descuento promoción VERANO10 3,00 € y Descuento fidelidad 2,00 €)",
+  "Dto. 60 % (incluye Descuento fidelidad 2,00 €)",
+  "Descuento promoción VERANO10 3,00 €",
+]
+`;
+
+exports[`invoice PDF, word by word a plain PDF of several pages says so on each 1`] = `
+[
+  "(Página 1 de 3) Tj",
+  "(Factura A2026-000012 \\(continuación\\)) Tj",
+  "(Página 2 de 3) Tj",
+  "(Factura A2026-000012 \\(continuación\\)) Tj",
+  "(Página 3 de 3) Tj",
+]
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice that names the original and the reason: the HTML that Chromium prints 1`] = `
+"<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Factura rectificativa R2026-000002</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif;
+      color: #111;
+      margin: 0;
+      padding: 0;
+      font-size: 10.5pt;
+    }
+    header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 20px; }
+    header .brand { flex: 1; font-weight: 700; font-size: 15pt; }
+    header .meta { text-align: right; }
+    header .meta h1 { font-size: 20pt; margin: 0 0 4px 0; color: #4c1d95; }
+    header .meta p { margin: 1px 0; color: #374151; font-size: 10pt; }
+    .cancelled { color: #b91c1c; font-weight: 700; }
+    section.parties { display: flex; gap: 16px; margin-bottom: 16px; }
+    section.parties .party { flex: 1; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; }
+    section.parties .party h2 {
+      font-size: 8.5pt; text-transform: uppercase; color: #6b21a8;
+      margin: 0 0 6px 0; letter-spacing: 0.5px;
+    }
+    section.parties .party .name { font-weight: 600; font-size: 11pt; margin-bottom: 2px; }
+    section.parties .party .meta { font-size: 9pt; color: #4b5563; }
+    section.rectification { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    table.lines { margin-bottom: 16px; }
+    table.lines th, table.breakdown th {
+      text-align: left; padding: 6px; font-size: 8.5pt; text-transform: uppercase;
+      color: #6b21a8; border-bottom: 2px solid #6b21a8;
+    }
+    table.lines th.qty, table.lines th.price, table.lines th.tax, table.lines th.total,
+    table.breakdown th.num { text-align: right; }
+    table.lines td { padding: 6px; border-bottom: 1px solid #f1f1f4; vertical-align: top; }
+    table.lines td.qty, table.lines td.price, table.lines td.tax, table.lines td.total,
+    table.breakdown td.num, table.totals td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .discount { font-size: 8.5pt; color: #555; }
+    .bottom { display: flex; gap: 24px; align-items: flex-start; break-inside: avoid; }
+    .bottom .left { flex: 1; }
+    table.breakdown td { padding: 5px 6px; border-bottom: 1px solid #f1f1f4; }
+    table.totals { width: 260px; }
+    table.totals td { padding: 4px 6px; }
+    table.totals td.label { text-align: right; color: #4b5563; }
+    table.totals tr.total td { border-top: 2px solid #4c1d95; font-weight: 700; font-size: 12.5pt; color: #4c1d95; padding-top: 8px; }
+    footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; break-inside: avoid; }
+    footer .fiscal { font-size: 8pt; color: #6b7280; max-width: 70%; word-break: break-all; }
+    .qr-block { text-align: center; margin: 0 auto 18px auto; font-size: 11pt; }
+    .qr-block .qr { width: 35mm; height: 35mm; margin: 2mm auto; display: block; }
+  </style>
+</head>
+<body>
+  
+  <header>
+    <div class="brand">Luna Estética SL</div>
+    <div class="meta">
+      <h1>Factura rectificativa</h1>
+      <p>Número: <strong>R2026-000002</strong> (serie R)</p>
+      <p>Fecha de expedición: 02/11/2026</p>
+      
+    </div>
+  </header>
+
+  <section class="parties">
+    
+    <div class="party">
+      <h2>Emisor</h2>
+      <div class="name">Luna Estética SL</div>
+      <div class="meta">Salón Luna</div><div class="meta">NIF: B12345674</div><div class="meta">Calle Mayor 1</div><div class="meta">28001 Madrid</div><div class="meta">España</div><div class="meta">hola@salonluna.test</div><div class="meta">912 345 678</div>
+    </div>
+    
+    <div class="party">
+      <h2>Cliente</h2>
+      <div class="name">Ana López García</div>
+      <div class="meta">NIF: 12345678Z</div>
+    </div>
+  </section>
+  
+  <section class="rectification">
+    <div><strong>Rectifica a la factura:</strong> A2026-000012 de fecha 31/10/2026</div>
+    <div><strong>Motivo:</strong> la clienta devolvió el servicio</div>
+  </section>
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th class="qty">Cant.</th>
+        <th class="price">Precio unit.</th>
+        <th class="tax">IVA</th>
+        <th class="total">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr>
+          <td class="desc">Corte y peinado</td>
+          <td class="qty">-1</td>
+          <td class="price">24,79 €</td>
+          <td class="tax">21 %</td>
+          <td class="total">-30,00 €</td>
+        </tr></tbody>
+  </table>
+
+  <div class="bottom">
+    <div class="left">
+      <table class="breakdown">
+        <thead><tr><th>Impuesto</th><th class="num">Base imponible</th><th class="num">Tipo</th><th class="num">Cuota</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>IVA 21 %</td>
+          <td class="num">-24,79 €</td>
+          <td class="num">21 %</td>
+          <td class="num">-5,21 €</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <table class="totals">
+      <tbody>
+        <tr><td class="label">Base imponible</td><td class="num">-24,79 €</td></tr>
+        <tr><td class="label">IVA 21 %</td><td class="num">-5,21 €</td></tr>
+        <tr class="total"><td class="label">Total</td><td class="num">-30,00 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div class="fiscal">
+      
+      
+    </div>
+  </footer>
+</body>
+</html>"
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice that names the original and the reason: the content 1`] = `
+{
+  "cancelled": false,
+  "fiscal": {
+    "hash": null,
+    "reference": null,
+  },
+  "fullNumber": "R2026-000002",
+  "issueDate": "02/11/2026",
+  "issuer": {
+    "details": [
+      "Salón Luna",
+      "NIF: B12345674",
+      "Calle Mayor 1",
+      "28001 Madrid",
+      "España",
+      "hola@salonluna.test",
+      "912 345 678",
+    ],
+    "name": "Luna Estética SL",
+  },
+  "kind": "rectifying",
+  "lines": [
+    {
+      "description": "Corte y peinado",
+      "discount": null,
+      "quantity": "-1",
+      "taxRate": "21 %",
+      "total": "-30,00 €",
+      "unitPrice": "24,79 €",
+    },
+  ],
+  "number": "2026-000002",
+  "recipient": {
+    "details": [
+      "NIF: 12345678Z",
+    ],
+    "name": "Ana López García",
+  },
+  "rectification": {
+    "original": "A2026-000012",
+    "originalDate": "31/10/2026",
+    "reason": "la clienta devolvió el servicio",
+  },
+  "series": "R",
+  "taxBreakdown": [
+    {
+      "base": "-24,79 €",
+      "label": "IVA 21 %",
+      "rate": "21 %",
+      "tax": "-5,21 €",
+    },
+  ],
+  "taxLabel": "IVA",
+  "title": "Factura rectificativa",
+  "totals": {
+    "base": "-24,79 €",
+    "taxes": [
+      {
+        "amount": "-5,21 €",
+        "label": "IVA 21 %",
+      },
+    ],
+    "total": "-30,00 €",
+  },
+}
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice that names the original and the reason: the plain PDF 1`] = `
+[
+  "(Luna Estética SL) Tj",
+  "(Factura rectificativa) Tj",
+  "(Número: R2026-000002 \\(serie R\\)) Tj",
+  "(Fecha de expedición: 02/11/2026) Tj",
+  "(EMISOR) Tj",
+  "(Luna Estética SL) Tj",
+  "(Salón Luna) Tj",
+  "(NIF: B12345674) Tj",
+  "(Calle Mayor 1) Tj",
+  "(28001 Madrid) Tj",
+  "(España) Tj",
+  "(hola@salonluna.test) Tj",
+  "(912 345 678) Tj",
+  "(CLIENTE) Tj",
+  "(Ana López García) Tj",
+  "(NIF: 12345678Z) Tj",
+  "(Rectifica a la factura: A2026-000012 de fecha 31/10/2026) Tj",
+  "(Motivo: la clienta devolvió el servicio) Tj",
+  "(DESCRIPCIÓN) Tj",
+  "(CANT.) Tj",
+  "(PRECIO UNIT.) Tj",
+  "(IVA) Tj",
+  "(TOTAL) Tj",
+  "(Corte y peinado) Tj",
+  "(-1) Tj",
+  "(24,79 ) Tj",
+  "(21 %) Tj",
+  "(-30,00 ) Tj",
+  "(IMPUESTO) Tj",
+  "(BASE IMPONIBLE) Tj",
+  "(TIPO) Tj",
+  "(CUOTA) Tj",
+  "(IVA 21 %) Tj",
+  "(-24,79 ) Tj",
+  "(21 %) Tj",
+  "(-5,21 ) Tj",
+  "(Base imponible) Tj",
+  "(-24,79 ) Tj",
+  "(IVA 21 %) Tj",
+  "(-5,21 ) Tj",
+  "(Total) Tj",
+  "(-30,00 ) Tj",
+  "(Factura rectificativa R2026-000002) Tj",
+  "(Página 1 de 1) Tj",
+]
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice that names the original and the reason: the plain PDF 2`] = `"3d667548a7bc020c6725077dac16553c940196e42e6053fdf8c18339be0c0d40"`;
+
+exports[`invoice PDF, word by word a rectifying invoice with only a free note: the HTML that Chromium prints 1`] = `
+"<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Factura rectificativa R2026-000002</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif;
+      color: #111;
+      margin: 0;
+      padding: 0;
+      font-size: 10.5pt;
+    }
+    header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 20px; }
+    header .brand { flex: 1; font-weight: 700; font-size: 15pt; }
+    header .meta { text-align: right; }
+    header .meta h1 { font-size: 20pt; margin: 0 0 4px 0; color: #4c1d95; }
+    header .meta p { margin: 1px 0; color: #374151; font-size: 10pt; }
+    .cancelled { color: #b91c1c; font-weight: 700; }
+    section.parties { display: flex; gap: 16px; margin-bottom: 16px; }
+    section.parties .party { flex: 1; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; }
+    section.parties .party h2 {
+      font-size: 8.5pt; text-transform: uppercase; color: #6b21a8;
+      margin: 0 0 6px 0; letter-spacing: 0.5px;
+    }
+    section.parties .party .name { font-weight: 600; font-size: 11pt; margin-bottom: 2px; }
+    section.parties .party .meta { font-size: 9pt; color: #4b5563; }
+    section.rectification { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    table.lines { margin-bottom: 16px; }
+    table.lines th, table.breakdown th {
+      text-align: left; padding: 6px; font-size: 8.5pt; text-transform: uppercase;
+      color: #6b21a8; border-bottom: 2px solid #6b21a8;
+    }
+    table.lines th.qty, table.lines th.price, table.lines th.tax, table.lines th.total,
+    table.breakdown th.num { text-align: right; }
+    table.lines td { padding: 6px; border-bottom: 1px solid #f1f1f4; vertical-align: top; }
+    table.lines td.qty, table.lines td.price, table.lines td.tax, table.lines td.total,
+    table.breakdown td.num, table.totals td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .discount { font-size: 8.5pt; color: #555; }
+    .bottom { display: flex; gap: 24px; align-items: flex-start; break-inside: avoid; }
+    .bottom .left { flex: 1; }
+    table.breakdown td { padding: 5px 6px; border-bottom: 1px solid #f1f1f4; }
+    table.totals { width: 260px; }
+    table.totals td { padding: 4px 6px; }
+    table.totals td.label { text-align: right; color: #4b5563; }
+    table.totals tr.total td { border-top: 2px solid #4c1d95; font-weight: 700; font-size: 12.5pt; color: #4c1d95; padding-top: 8px; }
+    footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; break-inside: avoid; }
+    footer .fiscal { font-size: 8pt; color: #6b7280; max-width: 70%; word-break: break-all; }
+    .qr-block { text-align: center; margin: 0 auto 18px auto; font-size: 11pt; }
+    .qr-block .qr { width: 35mm; height: 35mm; margin: 2mm auto; display: block; }
+  </style>
+</head>
+<body>
+  
+  <header>
+    <div class="brand">Luna Estética SL</div>
+    <div class="meta">
+      <h1>Factura rectificativa</h1>
+      <p>Número: <strong>R2026-000002</strong> (serie R)</p>
+      <p>Fecha de expedición: 02/11/2026</p>
+      
+    </div>
+  </header>
+
+  <section class="parties">
+    
+    <div class="party">
+      <h2>Emisor</h2>
+      <div class="name">Luna Estética SL</div>
+      <div class="meta">Salón Luna</div><div class="meta">NIF: B12345674</div><div class="meta">Calle Mayor 1</div><div class="meta">28001 Madrid</div><div class="meta">España</div><div class="meta">hola@salonluna.test</div><div class="meta">912 345 678</div>
+    </div>
+    
+    <div class="party">
+      <h2>Cliente</h2>
+      <div class="name">Ana López García</div>
+      <div class="meta">NIF: 12345678Z</div>
+    </div>
+  </section>
+  
+  <section class="rectification">
+    <div><strong>Rectifica a la factura:</strong> —</div>
+    <div><strong>Motivo:</strong> Error en el precio</div>
+  </section>
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th class="qty">Cant.</th>
+        <th class="price">Precio unit.</th>
+        <th class="tax">IVA</th>
+        <th class="total">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr>
+          <td class="desc">Corte y peinado</td>
+          <td class="qty">-1</td>
+          <td class="price">24,79 €</td>
+          <td class="tax">21 %</td>
+          <td class="total">-30,00 €</td>
+        </tr></tbody>
+  </table>
+
+  <div class="bottom">
+    <div class="left">
+      <table class="breakdown">
+        <thead><tr><th>Impuesto</th><th class="num">Base imponible</th><th class="num">Tipo</th><th class="num">Cuota</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>IVA 21 %</td>
+          <td class="num">-24,79 €</td>
+          <td class="num">21 %</td>
+          <td class="num">-5,21 €</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <table class="totals">
+      <tbody>
+        <tr><td class="label">Base imponible</td><td class="num">-24,79 €</td></tr>
+        <tr><td class="label">IVA 21 %</td><td class="num">-5,21 €</td></tr>
+        <tr class="total"><td class="label">Total</td><td class="num">-30,00 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div class="fiscal">
+      
+      
+    </div>
+  </footer>
+</body>
+</html>"
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice with only a free note: the content 1`] = `
+{
+  "cancelled": false,
+  "fiscal": {
+    "hash": null,
+    "reference": null,
+  },
+  "fullNumber": "R2026-000002",
+  "issueDate": "02/11/2026",
+  "issuer": {
+    "details": [
+      "Salón Luna",
+      "NIF: B12345674",
+      "Calle Mayor 1",
+      "28001 Madrid",
+      "España",
+      "hola@salonluna.test",
+      "912 345 678",
+    ],
+    "name": "Luna Estética SL",
+  },
+  "kind": "rectifying",
+  "lines": [
+    {
+      "description": "Corte y peinado",
+      "discount": null,
+      "quantity": "-1",
+      "taxRate": "21 %",
+      "total": "-30,00 €",
+      "unitPrice": "24,79 €",
+    },
+  ],
+  "number": "2026-000002",
+  "recipient": {
+    "details": [
+      "NIF: 12345678Z",
+    ],
+    "name": "Ana López García",
+  },
+  "rectification": {
+    "original": null,
+    "originalDate": null,
+    "reason": "Error en el precio",
+  },
+  "series": "R",
+  "taxBreakdown": [
+    {
+      "base": "-24,79 €",
+      "label": "IVA 21 %",
+      "rate": "21 %",
+      "tax": "-5,21 €",
+    },
+  ],
+  "taxLabel": "IVA",
+  "title": "Factura rectificativa",
+  "totals": {
+    "base": "-24,79 €",
+    "taxes": [
+      {
+        "amount": "-5,21 €",
+        "label": "IVA 21 %",
+      },
+    ],
+    "total": "-30,00 €",
+  },
+}
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice with only a free note: the plain PDF 1`] = `
+[
+  "(Luna Estética SL) Tj",
+  "(Factura rectificativa) Tj",
+  "(Número: R2026-000002 \\(serie R\\)) Tj",
+  "(Fecha de expedición: 02/11/2026) Tj",
+  "(EMISOR) Tj",
+  "(Luna Estética SL) Tj",
+  "(Salón Luna) Tj",
+  "(NIF: B12345674) Tj",
+  "(Calle Mayor 1) Tj",
+  "(28001 Madrid) Tj",
+  "(España) Tj",
+  "(hola@salonluna.test) Tj",
+  "(912 345 678) Tj",
+  "(CLIENTE) Tj",
+  "(Ana López García) Tj",
+  "(NIF: 12345678Z) Tj",
+  "(Rectifica a la factura: ) Tj",
+  "(Motivo: Error en el precio) Tj",
+  "(DESCRIPCIÓN) Tj",
+  "(CANT.) Tj",
+  "(PRECIO UNIT.) Tj",
+  "(IVA) Tj",
+  "(TOTAL) Tj",
+  "(Corte y peinado) Tj",
+  "(-1) Tj",
+  "(24,79 ) Tj",
+  "(21 %) Tj",
+  "(-30,00 ) Tj",
+  "(IMPUESTO) Tj",
+  "(BASE IMPONIBLE) Tj",
+  "(TIPO) Tj",
+  "(CUOTA) Tj",
+  "(IVA 21 %) Tj",
+  "(-24,79 ) Tj",
+  "(21 %) Tj",
+  "(-5,21 ) Tj",
+  "(Base imponible) Tj",
+  "(-24,79 ) Tj",
+  "(IVA 21 %) Tj",
+  "(-5,21 ) Tj",
+  "(Total) Tj",
+  "(-30,00 ) Tj",
+  "(Factura rectificativa R2026-000002) Tj",
+  "(Página 1 de 1) Tj",
+]
+`;
+
+exports[`invoice PDF, word by word a rectifying invoice with only a free note: the plain PDF 2`] = `"9e05d7a3b9701a2bd0dcbb15ea66d0cb120e1c8d6f90c73e8dce3f053aec174d"`;
+
+exports[`invoice PDF, word by word a simplified invoice in the Canaries: the HTML that Chromium prints 1`] = `
+"<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Factura simplificada T000001</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif;
+      color: #111;
+      margin: 0;
+      padding: 0;
+      font-size: 10.5pt;
+    }
+    header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 20px; }
+    header .brand { flex: 1; font-weight: 700; font-size: 15pt; }
+    header .meta { text-align: right; }
+    header .meta h1 { font-size: 20pt; margin: 0 0 4px 0; color: #4c1d95; }
+    header .meta p { margin: 1px 0; color: #374151; font-size: 10pt; }
+    .cancelled { color: #b91c1c; font-weight: 700; }
+    section.parties { display: flex; gap: 16px; margin-bottom: 16px; }
+    section.parties .party { flex: 1; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; }
+    section.parties .party h2 {
+      font-size: 8.5pt; text-transform: uppercase; color: #6b21a8;
+      margin: 0 0 6px 0; letter-spacing: 0.5px;
+    }
+    section.parties .party .name { font-weight: 600; font-size: 11pt; margin-bottom: 2px; }
+    section.parties .party .meta { font-size: 9pt; color: #4b5563; }
+    section.rectification { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    table.lines { margin-bottom: 16px; }
+    table.lines th, table.breakdown th {
+      text-align: left; padding: 6px; font-size: 8.5pt; text-transform: uppercase;
+      color: #6b21a8; border-bottom: 2px solid #6b21a8;
+    }
+    table.lines th.qty, table.lines th.price, table.lines th.tax, table.lines th.total,
+    table.breakdown th.num { text-align: right; }
+    table.lines td { padding: 6px; border-bottom: 1px solid #f1f1f4; vertical-align: top; }
+    table.lines td.qty, table.lines td.price, table.lines td.tax, table.lines td.total,
+    table.breakdown td.num, table.totals td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .discount { font-size: 8.5pt; color: #555; }
+    .bottom { display: flex; gap: 24px; align-items: flex-start; break-inside: avoid; }
+    .bottom .left { flex: 1; }
+    table.breakdown td { padding: 5px 6px; border-bottom: 1px solid #f1f1f4; }
+    table.totals { width: 260px; }
+    table.totals td { padding: 4px 6px; }
+    table.totals td.label { text-align: right; color: #4b5563; }
+    table.totals tr.total td { border-top: 2px solid #4c1d95; font-weight: 700; font-size: 12.5pt; color: #4c1d95; padding-top: 8px; }
+    footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; break-inside: avoid; }
+    footer .fiscal { font-size: 8pt; color: #6b7280; max-width: 70%; word-break: break-all; }
+    .qr-block { text-align: center; margin: 0 auto 18px auto; font-size: 11pt; }
+    .qr-block .qr { width: 35mm; height: 35mm; margin: 2mm auto; display: block; }
+  </style>
+</head>
+<body>
+  
+  <header>
+    <div class="brand">Salón Luna</div>
+    <div class="meta">
+      <h1>Factura simplificada</h1>
+      <p>Número: <strong>T000001</strong> (serie T)</p>
+      <p>Fecha de expedición: 31/10/2026</p>
+      
+    </div>
+  </header>
+
+  <section class="parties">
+    
+    <div class="party">
+      <h2>Emisor</h2>
+      <div class="name">Salón Luna</div>
+      
+    </div>
+    
+    <div class="party">
+      <h2>Cliente</h2>
+      <div class="name">Cliente de mostrador</div>
+      
+    </div>
+  </section>
+  
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th class="qty">Cant.</th>
+        <th class="price">Precio unit.</th>
+        <th class="tax">IGIC</th>
+        <th class="total">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr>
+          <td class="desc">Corte</td>
+          <td class="qty">1</td>
+          <td class="price">28,04 €</td>
+          <td class="tax">7 %</td>
+          <td class="total">30,00 €</td>
+        </tr></tbody>
+  </table>
+
+  <div class="bottom">
+    <div class="left">
+      <table class="breakdown">
+        <thead><tr><th>Impuesto</th><th class="num">Base imponible</th><th class="num">Tipo</th><th class="num">Cuota</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>IGIC 7 %</td>
+          <td class="num">28,04 €</td>
+          <td class="num">7 %</td>
+          <td class="num">1,96 €</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <table class="totals">
+      <tbody>
+        <tr><td class="label">Base imponible</td><td class="num">28,04 €</td></tr>
+        <tr><td class="label">IGIC 7 %</td><td class="num">1,96 €</td></tr>
+        <tr class="total"><td class="label">Total</td><td class="num">30,00 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div class="fiscal">
+      
+      
+    </div>
+  </footer>
+</body>
+</html>"
+`;
+
+exports[`invoice PDF, word by word a simplified invoice in the Canaries: the content 1`] = `
+{
+  "cancelled": false,
+  "fiscal": {
+    "hash": null,
+    "reference": null,
+  },
+  "fullNumber": "T000001",
+  "issueDate": "31/10/2026",
+  "issuer": {
+    "details": [],
+    "name": "Salón Luna",
+  },
+  "kind": "simplified",
+  "lines": [
+    {
+      "description": "Corte",
+      "discount": null,
+      "quantity": "1",
+      "taxRate": "7 %",
+      "total": "30,00 €",
+      "unitPrice": "28,04 €",
+    },
+  ],
+  "number": "000001",
+  "recipient": {
+    "details": [],
+    "name": "Cliente de mostrador",
+  },
+  "rectification": null,
+  "series": "T",
+  "taxBreakdown": [
+    {
+      "base": "28,04 €",
+      "label": "IGIC 7 %",
+      "rate": "7 %",
+      "tax": "1,96 €",
+    },
+  ],
+  "taxLabel": "IGIC",
+  "title": "Factura simplificada",
+  "totals": {
+    "base": "28,04 €",
+    "taxes": [
+      {
+        "amount": "1,96 €",
+        "label": "IGIC 7 %",
+      },
+    ],
+    "total": "30,00 €",
+  },
+}
+`;
+
+exports[`invoice PDF, word by word a simplified invoice in the Canaries: the plain PDF 1`] = `
+[
+  "(Salón Luna) Tj",
+  "(Factura simplificada) Tj",
+  "(Número: T000001 \\(serie T\\)) Tj",
+  "(Fecha de expedición: 31/10/2026) Tj",
+  "(EMISOR) Tj",
+  "(Salón Luna) Tj",
+  "(CLIENTE) Tj",
+  "(Cliente de mostrador) Tj",
+  "(DESCRIPCIÓN) Tj",
+  "(CANT.) Tj",
+  "(PRECIO UNIT.) Tj",
+  "(IGIC) Tj",
+  "(TOTAL) Tj",
+  "(Corte) Tj",
+  "(1) Tj",
+  "(28,04 ) Tj",
+  "(7 %) Tj",
+  "(30,00 ) Tj",
+  "(IMPUESTO) Tj",
+  "(BASE IMPONIBLE) Tj",
+  "(TIPO) Tj",
+  "(CUOTA) Tj",
+  "(IGIC 7 %) Tj",
+  "(28,04 ) Tj",
+  "(7 %) Tj",
+  "(1,96 ) Tj",
+  "(Base imponible) Tj",
+  "(28,04 ) Tj",
+  "(IGIC 7 %) Tj",
+  "(1,96 ) Tj",
+  "(Total) Tj",
+  "(30,00 ) Tj",
+  "(Factura simplificada T000001) Tj",
+  "(Página 1 de 1) Tj",
+]
+`;
+
+exports[`invoice PDF, word by word a simplified invoice in the Canaries: the plain PDF 2`] = `"803253e849420b47df975f9418d0db0465ed0aa238f28ab8fea118e65bf00d0b"`;
+
+exports[`invoice forms, message by message CancelInvoiceDto 1`] = `
+[
+  "El motivo no puede tener más de 500 caracteres.",
+  "Indica el motivo de la anulación.",
+]
+`;
+
+exports[`invoice forms, message by message CreateInvoiceDto 1`] = `
+[
+  "El tipo de impuesto tiene que ser un número.",
+  "La cantidad tiene que ser mayor que cero.",
+  "La cantidad tiene que ser un número.",
+  "La factura necesita al menos una línea.",
+  "La fecha de expedición no es válida.",
+  "La serie no puede tener más de 10 caracteres.",
+  "La serie solo puede tener letras y números.",
+  "description must be a string",
+  "each value in nested property lines must be either object or array",
+  "lines must be an array",
+  "lines must contain no more than 200 elements",
+  "notes must be a string",
+  "quantity must not be greater than 100000",
+  "recipientId must be a string",
+  "recipientName must be a string",
+  "recipientTaxId must be a string",
+  "recipientType must be one of the following values: ",
+  "series must be a string",
+  "taxRate must not be greater than 100",
+  "taxRate must not be less than 0",
+  "unitPriceCents must be an integer number",
+  "unitPriceCents must not be less than 0",
+]
+`;
+
+exports[`invoice forms, message by message CreateInvoiceLineDto 1`] = `
+[
+  "El tipo de impuesto tiene que ser un número.",
+  "La cantidad tiene que ser mayor que cero.",
+  "La cantidad tiene que ser un número.",
+  "description must be a string",
+  "discountPct must be a number conforming to the specified constraints",
+  "discountPct must not be less than 0",
+  "productId must be a string",
+  "quantity must not be greater than 100000",
+  "serviceId must be a string",
+  "taxIncluded must be a boolean value",
+  "taxRate must not be greater than 100",
+  "taxRate must not be less than 0",
+  "unitPriceCents must be an integer number",
+  "unitPriceCents must not be less than 0",
+]
+`;
+
+exports[`invoice forms, message by message ListInvoicesQueryDto 1`] = `
+[
+  "El desplazamiento tiene que ser un número entero.",
+  "El estado tiene que ser "issued" (emitida) o "cancelled" (anulada).",
+  "El límite no puede pasar de 100.",
+  "El límite tiene que ser al menos 1.",
+  "El límite tiene que ser un número entero.",
+  "La búsqueda no puede tener más de 100 caracteres.",
+  "La fecha final no es válida.",
+  "La fecha inicial no es válida.",
+  "La página empieza en 1.",
+  "La página tiene que ser un número entero.",
+  "offset must not be greater than 1000000",
+  "offset must not be less than 0",
+  "page must not be greater than 100000",
+  "q must be a string",
+  "series must be a string",
+  "series must be shorter than or equal to 10 characters",
+]
+`;
+
+exports[`invoice forms, message by message RectificationLineDto 1`] = `
+[
+  "description must be a string",
+  "description must be shorter than or equal to 500 characters",
+  "description should not be empty",
+  "discountPct must be a number conforming to the specified constraints",
+  "discountPct must not be greater than 100",
+  "discountPct must not be less than 0",
+  "originalLineId must be a string",
+  "originalLineId must be shorter than or equal to 100 characters",
+  "originalLineId should not be empty",
+  "quantity must be a number conforming to the specified constraints",
+  "quantity must not be greater than 10000",
+  "quantity must not be less than -10000",
+  "taxIncluded must be a boolean value",
+  "taxRate must be a number conforming to the specified constraints",
+  "taxRate must not be greater than 100",
+  "taxRate must not be less than 0",
+  "unitPriceCents must be an integer number",
+  "unitPriceCents must not be greater than 100000000",
+  "unitPriceCents must not be less than 0",
+]
+`;
+
+exports[`invoice forms, message by message RectifyInvoiceDto 1`] = `
+[
+  "description must be a string",
+  "description must be shorter than or equal to 500 characters",
+  "description should not be empty",
+  "each value in nested property lines must be either object or array",
+  "lines must be an array",
+  "lines must contain at least 1 elements",
+  "lines must contain no more than 200 elements",
+  "quantity must be a number conforming to the specified constraints",
+  "quantity must not be greater than 10000",
+  "quantity must not be less than -10000",
+  "reason must be a string",
+  "reason must be shorter than or equal to 500 characters",
+  "reason should not be empty",
+  "taxRate must be a number conforming to the specified constraints",
+  "taxRate must not be greater than 100",
+  "taxRate must not be less than 0",
+  "unitPriceCents must be an integer number",
+  "unitPriceCents must not be greater than 100000000",
+  "unitPriceCents must not be less than 0",
+]
+`;
+
+exports[`invoice forms, message by message SendInvoiceEmailDto 1`] = `
+[
+  "El email no es válido",
+  "to must be shorter than or equal to 254 characters",
+]
+`;
+
+exports[`invoice forms, message by message UpdateTenantFiscalSettingsDto 1`] = `
+[
+  "El NIF no puede tener más de 20 caracteres.",
+  "El NIF tiene que ser un texto.",
+  "El tipo impositivo no puede pasar del 100 %.",
+  "El tipo impositivo no puede ser negativo.",
+  "El tipo impositivo tiene que ser un número con dos decimales como mucho (por ejemplo 21 o 9,5).",
+  "Elige una de las opciones para el 0 %.",
+  "La razón social no puede tener más de 200 caracteres.",
+  "La razón social tiene que ser un texto.",
+  "La serie tiene que ser un texto.",
+  "La serie tiene que tener de 1 a 4 letras o números, sin espacios ni símbolos (por ejemplo A o 2026).",
+  "autoInvoiceAppointments must be a boolean value",
+  "diputacion must be one of the following values: ",
+  "fiscalMode must be one of the following values: ",
+  "pricesIncludeTax must be a boolean value",
+  "taxIdType must be one of the following values: ",
+  "taxRegime must be one of the following values: iva, igic, ipsi",
+]
+`;
+
+exports[`invoice forms, message by message UploadCertificateDto 1`] = `
+[
+  "alias must be a string",
+  "alias must be shorter than or equal to 100 characters",
+  "alias should not be empty",
+  "certificateType must be one of the following values: personal, seal",
+  "passphrase must be a string",
+  "passphrase must be shorter than or equal to 500 characters",
+  "pkcs12Base64 must be base64 encoded",
+  "pkcs12Base64 must be shorter than or equal to 200000 characters",
+  "provider must be one of the following values: p12, cloud_dnie",
+]
+`;

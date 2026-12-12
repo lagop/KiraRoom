@@ -13,6 +13,7 @@
  */
 
 import { buildInvoiceDocument, InvoiceDocument, InvoicePdfInput } from "./invoice-document";
+import { clientText as t } from "../../translations/client-texts";
 
 export type InvoiceTemplateData = InvoicePdfInput & { qrPngDataUrl?: string };
 
@@ -57,12 +58,12 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
 
   const breakdownRows = doc.taxBreakdown
     .map(
-      (t) => `
+      (row) => `
         <tr>
-          <td>${escapeHtml(t.label)}</td>
-          <td class="num">${escapeHtml(t.base)}</td>
-          <td class="num">${escapeHtml(t.rate)}</td>
-          <td class="num">${escapeHtml(t.tax)}</td>
+          <td>${escapeHtml(row.label)}</td>
+          <td class="num">${escapeHtml(row.base)}</td>
+          <td class="num">${escapeHtml(row.rate)}</td>
+          <td class="num">${escapeHtml(row.tax)}</td>
         </tr>`,
     )
     .join("");
@@ -71,8 +72,15 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
   const rectHtml = rect
     ? `
   <section class="rectification">
-    <div><strong>Rectifica a la factura:</strong> ${escapeHtml(rect.original ?? "—")}${rect.originalDate ? ` de fecha ${escapeHtml(rect.originalDate)}` : ""}</div>
-    ${rect.reason ? `<div><strong>Motivo:</strong> ${escapeHtml(rect.reason)}</div>` : ""}
+    <div><strong>${t("invoice.pdf.rectifiesLabel")}</strong> ${
+      rect.originalDate
+        ? t("invoice.pdf.rectifiesDated", {
+            original: escapeHtml(rect.original ?? "—"),
+            date: escapeHtml(rect.originalDate),
+          })
+        : escapeHtml(rect.original ?? "—")
+    }</div>
+    ${rect.reason ? `<div><strong>${t("invoice.pdf.reasonLabel")}</strong> ${escapeHtml(rect.reason)}</div>` : ""}
   </section>`
     : "";
 
@@ -80,7 +88,7 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
   // start of the invoice, 30-40 mm, "QR tributario:" above and the
   // "VERI*FACTU" legend below, in type no smaller than the rest.
   const qrBlock = qrPngDataUrl
-    ? `<div class="qr-block"><div>QR tributario:</div><img class="qr" src="${qrPngDataUrl}" alt="QR tributario" /><div>VERI*FACTU</div></div>`
+    ? `<div class="qr-block"><div>${t("invoice.pdf.qr")}</div><img class="qr" src="${qrPngDataUrl}" alt="${t("invoice.pdf.qrAlt")}" /><div>VERI*FACTU</div></div>`
     : "";
 
   return `<!doctype html>
@@ -145,26 +153,29 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
     <div class="brand">${escapeHtml(doc.issuer.name)}</div>
     <div class="meta">
       <h1>${escapeHtml(doc.title)}</h1>
-      <p>Número: <strong>${escapeHtml(doc.fullNumber)}</strong> (serie ${escapeHtml(doc.series)})</p>
-      <p>Fecha de expedición: ${escapeHtml(doc.issueDate)}</p>
-      ${doc.cancelled ? `<p class="cancelled">ANULADA</p>` : ""}
+      <p>${t("invoice.pdf.number", {
+        number: `<strong>${escapeHtml(doc.fullNumber)}</strong>`,
+        series: escapeHtml(doc.series),
+      })}</p>
+      <p>${t("invoice.pdf.issueDate", { date: escapeHtml(doc.issueDate) })}</p>
+      ${doc.cancelled ? `<p class="cancelled">${t("invoice.pdf.cancelled")}</p>` : ""}
     </div>
   </header>
 
   <section class="parties">
-    ${party("Emisor", doc.issuer)}
-    ${party("Cliente", doc.recipient)}
+    ${party(t("invoice.pdf.issuer"), doc.issuer)}
+    ${party(t("invoice.pdf.recipient"), doc.recipient)}
   </section>
   ${rectHtml}
 
   <table class="lines">
     <thead>
       <tr>
-        <th>Descripción</th>
-        <th class="qty">Cant.</th>
-        <th class="price">Precio unit.</th>
+        <th>${t("invoice.pdf.colDescription")}</th>
+        <th class="qty">${t("invoice.pdf.colQuantity")}</th>
+        <th class="price">${t("invoice.pdf.colUnitPrice")}</th>
         <th class="tax">${taxLabel}</th>
-        <th class="total">Total</th>
+        <th class="total">${t("invoice.pdf.colTotal")}</th>
       </tr>
     </thead>
     <tbody>${linesHtml}</tbody>
@@ -173,25 +184,25 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
   <div class="bottom">
     <div class="left">
       <table class="breakdown">
-        <thead><tr><th>Impuesto</th><th class="num">Base imponible</th><th class="num">Tipo</th><th class="num">Cuota</th></tr></thead>
+        <thead><tr><th>${t("invoice.pdf.colTax")}</th><th class="num">${t("invoice.pdf.colBase")}</th><th class="num">${t("invoice.pdf.colRate")}</th><th class="num">${t("invoice.pdf.colAmount")}</th></tr></thead>
         <tbody>${breakdownRows}</tbody>
       </table>
     </div>
     <table class="totals">
       <tbody>
-        <tr><td class="label">Base imponible</td><td class="num">${escapeHtml(doc.totals.base)}</td></tr>
+        <tr><td class="label">${t("invoice.pdf.colBase")}</td><td class="num">${escapeHtml(doc.totals.base)}</td></tr>
         ${doc.totals.taxes
-          .map((t) => `<tr><td class="label">${escapeHtml(t.label)}</td><td class="num">${escapeHtml(t.amount)}</td></tr>`)
+          .map((row) => `<tr><td class="label">${escapeHtml(row.label)}</td><td class="num">${escapeHtml(row.amount)}</td></tr>`)
           .join("")}
-        <tr class="total"><td class="label">Total</td><td class="num">${escapeHtml(doc.totals.total)}</td></tr>
+        <tr class="total"><td class="label">${t("invoice.pdf.colTotal")}</td><td class="num">${escapeHtml(doc.totals.total)}</td></tr>
       </tbody>
     </table>
   </div>
 
   <footer>
     <div class="fiscal">
-      ${doc.fiscal.reference ? `<div>Referencia fiscal: <code>${escapeHtml(doc.fiscal.reference)}</code></div>` : ""}
-      ${doc.fiscal.hash ? `<div>Huella: <code>${escapeHtml(doc.fiscal.hash)}</code></div>` : ""}
+      ${doc.fiscal.reference ? `<div>${t("invoice.pdf.fiscalReference")} <code>${escapeHtml(doc.fiscal.reference)}</code></div>` : ""}
+      ${doc.fiscal.hash ? `<div>${t("invoice.pdf.fiscalHash")} <code>${escapeHtml(doc.fiscal.hash)}</code></div>` : ""}
     </div>
   </footer>
 </body>

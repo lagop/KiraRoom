@@ -22,6 +22,7 @@
  */
 
 import { DEFAULT_COUNTRY_PACK, formatMoneyCents } from "@kira/shared";
+import { clientText as t } from "../../translations/client-texts";
 
 export interface InvoiceLine {
   description: string;
@@ -179,7 +180,7 @@ export function addressLines(address: unknown): string[] {
 /** ES is the salon's default country: printed as España, others as given. */
 function countryName(country: string): string {
   if (!country) return "";
-  return country.toUpperCase() === "ES" ? "España" : country;
+  return country.toUpperCase() === "ES" ? t("invoice.pdf.countrySpain") : country;
 }
 
 /** Rectificativa: series R or a negative total, as accounting and the 303 tell them. */
@@ -212,12 +213,16 @@ export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
       ? "invoice"
       : "simplified";
   const title =
-    kind === "rectifying" ? "Factura rectificativa" : kind === "simplified" ? "Factura simplificada" : "Factura";
+    kind === "rectifying"
+      ? t("invoice.pdf.titleRectifying")
+      : kind === "simplified"
+        ? t("invoice.pdf.titleSimplified")
+        : t("invoice.pdf.titleInvoice");
 
   const issuerName = invoice.issuerNameAtIssue || tenant.legalName || tenant.name;
   const issuerTaxId = invoice.issuerTaxIdAtIssue || tenant.taxId || null;
   const issuerDetails = [
-    issuerTaxId ? `NIF: ${issuerTaxId}` : "",
+    issuerTaxId ? t("invoice.pdf.taxId", { taxId: issuerTaxId }) : "",
     ...addressLines(tenant.address),
     tenant.email ?? "",
     tenant.phone ?? "",
@@ -227,7 +232,7 @@ export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
   if (tenant.name && issuerName !== tenant.name) issuerDetails.unshift(tenant.name);
 
   const recipientDetails = [
-    invoice.recipientTaxId ? `NIF: ${invoice.recipientTaxId}` : "",
+    invoice.recipientTaxId ? t("invoice.pdf.taxId", { taxId: invoice.recipientTaxId }) : "",
     ...addressLines(invoice.recipientAddress),
   ].filter(Boolean);
 
@@ -251,11 +256,11 @@ export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
   });
 
   const breakdown = [...(input.taxBreakdown ?? [])].sort((a, b) => Number(b.rate) - Number(a.rate));
-  const taxBreakdown = breakdown.map((t) => ({
-    label: `${taxLabel} ${formatRate(Number(t.rate))}`,
-    rate: formatRate(Number(t.rate)),
-    base: formatMoney(t.baseCents, currency),
-    tax: formatMoney(t.taxCents, currency),
+  const taxBreakdown = breakdown.map((row) => ({
+    label: `${taxLabel} ${formatRate(Number(row.rate))}`,
+    rate: formatRate(Number(row.rate)),
+    base: formatMoney(row.baseCents, currency),
+    tax: formatMoney(row.taxCents, currency),
   }));
 
   let rectification: InvoiceDocument["rectification"] = null;
@@ -283,7 +288,7 @@ export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
     taxBreakdown,
     totals: {
       base: formatMoney(invoice.subtotalCents, currency),
-      taxes: taxBreakdown.map((t) => ({ label: t.label, amount: t.tax })),
+      taxes: taxBreakdown.map((row) => ({ label: row.label, amount: row.tax })),
       total: formatMoney(invoice.totalCents, currency),
     },
     rectification,
@@ -304,11 +309,13 @@ export function discountLabel(
   currency = DEFAULT_COUNTRY_PACK.currency,
   promotion?: { cents: number; code: string | null },
 ): string {
-  const pct = `Dto. ${discountPct.toLocaleString("es-ES", { maximumFractionDigits: 2 })} %`;
+  const pct = t("invoice.pdf.discountPct", { pct: discountPct.toLocaleString("es-ES", { maximumFractionDigits: 2 }) });
   const promoCents = promotion && promotion.cents > 0 && promotion.code ? promotion.cents : 0;
   const named = [
-    ...(promoCents > 0 ? [`Descuento promoción ${promotion!.code} ${formatMoney(promoCents, currency)}`] : []),
-    ...(loyaltyCents > 0 ? [`Descuento fidelidad ${formatMoney(loyaltyCents, currency)}`] : []),
+    ...(promoCents > 0
+      ? [t("invoice.pdf.discountPromotion", { code: promotion!.code, amount: formatMoney(promoCents, currency) })]
+      : []),
+    ...(loyaltyCents > 0 ? [t("invoice.pdf.discountLoyalty", { amount: formatMoney(loyaltyCents, currency) })] : []),
   ];
   if (named.length === 0) return pct;
   // The whole discount is the named ones (to the cent of the stored percent).
@@ -317,7 +324,9 @@ export function discountLabel(
   const discountCents = Math.round((line.unitPriceCents * gross * Number(line.quantity) * discountPct) / 100);
   const tolerance = Math.max(2, Math.ceil(Number(line.quantity)));
   const namedCents = Math.max(0, loyaltyCents) + promoCents;
-  return Math.abs(discountCents - namedCents) <= tolerance ? named.join(" + ") : `${pct} (incluye ${named.join(" y ")})`;
+  return Math.abs(discountCents - namedCents) <= tolerance
+    ? named.join(" + ")
+    : t("invoice.pdf.discountIncludes", { pct, named: named.join(` ${t("invoice.pdf.and")} `) });
 }
 
 function firstLine(text: string | null | undefined): string | null {

@@ -1,6 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { InvoiceCalculator, type InvoiceLineInput } from "./invoice-calculator.service";
 import { allocateCents } from "../pos/pos-discounts";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The lines of a rectifying invoice (series R, POST /invoices/:id/rectify).
@@ -159,7 +160,7 @@ export function rectificationLines(
   const state = creditState(original, context);
   if (!requested || requested.length === 0) {
     if (original.length === 0) {
-      throw new BadRequestException("La factura original no tiene líneas que rectificar");
+      throw new BadRequestException(t("invoice.rectification.noLines"));
     }
     return wholeRemaining(state);
   }
@@ -170,7 +171,7 @@ export function rectificationLines(
     }
     const r = state.lines.get(req.originalLineId);
     if (!r) {
-      throw new BadRequestException(`La línea ${req.originalLineId} no es de la factura que se rectifica`);
+      throw new BadRequestException(t("invoice.rectification.lineNotOfInvoice", { line: req.originalLineId }));
     }
     if (req.amountCents !== undefined && req.amountCents !== null) return amountCredit(r, req.amountCents);
     return quantityCredit(r, req.quantity);
@@ -204,11 +205,11 @@ export function amountCreditLines(
   const open = [...state.lines.values()].filter((r) => positiveLine(r.line) && priceLeft(r) > 0);
   const left = open.reduce((s, r) => s + priceLeft(r), 0);
   if (left <= 0) {
-    throw new BadRequestException("La factura ya está abonada entera: no queda nada que rectificar");
+    throw new BadRequestException(t("invoice.rectification.fullyCredited"));
   }
   if (amountCents > left) {
     throw new BadRequestException(
-      `El abono (${euros(amountCents)}) supera lo que queda por abonar de la factura (${euros(left)})`,
+      t("invoice.rectification.creditOverInvoice", { amount: euros(amountCents), left: euros(left) }),
     );
   }
   const shares = allocateCents(amountCents, open.map(priceLeft));
@@ -294,7 +295,7 @@ function wholeRemaining(state: CreditState): InvoiceLineInput[] {
     return unitsBack(r, taxCents, totalCents, 0 - r.quantity);
   });
   if (lines.length === 0) {
-    throw new BadRequestException("La factura ya está abonada entera: no queda nada que rectificar");
+    throw new BadRequestException(t("invoice.rectification.fullyCredited"));
   }
   return lines;
 }
@@ -302,15 +303,17 @@ function wholeRemaining(state: CreditState): InvoiceLineInput[] {
 function quantityCredit(r: Remaining, requested: number | undefined): InvoiceLineInput[] {
   const { line } = r;
   if (r.credited && r.totalCents === 0 && r.taxCents === 0) {
-    throw new BadRequestException(`La línea "${line.description}" ya está abonada entera`);
+    throw new BadRequestException(t("invoice.rectification.lineFullyCredited", { line: line.description }));
   }
   const quantity = Number(requested);
   const ratio = r.quantity !== 0 ? quantity / r.quantity : NaN;
   // A credit: the opposite sign of what is left, at most all of it.
   if (!Number.isFinite(ratio) || ratio >= 0 || ratio < -1 - EPSILON) {
-    const range = `La línea "${line.description}" solo se puede abonar: entre ${units(-r.quantity)} y 0 unidades, sin llegar a 0`;
+    const range = { line: line.description, units: units(-r.quantity) };
     throw new BadRequestException(
-      r.credited ? `${range} (el resto ya está abonado en otra rectificativa)` : range,
+      r.credited
+        ? t("invoice.rectification.lineRangeRestCredited", range)
+        : t("invoice.rectification.lineRange", range),
     );
   }
   const share = Math.min(1, -ratio);
@@ -391,13 +394,19 @@ function amountCredit(r: Remaining, amountCents: number): InvoiceLineInput {
   assertCents(amountCents);
   const { line } = r;
   if (!positiveLine(line)) {
-    throw new BadRequestException(`La línea "${line.description}" no admite un abono por importe`);
+    throw new BadRequestException(t("invoice.rectification.lineNoAmount", { line: line.description }));
   }
   const left = priceLeft(r);
-  if (left <= 0) throw new BadRequestException(`La línea "${line.description}" ya está abonada entera`);
+  if (left <= 0) {
+    throw new BadRequestException(t("invoice.rectification.lineFullyCredited", { line: line.description }));
+  }
   if (amountCents > left) {
     throw new BadRequestException(
-      `El abono (${euros(amountCents)}) supera lo que queda por abonar de la línea "${line.description}" (${euros(left)})`,
+      t("invoice.rectification.creditOverLine", {
+        amount: euros(amountCents),
+        line: line.description,
+        left: euros(left),
+      }),
     );
   }
   const taxRate = Number(line.taxRate);
@@ -468,8 +477,8 @@ function assertWithinInvoice(state: CreditState, lines: InvoiceLineInput[]): voi
   if (credited > left) {
     throw new BadRequestException(
       left <= 0
-        ? "La factura ya está abonada entera: no queda nada que rectificar"
-        : `La rectificativa abonaría ${euros(credited)}, pero de esta factura solo quedan ${euros(left)} por abonar: lo ya abonado en otras rectificativas no se puede volver a abonar`,
+        ? t("invoice.rectification.fullyCredited")
+        : t("invoice.rectification.overLeft", { credited: euros(credited), left: euros(left) }),
     );
   }
 }
@@ -485,7 +494,7 @@ function positiveLine(line: StoredInvoiceLine): boolean {
 
 function assertCents(amountCents: number): void {
   if (!Number.isInteger(amountCents) || amountCents <= 0) {
-    throw new BadRequestException("El importe a abonar va en céntimos enteros, mayor que 0");
+    throw new BadRequestException(t("invoice.rectification.wholeCents"));
   }
 }
 
@@ -504,9 +513,7 @@ function freeLine(req: RectificationLineRequest, salonTaxIncluded?: boolean): In
     typeof req.unitPriceCents !== "number" ||
     typeof req.taxRate !== "number"
   ) {
-    throw new BadRequestException(
-      "Cada línea necesita originalLineId, o descripción, cantidad, precio unitario y tipo de impuesto",
-    );
+    throw new BadRequestException(t("invoice.rectification.freeLineNeeds"));
   }
   return {
     description: req.description,
