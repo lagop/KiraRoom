@@ -59,7 +59,7 @@ export class CreateServiceDto {
   price: number;
 
   @ApiProperty({ description: 'Service currency', required: false, enum: SERVICE_CURRENCIES })
-  @IsIn(SERVICE_CURRENCIES, { message: 'La única moneda disponible es EUR' })
+  @IsIn(SERVICE_CURRENCIES, { message: `Las monedas disponibles son: ${SERVICE_CURRENCIES.join(', ')}` })
   @IsOptional()
   currency?: string;
 

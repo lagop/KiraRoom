@@ -5,6 +5,7 @@ import {
   NotFoundException,
   Optional,
 } from "@nestjs/common";
+import { salonCurrency } from "../common/salon-currency";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { InvoiceCalculator } from "./invoice-calculator.service";
 import { FiscalService } from "./fiscal/fiscal.service";
@@ -216,7 +217,7 @@ export class InvoiceService {
     }
     const tenant = await db.tenant.findUnique({
       where: { id: input.tenantId },
-      select: { ...ISSUER_SELECT, fiscalMode: true, timezone: true, name: true },
+      select: { ...ISSUER_SELECT, fiscalMode: true, timezone: true, name: true, country: true },
     });
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
@@ -248,7 +249,15 @@ export class InvoiceService {
       name: tenant.legalName || tenant.name,
       taxId: tenant.taxId ?? (typeof settings.tenantNif === "string" ? settings.tenantNif : null),
     };
-    return { computation, series, issueDate, year: Number(day.slice(0, 4)), fiscalMode: tenant.fiscalMode, issuer };
+    return {
+      computation,
+      series,
+      issueDate,
+      year: Number(day.slice(0, 4)),
+      fiscalMode: tenant.fiscalMode,
+      issuer,
+      currency: salonCurrency(tenant),
+    };
   }
 
   /**
@@ -285,7 +294,7 @@ export class InvoiceService {
     input: CreateInvoiceInput,
     prepared: Awaited<ReturnType<InvoiceService["prepare"]>>,
   ): Promise<IssuedInvoice & { series: string; number: string }> {
-    const { computation, series, issueDate, year, fiscalMode, issuer } = prepared;
+    const { computation, series, issueDate, year, fiscalMode, issuer, currency } = prepared;
     const withRecords = this.recordsVerifactu(fiscalMode) && (await this.verifactu!.isActivated(tx, input.tenantId));
     // The salon's chain before the number: always in this order, so two
     // invoices (or a sale with an invoice and a rectificativa) cannot wait for
@@ -306,7 +315,7 @@ export class InvoiceService {
         subtotalCents: computation.subtotalCents,
         taxBreakdown: computation.taxBreakdown as any,
         totalCents: computation.totalCents,
-        currency: "EUR",
+        currency,
         status: InvoiceStatus.issued,
         fiscalMode,
         fiscalStatus:

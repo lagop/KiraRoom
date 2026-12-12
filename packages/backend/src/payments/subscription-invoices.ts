@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { PLATFORM_BILLING_CURRENCY } from "./charge-currency";
 
 /**
  * A copy of KiraRoom's own plan invoices, kept in `subscription_invoices` so
@@ -55,7 +56,7 @@ export function subscriptionInvoiceData(
     livemode: invoice.livemode === true,
     status: statusFor(outcome, paid, refunded),
     number: invoice.number ?? null,
-    currency: (invoice.currency || "eur").toUpperCase(),
+    currency: (invoice.currency || PLATFORM_BILLING_CURRENCY).toUpperCase(),
     amountDueCents: invoice.amount_due ?? 0,
     amountPaidCents: paid,
     description: line?.description ?? null,

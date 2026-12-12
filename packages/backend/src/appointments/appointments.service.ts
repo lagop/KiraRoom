@@ -8,6 +8,7 @@ import {
   Logger,
   Optional,
 } from "@nestjs/common";
+import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
 import { salonHasSmsNotices } from "../notifications/sms-plan-gate";
 import { PrismaService } from "../common/prisma/prisma.service";
 import {
@@ -1605,7 +1606,7 @@ export class AppointmentsService {
       durationMinutes: Number(draft.duration) || 0,
       status: draft.status,
       chargeTotalCents: Math.round(Number(priced.chargeTotal ?? 0)),
-      currency: draft.currency ?? "EUR",
+      currency: draft.currency ?? DEFAULT_COUNTRY_PACK.currency,
       depositCents: deposit > 0 ? deposit : null,
       notices: await this.clientNoticeChannels(draft, "appointment_confirmed"),
     };

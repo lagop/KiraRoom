@@ -488,6 +488,7 @@ describe("a payment marking its appointment", () => {
         updateMany: jest.fn(async () => ({ count })),
         update: jest.fn(),
       },
+      tenant: { findUnique: jest.fn(async () => ({ country: "ES" })) },
       payment: {
         create: jest.fn(async ({ data }: any) => ({ id: "pay-1", ...data })),
       },
