@@ -19,6 +19,7 @@ import { clientEmailFilter, findClientIdByPhone, normalizeClientEmail } from '..
 import { deleteAppointmentRow } from './appointment-delete';
 import { appointmentCancelUrl } from './public-cancel-link';
 import { moneyOfCatalogueCents, salonTaxBasis } from '../payments/appointment-charge';
+import { salonChargeCurrency, salonRecordCurrency } from '../payments/charge-currency';
 
 /** Stripe keeps a Checkout Session open for at least 30 minutes. */
 export const CHECKOUT_MINUTES = 31;
@@ -135,6 +136,8 @@ export class OnlineBookingPaymentService {
       this.prisma.tenant.findUnique({
         where: { id: tenantId },
         select: {
+          country: true,
+          currency: true,
           fiscalSettings: true,
           depositExemptReturning: true,
           stripeConnectAccountId: true,
@@ -154,6 +157,15 @@ export class OnlineBookingPaymentService {
     const status = connectStatusOf(tenant as unknown as ConnectTenantRow, livemode);
     if (!status.canCharge) return null;
 
+    // Only ever in the currency of the salon's country (charge-currency.ts).
+    const currency = salonChargeCurrency(tenant, service.currency);
+    if (!currency) {
+      this.logger.error(
+        `Online payment not offered: service ${dto.serviceId} of tenant ${tenantId} is priced in ${service.currency}, not the currency of the salon's country`,
+      );
+      return null;
+    }
+
     const priceEuros = publicPrice(service.price, publicPriceSettings(tenant.fiscalSettings));
     const exempt = tenant.depositExemptReturning === true && (await this.isReturningClient(tenantId, dto.clientInfo));
     const offer = onlinePaymentOffer(
@@ -171,7 +183,7 @@ export class OnlineBookingPaymentService {
     return {
       ...choice,
       totalCents: offer.totalCents,
-      currency: (service.currency || 'EUR').toLowerCase(),
+      currency,
       serviceName: service.name,
       accountId: tenant.stripeConnectAccountId,
       livemode,
@@ -251,7 +263,7 @@ export class OnlineBookingPaymentService {
 
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: meta.tenantId },
-      select: { stripeConnectAccountId: true, fiscalSettings: true },
+      select: { stripeConnectAccountId: true, fiscalSettings: true, country: true, currency: true },
     });
     // Only the salon's own account can pay its bookings.
     if (!tenant?.stripeConnectAccountId || (eventAccount && eventAccount !== tenant.stripeConnectAccountId)) {
@@ -317,7 +329,7 @@ export class OnlineBookingPaymentService {
           appointmentId: appointment.id,
           stripePaymentId: paymentIntent,
           amount: paidCents,
-          currency: (appointment.currency || 'EUR').toUpperCase(),
+          currency: salonRecordCurrency(tenant, appointment.currency),
           type: kind === 'deposit' ? 'deposit' : 'appointment',
           status: 'paid',
           method: 'card',

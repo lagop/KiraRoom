@@ -1,4 +1,5 @@
 ﻿import { Injectable, Logger, NotFoundException, BadRequestException, ConflictException, HttpException, ServiceUnavailableException } from '@nestjs/common';
+import { PLATFORM_BILLING_CURRENCY } from '../charge-currency';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import Stripe from 'stripe';
@@ -724,7 +725,7 @@ export class SubscriptionsService {
           // Stripe product, so Stripe rejected every checkout built with
           // an inline { name } there.
           price_data: {
-            currency: 'eur',
+            currency: PLATFORM_BILLING_CURRENCY,
             product_data: {
               name:
                 planId === 'empresa'
@@ -1231,7 +1232,7 @@ export class SubscriptionsService {
           {
             id: planItem.id,
             price_data: {
-              currency: 'eur',
+              currency: PLATFORM_BILLING_CURRENCY,
               unit_amount: planDetails.price,
               recurring: { interval: 'month' },
               product: product.id,
@@ -1464,7 +1465,7 @@ export class SubscriptionsService {
       // A subscription item's price_data takes an existing product id (no
       // product_data, unlike Checkout).
       price_data: {
-        currency: (args.currency || 'EUR').toLowerCase(),
+        currency: (args.currency || PLATFORM_BILLING_CURRENCY).toLowerCase(),
         product,
         unit_amount: args.monthlyPriceCents,
         recurring: { interval: 'month' },
