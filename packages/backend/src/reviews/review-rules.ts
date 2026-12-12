@@ -13,6 +13,8 @@
  *   it and when is kept.
  */
 
+import { salonLocalHour } from "../common/salon-clock";
+
 /** The only reasons a review can be rejected or hidden for. */
 export const REVIEW_REJECTION_REASONS = ["offensive", "personal_data", "off_topic", "spam"] as const;
 export type ReviewRejectionReason = (typeof REVIEW_REJECTION_REASONS)[number];
@@ -58,20 +60,8 @@ export const LISTABLE_CONSENTS: PublishConsent[] = ["granted", "legacy"];
  */
 export const SENDING_HOURS = { from: 9, to: 21 } as const;
 
-/** The hour (0-23) at `now` on the salon's clock; Europe/Madrid when the zone is unknown. */
-export function salonHour(now: Date, timeZone: string | null | undefined): number {
-  const format = (tz: string) =>
-    Number(
-      new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: tz })
-        .formatToParts(now)
-        .find((p) => p.type === "hour")?.value,
-    );
-  try {
-    return format(timeZone || "Europe/Madrid");
-  } catch {
-    return format("Europe/Madrid");
-  }
-}
+/** The hour (0-23) at `now` on the salon's clock (common/salon-clock.ts). */
+export const salonHour = salonLocalHour;
 
 export function withinSendingHours(now: Date, timeZone: string | null | undefined): boolean {
   const hour = salonHour(now, timeZone);

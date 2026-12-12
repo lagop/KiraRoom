@@ -1,3 +1,4 @@
+import { isSalonLocalHour } from '../common/salon-clock';
 import { formatMoney } from '@kira/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -20,6 +21,9 @@ import {
 } from './campaign-content';
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { MARKETING_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
+
+/** The hour, on the salon's clock, its re-engagement emails go out. */
+export const REENGAGEMENT_LOCAL_HOUR = 8;
 
 @Injectable()
 export class EmailCampaignsScheduler {
@@ -65,14 +69,15 @@ export class EmailCampaignsScheduler {
 
   /**
    * Re-engagement Campaigns Cron Job
-   * Runs daily at 6 AM to send re-engagement emails to inactive clients
+   * Sends re-engagement emails to inactive clients, once a day per salon at
+   * REENGAGEMENT_LOCAL_HOUR on the salon's own clock: it runs every hour and
+   * takes the salons for which it is that hour. (It used to run once at
+   * 06:00 UTC for everyone: 07:00 or 08:00 in Madrid, midnight in Mexico.)
    * Finds clients who haven't visited in X days and sends them personalized emails
    */
-  @Cron(CronExpression.EVERY_DAY_AT_6AM)
+  @Cron(CronExpression.EVERY_HOUR)
   @MonitoredJob("EmailCampaignsScheduler.processReengagementCampaigns")
   async processReengagementCampaigns() {
-    this.logger.log('Processing re-engagement campaigns...');
-
     try {
       // Find all active re-engagement campaigns
       const campaigns = await this.prisma.emailCampaign.findMany({
@@ -88,12 +93,15 @@ export class EmailCampaignsScheduler {
         },
       });
 
-      this.logger.log(`Found ${campaigns.length} active re-engagement campaigns`);
+      const now = new Date();
+      const due = campaigns.filter((c) => isSalonLocalHour(now, c.tenant?.timezone, REENGAGEMENT_LOCAL_HOUR));
+      if (due.length === 0) return;
+      this.logger.log(`Found ${due.length} active re-engagement campaigns due this hour`);
 
       let totalSent = 0;
       let totalErrors = 0;
 
-      for (const campaign of campaigns) {
+      for (const campaign of due) {
         try {
           const result = await this.processReengagementCampaign(campaign);
           totalSent += result.sent;

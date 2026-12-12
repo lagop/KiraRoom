@@ -1,3 +1,4 @@
+import { salonLocalHour } from "../common/salon-clock";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Cron } from "@nestjs/schedule";
@@ -44,20 +45,7 @@ export const CLIENT_BOOKING_SOURCES: readonly AppointmentSource[] = [
   AppointmentSource.instagram,
 ];
 
-/** The hour (0-23) on the salon's clock; Madrid when its zone is unknown. */
-export function salonLocalHour(now: Date, timeZone: string | null | undefined): number {
-  const hourIn = (tz: string) =>
-    Number(
-      new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" })
-        .formatToParts(now)
-        .find((p) => p.type === "hour")?.value,
-    );
-  try {
-    return hourIn(timeZone || "Europe/Madrid");
-  } catch {
-    return hourIn("Europe/Madrid");
-  }
-}
+export { salonLocalHour };
 
 export function withinSendingHours(now: Date, timeZone: string | null | undefined): boolean {
   const hour = salonLocalHour(now, timeZone);
