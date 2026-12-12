@@ -38,6 +38,7 @@ import {
 } from "./rectification-lines";
 import type { InvoiceLineInput } from "./invoice-calculator.service";
 import { ISSUER_SELECT, IssuerIncompleteException, issuerProblem, issuerStatus, type IssuerField } from "./invoice-issuer";
+import { clientText as t } from "../translations/client-texts";
 
 interface CreateInvoiceInput {
   tenantId: string;
@@ -487,9 +488,7 @@ export class InvoiceService {
   async createManual(input: CreateInvoiceInput): Promise<{ id: string }> {
     const series = input.series?.trim() || undefined;
     if (series !== undefined && RESERVED_SERIES.includes(series.toUpperCase())) {
-      throw new BadRequestException(
-        `La serie "${series}" está reservada: R es la de las rectificativas y T la de los tickets. Usa otra serie.`,
-      );
+      throw new BadRequestException(t("invoice.error.seriesReserved", { series }));
     }
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: input.tenantId },
@@ -503,14 +502,12 @@ export class InvoiceService {
       // A browser that works out "today" in UTC is a day behind just after
       // midnight: that is today as well.
       if (sent !== today && sent !== now.toISOString().slice(0, 10)) {
-        throw new BadRequestException(
-          `La fecha de expedición de una factura es la de hoy (${spanishDay(today)}): no se pueden emitir facturas con otra fecha.`,
-        );
+        throw new BadRequestException(t("invoice.error.issueDateToday", { today: spanishDay(today) }));
       }
     }
     for (const line of input.lines ?? []) {
       if (!(Number(line.quantity) > 0)) {
-        throw new BadRequestException(`La cantidad de la línea "${line.description}" tiene que ser mayor que cero.`);
+        throw new BadRequestException(t("invoice.error.lineQuantity", { line: line.description }));
       }
     }
     // What the invoice points at is this salon's: a client, products and
@@ -518,17 +515,17 @@ export class InvoiceService {
     const clientIds = [input.recipientId].filter((x): x is string => !!x);
     const productIds = [...new Set((input.lines ?? []).map((l) => l.productId).filter((x): x is string => !!x))];
     const serviceIds = [...new Set((input.lines ?? []).map((l) => l.serviceId).filter((x): x is string => !!x))];
-    const own = async (rows: Promise<number>, expected: number, what: string) => {
-      if ((await rows) !== expected) throw new BadRequestException(`${what} no es de este salón.`);
+    const own = async (rows: Promise<number>, expected: number, notOwn: string) => {
+      if ((await rows) !== expected) throw new BadRequestException(notOwn);
     };
     if (clientIds.length) {
-      await own(this.prisma.client.count({ where: { id: { in: clientIds }, tenantId: input.tenantId } }), clientIds.length, "La clienta");
+      await own(this.prisma.client.count({ where: { id: { in: clientIds }, tenantId: input.tenantId } }), clientIds.length, t("invoice.error.clientNotOfSalon"));
     }
     if (productIds.length) {
-      await own(this.prisma.product.count({ where: { id: { in: productIds }, tenantId: input.tenantId } }), productIds.length, "Un producto");
+      await own(this.prisma.product.count({ where: { id: { in: productIds }, tenantId: input.tenantId } }), productIds.length, t("invoice.error.productNotOfSalon"));
     }
     if (serviceIds.length) {
-      await own(this.prisma.service.count({ where: { id: { in: serviceIds }, tenantId: input.tenantId } }), serviceIds.length, "Un servicio");
+      await own(this.prisma.service.count({ where: { id: { in: serviceIds }, tenantId: input.tenantId } }), serviceIds.length, t("invoice.error.serviceNotOfSalon"));
     }
     assertRegimeRates(tenant.fiscalSettings, input.lines ?? []);
     // Always today, the salon's.
@@ -556,7 +553,7 @@ export class InvoiceService {
     input: SimplifiedSaleInvoiceInput,
   ): Promise<SimplifiedSaleInvoice> {
     const { tenantId, saleId } = input;
-    if (!saleId) throw new BadRequestException("Falta la venta de la factura simplificada.");
+    if (!saleId) throw new BadRequestException(t("invoice.error.saleMissing"));
     const lockKey = `invoice:pos_sale:${tenantId}:${saleId}`;
     await tx.$queryRaw`SELECT 1 AS ok FROM (SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))) AS l`;
     const existing = await tx.invoice.findFirst({
@@ -570,7 +567,7 @@ export class InvoiceService {
     });
     if (existing) return { ...existing, created: false };
     if (input.full && !input.clientId) {
-      throw new BadRequestException("Una factura completa necesita la clienta con su NIF.");
+      throw new BadRequestException(t("invoice.error.fullNeedsClient"));
     }
 
     let recipient: Pick<
@@ -585,11 +582,9 @@ export class InvoiceService {
         where: { id: input.clientId, tenantId },
         select: { id: true, firstName: true, lastName: true, taxId: true },
       });
-      if (!client) throw new BadRequestException("La clienta de la venta no es de este salón.");
+      if (!client) throw new BadRequestException(t("invoice.error.saleClientNotOfSalon"));
       if (input.full && !client.taxId?.trim()) {
-        throw new BadRequestException(
-          "Para una factura completa la clienta tiene que tener su NIF en la ficha.",
-        );
+        throw new BadRequestException(t("invoice.error.fullNeedsTaxId"));
       }
       recipient = {
         recipientType: "client",
@@ -616,9 +611,7 @@ export class InvoiceService {
     };
     const prepared = await this.prepare(invoiceInput, tx);
     if (!input.full && prepared.computation.totalCents > SIMPLIFIED_INVOICE_MAX_CENTS) {
-      throw new BadRequestException(
-        "Una factura simplificada no puede pasar de 3.000,00 € (impuestos incluidos): emite una factura completa.",
-      );
+      throw new BadRequestException(t("invoice.error.simplifiedMax"));
     }
     const issued = await this.insert(tx, invoiceInput, prepared);
     return { ...issued, created: true };
@@ -640,7 +633,7 @@ export class InvoiceService {
       const invoice = await tx.invoice.findFirst({ where: { id, tenantId }, include: { lines: true } });
       if (!invoice) throw new NotFoundException("Invoice not found");
       if (invoice.status === InvoiceStatus.cancelled) {
-        throw new BadRequestException("La factura ya está anulada.");
+        throw new BadRequestException(t("invoice.error.alreadyCancelled"));
       }
       await this.assertNoLiveRectifications(tx, invoice);
       // Recorded in VERI*FACTU: cancelling it means annulling it at the AEAT
@@ -669,8 +662,7 @@ export class InvoiceService {
     if (live.length > 0) {
       const names = live.map((r) => `${r.series}${r.number}`).join(", ");
       throw new BadRequestException(
-        `La factura ${invoice.series}${invoice.number} tiene rectificativas emitidas (${names}). ` +
-          "Anula antes las rectificativas, o emite una rectificativa en lugar de anular la factura.",
+        t("invoice.error.hasRectifications", { invoice: `${invoice.series}${invoice.number}`, names }),
       );
     }
   }
@@ -699,7 +691,7 @@ export class InvoiceService {
     reason = requireReason(reason);
     const invoice = await this.findOne(tenantId, id);
     if (invoice.status === InvoiceStatus.cancelled) {
-      throw new BadRequestException("La factura ya está anulada.");
+      throw new BadRequestException(t("invoice.error.alreadyCancelled"));
     }
     // As cancel(): not while it has live rectificativas.
     await this.assertNoLiveRectifications(this.prisma, invoice);
@@ -860,7 +852,7 @@ export class InvoiceService {
     if (!invoice) throw new NotFoundException("Invoice not found");
     if (invoice.status === InvoiceStatus.cancelled) {
       throw new BadRequestException(
-        `La factura ${invoice.series}${invoice.number} está anulada: no se puede rectificar`,
+        t("invoice.error.cancelledNoRectify", { invoice: `${invoice.series}${invoice.number}` }),
       );
     }
     return invoice;
@@ -976,7 +968,7 @@ export class InvoiceService {
       },
     });
     if (!appt || (options.tenantId !== undefined && appt.tenantId !== options.tenantId)) {
-      if (options.requested) throw new NotFoundException("Cita no encontrada");
+      if (options.requested) throw new NotFoundException(t("invoice.error.appointmentNotFound"));
       return null;
     }
 
@@ -985,7 +977,7 @@ export class InvoiceService {
 
     if (appt.status !== "completed") {
       if (options.requested) {
-        throw new BadRequestException("Solo se puede facturar una cita completada.");
+        throw new BadRequestException(t("invoice.error.appointmentNotCompleted"));
       }
       return null;
     }
@@ -1056,7 +1048,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A cancellation's reason, trimmed: 400 when there is none. */
 function requireReason(reason: string | undefined | null): string {
   const why = typeof reason === "string" ? reason.trim() : "";
-  if (!why) throw new BadRequestException("Indica el motivo de la anulación.");
+  if (!why) throw new BadRequestException(t("invoice.form.cancelReason"));
   return why;
 }
 
@@ -1078,8 +1070,11 @@ export function assertRegimeRates(fiscalSettings: unknown, lines: Array<{ taxRat
     if (!allowed.includes(rate)) {
       const list = allowed.map((r) => String(r).replace(".", ",")).join(", ");
       throw new BadRequestException(
-        `El tipo de ${TAX_REGIME_LABELS[regime]} del ${String(line.taxRate).replace(".", ",")} % no existe. ` +
-          `Los tipos de ${TAX_REGIME_LABELS[regime]} son: ${list} %.`,
+        t("invoice.error.rateNotInRegime", {
+          tax: TAX_REGIME_LABELS[regime],
+          rate: String(line.taxRate).replace(".", ","),
+          list,
+        }),
       );
     }
   }

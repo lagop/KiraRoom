@@ -25,6 +25,7 @@ import { Transform, Type } from "class-transformer";
 import { TAX_REGIMES, type TaxRegime } from "@kira/shared";
 import { SERIES_FORMAT, SERIES_INVALID } from "../fiscal-identity";
 import { ZERO_RATE_TREATMENTS, type ZeroRateTreatment } from "../fiscal/verifactu/zero-rate";
+import { clientText as t } from "../../translations/client-texts";
 
 export class CreateInvoiceLineDto {
   @ApiProperty()
@@ -32,8 +33,8 @@ export class CreateInvoiceLineDto {
   description!: string;
 
   @ApiProperty({ minimum: 0, exclusiveMinimum: true })
-  @IsNumber({ maxDecimalPlaces: 3 }, { message: "La cantidad tiene que ser un número." })
-  @IsPositive({ message: "La cantidad tiene que ser mayor que cero." })
+  @IsNumber({ maxDecimalPlaces: 3 }, { message: t("invoice.form.quantityNumber") })
+  @IsPositive({ message: t("invoice.form.quantityPositive") })
   @Max(100_000)
   quantity!: number;
 
@@ -50,7 +51,7 @@ export class CreateInvoiceLineDto {
 
   /** One of the salon's regime (TAX_REGIME_RATES), checked by InvoiceService.createManual. */
   @ApiProperty({ description: "Tax rate percent (e.g. 21 for 21% IVA, 9.5 for IGIC)" })
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: "El tipo de impuesto tiene que ser un número." })
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: t("invoice.form.taxRateNumber") })
   @Min(0)
   @Max(100)
   taxRate!: number;
@@ -88,14 +89,14 @@ export class CreateInvoiceDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  @MaxLength(10, { message: "La serie no puede tener más de 10 caracteres." })
-  @Matches(/^[A-Za-z0-9]*$/, { message: "La serie solo puede tener letras y números." })
+  @MaxLength(10, { message: t("invoice.form.seriesMax") })
+  @Matches(/^[A-Za-z0-9]*$/, { message: t("invoice.form.seriesChars") })
   series?: string;
 
   /** Today (the salon's) or left out: an invoice is dated the day it is issued. */
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString({}, { message: "La fecha de expedición no es válida." })
+  @IsDateString({}, { message: t("invoice.form.issueDateInvalid") })
   issueDate?: string;
 
   @ApiPropertyOptional({ enum: ["client", "tenant"] })
@@ -123,7 +124,7 @@ export class CreateInvoiceDto {
 
   @ApiProperty({ type: [CreateInvoiceLineDto] })
   @IsArray()
-  @ArrayMinSize(1, { message: "La factura necesita al menos una línea." })
+  @ArrayMinSize(1, { message: t("invoice.form.needsLine") })
   @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => CreateInvoiceLineDto)
@@ -152,7 +153,7 @@ export class ListInvoicesQueryDto {
   @ApiPropertyOptional({ enum: LISTED_INVOICE_STATUSES })
   @IsOptional()
   @IsIn(LISTED_INVOICE_STATUSES as unknown as string[], {
-    message: 'El estado tiene que ser "issued" (emitida) o "cancelled" (anulada).',
+    message: t("invoice.form.statusInvalid"),
   })
   status?: (typeof LISTED_INVOICE_STATUSES)[number];
 
@@ -160,46 +161,46 @@ export class ListInvoicesQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  @MaxLength(100, { message: "La búsqueda no puede tener más de 100 caracteres." })
+  @MaxLength(100, { message: t("invoice.form.searchMax") })
   q?: string;
 
   /** First day (YYYY-MM-DD), included. */
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString({}, { message: "La fecha inicial no es válida." })
+  @IsDateString({}, { message: t("invoice.form.fromInvalid") })
   dateFrom?: string;
 
   /** Last day (YYYY-MM-DD), included. */
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString({}, { message: "La fecha final no es válida." })
+  @IsDateString({}, { message: t("invoice.form.toInvalid") })
   dateTo?: string;
 
   /** Older name of dateFrom. */
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString({}, { message: "La fecha inicial no es válida." })
+  @IsDateString({}, { message: t("invoice.form.fromInvalid") })
   fromDate?: string;
 
   /** Older name of dateTo. */
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString({}, { message: "La fecha final no es válida." })
+  @IsDateString({}, { message: t("invoice.form.toInvalid") })
   toDate?: string;
 
   @ApiPropertyOptional({ default: 50, maximum: 100 })
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "El límite tiene que ser un número entero." })
-  @Min(1, { message: "El límite tiene que ser al menos 1." })
-  @Max(100, { message: "El límite no puede pasar de 100." })
+  @IsInt({ message: t("invoice.form.limitInt") })
+  @Min(1, { message: t("invoice.form.limitMin") })
+  @Max(100, { message: t("invoice.form.limitMax") })
   limit?: number;
 
   /** Invoices to skip; takes precedence over page. */
   @ApiPropertyOptional({ default: 0 })
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "El desplazamiento tiene que ser un número entero." })
+  @IsInt({ message: t("invoice.form.offsetInt") })
   @Min(0)
   @Max(1_000_000)
   offset?: number;
@@ -208,8 +209,8 @@ export class ListInvoicesQueryDto {
   @ApiPropertyOptional({ default: 1 })
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "La página tiene que ser un número entero." })
-  @Min(1, { message: "La página empieza en 1." })
+  @IsInt({ message: t("invoice.form.pageInt") })
+  @Min(1, { message: t("invoice.form.pageMin") })
   @Max(100_000)
   page?: number;
 }
@@ -224,7 +225,7 @@ export class UpdateTenantFiscalSettingsDto {
   @ApiPropertyOptional({ description: "1-4 letters or digits, stored in capitals" })
   @IsOptional()
   @Transform(({ value }) => (typeof value === "string" ? value.trim().toUpperCase() : value))
-  @IsString({ message: "La serie tiene que ser un texto." })
+  @IsString({ message: t("invoice.form.seriesText") })
   @Matches(SERIES_FORMAT, { message: SERIES_INVALID })
   defaultSeries?: string;
 
@@ -233,10 +234,10 @@ export class UpdateTenantFiscalSettingsDto {
   @IsOptional()
   @IsNumber(
     { maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false },
-    { message: "El tipo impositivo tiene que ser un número con dos decimales como mucho (por ejemplo 21 o 9,5)." },
+    { message: t("invoice.form.defaultRateNumber") },
   )
-  @Min(0, { message: "El tipo impositivo no puede ser negativo." })
-  @Max(100, { message: "El tipo impositivo no puede pasar del 100 %." })
+  @Min(0, { message: t("invoice.form.defaultRateMin") })
+  @Max(100, { message: t("invoice.form.defaultRateMax") })
   defaultTaxRate?: number;
 
   @ApiPropertyOptional()
@@ -272,14 +273,14 @@ export class UpdateTenantFiscalSettingsDto {
   /** What a 0 % line is for the AEAT (verifactu/zero-rate.ts); needed to activate Verifactu. */
   @ApiPropertyOptional({ enum: ZERO_RATE_TREATMENTS })
   @IsOptional()
-  @IsIn(ZERO_RATE_TREATMENTS as unknown as string[], { message: "Elige una de las opciones para el 0 %." })
+  @IsIn(ZERO_RATE_TREATMENTS as unknown as string[], { message: t("invoice.form.zeroRateChoice") })
   zeroRateTreatment?: ZeroRateTreatment;
 
   /** Sent only when it changes; an empty value is refused (fiscal-identity.ts). */
   @ApiPropertyOptional({ description: "Emitter NIF/CIF/NIE — stored in Tenant.taxId and mirrored to fiscalSettings.tenantNif" })
   @IsOptional()
-  @IsString({ message: "El NIF tiene que ser un texto." })
-  @MaxLength(20, { message: "El NIF no puede tener más de 20 caracteres." })
+  @IsString({ message: t("invoice.form.taxIdText") })
+  @MaxLength(20, { message: t("invoice.form.taxIdMax") })
   tenantNif?: string;
 
   @ApiPropertyOptional({ enum: ["nif", "cif", "nie", "passport", "other"] })
@@ -290,8 +291,8 @@ export class UpdateTenantFiscalSettingsDto {
   /** Sent only when it changes; an empty value is refused (fiscal-identity.ts). */
   @ApiPropertyOptional({ description: "Legal name (razón social) for the emitter" })
   @IsOptional()
-  @IsString({ message: "La razón social tiene que ser un texto." })
-  @MaxLength(200, { message: "La razón social no puede tener más de 200 caracteres." })
+  @IsString({ message: t("invoice.form.legalNameText") })
+  @MaxLength(200, { message: t("invoice.form.legalNameMax") })
   legalName?: string;
 }
 
@@ -301,9 +302,9 @@ export class UpdateTenantFiscalSettingsDto {
  */
 export class CancelInvoiceDto {
   @ApiProperty()
-  @IsString({ message: "Indica el motivo de la anulación." })
-  @IsNotEmpty({ message: "Indica el motivo de la anulación." })
-  @MaxLength(500, { message: "El motivo no puede tener más de 500 caracteres." })
+  @IsString({ message: t("invoice.form.cancelReason") })
+  @IsNotEmpty({ message: t("invoice.form.cancelReason") })
+  @MaxLength(500, { message: t("invoice.form.cancelReasonMax") })
   reason!: string;
 }
 /**

@@ -15,6 +15,7 @@ import { AuditLogService } from "../saas/audit-log.service";
 import { InvoiceRenderService } from "./pdf/invoice-render.service";
 import { FeatureFlagService } from "../common/feature-flags/feature-flag.service";
 import { saleLoyaltyBlock, type SaleLoyaltyBlock } from "../loyalty/loyalty-client-points";
+import { clientText as t } from "../translations/client-texts";
 
 export interface InvoiceEmailActor {
   id: string;
@@ -51,16 +52,16 @@ export class InvoiceEmailService {
     });
     if (!invoice) throw new NotFoundException("Invoice not found");
     if (invoice.status === InvoiceStatus.cancelled) {
-      throw new BadRequestException("La factura está anulada: no se puede enviar");
+      throw new BadRequestException(t("invoice.email.cancelled"));
     }
 
     const typed = to?.trim() || null;
     const address = typed ?? (await this.clientEmail(tenantId, invoice));
     if (!address) {
-      throw new BadRequestException("La clienta no tiene email: escribe la dirección a la que enviarla");
+      throw new BadRequestException(t("invoice.email.noAddress"));
     }
     if (!this.email.isConfigured()) {
-      throw new ServiceUnavailableException("El envío de emails no está configurado");
+      throw new ServiceUnavailableException(t("invoice.email.notConfigured"));
     }
 
     const { pdf, filename, doc, input } = await this.render.render(tenantId, invoiceId);
@@ -79,7 +80,7 @@ export class InvoiceEmailService {
     });
     if (!result.success) {
       this.logger.warn(`Invoice ${doc.fullNumber} (${invoiceId}) not emailed: ${result.error}`);
-      throw new BadGatewayException("No se pudo enviar el email. Inténtalo de nuevo en unos minutos.");
+      throw new BadGatewayException(t("invoice.email.sendFailed"));
     }
 
     this.logger.log(`Invoice ${doc.fullNumber} (${invoiceId}) emailed by user ${actor.id}`);

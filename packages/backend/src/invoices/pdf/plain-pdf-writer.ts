@@ -1,5 +1,6 @@
 import * as QRCode from "qrcode";
 import type { InvoiceDocument } from "./invoice-document";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * A plain PDF of an invoice, written by hand: the renderer used when
@@ -233,11 +234,11 @@ const COL = {
 
 function drawLinesHeader(p: Pages, taxLabel: string): void {
   const y = p.y - 12;
-  p.text(COL.desc, y, "DESCRIPCIÓN", 8, "F2", PURPLE);
-  p.right(COL.qty, y, "CANT.", 8, "F2", PURPLE);
-  p.right(COL.price, y, "PRECIO UNIT.", 8, "F2", PURPLE);
+  p.text(COL.desc, y, t("invoice.pdf.colDescription").toUpperCase(), 8, "F2", PURPLE);
+  p.right(COL.qty, y, t("invoice.pdf.colQuantity").toUpperCase(), 8, "F2", PURPLE);
+  p.right(COL.price, y, t("invoice.pdf.colUnitPrice").toUpperCase(), 8, "F2", PURPLE);
   p.right(COL.tax, y, taxLabel.toUpperCase(), 8, "F2", PURPLE);
-  p.right(COL.total, y, "TOTAL", 8, "F2", PURPLE);
+  p.right(COL.total, y, t("invoice.pdf.colTotal").toUpperCase(), 8, "F2", PURPLE);
   p.line(MARGIN, y - 5, MARGIN + CONTENT_W, y - 5, 1.2, PURPLE);
   p.y = y - 9;
 }
@@ -264,7 +265,7 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   const pages = new Pages((p) => {
     if (p.pages.length === 1) return;
     // A continuation page: whose invoice it is, and the table header again.
-    p.text(MARGIN, p.y - 10, `${doc.title} ${doc.fullNumber} (continuación)`, 9, "F2", GREY);
+    p.text(MARGIN, p.y - 10, t("invoice.pdf.continued", { title: doc.title, number: doc.fullNumber }), 9, "F2", GREY);
     p.y -= 22;
     if (inLinesTable) drawLinesHeader(p, doc.taxLabel);
   });
@@ -272,8 +273,8 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   // ---- The tax QR, before anything else ----
   if (qrUrl) {
     const x = MARGIN + (CONTENT_W - QR_SIDE_PT) / 2;
-    const center = (t: string, y: number) => pages.text(MARGIN + (CONTENT_W - textWidth(t, 10)) / 2, y, t, 10);
-    center("QR tributario:", pages.y - 10);
+    const center = (s: string, y: number) => pages.text(MARGIN + (CONTENT_W - textWidth(s, 10)) / 2, y, s, 10);
+    center(t("invoice.pdf.qr"), pages.y - 10);
     drawQr(pages, qrUrl, x, pages.y - 18 - QR_SIDE_PT, QR_SIDE_PT);
     center("VERI*FACTU", pages.y - 32 - QR_SIDE_PT);
     pages.y -= QR_SIDE_PT + 46;
@@ -285,11 +286,18 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
     pages.text(MARGIN, top - 16 - i * 17, l, 14, "F2");
   });
   pages.right(MARGIN + CONTENT_W, top - 18, doc.title, 18, "F2", PURPLE);
-  pages.right(MARGIN + CONTENT_W, top - 36, `Número: ${doc.fullNumber} (serie ${doc.series})`, 10, "F1", GREY);
-  pages.right(MARGIN + CONTENT_W, top - 50, `Fecha de expedición: ${doc.issueDate}`, 10, "F1", GREY);
+  pages.right(
+    MARGIN + CONTENT_W,
+    top - 36,
+    t("invoice.pdf.number", { number: doc.fullNumber, series: doc.series }),
+    10,
+    "F1",
+    GREY,
+  );
+  pages.right(MARGIN + CONTENT_W, top - 50, t("invoice.pdf.issueDate", { date: doc.issueDate }), 10, "F1", GREY);
   let headerBottom = top - 58;
   if (doc.cancelled) {
-    pages.right(MARGIN + CONTENT_W, top - 66, "ANULADA", 11, "F2", "0.73 0.11 0.11");
+    pages.right(MARGIN + CONTENT_W, top - 66, t("invoice.pdf.cancelled"), 11, "F2", "0.73 0.11 0.11");
     headerBottom = top - 72;
   }
   pages.y = headerBottom - 10;
@@ -306,7 +314,11 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   const boxH = 26 + rows * 12.5;
   pages.ensure(boxH + 10);
   const boxTop = pages.y;
-  for (const [i, [heading, lines]] of ([["EMISOR", issuer], ["CLIENTE", recipient]] as const).entries()) {
+  const parties = [
+    [t("invoice.pdf.issuer").toUpperCase(), issuer],
+    [t("invoice.pdf.recipient").toUpperCase(), recipient],
+  ] as const;
+  for (const [i, [heading, lines]] of parties.entries()) {
     const x = MARGIN + i * (colW + 16);
     pages.rect(x, boxTop - boxH, colW, boxH, "1 1 1", LIGHT);
     pages.text(x + 10, boxTop - 15, heading, 8, "F2", PURPLE);
@@ -320,8 +332,12 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   if (doc.rectification) {
     const r = doc.rectification;
     const texts = [
-      `Rectifica a la factura: ${r.original ?? "—"}${r.originalDate ? ` de fecha ${r.originalDate}` : ""}`,
-      ...(r.reason ? wrapText(`Motivo: ${r.reason}`, CONTENT_W - 20, 9.5) : []),
+      `${t("invoice.pdf.rectifiesLabel")} ${
+        r.originalDate
+          ? t("invoice.pdf.rectifiesDated", { original: r.original ?? "—", date: r.originalDate })
+          : (r.original ?? "—")
+      }`,
+      ...(r.reason ? wrapText(`${t("invoice.pdf.reasonLabel")} ${r.reason}`, CONTENT_W - 20, 9.5) : []),
     ];
     const h = 12 + texts.length * 13;
     pages.ensure(h + 10);
@@ -360,10 +376,10 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   pages.ensure(Math.max(breakdownH, totalsH) + 10);
   const blockTop = pages.y;
   const bx = { label: MARGIN + 4, base: MARGIN + 190, rate: MARGIN + 240, tax: MARGIN + 310 };
-  pages.text(bx.label, blockTop - 10, "IMPUESTO", 8, "F2", PURPLE);
-  pages.right(bx.base, blockTop - 10, "BASE IMPONIBLE", 8, "F2", PURPLE);
-  pages.right(bx.rate, blockTop - 10, "TIPO", 8, "F2", PURPLE);
-  pages.right(bx.tax, blockTop - 10, "CUOTA", 8, "F2", PURPLE);
+  pages.text(bx.label, blockTop - 10, t("invoice.pdf.colTax").toUpperCase(), 8, "F2", PURPLE);
+  pages.right(bx.base, blockTop - 10, t("invoice.pdf.colBase").toUpperCase(), 8, "F2", PURPLE);
+  pages.right(bx.rate, blockTop - 10, t("invoice.pdf.colRate").toUpperCase(), 8, "F2", PURPLE);
+  pages.right(bx.tax, blockTop - 10, t("invoice.pdf.colAmount").toUpperCase(), 8, "F2", PURPLE);
   pages.line(MARGIN, blockTop - 15, bx.tax + 4, blockTop - 15, 1.2, PURPLE);
   doc.taxBreakdown.forEach((t, i) => {
     const y = blockTop - 29 - i * 15;
@@ -375,7 +391,7 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
 
   const tx = { label: MARGIN + CONTENT_W - 110, value: MARGIN + CONTENT_W - 4 };
   let ty = blockTop - 10;
-  pages.right(tx.label, ty, "Base imponible", 9.5, "F1", GREY);
+  pages.right(tx.label, ty, t("invoice.pdf.colBase"), 9.5, "F1", GREY);
   pages.right(tx.value, ty, doc.totals.base, 9.5);
   for (const t of doc.totals.taxes) {
     ty -= 15;
@@ -385,14 +401,14 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   ty -= 10;
   pages.line(tx.label - 70, ty, tx.value + 4, ty, 1.5, PURPLE);
   ty -= 16;
-  pages.right(tx.label, ty, "Total", 12, "F2", PURPLE);
+  pages.right(tx.label, ty, t("invoice.pdf.colTotal"), 12, "F2", PURPLE);
   pages.right(tx.value, ty, doc.totals.total, 12, "F2", PURPLE);
   pages.y = Math.min(ty, blockTop - breakdownH) - 20;
 
   // ---- Fiscal reference ----
   const fiscal = [
-    doc.fiscal.reference ? `Referencia fiscal: ${doc.fiscal.reference}` : "",
-    doc.fiscal.hash ? `Huella: ${doc.fiscal.hash}` : "",
+    doc.fiscal.reference ? `${t("invoice.pdf.fiscalReference")} ${doc.fiscal.reference}` : "",
+    doc.fiscal.hash ? `${t("invoice.pdf.fiscalHash")} ${doc.fiscal.hash}` : "",
   ].filter(Boolean);
   if (fiscal.length) {
     const fiscalLines = fiscal.flatMap((f) => wrapText(f, CONTENT_W - 20, 7.5));
@@ -415,7 +431,8 @@ function writePdf(pageOps: string[][], doc: InvoiceDocument): Buffer {
   objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
   objects[5] = `<< /Title ${pdfString(`${doc.title} ${doc.fullNumber}`)} /Producer (KiraRoom) >>`;
   pageOps.forEach((ops, i) => {
-    const footer = `BT ${GREY} rg /F1 8 Tf 1 0 0 1 ${(MARGIN + CONTENT_W - textWidth(`Página ${i + 1} de ${total}`, 8)).toFixed(2)} ${(MARGIN - 6).toFixed(2)} Tm ${pdfString(`Página ${i + 1} de ${total}`)} Tj ET`;
+    const pageOf = t("invoice.pdf.page", { page: i + 1, total });
+    const footer = `BT ${GREY} rg /F1 8 Tf 1 0 0 1 ${(MARGIN + CONTENT_W - textWidth(pageOf, 8)).toFixed(2)} ${(MARGIN - 6).toFixed(2)} Tm ${pdfString(pageOf)} Tj ET`;
     const left = `BT ${GREY} rg /F1 8 Tf 1 0 0 1 ${MARGIN} ${(MARGIN - 6).toFixed(2)} Tm ${pdfString(`${doc.title} ${doc.fullNumber}`)} Tj ET`;
     const stream = [...ops, left, footer].join("\n") + "\n";
     objects[contentId(i)] = `<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}endstream`;
