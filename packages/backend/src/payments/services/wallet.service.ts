@@ -1,3 +1,4 @@
+import { formatMoneyCents } from '@kira/shared';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma, type UserRole } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -8,8 +9,7 @@ import type { WalletTenderMethod, WalletTopUpMethod } from '../dto/payment-bodie
 /** The part of Prisma a wallet movement needs: the service or a transaction. */
 type WalletDb = Pick<Prisma.TransactionClient, 'clientWallet' | 'walletTransaction'>;
 
-const euros = (cents: number) =>
-  new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const euros = (cents: number) => formatMoneyCents(cents);
 
 /** What a top-up says in the wallet history when it has no note. */
 const TOP_UP_LABEL: Record<WalletTopUpMethod, string> = {

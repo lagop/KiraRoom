@@ -14,6 +14,8 @@
  * Percentages round half up to the cent: 10 % of 19,99 € is 2,00 €.
  */
 
+import { formatMoneyCents } from "@kira/shared";
+
 export type DiscountType = "percentage" | "fixed";
 
 /** What the panel sends: a percent (0-100, 2 decimals) or cents. Never a price. */
@@ -50,7 +52,7 @@ export interface DiscountedTicket {
 export const MAX_REASON_LENGTH = 120;
 
 export function formatEuros(cents: number): string {
-  return (cents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+  return formatMoneyCents(cents);
 }
 
 /** Whether a spec takes anything off. */

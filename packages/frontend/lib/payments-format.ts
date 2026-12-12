@@ -5,6 +5,8 @@
  * how much of it can still be refunded. Amounts are cents.
  */
 
+import { formatMoneyCents } from "@kira/shared";
+
 export type PaymentStatusKey = "pending" | "paid" | "failed" | "refunded";
 export type PaymentMethodKey = "cash" | "card" | "bizum" | "bank_transfer" | "wallet" | "gift_card" | "loyalty_points";
 
@@ -37,8 +39,7 @@ export function methodLabel(method: string): string {
 
 /** 5000 -> "50,00 €". */
 export function formatEuros(cents: number | null | undefined): string {
-  const value = typeof cents === "number" && Number.isFinite(cents) ? cents : 0;
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(value / 100);
+  return formatMoneyCents(cents);
 }
 
 /**

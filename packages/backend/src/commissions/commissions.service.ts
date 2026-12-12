@@ -1,3 +1,4 @@
+import { formatMoneyCents } from "@kira/shared";
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, Optional } from "@nestjs/common";
 import type { UserRole } from "@prisma/client";
 import { PrismaService } from "../common/prisma/prisma.service";
@@ -105,7 +106,7 @@ interface PayoutItems {
 
 /** 12345 (cents) -> "123,45 €", for the messages. */
 function eurosFromCents(cents: number): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Math.round(cents) / 100);
+  return formatMoneyCents(Math.round(cents));
 }
 
 /** CSV rows end with CR LF, as Excel writes them. */

@@ -21,6 +21,8 @@
  * so it is titled that way; with the NIF, "Factura".
  */
 
+import { formatMoneyCents } from "@kira/shared";
+
 export interface InvoiceLine {
   description: string;
   quantity: number;
@@ -125,8 +127,8 @@ export interface InvoiceDocument {
 export const DEFAULT_TIMEZONE = "Europe/Madrid";
 
 /** "30,00 €", Spanish style. */
-export function formatMoney(cents: number, currency = "EUR"): string {
-  return (cents / 100).toLocaleString("es-ES", { style: "currency", currency: currency || "EUR" });
+export function formatMoney(cents: number, currency?: string | null): string {
+  return formatMoneyCents(cents, { currency });
 }
 
 /** "21 %", "9,5 %". */

@@ -6,11 +6,11 @@
  * divide the takings by 100 as if they were cents.
  */
 
-const EUR = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+import { formatMoney } from "@kira/shared";
 
 /** 1234.5 -> "1234,50 €" (es-ES). A missing value reads as 0. */
 export function formatEuros(value: number | null | undefined): string {
-  return EUR.format(Number.isFinite(value as number) ? (value as number) : 0);
+  return formatMoney(value);
 }
 
 /** 12.345 -> "12,3 %"; null (nothing to compare with) -> "—". */

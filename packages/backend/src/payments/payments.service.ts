@@ -1,3 +1,4 @@
+import { formatMoneyCents } from "@kira/shared";
 import {
   Injectable,
   NotFoundException,
@@ -39,8 +40,7 @@ import {
   type SaleLineForRefund,
 } from "./refund-lines";
 
-const euros = (cents: number) =>
-  new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
+const euros = (cents: number) => formatMoneyCents(cents);
 
 /** What a list row carries: its client, its appointment and what was refunded of it. */
 const LIST_INCLUDE = {

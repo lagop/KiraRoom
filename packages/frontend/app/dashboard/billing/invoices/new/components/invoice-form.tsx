@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoneyCents } from "@kira/shared";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -65,10 +66,7 @@ function lineAmounts(
 }
 
 function formatMoney(cents: number) {
-  return (cents / 100).toLocaleString("es-ES", {
-    style: "currency",
-    currency: "EUR",
-  });
+  return formatMoneyCents(cents);
 }
 
 export function InvoiceForm() {

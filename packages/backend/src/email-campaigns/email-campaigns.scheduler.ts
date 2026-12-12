@@ -1,3 +1,4 @@
+import { formatMoney } from '@kira/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../common/prisma/prisma.service';
@@ -323,5 +324,5 @@ export class EmailCampaignsScheduler {
 
 /** 5 -> "5,00 €", as the client reads money. */
 function euros(value: number): string {
-  return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number.isFinite(value) ? value : 0);
+  return formatMoney(value);
 }
