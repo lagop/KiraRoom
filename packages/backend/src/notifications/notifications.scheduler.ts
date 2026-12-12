@@ -1,6 +1,7 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { AppointmentStatus, Prisma } from '@prisma/client';
+import { clientText as t } from '../translations/client-texts';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { realEmail } from '../common/placeholder-email';
 import { EmailService } from './services/email.service';
@@ -275,12 +276,12 @@ export class NotificationsScheduler {
           type: kind.type,
           ...(kind.hoursBefore === 1
             ? {
-                title: 'Tu cita es en 1 hora',
-                message: `Tu cita de ${appointment.service.name} comienza en 1 hora. ¡Prepárate!`,
+                title: t('inApp.reminderSoon.title'),
+                message: t('inApp.reminderSoon.message', { service: appointment.service.name }),
               }
             : {
-                title: 'Recordatorio de cita',
-                message: `Tu cita de ${appointment.service.name} es mañana. ¡Te esperamos!`,
+                title: t('inApp.reminderTomorrow.title'),
+                message: t('inApp.reminderTomorrow.message', { service: appointment.service.name }),
               }),
           data: {
             appointmentId: appointment.id,

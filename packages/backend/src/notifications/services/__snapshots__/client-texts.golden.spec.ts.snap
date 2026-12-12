@@ -1,0 +1,1965 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SMS to the client, letter by letter 1 h reminder 1`] = `"Salón Lucía: Tu cita es en 1 hora (10:30). Corte con Lucía."`;
+
+exports[`SMS to the client, letter by letter 1 h reminder, long 1`] = `"Salón Lucía: Cita en 1 hora (10:30). Tratamiento de queratina con corte, peinado y mascarilla reparadora con alisado y recogido de fiesta para evento especial."`;
+
+exports[`SMS to the client, letter by letter 24 h reminder 1`] = `"Salón Lucía: Recordatorio - Tu cita mañana a las 10:30 para Corte. ¡Te esperamos!"`;
+
+exports[`SMS to the client, letter by letter 24 h reminder, long 1`] = `"Salón Lucía: Recordatorio - Cita mañana a las 10:30. Tratamiento de queratina con corte, peinado y mascarilla reparadora con alisado y recogido de fiesta para evento especial."`;
+
+exports[`SMS to the client, letter by letter cancellation 1`] = `"Salón Lucía: Tu cita del lunes, 2 de noviembre de 2026 ha sido cancelada. Para pedir otra cita, contáctanos."`;
+
+exports[`SMS to the client, letter by letter cancellation with a long reason 1`] = `"Salón Lucía: Cita del lunes, 2 de noviembre de 2026 cancelada. Contáctanos para pedir otra."`;
+
+exports[`SMS to the client, letter by letter cancellation with a reason 1`] = `"Salón Lucía: Tu cita del lunes, 2 de noviembre de 2026 ha sido cancelada. Motivo: La profesional está enferma. Para pedir otra cita, contáctanos."`;
+
+exports[`SMS to the client, letter by letter change of date 1`] = `"Salón Lucía: Tu cita ha cambiado al lunes, 2 de noviembre de 2026 a las 10:30. Corte con Lucía."`;
+
+exports[`SMS to the client, letter by letter change of date, long 1`] = `"Salón Lucía: Cita cambiada al lunes, 2 de noviembre de 2026 a las 10:30. Tratamiento de queratina con corte, peinado y mascarilla reparadora con alisado y recogido de fiesta para evento especial."`;
+
+exports[`SMS to the client, letter by letter confirmation 1`] = `"Salón Lucía: Tu cita está confirmada. Corte con Lucía el lunes, 2 de noviembre de 2026 a las 10:30. ¡Gracias!"`;
+
+exports[`SMS to the client, letter by letter confirmation with a cancel link 1`] = `"Salón Lucía: Tu cita está confirmada. Corte con Lucía el lunes, 2 de noviembre de 2026 a las 10:30. ¡Gracias! Cancelar: https://salon.example/c/abc"`;
+
+exports[`SMS to the client, letter by letter confirmation, long 1`] = `"Salón Lucía: Cita confirmada. Tratamiento de queratina con corte, peinado y mascarilla reparadora el lunes, 2 de noviembre de 2026 a las 10:30. ¡Gracias!"`;
+
+exports[`SMS to the client, letter by letter confirmation, long, with a cancel link 1`] = `"Salón Lucía: Cita confirmada el lunes, 2 de noviembre de 2026 a las 10:30. Cancelar: https://salon.example/c/abc"`;
+
+exports[`SMS to the client, letter by letter not confirmed in time 1`] = `"Salón Lucía no ha podido confirmar tu cita del lunes, 2 de noviembre de 2026 a las 10:30 y se ha anulado. Puedes pedir otra cuando quieras."`;
+
+exports[`SMS to the client, letter by letter not confirmed in time, long salon name 1`] = `"Centro de Estética y Peluquería Avanzada: No hemos podido confirmar tu cita del miércoles, 30 de septiembre de 2026 y se ha anulado. Pide otra cuando quieras."`;
+
+exports[`SMS to the client, letter by letter request received (pending) 1`] = `"Hemos recibido tu solicitud. Salón Lucía te confirmará la cita: Corte el lunes, 2 de noviembre de 2026 a las 10:30."`;
+
+exports[`SMS to the client, letter by letter request received (pending), long, with a cancel link 1`] = `"Salón Lucía: Solicitud recibida (lunes, 2 de noviembre de 2026, 10:30). Te confirmaremos la cita. Cancelar: https://salon.example/c/abc"`;
+
+exports[`SMS to the client, letter by letter salon without a name 1`] = `"Tu salón: Tu cita está confirmada. Corte con Lucía el lunes, 2 de noviembre de 2026 a las 10:30. ¡Gracias!"`;
+
+exports[`emails to the client, letter by letter appointment: 1 h reminder 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recordatorio de cita</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Recordatorio de cita</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ef4444; padding: 15px; text-align: center;">
+        <p style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 600;">⏰ ¡Dentro de 1 hora!</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Te recordamos que tu cita es dentro de 1 hora.
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #ef4444; font-size: 14px; line-height: 1.6;">
+          Si aún no has salido, es buen momento. ¡Hasta ahora!
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Recordatorio: tu cita en Salón Lucía es dentro de 1 hora",
+  "text": "Salón Lucía
+Recordatorio de cita
+
+Hola Ana García,
+
+Te recordamos que tu cita es dentro de 1 hora.
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Si aún no has salido, es buen momento. ¡Hasta ahora!
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: 24 h reminder 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recordatorio de cita</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Recordatorio de cita</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f59e0b; padding: 15px; text-align: center;">
+        <p style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 600;">⏰ Mañana</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Te recordamos tu cita de mañana.
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          ¡Nos vemos mañana! Recuerda llegar 5-10 minutos antes.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Recordatorio: mañana tienes cita en Salón Lucía (Corte & peinado)",
+  "text": "Salón Lucía
+Recordatorio de cita
+
+Hola Ana García,
+
+Te recordamos tu cita de mañana.
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+¡Nos vemos mañana! Recuerda llegar 5-10 minutos antes.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: cancellation 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita cancelada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita cancelada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita ha sido cancelada. Estos eran sus datos:
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fef2f2; border-radius: 8px; border: 1px solid #fecaca;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #991b1b; font-size: 18px; border-bottom: 2px solid #f87171; padding-bottom: 10px;">
+                ❌ Cita cancelada
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          ¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Cita cancelada en Salón Lucía: Corte & peinado, lunes, 2 de noviembre de 2026",
+  "text": "Salón Lucía
+Cita cancelada
+
+Hola Ana García,
+
+Tu cita ha sido cancelada. Estos eran sus datos:
+
+CITA CANCELADA
+--------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: cancellation with a reason and a booking page 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita cancelada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita cancelada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita ha sido cancelada. Estos eran sus datos:
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fef2f2; border-radius: 8px; border: 1px solid #fecaca;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #991b1b; font-size: 18px; border-bottom: 2px solid #f87171; padding-bottom: 10px;">
+                ❌ Cita cancelada
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Motivo:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">La profesional está enferma</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Sentimos las molestias. <a href="https://salon.example/reservar" style="color: #7c3aed; font-weight: 600;">Reserva otra cita</a> cuando te venga bien, o escríbenos.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Cita cancelada en Salón Lucía: Corte & peinado, lunes, 2 de noviembre de 2026",
+  "text": "Salón Lucía
+Cita cancelada
+
+Hola Ana García,
+
+Tu cita ha sido cancelada. Estos eran sus datos:
+
+CITA CANCELADA
+--------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+Motivo: La profesional está enferma
+
+Sentimos las molestias. Reserva otra cita cuando te venga bien: https://salon.example/reservar
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: change of date 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita modificada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita modificada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hemos cambiado tu cita. Estos son los nuevos datos:
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f3f4f6; border-radius: 8px; border: 1px solid #e5e7eb; margin-bottom: 20px;">
+          <tr>
+            <td style="padding: 20px;">
+              <p style="margin: 0; color: #9ca3af; font-size: 14px; text-decoration: line-through;">
+                <strong>Antes:</strong> viernes, 30 de octubre de 2026 a las 17:00
+              </p>
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #166534; font-size: 18px; border-bottom: 2px solid #4ade80; padding-bottom: 10px;">
+                ✅ Nueva cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Tu cita en Salón Lucía ha cambiado: lunes, 2 de noviembre de 2026 a las 10:30",
+  "text": "Salón Lucía
+Cita modificada
+
+Hola Ana García,
+
+Hemos cambiado tu cita. Estos son los nuevos datos:
+
+ANTES: viernes, 30 de octubre de 2026 a las 17:00
+
+NUEVA CITA
+----------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: confirmation 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita está confirmada. ¡Te esperamos!
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Tu cita en Salón Lucía está confirmada",
+  "text": "Salón Lucía
+Cita confirmada
+
+Hola Ana García,
+
+Tu cita está confirmada. ¡Te esperamos!
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: confirmation at one of several locations, salon without address or phone 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita está confirmada. ¡Te esperamos!
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Local:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Centro</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              
+              
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Tu cita en Salón Lucía está confirmada",
+  "text": "Salón Lucía
+Cita confirmada
+
+Hola Ana García,
+
+Tu cita está confirmada. ¡Te esperamos!
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+Local: Centro
+
+Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+
+Salón Lucía
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: confirmation with a cancel link and a 24 h deadline 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita está confirmada. ¡Te esperamos!
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes. <a href="https://salon.example/c/abc" style="color: #7c3aed; font-weight: 600;">Cancelar mi cita</a> Puedes cancelar online hasta 24 h antes.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Tu cita en Salón Lucía está confirmada",
+  "text": "Salón Lucía
+Cita confirmada
+
+Hola Ana García,
+
+Tu cita está confirmada. ¡Te esperamos!
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+Cancelar mi cita: https://salon.example/c/abc
+Puedes cancelar online hasta 24 h antes.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: confirmation with a cancel link and the salon's own policy (no deadline line) 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita está confirmada. ¡Te esperamos!
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes. <a href="https://salon.example/c/abc" style="color: #7c3aed; font-weight: 600;">Cancelar mi cita</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Tu cita en Salón Lucía está confirmada",
+  "text": "Salón Lucía
+Cita confirmada
+
+Hola Ana García,
+
+Tu cita está confirmada. ¡Te esperamos!
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+Cancelar mi cita: https://salon.example/c/abc
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: confirmation with a cancel link up to the time of the appointment 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Tu cita está confirmada. ¡Te esperamos!
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes. <a href="https://salon.example/c/abc" style="color: #7c3aed; font-weight: 600;">Cancelar mi cita</a> Puedes cancelar online hasta la hora de la cita.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Tu cita en Salón Lucía está confirmada",
+  "text": "Salón Lucía
+Cita confirmada
+
+Hola Ana García,
+
+Tu cita está confirmada. ¡Te esperamos!
+
+DETALLES DE LA CITA
+-------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.
+Cancelar mi cita: https://salon.example/c/abc
+Puedes cancelar online hasta la hora de la cita.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: not confirmed in time 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita no confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita no confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Salón Lucía no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fef2f2; border-radius: 8px; border: 1px solid #fecaca;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #991b1b; font-size: 18px; border-bottom: 2px solid #f87171; padding-bottom: 10px;">
+                Solicitud anulada
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Sentimos las molestias. Puedes pedir otra cita cuando te venga bien, o llamar al salón.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Salón Lucía no ha podido confirmar tu cita",
+  "text": "Salón Lucía
+Cita no confirmada
+
+Hola Ana García,
+
+Salón Lucía no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:
+
+SOLICITUD ANULADA
+-----------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Sentimos las molestias. Puedes pedir otra cita cuando te venga bien, o llamar al salón.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: not confirmed in time, with a booking page 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita no confirmada</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Cita no confirmada</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Salón Lucía no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fef2f2; border-radius: 8px; border: 1px solid #fecaca;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #991b1b; font-size: 18px; border-bottom: 2px solid #f87171; padding-bottom: 10px;">
+                Solicitud anulada
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Sentimos las molestias. <a href="https://salon.example/reservar" style="color: #7c3aed; font-weight: 600;">Pide otra cita</a> cuando te venga bien, o llama al salón.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Salón Lucía no ha podido confirmar tu cita",
+  "text": "Salón Lucía
+Cita no confirmada
+
+Hola Ana García,
+
+Salón Lucía no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:
+
+SOLICITUD ANULADA
+-----------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Sentimos las molestias. Pide otra cita cuando te venga bien: https://salon.example/reservar
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: request received (pending) 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitud recibida</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Solicitud recibida</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hemos recibido tu solicitud. Salón Lucía te confirmará la cita.
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Hemos recibido tu solicitud de cita en Salón Lucía",
+  "text": "Salón Lucía
+Solicitud recibida
+
+Hola Ana García,
+
+Hemos recibido tu solicitud. Salón Lucía te confirmará la cita.
+
+DETALLES DE LA SOLICITUD
+------------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter appointment: request received (pending) with a cancel link 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitud recibida</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <tr>
+      <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Salón Lucía</h1>
+        <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Solicitud recibida</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
+        <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hola <strong>Ana García</strong>,
+        </p>
+        <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+          Hemos recibido tu solicitud. Salón Lucía te confirmará la cita.
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
+          <tr>
+            <td style="padding: 25px;">
+              <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 18px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                📅 Detalles de la cita
+              </h2>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Servicio:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Corte &amp; peinado</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Profesional:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">Lucía Pérez</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Fecha:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">lunes, 2 de noviembre de 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 120px;">Hora:</td>
+                  <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">10:30</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+          Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos. <a href="https://salon.example/c/abc" style="color: #7c3aed; font-weight: 600;">Cancelar mi cita</a> Puedes cancelar online hasta 12 h antes.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #e5e7eb; border-top: none;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="text-align: center;">
+              <p style="margin: 0 0 10px 0; color: #111827; font-size: 16px; font-weight: 600;">Salón Lucía</p>
+              <p style="margin: 0 0 5px 0; color: #6b7280; font-size: 14px;">📍 Calle Mayor 1, Madrid</p>
+              <p style="margin: 0; color: #6b7280; font-size: 14px;">📞 +34 600 000 000</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
+          Este email se ha enviado a ana@example.test
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+  "subject": "Hemos recibido tu solicitud de cita en Salón Lucía",
+  "text": "Salón Lucía
+Solicitud recibida
+
+Hola Ana García,
+
+Hemos recibido tu solicitud. Salón Lucía te confirmará la cita.
+
+DETALLES DE LA SOLICITUD
+------------------------
+Servicio: Corte & peinado
+Profesional: Lucía Pérez
+Fecha: lunes, 2 de noviembre de 2026
+Hora: 10:30
+
+Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos.
+Cancelar mi cita: https://salon.example/c/abc
+Puedes cancelar online hasta 12 h antes.
+
+Salón Lucía
+Dirección: Calle Mayor 1, Madrid
+Teléfono: +34 600 000 000
+
+Este email se ha enviado a ana@example.test",
+}
+`;
+
+exports[`emails to the client, letter by letter invoice: to a named client 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+            Te enviamos la factura simplificada <strong>A-2026-000123</strong>. La tienes adjunta en PDF.
+          </p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 24px 0;">
+            <tr><td style="padding:16px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">Número:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">A-2026-000123</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Fecha:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">02/11/2026</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Total:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">30,00 €</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+          
+          <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">
+            Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "Factura simplificada A-2026-000123 de Salón Lucía",
+  "text": "Hola Ana García,
+
+Te enviamos la factura simplificada A-2026-000123 de Salón Lucía. La tienes adjunta en PDF.
+
+Número: A-2026-000123
+Fecha: 02/11/2026
+Total: 30,00 €
+
+Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.",
+}
+`;
+
+exports[`emails to the client, letter by letter invoice: with a balance and nothing earned (one point) 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+            Te enviamos la factura simplificada <strong>A-2026-000123</strong>. La tienes adjunta en PDF.
+          </p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 24px 0;">
+            <tr><td style="padding:16px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">Número:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">A-2026-000123</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Fecha:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">02/11/2026</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Total:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">30,00 €</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+          <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px 16px;margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#3b0764;">Tu saldo de puntos: 1 punto</div>
+          <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">
+            Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "Factura simplificada A-2026-000123 de Salón Lucía",
+  "text": "Hola Ana García,
+
+Te enviamos la factura simplificada A-2026-000123 de Salón Lucía. La tienes adjunta en PDF.
+
+Número: A-2026-000123
+Fecha: 02/11/2026
+Total: 30,00 €
+
+Tu saldo de puntos: 1 punto
+
+Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.",
+}
+`;
+
+exports[`emails to the client, letter by letter invoice: with points earned, the balance and the expiry rule 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+            Te enviamos la factura simplificada <strong>A-2026-000123</strong>. La tienes adjunta en PDF.
+          </p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 24px 0;">
+            <tr><td style="padding:16px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">Número:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">A-2026-000123</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Fecha:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">02/11/2026</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Total:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">30,00 €</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+          <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px 16px;margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#3b0764;">Puntos ganados con esta compra: 30 puntos<br>Tu saldo de puntos: 1030 puntos<div style="font-size:12px;color:#64748b;margin-top:4px;">Los puntos caducan a los 12 meses.</div></div>
+          <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">
+            Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "Factura simplificada A-2026-000123 de Salón Lucía",
+  "text": "Hola Ana García,
+
+Te enviamos la factura simplificada A-2026-000123 de Salón Lucía. La tienes adjunta en PDF.
+
+Número: A-2026-000123
+Fecha: 02/11/2026
+Total: 30,00 €
+
+Puntos ganados con esta compra: 30 puntos
+Tu saldo de puntos: 1030 puntos
+Los puntos caducan a los 12 meses.
+
+Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.",
+}
+`;
+
+exports[`emails to the client, letter by letter invoice: with points taken away (negative balance) 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+            Te enviamos la factura simplificada <strong>A-2026-000123</strong>. La tienes adjunta en PDF.
+          </p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 24px 0;">
+            <tr><td style="padding:16px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">Número:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">A-2026-000123</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Fecha:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">02/11/2026</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Total:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">30,00 €</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+          <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px 16px;margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#3b0764;">Puntos ganados con esta compra: 1 punto<br>Tu saldo de puntos: -30 puntos</div>
+          <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">
+            Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "Factura simplificada A-2026-000123 de Salón Lucía",
+  "text": "Hola Ana García,
+
+Te enviamos la factura simplificada A-2026-000123 de Salón Lucía. La tienes adjunta en PDF.
+
+Número: A-2026-000123
+Fecha: 02/11/2026
+Total: 30,00 €
+
+Puntos ganados con esta compra: 1 punto
+Tu saldo de puntos: -30 puntos
+
+Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.",
+}
+`;
+
+exports[`emails to the client, letter by letter invoice: without a name 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;">
+            Te enviamos la factura simplificada <strong>A-2026-000123</strong>. La tienes adjunta en PDF.
+          </p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 24px 0;">
+            <tr><td style="padding:16px 20px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">Número:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">A-2026-000123</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Fecha:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">02/11/2026</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Total:</td>
+                  <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">30,00 €</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+          
+          <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">
+            Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "Factura simplificada A-2026-000123 de Salón Lucía",
+  "text": "Hola,
+
+Te enviamos la factura simplificada A-2026-000123 de Salón Lucía. La tienes adjunta en PDF.
+
+Número: A-2026-000123
+Fecha: 02/11/2026
+Total: 30,00 €
+
+Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con Salón Lucía.",
+}
+`;
+
+exports[`emails to the client, letter by letter review request: with her points and the expiry rule 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
+            Gracias por tu visita (Corte &amp; peinado). ¿Nos cuentas qué tal fue?
+            Te llevará un minuto y nos ayuda mucho a mejorar.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+            <tr><td style="background:#7c3aed;border-radius:8px;">
+              <a href="https://salon.example/opinion/abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Valorar mi visita</a>
+            </td></tr>
+          </table>
+          <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">El enlace caduca en 14 días.</p>
+          <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px 16px;margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#3b0764;">Tienes 1250 puntos en Salón Lucía.<div style="font-size:12px;color:#64748b;margin-top:4px;">Los puntos caducan a los 12 meses.</div></div>
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
+          <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
+            Te escribimos de parte de Salón Lucía por tu visita reciente.
+            <a href="https://salon.example/opinion/baja/abc" style="color:#94a3b8;">No quiero recibir más peticiones de opinión</a>.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "¿Qué tal tu visita a Salón Lucía?",
+  "text": "Hola Ana García,
+
+Gracias por tu visita a Salón Lucía (Corte & peinado). ¿Nos cuentas qué tal fue? Te llevará un minuto:
+https://salon.example/opinion/abc
+
+El enlace caduca en 14 días.
+
+Tienes 1250 puntos en Salón Lucía.
+Los puntos caducan a los 12 meses.
+
+Si no quieres recibir más peticiones de opinión: https://salon.example/opinion/baja/abc",
+}
+`;
+
+exports[`emails to the client, letter by letter review request: with one point and no expiry rule 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
+            Gracias por tu visita (Corte &amp; peinado). ¿Nos cuentas qué tal fue?
+            Te llevará un minuto y nos ayuda mucho a mejorar.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+            <tr><td style="background:#7c3aed;border-radius:8px;">
+              <a href="https://salon.example/opinion/abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Valorar mi visita</a>
+            </td></tr>
+          </table>
+          <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">El enlace caduca en 14 días.</p>
+          <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px 16px;margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#3b0764;">Tienes 1 punto en Salón Lucía.</div>
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
+          <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
+            Te escribimos de parte de Salón Lucía por tu visita reciente.
+            <a href="https://salon.example/opinion/baja/abc" style="color:#94a3b8;">No quiero recibir más peticiones de opinión</a>.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "¿Qué tal tu visita a Salón Lucía?",
+  "text": "Hola Ana García,
+
+Gracias por tu visita a Salón Lucía (Corte & peinado). ¿Nos cuentas qué tal fue? Te llevará un minuto:
+https://salon.example/opinion/abc
+
+El enlace caduca en 14 días.
+
+Tienes 1 punto en Salón Lucía.
+
+Si no quieres recibir más peticiones de opinión: https://salon.example/opinion/baja/abc",
+}
+`;
+
+exports[`emails to the client, letter by letter review request: with the client's name 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola Ana García,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
+            Gracias por tu visita (Corte &amp; peinado). ¿Nos cuentas qué tal fue?
+            Te llevará un minuto y nos ayuda mucho a mejorar.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+            <tr><td style="background:#7c3aed;border-radius:8px;">
+              <a href="https://salon.example/opinion/abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Valorar mi visita</a>
+            </td></tr>
+          </table>
+          <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">El enlace caduca en 14 días.</p>
+          
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
+          <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
+            Te escribimos de parte de Salón Lucía por tu visita reciente.
+            <a href="https://salon.example/opinion/baja/abc" style="color:#94a3b8;">No quiero recibir más peticiones de opinión</a>.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "¿Qué tal tu visita a Salón Lucía?",
+  "text": "Hola Ana García,
+
+Gracias por tu visita a Salón Lucía (Corte & peinado). ¿Nos cuentas qué tal fue? Te llevará un minuto:
+https://salon.example/opinion/abc
+
+El enlace caduca en 14 días.
+
+Si no quieres recibir más peticiones de opinión: https://salon.example/opinion/baja/abc",
+}
+`;
+
+exports[`emails to the client, letter by letter review request: without a name 1`] = `
+{
+  "html": "<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:22px;font-weight:700;margin-bottom:16px;">Salón Lucía</div>
+          <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">Hola,</p>
+          <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
+            Gracias por tu visita (Corte &amp; peinado). ¿Nos cuentas qué tal fue?
+            Te llevará un minuto y nos ayuda mucho a mejorar.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+            <tr><td style="background:#7c3aed;border-radius:8px;">
+              <a href="https://salon.example/opinion/abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Valorar mi visita</a>
+            </td></tr>
+          </table>
+          <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">El enlace caduca en 14 días.</p>
+          
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
+          <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
+            Te escribimos de parte de Salón Lucía por tu visita reciente.
+            <a href="https://salon.example/opinion/baja/abc" style="color:#94a3b8;">No quiero recibir más peticiones de opinión</a>.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>",
+  "subject": "¿Qué tal tu visita a Salón Lucía?",
+  "text": "Hola,
+
+Gracias por tu visita a Salón Lucía (Corte & peinado). ¿Nos cuentas qué tal fue? Te llevará un minuto:
+https://salon.example/opinion/abc
+
+El enlace caduca en 14 días.
+
+Si no quieres recibir más peticiones de opinión: https://salon.example/opinion/baja/abc",
+}
+`;

@@ -1,0 +1,136 @@
+{
+  "email": {
+    "greeting": "Hola {name},",
+    "greetingNoName": "Hola,",
+    "sentTo": "Este email se ha enviado a {email}",
+    "appointment": {
+      "rows": {
+        "service": "Servicio",
+        "professional": "Profesional",
+        "date": "Fecha",
+        "time": "Hora",
+        "location": "Local",
+        "reason": "Motivo"
+      },
+      "before": "Antes:",
+      "beforeText": "ANTES: {previous}",
+      "previous": "{date} a las {time}",
+      "address": "Dirección: {address}",
+      "phone": "Teléfono: {phone}",
+      "cardTitle": "📅 Detalles de la cita",
+      "cancelLink": "Cancelar mi cita",
+      "cancelLinkText": "Cancelar mi cita: {url}",
+      "cancelDeadlineHours": "Puedes cancelar online hasta {hours} h antes.",
+      "cancelDeadlineNow": "Puedes cancelar online hasta la hora de la cita.",
+      "confirmed": {
+        "subject": "Tu cita en {salon} está confirmada",
+        "title": "Cita confirmada",
+        "intro": "Tu cita está confirmada. ¡Te esperamos!",
+        "cardTitleText": "Detalles de la cita",
+        "closing": "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes."
+      },
+      "pending": {
+        "subject": "Hemos recibido tu solicitud de cita en {salon}",
+        "title": "Solicitud recibida",
+        "intro": "Hemos recibido tu solicitud. {salon} te confirmará la cita.",
+        "cardTitleText": "Detalles de la solicitud",
+        "closing": "Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos."
+      },
+      "notConfirmed": {
+        "subject": "{salon} no ha podido confirmar tu cita",
+        "title": "Cita no confirmada",
+        "intro": "{salon} no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:",
+        "cardTitle": "Solicitud anulada",
+        "closingWithLink": "Sentimos las molestias. {linkStart}Pide otra cita{linkEnd} cuando te venga bien, o llama al salón.",
+        "closingWithUrl": "Sentimos las molestias. Pide otra cita cuando te venga bien: {url}",
+        "closing": "Sentimos las molestias. Puedes pedir otra cita cuando te venga bien, o llamar al salón."
+      },
+      "reminder": {
+        "subjectSoon": "Recordatorio: tu cita en {salon} es dentro de 1 hora",
+        "subjectTomorrow": "Recordatorio: mañana tienes cita en {salon} ({service})",
+        "title": "Recordatorio de cita",
+        "bannerSoon": "¡Dentro de 1 hora!",
+        "bannerTomorrow": "Mañana",
+        "introSoon": "Te recordamos que tu cita es dentro de 1 hora.",
+        "introTomorrow": "Te recordamos tu cita de mañana.",
+        "closingSoon": "Si aún no has salido, es buen momento. ¡Hasta ahora!",
+        "closingTomorrow": "¡Nos vemos mañana! Recuerda llegar 5-10 minutos antes."
+      },
+      "cancelled": {
+        "subject": "Cita cancelada en {salon}: {service}, {date}",
+        "title": "Cita cancelada",
+        "intro": "Tu cita ha sido cancelada. Estos eran sus datos:",
+        "cardTitle": "❌ Cita cancelada",
+        "cardTitleText": "Cita cancelada",
+        "closingWithLink": "Sentimos las molestias. {linkStart}Reserva otra cita{linkEnd} cuando te venga bien, o escríbenos.",
+        "closingWithUrl": "Sentimos las molestias. Reserva otra cita cuando te venga bien: {url}",
+        "closing": "¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web."
+      },
+      "rescheduled": {
+        "subject": "Tu cita en {salon} ha cambiado: {date} a las {time}",
+        "title": "Cita modificada",
+        "intro": "Hemos cambiado tu cita. Estos son los nuevos datos:",
+        "cardTitle": "✅ Nueva cita",
+        "cardTitleText": "Nueva cita",
+        "closing": "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos."
+      }
+    },
+    "points": {
+      "one": "{n} punto",
+      "other": "{n} puntos",
+      "earned": "Puntos ganados con esta compra: {points}",
+      "balance": "Tu saldo de puntos: {points}",
+      "have": "Tienes {points} en {salon}."
+    },
+    "review": {
+      "subject": "¿Qué tal tu visita a {salon}?",
+      "thanks": "Gracias por tu visita ({service}). ¿Nos cuentas qué tal fue?",
+      "minute": "Te llevará un minuto y nos ayuda mucho a mejorar.",
+      "button": "Valorar mi visita",
+      "expires": "El enlace caduca en 14 días.",
+      "onBehalf": "Te escribimos de parte de {salon} por tu visita reciente.",
+      "optOut": "No quiero recibir más peticiones de opinión",
+      "thanksText": "Gracias por tu visita a {salon} ({service}). ¿Nos cuentas qué tal fue? Te llevará un minuto:",
+      "optOutText": "Si no quieres recibir más peticiones de opinión: {url}"
+    },
+    "invoice": {
+      "subject": "{title} {number} de {salon}",
+      "attached": "Te enviamos la {title} {number}. La tienes adjunta en PDF.",
+      "attachedText": "Te enviamos la {title} {number} de {salon}. La tienes adjunta en PDF.",
+      "number": "Número",
+      "date": "Fecha",
+      "total": "Total",
+      "questions": "Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con {salon}."
+    }
+  },
+  "sms": {
+    "defaultSalon": "Tu salón",
+    "cancelLink": " Cancelar: {url}",
+    "pending": "Hemos recibido tu solicitud. {from} te confirmará la cita: {service} el {date} a las {time}.",
+    "pendingShort": "{from}: Solicitud recibida ({date}, {time}). Te confirmaremos la cita.",
+    "confirmed": "{from}: Tu cita está confirmada. {service} con {professional} el {date} a las {time}. ¡Gracias!",
+    "confirmedShort": "{from}: Cita confirmada. {service} el {date} a las {time}. ¡Gracias!",
+    "confirmedShortest": "{from}: Cita confirmada el {date} a las {time}.",
+    "notConfirmed": "{from} no ha podido confirmar tu cita del {date} a las {time} y se ha anulado. Puedes pedir otra cuando quieras.",
+    "notConfirmedShort": "{from}: No hemos podido confirmar tu cita del {date} y se ha anulado. Pide otra cuando quieras.",
+    "reminderSoon": "{from}: Tu cita es en 1 hora ({time}). {service} con {professional}.",
+    "reminderSoonShort": "{from}: Cita en 1 hora ({time}). {service}.",
+    "reminderTomorrow": "{from}: Recordatorio - Tu cita mañana a las {time} para {service}. ¡Te esperamos!",
+    "reminderTomorrowShort": "{from}: Recordatorio - Cita mañana a las {time}. {service}.",
+    "cancelled": "{from}: Tu cita del {date} ha sido cancelada. Para pedir otra cita, contáctanos.",
+    "cancelledWithReason": "{from}: Tu cita del {date} ha sido cancelada. Motivo: {reason}. Para pedir otra cita, contáctanos.",
+    "cancelledShort": "{from}: Cita del {date} cancelada. Contáctanos para pedir otra.",
+    "rescheduled": "{from}: Tu cita ha cambiado al {date} a las {time}. {service} con {professional}.",
+    "rescheduledShort": "{from}: Cita cambiada al {date} a las {time}. {service}."
+  },
+  "inApp": {
+    "reminderSoon": {
+      "title": "Tu cita es en 1 hora",
+      "message": "Tu cita de {service} comienza en 1 hora. ¡Prepárate!"
+    },
+    "reminderTomorrow": {
+      "title": "Recordatorio de cita",
+      "message": "Tu cita de {service} es mañana. ¡Te esperamos!"
+    }
+  }
+}
