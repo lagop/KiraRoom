@@ -5,16 +5,25 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { isSalonLocalHour } from "../common/salon-clock";
 import { TRIAL_GRACE_DAYS, trialAccessUntil } from "@kira/shared";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The hour, on the salon's clock, the T-3 and T-1 warnings go out. */
+export const TRIAL_WARNING_LOCAL_HOUR = 9;
 /**
  * Half-day window around the T-3 / T-1 thresholds. Wide enough that a
  * skipped cron run (deploy window, transient DB blip) still catches
  * the warning on the next attempt, narrow enough that we don't send
  * the T-3 warning at T-2.
+ *
+ * Half an hour more than half a day on each side: a salon is looked at once
+ * a day at the same hour of its own clock, and the day the clocks go back is
+ * 25 hours long. With exactly 24 hours of window, a trial ending in that
+ * extra hour would fall between two runs. The overlap cannot send twice:
+ * the log is unique per salon, warning and trial end.
  */
-const WINDOW_MS = 12 * 60 * 60 * 1000;
+const WINDOW_MS = 12.5 * 60 * 60 * 1000;
 
 /**
  * The margin's two emails share trial_notification_logs with T-3/T-1; its
@@ -67,8 +76,10 @@ export function trialDaysOf(createdAt: Date | null | undefined, trialEnd: Date):
  * on (tenantId, daysLeft, trialEnd), so a re-run on the same day
  * (e.g. a deploy) cannot double-email.
  *
- * Runs daily at 07:00 UTC (`EVERY_DAY_AT_7AM`; the server runs in UTC):
- * 08:00 in Madrid in winter (CET) and 09:00 in summer (CEST).
+ * Runs every hour and takes the salons for which it is
+ * TRIAL_WARNING_LOCAL_HOUR on their own clock: once a day each, in its own
+ * morning. It used to run once at 07:00 UTC for everyone, which is 08:00 or
+ * 09:00 in Madrid and the small hours anywhere west of it.
  *
  * The two emails of the margin after the trial (TRIAL_GRACE_DAYS) go out
  * hourly from sendGraceNotices, below.
@@ -92,7 +103,7 @@ export class TrialExpiryScheduler {
     return new Date();
   }
 
-  @Cron(CronExpression.EVERY_DAY_AT_7AM)
+  @Cron(CronExpression.EVERY_HOUR)
   @MonitoredJob("TrialExpiryScheduler.sendTrialWarnings")
   async sendTrialWarnings(): Promise<void> {
     const now = this.now();
@@ -266,6 +277,8 @@ export class TrialExpiryScheduler {
 
     for (const tenant of tenants) {
       if (!tenant.trialEnd) continue;
+      // Each salon in its own morning, so once a day.
+      if (!isSalonLocalHour(now, tenant.timezone, TRIAL_WARNING_LOCAL_HOUR)) continue;
       try {
         await this.sendOne(tenant, daysLeft);
         if (daysLeft === 3) results.t3++;

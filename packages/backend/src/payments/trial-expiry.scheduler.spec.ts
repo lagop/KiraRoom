@@ -350,3 +350,85 @@ describe("TrialExpiryScheduler — window arithmetic", () => {
     expect(email.calls.find((c) => c.daysLeft === 3)).toBeUndefined();
   });
 });
+describe("TrialExpiryScheduler.sendTrialWarnings, each salon in its own morning", () => {
+  const HOUR_MS = 60 * 60 * 1000;
+
+  function setup(timezone: string | null) {
+    const m = makePrismaMock();
+    const email = makeEmailMock();
+    seedTrialingTenant(m, { id: "t1", trialEndInDays: 3 });
+    m.tenants.get("t1").timezone = timezone;
+    const svc = new TrialExpiryScheduler(m.prisma as any, email, makeConfigMock());
+    return { svc, email };
+  }
+
+  it("writes to a Madrid salon at nine on its clock and at no other hour", async () => {
+    const { svc, email } = setup("Europe/Madrid");
+    // 08:00 in Madrid.
+    jest.setSystemTime(new Date(FIXED_NOW.getTime() - HOUR_MS));
+    await svc.sendTrialWarnings();
+    expect(email.calls).toHaveLength(0);
+    // 09:00.
+    jest.setSystemTime(FIXED_NOW);
+    await svc.sendTrialWarnings();
+    expect(email.calls).toHaveLength(1);
+  });
+
+  it("writes to a Canary salon an hour later, when it is nine there", async () => {
+    const { svc, email } = setup("Atlantic/Canary");
+    // 08:00 in the Canaries.
+    await svc.sendTrialWarnings();
+    expect(email.calls).toHaveLength(0);
+    jest.setSystemTime(new Date(FIXED_NOW.getTime() + HOUR_MS));
+    await svc.sendTrialWarnings();
+    expect(email.calls).toHaveLength(1);
+  });
+
+  it("reads a salon with no zone, or an unknown one, on Madrid's clock", async () => {
+    for (const zone of [null, "Nowhere/Nothing"]) {
+      const { svc, email } = setup(zone);
+      await svc.sendTrialWarnings();
+      expect(email.calls).toHaveLength(1);
+    }
+  });
+
+  it("writes once in a whole day of hourly runs", async () => {
+    for (const zone of ["Europe/Madrid", "Atlantic/Canary", "America/Mexico_City"]) {
+      jest.setSystemTime(FIXED_NOW);
+      const { svc, email } = setup(zone);
+      for (let h = 0; h < 24; h++) {
+        jest.setSystemTime(new Date(FIXED_NOW.getTime() + h * HOUR_MS));
+        await svc.sendTrialWarnings();
+      }
+      expect(email.calls).toHaveLength(1);
+    }
+  });
+});
+
+describe("TrialExpiryScheduler.sendTrialWarnings, the day the clocks go back", () => {
+  it("still warns a salon whose trial ends in the extra hour", async () => {
+    // Madrid, Sunday 25 October 2026: 03:00 becomes 02:00, a 25-hour day.
+    // Runs at 09:00 local: 24 Oct 07:00Z and 25 Oct 08:00Z. A trial ending
+    // 3 days and 12 h 30 min after the first is past its window (12 h 30)
+    // by nothing, and 25 h later it is 11 h 30 before the next: covered.
+    // With a 12 h window it sat between the two runs.
+    const first = new Date("2026-10-24T07:00:00Z");
+    const second = new Date("2026-10-25T08:00:00Z");
+    for (const minutes of [12 * 60 + 1, 12 * 60 + 30, 12 * 60 + 59]) {
+      jest.setSystemTime(first);
+      const m = makePrismaMock();
+      const email = makeEmailMock();
+      seedTrialingTenant(m, { id: "t1", trialEndInDays: 3 });
+      const tenant = m.tenants.get("t1");
+      tenant.timezone = "Europe/Madrid";
+      tenant.trialEnd = new Date(first.getTime() + 3 * DAY_MS + minutes * 60 * 1000);
+      const svc = new TrialExpiryScheduler(m.prisma as any, email, makeConfigMock());
+
+      await svc.sendTrialWarnings();
+      jest.setSystemTime(second);
+      await svc.sendTrialWarnings();
+
+      expect(email.calls.filter((c: any) => c.daysLeft === 3)).toHaveLength(1);
+    }
+  });
+});
