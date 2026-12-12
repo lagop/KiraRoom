@@ -38,7 +38,7 @@ import { webAddressTaken } from "../web-address/web-address.service";
 import { AuditLogService } from "../saas/audit-log.service";
 import { EmailService } from "../notifications/services/email.service";
 import { randomBytes } from "crypto";
-import { isKnownSalonTimezone, normalizePlan, suggestedSalonTimezone } from "@kira/shared";
+import { countryOfTimezone, isKnownSalonTimezone, normalizePlan, suggestedSalonTimezone } from "@kira/shared";
 import { parseJwtDuration, DEFAULT_ACCESS_TOKEN_SECONDS } from "../common/jwt-duration";
 import { AuthSessionsService, SessionStartMeta } from "./sessions/auth-sessions.service";
 import { appRefreshSeconds, browserRefreshSeconds, refreshSecondsFor } from "./sessions/session-lifetime";
@@ -357,6 +357,10 @@ export class AuthService {
           // salon signing up from Las Palmas starts on Canary time instead of
           // Madrid's. Onboarding's address step corrects the rest.
           timezone: isKnownSalonTimezone(registerDto.timezone) ? registerDto.timezone : undefined,
+          // The country that zone is in, when a pack has it: it decides the
+          // salon's currency. No zone, or one of no country we are in: the
+          // default country.
+          country: countryOfTimezone(registerDto.timezone) ?? undefined,
           // The terms (with the art. 28 processing agreement) and the privacy
           // policy, accepted on the form: recorded with the salon, atomically.
           legalAcceptance: { termsVersion: TERMS_VERSION, ip: context.ip ?? null, source: "signup" },
