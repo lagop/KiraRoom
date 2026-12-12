@@ -1,0 +1,300 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`appointment forms, message by message AppointmentAddonDto 1`] = `
+[
+  "addonId must be a UUID",
+  "quantity must be an integer number",
+  "quantity must not be greater than 99",
+  "quantity must not be less than 1",
+]
+`;
+
+exports[`appointment forms, message by message AppointmentServiceFiltersDto 1`] = `
+[
+  "appointmentId must be a UUID",
+  "endDate must be a valid ISO 8601 date string",
+  "professionalId must be a UUID",
+  "serviceId must be a UUID",
+  "startDate must be a valid ISO 8601 date string",
+  "status must be one of the following values: pending, active, processing, completed, cancelled",
+  "type must be one of the following values: active, processing, continuation",
+]
+`;
+
+exports[`appointment forms, message by message AppointmentServiceItemDto 1`] = `
+[
+  "isParallel must be a boolean value",
+  "professionalId must be a UUID",
+  "serviceId must be a UUID",
+]
+`;
+
+exports[`appointment forms, message by message BookingClientInfoDto 1`] = `
+[
+  "El nombre es demasiado largo (máximo 100 caracteres)",
+  "El teléfono es demasiado largo",
+  "Escribe tu nombre",
+  "Introduce un email válido",
+  "Introduce un teléfono válido (al menos 9 cifras)",
+  "Los apellidos no son válidos",
+  "Los apellidos son demasiado largos (máximo 100 caracteres)",
+]
+`;
+
+exports[`appointment forms, message by message CancelAppointmentDto 1`] = `
+[
+  "El motivo es demasiado largo (máximo 1000 caracteres)",
+  "El motivo no es válido",
+  "keepOnlinePayment no es válido",
+]
+`;
+
+exports[`appointment forms, message by message CompleteAppointmentDto 1`] = `
+[
+  "Las notas no son válidas",
+  "Las notas son demasiado largas (máximo 5000 caracteres)",
+]
+`;
+
+exports[`appointment forms, message by message CreateAppointmentServiceDto 1`] = `
+[
+  "appointmentId must be a UUID",
+  "isParallel must be a boolean value",
+  "notes must be a string",
+  "order must be a number conforming to the specified constraints",
+  "professionalId must be a UUID",
+  "scheduledEnd must be a valid ISO 8601 date string",
+  "scheduledStart must be a valid ISO 8601 date string",
+  "serviceId must be a UUID",
+  "type must be one of the following values: active, processing, continuation",
+]
+`;
+
+exports[`appointment forms, message by message MoveVisitServiceDto 1`] = `
+[
+  "minutesDelta must be an integer number",
+  "minutesDelta must not be greater than 1440",
+  "minutesDelta must not be less than -1440",
+  "professionalId must be a UUID",
+  "scope must be one of the following values: visit, service",
+]
+`;
+
+exports[`appointment forms, message by message OnlineBookingDto 1`] = `
+[
+  "El local no es válido",
+  "El nombre es demasiado largo (máximo 100 caracteres)",
+  "El origen de la reserva no es válido",
+  "El salón no es válido",
+  "El teléfono es demasiado largo",
+  "El teléfono es obligatorio",
+  "El widget de reservas no es válido",
+  "Elige un profesional",
+  "Elige un servicio",
+  "Elige una fecha válida",
+  "Elige una hora válida",
+  "Escribe tu nombre",
+  "Faltan tus datos de contacto",
+  "Introduce un email válido",
+  "Introduce un teléfono válido (al menos 9 cifras)",
+  "La opción de avisos por WhatsApp no es válida",
+  "La opción de promociones no es válida",
+  "La opción de promociones por WhatsApp no es válida",
+  "Las notas no son válidas",
+  "Las notas son demasiado largas (máximo 2000 caracteres)",
+  "Los apellidos no son válidos",
+  "Los apellidos son demasiado largos (máximo 100 caracteres)",
+  "Tus datos de contacto no son válidos",
+  "payment must be one of the following values: deposit, full",
+  "website must be a string",
+  "website must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`appointment forms, message by message OnlineClientInfoDto 1`] = `
+[
+  "El nombre es demasiado largo (máximo 100 caracteres)",
+  "El teléfono es demasiado largo",
+  "El teléfono es obligatorio",
+  "Escribe tu nombre",
+  "Introduce un email válido",
+  "Introduce un teléfono válido (al menos 9 cifras)",
+  "Los apellidos no son válidos",
+  "Los apellidos son demasiado largos (máximo 100 caracteres)",
+]
+`;
+
+exports[`appointment forms, message by message StaffBookingDto 1`] = `
+[
+  "El local no es válido",
+  "El nombre es demasiado largo (máximo 100 caracteres)",
+  "El salón no es válido",
+  "El teléfono es demasiado largo",
+  "Elige un servicio",
+  "Elige una fecha válida",
+  "Elige una hora válida",
+  "Escribe tu nombre",
+  "Introduce un email válido",
+  "Introduce un teléfono válido (al menos 9 cifras)",
+  "Las notas no son válidas",
+  "Las notas son demasiado largas (máximo 2000 caracteres)",
+  "Los apellidos no son válidos",
+  "Los apellidos son demasiado largos (máximo 100 caracteres)",
+  "allowOutsideHours must be a boolean value",
+  "clientId must be a UUID",
+  "commissionRate must be a number conforming to the specified constraints",
+  "commissionRate must not be greater than 100",
+  "commissionRate must not be less than 0",
+  "depositAmount must be a number conforming to the specified constraints",
+  "depositRequired must be a boolean value",
+  "duration must be a number conforming to the specified constraints",
+  "each value in nested property services must be either object or array",
+  "nested property clientInfo must be either object or array",
+  "price must be a number conforming to the specified constraints",
+  "professionalId must be a UUID",
+  "serviceId must be a UUID",
+  "services must be an array",
+  "services must contain at least 1 elements",
+  "services must contain no more than 20 elements",
+]
+`;
+
+exports[`appointment forms, message by message UpdateAppointmentDto 1`] = `
+[
+  "El local no es válido",
+  "addonId must be a UUID",
+  "addons must be an array",
+  "addons must contain no more than 50 elements",
+  "cancellationReason must be a string",
+  "cancellationReason must be shorter than or equal to 1000 characters",
+  "clientId must be a UUID",
+  "commissionRate must be a number conforming to the specified constraints",
+  "commissionRate must not be greater than 100",
+  "commissionRate must not be less than 0",
+  "depositAmount must be a number conforming to the specified constraints",
+  "depositAmount must not be less than 0",
+  "depositRequired must be a boolean value",
+  "each value in nested property addons must be either object or array",
+  "each value in nested property services must be either object or array",
+  "notes must be a string",
+  "notes must be shorter than or equal to 5000 characters",
+  "professionalId must be a UUID",
+  "quantity must be an integer number",
+  "quantity must not be greater than 99",
+  "quantity must not be less than 1",
+  "scheduledDate must be a valid ISO 8601 date string",
+  "scheduledTime must match /^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$/ regular expression",
+  "serviceId must be a UUID",
+  "services must be an array",
+  "services must contain no more than 20 elements",
+  "status must be one of the following values: pending, confirmed, in_progress, completed, cancelled, no_show",
+]
+`;
+
+exports[`appointment forms, message by message UpdateAppointmentPaymentDto 1`] = `
+[
+  "amountPaid must be an integer number",
+  "amountPaid must not be greater than 100000000",
+  "amountPaid must not be less than 0",
+  "paymentMethod must be one of the following values: card, cash, bank_transfer, wallet, gift_card, loyalty_points, bizum",
+  "status must be one of the following values: pending, paid, failed, refunded",
+]
+`;
+
+exports[`appointment forms, message by message UpdateAppointmentServiceDto 1`] = `
+[
+  "actualEnd must be a valid ISO 8601 date string",
+  "actualStart must be a valid ISO 8601 date string",
+  "isParallel must be a boolean value",
+  "notes must be a string",
+  "order must be a number conforming to the specified constraints",
+  "professionalId must be a UUID",
+  "scheduledEnd must be a valid ISO 8601 date string",
+  "scheduledStart must be a valid ISO 8601 date string",
+  "status must be one of the following values: pending, active, processing, completed, cancelled",
+  "type must be one of the following values: active, processing, continuation",
+]
+`;
+
+exports[`why a change of status is refused a no-show before the appointment begins 1`] = `"La cita todavía no ha empezado: solo se puede marcar como no presentada a partir de su hora."`;
+
+exports[`why a change of status is refused a status that changed meanwhile 1`] = `
+{
+  "code": "STATUS_CHANGED",
+  "message": "La cita acaba de cambiar de estado. Recarga y vuelve a intentarlo.",
+}
+`;
+
+exports[`why a change of status is refused every pair of statuses 1`] = `
+[
+  "pending → pending: La cita ya está pendiente.",
+  "pending → confirmed: Una cita pendiente no puede pasar a confirmada.",
+  "pending → in_progress: Una cita pendiente no puede pasar a en curso.",
+  "pending → completed: Una cita pendiente no puede pasar a completada.",
+  "pending → cancelled: Una cita pendiente no puede pasar a cancelada.",
+  "pending → no_show: Una cita pendiente no puede pasar a marcada como no presentada.",
+  "confirmed → pending: Una cita confirmada no puede pasar a pendiente.",
+  "confirmed → confirmed: La cita ya está confirmada.",
+  "confirmed → in_progress: Una cita confirmada no puede pasar a en curso.",
+  "confirmed → completed: Una cita confirmada no puede pasar a completada.",
+  "confirmed → cancelled: Una cita confirmada no puede pasar a cancelada.",
+  "confirmed → no_show: Una cita confirmada no puede pasar a marcada como no presentada.",
+  "in_progress → pending: Una cita en curso no puede pasar a pendiente.",
+  "in_progress → confirmed: Una cita en curso no puede pasar a confirmada.",
+  "in_progress → in_progress: La cita ya está en curso.",
+  "in_progress → completed: Una cita en curso no puede pasar a completada.",
+  "in_progress → cancelled: Una cita en curso no puede pasar a cancelada.",
+  "in_progress → no_show: Una cita en curso no puede pasar a marcada como no presentada.",
+  "completed → pending: Una cita completada no puede pasar a pendiente.",
+  "completed → confirmed: Una cita completada no puede pasar a confirmada.",
+  "completed → in_progress: Una cita completada no puede pasar a en curso.",
+  "completed → completed: La cita ya está completada.",
+  "completed → cancelled: Una cita completada no puede pasar a cancelada.",
+  "completed → no_show: Una cita completada no puede pasar a marcada como no presentada.",
+  "cancelled → pending: Una cita cancelada no puede pasar a pendiente.",
+  "cancelled → confirmed: Una cita cancelada no puede pasar a confirmada.",
+  "cancelled → in_progress: Una cita cancelada no puede pasar a en curso.",
+  "cancelled → completed: Una cita cancelada no puede pasar a completada.",
+  "cancelled → cancelled: La cita ya está cancelada.",
+  "cancelled → no_show: Una cita cancelada no puede pasar a marcada como no presentada.",
+  "no_show → pending: Una cita marcada como no presentada no puede pasar a pendiente.",
+  "no_show → confirmed: Una cita marcada como no presentada no puede pasar a confirmada.",
+  "no_show → in_progress: Una cita marcada como no presentada no puede pasar a en curso.",
+  "no_show → completed: Una cita marcada como no presentada no puede pasar a completada.",
+  "no_show → cancelled: Una cita marcada como no presentada no puede pasar a cancelada.",
+  "no_show → no_show: La cita ya está marcada como no presentada.",
+]
+`;
+
+exports[`why an appointment cannot be deleted every reason 1`] = `
+[
+  "No se puede eliminar una cita completada: forma parte del historial del salón.",
+  "No se puede eliminar una cita con pagos registrados: forma parte de la contabilidad. Cancélala en su lugar.",
+  "No se puede eliminar una cita con pagos registrados: forma parte de la contabilidad. Cancélala en su lugar.",
+  "No se puede eliminar una cita facturada: la factura debe conservarse. Cancélala en su lugar.",
+  null,
+]
+`;
+
+exports[`why an appointment cannot be put at a time every reason 1`] = `
+{
+  "badTime": "La hora no es válida.",
+  "clash": "Ana ya tiene una cita a las 11:30.",
+  "clashNamed": "Ana ya tiene una cita con Marta a las 11:30.",
+  "clashSkipHours": "Ana ya tiene una cita con Marta a las 11:30.",
+  "cleanupOfOther": "Ana tiene tiempo de limpieza hasta las 11:15 después de su cita.",
+  "cleanupOfOtherNamed": "Ana tiene tiempo de limpieza hasta las 11:15 después de su cita con Marta.",
+  "fits": null,
+  "nextDay": "La cita terminaría al día siguiente.",
+  "notWorking": "Ana no trabaja ese día.",
+  "outsideSalon": "Está fuera del horario del salón (10:00–14:00 y 17:00–20:00).",
+  "outsideShift": "Está fuera del horario de Ana (10:00–14:00 y 17:00–20:00).",
+  "ownCleanup": "Ana ya tiene una cita a las 12:05: no quedarían los 15 min de limpieza después de esta.",
+  "ownCleanupNamed": "Ana ya tiene una cita con Marta a las 12:05: no quedarían los 15 min de limpieza después de esta.",
+  "pastCreate": "No se puede crear una cita en un momento que ya ha pasado.",
+  "pastMove": "No se puede mover una cita a un momento que ya ha pasado.",
+  "pastSkipped": null,
+  "salonClosed": "El salón está cerrado ese día.",
+  "timeOff": "Ana está de vacaciones ese día.",
+}
+`;
