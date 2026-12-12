@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageText as t } from "@/lib/translate";
 import { notFound } from "next/navigation";
 import { fetchPublicReviews, fetchPublicSalonPage } from "@/lib/public-site-server";
 import {
@@ -33,7 +34,7 @@ type Props = { params: { salonName: string } };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await fetchPublicSalonPage(params.salonName);
-  if (!page) return { title: "Salón no encontrado", robots: { index: false } };
+  if (!page) return { title: t("publicPages.common.salonNotFound"), robots: { index: false } };
 
   const url = canonicalUrl(page);
   const title = metaTitle(page);

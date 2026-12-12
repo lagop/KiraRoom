@@ -1,4 +1,5 @@
 import { Store } from "lucide-react";
+import { publicPageText as t } from "@/lib/translate";
 
 /**
  * A salon that does not exist answers 404, not a 200 page saying so: a
@@ -11,10 +12,8 @@ export default function SalonNotFound() {
         <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
           <Store className="w-8 h-8 text-purple-600" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Salón no encontrado</h1>
-        <p className="text-gray-600">
-          No existe ningún salón en esta dirección. Revisa el enlace que te han enviado.
-        </p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">{t("publicPages.common.salonNotFound")}</h1>
+        <p className="text-gray-600">{t("publicPages.common.salonNotFoundHelp")}</p>
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ import { Star, ExternalLink, Check, AlertCircle } from "lucide-react";
 import { privacyPolicyUrl } from "@/lib/public-booking";
 import { PUBLISH_CONSENT_TEXT } from "@/lib/reviews";
 import { safeHttpUrl } from "@/lib/safe-url";
+import { RichText } from "@/components/rich-text";
+import { publicPageText as t } from "@/lib/translate";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -118,11 +120,11 @@ export default function PublicReviewPage() {
     return shell(
       <>
         <Check className="w-12 h-12 text-green-600 mx-auto" />
-        <h1 className="text-xl font-semibold">Hecho</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.review.optedOutTitle")}</h1>
         <p className="text-sm text-gray-500">
-          No te volveremos a pedir tu opinión
-          {data?.tenant ? ` de parte de ${data.tenant.name}` : ""}. Tus citas y
-          recordatorios siguen igual.
+          {data?.tenant
+            ? t("publicPages.review.optedOutBodySalon", { salon: data.tenant.name })
+            : t("publicPages.review.optedOutBody")}
         </p>
       </>,
     );
@@ -131,20 +133,21 @@ export default function PublicReviewPage() {
   if (optOutMode && error !== "invalid") {
     return shell(
       <>
-        <h1 className="text-xl font-semibold">¿Dejamos de pedirte tu opinión?</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.review.optOutTitle")}</h1>
         <p className="text-sm text-gray-500">
-          No recibirás más mensajes pidiéndote que valores tus visitas
-          {data?.tenant ? ` a ${data.tenant.name}` : ""}.
+          {data?.tenant
+            ? t("publicPages.review.optOutBodySalon", { salon: data.tenant.name })
+            : t("publicPages.review.optOutBody")}
         </p>
         <button
           onClick={optOut}
           disabled={submitting}
           className="w-full bg-gray-900 text-white py-2.5 rounded-lg disabled:opacity-50"
         >
-          Sí, no quiero más peticiones
+          {t("publicPages.review.optOutConfirm")}
         </button>
         <button onClick={() => setOptOutMode(false)} className="text-sm text-gray-500 underline">
-          Volver
+          {t("publicPages.review.back")}
         </button>
       </>,
     );
@@ -155,12 +158,14 @@ export default function PublicReviewPage() {
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
         <h1 className="font-semibold">
-          {error === "expired" ? "Este enlace ha caducado" : error === "invalid" ? "Enlace no válido" : "Algo ha fallado"}
+          {error === "expired"
+            ? t("publicPages.review.expiredTitle")
+            : error === "invalid"
+              ? t("publicPages.common.invalidLink")
+              : t("publicPages.common.somethingFailed")}
         </h1>
         <p className="text-sm text-gray-500">
-          {error === "generic"
-            ? "Inténtalo de nuevo en un momento."
-            : "Los enlaces para valorar una visita duran 14 días."}
+          {error === "generic" ? t("publicPages.common.tryAgainSoon") : t("publicPages.review.linksLast")}
         </p>
       </>,
     );
@@ -169,27 +174,25 @@ export default function PublicReviewPage() {
   if (!data) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
-        Cargando…
+        {t("publicPages.common.loading")}
       </div>
     );
   }
 
-  const salon = data.tenant?.name ?? "el salón";
+  const salon = data.tenant?.name ?? t("publicPages.review.theSalon");
 
   if (data.submitted) {
     const listed = data.publishConsent === "granted" || data.publishConsent === "legacy";
     return shell(
       <>
         <Check className="w-12 h-12 text-green-600 mx-auto" />
-        <h1 className="text-xl font-semibold">¡Gracias por tu opinión!</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.review.thanksTitle")}</h1>
         <p className="text-sm text-gray-500">
-          {listed
-            ? `${salon} la revisará y la mostrará en su página de reservas con tu nombre y la inicial de tu apellido.`
-            : `${salon} la leerá. No se mostrará en su web: tu valoración solo cuenta en la media, sin tu nombre.`}
+          {listed ? t("publicPages.review.thanksListed", { salon }) : t("publicPages.review.thanksPrivate", { salon })}
         </p>
         {safeHttpUrl(data.googleReviewLink) && (
           <div className="space-y-2">
-            <p className="text-sm text-gray-700">Si quieres, también puedes dejar tu reseña en Google.</p>
+            <p className="text-sm text-gray-700">{t("publicPages.review.googleAlso")}</p>
             <a
               href={safeHttpUrl(data.googleReviewLink)!}
               target="_blank"
@@ -197,7 +200,7 @@ export default function PublicReviewPage() {
               onClick={openGoogle}
               className="inline-flex items-center gap-2 border border-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-50"
             >
-              <ExternalLink className="w-4 h-4" /> Escribir una reseña en Google
+              <ExternalLink className="w-4 h-4" /> {t("publicPages.review.googleButton")}
             </a>
           </div>
         )}
@@ -218,24 +221,30 @@ export default function PublicReviewPage() {
             />
           ) : null}
           <h1 className="text-xl font-semibold text-gray-900">
-            ¿Qué tal tu visita a {salon}?
+            {t("publicPages.review.title", { salon })}
           </h1>
           {(data.service || data.professional) && (
             <p className="text-sm text-gray-500">
               {data.service?.name}
               {data.service && data.professional ? " · " : ""}
-              {data.professional ? `con ${data.professional.firstName}` : ""}
+              {data.professional
+                ? t("publicPages.review.withProfessional", { name: data.professional.firstName })
+                : ""}
             </p>
           )}
         </div>
 
         <form onSubmit={submit} className="space-y-4">
-          <div className="flex items-center justify-center gap-1" role="radiogroup" aria-label="Valoración">
+          <div
+            className="flex items-center justify-center gap-1"
+            role="radiogroup"
+            aria-label={t("publicPages.review.ratingLabel")}
+          >
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 type="button"
-                aria-label={`${n} estrella${n === 1 ? "" : "s"}`}
+                aria-label={n === 1 ? t("publicPages.review.starOne", { n }) : t("publicPages.review.starMany", { n })}
                 onClick={() => setRating(n)}
                 onMouseEnter={() => setHover(n)}
                 onMouseLeave={() => setHover(0)}
@@ -254,7 +263,7 @@ export default function PublicReviewPage() {
           <textarea
             rows={4}
             maxLength={2000}
-            placeholder="Cuéntanos qué tal la experiencia (opcional)"
+            placeholder={t("publicPages.review.commentPlaceholder")}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             className="w-full border border-gray-300 rounded-lg p-3 text-sm"
@@ -271,12 +280,17 @@ export default function PublicReviewPage() {
           </label>
 
           <p className="text-xs text-gray-500 text-left">
-            Si no lo marcas, tu opinión es privada: {salon} la lee y tu valoración cuenta en su media, sin tu
-            nombre ni tu comentario. Responsable del tratamiento: {salon}.{" "}
-            <a href={privacyPolicyUrl()} target="_blank" rel="noreferrer" className="underline">
-              Política de privacidad
-            </a>
-            .
+            <RichText
+              text={t("publicPages.review.privateNote")}
+              params={{ salon }}
+              marks={{
+                a: (content) => (
+                  <a href={privacyPolicyUrl()} target="_blank" rel="noreferrer" className="underline">
+                    {content}
+                  </a>
+                ),
+              }}
+            />
           </p>
 
           <button
@@ -284,13 +298,13 @@ export default function PublicReviewPage() {
             disabled={rating < 1 || submitting}
             className="w-full bg-purple-600 text-white py-2.5 rounded-lg hover:bg-purple-700 disabled:opacity-50"
           >
-            {submitting ? "Enviando…" : "Enviar"}
+            {submitting ? t("publicPages.common.sending") : t("publicPages.review.submit")}
           </button>
         </form>
 
         <div className="text-center">
           <button onClick={() => setOptOutMode(true)} className="text-xs text-gray-400 underline">
-            No quiero que me pidáis más opiniones
+            {t("publicPages.review.noMoreRequests")}
           </button>
         </div>
       </div>

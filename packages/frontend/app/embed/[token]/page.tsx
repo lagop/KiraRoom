@@ -36,6 +36,8 @@ import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
 import { HoneypotField } from "@/components/booking/honeypot-field";
+import { RichText } from "@/components/rich-text";
+import { publicPageText as t } from "@/lib/translate";
 import {
   BOOKING_CHOICE_TEXT,
   bookingErrorMessage,
@@ -223,7 +225,7 @@ export default function EmbedWidgetPage() {
 
   // The tab and screen readers name the widget after the salon.
   useEffect(() => {
-    if (config?.tenant.name) document.title = `Reservar en ${config.tenant.name}`;
+    if (config?.tenant.name) document.title = t("publicPages.widget.tabTitle", { salon: config.tenant.name });
   }, [config?.tenant.name]);
 
   useEffect(() => {
@@ -240,7 +242,7 @@ export default function EmbedWidgetPage() {
         const linked = locationFromQuery(new URLSearchParams(window.location.search), bookingLocations(data));
         if (linked) setLocationId(linked);
       })
-      .catch((err) => setError(err.message ?? "No se pudo cargar"));
+      .catch((err) => setError(err.message ?? t("publicPages.widget.loadFailed")));
   }, [token]);
 
   // The locations to choose from: none unless the salon has two or more.
@@ -384,7 +386,7 @@ export default function EmbedWidgetPage() {
       setBookedPlace(confirmedPlace(bookingLocations(config), locationId, appt));
       setStep("done");
     } catch (err: any) {
-      setBookingError(err.message || "No se pudo reservar la cita. Inténtalo de nuevo.");
+      setBookingError(err.message || t("publicPages.widget.bookFailed"));
       // The slot may have been taken meanwhile: ask again, and a time no
       // longer free is dropped (see the slots effect).
       setSlotsRefresh((n) => n + 1);
@@ -399,12 +401,10 @@ export default function EmbedWidgetPage() {
         <div className="bg-white rounded-xl p-6 shadow max-w-md w-full text-center">
           <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
           <h1 className="font-semibold text-gray-900">
-            {gone ? "Este salón ya no reserva online" : "Widget no disponible"}
+            {gone ? t("publicPages.widget.goneTitle") : t("publicPages.widget.unavailableTitle")}
           </h1>
           <p className="text-sm text-gray-500 mt-2">
-            {gone
-              ? "Contacta con el salón directamente para pedir cita."
-              : "El enlace puede haber sido revocado o nunca existió."}
+            {gone ? t("publicPages.widget.goneBody") : t("publicPages.widget.unavailableBody")}
           </p>
         </div>
       </div>
@@ -413,7 +413,7 @@ export default function EmbedWidgetPage() {
   if (!config) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-gray-500">Cargando…</div>
+        <div className="text-gray-500">{t("publicPages.common.loading")}</div>
       </div>
     );
   }
@@ -449,7 +449,9 @@ export default function EmbedWidgetPage() {
   const takesBookings = config.acceptsBookings !== false;
   const salonPhone = config.tenant.phone?.trim() || null;
   const priceLabel = (s: { price: number; currency: string }) =>
-    priceOnRequest(s.price) ? "Consultar" : formatPrice(Number(s.price), s.currency || config.tenant.currency);
+    priceOnRequest(s.price)
+      ? t("publicPages.widget.onRequest")
+      : formatPrice(Number(s.price), s.currency || config.tenant.currency);
   // The salon's main colour, when it set one (lib/embed-theme.ts).
   const theme = embedTheme(config.widget.theme?.primaryColor);
   // Absolute: the widget is framed on the salon's own site.
@@ -488,7 +490,7 @@ export default function EmbedWidgetPage() {
         )}
         <div className="min-w-0">
           <h1 className="font-semibold text-gray-900 break-words">{config.tenant.name}</h1>
-          <p className="text-xs text-gray-500">Reserva online</p>
+          <p className="text-xs text-gray-500">{t("publicPages.widget.onlineBooking")}</p>
         </div>
       </header>
 
@@ -498,20 +500,26 @@ export default function EmbedWidgetPage() {
         {!takesBookings && preparingOnlineBookings(config) && (
           <div data-test="widget-booking-not-ready" className="text-center space-y-3 py-8 text-gray-700">
             <p>
-              <span className="block font-semibold">Este salón está preparando sus reservas online.</span>
-              Vuelve pronto.
+              <span className="block font-semibold">{t("publicPages.widget.preparing")}</span>
+              {t("publicPages.widget.comeBack")}
             </p>
             {salonPhone && (
               <p>
-                Mientras tanto, puedes llamar al{" "}
-                <a
-                  href={`tel:${salonPhone.replace(/\s+/g, "")}`}
-                  target="_top"
-                  className="font-semibold text-purple-700 underline hover:text-purple-900"
-                >
-                  {salonPhone}
-                </a>
-                .
+                <RichText
+                  text={t("publicPages.widget.meanwhileCall")}
+                  params={{ phone: salonPhone }}
+                  marks={{
+                    a: (content) => (
+                      <a
+                        href={`tel:${salonPhone.replace(/\s+/g, "")}`}
+                        target="_top"
+                        className="font-semibold text-purple-700 underline hover:text-purple-900"
+                      >
+                        {content}
+                      </a>
+                    ),
+                  }}
+                />
               </p>
             )}
           </div>
@@ -519,9 +527,7 @@ export default function EmbedWidgetPage() {
         {/* No online booking while the salon is read-only: its phone. */}
         {!takesBookings && !preparingOnlineBookings(config) && (
           <div data-test="widget-booking-unavailable" className="text-center space-y-4 py-8">
-            <p className="text-gray-700">
-              Ahora mismo no se puede reservar online. Llama al salón para pedir cita.
-            </p>
+            <p className="text-gray-700">{t("publicPages.widget.cannotBookNow")}</p>
             {salonPhone && (
               <a
                 href={`tel:${salonPhone.replace(/\s+/g, "")}`}
@@ -529,7 +535,7 @@ export default function EmbedWidgetPage() {
                 className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-2.5 font-medium text-white hover:bg-purple-700"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
-                Llamar al {salonPhone}
+                {t("publicPages.widget.callPhone", { phone: salonPhone })}
               </a>
             )}
           </div>
@@ -539,7 +545,7 @@ export default function EmbedWidgetPage() {
             {locations.length > 0 && (
               <div data-test="widget-location-step">
                 <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-purple-600" /> Local
+                  <MapPin className="w-4 h-4 text-purple-600" /> {t("publicPages.widget.location")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {locations.map((l) => (
@@ -563,7 +569,7 @@ export default function EmbedWidgetPage() {
             )}
             <div>
               <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <Scissors className="w-4 h-4 text-purple-600" /> Servicio
+                <Scissors className="w-4 h-4 text-purple-600" /> {t("publicPages.widget.service")}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {servicesHere.map((s) => (
@@ -587,7 +593,7 @@ export default function EmbedWidgetPage() {
                     <div className="flex items-center justify-between mt-2 text-sm">
                       <span className="text-gray-500">
                         <Clock className="inline w-3 h-3 mr-1" />
-                        {s.duration} min
+                        {t("publicPages.widget.minutes", { n: s.duration })}
                       </span>
                       <span className="font-semibold text-purple-600">{priceLabel(s)}</span>
                     </div>
@@ -596,14 +602,14 @@ export default function EmbedWidgetPage() {
               </div>
               {config.tenant.taxLabel && (
                 <p data-test="widget-tax-included" className="mt-2 text-xs text-gray-500">
-                  Precios con {config.tenant.taxLabel} incluido
+                  {t("publicPages.widget.taxIncluded", { tax: config.tenant.taxLabel })}
                 </p>
               )}
             </div>
 
             <div>
               <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <UserIcon className="w-4 h-4 text-purple-600" /> Profesional
+                <UserIcon className="w-4 h-4 text-purple-600" /> {t("publicPages.widget.professional")}
               </h2>
               <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3">
                 <button
@@ -616,7 +622,7 @@ export default function EmbedWidgetPage() {
                       : "border-gray-200 hover:border-purple-300"
                   }`}
                 >
-                  Cualquiera
+                  {t("publicPages.widget.anyone")}
                 </button>
                 {professionalsHere.map((p) => (
                   <button
@@ -642,19 +648,19 @@ export default function EmbedWidgetPage() {
 
             {serviceId && !locationReady(locations, locationId) && (
               <p className="text-sm text-gray-500" aria-live="polite">
-                Elige el local para ver las horas libres.
+                {t("publicPages.widget.pickLocation")}
               </p>
             )}
             {serviceId && locationReady(locations, locationId) && (
               <div>
                 <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-purple-600" aria-hidden="true" />
-                  <label htmlFor="widget-date">Fecha y hora</label>
+                  <label htmlFor="widget-date">{t("publicPages.widget.dateTime")}</label>
                 </h2>
                 <input
                   id="widget-date"
                   type="date"
-                  aria-label="Fecha"
+                  aria-label={t("publicPages.widget.date")}
                   value={date}
                   min={today || undefined}
                   max={lastDay || undefined}
@@ -666,10 +672,10 @@ export default function EmbedWidgetPage() {
                     {slots.length === 0 && (
                       <div className="col-span-full text-sm text-gray-500" aria-live="polite">
                         {isBeyondWindow(date, lastDay) && lastDay
-                          ? `Solo se puede reservar online hasta el ${formatBookingDate(lastDay)}. Elige un día anterior.`
+                          ? t("publicPages.widget.onlyUntil", { date: formatBookingDate(lastDay) })
                           : slotsLoading
-                            ? "Buscando horas libres…"
-                            : "No hay huecos disponibles este día. Prueba con otra fecha u otro profesional."}
+                            ? t("publicPages.widget.searching")
+                            : t("publicPages.widget.noSlots")}
                       </div>
                     )}
                     {slots.map((slot) => (
@@ -706,20 +712,20 @@ export default function EmbedWidgetPage() {
             </div>
             {!time && (
               <div className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
-                Esa hora ya no está libre. Vuelve atrás y elige otra.
+                {t("publicPages.widget.slotGone")}
               </div>
             )}
             {/* Labelled: a placeholder goes as soon as she types, and a
                 screen reader then has no name for the field. */}
             <div>
               <label htmlFor="widget-name" className="block text-sm font-medium text-gray-700 mb-1">
-                Nombre y apellidos *
+                {t("publicPages.widget.nameLabel")}
               </label>
               <input
                 id="widget-name"
                 required
                 autoComplete="name"
-                placeholder="Nombre y apellidos"
+                placeholder={t("publicPages.widget.namePlaceholder")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2"
@@ -727,14 +733,14 @@ export default function EmbedWidgetPage() {
             </div>
             <div>
               <label htmlFor="widget-phone" className="block text-sm font-medium text-gray-700 mb-1">
-                Teléfono *
+                {t("publicPages.widget.phoneLabel")}
               </label>
               <input
                 id="widget-phone"
                 required
                 type="tel"
                 autoComplete="tel"
-                placeholder="+34 600 123 456"
+                placeholder={t("publicPages.widget.phonePlaceholder")}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2"
@@ -742,7 +748,7 @@ export default function EmbedWidgetPage() {
             </div>
             <div>
               <label htmlFor="widget-email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email (opcional, para recibir la confirmación)
+                {t("publicPages.widget.emailLabel")}
               </label>
               <input
                 id="widget-email"
@@ -754,11 +760,11 @@ export default function EmbedWidgetPage() {
               />
             </div>
             <label htmlFor="widget-notes" className="sr-only">
-              Notas (opcional)
+              {t("publicPages.widget.notes")}
             </label>
             <textarea
               id="widget-notes"
-              placeholder="Notas (opcional)"
+              placeholder={t("publicPages.widget.notes")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
@@ -824,7 +830,7 @@ export default function EmbedWidgetPage() {
                 onClick={() => setStep("select")}
                 className="px-4 py-2 border border-gray-300 rounded-lg"
               >
-                Atrás
+                {t("publicPages.widget.back")}
               </button>
               <button
                 type="submit"
@@ -834,26 +840,30 @@ export default function EmbedWidgetPage() {
                 {goingToPay
                   ? BOOKING_PAYMENT_TEXT.redirecting
                   : submitting
-                    ? "Enviando…"
+                    ? t("publicPages.common.sending")
                     : dueNow
                       ? BOOKING_PAYMENT_TEXT.payButton(euros(dueNow))
-                      : "Confirmar reserva"}
+                      : t("publicPages.widget.confirm")}
               </button>
             </div>
             {/* Who uses these details and what for (RGPD art. 13). */}
             <p className="text-xs text-gray-500">
-              {config.tenant.name} usará tu nombre, teléfono y email para
-              gestionar tu cita y enviarte avisos sobre ella (confirmación,
-              recordatorios y cambios) y, si no marcas la casilla de arriba,
-              promociones por email.{" "}
-              <a
-                href={privacyHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-purple-700"
-              >
-                Política de privacidad
-              </a>
+              <RichText
+                text={t("publicPages.widget.dataUse")}
+                params={{ salon: config.tenant.name }}
+                marks={{
+                  a: (content) => (
+                    <a
+                      href={privacyHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-purple-700"
+                    >
+                      {content}
+                    </a>
+                  ),
+                }}
+              />
             </p>
           </form>
         )}
@@ -862,25 +872,25 @@ export default function EmbedWidgetPage() {
           <div className="text-center space-y-3 py-12">
             <Check className="w-12 h-12 text-green-600 mx-auto" />
             <h2 data-test="widget-done-title" className="text-xl font-semibold text-gray-900">
-              {bookedConfirmed ? "¡Cita confirmada!" : "Solicitud recibida"}
+              {bookedConfirmed ? t("publicPages.widget.doneConfirmed") : t("publicPages.widget.doneRequested")}
             </h2>
             <p className="text-sm text-gray-500">
               {bookedConfirmed
                 ? email.trim()
-                  ? "Te hemos enviado un email con los datos de tu cita. Si el salón requiere firma de consentimiento, te llegará un enlace en los próximos minutos."
-                  : "El salón te contactará en tu teléfono si hay algún cambio."
+                  ? t("publicPages.widget.confirmedEmail")
+                  : t("publicPages.widget.confirmedPhone")
                 : email.trim()
-                  ? "Hemos recibido tu solicitud. El salón te confirmará la cita y te llegará un email cuando lo haga."
-                  : "Hemos recibido tu solicitud. El salón te confirmará la cita por teléfono."}
+                  ? t("publicPages.widget.requestedEmail")
+                  : t("publicPages.widget.requestedPhone")}
             </p>
             {bookedPlace && (
               <p data-test="widget-booked-at" className="text-sm text-gray-700">
-                En {bookedPlace.name}
+                {t("publicPages.widget.at", { place: bookedPlace.name })}
                 {bookedPlace.address ? ` · ${bookedPlace.address}` : ""}
               </p>
             )}
             {bookingId && (
-              <p className="text-xs text-gray-500">Ref: {bookingId.slice(0, 8)}</p>
+              <p className="text-xs text-gray-500">{t("publicPages.widget.ref", { ref: bookingId.slice(0, 8) })}</p>
             )}
           </div>
         )}

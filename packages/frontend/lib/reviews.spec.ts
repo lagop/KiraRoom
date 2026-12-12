@@ -107,7 +107,13 @@ const ROOT = path.join(__dirname, "..");
 const publicPage = fs.readFileSync(path.join(ROOT, "app/public/r/[token]/page.tsx"), "utf8");
 check("the review page no longer branches on a good rating", !/goodRating|rating\s*>=\s*4/.test(publicPage));
 check("the consent box starts unticked", /useState\(false\)/.test(publicPage) && publicPage.includes("PUBLISH_CONSENT_TEXT"));
-check("the review page names the salon as controller", publicPage.includes("Responsable del tratamiento"));
+// The sentence is in the catalogue (messages/es.json) and the page asks for it.
+const esMessages = JSON.parse(fs.readFileSync(path.join(ROOT, "messages/es.json"), "utf8"));
+check(
+  "the review page names the salon as controller",
+  publicPage.includes('t("publicPages.review.privateNote")') &&
+    esMessages.publicPages.review.privateNote.includes("Responsable del tratamiento: {salon}"),
+);
 const panel = fs.readFileSync(path.join(ROOT, "app/dashboard/reviews/page.tsx"), "utf8");
 check("the panel rejects only with a reason", /moderateReview\(rejecting\.id, "reject", reason\)/.test(panel));
 check("the panel promises no SMS requests", !/channels\.sms/.test(panel));

@@ -62,7 +62,13 @@ console.log("\n=== the cancel page ===");
 const cancel = read("app/public/cita/[token]/page.tsx");
 check("opening it only reads (GET)", /fetch\(`\$\{API\}\/public\/appointments\/\$\{encodeURIComponent\(token\)\}`\)/.test(cancel), true);
 check("the button POSTs", cancel.includes("/cancel`, { method: \"POST\" }"), true);
-check("inside the window: call the salon", cancel.includes("Ya no se puede cancelar online, llama al salón"), true);
+// The sentence is in the catalogue and the page asks for it.
+check(
+  "inside the window: call the salon",
+  cancel.includes('t("publicPages.appointment.tooLateCall"') &&
+    (es as any).publicPages.appointment.tooLateCall.startsWith("Ya no se puede cancelar online, llama al salón"),
+  true,
+);
 check("no rescheduling", /reprogramar|cambiar de hora/i.test(cancel), false);
 
 console.log(`\n${pass} passed, ${fail} failed`);

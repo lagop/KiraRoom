@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { AlertCircle, Check, ListX } from "lucide-react";
+import { RichText, bold } from "@/components/rich-text";
+import { publicPageText as t } from "@/lib/translate";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -70,29 +72,26 @@ export default function LeaveWaitListPage() {
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
         <h1 className="font-semibold">
-          {error === "invalid" ? "Enlace no válido" : "Algo ha fallado"}
+          {error === "invalid" ? t("publicPages.common.invalidLink") : t("publicPages.common.somethingFailed")}
         </h1>
         <p className="text-sm text-gray-500">
-          {error === "invalid"
-            ? "Comprueba que has abierto el enlace completo del aviso. Si sigue fallando, contesta al aviso o llama al salón y pide que te quiten de la lista."
-            : "Inténtalo de nuevo en un momento."}
+          {error === "invalid" ? t("publicPages.waitList.invalidHelp") : t("publicPages.common.tryAgainSoon")}
         </p>
       </>,
     );
   }
 
   if (!info) {
-    return shell(<p className="text-sm text-gray-500">Cargando…</p>);
+    return shell(<p className="text-sm text-gray-500">{t("publicPages.common.loading")}</p>);
   }
 
   if (done) {
     return shell(
       <>
         <Check className="w-12 h-12 text-green-600 mx-auto" />
-        <h1 className="text-xl font-semibold">Ya no estás en la lista de espera</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.waitList.doneTitle")}</h1>
         <p className="text-sm text-gray-600">
-          {info.salonName} no te avisará más de huecos libres para {info.serviceName}. Si cambias de
-          idea, puedes reservar en su web o pedir que te apunten otra vez.
+          {t("publicPages.waitList.doneBody", { salon: info.salonName, service: info.serviceName })}
         </p>
       </>,
     );
@@ -101,10 +100,13 @@ export default function LeaveWaitListPage() {
   return shell(
     <>
       <ListX className="w-10 h-10 text-gray-500 mx-auto" />
-      <h1 className="text-xl font-semibold">¿Ya no te interesa?</h1>
+      <h1 className="text-xl font-semibold">{t("publicPages.waitList.askTitle")}</h1>
       <p className="text-sm text-gray-600">
-        Estás en la lista de espera de <strong>{info.salonName}</strong> para{" "}
-        <strong>{info.serviceName}</strong>. Si sales, no te avisaremos más cuando se libere un hueco.
+        <RichText
+          text={t("publicPages.waitList.askBody")}
+          params={{ salon: info.salonName, service: info.serviceName }}
+          marks={bold}
+        />
       </p>
       <button
         type="button"
@@ -112,7 +114,7 @@ export default function LeaveWaitListPage() {
         disabled={sending}
         className="w-full rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
       >
-        {sending ? "Un momento…" : "Salir de la lista de espera"}
+        {sending ? t("publicPages.common.oneMoment") : t("publicPages.waitList.button")}
       </button>
     </>,
   );

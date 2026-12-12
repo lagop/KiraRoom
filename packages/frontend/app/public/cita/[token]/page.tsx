@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { AlertCircle, CalendarX, Check, CreditCard, Loader2, Phone } from "lucide-react";
 import { formatBookingDate } from "@/lib/public-booking";
 import { euros, paymentReturn, safeCheckoutUrl } from "@/lib/booking-payment";
+import { publicPageText as t } from "@/lib/translate";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -93,7 +94,7 @@ export default function CancelAppointmentPage() {
     try {
       const res = await fetch(`${API}/public/appointments/${encodeURIComponent(token)}/pay`, { method: "POST" });
       if (res.status === 410) {
-        setPayError("El tiempo para pagar ha terminado y el hueco se ha liberado. Vuelve a reservar.");
+        setPayError(t("publicPages.appointment.payExpired"));
         setPaying(false);
         return;
       }
@@ -102,7 +103,7 @@ export default function CancelAppointmentPage() {
       if (!url) throw new Error("generic");
       window.location.assign(url);
     } catch {
-      setPayError("No se ha podido abrir el pago. Inténtalo de nuevo en un momento.");
+      setPayError(t("publicPages.appointment.payOpenFailed"));
       setPaying(false);
     }
   }
@@ -136,51 +137,58 @@ export default function CancelAppointmentPage() {
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" aria-hidden="true" />
         <h1 className="font-semibold">
-          {error === "invalid" ? (back ? "Esta reserva ya no está guardada" : "Enlace no válido") : "Algo ha fallado"}
+          {error === "invalid"
+            ? back
+              ? t("publicPages.appointment.holdGoneTitle")
+              : t("publicPages.common.invalidLink")
+            : t("publicPages.common.somethingFailed")}
         </h1>
         <p className="text-sm text-gray-500">
           {error === "invalid"
             ? back
-              ? "El tiempo para pagar terminó y el hueco se liberó. Si pagaste, te devolvemos el importe automáticamente. Puedes volver a reservar."
-              : "Comprueba que has abierto el enlace completo del aviso. Si sigue fallando, llama al salón para cancelar la cita."
-            : "Inténtalo de nuevo en un momento."}
+              ? t("publicPages.appointment.holdGoneBody")
+              : t("publicPages.appointment.invalidHelp")
+            : t("publicPages.common.tryAgainSoon")}
         </p>
       </>,
     );
   }
 
   if (!info) {
-    return shell(<p className="text-sm text-gray-500">Cargando…</p>);
+    return shell(<p className="text-sm text-gray-500">{t("publicPages.common.loading")}</p>);
   }
 
-  const when = `${formatBookingDate(info.date)} a las ${info.time}`;
+  const when = t("publicPages.appointment.when", { date: formatBookingDate(info.date), time: info.time });
   const amount = info.payment.amountCents ? euros(info.payment.amountCents) : "";
-  const what = info.payment.kind === "full" ? "el servicio completo" : "la señal";
+  const what =
+    info.payment.kind === "full" ? t("publicPages.appointment.whatFull") : t("publicPages.appointment.whatDeposit");
+  // Sentences that follow one another in a paragraph, those that apply.
+  const sentences = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
   const paid = info.payment.state === "paid";
   const details = (
     <dl
       data-test="cancel-details"
       className="mx-auto grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-gray-50 p-4 text-left text-sm"
     >
-      <dt className="text-gray-500">Salón</dt>
+      <dt className="text-gray-500">{t("publicPages.appointment.labelSalon")}</dt>
       <dd className="font-medium text-gray-900">{info.salonName}</dd>
       {info.serviceName && (
         <>
-          <dt className="text-gray-500">Servicio</dt>
+          <dt className="text-gray-500">{t("publicPages.appointment.labelService")}</dt>
           <dd className="font-medium text-gray-900">{info.serviceName}</dd>
         </>
       )}
       {info.professionalName && (
         <>
-          <dt className="text-gray-500">Con</dt>
+          <dt className="text-gray-500">{t("publicPages.appointment.labelWith")}</dt>
           <dd className="font-medium text-gray-900">{info.professionalName}</dd>
         </>
       )}
-      <dt className="text-gray-500">Cuándo</dt>
+      <dt className="text-gray-500">{t("publicPages.appointment.labelWhen")}</dt>
       <dd className="font-medium text-gray-900">{when}</dd>
       {info.payment.state === "paid" && amount && (
         <>
-          <dt className="text-gray-500">Pagado</dt>
+          <dt className="text-gray-500">{t("publicPages.appointment.labelPaid")}</dt>
           <dd className="font-medium text-gray-900">{amount}</dd>
         </>
       )}
@@ -208,13 +216,11 @@ export default function CancelAppointmentPage() {
             <Loader2 className="w-10 h-10 text-purple-600 mx-auto animate-spin" aria-hidden="true" />
           )}
           <h1 className="text-xl font-semibold">
-            {gaveUp ? "Todavía no vemos tu pago" : "Estamos confirmando tu pago…"}
+            {gaveUp ? t("publicPages.appointment.notSeenTitle") : t("publicPages.appointment.confirmingTitle")}
           </h1>
           {details}
           <p className="text-sm text-gray-600">
-            {gaveUp
-              ? "Si has pagado, la confirmación puede tardar unos minutos: te llegará por email. Si no ha llegado, llama al salón."
-              : "Un momento, no cierres esta página."}
+            {gaveUp ? t("publicPages.appointment.notSeenBody") : t("publicPages.appointment.confirmingBody")}
           </p>
           {gaveUp && callSalon}
         </div>,
@@ -227,12 +233,18 @@ export default function CancelAppointmentPage() {
       <div data-test="payment-pending" className="space-y-4">
         <CreditCard className="w-10 h-10 text-purple-600 mx-auto" aria-hidden="true" />
         <h1 className="text-xl font-semibold">
-          {back === "cancelado" ? "No has completado el pago" : "Falta tu pago para confirmar la reserva"}
+          {back === "cancelado"
+            ? t("publicPages.appointment.notCompletedTitle")
+            : t("publicPages.appointment.pendingTitle")}
         </h1>
         {details}
         <p className="text-sm text-gray-600">
-          Tu reserva queda confirmada al pagar {what}
-          {amount ? ` (${amount})` : ""}.{until ? ` Te guardamos el hueco hasta las ${until}.` : ""}
+          {sentences(
+            amount
+              ? t("publicPages.appointment.pendingBodyAmount", { what, amount })
+              : t("publicPages.appointment.pendingBody", { what }),
+            until && t("publicPages.appointment.heldUntil", { time: until }),
+          )}
         </p>
         {payError && (
           <p role="alert" className="text-sm text-red-600">
@@ -246,7 +258,11 @@ export default function CancelAppointmentPage() {
           data-test="payment-pay"
           className="w-full rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-60"
         >
-          {paying ? "Abriendo el pago…" : amount ? `Pagar ${amount}` : "Pagar"}
+          {paying
+            ? t("publicPages.appointment.openingPayment")
+            : amount
+              ? t("publicPages.appointment.payAmount", { amount })
+              : t("publicPages.appointment.pay")}
         </button>
         <button
           type="button"
@@ -255,7 +271,7 @@ export default function CancelAppointmentPage() {
           data-test="payment-release"
           className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-60"
         >
-          {sending ? "Un momento…" : "No quiero esta reserva"}
+          {sending ? t("publicPages.common.oneMoment") : t("publicPages.appointment.release")}
         </button>
       </div>,
     );
@@ -267,18 +283,22 @@ export default function CancelAppointmentPage() {
         <Check className="w-12 h-12 text-green-600 mx-auto" aria-hidden="true" />
         <h1 className="text-xl font-semibold">
           {releasedHold
-            ? "Reserva descartada"
+            ? t("publicPages.appointment.releasedTitle")
             : justCancelled
-              ? "Tu cita está cancelada"
-              : "Esta cita ya está cancelada"}
+              ? t("publicPages.appointment.justCancelledTitle")
+              : t("publicPages.appointment.alreadyCancelledTitle")}
         </h1>
         {details}
         <p className="text-sm text-gray-600">
           {releasedHold
-            ? "Hemos liberado el hueco y no se te ha cobrado nada. Si quieres otra cita, puedes reservarla en su web."
+            ? t("publicPages.appointment.releasedBody")
             : justCancelled
-              ? `Hemos avisado a ${info.salonName}.${amount ? ` Te devolvemos ${amount} a la tarjeta con la que pagaste (puede tardar unos días en verse).` : ""} Si quieres otra cita, puedes reservarla en su web o llamar al salón.`
-              : "No tienes que hacer nada más."}
+              ? sentences(
+                  t("publicPages.appointment.salonTold", { salon: info.salonName }),
+                  amount && t("publicPages.appointment.refundToCard", { amount }),
+                  t("publicPages.appointment.bookAnother"),
+                )
+              : t("publicPages.appointment.nothingElse")}
         </p>
       </div>,
     );
@@ -288,15 +308,22 @@ export default function CancelAppointmentPage() {
     return shell(
       <div data-test="cancel-too-late" className="space-y-4">
         <Phone className="w-10 h-10 text-gray-500 mx-auto" aria-hidden="true" />
-        <h1 className="text-xl font-semibold">Ya no se puede cancelar online</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.appointment.tooLateTitle")}</h1>
         {details}
         <p className="text-sm text-gray-600">
-          {info.salonPhone
-            ? `Ya no se puede cancelar online, llama al salón: ${info.salonPhone}.`
-            : "Ya no se puede cancelar online: llama o escribe al salón."}
-          {info.minCancelHours > 0 &&
-            ` ${info.salonName} pide avisar con al menos ${info.minCancelHours} ${info.minCancelHours === 1 ? "hora" : "horas"} de antelación.`}
-          {paid && ` Como pagaste ${what}${amount ? ` (${amount})` : ""} online, la devolución la decide el salón.`}
+          {sentences(
+            info.salonPhone
+              ? t("publicPages.appointment.tooLateCall", { phone: info.salonPhone })
+              : t("publicPages.appointment.tooLateNoPhone"),
+            info.minCancelHours > 0 &&
+              (info.minCancelHours === 1
+                ? t("publicPages.appointment.noticeOne", { salon: info.salonName, hours: info.minCancelHours })
+                : t("publicPages.appointment.noticeMany", { salon: info.salonName, hours: info.minCancelHours })),
+            paid &&
+              (amount
+                ? t("publicPages.appointment.paidOnlineAmount", { what, amount })
+                : t("publicPages.appointment.paidOnline", { what })),
+          )}
         </p>
         {callSalon}
       </div>,
@@ -307,11 +334,9 @@ export default function CancelAppointmentPage() {
     return shell(
       <div data-test="cancel-closed" className="space-y-4">
         <CalendarX className="w-10 h-10 text-gray-500 mx-auto" aria-hidden="true" />
-        <h1 className="text-xl font-semibold">Esta cita ya no se puede cancelar</h1>
+        <h1 className="text-xl font-semibold">{t("publicPages.appointment.closedTitle")}</h1>
         {details}
-        <p className="text-sm text-gray-600">
-          Ya ha pasado o el salón ya la ha cerrado. Si tienes cualquier duda, llama al salón.
-        </p>
+        <p className="text-sm text-gray-600">{t("publicPages.appointment.closedBody")}</p>
         {callSalon}
       </div>,
     );
@@ -325,15 +350,19 @@ export default function CancelAppointmentPage() {
         <CalendarX className="w-10 h-10 text-gray-500 mx-auto" aria-hidden="true" />
       )}
       <h1 className="text-xl font-semibold">
-        {paid && back === "ok" ? "¡Pago recibido! Tu reserva está hecha" : "¿Cancelar tu cita?"}
+        {paid && back === "ok" ? t("publicPages.appointment.paidTitle") : t("publicPages.appointment.askTitle")}
       </h1>
       {details}
       <p className="text-sm text-gray-600">
-        {paid
-          ? `Si la cancelas con tiempo, te devolvemos ${amount || "lo que has pagado"} automáticamente a la tarjeta con la que pagaste (puede tardar unos días en verse).`
-          : `Si la cancelas, el hueco queda libre para otra persona y avisaremos a ${info.salonName}.`}{" "}
-        Para cambiarla de día, cancélala y reserva otra, o llama al salón.
-        {paid && info.payment.kind === "deposit" ? " El resto lo pagas en el salón." : ""}
+        {sentences(
+          paid
+            ? t("publicPages.appointment.refundIfCancelled", {
+                amount: amount || t("publicPages.appointment.whatYouPaid"),
+              })
+            : t("publicPages.appointment.freesSlot", { salon: info.salonName }),
+          t("publicPages.appointment.toChangeDay"),
+          paid && info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
+        )}
       </p>
       <button
         type="button"
@@ -342,7 +371,7 @@ export default function CancelAppointmentPage() {
         data-test="cancel-confirm"
         className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
       >
-        {sending ? "Un momento…" : "Cancelar mi cita"}
+        {sending ? t("publicPages.common.oneMoment") : t("publicPages.appointment.cancelButton")}
       </button>
     </div>,
   );
