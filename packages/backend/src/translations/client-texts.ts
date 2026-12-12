@@ -1,0 +1,90 @@
+import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
+import es from "./locales/client.es.json";
+
+/**
+ * What a salon's client reads from us: her emails, her SMS, her notices.
+ *
+ * These sentences were typed into the code that sends them. A second country
+ * speaks the same language with other words (the «móvil» is a «celular», the
+ * «vosotros» goes), and a sentence typed into a service can only be changed
+ * by changing the service. Here a sentence has a name, and a country brings
+ * only the ones it says differently.
+ *
+ * A catalogue is looked up by the salon's locale, then by its language:
+ * `es-MX` holds what Mexico changes, `es` everything. A country with nothing
+ * of its own needs no file.
+ */
+type Catalogue = { readonly [key: string]: string | Catalogue };
+
+const CATALOGUES: Readonly<Record<string, Catalogue>> = {
+  es,
+};
+
+/** The catalogues a locale reads, most specific first: "es-MX" → es-MX, es. */
+function chain(locale: string): Catalogue[] {
+  const language = locale.split("-")[0];
+  return [CATALOGUES[locale], CATALOGUES[language]].filter((c): c is Catalogue => !!c);
+}
+
+function lookup(catalogue: Catalogue, key: string): string | undefined {
+  let value: string | Catalogue | undefined = catalogue;
+  for (const part of key.split(".")) {
+    if (typeof value !== "object") return undefined;
+    value = value[part];
+  }
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * The sentence called `key`, with its `{names}` filled in.
+ *
+ * A key that does not exist, or a `{name}` nothing was given for, throws: an
+ * email that reads "email.appointment.confirmed.intro" or "Hola {name}," is
+ * worse than no email, and the sender's retry and error log are where a
+ * mistake like that should end up. client-texts.spec.ts reads the code for
+ * every key it asks for, so a missing one fails there first.
+ *
+ * Values are put in as given. In an HTML email the caller escapes them, as it
+ * did when the sentence was a template string.
+ */
+export function clientText(
+  key: string,
+  params: Readonly<Record<string, string | number>> = {},
+  locale: string = DEFAULT_COUNTRY_PACK.locale,
+): string {
+  let sentence: string | undefined;
+  for (const catalogue of chain(locale)) {
+    sentence = lookup(catalogue, key);
+    if (sentence !== undefined) break;
+  }
+  // A locale with no catalogue at all reads the default country's.
+  if (sentence === undefined && chain(locale).length === 0) {
+    for (const catalogue of chain(DEFAULT_COUNTRY_PACK.locale)) {
+      sentence = lookup(catalogue, key);
+      if (sentence !== undefined) break;
+    }
+  }
+  if (sentence === undefined) throw new Error(`client text not in the catalogue: ${key} (${locale})`);
+  return sentence.replace(/\{(\w+)\}/g, (_match, name: string) => {
+    const value = params[name];
+    if (value === undefined || value === null) {
+      throw new Error(`client text ${key}: nothing given for {${name}}`);
+    }
+    return String(value);
+  });
+}
+
+/** Every key of a locale's own catalogue, for the tests. */
+export function clientTextKeys(locale: string = DEFAULT_COUNTRY_PACK.language): string[] {
+  const out: string[] = [];
+  const walk = (node: Catalogue, prefix: string) => {
+    for (const [name, value] of Object.entries(node)) {
+      const key = prefix ? `${prefix}.${name}` : name;
+      if (typeof value === "string") out.push(key);
+      else walk(value, key);
+    }
+  };
+  const catalogue = CATALOGUES[locale];
+  if (catalogue) walk(catalogue, "");
+  return out;
+}

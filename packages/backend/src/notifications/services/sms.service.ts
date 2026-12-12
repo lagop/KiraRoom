@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Twilio from 'twilio';
 import { MessageBundlesService } from '../../message-bundles/message-bundles.service';
+import { clientText as t } from '../../translations/client-texts';
 import { displayDate } from './email.service';
 import { maskPhone, maskPhonesIn } from '../../common/phone';
 
@@ -225,7 +226,7 @@ export class SmsService {
   private signature(data: AppointmentSmsData): string {
     // Runs of whitespace, not of the letter "s" (it was /s+/g: "Peluquería
     // Rosas" went out as "Peluquería Ro a").
-    return (data.salonName ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || "Tu salón";
+    return (data.salonName ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || t("sms.defaultSalon");
   }
 
   /**
@@ -237,20 +238,21 @@ export class SmsService {
     const date = displayDate(data.date);
     // The link goes after the text, never cut: the text is shortened instead.
     // A pending one names the salon in the sentence, so no "Salón:" first.
-    const link = data.cancelUrl ? ` Cancelar: ${data.cancelUrl}` : '';
+    const link = data.cancelUrl ? t("sms.cancelLink", { url: data.cancelUrl }) : '';
     const room = 160 - link.length;
+    const said = { from, date, time: data.time, service: data.serviceName, professional: data.professionalName };
     if (data.pending) {
-      const message = `Hemos recibido tu solicitud. ${from} te confirmará la cita: ${data.serviceName} el ${date} a las ${data.time}.`;
+      const message = t("sms.pending", said);
       if (message.length <= room) return message + link;
-      return `${from}: Solicitud recibida (${date}, ${data.time}). Te confirmaremos la cita.${link}`;
+      return t("sms.pendingShort", said) + link;
     }
-    const message = `${from}: Tu cita está confirmada. ${data.serviceName} con ${data.professionalName} el ${date} a las ${data.time}. ¡Gracias!`;
+    const message = t("sms.confirmed", said);
 
     // Truncate if too long (preserve key info)
     if (message.length > room) {
-      const short = `${from}: Cita confirmada. ${data.serviceName} el ${date} a las ${data.time}. ¡Gracias!`;
+      const short = t("sms.confirmedShort", said);
       // With the link, a long service name goes before the link does.
-      if (link && short.length > room) return `${from}: Cita confirmada el ${date} a las ${data.time}.${link}`;
+      if (link && short.length > room) return t("sms.confirmedShortest", said) + link;
       return short + link;
     }
 
@@ -268,9 +270,9 @@ export class SmsService {
   private generateNotConfirmedBody(data: AppointmentSmsData): string {
     const from = this.signature(data);
     const date = displayDate(data.date);
-    const message = `${from} no ha podido confirmar tu cita del ${date} a las ${data.time} y se ha anulado. Puedes pedir otra cuando quieras.`;
+    const message = t("sms.notConfirmed", { from, date, time: data.time });
     if (message.length > 160) {
-      return `${from}: No hemos podido confirmar tu cita del ${date} y se ha anulado. Pide otra cuando quieras.`;
+      return t("sms.notConfirmedShort", { from, date });
     }
     return message;
   }
@@ -280,21 +282,22 @@ export class SmsService {
    */
   private generateReminderBody(data: AppointmentSmsData, hoursBefore: number): string {
     const from = this.signature(data);
+    const said = { from, time: data.time, service: data.serviceName, professional: data.professionalName };
     if (hoursBefore <= 1) {
       // 1 hour reminder - more urgent
-      const message = `${from}: Tu cita es en 1 hora (${data.time}). ${data.serviceName} con ${data.professionalName}.`;
+      const message = t("sms.reminderSoon", said);
 
       if (message.length > 160) {
-        return `${from}: Cita en 1 hora (${data.time}). ${data.serviceName}.`;
+        return t("sms.reminderSoonShort", said);
       }
 
       return message;
     } else {
       // 24 hour reminder
-      const message = `${from}: Recordatorio - Tu cita mañana a las ${data.time} para ${data.serviceName}. ¡Te esperamos!`;
+      const message = t("sms.reminderTomorrow", said);
 
       if (message.length > 160) {
-        return `${from}: Recordatorio - Cita mañana a las ${data.time}. ${data.serviceName}.`;
+        return t("sms.reminderTomorrowShort", said);
       }
 
       return message;
@@ -308,11 +311,11 @@ export class SmsService {
     const from = this.signature(data);
     const date = displayDate(data.date);
     const message = reason
-      ? `${from}: Tu cita del ${date} ha sido cancelada. Motivo: ${reason}. Para pedir otra cita, contáctanos.`
-      : `${from}: Tu cita del ${date} ha sido cancelada. Para pedir otra cita, contáctanos.`;
+      ? t("sms.cancelledWithReason", { from, date, reason })
+      : t("sms.cancelled", { from, date });
 
     if (message.length > 160) {
-      return `${from}: Cita del ${date} cancelada. Contáctanos para pedir otra.`;
+      return t("sms.cancelledShort", { from, date });
     }
 
     return message;
@@ -324,10 +327,11 @@ export class SmsService {
   private generateRescheduledBody(data: AppointmentSmsData, oldDate: string, oldTime: string): string {
     const from = this.signature(data);
     const date = displayDate(data.date);
-    const message = `${from}: Tu cita ha cambiado al ${date} a las ${data.time}. ${data.serviceName} con ${data.professionalName}.`;
+    const said = { from, date, time: data.time, service: data.serviceName, professional: data.professionalName };
+    const message = t("sms.rescheduled", said);
 
     if (message.length > 160) {
-      return `${from}: Cita cambiada al ${date} a las ${data.time}. ${data.serviceName}.`;
+      return t("sms.rescheduledShort", said);
     }
 
     return message;

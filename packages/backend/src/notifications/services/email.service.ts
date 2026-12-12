@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Resend } from "resend";
+import { clientText as t } from "../../translations/client-texts";
 import { TranslationsService } from "../../translations/translations.service";
 import { PrismaService } from "../../common/prisma/prisma.service";
 import { PlatformEmailConfigService } from "../../platform/platform-email-config.service";
@@ -199,13 +200,13 @@ export const FIRST_BOOKING_TIPS = [
 ] as const;
 
 /** The appointment card's look in the confirmation and reminders. */
-const CARD_DEFAULT = {
-  title: "📅 Detalles de la cita",
+const cardDefault = () => ({
+  title: t("email.appointment.cardTitle"),
   background: "#f9fafb",
   border: "#e5e7eb",
   titleColor: "#111827",
   accent: "#667eea",
-};
+});
 
 @Injectable()
 export class EmailService {
@@ -439,7 +440,7 @@ export class EmailService {
     if (!data.cancelUrl || data.minCancelHours === undefined || data.minCancelHours === null) return "";
     const hours = Math.max(0, Math.round(Number(data.minCancelHours)));
     if (!Number.isFinite(hours)) return "";
-    return hours > 0 ? `Puedes cancelar online hasta ${hours} h antes.` : "Puedes cancelar online hasta la hora de la cita.";
+    return hours > 0 ? t("email.appointment.cancelDeadlineHours", { hours }) : t("email.appointment.cancelDeadlineNow");
   }
 
   /** The recipients without KiraRoom's placeholder addresses (never deliverable). */
@@ -460,8 +461,8 @@ export class EmailService {
     data: AppointmentEmailData,
   ): Promise<{ success: boolean; id?: string; error?: string }> {
     const subject = data.pending
-      ? `Hemos recibido tu solicitud de cita en ${data.salonName}`
-      : `Tu cita en ${data.salonName} está confirmada`;
+      ? t("email.appointment.pending.subject", { salon: data.salonName })
+      : t("email.appointment.confirmed.subject", { salon: data.salonName });
     return this.sendEmail({
       to: data.clientEmail,
       subject,
@@ -481,24 +482,24 @@ export class EmailService {
   ): Promise<{ success: boolean; id?: string; error?: string }> {
     return this.sendEmail({
       to: data.clientEmail,
-      subject: `${data.salonName} no ha podido confirmar tu cita`,
+      subject: t("email.appointment.notConfirmed.subject", { salon: data.salonName }),
       ...this.salonSender(data),
       html: this.appointmentHtml(data, {
-        title: "Cita no confirmada",
-        intro: `${this.escapeHtml(data.salonName)} no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:`,
-        card: { title: "Solicitud anulada", background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
+        title: t("email.appointment.notConfirmed.title"),
+        intro: t("email.appointment.notConfirmed.intro", { salon: this.escapeHtml(data.salonName) }),
+        card: { title: t("email.appointment.notConfirmed.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
         rows: this.appointmentRows(data),
         closing: data.bookingUrl
-          ? `Sentimos las molestias. <a href="${this.escapeHtml(data.bookingUrl)}" style="color: #7c3aed; font-weight: 600;">Pide otra cita</a> cuando te venga bien, o llama al salón.`
-          : "Sentimos las molestias. Puedes pedir otra cita cuando te venga bien, o llamar al salón.",
+          ? t("email.appointment.notConfirmed.closingWithLink", this.linkTo(data.bookingUrl))
+          : t("email.appointment.notConfirmed.closing"),
       }),
       text: this.appointmentText(data, {
-        title: "Cita no confirmada",
-        intro: `${data.salonName} no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:`,
-        cardTitle: "Solicitud anulada",
+        title: t("email.appointment.notConfirmed.title"),
+        intro: t("email.appointment.notConfirmed.intro", { salon: data.salonName }),
+        cardTitle: t("email.appointment.notConfirmed.cardTitle"),
         closing: data.bookingUrl
-          ? `Sentimos las molestias. Pide otra cita cuando te venga bien: ${data.bookingUrl}`
-          : "Sentimos las molestias. Puedes pedir otra cita cuando te venga bien, o llamar al salón.",
+          ? t("email.appointment.notConfirmed.closingWithUrl", { url: data.bookingUrl })
+          : t("email.appointment.notConfirmed.closing"),
       }),
     });
   }
@@ -513,8 +514,8 @@ export class EmailService {
   ): Promise<{ success: boolean; id?: string; error?: string }> {
     const subject =
       hoursBefore === 1
-        ? `Recordatorio: tu cita en ${data.salonName} es dentro de 1 hora`
-        : `Recordatorio: mañana tienes cita en ${data.salonName} (${data.serviceName})`;
+        ? t("email.appointment.reminder.subjectSoon", { salon: data.salonName })
+        : t("email.appointment.reminder.subjectTomorrow", { salon: data.salonName, service: data.serviceName });
 
     return this.sendEmail({
       to: data.clientEmail,
@@ -533,7 +534,11 @@ export class EmailService {
     data: AppointmentEmailData,
     reason?: string,
   ): Promise<{ success: boolean; id?: string; error?: string }> {
-    const subject = `Cita cancelada en ${data.salonName}: ${data.serviceName}, ${displayDate(data.date)}`;
+    const subject = t("email.appointment.cancelled.subject", {
+      salon: data.salonName,
+      service: data.serviceName,
+      date: displayDate(data.date),
+    });
     return this.sendEmail({
       to: data.clientEmail,
       subject,
@@ -551,7 +556,11 @@ export class EmailService {
     oldDate: string,
     oldTime: string,
   ): Promise<{ success: boolean; id?: string; error?: string }> {
-    const subject = `Tu cita en ${data.salonName} ha cambiado: ${displayDate(data.date)} a las ${data.time}`;
+    const subject = t("email.appointment.rescheduled.subject", {
+      salon: data.salonName,
+      date: displayDate(data.date),
+      time: data.time,
+    });
     return this.sendEmail({
       to: data.clientEmail,
       subject,
@@ -1911,6 +1920,14 @@ export class EmailService {
     return escapeHtml(input);
   }
 
+  /** The `{linkStart}…{linkEnd}` of a sentence that links to `url` in the body of an appointment email. */
+  private linkTo(url: string): { linkStart: string; linkEnd: string } {
+    return {
+      linkStart: `<a href="${this.escapeHtml(url)}" style="color: #7c3aed; font-weight: 600;">`,
+      linkEnd: "</a>",
+    };
+  }
+
   // ==================== Appointment emails: HTML ====================
 
   /**
@@ -1970,7 +1987,7 @@ export class EmailService {
     <tr>
       <td style="background-color: #ffffff; padding: 40px 30px; border: 1px solid #e5e7eb; border-top: none;">
         <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
-          Hola <strong>${e(data.clientName)}</strong>,
+          ${t("email.greeting", { name: `<strong>${e(data.clientName)}</strong>` })}
         </p>
         <p style="margin: 0 0 30px 0; color: #374151; font-size: 16px; line-height: 1.6;">
           ${parts.intro}
@@ -1981,7 +1998,7 @@ export class EmailService {
           <tr>
             <td style="padding: 20px;">
               <p style="margin: 0; color: #9ca3af; font-size: 14px; text-decoration: line-through;">
-                <strong>Antes:</strong> ${e(parts.previous)}
+                <strong>${t("email.appointment.before")}</strong> ${e(parts.previous)}
               </p>
             </td>
           </tr>
@@ -2016,7 +2033,7 @@ export class EmailService {
           </tr>
         </table>
         <p style="margin: 20px 0 0 0; text-align: center; color: #9ca3af; font-size: 12px;">
-          Este email se ha enviado a ${e(data.clientEmail)}
+          ${t("email.sentTo", { email: e(data.clientEmail) })}
         </p>
       </td>
     </tr>
@@ -2028,74 +2045,75 @@ export class EmailService {
 
   private appointmentRows(data: AppointmentEmailData): Array<[string, string | undefined]> {
     return [
-      ["Servicio", data.serviceName],
-      ["Profesional", data.professionalName],
-      ["Fecha", displayDate(data.date)],
-      ["Hora", data.time],
+      [t("email.appointment.rows.service"), data.serviceName],
+      [t("email.appointment.rows.professional"), data.professionalName],
+      [t("email.appointment.rows.date"), displayDate(data.date)],
+      [t("email.appointment.rows.time"), data.time],
       // Which of the salon's locations (multi-local); its address is
       // salonAddress, under the salon's name.
-      ["Local", data.locationName || undefined],
+      [t("email.appointment.rows.location"), data.locationName || undefined],
     ];
   }
 
   private generateConfirmationHtml(data: AppointmentEmailData): string {
     const deadline = this.cancelDeadline(data);
-    const cancel = data.cancelUrl
-      ? ` <a href="${this.escapeHtml(data.cancelUrl)}" style="color: #7c3aed; font-weight: 600;">Cancelar mi cita</a>${deadline ? ` ${deadline}` : ""}`
+    const link = data.cancelUrl ? this.linkTo(data.cancelUrl) : null;
+    const cancel = link
+      ? ` ${link.linkStart}${t("email.appointment.cancelLink")}${link.linkEnd}${deadline ? ` ${deadline}` : ""}`
       : "";
     if (data.pending) {
       return this.appointmentHtml(data, {
-        title: "Solicitud recibida",
-        intro: `Hemos recibido tu solicitud. ${this.escapeHtml(data.salonName)} te confirmará la cita.`,
-        card: CARD_DEFAULT,
+        title: t("email.appointment.pending.title"),
+        intro: t("email.appointment.pending.intro", { salon: this.escapeHtml(data.salonName) }),
+        card: cardDefault(),
         rows: this.appointmentRows(data),
-        closing: `Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos.${cancel}`,
+        closing: `${t("email.appointment.pending.closing")}${cancel}`,
       });
     }
     return this.appointmentHtml(data, {
-      title: "Cita confirmada",
-      intro: "Tu cita está confirmada. ¡Te esperamos!",
-      card: CARD_DEFAULT,
+      title: t("email.appointment.confirmed.title"),
+      intro: t("email.appointment.confirmed.intro"),
+      card: cardDefault(),
       rows: this.appointmentRows(data),
-      closing: `Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.${cancel}`,
+      closing: `${t("email.appointment.confirmed.closing")}${cancel}`,
     });
   }
 
   private generateReminderHtml(data: AppointmentEmailData, hoursBefore: number): string {
     const soon = hoursBefore === 1;
     return this.appointmentHtml(data, {
-      title: "Recordatorio de cita",
-      banner: soon ? { color: "#ef4444", text: "¡Dentro de 1 hora!" } : { color: "#f59e0b", text: "Mañana" },
-      intro: soon ? "Te recordamos que tu cita es dentro de 1 hora." : "Te recordamos tu cita de mañana.",
-      card: CARD_DEFAULT,
+      title: t("email.appointment.reminder.title"),
+      banner: soon
+        ? { color: "#ef4444", text: t("email.appointment.reminder.bannerSoon") }
+        : { color: "#f59e0b", text: t("email.appointment.reminder.bannerTomorrow") },
+      intro: soon ? t("email.appointment.reminder.introSoon") : t("email.appointment.reminder.introTomorrow"),
+      card: cardDefault(),
       rows: this.appointmentRows(data),
-      closing: soon
-        ? "Si aún no has salido, es buen momento. ¡Hasta ahora!"
-        : "¡Nos vemos mañana! Recuerda llegar 5-10 minutos antes.",
+      closing: soon ? t("email.appointment.reminder.closingSoon") : t("email.appointment.reminder.closingTomorrow"),
       closingColor: soon ? "#ef4444" : undefined,
     });
   }
 
   private generateCancellationHtml(data: AppointmentEmailData, reason?: string): string {
     return this.appointmentHtml(data, {
-      title: "Cita cancelada",
-      intro: "Tu cita ha sido cancelada. Estos eran sus datos:",
-      card: { title: "❌ Cita cancelada", background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
-      rows: [...this.appointmentRows(data), ["Motivo", reason || undefined]],
+      title: t("email.appointment.cancelled.title"),
+      intro: t("email.appointment.cancelled.intro"),
+      card: { title: t("email.appointment.cancelled.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
+      rows: [...this.appointmentRows(data), [t("email.appointment.rows.reason"), reason || undefined]],
       closing: data.bookingUrl
-        ? `Sentimos las molestias. <a href="${this.escapeHtml(data.bookingUrl)}" style="color: #7c3aed; font-weight: 600;">Reserva otra cita</a> cuando te venga bien, o escríbenos.`
-        : "¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web.",
+        ? t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
+        : t("email.appointment.cancelled.closing"),
     });
   }
 
   private generateRescheduledHtml(data: AppointmentEmailData, oldDate: string, oldTime: string): string {
     return this.appointmentHtml(data, {
-      title: "Cita modificada",
-      intro: "Hemos cambiado tu cita. Estos son los nuevos datos:",
-      previous: `${displayDate(oldDate)} a las ${oldTime}`,
-      card: { title: "✅ Nueva cita", background: "#f0fdf4", border: "#bbf7d0", titleColor: "#166534", accent: "#4ade80" },
+      title: t("email.appointment.rescheduled.title"),
+      intro: t("email.appointment.rescheduled.intro"),
+      previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
+      card: { title: t("email.appointment.rescheduled.cardTitle"), background: "#f0fdf4", border: "#bbf7d0", titleColor: "#166534", accent: "#4ade80" },
       rows: this.appointmentRows(data),
-      closing: "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos.",
+      closing: t("email.appointment.rescheduled.closing"),
     });
   }
 
@@ -2110,80 +2128,80 @@ export class EmailService {
       data.salonName,
       parts.title,
       "",
-      `Hola ${data.clientName},`,
+      t("email.greeting", { name: data.clientName }),
       "",
       parts.intro,
       "",
-      ...(parts.previous ? [`ANTES: ${parts.previous}`, ""] : []),
+      ...(parts.previous ? [t("email.appointment.beforeText", { previous: parts.previous }), ""] : []),
       parts.cardTitle.toUpperCase(),
       "-".repeat(parts.cardTitle.length),
-      `Servicio: ${data.serviceName}`,
-      `Profesional: ${data.professionalName}`,
-      `Fecha: ${displayDate(data.date)}`,
-      `Hora: ${data.time}`,
-      ...(data.locationName ? [`Local: ${data.locationName}`] : []),
+      `${t("email.appointment.rows.service")}: ${data.serviceName}`,
+      `${t("email.appointment.rows.professional")}: ${data.professionalName}`,
+      `${t("email.appointment.rows.date")}: ${displayDate(data.date)}`,
+      `${t("email.appointment.rows.time")}: ${data.time}`,
+      ...(data.locationName ? [`${t("email.appointment.rows.location")}: ${data.locationName}`] : []),
       ...(parts.extraRows ?? []),
       "",
       parts.closing,
       "",
       data.salonName,
-      ...(data.salonAddress ? [`Dirección: ${data.salonAddress}`] : []),
-      ...(data.salonPhone ? [`Teléfono: ${data.salonPhone}`] : []),
+      ...(data.salonAddress ? [t("email.appointment.address", { address: data.salonAddress })] : []),
+      ...(data.salonPhone ? [t("email.appointment.phone", { phone: data.salonPhone })] : []),
       "",
-      `Este email se ha enviado a ${data.clientEmail}`,
+      t("email.sentTo", { email: data.clientEmail }),
     ].join("\n");
   }
 
   private generateConfirmationText(data: AppointmentEmailData): string {
     const deadline = this.cancelDeadline(data);
-    const cancel = data.cancelUrl ? `\nCancelar mi cita: ${data.cancelUrl}${deadline ? `\n${deadline}` : ""}` : "";
+    const cancel = data.cancelUrl
+      ? `\n${t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
+      : "";
     if (data.pending) {
       return this.appointmentText(data, {
-        title: "Solicitud recibida",
-        intro: `Hemos recibido tu solicitud. ${data.salonName} te confirmará la cita.`,
-        cardTitle: "Detalles de la solicitud",
-        closing: `Te avisaremos en cuanto esté confirmada. Si ya no puedes ir, avísanos.${cancel}`,
+        title: t("email.appointment.pending.title"),
+        intro: t("email.appointment.pending.intro", { salon: data.salonName }),
+        cardTitle: t("email.appointment.pending.cardTitleText"),
+        closing: `${t("email.appointment.pending.closing")}${cancel}`,
       });
     }
     return this.appointmentText(data, {
-      title: "Cita confirmada",
-      intro: "Tu cita está confirmada. ¡Te esperamos!",
-      cardTitle: "Detalles de la cita",
-      closing: `Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar o cancelar la cita, avísanos cuanto antes.${cancel}`,
+      title: t("email.appointment.confirmed.title"),
+      intro: t("email.appointment.confirmed.intro"),
+      cardTitle: t("email.appointment.confirmed.cardTitleText"),
+      closing: `${t("email.appointment.confirmed.closing")}${cancel}`,
     });
   }
 
   private generateReminderText(data: AppointmentEmailData, hoursBefore: number): string {
     const soon = hoursBefore === 1;
     return this.appointmentText(data, {
-      title: "Recordatorio de cita",
-      intro: soon ? "Te recordamos que tu cita es dentro de 1 hora." : "Te recordamos tu cita de mañana.",
-      cardTitle: "Detalles de la cita",
-      closing: soon
-        ? "Si aún no has salido, es buen momento. ¡Hasta ahora!"
-        : "¡Nos vemos mañana! Recuerda llegar 5-10 minutos antes.",
+      title: t("email.appointment.reminder.title"),
+      intro: soon ? t("email.appointment.reminder.introSoon") : t("email.appointment.reminder.introTomorrow"),
+      cardTitle: t("email.appointment.confirmed.cardTitleText"),
+      closing: soon ? t("email.appointment.reminder.closingSoon") : t("email.appointment.reminder.closingTomorrow"),
     });
   }
 
   private generateCancellationText(data: AppointmentEmailData, reason?: string): string {
     return this.appointmentText(data, {
-      title: "Cita cancelada",
-      intro: "Tu cita ha sido cancelada. Estos eran sus datos:",
-      cardTitle: "Cita cancelada",
-      extraRows: reason ? [`Motivo: ${reason}`] : [],
+      title: t("email.appointment.cancelled.title"),
+      intro: t("email.appointment.cancelled.intro"),
+      cardTitle: t("email.appointment.cancelled.cardTitleText"),
+      extraRows: reason ? [`${t("email.appointment.rows.reason")}: ${reason}`] : [],
       closing: data.bookingUrl
-        ? `Sentimos las molestias. Reserva otra cita cuando te venga bien: ${data.bookingUrl}`
-        : "¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web.",
+        ? t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
+        : t("email.appointment.cancelled.closing"),
     });
   }
 
   private generateRescheduledText(data: AppointmentEmailData, oldDate: string, oldTime: string): string {
     return this.appointmentText(data, {
-      title: "Cita modificada",
-      intro: "Hemos cambiado tu cita. Estos son los nuevos datos:",
-      previous: `${displayDate(oldDate)} a las ${oldTime}`,
-      cardTitle: "Nueva cita",
-      closing: "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos.",
+      title: t("email.appointment.rescheduled.title"),
+      intro: t("email.appointment.rescheduled.intro"),
+      previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
+      cardTitle: t("email.appointment.rescheduled.cardTitleText"),
+      closing: t("email.appointment.rescheduled.closing"),
     });
   }
 
@@ -2213,9 +2231,9 @@ export class EmailService {
     }
     const salon = this.escapeHtml(data.salonName);
     const greeting = data.clientName
-      ? `Hola ${this.escapeHtml(data.clientName)},`
-      : "Hola,";
-    const subject = `¿Qué tal tu visita a ${data.salonName}?`;
+      ? t("email.greeting", { name: this.escapeHtml(data.clientName) })
+      : t("email.greetingNoName");
+    const subject = t("email.review.subject", { salon: data.salonName });
 
     const html = `
 <!DOCTYPE html>
@@ -2229,20 +2247,20 @@ export class EmailService {
           <div style="font-size:22px;font-weight:700;margin-bottom:16px;">${salon}</div>
           <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">${greeting}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
-            Gracias por tu visita (${this.escapeHtml(data.serviceName)}). ¿Nos cuentas qué tal fue?
-            Te llevará un minuto y nos ayuda mucho a mejorar.
+            ${t("email.review.thanks", { service: this.escapeHtml(data.serviceName) })}
+            ${t("email.review.minute")}
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#7c3aed;border-radius:8px;">
-              <a href="${this.escapeHtml(data.reviewUrl)}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Valorar mi visita</a>
+              <a href="${this.escapeHtml(data.reviewUrl)}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">${t("email.review.button")}</a>
             </td></tr>
           </table>
-          <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">El enlace caduca en 14 días.</p>
-          ${data.loyalty ? this.pointsBlockHtml(`Tienes ${this.pointsText(data.loyalty.balance)} en ${salon}.`, data.loyalty.expiryRule) : ""}
+          <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0 0 8px 0;">${t("email.review.expires")}</p>
+          ${data.loyalty ? this.pointsBlockHtml(t("email.points.have", { points: this.pointsText(data.loyalty.balance), salon }), data.loyalty.expiryRule) : ""}
           <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;">
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:0;">
-            Te escribimos de parte de ${salon} por tu visita reciente.
-            <a href="${this.escapeHtml(data.optOutUrl)}" style="color:#94a3b8;">No quiero recibir más peticiones de opinión</a>.
+            ${t("email.review.onBehalf", { salon })}
+            <a href="${this.escapeHtml(data.optOutUrl)}" style="color:#94a3b8;">${t("email.review.optOut")}</a>.
           </p>
         </td></tr>
       </table>
@@ -2252,21 +2270,21 @@ export class EmailService {
 </html>`.trim();
 
     const text = [
-      data.clientName ? `Hola ${data.clientName},` : "Hola,",
+      data.clientName ? t("email.greeting", { name: data.clientName }) : t("email.greetingNoName"),
       ``,
-      `Gracias por tu visita a ${data.salonName} (${data.serviceName}). ¿Nos cuentas qué tal fue? Te llevará un minuto:`,
+      t("email.review.thanksText", { salon: data.salonName, service: data.serviceName }),
       data.reviewUrl,
       ``,
-      `El enlace caduca en 14 días.`,
+      t("email.review.expires"),
       ...(data.loyalty
         ? [
             ``,
-            `Tienes ${this.pointsText(data.loyalty.balance)} en ${data.salonName}.`,
+            t("email.points.have", { points: this.pointsText(data.loyalty.balance), salon: data.salonName }),
             ...(data.loyalty.expiryRule ? [`${data.loyalty.expiryRule}.`] : []),
           ]
         : []),
       ``,
-      `Si no quieres recibir más peticiones de opinión: ${data.optOutUrl}`,
+      t("email.review.optOutText", { url: data.optOutUrl }),
     ].join("\n");
 
     // No List-Unsubscribe header: the generic one points at the staff
@@ -2505,14 +2523,15 @@ export class EmailService {
    */
   /** "1 punto", "120 puntos", "-30 puntos". */
   private pointsText(n: number): string {
-    return `${n.toLocaleString("es-ES")} ${Math.abs(n) === 1 ? "punto" : "puntos"}`;
+    const shown = { n: n.toLocaleString("es-ES") };
+    return Math.abs(n) === 1 ? t("email.points.one", shown) : t("email.points.other", shown);
   }
 
   /** The receipt's points lines: what the sale earned, the balance. */
   private salePointsLines(l: { pointsEarned: number; balance: number }): string[] {
     return [
-      ...(l.pointsEarned > 0 ? [`Puntos ganados con esta compra: ${this.pointsText(l.pointsEarned)}`] : []),
-      `Tu saldo de puntos: ${this.pointsText(l.balance)}`,
+      ...(l.pointsEarned > 0 ? [t("email.points.earned", { points: this.pointsText(l.pointsEarned) })] : []),
+      t("email.points.balance", { points: this.pointsText(l.balance) }),
     ];
   }
 
@@ -2543,8 +2562,8 @@ export class EmailService {
   }): Promise<{ success: boolean; id?: string; error?: string }> {
     const points = data.loyalty ? this.salePointsLines(data.loyalty) : [];
     const e = (v: unknown) => this.escapeHtml(v);
-    const subject = `${data.title} ${data.number} de ${data.salonName}`;
-    const greeting = data.recipientName ? `Hola ${e(data.recipientName)},` : "Hola,";
+    const subject = t("email.invoice.subject", { title: data.title, number: data.number, salon: data.salonName });
+    const greeting = data.recipientName ? t("email.greeting", { name: e(data.recipientName) }) : t("email.greetingNoName");
     const html = `
 <!DOCTYPE html>
 <html lang="es">
@@ -2557,21 +2576,21 @@ export class EmailService {
           <div style="font-size:22px;font-weight:700;margin-bottom:16px;">${e(data.salonName)}</div>
           <p style="font-size:16px;line-height:1.6;margin:0 0 16px 0;">${greeting}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 20px 0;">
-            Te enviamos la ${e(data.title.toLowerCase())} <strong>${e(data.number)}</strong>. La tienes adjunta en PDF.
+            ${t("email.invoice.attached", { title: e(data.title.toLowerCase()), number: `<strong>${e(data.number)}</strong>` })}
           </p>
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 24px 0;">
             <tr><td style="padding:16px 20px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
-                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">Número:</td>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;width:120px;">${t("email.invoice.number")}:</td>
                   <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">${e(data.number)}</td>
                 </tr>
                 <tr>
-                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Fecha:</td>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">${t("email.invoice.date")}:</td>
                   <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">${e(data.issueDate)}</td>
                 </tr>
                 <tr>
-                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">Total:</td>
+                  <td style="padding:4px 0;color:#6b7280;font-size:14px;">${t("email.invoice.total")}:</td>
                   <td style="padding:4px 0;color:#111827;font-size:14px;font-weight:500;">${e(data.total)}</td>
                 </tr>
               </table>
@@ -2579,7 +2598,7 @@ export class EmailService {
           </table>
           ${points.length ? this.pointsBlockHtml(points.map((l) => e(l)).join("<br>"), data.loyalty?.expiryRule ?? null) : ""}
           <p style="font-size:14px;line-height:1.6;margin:0;color:#475569;">
-            Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con ${e(data.salonName)}.
+            ${t("email.invoice.questions", { salon: e(data.salonName) })}
           </p>
         </td></tr>
       </table>
@@ -2588,16 +2607,16 @@ export class EmailService {
 </body>
 </html>`.trim();
     const text = [
-      data.recipientName ? `Hola ${data.recipientName},` : "Hola,",
+      data.recipientName ? t("email.greeting", { name: data.recipientName }) : t("email.greetingNoName"),
       "",
-      `Te enviamos la ${data.title.toLowerCase()} ${data.number} de ${data.salonName}. La tienes adjunta en PDF.`,
+      t("email.invoice.attachedText", { title: data.title.toLowerCase(), number: data.number, salon: data.salonName }),
       "",
-      `Número: ${data.number}`,
-      `Fecha: ${data.issueDate}`,
-      `Total: ${data.total}`,
+      `${t("email.invoice.number")}: ${data.number}`,
+      `${t("email.invoice.date")}: ${data.issueDate}`,
+      `${t("email.invoice.total")}: ${data.total}`,
       ...(points.length ? ["", ...points, ...(data.loyalty?.expiryRule ? [`${data.loyalty.expiryRule}.`] : [])] : []),
       "",
-      `Si tienes cualquier duda sobre esta factura, responde a este correo o ponte en contacto con ${data.salonName}.`,
+      t("email.invoice.questions", { salon: data.salonName }),
     ].join("\n");
     return this.sendEmail({
       to: data.to,
