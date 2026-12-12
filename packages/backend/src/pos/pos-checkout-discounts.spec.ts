@@ -53,6 +53,7 @@ function till(appointments: Row[], opts: { maxStaff?: number; invoiced?: string[
   const sales = saleTables();
   const db = (pending: { payments: Row[]; discounts: Row[]; updates: [string, Row][] }) => ({
     ...sales,
+    tenant: { findUnique: jest.fn(async () => ({ country: "ES" })) },
     payment: {
       create: jest.fn(async ({ data }: any) => {
         const row = { id: `pay${committed.payments.length + pending.payments.length + 1}`, ...data };

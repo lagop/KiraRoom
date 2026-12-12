@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import type Stripe from "stripe";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { PlatformStripeConfigService } from "../platform/platform-stripe-config.service";
+import { PLATFORM_BILLING_CURRENCY } from "../payments/charge-currency";
 import { recordSubscriptionInvoice } from "../payments/subscription-invoices";
 import { AuditLogService } from "./audit-log.service";
 import { consoleMonths } from "./platform-metrics";
@@ -131,7 +132,7 @@ export class SubscriptionBillingService {
       }),
       { collectedCents: 0, refundedCents: 0, netCents: 0, failedCount: 0 },
     );
-    return { mode, currency: "EUR", months: [...byMonth].reverse(), totals };
+    return { mode, currency: PLATFORM_BILLING_CURRENCY.toUpperCase(), months: [...byMonth].reverse(), totals };
   }
 
   /**

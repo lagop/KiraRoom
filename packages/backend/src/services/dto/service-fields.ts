@@ -1,4 +1,5 @@
 import { TransformFnParams } from "class-transformer";
+import { SUPPORTED_CURRENCIES } from "../../common/salon-currency";
 
 /**
  * Limits shared by the create and update bodies of a service.
@@ -17,8 +18,12 @@ export const SERVICE_LIMITS = {
   maxAdvanceDaysMax: 730,
 } as const;
 
-/** The only currency the app formats, invoices and charges. */
-export const SERVICE_CURRENCIES = ["EUR"] as const;
+/**
+ * The currencies a request may name: one per country with a pack. Which of
+ * them a given salon may store is its own country's, and ServicesService
+ * refuses the rest.
+ */
+export const SERVICE_CURRENCIES = SUPPORTED_CURRENCIES;
 
 /**
  * A number sent as text becomes that number. Prisma returns a Decimal

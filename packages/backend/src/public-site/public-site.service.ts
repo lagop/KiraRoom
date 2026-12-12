@@ -1,4 +1,5 @@
 import { PlatformStripeConfigService } from "../platform/platform-stripe-config.service";
+import { salonCurrency } from "../common/salon-currency";
 import { DEPOSIT_SERVICE_SELECT, onlinePaymentContextFor, withOnlinePayment } from "../payments/online-payment-context";
 import { GoneException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { Prisma, SubscriptionStatus } from "@prisma/client";
@@ -265,10 +266,11 @@ export class PublicSiteService {
         postalCode: tenant.postalCode,
         country: tenant.country,
       },
-      // Euros: the till, invoices, deposits and Stripe charge in euros, and
-      // the Moneda setting is gone (a salon that picked another one had its
-      // prices relabelled but still charged in euros).
-      currency: "EUR",
+      // The currency of the salon's country: what the till, invoices,
+      // deposits and Stripe charge in. Not `tenant.currency`: the Moneda
+      // setting is gone (a salon that picked another one had its prices
+      // relabelled but still charged in euros).
+      currency: salonCurrency(tenant),
       timezone: tenant.timezone,
       // Informational: nothing charges a fee or stops a cancellation.
       cancellationPolicy: tenant.cancellationPolicy?.trim() || null,

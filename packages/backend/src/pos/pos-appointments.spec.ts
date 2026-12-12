@@ -48,6 +48,7 @@ function till(appointments: Row[], opts: { loyalty?: Row; failUpdate?: boolean }
   const sales = saleTables();
   const db = (pending: { payments: Row[]; updates: [string, Row][] }) => ({
     ...sales,
+    tenant: { findUnique: jest.fn(async () => ({ country: "ES" })) },
     product: { updateMany: jest.fn(async () => ({ count: 0 })), findFirst: jest.fn(async () => ({ trackInventory: false })) },
     payment: {
       create: jest.fn(async ({ data }: any) => {

@@ -1,4 +1,5 @@
 import { BadRequestException, Controller, Post, Body, Headers, RawBodyRequest, Req, HttpCode, HttpException, HttpStatus, Logger, Optional } from "@nestjs/common";
+import { PLATFORM_BILLING_CURRENCY } from './charge-currency';
 import { recordChargeRefund, recordSubscriptionInvoice } from './subscription-invoices';
 import { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -783,7 +784,7 @@ export class WebhooksController {
         tenantName: tenant.name,
         amount: amountDue,
         // The Stripe invoice's own currency, not the salon's old Moneda setting.
-        currency: (invoice.currency || "eur").toUpperCase(),
+        currency: (invoice.currency || PLATFORM_BILLING_CURRENCY).toUpperCase(),
         retryDate,
         updatePaymentUrl: `${baseUrl.replace(/\/+$/, "")}/dashboard/billing` });
     } catch (err) {

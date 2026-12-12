@@ -21,7 +21,7 @@
  * so it is titled that way; with the NIF, "Factura".
  */
 
-import { formatMoneyCents } from "@kira/shared";
+import { DEFAULT_COUNTRY_PACK, formatMoneyCents } from "@kira/shared";
 
 export interface InvoiceLine {
   description: string;
@@ -203,7 +203,7 @@ export function parseRectificationNote(notes: string | null | undefined): { orig
 
 export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
   const { invoice, tenant } = input;
-  const currency = invoice.currency || "EUR";
+  const currency = invoice.currency || DEFAULT_COUNTRY_PACK.currency;
   const taxLabel = input.taxLabel || "IVA";
   const zone = input.timezone || DEFAULT_TIMEZONE;
   const kind: InvoiceKind = isRectifying(invoice)
@@ -301,7 +301,7 @@ export function discountLabel(
   discountPct: number,
   loyaltyCents: number,
   line: { unitPriceCents: number; quantity: number; taxRate?: number; taxIncluded?: boolean },
-  currency = "EUR",
+  currency = DEFAULT_COUNTRY_PACK.currency,
   promotion?: { cents: number; code: string | null },
 ): string {
   const pct = `Dto. ${discountPct.toLocaleString("es-ES", { maximumFractionDigits: 2 })} %`;

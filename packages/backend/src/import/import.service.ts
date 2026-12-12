@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException, Logger, Optional } from "@nestjs/common";
+import { salonCurrencyById } from "../common/salon-currency";
 import { PrismaService } from "../common/prisma/prisma.service";
 // @ts-ignore - papaparse lacks bundled types in some setups
 import * as Papa from "papaparse";
@@ -385,6 +386,7 @@ export class ImportService {
     let skipped = 0;
     const tally: Record<PreviewRow["status"], number> = { ok: 0, update: 0, duplicate: 0, invalid: 0, skip: 0 };
 
+    let salonCurrencyCached: string | undefined;
     for (let i = 0; i < rows.length; i++) {
       const { row, raw } = rows[i];
       const rowIndex = i + 2;
@@ -417,7 +419,7 @@ export class ImportService {
           updated++;
         } else {
           const service = await this.prisma.service.create({
-            data: { tenantId, name: row.name, ...data },
+            data: { tenantId, name: row.name, currency: (salonCurrencyCached ??= await salonCurrencyById(this.prisma, tenantId)), ...data },
             select: { id: true },
           });
           byName.set(key, service.id);

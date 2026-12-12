@@ -1,4 +1,5 @@
 import { formatMoneyCents } from "@kira/shared";
+import { salonCurrencyById } from "../common/salon-currency";
 import {
   Injectable,
   NotFoundException,
@@ -392,6 +393,7 @@ export class PaymentsService {
         clientId,
         appointmentId,
         amount,
+        currency: await salonCurrencyById(this.prisma, tenantId),
         type,
         method,
         status,

@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException, BadRequestException, Optional } from "@nestjs/common";
+import { salonCurrency } from "../common/salon-currency";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { OnboardingDetectorService } from "./onboarding-detector.service";
 import { ProductEventsService, PRODUCT_EVENTS } from "../common/telemetry/product-events.service";
@@ -193,7 +194,7 @@ export class OnboardingService {
       where: { id: tenantId },
       select: {
         id: true,
-        currency: true,
+        country: true,
         timezone: true,
         openingHours: true,
       },
@@ -223,7 +224,7 @@ export class OnboardingService {
 
     return {
       tenantId: tenant.id,
-      currency: tenant.currency || "EUR",
+      currency: salonCurrency(tenant),
       timezone: tenant.timezone || "Europe/Madrid",
       hasServices: services > 0,
       hasStaff: professionals > 0,
@@ -279,7 +280,7 @@ export class OnboardingService {
   }> {
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
-      select: { id: true, currency: true, timezone: true },
+      select: { id: true, country: true, timezone: true },
     });
     if (!tenant) {
       throw new NotFoundException("Tenant not found");
@@ -393,6 +394,7 @@ export class OnboardingService {
             name: s.name,
             duration: s.duration,
             price: s.price,
+            currency: salonCurrency(tenant),
             description: s.description,
             // "Manicura" is nails, "Corte de cabello" hair, as the importer
             // files them (columns.ts): always a value the enum has.
@@ -457,7 +459,7 @@ export class OnboardingService {
             status: "confirmed",
             paymentStatus: "pending",
             price: booking.service.price,
-            currency: tenant.currency || "EUR",
+            currency: salonCurrency(tenant),
             totalAmount: totalCents,
             amountDue: totalCents,
             // The service as booked (appointment-snapshot.ts).

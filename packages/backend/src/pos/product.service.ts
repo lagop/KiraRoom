@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import { salonCurrencyById, salonCurrencyOrRefuse } from '../common/salon-currency';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { CreateProductDto, UpdateProductDto } from './dto/pos.dto';
 import { CLIENT_POS_SELECT } from '../clients/client-select';
@@ -57,6 +58,7 @@ export class ProductService {
   // ============================================
 
   async createProduct(tenantId: string, dto: CreateProductDto) {
+    const currency = salonCurrencyOrRefuse(await salonCurrencyById(this.prisma, tenantId), dto.currency);
     return this.prisma.product
       .create({
       data: {
@@ -69,7 +71,7 @@ export class ProductService {
         subcategory: dto.subcategory,
         price: dto.price,
         costPrice: dto.costPrice,
-        currency: dto.currency || 'EUR',
+        currency,
         trackInventory: dto.trackInventory ?? true,
         quantity: dto.quantity ?? 0,
         lowStockAlert: dto.lowStockAlert ?? 5,
@@ -139,6 +141,7 @@ export class ProductService {
    */
   async updateProduct(tenantId: string, id: string, dto: UpdateProductDto) {
     const product = await this.getProduct(tenantId, id);
+    if (dto?.currency) salonCurrencyOrRefuse(await salonCurrencyById(this.prisma, tenantId), dto.currency);
 
     const data: Record<string, unknown> = {};
     for (const key of PRODUCT_FIELDS) {

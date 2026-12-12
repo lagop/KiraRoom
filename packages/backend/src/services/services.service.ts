@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { salonCurrencyById, salonCurrencyOrRefuse } from '../common/salon-currency';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { deleteServiceKeepingHistory } from '../common/prisma/history-deletes';
 import { CreateServiceDto, UpdateServiceDto } from './dto';
@@ -78,6 +79,7 @@ export class ServicesService {
 
   async create(tenantId: string, createServiceDto: CreateServiceDto) {
     this.assertPaymentSettings(createServiceDto);
+    const currency = salonCurrencyOrRefuse(await salonCurrencyById(this.prisma, tenantId), createServiceDto.currency);
     // `??`, not `||`: with `||` an explicit false fell through to the
     // default, so a service could never be created inactive or offline-only.
     return this.prisma.service.create({
@@ -88,7 +90,7 @@ export class ServicesService {
         category: createServiceDto.category,
         duration: createServiceDto.duration,
         price: createServiceDto.price,
-        currency: createServiceDto.currency || 'EUR',
+        currency,
         isActive: createServiceDto.isActive ?? true,
         requiresApproval: createServiceDto.requiresApproval ?? false,
         maxAdvanceBooking: createServiceDto.maxAdvanceBooking ?? 30,
@@ -187,6 +189,10 @@ export class ServicesService {
       depositPercentage: sent('depositPercentage'),
       allowPrepay: sent('allowPrepay') as boolean | null,
     });
+
+    if (updateServiceDto.currency) {
+      salonCurrencyOrRefuse(await salonCurrencyById(this.prisma, tenantId), updateServiceDto.currency);
+    }
 
     return this.prisma.service.update({
       where: { id, tenantId },

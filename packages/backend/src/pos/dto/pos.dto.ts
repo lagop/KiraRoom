@@ -1,4 +1,5 @@
 import { Type } from "class-transformer";
+import { SUPPORTED_CURRENCIES } from '../../common/salon-currency';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -302,7 +303,7 @@ export class CreateProductDto {
   @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(MAX_EUROS)
   costPrice?: number | null;
 
-  @IsOptional() @IsIn(["EUR"])
+  @IsOptional() @IsIn(SUPPORTED_CURRENCIES)
   currency?: string;
 
   @IsOptional() @IsBoolean()
@@ -369,7 +370,7 @@ export class UpdateProductDto {
   @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(MAX_EUROS)
   costPrice?: number | null;
 
-  @IsOptional() @IsIn(["EUR"])
+  @IsOptional() @IsIn(SUPPORTED_CURRENCIES)
   currency?: string;
 
   @IsOptional() @IsBoolean()

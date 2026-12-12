@@ -1,4 +1,5 @@
 import { PlatformStripeConfigService } from "../platform/platform-stripe-config.service";
+import { salonCurrency } from "../common/salon-currency";
 import { DEPOSIT_SERVICE_SELECT, onlinePaymentContextFor, withOnlinePayment } from "../payments/online-payment-context";
 import { GoneException, Injectable, NotFoundException, Logger, Optional } from "@nestjs/common";
 import { randomBytes } from "crypto";
@@ -291,8 +292,8 @@ export class WidgetService {
         // Shown, with acceptsBookings false, instead of the booking steps.
         phone: widget.tenant.phone,
         timezone: widget.tenant.timezone,
-        // Euros, as everything is charged (the Moneda setting is gone).
-        currency: "EUR",
+        // Its country's currency, as everything is charged (the Moneda setting is gone).
+        currency: salonCurrency(widget.tenant),
         language: widget.tenant.language,
         // The tax the prices below include (IVA, IGIC, IPSI): "IVA incluido".
         taxLabel: prices.taxLabel,

@@ -7,6 +7,7 @@ import {
   Logger,
   Optional,
 } from '@nestjs/common';
+import { salonCurrencyById } from '../common/salon-currency';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { randomUUID } from 'crypto';
 import { Prisma, UserRole } from '@prisma/client';
@@ -1044,6 +1045,7 @@ export class PosService {
         }
 
         let giftCardId: string | undefined;
+        const currency = await salonCurrencyById(tx, tenantId);
         for (const row of paymentRows) {
           const payment = await tx.payment.create({
             data: {
@@ -1051,7 +1053,7 @@ export class PosService {
               clientId: row.appointment?.clientId ?? finalClientId,
               ...(row.appointment ? { appointmentId: row.appointment.id } : {}),
               amount: row.amount,
-              currency: 'EUR',
+              currency,
               type: row.type as any,
               status: 'paid',
               method: row.method as any,

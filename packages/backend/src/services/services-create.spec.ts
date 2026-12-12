@@ -13,6 +13,7 @@ import { ServicesService } from "./services.service";
 function prismaSpy() {
   const calls: any[] = [];
   const prisma = {
+    tenant: { findUnique: async () => ({ country: "ES" }) },
     service: {
       create: async (args: any) => {
         calls.push(args);

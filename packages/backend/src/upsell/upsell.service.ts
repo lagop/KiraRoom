@@ -1,5 +1,6 @@
 ﻿import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
+import { salonCurrency } from '../common/salon-currency';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { publicPrice, publicPriceSettings } from '../common/public-price';
 
@@ -69,9 +70,10 @@ export class UpsellService {
     });
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
-      select: { fiscalSettings: true },
+      select: { fiscalSettings: true, country: true },
     });
     const prices = publicPriceSettings(tenant?.fiscalSettings);
+    const currency = salonCurrency(tenant);
 
     return services.map((s) => {
       const score = s.category === lastCategory ? 1.0 : 0.5;
@@ -85,7 +87,7 @@ export class UpsellService {
         duration: s.duration,
         price: publicPrice(s.price, prices),
         taxLabel: prices.taxLabel,
-        currency: 'EUR',
+        currency,
         reason,
         score,
       };

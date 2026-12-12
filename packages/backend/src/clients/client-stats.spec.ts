@@ -146,6 +146,7 @@ describe("payments recompute the client's figures", () => {
         update: jest.fn(async ({ data }: any) => ({ id: "pay1", clientId: "c1", amount: 4_000, ...data })),
         updateMany: jest.fn(async () => ({ count: 1 })),
       },
+      tenant: { findUnique: jest.fn(async () => ({ country: "ES" })) },
       refund: { create: jest.fn(async ({ data }: any) => ({ id: "r1", ...data })) },
       $queryRaw: jest.fn(async () => []),
     };

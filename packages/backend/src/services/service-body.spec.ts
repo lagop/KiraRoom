@@ -91,9 +91,9 @@ describe("POST /services body", () => {
     await expect(parse(CreateServiceDto, { ...VALID, price: 19.99 })).resolves.toBeDefined();
   });
 
-  it("only takes euros", async () => {
+  it("only takes a currency some country has", async () => {
     expect(await messages(CreateServiceDto, { ...VALID, currency: "XYZ" })).toContain(
-      "La única moneda disponible es EUR",
+      "Las monedas disponibles son: EUR",
     );
   });
 
