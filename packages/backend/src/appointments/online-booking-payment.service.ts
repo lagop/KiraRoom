@@ -18,6 +18,7 @@ import {
 import { clientEmailFilter, findClientIdByPhone, normalizeClientEmail } from '../clients/client-contact';
 import { deleteAppointmentRow } from './appointment-delete';
 import { appointmentCancelUrl } from './public-cancel-link';
+import { clientText as t } from '../translations/client-texts';
 import { moneyOfCatalogueCents, salonTaxBasis } from '../payments/appointment-charge';
 import { salonChargeCurrency, salonRecordCurrency } from '../payments/charge-currency';
 
@@ -197,9 +198,9 @@ export class OnlineBookingPaymentService {
     now: Date = new Date(),
   ): Promise<{ checkoutUrl: string; sessionId: string; holdUntil: Date }> {
     const stripe = this.platformStripe?.client();
-    if (!stripe) throw new ServiceUnavailableException('Los pagos online no están disponibles ahora mismo.');
+    if (!stripe) throw new ServiceUnavailableException(t('appointment.error.paymentsUnavailable'));
     const link = appointmentCancelUrl(appointment.id);
-    if (!link) throw new ServiceUnavailableException('Los pagos online no están disponibles ahora mismo.');
+    if (!link) throw new ServiceUnavailableException(t('appointment.error.paymentsUnavailable'));
 
     const metadata = {
       kind: BOOKING_KIND,
@@ -245,7 +246,7 @@ export class OnlineBookingPaymentService {
       };
     } catch (err) {
       this.logger.error(`Checkout for booking ${appointment.id} failed: ${redactStripe((err as Error).message ?? '')}`);
-      throw new ServiceUnavailableException('No se ha podido iniciar el pago. Inténtalo de nuevo en un momento.');
+      throw new ServiceUnavailableException(t('appointment.error.checkoutFailed'));
     }
   }
 
@@ -377,9 +378,9 @@ export class OnlineBookingPaymentService {
     }
     if (failed > 0) {
       await this.alerts()?.tellManagers(appointment.tenantId, {
-        title: "No se pudo devolver un pago online",
+        title: t('appointment.alert.refundFailedTitle'),
         message:
-          "Has cancelado una cita pagada online y Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos (o desde tu panel de Stripe) para que no se quede sin su dinero.",
+          t('appointment.alert.refundFailedMessage'),
         link: "/dashboard/payments",
         key: `refund-failed-${appointment.id}`,
       });
@@ -580,9 +581,9 @@ export class OnlineBookingPaymentService {
     } catch (err) {
       this.logger.error(`Refund of ${paymentIntent} failed, do it by hand: ${redactStripe((err as Error).message ?? '')}`);
       await this.alerts()?.tellManagers(session.metadata?.tenantId ?? '', {
-        title: "Un pago online no se pudo devolver",
+        title: t('appointment.alert.refundUnclaimedTitle'),
         message:
-          "Una clienta pagó una reserva que ya no existía y Stripe no ha podido devolverle el dinero. Devuélvelo a mano desde tu panel de Stripe.",
+          t('appointment.alert.refundUnclaimedMessage'),
         link: "/dashboard/settings/cobros-online",
         key: `refund-unclaimed-${session.id}`,
       });

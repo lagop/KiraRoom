@@ -9,6 +9,7 @@ import {
   Optional,
 } from "@nestjs/common";
 import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
+import { clientText as t } from "../translations/client-texts";
 import { salonHasSmsNotices } from "../notifications/sms-plan-gate";
 import { PrismaService } from "../common/prisma/prisma.service";
 import {
@@ -558,7 +559,7 @@ export class AppointmentsService {
         where: { id: professionalId, isActive: true },
         select: { tenantId: true },
       });
-      if (!professional) throw new NotFoundException("Profesional no encontrado");
+      if (!professional) throw new NotFoundException(t("appointment.error.professionalNotFound"));
       tenantId = professional.tenantId;
     } else {
       // "Any professional": the widget says which salon (and narrows the
@@ -569,16 +570,16 @@ export class AppointmentsService {
           where: { id: dto.widgetInstanceId },
           select: { tenantId: true, professionals: true },
         });
-        if (!widget) throw new NotFoundException("Widget no encontrado");
+        if (!widget) throw new NotFoundException(t("appointment.error.widgetNotFound"));
         tenantId = widget.tenantId;
         widgetProfessionals = widget.professionals ?? [];
       } else {
-        if (!dto.tenantId) throw new BadRequestException("Elige un profesional");
+        if (!dto.tenantId) throw new BadRequestException(t("appointment.error.chooseProfessional"));
         const tenant = await this.prisma.tenant.findFirst({
           where: { id: dto.tenantId, deletedAt: null },
           select: { id: true },
         });
-        if (!tenant) throw new NotFoundException("Salón no encontrado");
+        if (!tenant) throw new NotFoundException(t("appointment.error.salonNotFound"));
         tenantId = tenant.id;
       }
     }
@@ -608,16 +609,16 @@ export class AppointmentsService {
     await this.assertOnlineBookingReady(tenantId);
     await this.assertBookableOnline(tenantId, dto);
     const window = await this.onlineBookingWindow(tenantId, dto.serviceId);
-    if (!window) throw new NotFoundException("Servicio no encontrado");
+    if (!window) throw new NotFoundException(t("appointment.error.serviceNotFound"));
 
     const scheduledDay = String(dto.scheduledDate).slice(0, 10);
     const fit = this.fitsOnlineWindow(scheduledDay, dto.scheduledTime, window);
     if (fit === "too-soon") {
-      throw new ConflictException("Ese horario ya no se puede reservar online");
+      throw new ConflictException(t("appointment.error.tooSoonOnline"));
     }
     if (fit === "too-far") {
       throw new BadRequestException(
-        `Solo se puede reservar con ${window.maxHours / 24} días de antelación como máximo`,
+        t("appointment.error.tooFarOnline", { days: window.maxHours / 24 }),
       );
     }
 
@@ -642,7 +643,7 @@ export class AppointmentsService {
         let assigned: string;
         if (professionalId) {
           if (!(await this.isSlotFree(tenantId, date, professionalId, dto.serviceId, dto.scheduledTime))) {
-            throw new ConflictException("Ese horario ya no está disponible");
+            throw new ConflictException(t("appointment.error.slotTaken"));
           }
           assigned = professionalId;
         } else {
@@ -771,22 +772,22 @@ export class AppointmentsService {
           })
         : Promise.resolve(undefined),
     ]);
-    if (!service || !service.isActive) throw new NotFoundException("Servicio no encontrado");
+    if (!service || !service.isActive) throw new NotFoundException(t("appointment.error.serviceNotFound"));
     if (!service.isOnlineBookable) {
       throw new ForbiddenException({
         code: "SERVICE_NOT_BOOKABLE_ONLINE",
-        message: "Este servicio no se puede reservar online. Llama al salón para pedir cita.",
+        message: t("appointment.error.notBookableOnline"),
       });
     }
     if (professional !== undefined && !professional?.isActive) {
-      throw new NotFoundException("Profesional no encontrado");
+      throw new NotFoundException(t("appointment.error.professionalNotFound"));
     }
     // Attribution only, but never to another salon's widget.
-    if (widget === null) throw new NotFoundException("Widget no encontrado");
+    if (widget === null) throw new NotFoundException(t("appointment.error.widgetNotFound"));
     // The booking page only offers the professionals who perform the
     // service; a direct POST could name anyone.
     if (professionalId && !(await this.offersService(tenantId, professionalId, dto.serviceId))) {
-      throw new BadRequestException("Ese profesional no realiza este servicio. Elige otro profesional.");
+      throw new BadRequestException(t("appointment.error.professionalNotOffering"));
     }
   }
 
@@ -850,7 +851,7 @@ export class AppointmentsService {
       select: { id: true },
     });
     const window = service ? await this.onlineBookingWindow(tenantId, serviceId) : null;
-    if (!window) throw new NotFoundException("Servicio no encontrado");
+    if (!window) throw new NotFoundException(t("appointment.error.serviceNotFound"));
     const lastDay = new Intl.DateTimeFormat("en-CA", { timeZone: window.timeZone }).format(
       new Date(now + window.maxHours * 3_600_000),
     );
@@ -926,7 +927,7 @@ export class AppointmentsService {
     for (const candidate of candidates) {
       if (await this.isSlotFree(tenantId, date, candidate.id, serviceId, time)) return candidate.id;
     }
-    throw new ConflictException("Ese horario ya no está disponible");
+    throw new ConflictException(t("appointment.error.slotTaken"));
   }
 
   /**
@@ -1065,7 +1066,7 @@ export class AppointmentsService {
     if (isReadOnlyStatus(tenant?.subscriptionStatus) || tenant?.blockedAt) {
       throw new ForbiddenException({
         code: "SALON_NOT_ACCEPTING_BOOKINGS",
-        message: "Este salón no acepta reservas en este momento.",
+        message: t("appointment.error.salonNotAccepting"),
       });
     }
 
@@ -1075,14 +1076,14 @@ export class AppointmentsService {
       where: { id: createAppointmentDto.professionalId, tenantId: tenantId },
     });
     if (!professional) {
-      throw new NotFoundException("Profesional no encontrado");
+      throw new NotFoundException(t("appointment.error.professionalNotFound"));
     }
 
     const service = await db.service.findFirst({
       where: { id: createAppointmentDto.serviceId, tenantId: tenantId },
     });
     if (!service) {
-      throw new NotFoundException("Servicio no encontrado");
+      throw new NotFoundException(t("appointment.error.serviceNotFound"));
     }
 
     let clientId = createAppointmentDto.clientId;
@@ -1104,7 +1105,7 @@ export class AppointmentsService {
       where: { id: clientId, tenantId },
     });
     if (!client) {
-      throw new NotFoundException("Cliente no encontrado");
+      throw new NotFoundException(t("appointment.error.clientNotFound"));
     }
     // A client the salon blocked cannot book from its page, its widget or
     // the receptionist; the team can still book her from the panel. The
@@ -1112,7 +1113,7 @@ export class AppointmentsService {
     if (visit.online && client.status === "blocked") {
       throw new ForbiddenException({
         code: "ONLINE_BOOKING_NOT_AVAILABLE",
-        message: "No es posible reservar online; contacta con el salón.",
+        message: t("appointment.error.onlineNotAvailable"),
       });
     }
 
@@ -1386,7 +1387,7 @@ export class AppointmentsService {
     if (user.role === "staff") {
       const own = await this.ownProfessionalId(user);
       if (!own) {
-        throw new ForbiddenException("Tu usuario no está vinculado a ningún profesional del salón.");
+        throw new ForbiddenException(t("appointment.error.userNotLinked"));
       }
       professionalId = professionalId ?? own;
       const forColleague = [professionalId, ...requested.map((r) => r.professionalId)].some(
@@ -1398,11 +1399,11 @@ export class AppointmentsService {
           select: { allowProfessionalCrossBooking: true },
         });
         if (!tenant?.allowProfessionalCrossBooking) {
-          throw new ForbiddenException("Los profesionales solo pueden crear citas para sí mismos");
+          throw new ForbiddenException(t("appointment.error.staffOnlyOwn"));
         }
       }
     }
-    if (!professionalId) throw new BadRequestException("Elige un profesional");
+    if (!professionalId) throw new BadRequestException(t("appointment.error.chooseProfessional"));
     const rows = requested.map((r) => ({ ...r, professionalId: r.professionalId ?? professionalId! }));
 
     // Every id the visit points at is this salon's; durations for the timing.
@@ -1425,7 +1426,7 @@ export class AppointmentsService {
     const inactive = catalog.find((s: { isActive?: boolean }) => s.isActive === false);
     if (inactive) {
       throw new BadRequestException(
-        `El servicio "${inactive.name}" está desactivado. Actívalo en Servicios para poder reservarlo.`,
+        t("appointment.error.serviceInactive", { service: String(inactive.name) }),
       );
     }
     const timeZone = tenantRow?.timezone || "Europe/Madrid";
@@ -1833,7 +1834,7 @@ export class AppointmentsService {
     });
 
     if (!appointment) {
-      throw new NotFoundException("Cita no encontrada");
+      throw new NotFoundException(t("appointment.error.appointmentNotFound"));
     }
 
     // Validar que STAFF solo pueda ver sus propias citas
@@ -1844,7 +1845,7 @@ export class AppointmentsService {
       const servesIn =
         !!own && (appointment.services ?? []).some((s: any) => s.professionalId === own);
       if (!theirs && !(access === "read" && servesIn)) {
-        throw new NotFoundException("No tienes permiso para ver esta cita");
+        throw new NotFoundException(t("appointment.error.noPermissionView"));
       }
     }
 
@@ -1938,7 +1939,7 @@ export class AppointmentsService {
 
       if (!professional || appointment.professionalId !== professional.id) {
         throw new NotFoundException(
-          "No tienes permiso para modificar esta cita",
+          t("appointment.error.noPermissionEdit"),
         );
       }
     }
@@ -2027,7 +2028,7 @@ export class AppointmentsService {
     const done = rowEdit?.remove.find((r) => r.status === "completed");
     if (done) {
       throw new ConflictException(
-        `${done.service?.name ?? "Un servicio"} ya está completado: no se puede quitar de la cita.`,
+        t("appointment.error.serviceDoneNamed", { service: done.service?.name ?? t("appointment.error.aService") }),
       );
     }
     // A plain list. It was written as {"set": [...]}, which the panel
@@ -2111,7 +2112,7 @@ export class AppointmentsService {
       const others = [...rowsBefore, ...rowsAfter].some((r) => (r.professionalId ?? mine) !== mine);
       if (others) {
         throw new ForbiddenException(
-          "Esta cita la comparten varios profesionales: pide a la dirección del salón o a un encargado que la cambie.",
+          t("appointment.error.sharedChange"),
         );
       }
     }
@@ -2150,8 +2151,10 @@ export class AppointmentsService {
           const clash = clientDoubleBooked(after);
           if (clash && !clientDoubleBooked(before)) {
             const name = (rowId: string) =>
-              (rowsAfter.find((r) => r.id === rowId)?.service as { name?: string } | null)?.name ?? "otro servicio";
-            throw new ConflictException(`La clienta estaría a la vez en ${name(clash[0].id)} y ${name(clash[1].id)}.`);
+              (rowsAfter.find((r) => r.id === rowId)?.service as { name?: string } | null)?.name ?? t("appointment.error.otherService");
+            throw new ConflictException(
+              t("appointment.error.clientDoubleBooked", { first: name(clash[0].id), second: name(clash[1].id) }),
+            );
           }
           // The cleanup after the visit, on the service it now ends with.
           const cleanup = plannedCleanup(after, liveAfter);
@@ -2635,15 +2638,15 @@ export class AppointmentsService {
         services: { select: { professionalId: true, serviceId: true, status: true } },
       },
     });
-    if (!appointment) throw new NotFoundException("Cita no encontrada");
+    if (!appointment) throw new NotFoundException(t("appointment.error.appointmentNotFound"));
     if (!LIVE_APPOINTMENT_STATUSES.includes(appointment.status)) {
-      return { reassignable: false, reason: "La cita ya no está pendiente.", professionals: [] };
+      return { reassignable: false, reason: t("appointment.reason.notLive"), professionals: [] };
     }
     const rows = ((appointment.services ?? []) as any[]).filter((r) => r.status !== "cancelled");
     if (rows.some((r) => r.professionalId)) {
       return {
         reassignable: false,
-        reason: "Sus servicios tienen cada uno su profesional: cámbiala desde la agenda.",
+        reason: t("appointment.reason.rowsHaveProfessionals"),
         professionals: [],
       };
     }
@@ -2778,7 +2781,7 @@ export class AppointmentsService {
       throw new ConflictException({
         code: "AWAITING_ONLINE_PAYMENT",
         message:
-          "Esta reserva está esperando el pago online de la clienta: se confirma sola cuando paga. Si no la quieres, cancélala.",
+          t("appointment.error.awaitingOnlinePayment"),
         appointmentId: appointment.id,
       });
     }
@@ -2843,7 +2846,7 @@ export class AppointmentsService {
     throw new ConflictException({
       code: "CONSENT_REQUIRED",
       message:
-        "El cliente tiene que firmar los consentimientos de este servicio antes de seguir con la cita.",
+        t("appointment.error.consentRequired"),
       appointmentId: appointment.id,
       requiredConsents: required.map((f) => ({
         id: f.id,
@@ -3152,7 +3155,7 @@ export class AppointmentsService {
     // The controller already says so; checked here too, since a staff
     // member used this to mark their own appointments paid for any amount.
     if (user?.role !== "owner" && user?.role !== "admin") {
-      throw new ForbiddenException("Solo la dirección del salón o un encargado pueden corregir el pago de una cita.");
+      throw new ForbiddenException(t("appointment.error.paymentManagersOnly"));
     }
     const appointment = await this.findOne(user, id);
 
@@ -3163,7 +3166,7 @@ export class AppointmentsService {
     if (data.amountPaid > total) {
       const euros = (c: number) => `${(c / 100).toFixed(2).replace(".", ",")} €`;
       throw new BadRequestException(
-        `El importe pagado (${euros(data.amountPaid)}) no puede superar el total de la cita (${euros(total)}).`,
+        t("appointment.error.paidOverTotal", { paid: euros(data.amountPaid), total: euros(total) }),
       );
     }
     if (data.status === PaymentStatus.paid) assertVisitChargeable(appointment);
@@ -3209,10 +3212,10 @@ export class AppointmentsService {
     const staffOwn = await this.staffVisitCheck(user, visit);
     if (staffOwn) {
       if (input.scope !== "visit") {
-        throw new ForbiddenException("Mover solo un servicio de la visita es cosa de la dirección del salón o de un encargado.");
+        throw new ForbiddenException(t("appointment.error.moveOneManagersOnly"));
       }
       if (input.professionalId && input.professionalId !== staffOwn) {
-        throw new ForbiddenException("Solo puedes mover tus citas dentro de tu agenda.");
+        throw new ForbiddenException(t("appointment.error.ownAgendaOnly"));
       }
     }
     // A professional of this salon: a row that only waits (a colour setting) is
@@ -3223,10 +3226,10 @@ export class AppointmentsService {
         where: { id: input.professionalId, tenantId: user.tenantId },
         select: { id: true },
       });
-      if (!target) throw new NotFoundException("Profesional no encontrado");
+      if (!target) throw new NotFoundException(t("appointment.error.professionalNotFound"));
     }
     const dragged = visit.services.find((s) => s.id === serviceRowId);
-    if (!dragged) throw new NotFoundException("Servicio no encontrado en esta cita");
+    if (!dragged) throw new NotFoundException(t("appointment.error.serviceNotInVisit"));
     const newStart = new Date(dragged.start.getTime() + input.minutesDelta * 60_000);
     const after = planVisitMove(visit.services, serviceRowId, newStart, input.scope, input.professionalId);
     return this.applyVisit(user, visit, after);
@@ -3239,7 +3242,7 @@ export class AppointmentsService {
    * instead of the salon's clock, and checked nothing.
    */
   async retimeVisitService(user: any, serviceRowId: string, start: Date, end: Date) {
-    if (!(end > start)) throw new BadRequestException("El final tiene que ser después del inicio.");
+    if (!(end > start)) throw new BadRequestException(t("appointment.error.endAfterStart"));
     const visit = await this.loadVisit(user, serviceRowId);
     await this.staffVisitCheck(user, visit);
     return this.applyVisit(user, visit, planRetime(visit.services, serviceRowId, start, end));
@@ -3250,7 +3253,7 @@ export class AppointmentsService {
       where: { id: serviceRowId, appointment: { tenantId: user.tenantId } },
       select: { appointmentId: true },
     });
-    if (!row) throw new NotFoundException("Servicio no encontrado");
+    if (!row) throw new NotFoundException(t("appointment.error.serviceNotFound"));
     return this.loadVisitOf(user, row.appointmentId);
   }
 
@@ -3270,7 +3273,7 @@ export class AppointmentsService {
         },
       },
     });
-    if (!appointment) throw new NotFoundException("Cita no encontrada");
+    if (!appointment) throw new NotFoundException(t("appointment.error.appointmentNotFound"));
     const timeZone = (appointment as any).tenant?.timezone || "Europe/Madrid";
     const rows = (appointment as any).services as any[];
     // Each service's cleanup time, for the one the visit ends with (applyVisit).
@@ -3281,7 +3284,7 @@ export class AppointmentsService {
       timeZone,
     );
     const services = visitSchedule(start, appointment.professionalId, rows);
-    const names = new Map<string, string>(rows.map((r) => [r.id, r.service?.name ?? "otro servicio"]));
+    const names = new Map<string, string>(rows.map((r) => [r.id, r.service?.name ?? t("appointment.error.otherService")]));
     const processing = new Set<string>(rows.filter((r) => freesProfessional(r)).map((r) => r.id));
     return { appointment, timeZone, start, services, rows, names, processing, cleanup };
   }
@@ -3297,10 +3300,10 @@ export class AppointmentsService {
       where: { userId: user.id, tenantId: user.tenantId },
       select: { id: true },
     });
-    if (!own) throw new NotFoundException("No tienes permiso para modificar esta cita");
+    if (!own) throw new NotFoundException(t("appointment.error.noPermissionEdit"));
     if (!visit.services.every((s) => s.professionalId === own.id)) {
       throw new ForbiddenException(
-        "Esta cita la comparten varios profesionales: pide a la dirección del salón o a un encargado que la mueva.",
+        t("appointment.error.sharedMove"),
       );
     }
     return own.id;
@@ -3321,10 +3324,10 @@ export class AppointmentsService {
     appointmentId: string,
     serviceOrders: Array<{ serviceId: string; order: number }>,
   ) {
-    if (!Array.isArray(serviceOrders)) throw new BadRequestException("Lista de servicios no válida");
+    if (!Array.isArray(serviceOrders)) throw new BadRequestException(t("appointment.error.serviceListInvalid"));
     const visit = await this.loadVisitOf(user, appointmentId);
     await this.staffVisitCheck(user, visit);
-    if (visit.rows.length === 0) throw new BadRequestException("Esta cita no tiene servicios que ordenar");
+    if (visit.rows.length === 0) throw new BadRequestException(t("appointment.error.noServicesToOrder"));
 
     const taken = new Set<string>();
     const ordered: any[] = [];
@@ -3332,12 +3335,12 @@ export class AppointmentsService {
       const row =
         visit.rows.find((r) => !taken.has(r.id) && r.id === item?.serviceId) ??
         visit.rows.find((r) => !taken.has(r.id) && r.serviceId === item?.serviceId);
-      if (!row) throw new BadRequestException(`El servicio ${item?.serviceId} no está en esta cita`);
+      if (!row) throw new BadRequestException(t("appointment.error.serviceNotInAppointment", { service: String(item?.serviceId) }));
       taken.add(row.id);
       ordered.push(row);
     }
     if (ordered.length !== visit.rows.length) {
-      throw new BadRequestException("Faltan servicios de la cita en el nuevo orden");
+      throw new BadRequestException(t("appointment.error.servicesMissingInOrder"));
     }
 
     const byId = new Map(visit.services.map((s) => [s.id, s]));
@@ -3357,11 +3360,11 @@ export class AppointmentsService {
    * write an ISO instant into the appointment's "HH:MM" time.
    */
   async setVisitServiceMode(user: any, serviceRowId: string, isParallel: boolean) {
-    if (typeof isParallel !== "boolean") throw new BadRequestException("isParallel tiene que ser true o false");
+    if (typeof isParallel !== "boolean") throw new BadRequestException(t("appointment.error.isParallelBoolean"));
     const visit = await this.loadVisit(user, serviceRowId);
     await this.staffVisitCheck(user, visit);
     const row = visit.rows.find((r) => r.id === serviceRowId);
-    if (!row) throw new NotFoundException("Servicio no encontrado en esta cita");
+    if (!row) throw new NotFoundException(t("appointment.error.serviceNotInVisit"));
     if (!!row.isParallel === isParallel) return { appointmentId: visit.appointment.id, moved: 0 };
     const toggled = visit.services.map((s) => (s.id === serviceRowId ? { ...s, isParallel } : s));
     const after = layoutVisit(visitSpan(visit.services).start, toggled);
@@ -3378,7 +3381,7 @@ export class AppointmentsService {
    */
   async rescheduleVisit(user: any, appointmentId: string, day: string, time: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || minutesOf(time) === null) {
-      throw new BadRequestException("Fecha u hora no válida");
+      throw new BadRequestException(t("appointment.error.dateTimeInvalid"));
     }
     const appointment = await this.findOne(user, appointmentId);
     this.assertMovable(appointment.status, false);
@@ -3409,12 +3412,12 @@ export class AppointmentsService {
       (!startedMayChange && status === AppointmentStatus.in_progress)
     ) {
       const word: Record<string, string> = {
-        completed: "completada",
-        cancelled: "cancelada",
-        no_show: "marcada como no presentada",
-        in_progress: "en curso",
+        completed: t("appointment.status.completed"),
+        cancelled: t("appointment.status.cancelled"),
+        no_show: t("appointment.status.no_show"),
+        in_progress: t("appointment.status.in_progress"),
       };
-      throw new ConflictException(`Una cita ${word[status]} no se puede mover.`);
+      throw new ConflictException(t("appointment.error.notMovable", { status: String(word[status]) }));
     }
   }
 
@@ -3442,7 +3445,10 @@ export class AppointmentsService {
     const clash = clientDoubleBooked(after);
     if (clash && !clientDoubleBooked(visit.services)) {
       throw new ConflictException(
-        `La clienta estaría a la vez en ${visit.names.get(clash[0].id)} y ${visit.names.get(clash[1].id)}.`,
+        t("appointment.error.clientDoubleBooked", {
+          first: String(visit.names.get(clash[0].id)),
+          second: String(visit.names.get(clash[1].id)),
+        }),
       );
     }
     // The cleanup after the visit, on the service it now ends with.
@@ -3555,7 +3561,7 @@ export class AppointmentsService {
       // A payment recorded between the check and the delete.
       if (isForeignKeyViolation(error)) {
         throw new ConflictException(
-          "No se puede eliminar una cita con pagos registrados: forma parte de la contabilidad. Cancélala en su lugar.",
+          t("appointment.reason.deleteHasPayments"),
         );
       }
       throw error;
@@ -3595,7 +3601,7 @@ export class AppointmentsService {
     ];
     for (const [ids, count] of checks) {
       if (ids.length > 0 && (await count(ids)) !== ids.length) {
-        throw new NotFoundException("Servicio, profesional o cliente no encontrado en este salón");
+        throw new NotFoundException(t("appointment.error.notOfSalon"));
       }
     }
   }
@@ -3684,7 +3690,7 @@ export class AppointmentsService {
         where: { id: opts.widgetInstanceId, tenantId },
         select: { professionals: true },
       });
-      if (!widget) throw new NotFoundException("Widget no encontrado");
+      if (!widget) throw new NotFoundException(t("appointment.error.widgetNotFound"));
       if ((widget.professionals ?? []).length > 0) widgetOnly = new Set(widget.professionals);
     }
 

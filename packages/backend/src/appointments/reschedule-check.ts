@@ -10,6 +10,7 @@ import {
   workingWindowsFor,
 } from "./working-hours";
 import { salonInstant } from "./salon-time";
+import { clientText as t } from "../translations/client-texts";
 import { VISIT_ROW_ORDER, VISIT_ROW_SELECT, appointmentBusyBlocks } from "./visit-totals";
 import { timeOffProblem } from "../time-off/time-off-rules";
 import { timeOffBetween } from "../time-off/time-off-query";
@@ -116,28 +117,31 @@ export function rescheduleProblem(input: {
 }): string | null {
   const { startMinutes, durationMinutes } = input;
   const hours = !input.skipHours;
-  if (startMinutes === null) return "La hora no es válida.";
+  if (startMinutes === null) return t("appointment.reason.timeInvalid");
   if (hours && input.inPast) {
     return input.action === "create"
-      ? "No se puede crear una cita en un momento que ya ha pasado."
-      : "No se puede mover una cita a un momento que ya ha pasado.";
+      ? t("appointment.reason.pastCreate")
+      : t("appointment.reason.pastMove");
   }
-  if (startMinutes + durationMinutes > 24 * 60) return "La cita terminaría al día siguiente.";
+  if (startMinutes + durationMinutes > 24 * 60) return t("appointment.reason.endsNextDay");
   // Before the shifts: "Ana está de vacaciones" says more than "no trabaja".
   if (hours && input.timeOff) return input.timeOff;
   const salon = input.salonShifts;
-  if (hours && salon && salon.length === 0) return "El salón está cerrado ese día.";
+  if (hours && salon && salon.length === 0) return t("appointment.reason.salonClosed");
   const shifts = input.professionalShifts;
   if (hours && shifts && shifts.length === 0) {
-    return `${input.professionalName} no trabaja ese día.`;
+    return t("appointment.reason.notWorking", { professional: input.professionalName });
   }
   // Every shift is named, so with a split day the salon reads why 13:30 for
   // an hour was refused: "(10:00–14:00 y 17:00–20:00)".
   if (hours && shifts && !fitsInShifts(startMinutes, durationMinutes, shifts)) {
-    return `Está fuera del horario de ${input.professionalName} (${describeShifts(shifts)}).`;
+    return t("appointment.reason.outsideShift", {
+      professional: input.professionalName,
+      shifts: describeShifts(shifts),
+    });
   }
   if (hours && salon && !fitsInShifts(startMinutes, durationMinutes, salon)) {
-    return `Está fuera del horario del salón (${describeShifts(salon)}).`;
+    return t("appointment.reason.outsideSalon", { shifts: describeShifts(salon) });
   }
   // The professional is busy until the end of the visit plus its cleanup
   // (cleanupMinutes): it may not start inside another visit or the cleanup
@@ -154,15 +158,23 @@ export function rescheduleProblem(input: {
   // The visit itself on top of another one says the most; then a cleanup.
   const clash =
     clashes.find((o) => !o.cleanup && startOf(o)! < end) ?? clashes.find((o) => !o.cleanup) ?? clashes[0];
-  const who = clash.clientName ? ` con ${clash.clientName}` : "";
+  // With her name when we know it: each is a sentence of its own in the catalogue.
+  const professional = input.professionalName;
+  const client = clash.clientName;
   if (clash.cleanup) {
     const until = clock(Math.min(24 * 60 - 1, startOf(clash)! + clash.duration));
-    return `${input.professionalName} tiene tiempo de limpieza hasta las ${until} después de su cita${who}.`;
+    return client
+      ? t("appointment.reason.cleanupUntilWith", { professional, until, client })
+      : t("appointment.reason.cleanupUntil", { professional, until });
   }
   if (startOf(clash)! >= end) {
-    return `${input.professionalName} ya tiene una cita${who} a las ${clash.scheduledTime}: no quedarían los ${cleanup} min de limpieza después de esta.`;
+    return client
+      ? t("appointment.reason.noRoomForCleanupWith", { professional, client, time: clash.scheduledTime, minutes: cleanup })
+      : t("appointment.reason.noRoomForCleanup", { professional, time: clash.scheduledTime, minutes: cleanup });
   }
-  return `${input.professionalName} ya tiene una cita${who} a las ${clash.scheduledTime}.`;
+  return client
+    ? t("appointment.reason.busyWith", { professional, client, time: clash.scheduledTime })
+    : t("appointment.reason.busy", { professional, time: clash.scheduledTime });
 }
 
 const clock = clockOf;
@@ -277,7 +289,7 @@ async function scheduleCheckInput(
       select: { firstName: true, lastName: true, workingHours: true },
     }),
   ]);
-  if (!professional) throw new ConflictException("Ese profesional no existe en este salón.");
+  if (!professional) throw new ConflictException(t("appointment.error.professionalNotInSalon"));
 
   const timeZone = tenant?.timezone || "Europe/Madrid";
   const [others, timeOff] = await Promise.all([

@@ -1,5 +1,6 @@
 import { ConflictException } from "@nestjs/common";
 import { AppointmentStatus } from "@prisma/client";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Which status an appointment may move to from each status. The one table
@@ -49,12 +50,12 @@ export const APPOINTMENT_STATUS_TRANSITIONS: Readonly<
 
 /** How a status reads in a sentence ("una cita completada"). */
 const STATUS_WORD: Record<AppointmentStatus, string> = {
-  [AppointmentStatus.pending]: "pendiente",
-  [AppointmentStatus.confirmed]: "confirmada",
-  [AppointmentStatus.in_progress]: "en curso",
-  [AppointmentStatus.completed]: "completada",
-  [AppointmentStatus.cancelled]: "cancelada",
-  [AppointmentStatus.no_show]: "marcada como no presentada",
+  [AppointmentStatus.pending]: t("appointment.status.pending"),
+  [AppointmentStatus.confirmed]: t("appointment.status.confirmed"),
+  [AppointmentStatus.in_progress]: t("appointment.status.in_progress"),
+  [AppointmentStatus.completed]: t("appointment.status.completed"),
+  [AppointmentStatus.cancelled]: t("appointment.status.cancelled"),
+  [AppointmentStatus.no_show]: t("appointment.status.no_show"),
 };
 
 export function canTransition(from: AppointmentStatus, to: AppointmentStatus): boolean {
@@ -63,8 +64,8 @@ export function canTransition(from: AppointmentStatus, to: AppointmentStatus): b
 
 /** Why a change is refused, in the panel's language. */
 export function transitionRefusal(from: AppointmentStatus, to: AppointmentStatus): string {
-  if (from === to) return `La cita ya está ${STATUS_WORD[to]}.`;
-  return `Una cita ${STATUS_WORD[from]} no puede pasar a ${STATUS_WORD[to]}.`;
+  if (from === to) return t("appointment.reason.alreadyStatus", { status: STATUS_WORD[to] });
+  return t("appointment.reason.cannotTransition", { from: STATUS_WORD[from], to: STATUS_WORD[to] });
 }
 
 /** 409 with the reason, unless the table allows the change. */
@@ -82,7 +83,7 @@ export function assertTransition(from: AppointmentStatus, to: AppointmentStatus)
 export function concurrentChange(): ConflictException {
   return new ConflictException({
     code: "STATUS_CHANGED",
-    message: "La cita acaba de cambiar de estado. Recarga y vuelve a intentarlo.",
+    message: t("appointment.error.statusChanged"),
   });
 }
 

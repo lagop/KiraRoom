@@ -19,6 +19,7 @@ import {
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { AppointmentStatus } from '@prisma/client';
+import { clientText as t } from '../../translations/client-texts';
 
 export class AppointmentAddonDto {
   @IsUUID()
@@ -118,7 +119,7 @@ export class UpdateAppointmentDto {
    */
   @ApiPropertyOptional({ description: 'Location of the appointment (multi-location)' })
   @ValidateIf((o) => o.locationId !== undefined && o.locationId !== null && o.locationId !== '')
-  @IsUUID(undefined, { message: 'El local no es válido' })
+  @IsUUID(undefined, { message: t('appointment.form.locationInvalid') })
   locationId?: string | null;
 
   @ApiPropertyOptional({ description: 'Deposit required - admin/owner only' })

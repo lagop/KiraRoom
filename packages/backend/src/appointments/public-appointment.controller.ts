@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import { Public } from "../auth/decorators/public.decorator";
 import { AppointmentsService } from "./appointments.service";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * "Cancelar mi cita": the link in the confirmation email and SMS of an
@@ -24,7 +25,7 @@ export class PublicAppointmentController {
   @ApiOperation({ summary: "The appointment a cancel link is for, and whether it can still be cancelled online" })
   async describe(@Param("token") token: string) {
     const info = await this.appointments.describeCancelLink(token);
-    if (!info) throw new NotFoundException("Enlace no válido");
+    if (!info) throw new NotFoundException(t("appointment.error.linkInvalid"));
     return info;
   }
 
@@ -34,7 +35,7 @@ export class PublicAppointmentController {
   @ApiOperation({ summary: "The payment page of a booking still held for its payment, to pay it" })
   async pay(@Param("token") token: string) {
     const out = await this.appointments.payAgainFromLink(token);
-    if (!out) throw new GoneException("El tiempo para pagar ha terminado. Vuelve a reservar.");
+    if (!out) throw new GoneException(t("appointment.error.payTimeOver"));
     return out;
   }
 
@@ -44,7 +45,7 @@ export class PublicAppointmentController {
   @ApiOperation({ summary: "The client cancels her appointment from the link" })
   async cancel(@Param("token") token: string) {
     const info = await this.appointments.cancelFromLink(token);
-    if (!info) throw new NotFoundException("Enlace no válido");
+    if (!info) throw new NotFoundException(t("appointment.error.linkInvalid"));
     return info;
   }
 }
