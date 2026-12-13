@@ -1,19 +1,20 @@
 import { Transform, Type } from "class-transformer";
 import { IsBoolean, IsInt, IsOptional, Max, Min } from "class-validator";
+import { clientText as t } from "../../translations/client-texts";
 
 /** `?page=&limit=&isActive=`: a bad value is a 400, never a 500. */
 export class ListGiftCardsQueryDto {
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "page debe ser un número entero" })
-  @Min(1, { message: "page debe ser 1 o más" })
+  @IsInt({ message: t("giftcard.form.pageInteger") })
+  @Min(1, { message: t("giftcard.form.pageMin") })
   page?: number;
 
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "limit debe ser un número entero" })
-  @Min(1, { message: "limit debe ser 1 o más" })
-  @Max(100, { message: "limit no puede pasar de 100" })
+  @IsInt({ message: t("giftcard.form.limitInteger") })
+  @Min(1, { message: t("giftcard.form.limitMin") })
+  @Max(100, { message: t("giftcard.form.limitMax") })
   limit?: number;
 
   @IsOptional()
@@ -24,6 +25,6 @@ export class ListGiftCardsQueryDto {
         ? false
         : value,
   )
-  @IsBoolean({ message: "isActive debe ser true o false" })
+  @IsBoolean({ message: t("giftcard.form.isActiveBoolean") })
   isActive?: boolean;
 }

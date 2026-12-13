@@ -1,0 +1,520 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`gift card forms, message by message CreateGiftCardDto 1`] = `
+[
+  "expiresAt must be a valid ISO 8601 date string",
+  "initialAmount must be an integer number",
+  "initialAmount must not be greater than 1000000",
+  "initialAmount must not be less than 100",
+  "message must be a string",
+  "message must be shorter than or equal to 500 characters",
+  "purchasedById must be a UUID",
+  "recipientEmail must be an email",
+  "recipientEmail must be shorter than or equal to 254 characters",
+  "recipientId must be a UUID",
+  "recipientName must be a string",
+  "recipientName must be shorter than or equal to 120 characters",
+  "sendEmail must be a boolean value",
+]
+`;
+
+exports[`gift card forms, message by message ListGiftCardsQueryDto 1`] = `
+[
+  "isActive debe ser true o false",
+  "limit debe ser 1 o más",
+  "limit debe ser un número entero",
+  "limit no puede pasar de 100",
+  "page debe ser 1 o más",
+  "page debe ser un número entero",
+]
+`;
+
+exports[`gift card forms, message by message RedeemGiftCardDto 1`] = `
+[
+  "amount must be an integer number",
+  "amount must not be less than 1",
+  "giftCardId must be a UUID",
+  "note must be a string",
+  "note must be shorter than or equal to 500 characters",
+  "paymentId must be a UUID",
+]
+`;
+
+exports[`gift card forms, message by message UpdateGiftCardDto 1`] = `
+[
+  "expiresAt must be a valid ISO 8601 date string",
+  "isActive must be a boolean value",
+  "message must be a string",
+  "message must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`gift card forms, message by message the list's filters, one by one 1`] = `
+[
+  [
+    "a page that is no number",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+  [
+    "page zero",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+  [
+    "a limit that is no number",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+  [
+    "limit zero",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+  [
+    "a limit over the most",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+  [
+    "active that is neither yes nor no",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+  [
+    "nothing wrong",
+    [
+      "isActive debe ser true o false",
+      "limit debe ser 1 o más",
+      "limit debe ser un número entero",
+      "limit no puede pasar de 100",
+      "page debe ser 1 o más",
+      "page debe ser un número entero",
+    ],
+  ],
+]
+`;
+
+exports[`why a card cannot pay the amount, the code 1`] = `
+[
+  [
+    "no amount",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "cents with decimals",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "more than the most a card holds",
+    {
+      "error": "Bad Request",
+      "message": "El importe no puede pasar de 10.000 €",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a code no card has",
+    {
+      "error": "Not Found",
+      "message": "Tarjeta regalo no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "no code at all",
+    {
+      "error": "Not Found",
+      "message": "Tarjeta regalo no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a card that is not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Tarjeta regalo no encontrada",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a card cannot pay the card as it stands 1`] = `
+[
+  [
+    "no balance",
+    {
+      "error": "Bad Request",
+      "message": "La tarjeta regalo no tiene saldo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "expired",
+    {
+      "error": "Bad Request",
+      "message": "La tarjeta regalo ha caducado",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "switched off",
+    {
+      "error": "Bad Request",
+      "message": "La tarjeta regalo no está activa",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "less than the amount",
+    {
+      "error": "Bad Request",
+      "message": "Saldo insuficiente en la tarjeta regalo: quedan 12,50 €",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "it changed under the till",
+    {
+      "error": "Conflict",
+      "message": "La tarjeta regalo acaba de cambiar; inténtalo de nuevo",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a card cannot pay the panel's own redeem 1`] = `
+[
+  [
+    "a payment of another salon",
+    {
+      "error": "Not Found",
+      "message": "Pago no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a card of another salon",
+    {
+      "error": "Not Found",
+      "message": "Tarjeta regalo no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a spent card",
+    {
+      "error": "Bad Request",
+      "message": "La tarjeta regalo no tiene saldo",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why a refund cannot go back to a card each reason 1`] = `
+[
+  [
+    "no amount",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no payment named",
+    {
+      "error": "Bad Request",
+      "message": "Falta el pago cuya devolución vuelve a la tarjeta regalo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a card that is not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Tarjeta regalo no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a card gone after the lock",
+    {
+      "error": "Not Found",
+      "message": "Tarjeta regalo no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a payment that took nothing from it",
+    {
+      "error": "Bad Request",
+      "message": "Este pago no tiene nada que devolver a la tarjeta regalo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "all of it given back before",
+    {
+      "error": "Bad Request",
+      "message": "Este pago no tiene nada que devolver a la tarjeta regalo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "more than the payment took",
+    {
+      "error": "Bad Request",
+      "message": "Solo se pueden devolver 12,50 € a la tarjeta regalo por este pago",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expired card",
+    {
+      "error": "Bad Request",
+      "message": "La tarjeta regalo ha caducado: devuelve el importe por otro medio",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a card switched off with money on it",
+    {
+      "error": "Bad Request",
+      "message": "La tarjeta regalo no está activa: devuelve el importe por otro medio",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a card off because it was spent",
+    "nothing refused",
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why issuing or selling a card is refused at the till 1`] = `
+[
+  [
+    "no payment behind the sale",
+    {
+      "error": "Bad Request",
+      "message": "Falta el pago con el que se vende la tarjeta regalo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no amount",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expiry already past",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de caducidad no puede ser anterior a hoy",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why issuing or selling a card is refused from the panel 1`] = `
+[
+  [
+    "an amount with half a cent",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no amount",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an amount that is no number",
+    {
+      "error": "Bad Request",
+      "message": "El importe debe ser un número entero de céntimos mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "more than the most a card holds",
+    {
+      "error": "Bad Request",
+      "message": "El importe no puede pasar de 10.000 €",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a buyer of another salon",
+    {
+      "error": "Not Found",
+      "message": "Clienta no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a recipient of another salon",
+    {
+      "error": "Not Found",
+      "message": "Clienta no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "an expiry that is no date",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de caducidad no es válida",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expiry day that does not exist",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de caducidad no es válida",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expiry already past",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de caducidad no puede ser anterior a hoy",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why reading or changing a card is refused a card that is not this salon's 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Tarjeta regalo no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Tarjeta regalo no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Tarjeta regalo no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Tarjeta regalo no encontrada",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why reading or changing a card is refused switching a card back on, a new expiry 1`] = `
+[
+  [
+    "a spent card",
+    {
+      "error": "Bad Request",
+      "message": "No se puede reactivar una tarjeta regalo agotada",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expired card",
+    {
+      "error": "Bad Request",
+      "message": "No se puede reactivar una tarjeta regalo caducada: cambia antes la fecha de caducidad",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expiry that is no date",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de caducidad no es válida",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an expiry already past",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de caducidad no puede ser anterior a hoy",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;

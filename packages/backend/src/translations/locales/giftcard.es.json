@@ -1,0 +1,32 @@
+{
+  "form": {
+    "pageInteger": "page debe ser un número entero",
+    "pageMin": "page debe ser 1 o más",
+    "limitInteger": "limit debe ser un número entero",
+    "limitMin": "limit debe ser 1 o más",
+    "limitMax": "limit no puede pasar de 100",
+    "isActiveBoolean": "isActive debe ser true o false"
+  },
+  "error": {
+    "expiryInvalid": "La fecha de caducidad no es válida",
+    "expiryPast": "La fecha de caducidad no puede ser anterior a hoy",
+    "amountInteger": "El importe debe ser un número entero de céntimos mayor que 0",
+    "amountMax": "El importe no puede pasar de 10.000 €",
+    "clientNotFound": "Clienta no encontrada",
+    "salePaymentMissing": "Falta el pago con el que se vende la tarjeta regalo",
+    "notFound": "Tarjeta regalo no encontrada",
+    "reactivateSpent": "No se puede reactivar una tarjeta regalo agotada",
+    "reactivateExpired": "No se puede reactivar una tarjeta regalo caducada: cambia antes la fecha de caducidad",
+    "noBalance": "La tarjeta regalo no tiene saldo",
+    "expired": "La tarjeta regalo ha caducado",
+    "inactive": "La tarjeta regalo no está activa",
+    "insufficientBalance": "Saldo insuficiente en la tarjeta regalo: quedan {balance}",
+    "justChanged": "La tarjeta regalo acaba de cambiar; inténtalo de nuevo",
+    "refundPaymentMissing": "Falta el pago cuya devolución vuelve a la tarjeta regalo",
+    "nothingToRefund": "Este pago no tiene nada que devolver a la tarjeta regalo",
+    "refundOverPaid": "Solo se pueden devolver {amount} a la tarjeta regalo por este pago",
+    "expiredRefundOtherWay": "La tarjeta regalo ha caducado: devuelve el importe por otro medio",
+    "inactiveRefundOtherWay": "La tarjeta regalo no está activa: devuelve el importe por otro medio",
+    "paymentNotFound": "Pago no encontrado"
+  }
+}

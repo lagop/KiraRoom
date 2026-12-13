@@ -1,0 +1,26 @@
+{
+  "form": {
+    "rejectReason": "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada"
+  },
+  "reason": {
+    "offensive": "Insultos o contenido ofensivo",
+    "personalData": "Datos personales",
+    "offTopic": "No habla del servicio",
+    "spam": "Spam o duplicada",
+    "legacyUnspecified": "Sin motivo (anterior)"
+  },
+  "error": {
+    "statusInvalid": "status no válido",
+    "notFound": "Reseña no encontrada",
+    "notAnsweredYet": "La clienta todavía no ha respondido",
+    "rejectReasonRequired": "Para rechazar u ocultar una reseña elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada.",
+    "placeIdInvalid": "El Place ID no parece válido: es un código como ChIJN1t_tDeuEmsRUsoyG83frY4.",
+    "googleLinkInvalid": "El enlace tiene que ser de Google: https://g.page/r/..., https://maps.app.goo.gl/..., https://search.google.com/local/writereview?... o https://www.google.es/maps/...",
+    "whatsappNotConnected": "Conecta el WhatsApp del salón en Ajustes → WhatsApp antes de enviar la plantilla.",
+    "templateNotAccepted": "Meta no ha aceptado la plantilla: {error}",
+    "linkExpired": "El enlace ha caducado",
+    "alreadySubmitted": "Ya nos enviaste tu opinión. ¡Gracias!",
+    "ratingRange": "La valoración va de 1 a 5",
+    "linkInvalid": "Enlace no válido"
+  }
+}

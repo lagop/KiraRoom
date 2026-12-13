@@ -17,6 +17,7 @@ import {
   Min,
 } from "class-validator";
 import { PromotionType } from "@prisma/client";
+import { clientText as t } from "../../translations/client-texts";
 
 /** A code is typed at the till and goes in a URL (`/promotions/validate/:code`): no spaces. */
 const CODE = /^\S+$/;
@@ -36,7 +37,7 @@ export class CreatePromotionDto {
   @IsOptional() @IsString() @MaxLength(2000)
   description?: string | null;
 
-  @IsString() @MaxLength(50) @Matches(CODE, { message: "El código no puede tener espacios." })
+  @IsString() @MaxLength(50) @Matches(CODE, { message: t("promotion.form.codeNoSpaces") })
   code!: string;
 
   @IsEnum(PromotionType)

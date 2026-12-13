@@ -20,6 +20,7 @@ import {
 } from "./loyalty.dto";
 import { expiryRun, graceAfterChange } from "./loyalty-expiry";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { clientText as t } from "../translations/client-texts";
 
 type TxType = "earn" | "redeem" | "reversal" | "redeem_reversal" | "welcome" | "adjust" | "expire";
 
@@ -175,7 +176,7 @@ export class LoyaltyService {
 
   private async requireProgram(tenantId: string) {
     const program = await this.prisma.loyaltyProgram.findFirst({ where: { tenantId } });
-    if (!program) throw new NotFoundException("El salón aún no ha configurado su programa de fidelización");
+    if (!program) throw new NotFoundException(t("loyalty.error.programNotConfigured"));
     return program;
   }
 
@@ -226,7 +227,7 @@ export class LoyaltyService {
       dto.maxRedemptions < reward.currentRedemptions
     ) {
       throw new BadRequestException(
-        `Ya se ha canjeado ${reward.currentRedemptions} veces: el límite no puede ser menor.`,
+        t("loyalty.error.redeemedAboveLimit", { count: reward.currentRedemptions }),
       );
     }
     return this.prisma.loyaltyReward.update({
@@ -283,7 +284,7 @@ export class LoyaltyService {
     const reward = await this.prisma.loyaltyReward.findFirst({
       where: { id, program: { tenantId } },
     });
-    if (!reward) throw new NotFoundException("Recompensa no encontrada");
+    if (!reward) throw new NotFoundException(t("loyalty.error.rewardNotFound"));
     return reward;
   }
 
@@ -294,18 +295,18 @@ export class LoyaltyService {
   private async checkProduct(tenantId: string, type: string, productId: string | null | undefined, required: boolean) {
     if (type !== "product") return;
     if (!productId) {
-      if (required) throw new BadRequestException("Elige el producto que regala la recompensa");
+      if (required) throw new BadRequestException(t("loyalty.error.productRequired"));
       return;
     }
     const product = await this.prisma.product.findFirst({ where: { id: productId, tenantId }, select: { id: true } });
-    if (!product) throw new BadRequestException("Ese producto no es de este salón");
+    if (!product) throw new BadRequestException(t("loyalty.error.productNotOwn"));
   }
 
   private async checkFreeService(tenantId: string, type: string, serviceId?: string | null) {
     if (type !== "free_service") return;
-    if (!serviceId) throw new BadRequestException("Elige el servicio que regala la recompensa");
+    if (!serviceId) throw new BadRequestException(t("loyalty.error.serviceRequired"));
     const service = await this.prisma.service.findFirst({ where: { id: serviceId, tenantId } });
-    if (!service) throw new BadRequestException("Ese servicio no es de este salón");
+    if (!service) throw new BadRequestException(t("loyalty.error.serviceNotOwn"));
   }
 
   /**
@@ -326,7 +327,7 @@ export class LoyaltyService {
       });
     } catch (err) {
       // (programId, name) is unique: a second "Oro" used to be a 500.
-      if (isDuplicate(err)) throw new ConflictException(`Ya hay un nivel llamado «${dto.name}». Elige otro nombre.`);
+      if (isDuplicate(err)) throw new ConflictException(t("loyalty.error.tierNameTaken", { name: String(dto.name) }));
       throw err;
     }
     await this.retierProgram(program.id);
@@ -336,7 +337,7 @@ export class LoyaltyService {
   /** Edits a level; members move up to what it now reaches, never down. */
   async updateTier(tenantId: string, id: string, dto: UpdateLoyaltyTierDto) {
     const tier = await this.prisma.loyaltyTier.findFirst({ where: { id, program: { tenantId } } });
-    if (!tier) throw new NotFoundException("Nivel no encontrado");
+    if (!tier) throw new NotFoundException(t("loyalty.error.tierNotFound"));
     let updated;
     try {
       updated = await this.prisma.loyaltyTier.update({
@@ -344,7 +345,7 @@ export class LoyaltyService {
         data: { name: dto.name, minPoints: dto.minPoints, pointsMultiplier: dto.pointsMultiplier },
       });
     } catch (err) {
-      if (isDuplicate(err)) throw new ConflictException(`Ya hay un nivel llamado «${dto.name}». Elige otro nombre.`);
+      if (isDuplicate(err)) throw new ConflictException(t("loyalty.error.tierNameTaken", { name: String(dto.name) }));
       throw err;
     }
     await this.retierProgram(tier.programId);
@@ -357,7 +358,7 @@ export class LoyaltyService {
    */
   async deleteTier(tenantId: string, id: string) {
     const tier = await this.prisma.loyaltyTier.findFirst({ where: { id, program: { tenantId } } });
-    if (!tier) throw new NotFoundException("Nivel no encontrado");
+    if (!tier) throw new NotFoundException(t("loyalty.error.tierNotFound"));
     await this.prisma.loyaltyTier.delete({ where: { id } });
     await this.retierProgram(tier.programId);
     return { ok: true };
@@ -441,10 +442,10 @@ export class LoyaltyService {
   ) {
     const program = await this.prisma.loyaltyProgram.findFirst({ where: { tenantId } });
     if (!program || !program.isActive) {
-      throw new BadRequestException("El programa de fidelización no está activo");
+      throw new BadRequestException(t("loyalty.error.programInactive"));
     }
     const client = await this.prisma.client.findFirst({ where: { id: clientId, tenantId }, select: { id: true } });
-    if (!client) throw new NotFoundException("Cliente no encontrado");
+    if (!client) throw new NotFoundException(t("loyalty.error.clientNotFound"));
     return this.enrollInProgram(tenantId, program, clientId, via, actorId);
   }
 
@@ -489,7 +490,7 @@ export class LoyaltyService {
   /** The loyalty block of a client's file (and of the till). */
   async clientSummary(tenantId: string, clientId: string) {
     const client = await this.prisma.client.findFirst({ where: { id: clientId, tenantId }, select: { id: true } });
-    if (!client) throw new NotFoundException("Cliente no encontrado");
+    if (!client) throw new NotFoundException(t("loyalty.error.clientNotFound"));
     const program = await this.prisma.loyaltyProgram.findFirst({
       where: { tenantId },
       include: { rewards: { where: { isActive: true }, orderBy: { pointsCost: "asc" } } },
@@ -546,7 +547,7 @@ export class LoyaltyService {
     const member = await this.prisma.loyaltyMember.findFirst({
       where: { id: memberId, program: { tenantId } },
     });
-    if (!member) throw new NotFoundException("Socio no encontrado");
+    if (!member) throw new NotFoundException(t("loyalty.error.memberNotFound"));
     await this.applyChange(tenantId, member.programId, member.id, member.clientId, {
       type: "adjust",
       points: dto.points,
@@ -733,8 +734,8 @@ export class LoyaltyService {
       select: { points: true, metadata: true },
     });
     return {
-      points: rows.reduce((s, t) => s - t.points, 0),
-      cents: rows.reduce((s, t) => s + Number((t.metadata as any)?.refundCents ?? 0), 0),
+      points: rows.reduce((s, row) => s - row.points, 0),
+      cents: rows.reduce((s, row) => s + Number((row.metadata as any)?.refundCents ?? 0), 0),
     };
   }
 
@@ -955,7 +956,7 @@ export class LoyaltyService {
       },
       data: { currentRedemptions: { increment: 1 } },
     });
-    if (count !== 1) throw new BadRequestException("Esta recompensa ya no está disponible");
+    if (count !== 1) throw new BadRequestException(t("loyalty.error.rewardUnavailable"));
     try {
       await this.applyChange(tenantId, program.id, member.id, args.clientId as string, {
         type: "redeem",
@@ -1016,38 +1017,38 @@ export class LoyaltyService {
     tenantId: string,
     args: { clientId?: string | null; rewardId: string; items: SaleItem[]; subtotalCents: number },
   ) {
-    if (!args.clientId) throw new BadRequestException("Elige el cliente para canjear sus puntos");
+    if (!args.clientId) throw new BadRequestException(t("loyalty.error.clientRequired"));
     const program = await this.activeProgram(tenantId);
-    if (!program) throw new BadRequestException("El programa de fidelización no está activo");
+    if (!program) throw new BadRequestException(t("loyalty.error.programInactive"));
     const member = await this.prisma.loyaltyMember.findUnique({
       where: { clientId_programId: { clientId: args.clientId, programId: program.id } },
     });
-    if (!member) throw new BadRequestException("El cliente no es socio del programa de fidelización");
+    if (!member) throw new BadRequestException(t("loyalty.error.notMember"));
     const reward = await this.prisma.loyaltyReward.findFirst({
       where: { id: args.rewardId, programId: program.id, isActive: true },
     });
-    if (!reward) throw new NotFoundException("Recompensa no encontrada o desactivada");
+    if (!reward) throw new NotFoundException(t("loyalty.error.rewardNotFoundOrOff"));
     // A negative balance (a refund took back points already spent) is a
     // debt: her next visits pay it off before she can redeem again.
     if (member.currentPoints < 0) {
       throw new BadRequestException(
-        `Tiene un saldo de puntos negativo (${member.currentPoints}): no puede canjear hasta recuperarlo con sus próximas visitas`,
+        t("loyalty.error.negativeBalance", { points: member.currentPoints }),
       );
     }
     if (reward.expiresAt && reward.expiresAt.getTime() < Date.now()) {
-      throw new BadRequestException("Esta recompensa ha caducado");
+      throw new BadRequestException(t("loyalty.error.rewardExpired"));
     }
     if (reward.maxRedemptions != null && reward.currentRedemptions >= reward.maxRedemptions) {
-      throw new BadRequestException("Esta recompensa ya no está disponible");
+      throw new BadRequestException(t("loyalty.error.rewardUnavailable"));
     }
     if (member.currentPoints < program.minPointsRedemption) {
       throw new BadRequestException(
-        `Hacen falta al menos ${program.minPointsRedemption} puntos para canjear (tiene ${member.currentPoints})`,
+        t("loyalty.error.belowMinimum", { min: program.minPointsRedemption, points: member.currentPoints }),
       );
     }
     if (member.currentPoints < reward.pointsCost) {
       throw new BadRequestException(
-        `Puntos insuficientes: la recompensa cuesta ${reward.pointsCost} y tiene ${member.currentPoints}`,
+        t("loyalty.error.notEnoughForReward", { cost: reward.pointsCost, points: member.currentPoints }),
       );
     }
     const discountCents = this.discountFor(reward, args.items, args.subtotalCents);
@@ -1098,7 +1099,7 @@ export class LoyaltyService {
     } else if (reward.type === "free_service") {
       const index = this.rewardLineIndex(reward, items);
       if (index === null) {
-        throw new BadRequestException(`"${reward.name}" regala un servicio que no está en el ticket`);
+        throw new BadRequestException(t("loyalty.error.freeServiceNotInTicket", { name: reward.name }));
       }
       discount = items[index].price;
     }
@@ -1413,7 +1414,7 @@ export class LoyaltyService {
           const m = await tx.loyaltyMember.findUnique({ where: { id: memberId }, select: { currentPoints: true } });
           const balance = m?.currentPoints ?? 0;
           if (-points > balance) {
-            throw new BadRequestException(`Puntos insuficientes (tiene ${balance})`);
+            throw new BadRequestException(t("loyalty.error.notEnoughPointsBalance", { balance }));
           }
         }
         await tx.loyaltyTransaction.create({
@@ -1449,7 +1450,7 @@ export class LoyaltyService {
         // the same points at once cannot both succeed. Only a reversal may
         // leave the balance below zero.
         if (points < 0 && !mayGoNegative && updated.currentPoints < 0) {
-          throw new BadRequestException("Puntos insuficientes");
+          throw new BadRequestException(t("loyalty.error.notEnoughPoints"));
         }
 
         // The client record carries a copy that campaigns and lists read.

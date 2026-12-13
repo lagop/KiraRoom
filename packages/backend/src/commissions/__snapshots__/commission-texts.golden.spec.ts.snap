@@ -1,0 +1,253 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`commission forms, message by message CommissionPayoutsQueryDto 1`] = `
+[
+  "limit must be a number conforming to the specified constraints",
+  "limit must not be greater than 500",
+  "limit must not be less than 1",
+  "professionalId must be a UUID",
+]
+`;
+
+exports[`commission forms, message by message CommissionPeriodQueryDto 1`] = `
+[
+  "Indica la fecha de fin como AAAA-MM-DD.",
+  "Indica la fecha de inicio como AAAA-MM-DD.",
+  "endDate must be a string",
+  "startDate must be a string",
+]
+`;
+
+exports[`commission forms, message by message CommissionSummaryQueryDto 1`] = `
+[
+  "Indica la fecha como AAAA-MM-DD.",
+  "upTo must be a string",
+]
+`;
+
+exports[`commission forms, message by message PayCommissionDto 1`] = `
+[
+  "appointmentIds must be an array",
+  "appointmentIds must contain no more than 1000 elements",
+  "each value in appointmentIds must be a UUID",
+  "endDate must be a Date instance",
+  "expectedAmount must be a number conforming to the specified constraints",
+  "expectedAmount must not be greater than 100000000",
+  "expectedAmount must not be less than -100000000",
+  "startDate must be a Date instance",
+]
+`;
+
+exports[`commission forms, message by message UpdateCommissionSettingsDto 1`] = `
+[
+  "base must be one of the following values: net, gross",
+  "defaultRate must be a number conforming to the specified constraints",
+  "defaultRate must not be greater than 100",
+  "defaultRate must not be less than 0",
+  "productDefaultRate must be a number conforming to the specified constraints",
+  "productDefaultRate must not be greater than 100",
+  "productDefaultRate must not be less than 0",
+]
+`;
+
+exports[`commission forms, message by message the days of a summary and of a report 1`] = `
+[
+  [
+    "pay up to: not a day",
+    [
+      "Indica la fecha como AAAA-MM-DD.",
+      "upTo must be a string",
+    ],
+  ],
+  [
+    "pay up to: a day",
+    [
+      "Indica la fecha como AAAA-MM-DD.",
+      "upTo must be a string",
+    ],
+  ],
+  [
+    "a report with no start",
+    [
+      "Indica la fecha de fin como AAAA-MM-DD.",
+      "Indica la fecha de inicio como AAAA-MM-DD.",
+      "endDate must be a string",
+      "startDate must be a string",
+    ],
+  ],
+  [
+    "a report with no end",
+    [
+      "Indica la fecha de fin como AAAA-MM-DD.",
+      "Indica la fecha de inicio como AAAA-MM-DD.",
+      "endDate must be a string",
+      "startDate must be a string",
+    ],
+  ],
+  [
+    "a report",
+    [
+      "Indica la fecha de fin como AAAA-MM-DD.",
+      "Indica la fecha de inicio como AAAA-MM-DD.",
+      "endDate must be a string",
+      "startDate must be a string",
+    ],
+  ],
+]
+`;
+
+exports[`why a report or a statement is refused days that are no days 1`] = `
+[
+  [
+    "a report with no start",
+    {
+      "error": "Bad Request",
+      "message": "Indica las fechas de inicio y fin del periodo (AAAA-MM-DD).",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a report with no end",
+    {
+      "error": "Bad Request",
+      "message": "Indica las fechas de inicio y fin del periodo (AAAA-MM-DD).",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "its CSV",
+    {
+      "error": "Bad Request",
+      "message": "Indica las fechas de inicio y fin del periodo (AAAA-MM-DD).",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a statement",
+    {
+      "error": "Bad Request",
+      "message": "Indica las fechas de inicio y fin del periodo (AAAA-MM-DD).",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why a summary or a payout is refused a professional of another salon, a day that is no day 1`] = `
+[
+  [
+    "her summary",
+    {
+      "error": "Not Found",
+      "message": "Profesional no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "paying her",
+    {
+      "error": "Not Found",
+      "message": "Profesional no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "her statement",
+    {
+      "error": "Not Found",
+      "message": "Profesional no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "pay up to: not a day",
+    {
+      "error": "Bad Request",
+      "message": "Indica la fecha «Pagar hasta» como AAAA-MM-DD.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "pay up to: a day that does not exist",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a summary or a payout is refused undoing a payout 1`] = `
+[
+  [
+    "not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Pago no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "undone already",
+    {
+      "error": "Conflict",
+      "message": "Este pago ya se ha deshecho.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "gone meanwhile",
+    {
+      "error": "Conflict",
+      "message": "Este pago ya se ha deshecho.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "not her latest",
+    {
+      "error": "Conflict",
+      "message": "Solo se puede deshacer el último pago de cada profesional. Deshaz primero los posteriores.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`why a summary or a payout is refused what is pending changed since the dialog showed it 1`] = `
+[
+  [
+    "nothing pending now",
+    {
+      "error": "Conflict",
+      "message": "Lo pendiente ha cambiado desde que abriste el aviso: ahora es 0,00 €. No se ha pagado nada. Revísalo y vuelve a pagar.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "a refund adjustment since",
+    {
+      "error": "Conflict",
+      "message": "Lo pendiente ha cambiado desde que abriste el aviso: ahora es -12,34 €. No se ha pagado nada. Revísalo y vuelve a pagar.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "thousands pending now",
+    {
+      "error": "Conflict",
+      "message": "Lo pendiente ha cambiado desde que abriste el aviso: ahora es 1234,56 €. No se ha pagado nada. Revísalo y vuelve a pagar.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "an item paid by someone else meanwhile",
+    {
+      "error": "Conflict",
+      "message": "Lo pendiente ha cambiado mientras se pagaba. No se ha pagado nada. Recarga y vuelve a pagar.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "nothing pending, nothing expected",
+    "nothing refused",
+  ],
+]
+`;

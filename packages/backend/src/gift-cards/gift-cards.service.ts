@@ -21,6 +21,7 @@ import {
   safeTimeZone,
 } from "./gift-card-expiry";
 import { buildGiftCardEmail, formatEuros } from "./gift-card-email";
+import { clientText as t } from "../translations/client-texts";
 
 export interface ListGiftCardsParams {
   page?: number;
@@ -138,20 +139,20 @@ export class GiftCardsService {
     if (requested === null) return null;
     const day = requested === undefined ? defaultExpiryDay(timeZone) : parseExpiryDay(requested);
     if (!day) {
-      throw new BadRequestException("La fecha de caducidad no es válida");
+      throw new BadRequestException(t("giftcard.error.expiryInvalid"));
     }
     if (isPastDay(day, timeZone)) {
-      throw new BadRequestException("La fecha de caducidad no puede ser anterior a hoy");
+      throw new BadRequestException(t("giftcard.error.expiryPast"));
     }
     return endOfSalonDay(day, timeZone);
   }
 
   private checkAmount(amountCents: number) {
     if (!Number.isInteger(amountCents) || amountCents < 1) {
-      throw new BadRequestException("El importe debe ser un número entero de céntimos mayor que 0");
+      throw new BadRequestException(t("giftcard.error.amountInteger"));
     }
     if (amountCents > MAX_AMOUNT_CENTS) {
-      throw new BadRequestException("El importe no puede pasar de 10.000 €");
+      throw new BadRequestException(t("giftcard.error.amountMax"));
     }
   }
 
@@ -166,7 +167,7 @@ export class GiftCardsService {
     // salon would hang a foreign client on the card).
     for (const clientId of [input.purchasedById, input.recipientId]) {
       if (clientId && !(await tx.client.findFirst({ where: { id: clientId, tenantId: input.tenantId }, select: { id: true } }))) {
-        throw new NotFoundException("Clienta no encontrada");
+        throw new NotFoundException(t("giftcard.error.clientNotFound"));
       }
     }
     const timeZone = await this.timeZoneOf(tx, input.tenantId);
@@ -206,7 +207,7 @@ export class GiftCardsService {
    */
   async sellInTx(tx: Tx, input: SellInTxInput): Promise<GiftCardMovementResult> {
     if (!input.paymentId) {
-      throw new BadRequestException("Falta el pago con el que se vende la tarjeta regalo");
+      throw new BadRequestException(t("giftcard.error.salePaymentMissing"));
     }
     return this.issueInTx(tx, { ...input, note: "Tarjeta regalo vendida" });
   }
@@ -322,10 +323,10 @@ export class GiftCardsService {
       include: { transactions: { orderBy: { createdAt: "desc" } } },
     });
     if (!card) {
-      throw new NotFoundException("Tarjeta regalo no encontrada");
+      throw new NotFoundException(t("giftcard.error.notFound"));
     }
     const userIds = [
-      ...new Set(card.transactions.map((t) => t.createdById).filter((v): v is string => !!v)),
+      ...new Set(card.transactions.map((m) => m.createdById).filter((v): v is string => !!v)),
     ];
     const users = userIds.length
       ? await this.prisma.user.findMany({
@@ -337,9 +338,9 @@ export class GiftCardsService {
     const timeZone = await this.timeZoneOf(this.prisma, tenantId);
     return {
       ...this.present(card, timeZone),
-      transactions: card.transactions.map((t) => ({
-        ...t,
-        createdByName: t.createdById ? names.get(t.createdById) ?? null : null,
+      transactions: card.transactions.map((m) => ({
+        ...m,
+        createdByName: m.createdById ? names.get(m.createdById) ?? null : null,
       })),
     };
   }
@@ -350,7 +351,7 @@ export class GiftCardsService {
       where: { tenantId, code: normalizeGiftCardCode(code) },
     });
     if (!card) {
-      throw new NotFoundException("Tarjeta regalo no encontrada");
+      throw new NotFoundException(t("giftcard.error.notFound"));
     }
     const timeZone = await this.timeZoneOf(this.prisma, tenantId);
     return this.present(card, timeZone);
@@ -361,7 +362,7 @@ export class GiftCardsService {
   async update(tenantId: string, id: string, dto: UpdateGiftCardDto) {
     const card = await this.prisma.giftCard.findFirst({ where: { id, tenantId } });
     if (!card) {
-      throw new NotFoundException("Tarjeta regalo no encontrada");
+      throw new NotFoundException(t("giftcard.error.notFound"));
     }
     const timeZone = await this.timeZoneOf(this.prisma, tenantId);
     const expiresAt =
@@ -369,11 +370,11 @@ export class GiftCardsService {
 
     if (dto.isActive === true && !card.isActive) {
       if (card.currentBalance <= 0) {
-        throw new BadRequestException("No se puede reactivar una tarjeta regalo agotada");
+        throw new BadRequestException(t("giftcard.error.reactivateSpent"));
       }
       if (expiresAt && expiresAt.getTime() < Date.now()) {
         throw new BadRequestException(
-          "No se puede reactivar una tarjeta regalo caducada: cambia antes la fecha de caducidad",
+          t("giftcard.error.reactivateExpired"),
         );
       }
     }
@@ -393,7 +394,7 @@ export class GiftCardsService {
   async remove(tenantId: string, id: string) {
     const card = await this.prisma.giftCard.findFirst({ where: { id, tenantId } });
     if (!card) {
-      throw new NotFoundException("Tarjeta regalo no encontrada");
+      throw new NotFoundException(t("giftcard.error.notFound"));
     }
     const updated = card.isActive
       ? await this.prisma.giftCard.update({ where: { id: card.id }, data: { isActive: false } })
@@ -407,21 +408,21 @@ export class GiftCardsService {
   /** Why a card cannot pay `amountCents` now, in the words the till shows. */
   private refusal(card: GiftCard, amountCents: number, now: Date): BadRequestException | ConflictException {
     if (card.currentBalance <= 0) {
-      return new BadRequestException("La tarjeta regalo no tiene saldo");
+      return new BadRequestException(t("giftcard.error.noBalance"));
     }
     if (card.expiresAt && card.expiresAt.getTime() < now.getTime()) {
-      return new BadRequestException("La tarjeta regalo ha caducado");
+      return new BadRequestException(t("giftcard.error.expired"));
     }
     if (!card.isActive) {
-      return new BadRequestException("La tarjeta regalo no está activa");
+      return new BadRequestException(t("giftcard.error.inactive"));
     }
     if (card.currentBalance < amountCents) {
       return new BadRequestException(
-        `Saldo insuficiente en la tarjeta regalo: quedan ${formatEuros(card.currentBalance)}`,
+        t("giftcard.error.insufficientBalance", { balance: formatEuros(card.currentBalance) }),
       );
     }
     // It could pay a moment ago: another change got there first.
-    return new ConflictException("La tarjeta regalo acaba de cambiar; inténtalo de nuevo");
+    return new ConflictException(t("giftcard.error.justChanged"));
   }
 
   /**
@@ -443,7 +444,7 @@ export class GiftCardsService {
             select: { id: true },
           })
         : null;
-      if (!found) throw new NotFoundException("Tarjeta regalo no encontrada");
+      if (!found) throw new NotFoundException(t("giftcard.error.notFound"));
       id = found.id;
     }
 
@@ -461,7 +462,7 @@ export class GiftCardsService {
 
     // Our UPDATE holds the row lock until the caller commits, so this reads our own balance.
     const card = await tx.giftCard.findFirst({ where: { id, tenantId: input.tenantId } });
-    if (!card) throw new NotFoundException("Tarjeta regalo no encontrada");
+    if (!card) throw new NotFoundException(t("giftcard.error.notFound"));
     if (count !== 1) throw this.refusal(card, input.amountCents, now);
 
     const transaction = await tx.giftCardTransaction.create({
@@ -486,19 +487,19 @@ export class GiftCardsService {
   async refundToCard(tx: Tx, input: RefundToCardInput): Promise<GiftCardMovementResult> {
     this.checkAmount(input.amountCents);
     if (!input.paymentId) {
-      throw new BadRequestException("Falta el pago cuya devolución vuelve a la tarjeta regalo");
+      throw new BadRequestException(t("giftcard.error.refundPaymentMissing"));
     }
     // Serialise refunds of the same card so two cannot both pass the check below.
     const locked = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "gift_cards"
       WHERE "id" = ${input.giftCardId} AND "tenantId" = ${input.tenantId}
       FOR UPDATE`;
-    if (!locked.length) throw new NotFoundException("Tarjeta regalo no encontrada");
+    if (!locked.length) throw new NotFoundException(t("giftcard.error.notFound"));
 
     const card = await tx.giftCard.findFirst({
       where: { id: input.giftCardId, tenantId: input.tenantId },
     });
-    if (!card) throw new NotFoundException("Tarjeta regalo no encontrada");
+    if (!card) throw new NotFoundException(t("giftcard.error.notFound"));
 
     const movements = await tx.giftCardTransaction.groupBy({
       by: ["type"],
@@ -512,21 +513,21 @@ export class GiftCardsService {
     const sum = (type: string) => movements.find((m) => m.type === type)?._sum.amount ?? 0;
     const refundable = sum("applied") - sum("refunded");
     if (refundable <= 0) {
-      throw new BadRequestException("Este pago no tiene nada que devolver a la tarjeta regalo");
+      throw new BadRequestException(t("giftcard.error.nothingToRefund"));
     }
     if (input.amountCents > refundable) {
       throw new BadRequestException(
-        `Solo se pueden devolver ${formatEuros(refundable)} a la tarjeta regalo por este pago`,
+        t("giftcard.error.refundOverPaid", { amount: formatEuros(refundable) }),
       );
     }
     if (card.expiresAt && card.expiresAt.getTime() < Date.now()) {
-      throw new BadRequestException("La tarjeta regalo ha caducado: devuelve el importe por otro medio");
+      throw new BadRequestException(t("giftcard.error.expiredRefundOtherWay"));
     }
     // A card the salon switched off while it still had money stays off. One
     // that is off only because it was spent (cards used to switch themselves
     // off at 0) works again with the money back.
     if (!card.isActive && card.currentBalance > 0) {
-      throw new BadRequestException("La tarjeta regalo no está activa: devuelve el importe por otro medio");
+      throw new BadRequestException(t("giftcard.error.inactiveRefundOtherWay"));
     }
 
     const updated = await tx.giftCard.update({
@@ -555,7 +556,7 @@ export class GiftCardsService {
     const { card } = await this.prisma.$transaction(async (tx) => {
       // A payment of this salon, if one is given.
       if (dto.paymentId && !(await tx.payment.findFirst({ where: { id: dto.paymentId, tenantId }, select: { id: true } }))) {
-        throw new NotFoundException("Pago no encontrado");
+        throw new NotFoundException(t("giftcard.error.paymentNotFound"));
       }
       return this.redeemInTx(tx, {
         tenantId,

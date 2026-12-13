@@ -18,6 +18,11 @@ import esClientfile from "./locales/clientfile.es.json";
 import esConsent from "./locales/consent.es.json";
 import esOnboarding from "./locales/onboarding.es.json";
 import esLocation from "./locales/location.es.json";
+import esLoyalty from "./locales/loyalty.es.json";
+import esGiftcard from "./locales/giftcard.es.json";
+import esPromotion from "./locales/promotion.es.json";
+import esCommission from "./locales/commission.es.json";
+import esReview from "./locales/review.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -72,6 +77,16 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // answers with when something is typed wrong or the test booking is refused.
   // location.es.json, under `location.`: what the salon's locations answer
   // with, the reasons a professional cannot be booked at one included.
+  // loyalty.es.json, under `loyalty.`: what the loyalty programme, its rewards,
+  // its levels and a redemption at the till answer with.
+  // giftcard.es.json, under `giftcard.`: what issuing, selling, redeeming and
+  // refunding a gift card answer with.
+  // promotion.es.json, under `promotion.`: what a promotion answers with, the
+  // reasons a code cannot be used at the till included.
+  // commission.es.json, under `commission.`: what commissions, their payouts
+  // and their reports answer with.
+  // review.es.json, under `review.`: what reviews answer with (the public
+  // review link included) and the reasons a review can be rejected for.
   es: {
     ...esClient,
     owner: esOwner,
@@ -92,6 +107,11 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     consent: esConsent,
     onboarding: esOnboarding,
     location: esLocation,
+    loyalty: esLoyalty,
+    giftcard: esGiftcard,
+    promotion: esPromotion,
+    commission: esCommission,
+    review: esReview,
   },
 };
 

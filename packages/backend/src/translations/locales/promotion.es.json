@@ -1,0 +1,29 @@
+{
+  "form": {
+    "codeNoSpaces": "El código no puede tener espacios."
+  },
+  "reason": {
+    "notActive": "La promoción ya no está activa.",
+    "notForTill": "Esta promoción no se puede aplicar en caja: solo las de porcentaje o importe fijo.",
+    "notStarted": "La promoción todavía no ha empezado.",
+    "ended": "La promoción ha terminado.",
+    "maxUsesReached": "La promoción ya ha llegado a su máximo de usos.",
+    "codeInvalid": "El código no es válido."
+  },
+  "error": {
+    "belowMinimumOrder": "El importe mínimo para usar la promoción es {minimum} y el ticket suma {total}.",
+    "noneOfItsServices": "La promoción solo vale para algunos servicios y no hay ninguno de ellos en este ticket.",
+    "nothingToApplyTo": "No hay nada en el ticket a lo que aplicar la promoción.",
+    "perClientNeedsClient": "Esta promoción tiene un límite de usos por clienta: elige a la clienta para aplicarla.",
+    "perClientUsedUp": "Esta clienta ya ha usado la promoción las veces permitidas.",
+    "justReachedMaxUses": "La promoción acaba de llegar a su máximo de usos: cobra sin ella.",
+    "justSwitchedOff": "La promoción ya no está activa: cobra sin ella.",
+    "justChanged": "La promoción acaba de cambiar. Vuelve a aplicar el código.",
+    "percentOverHundred": "Un descuento en porcentaje no puede pasar del 100 %.",
+    "serviceNotOwn": "Alguno de los servicios elegidos no es de tu salón.",
+    "codeOfDeleted": "Ese código ya se usó en una promoción que eliminaste: elige otro.",
+    "codeTaken": "Ya tienes una promoción con ese código.",
+    "notFound": "Promoción no encontrada",
+    "usedByCampaign": "La promoción se usa en la campaña «{campaign}», que está activa. Desactiva la campaña o quítale la promoción antes de eliminarla."
+  }
+}

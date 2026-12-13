@@ -1,0 +1,791 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`loyalty forms, message by message AdjustPointsDto 1`] = `
+[
+  "points must be an integer number",
+  "points must not be greater than 1000000",
+  "points must not be less than -1000000",
+  "points should not be equal to 0",
+  "reason must be a string",
+  "reason must be shorter than or equal to 300 characters",
+]
+`;
+
+exports[`loyalty forms, message by message EnrollMemberDto 1`] = `
+[
+  "clientId must be a UUID",
+]
+`;
+
+exports[`loyalty forms, message by message LoyaltyProgramSettingsDto 1`] = `
+[
+  "allowSelfEnroll must be a boolean value",
+  "autoEnroll must be a boolean value",
+  "description must be a string",
+  "description must be shorter than or equal to 1000 characters",
+  "earnMode must be one of the following values: per_euro, per_visit",
+  "isActive must be a boolean value",
+  "minPointsRedemption must be an integer number",
+  "minPointsRedemption must not be greater than 1000000",
+  "minPointsRedemption must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 120 characters",
+  "pointsExpirationDays must be an integer number",
+  "pointsExpirationDays must not be greater than 1825",
+  "pointsExpirationDays must not be less than 30",
+  "pointsPerEuro must be an integer number",
+  "pointsPerEuro must not be greater than 1000",
+  "pointsPerEuro must not be less than 0",
+  "pointsPerVisit must be an integer number",
+  "pointsPerVisit must not be greater than 100000",
+  "pointsPerVisit must not be less than 0",
+  "showPointsInReviewEmail must be a boolean value",
+  "welcomePoints must be an integer number",
+  "welcomePoints must not be greater than 1000000",
+  "welcomePoints must not be less than 0",
+]
+`;
+
+exports[`loyalty forms, message by message LoyaltyRewardDto 1`] = `
+[
+  "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+  "description must be a string",
+  "description must be shorter than or equal to 1000 characters",
+  "discountAmount must be an integer number",
+  "discountAmount must not be greater than 10000000",
+  "discountAmount must not be less than 0",
+  "discountPercent must be an integer number",
+  "discountPercent must not be greater than 100",
+  "discountPercent must not be less than 0",
+  "expiresAt must be a valid ISO 8601 date string",
+  "freeServiceId must be a UUID",
+  "isActive must be a boolean value",
+  "maxRedemptions must be an integer number",
+  "maxRedemptions must not be greater than 1000000",
+  "maxRedemptions must not be less than 1",
+  "name must be a string",
+  "name must be shorter than or equal to 120 characters",
+  "pointsCost must be an integer number",
+  "pointsCost must not be greater than 1000000",
+  "pointsCost must not be less than 1",
+  "productId must be a UUID",
+  "type must be one of the following values: discount, free_service, product, voucher",
+]
+`;
+
+exports[`loyalty forms, message by message LoyaltyTierDto 1`] = `
+[
+  "minPoints must be an integer number",
+  "minPoints must not be greater than 100000000",
+  "minPoints must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 60 characters",
+  "pointsMultiplier must be a number conforming to the specified constraints",
+  "pointsMultiplier must not be greater than 10",
+  "pointsMultiplier must not be less than 1",
+]
+`;
+
+exports[`loyalty forms, message by message UpdateLoyaltyRewardDto 1`] = `
+[
+  "Un descuento es un porcentaje o un importe fijo, no los dos.",
+  "description must be a string",
+  "description must be shorter than or equal to 1000 characters",
+  "discountAmount must be an integer number",
+  "discountAmount must not be greater than 10000000",
+  "discountAmount must not be less than 0",
+  "discountPercent must be an integer number",
+  "discountPercent must not be greater than 100",
+  "discountPercent must not be less than 0",
+  "expiresAt must be a valid ISO 8601 date string",
+  "freeServiceId must be a UUID",
+  "isActive must be a boolean value",
+  "maxRedemptions must be an integer number",
+  "maxRedemptions must not be greater than 1000000",
+  "maxRedemptions must not be less than 1",
+  "name must be a string",
+  "name must be shorter than or equal to 120 characters",
+  "pointsCost must be an integer number",
+  "pointsCost must not be greater than 1000000",
+  "pointsCost must not be less than 1",
+  "productId must be a UUID",
+  "type must be one of the following values: discount, free_service, product, voucher",
+]
+`;
+
+exports[`loyalty forms, message by message UpdateLoyaltyTierDto 1`] = `
+[
+  "minPoints must be an integer number",
+  "minPoints must not be greater than 100000000",
+  "minPoints must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 60 characters",
+  "pointsMultiplier must be a number conforming to the specified constraints",
+  "pointsMultiplier must not be greater than 10",
+  "pointsMultiplier must not be less than 1",
+]
+`;
+
+exports[`loyalty forms, message by message a discount reward: a percent or an amount, one of them 1`] = `
+[
+  [
+    "both",
+    [
+      "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "Un descuento es un porcentaje o un importe fijo, no los dos.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+  [
+    "neither",
+    [
+      "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+  [
+    "both at zero",
+    [
+      "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+  [
+    "a percent",
+    [
+      "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+  [
+    "another kind of reward",
+    [
+      "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+  [
+    "an edit with both",
+    [
+      "Un descuento es un porcentaje o un importe fijo, no los dos.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+  [
+    "an edit with one",
+    [
+      "Un descuento es un porcentaje o un importe fijo, no los dos.",
+      "description must be a string",
+      "description must be shorter than or equal to 1000 characters",
+      "discountAmount must be an integer number",
+      "discountAmount must not be greater than 10000000",
+      "discountAmount must not be less than 0",
+      "discountPercent must be an integer number",
+      "discountPercent must not be greater than 100",
+      "discountPercent must not be less than 0",
+      "expiresAt must be a valid ISO 8601 date string",
+      "freeServiceId must be a UUID",
+      "isActive must be a boolean value",
+      "maxRedemptions must be an integer number",
+      "maxRedemptions must not be greater than 1000000",
+      "maxRedemptions must not be less than 1",
+      "name must be a string",
+      "name must be shorter than or equal to 120 characters",
+      "pointsCost must be an integer number",
+      "pointsCost must not be greater than 1000000",
+      "pointsCost must not be less than 1",
+      "productId must be a UUID",
+      "type must be one of the following values: discount, free_service, product, voucher",
+    ],
+  ],
+]
+`;
+
+exports[`why a discount reward is refused each case 1`] = `
+[
+  [
+    "both",
+    "Un descuento es un porcentaje o un importe fijo, no los dos.",
+  ],
+  [
+    "neither",
+    "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+  ],
+  [
+    "zeros",
+    "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+  ],
+  [
+    "a percent",
+    null,
+  ],
+  [
+    "an amount",
+    null,
+  ],
+  [
+    "not a discount",
+    null,
+  ],
+]
+`;
+
+exports[`why a reward cannot be redeemed at the till the quote, check by check 1`] = `
+[
+  [
+    "no client on the ticket",
+    {
+      "error": "Bad Request",
+      "message": "Elige el cliente para canjear sus puntos",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no programme",
+    {
+      "error": "Bad Request",
+      "message": "El programa de fidelización no está activo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the plan has no loyalty",
+    {
+      "error": "Bad Request",
+      "message": "El programa de fidelización no está activo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "not a member",
+    {
+      "error": "Bad Request",
+      "message": "El cliente no es socio del programa de fidelización",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a reward switched off or of another salon",
+    {
+      "error": "Not Found",
+      "message": "Recompensa no encontrada o desactivada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a negative balance",
+    {
+      "error": "Bad Request",
+      "message": "Tiene un saldo de puntos negativo (-30): no puede canjear hasta recuperarlo con sus próximas visitas",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a reward past its date",
+    {
+      "error": "Bad Request",
+      "message": "Esta recompensa ha caducado",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a reward used up",
+    {
+      "error": "Bad Request",
+      "message": "Esta recompensa ya no está disponible",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "under the programme's minimum",
+    {
+      "error": "Bad Request",
+      "message": "Hacen falta al menos 200 puntos para canjear (tiene 150)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "not enough points for it",
+    {
+      "error": "Bad Request",
+      "message": "Puntos insuficientes: la recompensa cuesta 100 y tiene 60",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a free service that is not on the ticket",
+    {
+      "error": "Bad Request",
+      "message": ""Corte gratis" regala un servicio que no está en el ticket",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a reward cannot be redeemed at the till the sale: its last use taken, her points spent meanwhile 1`] = `
+[
+  [
+    "another till took the last use",
+    {
+      "error": "Bad Request",
+      "message": "Esta recompensa ya no está disponible",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "her points were spent meanwhile",
+    {
+      "error": "Bad Request",
+      "message": "Puntos insuficientes (tiene 10)",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why a reward cannot be redeemed at the till what a reward takes off a ticket 1`] = `
+[
+  [
+    "a free service that is not on the ticket",
+    {
+      "error": "Bad Request",
+      "message": ""Manicura gratis" regala un servicio que no está en el ticket",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a free service with no service",
+    {
+      "error": "Bad Request",
+      "message": ""Manicura gratis" regala un servicio que no está en el ticket",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a free service on the ticket",
+    1800,
+  ],
+  [
+    "a percent",
+    250,
+  ],
+]
+`;
+
+exports[`why a reward or a level is refused a level 1`] = `
+[
+  [
+    "no programme yet",
+    {
+      "error": "Not Found",
+      "message": "El salón aún no ha configurado su programa de fidelización",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a name already used",
+    {
+      "error": "Conflict",
+      "message": "Ya hay un nivel llamado «Oro». Elige otro nombre.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "an edit of one that is not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Nivel no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "an edit to a name already used",
+    {
+      "error": "Conflict",
+      "message": "Ya hay un nivel llamado «Plata». Elige otro nombre.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "an edit that sends no name, refused as a duplicate",
+    {
+      "error": "Conflict",
+      "message": "Ya hay un nivel llamado «undefined». Elige otro nombre.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "removing one that is not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Nivel no encontrado",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a reward or a level is refused a new reward 1`] = `
+[
+  [
+    "no programme yet",
+    {
+      "error": "Not Found",
+      "message": "El salón aún no ha configurado su programa de fidelización",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a free service with no service",
+    {
+      "error": "Bad Request",
+      "message": "Elige el servicio que regala la recompensa",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a service of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Ese servicio no es de este salón",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a product reward with no product",
+    {
+      "error": "Bad Request",
+      "message": "Elige el producto que regala la recompensa",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a product of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Ese producto no es de este salón",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a percent and an amount",
+    {
+      "error": "Bad Request",
+      "message": "Un descuento es un porcentaje o un importe fijo, no los dos.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no discount at all",
+    {
+      "error": "Bad Request",
+      "message": "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a reward or a level is refused an edit of a reward, removing one 1`] = `
+[
+  [
+    "not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Recompensa no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a limit under what was redeemed",
+    {
+      "error": "Bad Request",
+      "message": "Ya se ha canjeado 5 veces: el límite no puede ser menor.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a limit under what was redeemed, once",
+    {
+      "error": "Bad Request",
+      "message": "Ya se ha canjeado 1 veces: el límite no puede ser menor.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "now a product, none chosen",
+    {
+      "error": "Bad Request",
+      "message": "Elige el producto que regala la recompensa",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "now a product of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Ese producto no es de este salón",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "now a free service, none chosen",
+    {
+      "error": "Bad Request",
+      "message": "Elige el servicio que regala la recompensa",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a free service of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Ese servicio no es de este salón",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an amount on top of its percent",
+    {
+      "error": "Bad Request",
+      "message": "Un descuento es un porcentaje o un importe fijo, no los dos.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "its percent taken away",
+    {
+      "error": "Bad Request",
+      "message": "Indica el descuento: un porcentaje o un importe fijo mayor que 0.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+  [
+    "removing one that is not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Recompensa no encontrada",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a sign-up or an adjustment is refused points added or taken by hand 1`] = `
+[
+  [
+    "not a member of this salon",
+    {
+      "error": "Not Found",
+      "message": "Socio no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "more than she has",
+    {
+      "error": "Bad Request",
+      "message": "Puntos insuficientes (tiene 40)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "she has nothing",
+    {
+      "error": "Bad Request",
+      "message": "Puntos insuficientes (tiene 0)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "her balance cannot be read",
+    {
+      "error": "Bad Request",
+      "message": "Puntos insuficientes (tiene 0)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "two tills spent them at once",
+    {
+      "error": "Bad Request",
+      "message": "Puntos insuficientes",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a sign-up or an adjustment is refused signing a client up, her loyalty block 1`] = `
+[
+  [
+    "no programme",
+    {
+      "error": "Bad Request",
+      "message": "El programa de fidelización no está activo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the programme switched off",
+    {
+      "error": "Bad Request",
+      "message": "El programa de fidelización no está activo",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a client of another salon",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "the block of a client of another salon",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+]
+`;

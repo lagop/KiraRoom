@@ -14,6 +14,7 @@
  */
 
 import { salonLocalHour } from "../common/salon-clock";
+import { clientText as t } from "../translations/client-texts";
 
 /** The only reasons a review can be rejected or hidden for. */
 export const REVIEW_REJECTION_REASONS = ["offensive", "personal_data", "off_topic", "spam"] as const;
@@ -23,11 +24,11 @@ export type ReviewRejectionReason = (typeof REVIEW_REJECTION_REASONS)[number];
 export const LEGACY_REJECTION_REASON = "legacy_unspecified" as const;
 
 export const REJECTION_REASON_LABEL: Record<ReviewRejectionReason | typeof LEGACY_REJECTION_REASON, string> = {
-  offensive: "Insultos o contenido ofensivo",
-  personal_data: "Datos personales",
-  off_topic: "No habla del servicio",
-  spam: "Spam o duplicada",
-  legacy_unspecified: "Sin motivo (anterior)",
+  offensive: t("review.reason.offensive"),
+  personal_data: t("review.reason.personalData"),
+  off_topic: t("review.reason.offTopic"),
+  spam: t("review.reason.spam"),
+  legacy_unspecified: t("review.reason.legacyUnspecified"),
 };
 
 export function isRejectionReason(value: unknown): value is ReviewRejectionReason {
