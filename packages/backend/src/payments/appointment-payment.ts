@@ -1,6 +1,7 @@
 import { ConflictException } from "@nestjs/common";
 import { AppointmentStatus, PaymentStatus } from "@prisma/client";
 import { bookedService } from "../appointments/appointment-snapshot";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * How an appointment learns it was paid. Money is in **cents**, the unit of
@@ -63,14 +64,14 @@ export function assertVisitChargeable(apt: Pick<PayableAppointment, "id" | "stat
   if (apt.status === AppointmentStatus.cancelled) {
     throw new ConflictException({
       code: "APPOINTMENT_NOT_CHARGEABLE",
-      message: "Esta cita está cancelada: no se puede cobrar.",
+      message: t("payment.error.appointmentCancelled"),
       appointmentId: apt.id,
     });
   }
   if (apt.status === AppointmentStatus.no_show) {
     throw new ConflictException({
       code: "APPOINTMENT_NOT_CHARGEABLE",
-      message: "Esta cita está marcada como no presentada: no se puede cobrar.",
+      message: t("payment.error.appointmentNoShow"),
       appointmentId: apt.id,
     });
   }
@@ -82,7 +83,7 @@ export function assertChargeable(apt: PayableAppointment): void {
   if (apt.paymentStatus === PaymentStatus.paid) {
     throw new ConflictException({
       code: "APPOINTMENT_ALREADY_PAID",
-      message: "Esta cita ya está cobrada.",
+      message: t("payment.error.appointmentAlreadyPaid"),
       appointmentId: apt.id,
     });
   }
@@ -231,7 +232,7 @@ export async function recordAppointmentPayment(
   if (count !== 1) {
     throw new ConflictException({
       code: "APPOINTMENT_PAYMENT_CHANGED",
-      message: "La cita acaba de cobrarse o de cambiar. Recarga y vuelve a intentarlo.",
+      message: t("payment.error.appointmentChanged"),
       appointmentId: apt.id,
     });
   }

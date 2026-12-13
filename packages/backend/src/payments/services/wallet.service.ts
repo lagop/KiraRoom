@@ -5,6 +5,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { AuditLogService } from '../../saas/audit-log.service';
 import { drawerClosed, openCashSessionId } from '../../pos/cash-session-lock';
 import type { WalletTenderMethod, WalletTopUpMethod } from '../dto/payment-bodies.dto';
+import { clientText as t } from '../../translations/client-texts';
 
 /** The part of Prisma a wallet movement needs: the service or a transaction. */
 type WalletDb = Pick<Prisma.TransactionClient, 'clientWallet' | 'walletTransaction'>;
@@ -49,7 +50,7 @@ export class WalletService {
    */
   async assertClientOfSalon(tenantId: string, clientId: string): Promise<void> {
     const client = await this.prisma.client.findFirst({ where: { id: clientId, tenantId }, select: { id: true } });
-    if (!client) throw new NotFoundException('Clienta no encontrada');
+    if (!client) throw new NotFoundException(t('payment.error.clientNotFound'));
   }
 
   // ============ WALLET OPERATIONS ============
@@ -64,7 +65,7 @@ export class WalletService {
       create: { tenantId, clientId, balance: 0, totalEarned: 0, totalSpent: 0, loyaltyPoints: 0 },
       update: {},
     });
-    if (wallet.tenantId !== tenantId) throw new NotFoundException('Clienta no encontrada');
+    if (wallet.tenantId !== tenantId) throw new NotFoundException(t('payment.error.clientNotFound'));
     return wallet;
   }
 
@@ -92,7 +93,7 @@ export class WalletService {
     });
 
     if (!wallet) {
-      throw new NotFoundException('Esta clienta todavía no tiene cartera');
+      throw new NotFoundException(t('payment.wallet.none'));
     }
 
     return wallet;
@@ -117,7 +118,7 @@ export class WalletService {
     });
 
     if (!wallet) {
-      throw new NotFoundException('Cartera no encontrada');
+      throw new NotFoundException(t('payment.wallet.notFound'));
     }
 
     return wallet;
@@ -262,7 +263,7 @@ export class WalletService {
       if (count !== 1) {
         const current = await tx.clientWallet.findUnique({ where: { id: wallet.id }, select: { balance: true } });
         throw new BadRequestException(
-          `Saldo insuficiente en la cartera: tiene ${euros(current?.balance ?? 0)} y se intentan cobrar ${euros(amount)}.`,
+          t('payment.wallet.insufficient', { balance: euros(current?.balance ?? 0), amount: euros(amount) }),
         );
       }
       const updated = await tx.clientWallet.findUniqueOrThrow({ where: { id: wallet.id } });
@@ -305,7 +306,7 @@ export class WalletService {
         throw new ConflictException({
           code: 'CASH_SESSION_CLOSED',
           message:
-            'La caja está cerrada: ábrela (Abrir caja) para devolver en efectivo. Por tarjeta, Bizum o transferencia puedes devolverlo igualmente.',
+            t('payment.wallet.drawerClosed'),
         });
       }
       const out = await this.debitIn(
@@ -338,7 +339,7 @@ export class WalletService {
     });
 
     if (!wallet) {
-      throw new NotFoundException('Cartera no encontrada');
+      throw new NotFoundException(t('payment.wallet.notFound'));
     }
 
     return this.prisma.walletTransaction.findMany({

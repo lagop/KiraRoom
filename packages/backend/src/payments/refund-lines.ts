@@ -1,5 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { prorateCapped } from "../pos/prorate";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Which lines of a till sale a refund gives back (POST /payments/:id/refund
@@ -114,26 +115,26 @@ export function requestedLines(
   const out: Array<{ line: SaleLineForRefund; quantity: number; valueCents: number }> = [];
   for (const r of requests) {
     const line = byId.get(r.lineId);
-    if (!line) throw new BadRequestException("Una de las líneas elegidas no es de esta venta.");
-    if (seen.has(line.id)) throw new BadRequestException(`La línea "${line.description}" está repetida.`);
+    if (!line) throw new BadRequestException(t("payment.refund.lineNotOfSale"));
+    if (seen.has(line.id)) throw new BadRequestException(t("payment.refund.lineRepeated", { line: line.description }));
     seen.add(line.id);
     if (!isRefundableKind(line.kind) || line.appointmentId) {
       throw new BadRequestException(
         line.kind === "gift_card"
-          ? "Una tarjeta regalo vendida se devuelve desde su propio cobro, no por líneas."
-          : `"${line.description}" es una cita: devuelve el cobro de la cita.`,
+          ? t("payment.refund.lineGiftCard")
+          : t("payment.refund.lineAppointment", { line: line.description }),
       );
     }
     const quantity = Number(r.quantity);
     if (!Number.isInteger(quantity) || quantity < 1) {
-      throw new BadRequestException(`Indica cuántas unidades de "${line.description}" se devuelven.`);
+      throw new BadRequestException(t("payment.refund.lineUnits", { line: line.description }));
     }
     const left = unitsLeft(line);
     if (quantity > left) {
       throw new BadRequestException(
         left === 0
-          ? `"${line.description}" ya está devuelta entera.`
-          : `De "${line.description}" solo quedan ${left} por devolver.`,
+          ? t("payment.refund.lineFullyRefunded", { line: line.description })
+          : t("payment.refund.lineUnitsLeft", { line: line.description, left }),
       );
     }
     out.push({ line, quantity, valueCents: unitsValueCents(line, quantity) });

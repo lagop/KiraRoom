@@ -1,3 +1,5 @@
+import { clientText as t } from '../translations/client-texts';
+
 /**
  * What a client may pay online when she books (señal / pago anticipado):
  * the rules, apart from Stripe and the database so they are tested alone
@@ -157,16 +159,16 @@ export function onlinePaymentSettingsProblem(s: {
 
   if (s.depositRequired) {
     if (fixed === null && percentage === null) {
-      return 'Indica la señal: un importe fijo o un porcentaje del precio.';
+      return t('payment.onlineSettings.depositMissing');
     }
     if (fixed !== null && percentage !== null) {
-      return 'La señal es un importe fijo o un porcentaje, no las dos cosas.';
+      return t('payment.onlineSettings.depositBoth');
     }
-    if (percentage !== null && percentage > 100) return 'La señal no puede pasar del 100 % del precio.';
-    if (fixed !== null && fixed > price) return 'La señal no puede ser mayor que el precio del servicio.';
+    if (percentage !== null && percentage > 100) return t('payment.onlineSettings.depositOver100');
+    if (fixed !== null && fixed > price) return t('payment.onlineSettings.depositOverPrice');
   }
   if ((s.depositRequired || s.allowPrepay) && toCents(price) < MIN_CHARGE_CENTS) {
-    return 'Para cobrar online, el servicio tiene que costar al menos 0,50 €.';
+    return t('payment.onlineSettings.priceTooLow');
   }
   return null;
 }

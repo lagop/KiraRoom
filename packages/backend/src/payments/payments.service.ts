@@ -1,5 +1,6 @@
 import { formatMoneyCents } from "@kira/shared";
 import { salonCurrencyById } from "../common/salon-currency";
+import { clientText as t } from "../translations/client-texts";
 import {
   Injectable,
   NotFoundException,
@@ -85,7 +86,7 @@ export function drawerClosedForRefund(): ConflictException {
   return new ConflictException({
     code: "CASH_SESSION_CLOSED",
     message:
-      "La caja está cerrada: ábrela (Abrir caja) para devolver en efectivo, así la devolución cuenta en el arqueo. Las devoluciones con tarjeta, Bizum o a la cartera no la necesitan.",
+      t("payment.refund.drawerClosed"),
   });
 }
 
@@ -315,7 +316,7 @@ export class PaymentsService {
     });
 
     if (!payment) {
-      throw new NotFoundException("Cobro no encontrado");
+      throw new NotFoundException(t("payment.error.paymentNotFound"));
     }
 
     return withRefunded(payment);
@@ -363,7 +364,7 @@ export class PaymentsService {
     });
 
     if (!client) {
-      throw new NotFoundException("Clienta no encontrada");
+      throw new NotFoundException(t("payment.error.clientNotFound"));
     }
 
     if (appointmentId) {
@@ -383,7 +384,7 @@ export class PaymentsService {
       });
 
       if (!appointment) {
-        throw new NotFoundException("Cita no encontrada");
+        throw new NotFoundException(t("payment.error.appointmentNotFound"));
       }
     }
 
@@ -512,33 +513,33 @@ export class PaymentsService {
       where: { id: paymentId, tenantId },
       include: { refunds: { where: { status: "succeeded" }, select: { amount: true } } },
     });
-    if (!payment) throw new NotFoundException("Cobro no encontrado");
+    if (!payment) throw new NotFoundException(t("payment.error.paymentNotFound"));
     if (payment.status === PaymentStatus.refunded) {
-      throw new ConflictException("Este cobro ya está devuelto.");
+      throw new ConflictException(t("payment.refund.alreadyRefunded"));
     }
     if (payment.status !== PaymentStatus.paid) {
-      throw new BadRequestException("Solo se puede devolver un cobro pagado.");
+      throw new BadRequestException(t("payment.refund.onlyPaid"));
     }
     // A payment made online when booking (on the salon's own Stripe account)
     // is refunded here: Stripe gives the money back first, then it is
     // recorded like any other refund. Any other Stripe payment is not ours to refund.
     const onlineAccount = onlineBookingAccountOf(payment);
     if (payment.stripePaymentId && !onlineAccount) {
-      throw new BadRequestException("Este cobro se hizo en línea con Stripe: devuélvelo desde tu cuenta de Stripe.");
+      throw new BadRequestException(t("payment.refund.onlineFromStripe"));
     }
     const reason = (input.reason ?? "").trim();
-    if (!reason) throw new BadRequestException("Indica el motivo de la devolución.");
+    if (!reason) throw new BadRequestException(t("payment.form.reasonRequired"));
 
     const already = (payment.refunds ?? []).reduce((s, r) => s + r.amount, 0);
     const left = payment.amount - already;
-    if (left <= 0) throw new ConflictException("Este cobro ya está devuelto.");
+    if (left <= 0) throw new ConflictException(t("payment.refund.alreadyRefunded"));
 
     // A till sale's own payment (not an appointment's, not a gift card sold):
     // its refund can name the sale's lines.
     const meta = (payment.metadata ?? {}) as { giftCardId?: string; soldGiftCardIds?: string[] };
     const saleId = ownSaleOf(payment);
     if (input.lines?.length && !saleId) {
-      throw new BadRequestException("Este cobro no es de una venta en caja: devuélvelo por importe, sin elegir líneas.");
+      throw new BadRequestException(t("payment.refund.notTillSale"));
     }
     const saleLines = saleId ? await this.saleLinesOf(this.prisma, tenantId, saleId) : [];
     const chosen = input.lines?.length ? requestedLines(saleLines, input.lines) : [];
@@ -546,17 +547,18 @@ export class PaymentsService {
 
     const amount = input.amount ?? (chosen.length ? Math.min(left, chosenValue) : left);
     if (!Number.isInteger(amount) || amount < 1) {
-      throw new BadRequestException("El importe a devolver debe ser mayor que 0.");
+      throw new BadRequestException(t("payment.form.amountPositive"));
     }
     if (amount > left) {
       throw new BadRequestException(
-        `Como máximo puedes devolver ${euros(left)} de este cobro` +
-          (already > 0 ? ` (ya se devolvieron ${euros(already)}).` : "."),
+        already > 0
+          ? t("payment.refund.maxAlready", { left: euros(left), already: euros(already) })
+          : t("payment.refund.max", { left: euros(left) }),
       );
     }
     if (chosen.length && amount > chosenValue) {
       throw new BadRequestException(
-        `Las líneas elegidas valen ${euros(chosenValue)}: no se puede devolver más por ellas.`,
+        t("payment.refund.overChosenLines", { value: euros(chosenValue) }),
       );
     }
     // Cash comes out of the drawer: checked here, and again under its lock.
@@ -575,7 +577,7 @@ export class PaymentsService {
     const status = full ? PaymentStatus.refunded : PaymentStatus.paid;
 
     const changed = () =>
-      new ConflictException("El cobro acaba de cambiar. Recarga y vuelve a intentarlo.");
+      new ConflictException(t("payment.error.paymentChanged"));
 
     const { refund, appointment, restocked } = await this.prisma.$transaction(async (tx) => {
       // First of all, the commission lock of the professionals it may touch
@@ -648,7 +650,7 @@ export class PaymentsService {
       }
 
       if (payment.method === PaymentMethod.wallet && payment.clientId) {
-        if (!this.wallet) throw new BadRequestException("No se puede devolver a la cartera ahora mismo.");
+        if (!this.wallet) throw new BadRequestException(t("payment.refund.walletUnavailable"));
         await this.wallet.creditIn(tx, tenantId, payment.clientId, amount, `Devolución: ${reason}`, "refund", refund.id);
       }
 
@@ -656,7 +658,7 @@ export class PaymentsService {
       // like a wallet payment to the wallet.
       if (payment.method === PaymentMethod.gift_card) {
         if (!meta.giftCardId || !this.giftCards) {
-          throw new BadRequestException("Este cobro con tarjeta regalo no indica la tarjeta: devuélvelo desde Tarjetas regalo.");
+          throw new BadRequestException(t("payment.refund.giftCardUnknown"));
         }
         await this.giftCards.refundToCard(tx, {
           tenantId,
@@ -670,7 +672,7 @@ export class PaymentsService {
       // The payment that BOUGHT a gift card: what is given back comes off the
       // card (refused when the card no longer has it: it was spent).
       if (payment.type === "gift_card" && meta.soldGiftCardIds?.length) {
-        if (!this.giftCards) throw new BadRequestException("Ahora mismo no se puede devolver la venta de una tarjeta regalo.");
+        if (!this.giftCards) throw new BadRequestException(t("payment.refund.giftCardSaleUnavailable"));
         let left = amount;
         for (const giftCardId of meta.soldGiftCardIds) {
           if (left <= 0) break;
@@ -689,7 +691,7 @@ export class PaymentsService {
         }
         if (left > 0) {
           throw new BadRequestException(
-            `La tarjeta regalo ya se ha usado: solo quedan ${euros(amount - left)} en ella para devolver.`,
+            t("payment.refund.giftCardUsed", { left: euros(amount - left) }),
           );
         }
       }
@@ -749,7 +751,7 @@ export class PaymentsService {
   ): Promise<string> {
     const stripe = this.platformStripe?.client();
     if (!stripe || !payment.stripePaymentId) {
-      throw new BadRequestException("Ahora mismo no se puede devolver este cobro: Stripe no está disponible. Inténtalo más tarde.");
+      throw new BadRequestException(t("payment.refund.stripeUnavailable"));
     }
     try {
       const refund = await stripe.refunds.create(
@@ -765,7 +767,9 @@ export class PaymentsService {
       return refund.id;
     } catch (err) {
       throw new BadRequestException(
-        `Stripe no ha podido hacer la devolución: ${redactStripe((err as Error).message ?? "error desconocido")}`,
+        t("payment.refund.stripeFailed", {
+          reason: redactStripe((err as Error).message ?? t("payment.refund.unknownError")),
+        }),
       );
     }
   }
@@ -823,7 +827,7 @@ export class PaymentsService {
       where: { id: paymentId, tenantId },
       select: { id: true, type: true, appointmentId: true, metadata: true },
     });
-    if (!payment) throw new NotFoundException("Cobro no encontrado");
+    if (!payment) throw new NotFoundException(t("payment.error.paymentNotFound"));
     const saleId = ownSaleOf(payment);
     if (!saleId) return { saleId: null, lines: [] };
     return { saleId, lines: refundableLines(await this.saleLinesOf(this.prisma, tenantId, saleId)) };
@@ -869,7 +873,7 @@ export class PaymentsService {
     },
   ): Promise<{ lines: RefundedLine[]; restocked: Restocked[] }> {
     const { tenantId, saleId } = args;
-    const saleChanged = () => new ConflictException("La venta acaba de cambiar. Recarga y vuelve a intentarlo.");
+    const saleChanged = () => new ConflictException(t("payment.error.saleChanged"));
     // Read again inside the transaction: what is left of each line now.
     const lines = await this.saleLinesOf(tx, tenantId, saleId);
     const byId = new Map(lines.map((l) => [l.id, l]));
@@ -999,12 +1003,12 @@ export class PaymentsService {
     });
 
     if (!payment) {
-      throw new NotFoundException("Cobro no encontrado");
+      throw new NotFoundException(t("payment.error.paymentNotFound"));
     }
 
     if (!["pending", "failed"].includes(payment.status)) {
       throw new BadRequestException(
-        "Solo se pueden borrar cobros pendientes o fallidos. Un cobro pagado se devuelve (Reembolsar).",
+        t("payment.error.deleteOnlyUnpaid"),
       );
     }
 
