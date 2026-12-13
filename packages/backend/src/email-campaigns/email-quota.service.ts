@@ -5,6 +5,7 @@ import { MarketingEmailPack, PlatformEmailConfigService } from "../platform/plat
 import { EMAIL_MARKETING_MONTHLY_CAP, LEGACY_TO_REV3 } from "../payments/services/subscriptions.service";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { monthStart, salonToday } from "../analytics/analytics-metrics";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The monthly cap on marketing emails (owner's decision, 2026-11-02).
@@ -132,20 +133,20 @@ export function capPauseReason(
   packOffered: boolean,
 ): string {
   const when = spanishDay(limits.resetsOn);
-  const bono = packOffered ? ", o antes si compras un bono de emails" : "";
+  const count = formatCountEs(limits.cap);
   if (limits.neverPaidCap) {
-    return (
-      `En pausa: hasta que pagues tu primera cuota, puedes enviar ${formatCountEs(limits.cap)} emails de marketing al mes y ya se han enviado. ` +
-      `Lo que falta sigue pendiente y se enviará cuando actives tu suscripción, o solo el ${when}${bono}.`
-    );
+    return packOffered
+      ? t("emailcampaign.reason.pausedNeverPaidPack", { count, when })
+      : t("emailcampaign.reason.pausedNeverPaid", { count, when });
   }
   if (limits.cap <= 0) {
-    return `En pausa: tu plan no incluye emails de marketing este mes. Lo que falta se enviará solo el ${when}${bono}.`;
+    return packOffered
+      ? t("emailcampaign.reason.pausedNoEmailsPack", { when })
+      : t("emailcampaign.reason.pausedNoEmails", { when });
   }
-  return (
-    `En pausa: este mes ya se han enviado los ${formatCountEs(limits.cap)} emails de marketing de tu plan. ` +
-    `Lo que falta sigue pendiente y se enviará solo el ${when}${bono}.`
-  );
+  return packOffered
+    ? t("emailcampaign.reason.pausedPlanUsedPack", { count, when })
+    : t("emailcampaign.reason.pausedPlanUsed", { count, when });
 }
 
 @Injectable()

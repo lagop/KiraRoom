@@ -11,6 +11,7 @@ import { EmailUnsubscribeService } from "./email-unsubscribe.service";
 import { EmailQuotaService } from "./email-quota.service";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { MARKETING_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
+import { clientText as t } from "../translations/client-texts";
 
 /** How long a send in flight holds its recipient before a sweep may retry it. */
 export const SEND_LEASE_MS = 10 * 60_000;
@@ -34,9 +35,6 @@ export function campaignSender(
     replyTo: campaign.replyTo?.trim() || tenant?.email?.trim() || undefined,
   };
 }
-
-const NOTHING_SENT =
-  "No se envió a nadie: las destinatarias se habían dado de baja, tenían un rebote o una queja, o ya no cumplían las condiciones.";
 
 type SendingCampaign = {
   id: string;
@@ -152,7 +150,7 @@ export class EmailCampaignSender {
           data: {
             status: "draft",
             scheduledAt: null,
-            lastError: "Llegó la hora y no tenía destinatarias. Añade clientas y vuelve a programarla.",
+            lastError: t("emailcampaign.reason.scheduledNoRecipients"),
           },
         });
         continue;
@@ -294,7 +292,7 @@ export class EmailCampaignSender {
           data: {
             status: "suppressed",
             nextAttemptAt: null,
-            errorMessage: "Dirección dada de baja: baja voluntaria, rebote permanente o queja de spam",
+            errorMessage: t("emailcampaign.reason.addressSuppressed"),
           },
         });
         continue;
@@ -407,7 +405,7 @@ export class EmailCampaignSender {
         status: "sent",
         // The first time it went out; "Reintentar fallidos" keeps it.
         sentAt: campaign.sentAt ?? now,
-        lastError: sent === 0 ? NOTHING_SENT : null,
+        lastError: sent === 0 ? t("emailcampaign.reason.nothingSent") : null,
       },
     });
     this.logger.log(`Campaign ${campaign.id}: finished, ${sent} emails sent in total`);
