@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Equals, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { NormalizeEmail } from '../email-normalize';
+import { clientText as t } from '../../translations/client-texts';
 
 export class RegisterDto {
   @ApiProperty({
@@ -8,26 +9,26 @@ export class RegisterDto {
     example: 'usuario@ejemplo.com',
   })
   @NormalizeEmail()
-  @IsEmail({}, { message: 'Escribe un email válido.' })
-  @MaxLength(254, { message: 'El email es demasiado largo.' })
+  @IsEmail({}, { message: t('auth.form.emailInvalid') })
+  @MaxLength(254, { message: t('auth.form.emailTooLong') })
   email!: string;
 
   @ApiProperty({
     description: 'User password (8 to 128 characters)',
     example: 'password123',
   })
-  @IsString({ message: 'Escribe una contraseña.' })
-  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres.' })
-  @MaxLength(128, { message: 'La contraseña es demasiado larga (máximo 128 caracteres).' })
+  @IsString({ message: t('auth.form.passwordMissing') })
+  @MinLength(8, { message: t('auth.form.passwordTooShort') })
+  @MaxLength(128, { message: t('auth.form.passwordTooLong') })
   password!: string;
 
   @ApiProperty({
     description: 'Salon or business name',
     example: 'Peluquería Bella Vista',
   })
-  @IsString({ message: 'Escribe el nombre del salón.' })
-  @IsNotEmpty({ message: 'Escribe el nombre del salón.' })
-  @MaxLength(80, { message: 'El nombre del salón es demasiado largo (máximo 80 caracteres).' })
+  @IsString({ message: t('auth.form.salonNameMissing') })
+  @IsNotEmpty({ message: t('auth.form.salonNameMissing') })
+  @MaxLength(80, { message: t('auth.form.salonNameTooLong') })
   salonName!: string;
 
   @ApiProperty({
@@ -44,18 +45,18 @@ export class RegisterDto {
     description: 'Contact phone number (saved as the salon phone)',
     example: '+34 600 123 456',
   })
-  @IsString({ message: 'Escribe un teléfono de contacto.' })
-  @IsNotEmpty({ message: 'Escribe un teléfono de contacto.' })
-  @MaxLength(30, { message: 'El teléfono es demasiado largo (máximo 30 caracteres).' })
+  @IsString({ message: t('auth.form.phoneMissing') })
+  @IsNotEmpty({ message: t('auth.form.phoneMissing') })
+  @MaxLength(30, { message: t('auth.form.phoneTooLong') })
   phone!: string;
 
   @ApiProperty({
     description: 'Business owner full name',
     example: 'María García',
   })
-  @IsString({ message: 'Escribe tu nombre.' })
-  @IsNotEmpty({ message: 'Escribe tu nombre.' })
-  @MaxLength(80, { message: 'El nombre es demasiado largo (máximo 80 caracteres).' })
+  @IsString({ message: t('auth.form.ownerNameMissing') })
+  @IsNotEmpty({ message: t('auth.form.ownerNameMissing') })
+  @MaxLength(80, { message: t('auth.form.ownerNameTooLong') })
   ownerName!: string;
 
   @ApiProperty({
@@ -73,7 +74,7 @@ export class RegisterDto {
     required: false,
   })
   @IsOptional()
-  @IsIn(['es', 'en'], { message: 'El idioma tiene que ser español o inglés.' })
+  @IsIn(['es', 'en'], { message: t('auth.form.languageInvalid') })
   language?: string;
 
   @ApiProperty({
@@ -96,7 +97,7 @@ export class RegisterDto {
     description: 'Accept the terms of service (incl. the art. 28 GDPR processing agreement) and the privacy policy',
     example: true,
   })
-  @Equals(true, { message: 'Tienes que aceptar los términos para crear la cuenta.' })
+  @Equals(true, { message: t('auth.form.termsNotAccepted') })
   acceptTerms!: boolean;
 
   /** Cloudflare Turnstile response, when the captcha is configured. */

@@ -1,18 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { NormalizeEmail } from '../email-normalize';
+import { clientText as t } from '../../translations/client-texts';
 
 export class LoginDto {
   @ApiProperty({ description: 'Email address (trimmed and lower-cased)', example: 'owner@example.com' })
   @NormalizeEmail()
-  @IsEmail({}, { message: 'Escribe un email válido.' })
-  @MaxLength(254, { message: 'El email es demasiado largo.' })
+  @IsEmail({}, { message: t('auth.form.emailInvalid') })
+  @MaxLength(254, { message: t('auth.form.emailTooLong') })
   email: string;
 
   @ApiProperty({ description: 'Password', example: 'securePassword123' })
-  @IsString({ message: 'Escribe la contraseña.' })
-  @MinLength(8, { message: 'Email o contraseña incorrectos.' })
-  @MaxLength(200, { message: 'Email o contraseña incorrectos.' })
+  @IsString({ message: t('auth.form.signInPasswordMissing') })
+  @MinLength(8, { message: t('auth.error.invalidCredentials') })
+  @MaxLength(200, { message: t('auth.error.invalidCredentials') })
   password: string;
 
   /**
