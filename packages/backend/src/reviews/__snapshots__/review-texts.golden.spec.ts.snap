@@ -1,0 +1,407 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`review forms, message by message ModerateReviewDto 1`] = `
+[
+  "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada",
+  "action must be one of the following values: approve, reject",
+]
+`;
+
+exports[`review forms, message by message SubmitReviewDto 1`] = `
+[
+  "comment must be a string",
+  "comment must be shorter than or equal to 2000 characters",
+  "publishConsent must be a boolean value",
+  "rating must be an integer number",
+  "rating must not be greater than 5",
+  "rating must not be less than 1",
+]
+`;
+
+exports[`review forms, message by message UpdateReviewSettingsDto 1`] = `
+[
+  "autoRequestsEnabled must be a boolean value",
+  "googlePlaceId must be a string",
+  "googlePlaceId must be shorter than or equal to 300 characters",
+  "googleWriteReviewUrl must be a string",
+  "googleWriteReviewUrl must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`review forms, message by message rejecting needs one of the listed reasons 1`] = `
+[
+  [
+    "no reason",
+    [
+      "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada",
+      "action must be one of the following values: approve, reject",
+    ],
+  ],
+  [
+    "a reason of her own",
+    [
+      "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada",
+      "action must be one of the following values: approve, reject",
+    ],
+  ],
+  [
+    "a listed reason",
+    [
+      "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada",
+      "action must be one of the following values: approve, reject",
+    ],
+  ],
+  [
+    "approving needs none",
+    [
+      "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada",
+      "action must be one of the following values: approve, reject",
+    ],
+  ],
+]
+`;
+
+exports[`the reasons a review can be rejected for as the panel names them 1`] = `
+{
+  "legacy_unspecified": "Sin motivo (anterior)",
+  "off_topic": "No habla del servicio",
+  "offensive": "Insultos o contenido ofensivo",
+  "personal_data": "Datos personales",
+  "spam": "Spam o duplicada",
+}
+`;
+
+exports[`the reasons a review can be rejected for in the settings, for the panel and the public rules 1`] = `
+[
+  {
+    "key": "offensive",
+    "label": "Insultos o contenido ofensivo",
+  },
+  {
+    "key": "personal_data",
+    "label": "Datos personales",
+  },
+  {
+    "key": "off_topic",
+    "label": "No habla del servicio",
+  },
+  {
+    "key": "spam",
+    "label": "Spam o duplicada",
+  },
+]
+`;
+
+exports[`the reasons a review can be rejected for on a rejected review, one by one 1`] = `
+[
+  [
+    "offensive",
+    "Insultos o contenido ofensivo",
+  ],
+  [
+    "personal_data",
+    "Datos personales",
+  ],
+  [
+    "off_topic",
+    "No habla del servicio",
+  ],
+  [
+    "spam",
+    "Spam o duplicada",
+  ],
+  [
+    "legacy_unspecified",
+    "Sin motivo (anterior)",
+  ],
+  [
+    "otro motivo",
+    "otro motivo",
+  ],
+]
+`;
+
+exports[`the reasons a review can be rejected for the consent box of the review page 1`] = `"Pueden mostrar mi opinión en su web con mi nombre e inicial"`;
+
+exports[`why the panel is refused a list filtered by a status that does not exist 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "status no válido",
+    "statusCode": 400,
+  },
+  "object",
+]
+`;
+
+exports[`why the panel is refused moderating a review 1`] = `
+[
+  [
+    "not this salon's",
+    {
+      "error": "Not Found",
+      "message": "Reseña no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "not answered yet",
+    {
+      "error": "Bad Request",
+      "message": "La clienta todavía no ha respondido",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "rejecting with no reason",
+    {
+      "error": "Bad Request",
+      "message": "Para rechazar u ocultar una reseña elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "rejecting with a reason of her own",
+    {
+      "error": "Bad Request",
+      "message": "Para rechazar u ocultar una reseña elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "rejecting for the old reason",
+    {
+      "error": "Bad Request",
+      "message": "Para rechazar u ocultar una reseña elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong: approving",
+    "nothing refused",
+  ],
+  [
+    "nothing wrong: rejecting",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the panel is refused sending the WhatsApp template to Meta 1`] = `
+[
+  [
+    "WhatsApp not connected",
+    {
+      "error": "Bad Request",
+      "message": "Conecta el WhatsApp del salón en Ajustes → WhatsApp antes de enviar la plantilla.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "Meta says no",
+    {
+      "error": "Bad Request",
+      "message": "Meta no ha aceptado la plantilla: Invalid parameter (100)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "Meta says no, with no reason",
+    {
+      "error": "Bad Request",
+      "message": "Meta no ha aceptado la plantilla: undefined",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "sent",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the panel is refused the Google link of the settings 1`] = `
+[
+  [
+    "a Place ID that is none",
+    {
+      "error": "Bad Request",
+      "message": "El Place ID no parece válido: es un código como ChIJN1t_tDeuEmsRUsoyG83frY4.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a Place ID too short",
+    {
+      "error": "Bad Request",
+      "message": "El Place ID no parece válido: es un código como ChIJN1t_tDeuEmsRUsoyG83frY4.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a link that is not Google's",
+    {
+      "error": "Bad Request",
+      "message": "El enlace tiene que ser de Google: https://g.page/r/..., https://maps.app.goo.gl/..., https://search.google.com/local/writereview?... o https://www.google.es/maps/...",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a Google link, not of reviews",
+    {
+      "error": "Bad Request",
+      "message": "El enlace tiene que ser de Google: https://g.page/r/..., https://maps.app.goo.gl/..., https://search.google.com/local/writereview?... o https://www.google.es/maps/...",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "not a link",
+    {
+      "error": "Bad Request",
+      "message": "El enlace tiene que ser de Google: https://g.page/r/..., https://maps.app.goo.gl/..., https://search.google.com/local/writereview?... o https://www.google.es/maps/...",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+  [
+    "cleared",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the public review link is refused answering 1`] = `
+[
+  [
+    "a link nobody has",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "answered already",
+    {
+      "error": "Conflict",
+      "message": "Ya nos enviaste tu opinión. ¡Gracias!",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "past its date",
+    {
+      "error": "Gone",
+      "message": "El enlace ha caducado",
+      "statusCode": 410,
+    },
+  ],
+  [
+    "nine stars",
+    {
+      "error": "Bad Request",
+      "message": "La valoración va de 1 a 5",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no stars",
+    {
+      "error": "Bad Request",
+      "message": "La valoración va de 1 a 5",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "stars that are no number",
+    {
+      "error": "Bad Request",
+      "message": "La valoración va de 1 a 5",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "two tabs at once",
+    {
+      "error": "Conflict",
+      "message": "Ya nos enviaste tu opinión. ¡Gracias!",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the public review link is refused opening it 1`] = `
+[
+  [
+    "a link cut short",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a link with other characters",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "no link",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a link nobody has",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "past its date",
+    {
+      "error": "Gone",
+      "message": "El enlace ha caducado",
+      "statusCode": 410,
+    },
+  ],
+  [
+    "past its date, answered before",
+    "nothing refused",
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the public review link is refused the Google click and the opt-out 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+]
+`;
