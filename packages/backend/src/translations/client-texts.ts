@@ -4,6 +4,7 @@ import esOwner from "./locales/owner.es.json";
 import esInvoice from "./locales/invoice.es.json";
 import esAppointment from "./locales/appointment.es.json";
 import esPayment from "./locales/payment.es.json";
+import esSubscription from "./locales/subscription.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -28,8 +29,17 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // answer with. appointment.es.json, under `appointment.`: what the agenda
   // and the booking forms answer with when something cannot be done.
   // payment.es.json, under `payment.`: the same for the salon's payments,
-  // refunds and wallets.
-  es: { ...esClient, owner: esOwner, invoice: esInvoice, appointment: esAppointment, payment: esPayment },
+  // refunds and wallets. subscription.es.json, under `subscription.`: what a
+  // salon reads about its own account with KiraRoom (plan, add-ons, Stripe,
+  // its web address, its invitation, deleting the salon).
+  es: {
+    ...esClient,
+    owner: esOwner,
+    invoice: esInvoice,
+    appointment: esAppointment,
+    payment: esPayment,
+    subscription: esSubscription,
+  },
 };
 
 /** The catalogues a locale reads, most specific first: "es-MX" → es-MX, es. */

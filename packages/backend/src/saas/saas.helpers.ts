@@ -16,6 +16,7 @@ import {
 import type { Tenant } from "@prisma/client";
 import { countryPackOf, DEFAULT_COUNTRY, RESERVED_SUBDOMAINS } from "@kira/shared";
 import { newSalonFiscalSettings } from "../invoices/salon-tax-settings";
+import { clientText as t } from "../translations/client-texts";
 
 /** Read an "active" (non-soft-deleted) tenant by id. */
 export async function getActiveTenant(
@@ -98,14 +99,14 @@ export function containsPlatformWord(slug: string): boolean {
 export async function assertTenantSlugAvailable(
   prisma: PrismaService,
   slug: string,
-  errMessage: string = "Ya hay otro salón con esa dirección en KiraRoom. Prueba con otra.",
+  errMessage: string = t("subscription.address.taken"),
 ): Promise<void> {
   // A reserved name would be the salon's subdomain (app.kiraroom.net...).
   // One shaped like an id would be read as another salon's id by the
   // lookups that take "slug or id" (public page, receptionist).
   if (RESERVED_SUBDOMAINS.has(slug) || UUID_SHAPED.test(slug)) {
     throw new BadRequestException(
-      "Ese nombre no se puede usar como dirección del salón. Añade algo más, por ejemplo la ciudad.",
+      t("subscription.address.reserved"),
     );
   }
   if (await slugHeld(prisma, slug)) {
@@ -178,7 +179,7 @@ async function slugHeld(
 
 /** When no free address could be found for a new salon (practically never). */
 export const TENANT_SLUG_UNAVAILABLE =
-  "No hemos podido crear la dirección de tu salón. Vuelve a intentarlo en unos segundos.";
+  t("subscription.address.unavailable");
 
 export async function hashPassword(plain: string): Promise<string> {
   const rounds = Number(process.env.BCRYPT_ROUNDS) || BCRYPT_ROUNDS_DEFAULT;

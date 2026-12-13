@@ -6,6 +6,7 @@ import { EncryptionService } from '../../common/encryption/encryption.service';
 import { PlatformStripeConfigService } from '../../platform/platform-stripe-config.service';
 import { UpdateStripeSettingsDto, StripeSettingsResponseDto } from '../dto/stripe-settings.dto';
 import { maskSecretKey, revealSecretKey, secretKeyChange } from './stripe-keys';
+import { clientText as t } from '../../translations/client-texts';
 
 @Injectable()
 export class StripeService {
@@ -34,7 +35,7 @@ export class StripeService {
     } catch (err) {
       this.logger.error(`Cannot encrypt a salon's Stripe key: ${(err as Error).message}`);
       throw new InternalServerErrorException(
-        'No se ha podido guardar la clave de forma segura. Inténtalo más tarde o contacta con soporte.',
+        t('subscription.stripeKey.notSaved'),
       );
     }
   }

@@ -33,6 +33,7 @@ import {
 } from "../../common/jwt-duration";
 import { TERMS_VERSION } from "../../auth/legal-terms";
 import { ACCESS_TOKEN_TYPE, REFRESH_TOKEN_TYPE } from "../../auth/session-token";
+import { clientText as t } from "../../translations/client-texts";
 
 const INVITE_TTL_DAYS = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -272,7 +273,7 @@ export class InvitesService {
         invite.expiresAt.getTime() <= Date.now()
       ) {
         throw new ForbiddenException(
-          "Esta invitación ya no es válida: ha caducado, se ha anulado o ya se ha usado. Pide una nueva a KiraRoom.",
+          t("subscription.invite.invalid"),
         );
       }
 
@@ -310,7 +311,7 @@ export class InvitesService {
 
       if (flip.count === 0) {
         throw new ForbiddenException(
-          "Esta invitación se acaba de usar. Si has sido tú, inicia sesión.",
+          t("subscription.invite.justUsed"),
         );
       }
 

@@ -15,6 +15,7 @@ import { EmailService } from "../../notifications/services/email.service";
 import { AuditLogService } from "../audit-log.service";
 import { DAY_MS, READ_ONLY_DAYS, anonymizationDate } from "./salon-retention";
 import { hasTrialAccess } from "@kira/shared";
+import { clientText as t } from "../../translations/client-texts";
 
 /** What "Borrar mi salón" restores when the owner changes her mind. */
 export interface DeletionRestore {
@@ -36,8 +37,8 @@ export interface DeletionStatus {
   twoFactorRequired: boolean;
 }
 
-export const DELETION_ALREADY_PENDING = "Ya has pedido borrar el salón. Puedes anular el borrado mientras no se haya completado.";
-export const DELETION_NOT_PENDING = "No hay ningún borrado pendiente para este salón.";
+export const DELETION_ALREADY_PENDING = t("subscription.deletion.alreadyPending");
+export const DELETION_NOT_PENDING = t("subscription.deletion.notPending");
 
 /**
  * "Borrar mi salón" (Ajustes > Seguridad, owner only; audit 7 D7).
@@ -75,7 +76,7 @@ export class SalonDeletionService {
       }),
       this.prisma.user.findUnique({ where: { id: userId }, select: { twoFactorEnabled: true } }),
     ]);
-    if (!tenant) throw new NotFoundException("Salón no encontrado");
+    if (!tenant) throw new NotFoundException(t("subscription.error.salonNotFound"));
     const pending = !!tenant.deletionRequestedAt;
     return {
       pending,
@@ -92,11 +93,11 @@ export class SalonDeletionService {
     credentials: { password?: string; code?: string },
     now: Date = new Date(),
   ): Promise<DeletionStatus> {
-    if (actor.role !== "owner") throw new ForbiddenException("Solo la dirección del salón puede borrarlo.");
+    if (actor.role !== "owner") throw new ForbiddenException(t("subscription.deletion.ownerOnlyDelete"));
     await this.checkCredentials(actor.id, tenantId, credentials, now);
 
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId } });
-    if (!tenant || tenant.deletedAt) throw new NotFoundException("Salón no encontrado");
+    if (!tenant || tenant.deletedAt) throw new NotFoundException(t("subscription.error.salonNotFound"));
     if (tenant.deletionRequestedAt) throw new ConflictException(DELETION_ALREADY_PENDING);
 
     const restore: DeletionRestore = {
@@ -141,9 +142,9 @@ export class SalonDeletionService {
   }
 
   async cancel(tenantId: string, actor: { id: string; role: string }, now: Date = new Date()): Promise<DeletionStatus> {
-    if (actor.role !== "owner") throw new ForbiddenException("Solo la dirección del salón puede anular el borrado.");
+    if (actor.role !== "owner") throw new ForbiddenException(t("subscription.deletion.ownerOnlyUndo"));
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId } });
-    if (!tenant || tenant.deletedAt || tenant.anonymizedAt) throw new NotFoundException("Salón no encontrado");
+    if (!tenant || tenant.deletedAt || tenant.anonymizedAt) throw new NotFoundException(t("subscription.error.salonNotFound"));
     if (!tenant.deletionRequestedAt) throw new ConflictException(DELETION_NOT_PENDING);
     const restore = (tenant.deletionRestore ?? null) as unknown as DeletionRestore | null;
 
@@ -207,14 +208,14 @@ export class SalonDeletionService {
       where: { id: userId, tenantId },
       select: { passwordHash: true, twoFactorEnabled: true },
     });
-    if (!user) throw new NotFoundException("Usuario no encontrado");
+    if (!user) throw new NotFoundException(t("subscription.deletion.userNotFound"));
     if (!c.password || !(await bcrypt.compare(c.password, user.passwordHash))) {
-      throw new BadRequestException("La contraseña no es correcta.");
+      throw new BadRequestException(t("subscription.deletion.wrongPassword"));
     }
     if (user.twoFactorEnabled) {
-      if (!c.code) throw new BadRequestException("Escribe el código de tu app de verificación.");
+      if (!c.code) throw new BadRequestException(t("subscription.deletion.codeMissing"));
       if (!(await this.twoFactor.verifyForLogin(userId, c.code, now))) {
-        throw new BadRequestException("El código no es correcto.");
+        throw new BadRequestException(t("subscription.deletion.wrongCode"));
       }
     }
   }

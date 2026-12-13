@@ -6,10 +6,11 @@ import Stripe from 'stripe';
 import { cancelAtOf, checkoutTrialEnd, hasLivePlanSubscription, isAddOnItem, planItemOf } from '../plan-activation';
 import { PlatformStripeConfigService } from '../../platform/platform-stripe-config.service';
 import { keyMode, livemodeOf, paymentsTestMode, sameStripeMode, TEST_MODE_PAYMENTS_REFUSED, testModeRefusesPayment } from '../../platform/stripe-settings';
+import { clientText as t } from '../../translations/client-texts';
 
 /** A salon whose plan was contracted with the other Stripe mode's keys (P2). */
 export const OTHER_MODE_SUBSCRIPTION =
-  'Tu suscripción se contrató cuando KiraRoom cobraba en otro modo de Stripe (de pruebas o real) y ya no se puede gestionar aquí: contrata el plan de nuevo desde Facturación.';
+  t('subscription.plan.otherMode');
 import { billingCustomerDetails, syncBillingCustomer, syncBillingTaxId } from '../billing-customer';
 import {
   aiConversationsApprox,
@@ -588,7 +589,7 @@ export class SubscriptionsService {
    */
   async getCheckoutSessionStatus(tenantId: string, sessionId: string) {
     if (!CHECKOUT_SESSION_ID.test(sessionId ?? '')) {
-      throw new BadRequestException('Sesión de pago no válida.');
+      throw new BadRequestException(t('subscription.plan.sessionInvalid'));
     }
     const stripe = this.requireStripe();
     let session: Stripe.Checkout.Session;
@@ -596,13 +597,13 @@ export class SubscriptionsService {
       session = await stripe.checkout.sessions.retrieve(sessionId, { expand: ['subscription'] });
     } catch (err) {
       if ((err as { code?: string })?.code === 'resource_missing') {
-        throw new NotFoundException('No encontramos esa sesión de pago.');
+        throw new NotFoundException(t('subscription.plan.sessionNotFound'));
       }
-      throw new ServiceUnavailableException('No hemos podido consultar el pago con Stripe. Vuelve a cargar la página en un momento.');
+      throw new ServiceUnavailableException(t('subscription.plan.sessionCheckFailed'));
     }
     const owner = session.metadata?.tenantId ?? session.client_reference_id ?? null;
     if (owner !== tenantId || session.mode !== 'subscription') {
-      throw new NotFoundException('No encontramos esa sesión de pago.');
+      throw new NotFoundException(t('subscription.plan.sessionNotFound'));
     }
 
     const subscription =
@@ -661,7 +662,7 @@ export class SubscriptionsService {
     // exist for the keys in force, and the new checkout replaces it.
     if (hasLivePlanSubscription(tenant) && sameStripeMode(tenant.stripeSubscriptionLivemode, this.activeLivemode())) {
       throw new BadRequestException(
-        'Ya tienes una suscripción activa: cambia de plan en lugar de contratar otra.',
+        t('subscription.plan.alreadyActive'),
       );
     }
     // Every salon contracts a plan it fits in (B9), and so does one coming
@@ -906,7 +907,7 @@ export class SubscriptionsService {
     const stripe = this.stripe;
     if (!stripe) {
       throw new ServiceUnavailableException(
-        'No se ha podido cancelar la suscripción porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.cancelUnavailable'),
       );
     }
     let updated: Stripe.Subscription;
@@ -918,7 +919,7 @@ export class SubscriptionsService {
       if ((err as { code?: string })?.code === 'resource_missing') return null;
       console.warn('Stripe cancel_at_period_end failed for tenant', tenant.id, err);
       throw new ServiceUnavailableException(
-        'No se ha podido cancelar la suscripción en el sistema de pagos. No se ha cambiado nada y no se ha dejado de cobrar: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.cancelFailed'),
       );
     }
     if (updated?.status === 'canceled' || updated?.status === 'incomplete_expired') return null;
@@ -943,14 +944,14 @@ export class SubscriptionsService {
     }
     if (tenant.subscriptionStatus === 'cancelled' || !tenant.stripeSubscriptionId) {
       throw new ConflictException(
-        'Tu suscripción ya ha terminado: para volver, reactiva el plan desde Facturación.',
+        t('subscription.plan.ended'),
       );
     }
     this.assertSubscriptionInMode(tenant);
     const stripe = this.stripe;
     if (!stripe) {
       throw new ServiceUnavailableException(
-        'No se ha podido anular la cancelación porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.undoCancelUnavailable'),
       );
     }
     let updated: Stripe.Subscription;
@@ -961,7 +962,7 @@ export class SubscriptionsService {
     } catch (err) {
       console.warn('Stripe undo of cancel_at_period_end failed for tenant', tenantId, err);
       throw new ServiceUnavailableException(
-        'No se ha podido anular la cancelación en el sistema de pagos. No se ha cambiado nada: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.undoCancelFailed'),
       );
     }
     await this.prisma.tenant.update({
@@ -993,7 +994,7 @@ export class SubscriptionsService {
     const stripe = this.stripe;
     if (!stripe) {
       throw new ServiceUnavailableException(
-        'No se ha podido cancelar el cobro porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.cancelChargeUnavailable'),
       );
     }
     try {
@@ -1008,7 +1009,7 @@ export class SubscriptionsService {
       }
       console.warn('Stripe cancel failed for tenant', tenantId, err);
       throw new ServiceUnavailableException(
-        'No se ha podido cancelar el cobro en Stripe. No se ha cambiado nada y no se ha dejado de cobrar: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.cancelChargeFailed'),
       );
     }
   }
@@ -1030,7 +1031,7 @@ export class SubscriptionsService {
     const stripe = this.stripe;
     if (!stripe) {
       throw new ServiceUnavailableException(
-        'El sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.paymentsUnavailable'),
       );
     }
     try {
@@ -1047,8 +1048,8 @@ export class SubscriptionsService {
       console.warn('Stripe pause_collection failed for tenant', tenantId, err);
       throw new ServiceUnavailableException(
         paused
-          ? 'No se ha podido pausar el cobro en Stripe. No se ha bloqueado el salón: inténtalo de nuevo en unos minutos.'
-          : 'No se ha podido reanudar el cobro en Stripe. El salón sigue bloqueado: inténtalo de nuevo en unos minutos.',
+          ? t('subscription.plan.pauseFailed')
+          : t('subscription.plan.resumeFailed'),
       );
     }
   }
@@ -1072,7 +1073,7 @@ export class SubscriptionsService {
     if (!stripe) {
       if (alreadyCancelled) return;
       throw new ServiceUnavailableException(
-        'No se ha podido cancelar la suscripción porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.cancelUnavailable'),
       );
     }
     try {
@@ -1082,7 +1083,7 @@ export class SubscriptionsService {
       console.warn('Stripe cancel failed for tenant', tenant.id, err);
       if (alreadyCancelled) return;
       throw new ServiceUnavailableException(
-        'No se ha podido cancelar la suscripción en el sistema de pagos. No se ha cambiado nada y no se ha dejado de cobrar: inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.cancelFailed'),
       );
     }
   }
@@ -1138,7 +1139,7 @@ export class SubscriptionsService {
 
     if (!this.isEnabled) {
       throw new ServiceUnavailableException(
-        'El pago no está disponible ahora mismo, así que no se puede reactivar el plan. Inténtalo de nuevo más tarde.',
+        t('subscription.plan.reactivateUnavailable'),
       );
     }
 
@@ -1155,12 +1156,12 @@ export class SubscriptionsService {
       if (err instanceof HttpException) throw err;
       console.warn('Reactivation checkout failed for tenant', tenantId, err);
       throw new ServiceUnavailableException(
-        'No se ha podido abrir la página de pago. Inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.checkoutFailed'),
       );
     }
     if (!checkoutUrl) {
       throw new ServiceUnavailableException(
-        'No se ha podido abrir la página de pago. Inténtalo de nuevo en unos minutos.',
+        t('subscription.plan.checkoutFailed'),
       );
     }
 
@@ -1193,7 +1194,7 @@ export class SubscriptionsService {
     }
     if (tenant.subscriptionCancelAt) {
       throw new ConflictException(
-        'Tu suscripción está programada para cancelarse: anula la cancelación antes de cambiar de plan.',
+        t('subscription.plan.scheduledToCancel'),
       );
     }
     // Down to a plan the salon does not fit in: refused, with what to
@@ -1292,20 +1293,20 @@ export class SubscriptionsService {
     });
 
     if (!tenant || !tenant.stripeSubscriptionId || tenant.subscriptionStatus === 'cancelled') {
-      throw new NotFoundException('No tienes una suscripción activa: contrata el plan Empresa primero.');
+      throw new NotFoundException(t('subscription.plan.noActiveEmpresa'));
     }
     this.assertRealPaymentsAllowed(tenant);
     this.assertSubscriptionInMode(tenant);
     if (this.normalizePlan(tenant.plan) !== 'empresa') {
-      throw new BadRequestException('Solo el plan Empresa se paga por local.');
+      throw new BadRequestException(t('subscription.plan.onlyEmpresaPerLocation'));
     }
     if (!Number.isInteger(newCount) || newCount < 1) {
-      throw new BadRequestException('El plan Empresa incluye al menos 1 local.');
+      throw new BadRequestException(t('subscription.plan.empresaMinLocations'));
     }
     const active = await this.activeLocationCount(tenantId);
     if (newCount < active) {
       throw new ConflictException(
-        `Tienes ${active} locales activos: para pagar ${newCount}, desactiva antes ${active - newCount} en Ajustes > Multi-local.`,
+        t('subscription.plan.tooManyLocationsToPay', { active, count: newCount, excess: active - newCount }),
       );
     }
 
@@ -1383,7 +1384,7 @@ export class SubscriptionsService {
           kind: 'professionals',
           current,
           limit,
-          message: `Tienes ${current} profesionales activos y el plan ${name} permite ${limit}: desactiva ${current - limit} en Equipo > Profesionales.`,
+          message: t('subscription.plan.tooManyProfessionals', { current, plan: name, limit, excess: current - limit }),
           href: '/dashboard/professionals',
         });
       }
@@ -1396,7 +1397,7 @@ export class SubscriptionsService {
           kind: 'locations',
           current,
           limit: 1,
-          message: `Tienes ${current} locales activos y el plan ${name} incluye 1: desactiva ${current - 1} en Ajustes > Multi-local.`,
+          message: t('subscription.plan.tooManyLocations', { current, plan: name, excess: current - 1 }),
           href: '/dashboard/multi-location',
         });
       }
@@ -1411,7 +1412,7 @@ export class SubscriptionsService {
     const name = this.plans[planId]?.name ?? planId;
     throw new ConflictException({
       code: 'PLAN_LIMITS_EXCEEDED',
-      message: `Antes de pasar al plan ${name}: ${blockers.map((b) => b.message).join(' ')}`,
+      message: t('subscription.plan.beforeChanging', { plan: name, blockers: blockers.map((b) => b.message).join(' ') }),
       plan: planId,
       blockers,
     });
@@ -1430,7 +1431,7 @@ export class SubscriptionsService {
   private requireStripe(): Stripe {
     if (!this.isEnabled) {
       throw new ServiceUnavailableException(
-        'Los pagos con Stripe no están configurados en este entorno.',
+        t('subscription.plan.stripeNotConfigured'),
       );
     }
     return this.stripe;
@@ -1563,7 +1564,7 @@ export class SubscriptionsService {
   async createBillingPortalSession(tenantId: string, returnUrl: string) {
     if (!this.isEnabled) {
       throw new ServiceUnavailableException(
-        "El portal de facturacion de Stripe no esta configurado en este entorno.",
+        t('subscription.plan.portalNotConfigured'),
       );
     }
     const tenant = await this.prisma.tenant.findUnique({
@@ -1574,7 +1575,7 @@ export class SubscriptionsService {
     }
     if (!tenant.stripeCustomerId) {
       throw new BadRequestException(
-        "El tenant no tiene un cliente de Stripe asociado. Completa un pago primero.",
+        t('subscription.plan.noStripeCustomer'),
       );
     }
     if (!sameStripeMode(tenant.stripeCustomerLivemode, this.activeLivemode())) {

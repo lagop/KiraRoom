@@ -12,6 +12,7 @@ import { FeatureFlagService } from '../../common/feature-flags/feature-flag.serv
 import { FeatureKey, SubscriptionsService, PlanId } from './subscriptions.service';
 import { MetricsService, COUNTERS } from '../../common/observability/metrics.service';
 import { EmailService } from '../../notifications/services/email.service';
+import { clientText as t } from '../../translations/client-texts';
 
 /**
  * Add-on catalogue + per-tenant entitlement management.
@@ -368,48 +369,48 @@ export class AddOnsService {
   async purchase(tenantId: string, addOnKey: string): Promise<TenantAddOnRow> {
     const addOn = await this.prisma.addOn.findUnique({ where: { key: addOnKey } });
     if (!addOn || !addOn.isActive) {
-      throw new NotFoundException('Ese complemento no existe');
+      throw new NotFoundException(t('subscription.addon.notFound'));
     }
     if (addOn.metered) {
       throw new BadRequestException(
-        'Los bonos de mensajes se recargan desde su sección, no se contratan aquí.',
+        t('subscription.addon.metered'),
       );
     }
     if (!addOn.purchasable || WITHHELD_ADDON_KEYS.has(addOn.key)) {
       // Listed as "Próximamente": what it unlocks does not work yet.
       throw new ConflictException(
-        `«${addOn.name}» estará disponible próximamente; todavía no se puede contratar.`,
+        t('subscription.addon.comingSoon', { name: addOn.name }),
       );
     }
     if (!addOn.monthlyPriceCents || addOn.monthlyPriceCents <= 0) {
-      throw new ConflictException(`«${addOn.name}» no tiene precio en el catálogo.`);
+      throw new ConflictException(t('subscription.addon.noPrice', { name: addOn.name }));
     }
 
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { plan: true, subscriptionStatus: true, stripeSubscriptionId: true, stripeSubscriptionLivemode: true, isInternal: true },
     });
-    if (!tenant) throw new NotFoundException('Salón no encontrado');
+    if (!tenant) throw new NotFoundException(t('subscription.error.salonNotFound'));
     // Not while the platform's Stripe keys are test keys (D8).
     this.subs.assertRealPaymentsAllowed?.(tenant);
     if (tenant.subscriptionStatus !== 'active' || !tenant.stripeSubscriptionId) {
       // There is no subscription to add it to: in trial, or not paying.
       throw new BadRequestException(
-        'Los complementos se añaden a tu suscripción. Activa tu plan de pago primero.',
+        t('subscription.addon.needsSubscription'),
       );
     }
     // Not to a subscription of the other Stripe mode (P2).
     this.subs.assertSubscriptionInMode?.(tenant);
     const plan = this.subs.normalizePlan(tenant.plan);
     if (!this.isRelevantForPlan(this.toRow(addOn), plan)) {
-      throw new BadRequestException(`Tu plan ya incluye «${addOn.name}».`);
+      throw new BadRequestException(t('subscription.addon.included', { name: addOn.name }));
     }
 
     const existing = await this.prisma.tenantAddOn.findUnique({
       where: { tenantId_addOnId: { tenantId, addOnId: addOn.id } },
     });
     if (existing?.status === 'active') {
-      throw new ConflictException(`«${addOn.name}» ya está activo.`);
+      throw new ConflictException(t('subscription.addon.alreadyActive', { name: addOn.name }));
     }
 
     const subscription = await this.subs.addAddOnItem({
@@ -429,7 +430,7 @@ export class AddOnsService {
       // Stripe has the item but it did not come back on the subscription.
       // The webhook will write the row; say so instead of claiming success.
       throw new ConflictException(
-        'Stripe aún no ha confirmado el complemento. Recarga la página en unos segundos.',
+        t('subscription.addon.notConfirmed'),
       );
     }
     return this.toTenantAddOnRow(row);
@@ -443,12 +444,12 @@ export class AddOnsService {
    */
   async cancelForTenant(tenantId: string, addOnKey: string): Promise<{ ok: boolean }> {
     const addOn = await this.prisma.addOn.findUnique({ where: { key: addOnKey } });
-    if (!addOn) throw new NotFoundException('Ese complemento no existe');
+    if (!addOn) throw new NotFoundException(t('subscription.addon.notFound'));
     const row = await this.prisma.tenantAddOn.findUnique({
       where: { tenantId_addOnId: { tenantId, addOnId: addOn.id } },
     });
     if (!row || row.status === 'cancelled' || row.status === 'expired') {
-      throw new NotFoundException(`«${addOn.name}» no está activo.`);
+      throw new NotFoundException(t('subscription.addon.notActive', { name: addOn.name }));
     }
     if (row.stripeSubscriptionItemId) {
       const subscription = await this.subs.removeAddOnItem({
