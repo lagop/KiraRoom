@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { clientText as t } from "../translations/client-texts";
 import { AppointmentStatus, UserRole } from "@prisma/client";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { AuditLogService } from "../saas/audit-log.service";
@@ -47,7 +48,7 @@ export class ClientGdprService {
       where: { id: clientId, tenantId },
       select: { ...CLIENT_DETAIL_SELECT, passwordHash: true },
     });
-    if (!client) throw new NotFoundException("Cliente no encontrado");
+    if (!client) throw new NotFoundException(t("clientfile.error.notFound"));
     const { passwordHash, ...profile } = client;
     const byClient = { tenantId, clientId };
 
@@ -542,7 +543,7 @@ export class ClientGdprService {
       where: { id: clientId, tenantId },
       select: { id: true },
     });
-    if (!client) throw new NotFoundException("Cliente no encontrado");
+    if (!client) throw new NotFoundException(t("clientfile.error.notFound"));
 
     const startOfToday = new Date();
     startOfToday.setUTCHours(0, 0, 0, 0);
@@ -557,8 +558,8 @@ export class ClientGdprService {
     if (upcoming > 0) {
       throw new ConflictException(
         upcoming === 1
-          ? "Tiene una cita pendiente. Cancélala antes de anonimizar sus datos."
-          : `Tiene ${upcoming} citas pendientes. Cancélalas antes de anonimizar sus datos.`,
+          ? t("clientfile.error.upcomingOne")
+          : t("clientfile.error.upcomingMany", { count: upcoming }),
       );
     }
 

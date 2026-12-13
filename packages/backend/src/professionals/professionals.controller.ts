@@ -16,6 +16,7 @@ import { ProfessionalsService, seesFullRows } from "./professionals.service";
 import { CreateProfessionalDto, UpdateProfessionalDto } from "./dto";
 import { OnboardingDetectorService } from "../onboarding/onboarding-detector.service";
 import { AdminProfessionalsService } from "../admin/professionals/professionals.service";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The panel reads and writes professionals through /admin/professionals.
@@ -88,7 +89,7 @@ export class ProfessionalsController {
         ? professional
         : this.professionalsService.toColleague(professional);
     }
-    if (!professional.isActive) throw new NotFoundException("Profesional no encontrado");
+    if (!professional.isActive) throw new NotFoundException(t("professional.error.notFound"));
     return this.professionalsService.toPublic(professional);
   }
 

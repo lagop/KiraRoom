@@ -1,6 +1,7 @@
 import { Transform } from "class-transformer";
 import { ValidationArguments, registerDecorator } from "class-validator";
 import { WorkingHoursEntry, clockOf, minutesOf } from "../appointments/working-hours";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * A professional's weekly schedule as the API accepts it.
@@ -22,13 +23,13 @@ import { WorkingHoursEntry, clockOf, minutesOf } from "../appointments/working-h
 const WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 const DAY_ES: Record<string, string> = {
-  monday: "lunes",
-  tuesday: "martes",
-  wednesday: "miércoles",
-  thursday: "jueves",
-  friday: "viernes",
-  saturday: "sábado",
-  sunday: "domingo",
+  monday: t("professional.day.monday"),
+  tuesday: t("professional.day.tuesday"),
+  wednesday: t("professional.day.wednesday"),
+  thursday: t("professional.day.thursday"),
+  friday: t("professional.day.friday"),
+  saturday: t("professional.day.saturday"),
+  sunday: t("professional.day.sunday"),
 };
 
 /** Three shifts a day, every day: more than any salon has asked for. */
@@ -51,24 +52,24 @@ function isEntryShaped(e: unknown): e is WorkingHoursEntry {
  * "09:00" by the time they get here.
  */
 export function workingHoursProblem(value: unknown): string | null {
-  if (!Array.isArray(value)) return "El horario debe ser una lista de tramos.";
+  if (!Array.isArray(value)) return t("professional.hours.notList");
   if (value.length > MAX_WORKING_HOURS_ENTRIES) {
-    return `El horario admite como máximo ${MAX_WORKING_HOURS_ENTRIES} tramos (tres por día).`;
+    return t("professional.hours.tooMany", { max: MAX_WORKING_HOURS_ENTRIES });
   }
 
   const byDay = new Map<string, Array<{ start: number; end: number }>>();
   for (const entry of value) {
     if (!isEntryShaped(entry)) {
-      return "Cada tramo del horario necesita día, hora de inicio y hora de fin.";
+      return t("professional.hours.entryShape");
     }
     const day = entry.day.trim().toLowerCase();
-    if (!WEEK.includes(day)) return `"${entry.day}" no es un día de la semana válido.`;
+    if (!WEEK.includes(day)) return t("professional.hours.dayInvalid", { day: entry.day });
     const start = minutesOf(entry.openTime);
     const end = minutesOf(entry.closeTime);
-    if (start === null) return `La hora "${entry.openTime}" no es válida: usa el formato HH:MM.`;
-    if (end === null) return `La hora "${entry.closeTime}" no es válida: usa el formato HH:MM.`;
+    if (start === null) return t("professional.hours.timeInvalid", { time: entry.openTime });
+    if (end === null) return t("professional.hours.timeInvalid", { time: entry.closeTime });
     if (end <= start) {
-      return `El tramo del ${DAY_ES[day]} termina (${clockOf(end)}) antes de empezar (${clockOf(start)}).`;
+      return t("professional.hours.endsBeforeStart", { day: DAY_ES[day], end: clockOf(end), start: clockOf(start) });
     }
     byDay.set(day, [...(byDay.get(day) ?? []), { start, end }]);
   }
@@ -81,10 +82,13 @@ export function workingHoursProblem(value: unknown): string | null {
       // Touching is fine (10:00–14:00 then 14:00–18:00); overlapping is not:
       // it is almost always a typo, and which one was meant is not ours to guess.
       if (cur.start < prev.end) {
-        return (
-          `Los tramos del ${DAY_ES[day]} se solapan ` +
-          `(${clockOf(prev.start)}–${clockOf(prev.end)} y ${clockOf(cur.start)}–${clockOf(cur.end)}).`
-        );
+        return t("professional.hours.overlap", {
+          day: DAY_ES[day],
+          firstStart: clockOf(prev.start),
+          firstEnd: clockOf(prev.end),
+          secondStart: clockOf(cur.start),
+          secondEnd: clockOf(cur.end),
+        });
       }
     }
   }
@@ -151,7 +155,7 @@ export function IsWorkingHours(opts: { legacyOpeningPair?: boolean } = {}): Prop
       validator: {
         validate: (value: unknown) => workingHoursProblem(value) === null,
         defaultMessage: (args?: ValidationArguments) =>
-          workingHoursProblem(args?.value) ?? "El horario no es válido.",
+          workingHoursProblem(args?.value) ?? t("professional.hours.invalid"),
       },
     });
   };

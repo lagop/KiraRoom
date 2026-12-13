@@ -1,4 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
+import { clientText as t } from "../translations/client-texts";
 import { ClientStatus, Prisma } from "@prisma/client";
 
 /**
@@ -70,7 +71,7 @@ const intParam = (value: string | undefined, name: string, fallback: number): nu
   if (value === undefined || value === "") return fallback;
   const n = Number(value);
   if (!Number.isInteger(n) || n < 1) {
-    throw new BadRequestException(`${name} debe ser un número entero mayor que 0`);
+    throw new BadRequestException(t("clientfile.query.positiveInteger", { name }));
   }
   return n;
 };
@@ -89,7 +90,7 @@ export function parseClientListQuery(raw: {
   let status: ClientStatus | undefined;
   if (raw.status) {
     if (!(Object.values(ClientStatus) as string[]).includes(raw.status)) {
-      throw new BadRequestException("Estado de cliente no válido");
+      throw new BadRequestException(t("clientfile.query.statusInvalid"));
     }
     status = raw.status as ClientStatus;
   }

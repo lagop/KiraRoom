@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
+import { clientText as t } from "../translations/client-texts";
 import { ClientStatus, Gender, NifType, Prisma } from "@prisma/client";
 import { validateNif } from "../common/validation/nif.validator";
 import { normalizeClientEmail, normalizeClientPhone } from "./client-contact";
@@ -36,7 +37,7 @@ export interface ClientWriteFields {
   taxIdType?: NifType | null;
 }
 
-export const CLIENT_EMAIL_TAKEN = "Ese email ya está en uso en este salón";
+export const CLIENT_EMAIL_TAKEN = t("clientfile.error.emailTaken");
 
 /**
  * P2002 on Client is the salon's email being taken: @@unique([tenantId, email])
@@ -72,9 +73,7 @@ export function normalizeClientTaxId(
   }
   const v = validateNif(trimmed);
   if (!v.valid) {
-    throw new BadRequestException(
-      `El NIF/CIF/NIE no es válido (${v.error}). Si es un pasaporte u otro documento, elige ese tipo.`,
-    );
+    throw new BadRequestException(t("clientfile.error.taxIdInvalid", { error: String(v.error) }));
   }
   return v.normalized ?? trimmed;
 }
@@ -83,8 +82,8 @@ export function normalizeClientTaxId(
 function optionalText(v: string | null | undefined): string | null | undefined {
   if (v === undefined) return undefined;
   if (v === null) return null;
-  const t = v.trim();
-  return t === "" ? null : t;
+  const trimmed = v.trim();
+  return trimmed === "" ? null : trimmed;
 }
 
 function optionalDate(v: string | Date | null | undefined): Date | null | undefined {
@@ -136,7 +135,7 @@ export function buildClientCreateData(
   const taxIdType = optionalEnum(dto.taxIdType);
   const fields = commonFields(dto, country);
   if (!fields.firstName || !fields.lastName) {
-    throw new BadRequestException("El nombre y los apellidos son obligatorios");
+    throw new BadRequestException(t("clientfile.error.nameRequired"));
   }
   return withoutUndefined({
     ...fields,

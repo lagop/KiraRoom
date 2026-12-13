@@ -18,14 +18,16 @@ import {
 } from "../analytics/analytics-metrics";
 import { timeOffBetween } from "../time-off/time-off-query";
 import { ANALYTICS_APPOINTMENT_SELECT } from "../analytics/analytics.service";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Why the salon cannot open (or reopen) another location: on Empresa each
  * location is paid for, and the owner adds one in Facturación.
  */
 export function locationLimitMessage(maxLocations: number): string {
-  const paid = maxLocations === 1 ? "1 local activo" : `${maxLocations} locales activos`;
-  return `Tu plan Empresa incluye ${paid}. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.`;
+  return maxLocations === 1
+    ? t("location.error.limitOne")
+    : t("location.error.limitMany", { count: maxLocations });
 }
 
 @Injectable()
@@ -59,30 +61,28 @@ export class MultiLocationService {
     const loc = await this.prisma.location.findFirst({
       where: { id, tenantId },
     });
-    if (!loc) throw new NotFoundException("Local no encontrado");
+    if (!loc) throw new NotFoundException(t("location.error.notFound"));
     return loc;
   }
 
   async create(tenantId: string, dto: CreateLocationDto) {
     const enabled = await this.flags.isEnabled(tenantId, "multi_location");
     if (!enabled) {
-      throw new ForbiddenException(
-        "Multi-local está disponible solo en el plan Empresa.",
-      );
+      throw new ForbiddenException(t("location.error.planOnly"));
     }
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { maxLocations: true, plan: true },
     });
-    if (!tenant) throw new NotFoundException("Tenant no encontrado");
+    if (!tenant) throw new NotFoundException(t("location.error.tenantNotFound"));
     await this.assertRoomForActive(tenantId, tenant.maxLocations);
     const slug = (dto.slug || this.slugify(dto.name)).toLowerCase();
-    if (!slug) throw new BadRequestException("slug es obligatorio");
+    if (!slug) throw new BadRequestException(t("location.error.slugRequired"));
     const exists = await this.prisma.location.findUnique({
       where: { tenantId_slug: { tenantId, slug } },
     });
     if (exists) {
-      throw new BadRequestException(`Ya existe un local con slug '${slug}'.`);
+      throw new BadRequestException(t("location.error.slugTaken", { slug }));
     }
     return this.prisma.location.create({
       data: {
@@ -181,9 +181,7 @@ export class MultiLocationService {
       where: { tenantId, isActive: true },
     });
     if (activeCount <= 1) {
-      throw new BadRequestException(
-        "No puedes desactivar tu único local activo. Crea o reactiva otro antes.",
-      );
+      throw new BadRequestException(t("location.error.lastActive"));
     }
   }
 
@@ -282,17 +280,13 @@ export class MultiLocationService {
       "consolidated_reports",
     );
     if (!enabled) {
-      throw new ForbiddenException(
-        "Los informes consolidados están disponibles solo en el plan Empresa.",
-      );
+      throw new ForbiddenException(t("location.error.reportsPlanOnly"));
     }
     const activeCount = await this.prisma.location.count({
       where: { tenantId, isActive: true },
     });
     if (activeCount === 0) {
-      throw new BadRequestException(
-        "No tienes locales activos. Crea uno en Multi-local para ver el informe.",
-      );
+      throw new BadRequestException(t("location.error.noActiveLocations"));
     }
     const today = await this.todayOf(tenantId);
     const rangeKey = range || "this_month";

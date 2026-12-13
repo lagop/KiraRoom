@@ -1,0 +1,14 @@
+{
+  "error": {
+    "signerRequired": "Indica la clienta que firma",
+    "signatureNameRequired": "Escribe el nombre con el que firma la clienta",
+    "whatsappPromotionsConfirm": "Confirma que el cliente ha aceptado recibir promociones por WhatsApp",
+    "emailRefusalOnly": "El salón solo puede anotar que la clienta no quiere promociones por email",
+    "formHasSignatures": "Este formulario tiene firmas; no se puede borrar.",
+    "serviceNotOwn": "Algún servicio no es de este salón.",
+    "clientNotFound": "Cliente no encontrado",
+    "whatsappNoticesConfirm": "Confirma que la clienta ha pedido recibir los avisos de sus citas por WhatsApp",
+    "clientNoPhone": "La clienta no tiene teléfono: añádelo a su ficha antes",
+    "whatsappNotConnected": "Conecta el WhatsApp del salón en Ajustes para enviar avisos por WhatsApp"
+  }
+}

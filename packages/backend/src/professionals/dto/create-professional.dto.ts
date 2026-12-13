@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsEmail, IsBoolean, IsOptional, IsNotEmpty, IsNumber, Min, Max, IsArray, ArrayMaxSize, IsUUID, ValidateIf, IsIn } from 'class-validator';
 import { IsWorkingHours } from '../working-hours-input';
+import { clientText as t } from '../../translations/client-texts';
 import { CommissionRateInput } from '../optional-fields';
 
 /**
@@ -10,21 +11,21 @@ import { CommissionRateInput } from '../optional-fields';
  */
 export class CreateProfessionalDto {
   @ApiProperty({ description: 'First name' })
-  @IsString({ message: 'El nombre no es válido.' })
-  @IsNotEmpty({ message: 'Escribe el nombre del profesional.' })
+  @IsString({ message: t('professional.form.firstNameInvalid') })
+  @IsNotEmpty({ message: t('professional.form.firstNameRequired') })
   firstName: string;
 
   /** Optional: left out or blank is stored as "" (the onboarding wizard's "Apellidos (opcional)"). */
   @ApiProperty({ description: 'Last name (optional; stored as "" when left out)', required: false })
-  @IsString({ message: 'Los apellidos no son válidos.' })
+  @IsString({ message: t('professional.form.lastNameInvalid') })
   @IsOptional()
   lastName?: string;
 
   // In Spanish: the onboarding's professional step shows it as it comes
   // ("email must be an email" reached the owner; O14).
   @ApiProperty({ description: 'Email address' })
-  @IsEmail({}, { message: 'El email del profesional no es válido.' })
-  @IsNotEmpty({ message: 'Escribe el email del profesional.' })
+  @IsEmail({}, { message: t('professional.form.emailInvalid') })
+  @IsNotEmpty({ message: t('professional.form.emailRequired') })
   email: string;
 
   @ApiProperty({ description: 'Phone number', required: false })
@@ -63,7 +64,7 @@ export class CreateProfessionalDto {
 
   /** "Mostrar en la web" (public-site/public-professional.ts); left out: name and initial. */
   @ApiProperty({ description: 'How the public page and widget name her: full, initial (default) or hidden', required: false, enum: ['full', 'initial', 'hidden'] })
-  @IsIn(['full', 'initial', 'hidden'], { message: 'Elige cómo se muestra en la web: nombre completo, nombre e inicial o no mostrar.' })
+  @IsIn(['full', 'initial', 'hidden'], { message: t('professional.form.webNameDisplayInvalid') })
   @IsOptional()
   webNameDisplay?: 'full' | 'initial' | 'hidden';
 
@@ -76,17 +77,17 @@ export class CreateProfessionalDto {
   @ApiProperty({ description: 'Commission rate', required: false })
   @CommissionRateInput()
   @IsOptional()
-  @IsNumber({}, { message: 'La comisión debe ser un número.' })
-  @Min(0, { message: 'La comisión va de 0 a 100 (%).' })
-  @Max(100, { message: 'La comisión va de 0 a 100 (%).' })
+  @IsNumber({}, { message: t('professional.form.commissionNumber') })
+  @Min(0, { message: t('professional.form.commissionRange') })
+  @Max(100, { message: t('professional.form.commissionRange') })
   commissionRate?: number | null;
 
   @ApiProperty({ description: '"Comisión de productos": percent of the products sold at the till (0-100); null: the salon default', required: false })
   @CommissionRateInput()
   @IsOptional()
-  @IsNumber({}, { message: 'La comisión de productos debe ser un número.' })
-  @Min(0, { message: 'La comisión de productos va de 0 a 100 (%).' })
-  @Max(100, { message: 'La comisión de productos va de 0 a 100 (%).' })
+  @IsNumber({}, { message: t('professional.form.productCommissionNumber') })
+  @Min(0, { message: t('professional.form.productCommissionRange') })
+  @Max(100, { message: t('professional.form.productCommissionRange') })
   productCommissionRate?: number | null;
 
   @ApiProperty({ description: 'Hire date', required: false })
@@ -132,13 +133,13 @@ export class CreateProfessionalDto {
   @ApiProperty({ description: 'Locations the professional works at', type: [String], required: false })
   @IsArray()
   @ArrayMaxSize(50)
-  @IsUUID(undefined, { each: true, message: 'Alguno de los locales elegidos no es válido.' })
+  @IsUUID(undefined, { each: true, message: t('professional.form.locationsInvalid') })
   @IsOptional()
   locationIds?: string[];
 
   /** Which of locationIds is their main one; the first when left out. */
   @ApiProperty({ description: 'Main location (one of locationIds)', required: false })
   @ValidateIf((o) => o.primaryLocationId !== undefined && o.primaryLocationId !== null && o.primaryLocationId !== '')
-  @IsUUID(undefined, { message: 'El local principal no es válido.' })
+  @IsUUID(undefined, { message: t('professional.form.primaryLocationInvalid') })
   primaryLocationId?: string | null;
 }

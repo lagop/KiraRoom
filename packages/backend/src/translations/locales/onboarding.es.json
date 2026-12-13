@@ -1,0 +1,31 @@
+{
+  "form": {
+    "serviceNameInvalid": "El nombre del servicio no es válido.",
+    "serviceNameRequired": "Escribe el nombre de cada servicio.",
+    "serviceNameTooLong": "El nombre del servicio es demasiado largo (máximo 200 caracteres).",
+    "durationInteger": "La duración de cada servicio tiene que ser un número entero de minutos.",
+    "durationMin": "Cada servicio tiene que durar al menos 5 minutos.",
+    "durationMax": "Un servicio no puede durar más de 24 horas.",
+    "priceDecimals": "El precio tiene que ser un importe con 2 decimales como máximo.",
+    "priceNegative": "El precio no puede ser negativo.",
+    "priceTooHigh": "El precio es demasiado alto.",
+    "descriptionInvalid": "La descripción no es válida.",
+    "descriptionTooLong": "La descripción es demasiado larga (máximo 2.000 caracteres).",
+    "testClientNameInvalid": "El nombre de la clienta de prueba no es válido.",
+    "testClientNameRequired": "Escribe un nombre para la clienta de prueba.",
+    "testClientNameTooLong": "El nombre de la clienta es demasiado largo.",
+    "testServiceRequired": "Elige el servicio de la cita de prueba.",
+    "testServiceNameTooLong": "El nombre del servicio es demasiado largo.",
+    "testDateInvalid": "La fecha de la cita de prueba no es válida.",
+    "testTimeInvalid": "La hora de la cita de prueba no es válida (HH:MM).",
+    "servicesInvalid": "La lista de servicios no es válida.",
+    "servicesTooMany": "Puedes añadir hasta 50 servicios a la vez.",
+    "shareActionInvalid": "Acción no válida."
+  },
+  "error": {
+    "firstAppointmentDateTime": "Fecha u hora de la primera cita no válidas",
+    "testBookingInPast": "La cita de prueba tiene que ser a partir de ahora: elige otra fecha u hora.",
+    "testBookingClash": "{name} ya tiene una cita a las {time} ese día. Elige otra hora para la cita de prueba.",
+    "tipsLinkInvalid": "Enlace no válido"
+  }
+}
