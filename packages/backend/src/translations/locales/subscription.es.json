@@ -1,0 +1,79 @@
+{
+  "error": {
+    "salonNotFound": "Salón no encontrado"
+  },
+  "plan": {
+    "otherMode": "Tu suscripción se contrató cuando KiraRoom cobraba en otro modo de Stripe (de pruebas o real) y ya no se puede gestionar aquí: contrata el plan de nuevo desde Facturación.",
+    "sessionInvalid": "Sesión de pago no válida.",
+    "sessionNotFound": "No encontramos esa sesión de pago.",
+    "sessionCheckFailed": "No hemos podido consultar el pago con Stripe. Vuelve a cargar la página en un momento.",
+    "alreadyActive": "Ya tienes una suscripción activa: cambia de plan en lugar de contratar otra.",
+    "cancelUnavailable": "No se ha podido cancelar la suscripción porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.",
+    "cancelFailed": "No se ha podido cancelar la suscripción en el sistema de pagos. No se ha cambiado nada y no se ha dejado de cobrar: inténtalo de nuevo en unos minutos.",
+    "ended": "Tu suscripción ya ha terminado: para volver, reactiva el plan desde Facturación.",
+    "undoCancelUnavailable": "No se ha podido anular la cancelación porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.",
+    "undoCancelFailed": "No se ha podido anular la cancelación en el sistema de pagos. No se ha cambiado nada: inténtalo de nuevo en unos minutos.",
+    "cancelChargeUnavailable": "No se ha podido cancelar el cobro porque el sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.",
+    "cancelChargeFailed": "No se ha podido cancelar el cobro en Stripe. No se ha cambiado nada y no se ha dejado de cobrar: inténtalo de nuevo en unos minutos.",
+    "paymentsUnavailable": "El sistema de pagos no está disponible ahora mismo. No se ha cambiado nada: inténtalo de nuevo en unos minutos.",
+    "pauseFailed": "No se ha podido pausar el cobro en Stripe. No se ha bloqueado el salón: inténtalo de nuevo en unos minutos.",
+    "resumeFailed": "No se ha podido reanudar el cobro en Stripe. El salón sigue bloqueado: inténtalo de nuevo en unos minutos.",
+    "reactivateUnavailable": "El pago no está disponible ahora mismo, así que no se puede reactivar el plan. Inténtalo de nuevo más tarde.",
+    "checkoutFailed": "No se ha podido abrir la página de pago. Inténtalo de nuevo en unos minutos.",
+    "scheduledToCancel": "Tu suscripción está programada para cancelarse: anula la cancelación antes de cambiar de plan.",
+    "noActiveEmpresa": "No tienes una suscripción activa: contrata el plan Empresa primero.",
+    "onlyEmpresaPerLocation": "Solo el plan Empresa se paga por local.",
+    "empresaMinLocations": "El plan Empresa incluye al menos 1 local.",
+    "tooManyLocationsToPay": "Tienes {active} locales activos: para pagar {count}, desactiva antes {excess} en Ajustes > Multi-local.",
+    "tooManyProfessionals": "Tienes {current} profesionales activos y el plan {plan} permite {limit}: desactiva {excess} en Equipo > Profesionales.",
+    "tooManyLocations": "Tienes {current} locales activos y el plan {plan} incluye 1: desactiva {excess} en Ajustes > Multi-local.",
+    "beforeChanging": "Antes de pasar al plan {plan}: {blockers}",
+    "stripeNotConfigured": "Los pagos con Stripe no están configurados en este entorno.",
+    "portalNotConfigured": "El portal de facturacion de Stripe no esta configurado en este entorno.",
+    "noStripeCustomer": "El tenant no tiene un cliente de Stripe asociado. Completa un pago primero."
+  },
+  "addon": {
+    "notFound": "Ese complemento no existe",
+    "metered": "Los bonos de mensajes se recargan desde su sección, no se contratan aquí.",
+    "comingSoon": "«{name}» estará disponible próximamente; todavía no se puede contratar.",
+    "noPrice": "«{name}» no tiene precio en el catálogo.",
+    "needsSubscription": "Los complementos se añaden a tu suscripción. Activa tu plan de pago primero.",
+    "included": "Tu plan ya incluye «{name}».",
+    "alreadyActive": "«{name}» ya está activo.",
+    "notConfirmed": "Stripe aún no ha confirmado el complemento. Recarga la página en unos segundos.",
+    "notActive": "«{name}» no está activo."
+  },
+  "connect": {
+    "salonNotFound": "Salón no encontrado.",
+    "statusFailed": "No se ha podido consultar el estado en Stripe. Inténtalo de nuevo en un momento.",
+    "notConfigured": "Los pagos de KiraRoom no están configurados todavía. Inténtalo más tarde.",
+    "notAvailable": "Los cobros online todavía no están disponibles en KiraRoom. Vuelve a intentarlo más tarde.",
+    "onboardingFailed": "No se ha podido abrir el alta en Stripe. Inténtalo de nuevo en un momento."
+  },
+  "stripeKey": {
+    "invalid": "La clave secreta de Stripe no es válida.",
+    "livePrefix": "La clave secreta de producción debe empezar por sk_live_ (o rk_live_).",
+    "testPrefix": "La clave secreta de pruebas debe empezar por sk_test_ (o rk_test_).",
+    "notSaved": "No se ha podido guardar la clave de forma segura. Inténtalo más tarde o contacta con soporte."
+  },
+  "address": {
+    "taken": "Ya hay otro salón con esa dirección en KiraRoom. Prueba con otra.",
+    "reserved": "Ese nombre no se puede usar como dirección del salón. Añade algo más, por ejemplo la ciudad.",
+    "unavailable": "No hemos podido crear la dirección de tu salón. Vuelve a intentarlo en unos segundos."
+  },
+  "invite": {
+    "invalid": "Esta invitación ya no es válida: ha caducado, se ha anulado o ya se ha usado. Pide una nueva a KiraRoom.",
+    "justUsed": "Esta invitación se acaba de usar. Si has sido tú, inicia sesión.",
+    "termsRequired": "Tienes que aceptar los términos para crear la cuenta."
+  },
+  "deletion": {
+    "alreadyPending": "Ya has pedido borrar el salón. Puedes anular el borrado mientras no se haya completado.",
+    "notPending": "No hay ningún borrado pendiente para este salón.",
+    "ownerOnlyDelete": "Solo la dirección del salón puede borrarlo.",
+    "ownerOnlyUndo": "Solo la dirección del salón puede anular el borrado.",
+    "userNotFound": "Usuario no encontrado",
+    "wrongPassword": "La contraseña no es correcta.",
+    "codeMissing": "Escribe el código de tu app de verificación.",
+    "wrongCode": "El código no es correcto."
+  }
+}

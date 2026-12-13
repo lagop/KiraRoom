@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { clientText as t } from "../../../translations/client-texts";
 import {
   Equals,
   IsEmail,
@@ -100,6 +101,6 @@ export class AcceptInviteDto {
    * Recorded in LegalAcceptance.
    */
   @ApiProperty({ example: true })
-  @Equals(true, { message: "Tienes que aceptar los términos para crear la cuenta." })
+  @Equals(true, { message: t("subscription.invite.termsRequired") })
   acceptTerms: boolean;
 }

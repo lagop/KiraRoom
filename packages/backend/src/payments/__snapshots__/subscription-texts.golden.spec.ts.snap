@@ -1,0 +1,152 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`a salon's own Stripe key every reason to refuse it 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La clave secreta de Stripe no es válida.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La clave secreta de producción debe empezar por sk_live_ (o rk_live_).",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La clave secreta de pruebas debe empezar por sk_test_ (o rk_test_).",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`a salon's web address a reserved name 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Ese nombre no se puede usar como dirección del salón. Añade algo más, por ejemplo la ciudad.",
+  "statusCode": 400,
+}
+`;
+
+exports[`accepting an invitation without accepting the terms 1`] = `
+[
+  "Tienes que aceptar los términos para crear la cuenta.",
+]
+`;
+
+exports[`the sentences other files read by name say what they said 1`] = `
+{
+  "DELETION_ALREADY_PENDING": "Ya has pedido borrar el salón. Puedes anular el borrado mientras no se haya completado.",
+  "DELETION_NOT_PENDING": "No hay ningún borrado pendiente para este salón.",
+  "OTHER_MODE_SUBSCRIPTION": "Tu suscripción se contrató cuando KiraRoom cobraba en otro modo de Stripe (de pruebas o real) y ya no se puede gestionar aquí: contrata el plan de nuevo desde Facturación.",
+  "TENANT_SLUG_UNAVAILABLE": "No hemos podido crear la dirección de tu salón. Vuelve a intentarlo en unos segundos.",
+}
+`;
+
+exports[`why a plan does not fit the salon too many professionals and locations 1`] = `
+[
+  {
+    "current": 7,
+    "href": "/dashboard/professionals",
+    "kind": "professionals",
+    "limit": 4,
+    "message": "Tienes 7 profesionales activos y el plan Esencial permite 4: desactiva 3 en Equipo > Profesionales.",
+  },
+  {
+    "current": 3,
+    "href": "/dashboard/multi-location",
+    "kind": "locations",
+    "limit": 1,
+    "message": "Tienes 3 locales activos y el plan Esencial incluye 1: desactiva 2 en Ajustes > Multi-local.",
+  },
+]
+`;
+
+exports[`why a plan does not fit the salon too many professionals and locations 2`] = `
+{
+  "blockers": [
+    {
+      "current": 7,
+      "href": "/dashboard/professionals",
+      "kind": "professionals",
+      "limit": 4,
+      "message": "Tienes 7 profesionales activos y el plan Esencial permite 4: desactiva 3 en Equipo > Profesionales.",
+    },
+    {
+      "current": 3,
+      "href": "/dashboard/multi-location",
+      "kind": "locations",
+      "limit": 1,
+      "message": "Tienes 3 locales activos y el plan Esencial incluye 1: desactiva 2 en Ajustes > Multi-local.",
+    },
+  ],
+  "code": "PLAN_LIMITS_EXCEEDED",
+  "message": "Antes de pasar al plan Esencial: Tienes 7 profesionales activos y el plan Esencial permite 4: desactiva 3 en Equipo > Profesionales. Tienes 3 locales activos y el plan Esencial incluye 1: desactiva 2 en Ajustes > Multi-local.",
+  "plan": "esencial",
+}
+`;
+
+exports[`why an add-on is refused every reason to refuse buying one 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Ese complemento no existe",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Los bonos de mensajes se recargan desde su sección, no se contratan aquí.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "«Web propia» estará disponible próximamente; todavía no se puede contratar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "«Web propia» no tiene precio en el catálogo.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Not Found",
+    "message": "Salón no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Los complementos se añaden a tu suscripción. Activa tu plan de pago primero.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Tu plan ya incluye «Web propia».",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "«Web propia» ya está activo.",
+    "statusCode": 409,
+  },
+]
+`;
+
+exports[`why an add-on is refused every reason to refuse cancelling one 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Ese complemento no existe",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "«Web propia» no está activo.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "«Web propia» no está activo.",
+    "statusCode": 404,
+  },
+]
+`;

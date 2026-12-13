@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { clientText as t } from '../../translations/client-texts';
 
 /**
  * A salon's own Stripe secret keys (tenants.stripeTestSecretKey and
@@ -63,7 +64,7 @@ export function secretKeyChange(
   if (value === undefined) return { kind: 'keep' };
   if (value === null || value === '') return { kind: 'clear' };
   if (typeof value !== 'string') {
-    throw new BadRequestException('La clave secreta de Stripe no es válida.');
+    throw new BadRequestException(t('subscription.stripeKey.invalid'));
   }
   const trimmed = value.trim();
   if (!trimmed) return { kind: 'clear' };
@@ -71,8 +72,8 @@ export function secretKeyChange(
   if (!isPlainSecretKey(trimmed) || PLAIN_KEY.exec(trimmed)?.[2] !== mode) {
     throw new BadRequestException(
       mode === 'live'
-        ? 'La clave secreta de producción debe empezar por sk_live_ (o rk_live_).'
-        : 'La clave secreta de pruebas debe empezar por sk_test_ (o rk_test_).',
+        ? t('subscription.stripeKey.livePrefix')
+        : t('subscription.stripeKey.testPrefix'),
     );
   }
   return { kind: 'set', plain: trimmed };

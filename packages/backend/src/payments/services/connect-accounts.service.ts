@@ -15,6 +15,7 @@ import {
   connectStatusOf,
 } from './stripe-connect';
 import { stripeV2Post } from './stripe-v2';
+import { clientText as t } from '../../translations/client-texts';
 
 const SELECT = {
   id: true,
@@ -74,7 +75,7 @@ export class ConnectAccountsService {
   /** What the panel shows, from what is stored (no call to Stripe). */
   async status(tenantId: string): Promise<ConnectStatus & { platformReady: boolean; settings: ConnectSettings }> {
     const row = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: SELECT });
-    if (!row) throw new BadRequestException('Salón no encontrado.');
+    if (!row) throw new BadRequestException(t('subscription.connect.salonNotFound'));
     return {
       ...connectStatusOf(row, this.platformLivemode()),
       platformReady: !!this.platformStripe.client(),
@@ -140,7 +141,7 @@ export class ConnectAccountsService {
   /** Asks Stripe for the account's current state, saves it and returns it. */
   async refresh(tenantId: string): Promise<ConnectStatus & { platformReady: boolean; settings: ConnectSettings }> {
     const row = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: SELECT });
-    if (!row) throw new BadRequestException('Salón no encontrado.');
+    if (!row) throw new BadRequestException(t('subscription.connect.salonNotFound'));
     const stripe = this.requireStripe();
     const livemode = this.platformLivemode();
     const current = connectStatusOf(row, livemode);
@@ -154,7 +155,7 @@ export class ConnectAccountsService {
       });
     } catch (err) {
       this.logger.warn(`Cannot read the Stripe account of tenant ${tenantId}: ${redactStripe((err as Error).message)}`);
-      throw new ServiceUnavailableException('No se ha podido consultar el estado en Stripe. Inténtalo de nuevo en un momento.');
+      throw new ServiceUnavailableException(t('subscription.connect.statusFailed'));
     }
     return this.status(tenantId);
   }
@@ -167,11 +168,11 @@ export class ConnectAccountsService {
    */
   async startOnboarding(tenantId: string): Promise<{ url: string }> {
     const row = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: SELECT });
-    if (!row) throw new BadRequestException('Salón no encontrado.');
+    if (!row) throw new BadRequestException(t('subscription.connect.salonNotFound'));
     this.requireStripe();
     const secretKey = this.platformStripe.current().secretKey;
     if (!secretKey) {
-      throw new ServiceUnavailableException('Los pagos de KiraRoom no están configurados todavía. Inténtalo más tarde.');
+      throw new ServiceUnavailableException(t('subscription.connect.notConfigured'));
     }
     const livemode = this.platformLivemode();
     const current = connectStatusOf(row, livemode);
@@ -213,8 +214,8 @@ export class ConnectAccountsService {
       this.logger.error(`Connect onboarding failed for tenant ${tenantId}: ${message}`);
       throw new ServiceUnavailableException(
         /connect|accounts_v2_access/i.test(message)
-          ? 'Los cobros online todavía no están disponibles en KiraRoom. Vuelve a intentarlo más tarde.'
-          : 'No se ha podido abrir el alta en Stripe. Inténtalo de nuevo en un momento.',
+          ? t('subscription.connect.notAvailable')
+          : t('subscription.connect.onboardingFailed'),
       );
     }
   }
@@ -222,7 +223,7 @@ export class ConnectAccountsService {
   private requireStripe() {
     const stripe = this.platformStripe.client();
     if (!stripe) {
-      throw new ServiceUnavailableException('Los pagos de KiraRoom no están configurados todavía. Inténtalo más tarde.');
+      throw new ServiceUnavailableException(t('subscription.connect.notConfigured'));
     }
     return stripe;
   }
