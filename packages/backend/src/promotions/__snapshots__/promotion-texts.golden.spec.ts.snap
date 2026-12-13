@@ -1,0 +1,484 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`promotion forms, message by message CreatePromotionDto 1`] = `
+[
+  "El código no puede tener espacios.",
+  "applicableServiceIds must be an array",
+  "applicableServiceIds must contain no more than 200 elements",
+  "code must be a string",
+  "code must be shorter than or equal to 50 characters",
+  "description must be a string",
+  "description must be shorter than or equal to 2000 characters",
+  "each value in applicableServiceIds must be a UUID",
+  "endDate must be a valid ISO 8601 date string",
+  "maxUses must be an integer number",
+  "maxUses must not be greater than 1000000",
+  "maxUses must not be less than 1",
+  "maxUsesPerClient must be an integer number",
+  "maxUsesPerClient must not be greater than 1000000",
+  "maxUsesPerClient must not be less than 1",
+  "minOrderValue must be a number conforming to the specified constraints",
+  "minOrderValue must not be greater than 1000000",
+  "minOrderValue must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "startDate must be a valid ISO 8601 date string",
+  "type must be one of the following values: PERCENTAGE, FIXED, BUY_X_GET_Y",
+  "value must be a number conforming to the specified constraints",
+  "value must not be greater than 1000000",
+  "value must not be less than 0",
+]
+`;
+
+exports[`promotion forms, message by message UpdatePromotionDto 1`] = `
+[
+  "applicableServiceIds must be an array",
+  "applicableServiceIds must contain no more than 200 elements",
+  "description must be a string",
+  "description must be shorter than or equal to 2000 characters",
+  "each value in applicableServiceIds must be a UUID",
+  "endDate must be a valid ISO 8601 date string",
+  "isActive must be a boolean value",
+  "maxUses must be an integer number",
+  "maxUses must not be greater than 1000000",
+  "maxUses must not be less than 1",
+  "maxUsesPerClient must be an integer number",
+  "maxUsesPerClient must not be greater than 1000000",
+  "maxUsesPerClient must not be less than 1",
+  "minOrderValue must be a number conforming to the specified constraints",
+  "minOrderValue must not be greater than 1000000",
+  "minOrderValue must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "startDate must be a valid ISO 8601 date string",
+  "type must be one of the following values: PERCENTAGE, FIXED, BUY_X_GET_Y",
+  "value must be a number conforming to the specified constraints",
+  "value must not be greater than 1000000",
+  "value must not be less than 0",
+]
+`;
+
+exports[`promotion forms, message by message a code with a space in it 1`] = `
+[
+  [
+    "El código no puede tener espacios.",
+    "applicableServiceIds must be an array",
+    "applicableServiceIds must contain no more than 200 elements",
+    "code must be a string",
+    "code must be shorter than or equal to 50 characters",
+    "description must be a string",
+    "description must be shorter than or equal to 2000 characters",
+    "each value in applicableServiceIds must be a UUID",
+    "endDate must be a valid ISO 8601 date string",
+    "maxUses must be an integer number",
+    "maxUses must not be greater than 1000000",
+    "maxUses must not be less than 1",
+    "maxUsesPerClient must be an integer number",
+    "maxUsesPerClient must not be greater than 1000000",
+    "maxUsesPerClient must not be less than 1",
+    "minOrderValue must be a number conforming to the specified constraints",
+    "minOrderValue must not be greater than 1000000",
+    "minOrderValue must not be less than 0",
+    "name must be a string",
+    "name must be shorter than or equal to 200 characters",
+    "name should not be empty",
+    "startDate must be a valid ISO 8601 date string",
+    "type must be one of the following values: PERCENTAGE, FIXED, BUY_X_GET_Y",
+    "value must be a number conforming to the specified constraints",
+    "value must not be greater than 1000000",
+    "value must not be less than 0",
+  ],
+  [
+    "El código no puede tener espacios.",
+    "applicableServiceIds must be an array",
+    "applicableServiceIds must contain no more than 200 elements",
+    "code must be a string",
+    "code must be shorter than or equal to 50 characters",
+    "description must be a string",
+    "description must be shorter than or equal to 2000 characters",
+    "each value in applicableServiceIds must be a UUID",
+    "endDate must be a valid ISO 8601 date string",
+    "maxUses must be an integer number",
+    "maxUses must not be greater than 1000000",
+    "maxUses must not be less than 1",
+    "maxUsesPerClient must be an integer number",
+    "maxUsesPerClient must not be greater than 1000000",
+    "maxUsesPerClient must not be less than 1",
+    "minOrderValue must be a number conforming to the specified constraints",
+    "minOrderValue must not be greater than 1000000",
+    "minOrderValue must not be less than 0",
+    "name must be a string",
+    "name must be shorter than or equal to 200 characters",
+    "name should not be empty",
+    "startDate must be a valid ISO 8601 date string",
+    "type must be one of the following values: PERCENTAGE, FIXED, BUY_X_GET_Y",
+    "value must be a number conforming to the specified constraints",
+    "value must not be greater than 1000000",
+    "value must not be less than 0",
+  ],
+]
+`;
+
+exports[`why a code cannot be used now each reason, in the order it is checked 1`] = `
+[
+  [
+    "switched off",
+    "La promoción ya no está activa.",
+  ],
+  [
+    "deleted after use",
+    "La promoción ya no está activa.",
+  ],
+  [
+    "a buy X get Y",
+    "Esta promoción no se puede aplicar en caja: solo las de porcentaje o importe fijo.",
+  ],
+  [
+    "not started",
+    "La promoción todavía no ha empezado.",
+  ],
+  [
+    "over",
+    "La promoción ha terminado.",
+  ],
+  [
+    "its last day, in the evening",
+    null,
+  ],
+  [
+    "the day after its last",
+    "La promoción ha terminado.",
+  ],
+  [
+    "all its uses taken",
+    "La promoción ya ha llegado a su máximo de usos.",
+  ],
+  [
+    "switched off and used up",
+    "La promoción ya no está activa.",
+  ],
+  [
+    "nothing wrong",
+    null,
+  ],
+  [
+    "nothing wrong: no end",
+    null,
+  ],
+]
+`;
+
+exports[`why creating, editing or deleting a promotion is refused a new promotion 1`] = `
+[
+  [
+    "a percent over a hundred",
+    {
+      "error": "Bad Request",
+      "message": "Un descuento en porcentaje no puede pasar del 100 %.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a code already in use",
+    {
+      "error": "Bad Request",
+      "message": "Ya tienes una promoción con ese código.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the code of a deleted promotion",
+    {
+      "error": "Bad Request",
+      "message": "Ese código ya se usó en una promoción que eliminaste: elige otro.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a service of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Alguno de los servicios elegidos no es de tu salón.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why creating, editing or deleting a promotion is refused is this code good today? 1`] = `
+[
+  [
+    "a code no promotion has",
+    {
+      "message": "El código no es válido.",
+      "valid": false,
+    },
+  ],
+  [
+    "switched off",
+    {
+      "message": "La promoción ya no está activa.",
+      "valid": false,
+    },
+  ],
+  [
+    "a buy X get Y",
+    {
+      "message": "Esta promoción no se puede aplicar en caja: solo las de porcentaje o importe fijo.",
+      "valid": false,
+    },
+  ],
+  [
+    "not started",
+    {
+      "message": "La promoción todavía no ha empezado.",
+      "valid": false,
+    },
+  ],
+  [
+    "over",
+    {
+      "message": "La promoción ha terminado.",
+      "valid": false,
+    },
+  ],
+  [
+    "all its uses taken",
+    {
+      "message": "La promoción ya ha llegado a su máximo de usos.",
+      "valid": false,
+    },
+  ],
+  [
+    "good",
+    {
+      "description": "Diez por ciento",
+      "minOrderValue": 0,
+      "name": "Verano",
+      "type": "PERCENTAGE",
+      "valid": true,
+      "value": 10,
+    },
+  ],
+]
+`;
+
+exports[`why creating, editing or deleting a promotion is refused one that is not this salon's, an edit, a delete 1`] = `
+[
+  [
+    "reading it",
+    {
+      "error": "Not Found",
+      "message": "Promoción no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "editing it",
+    {
+      "error": "Not Found",
+      "message": "Promoción no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "deleting it",
+    {
+      "error": "Not Found",
+      "message": "Promoción no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "its percent raised over a hundred",
+    {
+      "error": "Bad Request",
+      "message": "Un descuento en porcentaje no puede pasar del 100 %.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an amount turned into a percent over a hundred",
+    {
+      "error": "Bad Request",
+      "message": "Un descuento en porcentaje no puede pasar del 100 %.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a service of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Alguno de los servicios elegidos no es de tu salón.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "deleting one a running campaign sends",
+    {
+      "error": "Conflict",
+      "message": "La promoción se usa en la campaña «Te echamos de menos», que está activa. Desactiva la campaña o quítale la promoción antes de eliminarla.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`why the till refuses a promotion on a ticket the limit per client 1`] = `
+[
+  [
+    "no client on the ticket",
+    {
+      "error": "Bad Request",
+      "message": "Esta promoción tiene un límite de usos por clienta: elige a la clienta para aplicarla.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "she used it already",
+    {
+      "error": "Bad Request",
+      "message": "Esta clienta ya ha usado la promoción las veces permitidas.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "she has one use left",
+    "nothing refused",
+  ],
+  [
+    "no limit per client",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the till refuses a promotion on a ticket the minimum order, the services it is for 1`] = `
+[
+  [
+    "under the minimum",
+    {
+      "error": "Bad Request",
+      "message": "El importe mínimo para usar la promoción es 50,00 € y el ticket suma 37,50 €.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "under the minimum, thousands",
+    {
+      "error": "Bad Request",
+      "message": "El importe mínimo para usar la promoción es 1500,50 € y el ticket suma 1234,56 €.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "under the minimum, a ticket below zero",
+    {
+      "error": "Bad Request",
+      "message": "El importe mínimo para usar la promoción es 20,00 € y el ticket suma 0,00 €.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "only for a service that is not on the ticket",
+    {
+      "error": "Bad Request",
+      "message": "La promoción solo vale para algunos servicios y no hay ninguno de ellos en este ticket.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "only for a product that is not on the ticket",
+    {
+      "error": "Bad Request",
+      "message": "La promoción solo vale para algunos servicios y no hay ninguno de ellos en este ticket.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an empty ticket",
+    {
+      "error": "Bad Request",
+      "message": "No hay nada en el ticket a lo que aplicar la promoción.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a ticket worth nothing",
+    {
+      "error": "Bad Request",
+      "message": "No hay nada en el ticket a lo que aplicar la promoción.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    {
+      "baseCents": 3750,
+      "cents": 375,
+      "shares": [
+        250,
+        125,
+      ],
+    },
+  ],
+]
+`;
+
+exports[`why the till refuses a promotion on a ticket the use claimed when the sale is charged 1`] = `
+[
+  [
+    "another till took the last use",
+    {
+      "code": "PROMOTION_NOT_AVAILABLE",
+      "message": "La promoción acaba de llegar a su máximo de usos: cobra sin ella.",
+    },
+  ],
+  [
+    "switched off meanwhile",
+    {
+      "code": "PROMOTION_NOT_AVAILABLE",
+      "message": "La promoción ya no está activa: cobra sin ella.",
+    },
+  ],
+  [
+    "deleted meanwhile",
+    {
+      "code": "PROMOTION_NOT_AVAILABLE",
+      "message": "La promoción ya no está activa: cobra sin ella.",
+    },
+  ],
+  [
+    "changed meanwhile",
+    {
+      "code": "PROMOTION_NOT_AVAILABLE",
+      "message": "La promoción acaba de cambiar. Vuelve a aplicar el código.",
+    },
+  ],
+  [
+    "gone meanwhile",
+    {
+      "code": "PROMOTION_NOT_AVAILABLE",
+      "message": "La promoción acaba de cambiar. Vuelve a aplicar el código.",
+    },
+  ],
+  [
+    "claimed, but she used it already",
+    {
+      "error": "Bad Request",
+      "message": "Esta clienta ya ha usado la promoción las veces permitidas.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
