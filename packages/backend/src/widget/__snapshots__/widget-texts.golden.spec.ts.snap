@@ -1,0 +1,61 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what the booking widget answers with (golden, taken before the move to the catalogue) a colour that is not a hex code is refused, on a new widget and on a change 1`] = `
+{
+  "create": {
+    "error": "Bad Request",
+    "message": "El color tiene que ser un código como #1a2b3c",
+    "statusCode": 400,
+  },
+  "update": {
+    "error": "Bad Request",
+    "message": "El color tiene que ser un código como #1a2b3c",
+    "statusCode": 400,
+  },
+}
+`;
+
+exports[`what the booking widget answers with (golden, taken before the move to the catalogue) the forms: a new widget and a change to one 1`] = `
+{
+  "create": [
+    "Cada origen permitido tiene que ser una dirección https, como https://misalon.com",
+    "allowedOrigins must be an array",
+    "allowedOrigins must contain no more than 20 elements",
+    "each value in allowedOrigins must be shorter than or equal to 253 characters",
+    "each value in professionals must be a UUID",
+    "each value in services must be a UUID",
+    "name must be a string",
+    "name must be shorter than or equal to 200 characters",
+    "name should not be empty",
+    "professionals must be an array",
+    "professionals must contain no more than 500 elements",
+    "services must be an array",
+    "services must contain no more than 500 elements",
+    "theme must be an object",
+  ],
+  "update": [
+    "Cada origen permitido tiene que ser una dirección https, como https://misalon.com",
+    "allowedOrigins must be an array",
+    "allowedOrigins must contain no more than 20 elements",
+    "each value in allowedOrigins must be shorter than or equal to 253 characters",
+    "each value in professionals must be a UUID",
+    "each value in services must be a UUID",
+    "name must be a string",
+    "name must be shorter than or equal to 200 characters",
+    "name should not be empty",
+    "professionals must be an array",
+    "professionals must contain no more than 500 elements",
+    "services must be an array",
+    "services must contain no more than 500 elements",
+    "theme must be an object",
+  ],
+}
+`;
+
+exports[`what the booking widget answers with (golden, taken before the move to the catalogue) the widget of a salon whose page is gone 1`] = `
+{
+  "error": "Gone",
+  "message": "Este salón ya no reserva en KiraRoom",
+  "statusCode": 410,
+}
+`;

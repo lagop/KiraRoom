@@ -1,0 +1,67 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what the social connections answer with (golden, taken before the move to the catalogue) connecting, syncing and publishing are refused; the Google profile says why 1`] = `
+{
+  "callbackInstagram": {
+    "error": "Not Implemented",
+    "message": "La conexión con INSTAGRAM todavía no está disponible.",
+    "statusCode": 501,
+  },
+  "connectFacebook": {
+    "error": "Not Implemented",
+    "message": "La conexión con FACEBOOK todavía no está disponible.",
+    "statusCode": 501,
+  },
+  "connectGoogle": {
+    "error": "Not Implemented",
+    "message": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+    "statusCode": 501,
+  },
+  "googleProfile": {
+    "api": {
+      "available": false,
+      "reason": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+    },
+    "profile": null,
+  },
+  "googleReviews": {
+    "error": "Not Implemented",
+    "message": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+    "statusCode": 501,
+  },
+  "publish": {
+    "error": "Not Implemented",
+    "message": "Publicar en redes sociales todavía no está disponible: la publicación queda guardada como borrador.",
+    "statusCode": 501,
+  },
+  "publishMissingPost": {
+    "error": "Not Found",
+    "message": "Publicación no encontrada",
+    "statusCode": 404,
+  },
+  "replyToGoogleReview": {
+    "error": "Not Implemented",
+    "message": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+    "statusCode": 501,
+  },
+  "syncGoogle": {
+    "error": "Not Implemented",
+    "message": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+    "statusCode": 501,
+  },
+}
+`;
+
+exports[`what the social connections answer with (golden, taken before the move to the catalogue) why each capability is not available 1`] = `
+{
+  "googleBusinessApi": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+  "oauth": [
+    "La conexión con GOOGLE todavía no está disponible.",
+    "La conexión con FACEBOOK todavía no está disponible.",
+    "La conexión con INSTAGRAM todavía no está disponible.",
+    "La conexión con TWITTER todavía no está disponible.",
+    "La conexión con TIKTOK todavía no está disponible.",
+  ],
+  "publish": "Publicar en redes sociales todavía no está disponible: la publicación queda guardada como borrador.",
+}
+`;
