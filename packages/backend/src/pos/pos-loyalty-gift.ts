@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { clientText as t } from '../translations/client-texts';
 import type { RewardGift } from '../loyalty/loyalty.service';
 import type { SimplifiedInvoiceLine } from '../invoices/invoices.service';
 import { productTaxRatePercent } from '../invoices/salon-tax-settings';
@@ -82,7 +83,7 @@ export async function takeGiftFromStock(tx: any, tenantId: string, line: GiftLin
   if (count !== 1) {
     if (!after?.trackInventory) return;
     throw new BadRequestException(
-      `No queda stock de ${line.description.replace(/^Regalo fidelidad: /, '')} para el regalo de fidelidad: elige otra recompensa o repón el producto.`,
+      t('pos.error.giftOutOfStock', { product: line.description.replace(/^Regalo fidelidad: /, '') }),
     );
   }
   await tx.inventoryTransaction.create({

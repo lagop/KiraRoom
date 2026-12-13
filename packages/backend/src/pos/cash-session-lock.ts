@@ -1,5 +1,6 @@
 import { ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { clientText as t } from '../translations/client-texts';
 
 /** Anything that runs raw SQL: the Prisma client or a transaction. */
 export interface RawQueryClient {
@@ -36,7 +37,7 @@ export async function openCashSessionId(
 export function drawerClosed(): ConflictException {
   return new ConflictException({
     code: 'CASH_SESSION_CLOSED',
-    message: 'La caja está cerrada: ábrela (Abrir caja) para cobrar en efectivo. Con tarjeta o Bizum puedes cobrar igualmente.',
+    message: t('pos.error.drawerClosed'),
   });
 }
 

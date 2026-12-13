@@ -19,6 +19,7 @@ import { LOYALTY_GIFT_KIND, giftInvoiceLine, giftLineOf, giftSaleLine, takeGiftF
 import { GiftCardsService } from '../gift-cards/gift-cards.service';
 import { refreshClientStats } from '../clients/client-stats';
 import { settleTenders, type Tender } from './pos-tenders';
+import { clientText as t } from '../translations/client-texts';
 import { drawerClosed, openCashSessionId, takesCash } from './cash-session-lock';
 import {
   assertChargeable,
@@ -120,7 +121,7 @@ interface VisitLoyalty {
 function notCreditable(appointmentId: string, invoiceName: string, err: BadRequestException): ConflictException {
   return new ConflictException({
     code: 'APPOINTMENT_INVOICE_NOT_CREDITABLE',
-    message: `La factura de esta cita (${invoiceName}) ya está emitida y el descuento no cabe en una rectificativa: ${err.message}. Cóbrala sin descuento o con uno menor.`,
+    message: t('pos.error.invoiceNotCreditable', { invoice: String(invoiceName), reason: String(err.message) }),
     appointmentId,
   });
 }
@@ -500,17 +501,17 @@ export class PosService {
       message: g.message?.trim() || undefined,
     }));
     if (priced.length === 0 && giftCards.length === 0) {
-      throw new BadRequestException('El ticket está vacío: añade un servicio, un producto, una cita o una tarjeta regalo.');
+      throw new BadRequestException(t('pos.error.ticketEmpty'));
     }
     if (giftCards.length > 0 && !this.giftCards) {
-      throw new BadRequestException('Ahora mismo no se pueden vender tarjetas regalo desde la caja.');
+      throw new BadRequestException(t('pos.error.giftCardSaleUnavailable'));
     }
     // Gift cards are Pro and up (PLAN_MATRIX). The Tarjetas regalo page is
     // gated with @Feature('gift_cards'), but the till sold them on any plan.
     if (giftCards.length > 0 && this.flags && !(await this.flags.isEnabled(tenantId, 'gift_cards'))) {
       throw new ForbiddenException({
         code: 'FEATURE_NOT_IN_PLAN',
-        message: 'Las tarjetas regalo están en el plan Pro y superiores.',
+        message: t('pos.error.giftCardsNotInPlan'),
         upgradeUrl: '/dashboard/billing',
       });
     }
@@ -596,14 +597,14 @@ export class PosService {
       where: { tenantId, code },
       select: TILL_PROMOTION_SELECT,
     })) as TillPromotion | null;
-    if (!promotion) throw new BadRequestException(`El código ${code} no es de ninguna promoción del salón.`);
+    if (!promotion) throw new BadRequestException(t('pos.error.promotionCodeUnknown', { code: String(code) }));
     const problem = promotionProblem(promotion, new Date(), salon.timezone);
     if (problem) throw new BadRequestException(problem);
     // A walk-in client typed at the till is checked once she is found or created (claimPromotionIn).
     if (!dto.clientInfo) await assertClientMayUse(this.prisma, promotion, dto.clientId ?? null);
 
     const on = promotionOnLines(promotion, ticket.lines, ticket.totalCents);
-    if (on.cents <= 0) throw new BadRequestException('La promoción no descuenta nada en este ticket.');
+    if (on.cents <= 0) throw new BadRequestException(t('pos.error.promotionTakesNothingOff'));
     ticket.lines.forEach((line, i) => {
       if (on.shares[i] <= 0) return;
       line.promotionDiscountCents = on.shares[i];
@@ -637,7 +638,7 @@ export class PosService {
     if (client?.taxId?.trim()) return { kind: 'full' };
     return {
       kind: 'full',
-      problem: `Esta venta (${euros(invoiceableCents)}) pasa de 3.000 €, el máximo de una factura simplificada. Para cobrarla hace falta una factura completa: elige a la clienta y añade su NIF en su ficha.`,
+      problem: t('pos.reason.overSimplifiedInvoiceLimit', { amount: euros(invoiceableCents) }),
     };
   }
 
@@ -668,7 +669,7 @@ export class PosService {
 
     let loyalty: { discount: number; pointsSpent: number; rewardName: string } | null = null;
     if (input.loyaltyRewardId) {
-      if (!this.loyalty) throw new BadRequestException('Los puntos no están disponibles ahora mismo.');
+      if (!this.loyalty) throw new BadRequestException(t('pos.error.pointsUnavailable'));
       const preview = await this.loyalty.previewSaleDiscount(tenantId, {
         clientId: input.clientId,
         rewardId: input.loyaltyRewardId,
@@ -760,7 +761,7 @@ export class PosService {
     // The wallet is a client's: without one nothing would be taken from it
     // and the sale would still be recorded as paid.
     if (!clientId && !clientInfo && payments.some((p) => p.method === 'wallet')) {
-      throw new BadRequestException('Para cobrar con la cartera elige a la clienta.');
+      throw new BadRequestException(t('pos.error.walletNeedsClient'));
     }
 
     // The sale's own invoice: checked before anything is written.
@@ -778,12 +779,12 @@ export class PosService {
 
     const giftCodes = new Set(payments.filter((p) => p.method === 'gift_card').map((p) => (p.giftCardCode ?? '').trim().toUpperCase()));
     if (giftCodes.size > 1) {
-      throw new BadRequestException('Se puede pagar con una sola tarjeta regalo por ticket: cobra el resto con otra forma de pago.');
+      throw new BadRequestException(t('pos.error.oneGiftCardPerTicket'));
     }
     // A gift card is paid with money, not with another gift card.
     const giftTendered = payments.filter((p) => p.method === 'gift_card').reduce((s, p) => s + p.amount, 0);
     if (giftCardsCents > 0 && giftTendered > ticket.totalCents) {
-      throw new BadRequestException('Una tarjeta regalo no se puede pagar con otra tarjeta regalo.');
+      throw new BadRequestException(t('pos.error.giftCardPaidWithGiftCard'));
     }
 
     let finalClientId = clientId;
@@ -798,7 +799,7 @@ export class PosService {
     // appointment's or a walk-in line), not off the first visit charged.
     let rewardLine: TicketLine | null = null;
     if (dto.loyaltyRewardId) {
-      if (!this.loyalty) throw new BadRequestException('Los puntos no están disponibles ahora mismo.');
+      if (!this.loyalty) throw new BadRequestException(t('pos.error.pointsUnavailable'));
       const redeemed = await this.loyalty.redeemAtSale(tenantId, {
         clientId: finalClientId,
         rewardId: dto.loyaltyRewardId,
@@ -906,7 +907,7 @@ export class PosService {
     }
     if (paymentRows.some((r) => r.method === 'gift_card' && r.type === 'gift_card')) {
       await giveBackPoints();
-      throw new BadRequestException('Una tarjeta regalo no se puede pagar con otra tarjeta regalo.');
+      throw new BadRequestException(t('pos.error.giftCardPaidWithGiftCard'));
     }
 
     const discountRows = this.discountRecords(tenantId, saleId, ticket, orderDiscount, actor);
@@ -1072,7 +1073,7 @@ export class PosService {
           });
           // Paid with a gift card: taken from it now, linked to this payment.
           if (row.method === 'gift_card' && row.amount > 0) {
-            if (!this.giftCards) throw new BadRequestException('Ahora mismo no se puede cobrar con tarjeta regalo.');
+            if (!this.giftCards) throw new BadRequestException(t('pos.error.giftCardPaymentUnavailable'));
             const redeemed = await this.giftCards.redeemInTx(tx, {
               tenantId,
               ...(giftCardId ? { giftCardId } : { code: row.giftCardCode }),
@@ -1129,7 +1130,7 @@ export class PosService {
           if (count !== 1) {
             if (!after?.trackInventory) continue;
             throw new BadRequestException(
-              `Sin stock suficiente de ${line.name}: quedan ${Math.max(0, after?.quantity ?? 0)}.`,
+              t('pos.error.notEnoughStock', { product: String(line.name), left: String(Math.max(0, after?.quantity ?? 0)) }),
             );
           }
           await tx.inventoryTransaction.create({
@@ -1399,7 +1400,7 @@ export class PosService {
       where: { id: clientId, tenantId },
       select: { id: true, taxId: true },
     });
-    if (!client) throw new NotFoundException('Clienta no encontrada');
+    if (!client) throw new NotFoundException(t('pos.error.clientNotFound'));
     return { id: client.id, taxId: client.taxId ?? null };
   }
 
@@ -1475,7 +1476,7 @@ export class PosService {
       },
     });
     if (found.length !== ids.length) {
-      throw new NotFoundException('Cita no encontrada');
+      throw new NotFoundException(t('pos.error.appointmentNotFound'));
     }
     if (actor?.role === 'staff') {
       const own = await this.prisma.professional.findFirst({
@@ -1483,7 +1484,7 @@ export class PosService {
         select: { id: true },
       });
       if (!own || found.some((a: any) => a.professionalId !== own.id)) {
-        throw new ForbiddenException('Solo puedes cobrar tus propias citas.');
+        throw new ForbiddenException(t('pos.error.ownAppointmentsOnly'));
       }
     }
     const byId = new Map(found.map((a: any) => [a.id, a]));
@@ -1524,10 +1525,10 @@ export class PosService {
     actor?: PosActor,
   ): Promise<PricedLine[]> {
     if (lines.some((l) => !l.serviceId === !l.productId)) {
-      throw new BadRequestException('Cada línea del ticket es un servicio o un producto.');
+      throw new BadRequestException(t('pos.error.lineServiceOrProduct'));
     }
     if (lines.some((l) => l.productId && l.appointmentId)) {
-      throw new BadRequestException('Una cita se cobra en una línea de servicio, no de producto.');
+      throw new BadRequestException(t('pos.error.appointmentOnProductLine'));
     }
     const salonRate = salonTaxRate(salon.fiscalSettings);
     const pending = lines.map((l) => ({ ...l }));
@@ -1558,7 +1559,7 @@ export class PosService {
       }
     }
     if (pending.some((l) => l.appointmentId)) {
-      throw new BadRequestException('Una línea cobra una cita que no está en este ticket.');
+      throw new BadRequestException(t('pos.error.appointmentNotOnTicket'));
     }
 
     const serviceIds = [...new Set(pending.map((l) => l.serviceId).filter((id): id is string => !!id))];
@@ -1575,17 +1576,17 @@ export class PosService {
           select: { id: true, name: true, price: true, isActive: true, taxRate: true, trackInventory: true },
         })
       : [];
-    if (services.length !== serviceIds.length) throw new NotFoundException('Servicio no encontrado');
-    if (products.length !== productIds.length) throw new NotFoundException('Producto no encontrado');
+    if (services.length !== serviceIds.length) throw new NotFoundException(t('pos.error.serviceNotFound'));
+    if (products.length !== productIds.length) throw new NotFoundException(t('pos.error.productNotFound'));
     // Off the menu is off the till too.
     const inactiveService = services.find((s: any) => s.isActive === false);
     if (inactiveService) {
       throw new BadRequestException(
-        `El servicio "${inactiveService.name}" está desactivado. Actívalo en Servicios para poder venderlo.`,
+        t('pos.error.serviceInactive', { service: String(inactiveService.name) }),
       );
     }
     const inactive = products.find((p: any) => !p.isActive);
-    if (inactive) throw new BadRequestException(`El producto "${inactive.name}" no está a la venta (desactivado).`);
+    if (inactive) throw new BadRequestException(t('pos.error.productInactive', { product: String(inactive.name) }));
 
     // Who did each walk-in service, or sold each product: the one picked,
     // else the team member at the till if they are a professional. Staff may
@@ -1596,9 +1597,9 @@ export class PosService {
     const named = [...new Set(pending.map((l) => l.professionalId).filter((id): id is string => !!id))];
     if (named.length) {
       const pros = await this.prisma.professional.findMany({ where: { tenantId, id: { in: named } }, select: { id: true } });
-      if (pros.length !== named.length) throw new NotFoundException('Profesional no encontrado');
+      if (pros.length !== named.length) throw new NotFoundException(t('pos.error.professionalNotFound'));
       if (actor?.role === 'staff' && named.some((id) => id !== own?.id)) {
-        throw new ForbiddenException('Solo puedes anotarte a ti los servicios que vendes.');
+        throw new ForbiddenException(t('pos.error.ownServicesOnly'));
       }
     }
 
@@ -1672,15 +1673,14 @@ export class PosService {
       if (!this.invoices) {
         throw new ConflictException({
           code: 'APPOINTMENT_ALREADY_INVOICED',
-          message:
-            'Esta cita ya tiene su factura emitida: no se le puede aplicar un descuento en caja. Cóbrala sin descuento o emite una factura rectificativa.',
+          message: t('pos.error.invoiceAlreadyIssued'),
           appointmentId,
         });
       }
       if (invoice.status === 'cancelled') {
         throw new ConflictException({
           code: 'APPOINTMENT_INVOICE_CANCELLED',
-          message: `La factura de esta cita (${name}) está anulada: no se le puede aplicar un descuento en caja. Cóbrala sin descuento.`,
+          message: t('pos.error.invoiceCancelled', { invoice: name }),
           appointmentId,
         });
       }
@@ -2058,10 +2058,10 @@ export class PosService {
    */
   async getReceipt(tenantId: string, saleId: string, actor?: PosActor) {
     const sale = await this.prisma.posSale.findFirst({ where: { id: saleId, tenantId } });
-    if (!sale) throw new NotFoundException('Venta no encontrada');
+    if (!sale) throw new NotFoundException(t('pos.error.saleNotFound'));
     const scope = await this.staffScope(tenantId, actor);
     if (scope && sale.createdById !== scope.userId) {
-      throw new ForbiddenException('Solo puedes ver los tickets de las ventas que has cobrado tú.');
+      throw new ForbiddenException(t('pos.error.ownReceiptsOnly'));
     }
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
@@ -2189,7 +2189,7 @@ export class PosService {
     });
 
     if (!payment) {
-      throw new NotFoundException('Venta no encontrada');
+      throw new NotFoundException(t('pos.error.saleNotFound'));
     }
 
     const client = payment.clientId

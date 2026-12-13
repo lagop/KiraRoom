@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Discounts given by hand at the till: "10 % a esta clienta", "5 € menos".
@@ -52,24 +53,27 @@ function hundredths(percent: number): number {
  * above the base or a percent outside 0-100 (the DTO already refuses those;
  * this keeps the rule next to the arithmetic).
  */
-export function discountCents(spec: DiscountSpec, baseCents: number, what = "de la línea"): number {
+export function discountCents(spec: DiscountSpec, baseCents: number, of: "line" | "ticket" = "line"): number {
   const value = Number(spec.value);
   if (!Number.isFinite(value) || value < 0) {
-    throw new BadRequestException("El descuento no puede ser negativo.");
+    throw new BadRequestException(t("pos.error.discountNegative"));
   }
   if (spec.type === "percentage") {
-    if (value > 100) throw new BadRequestException("Un descuento en porcentaje va de 0 a 100.");
+    if (value > 100) throw new BadRequestException(t("pos.error.discountPercentRange"));
     // base x hundredths is an integer; one division, then half up.
     return Math.round((baseCents * hundredths(value)) / 10_000);
   }
   if (spec.type === "fixed") {
-    if (!Number.isInteger(value)) throw new BadRequestException("Un descuento fijo va en céntimos enteros.");
+    if (!Number.isInteger(value)) throw new BadRequestException(t("pos.error.discountFixedInteger"));
     if (value > baseCents) {
-      throw new BadRequestException(`El descuento (${euros(value)}) supera el importe ${what} (${euros(baseCents)}).`);
+      const amounts = { discount: euros(value), amount: euros(baseCents) };
+      throw new BadRequestException(
+        of === "ticket" ? t("pos.error.discountOverTicket", amounts) : t("pos.error.discountOverLine", amounts),
+      );
     }
     return value;
   }
-  throw new BadRequestException("Tipo de descuento desconocido.");
+  throw new BadRequestException(t("pos.error.discountTypeUnknown"));
 }
 
 /**
@@ -139,7 +143,7 @@ export function applyDiscounts<L extends DiscountableLine>(
   const subtotalCents = afterLines.reduce((s, l) => s + l.grossCents, 0);
   const lineDiscountsCents = afterLines.reduce((s, l) => s + l.lineDiscountCents, 0);
   const orderBaseCents = subtotalCents - lineDiscountsCents;
-  const orderDiscountCents = orderDiscount ? discountCents(orderDiscount, orderBaseCents, "del ticket") : 0;
+  const orderDiscountCents = orderDiscount ? discountCents(orderDiscount, orderBaseCents, "ticket") : 0;
   const shares = allocateCents(
     orderDiscountCents,
     afterLines.map((l) => l.grossCents - l.lineDiscountCents),
@@ -187,7 +191,7 @@ export function assertDiscountAllowed(
 
   const max = Math.max(0, Math.min(100, Math.floor(Number(maxStaffPercent) || 0)));
   if (max === 0) {
-    throw new ForbiddenException("Solo la propietaria o un encargado pueden aplicar descuentos en caja.");
+    throw new ForbiddenException(t("pos.error.discountManagersOnly"));
   }
   const rate = (spec: DiscountSpec | undefined | null, base: number): number => {
     if (!isDiscount(spec)) return 0;
@@ -200,7 +204,7 @@ export function assertDiscountAllowed(
     const combined = 1 - (1 - rate(line.discount, line.grossCents)) * (1 - orderRate);
     if (combined > max / 100 + 1e-9) {
       throw new ForbiddenException(
-        `Tu límite de descuento es del ${max} % por línea. Para descontar más, pide a un encargado que lo aplique.`,
+        t("pos.error.discountOverStaffLimit", { max }),
       );
     }
   }

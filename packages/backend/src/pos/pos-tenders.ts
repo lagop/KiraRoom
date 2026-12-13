@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { clientText as t } from '../translations/client-texts';
 
 export interface Tender {
   method: string;
@@ -25,17 +26,17 @@ export interface Tender {
  *   (GiftCardsService.redeemInTx) in its own transaction.
  */
 export function settleTenders(tenders: Tender[], totalCents: number): { tenders: Tender[]; change: number } {
-  for (const t of tenders) {
-    if (t.method === 'gift_card' && !t.giftCardCode?.trim()) {
-      throw new BadRequestException('Escribe el código de la tarjeta regalo con la que paga la clienta.');
+  for (const tender of tenders) {
+    if (tender.method === 'gift_card' && !tender.giftCardCode?.trim()) {
+      throw new BadRequestException(t('pos.error.giftCardCodeRequired'));
     }
-    if (t.method === 'loyalty_points') {
-      throw new BadRequestException('Los puntos se canjean eligiendo una recompensa, no como forma de pago.');
+    if (tender.method === 'loyalty_points') {
+      throw new BadRequestException(t('pos.error.pointsNotAPayment'));
     }
   }
   const paid = tenders.reduce((sum, t) => sum + t.amount, 0);
   if (paid < totalCents) {
-    throw new BadRequestException('El importe cobrado es menor que el total del ticket.');
+    throw new BadRequestException(t('pos.error.paidLessThanTotal'));
   }
   const excess = paid - totalCents;
   if (excess === 0) return { tenders, change: 0 };
@@ -43,7 +44,7 @@ export function settleTenders(tenders: Tender[], totalCents: number): { tenders:
   const cash = tenders.filter((t) => t.method === 'cash').reduce((sum, t) => sum + t.amount, 0);
   if (excess > cash) {
     throw new BadRequestException(
-      'Con tarjeta, transferencia, Bizum, cartera o tarjeta regalo se cobra exactamente lo que falta: solo el efectivo puede ser mayor (se devuelve el cambio).',
+      t('pos.error.onlyCashOverTotal'),
     );
   }
 

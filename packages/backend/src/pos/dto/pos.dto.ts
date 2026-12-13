@@ -24,6 +24,7 @@ import {
   registerDecorator,
 } from "class-validator";
 import { EmptyStringToUndefined } from "../../common/dto/empty-to-undefined";
+import { clientText as t } from "../../translations/client-texts";
 import { POS_DISCOUNT_TYPES, PosDiscountType } from "../pos-discounts";
 
 export const POS_PAYMENT_METHODS = ["card", "cash", "bank_transfer", "bizum", "wallet", "gift_card"] as const;
@@ -54,8 +55,8 @@ function IsDiscountValue(): PropertyDecorator {
         },
         defaultMessage: (args?: ValidationArguments) =>
           (args?.object as { type?: string })?.type === "fixed"
-            ? "Un descuento fijo va en céntimos: un número entero, 0 o más."
-            : "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+            ? t("pos.form.discountFixedValue")
+            : t("pos.form.discountPercentValue"),
       },
     });
   };
@@ -67,7 +68,7 @@ function IsDiscountValue(): PropertyDecorator {
  * the cents out from its own prices and checks who may give it.
  */
 export class PosDiscountDto {
-  @IsIn(POS_DISCOUNT_TYPES as unknown as string[], { message: "El descuento es en porcentaje o un importe fijo." })
+  @IsIn(POS_DISCOUNT_TYPES as unknown as string[], { message: t("pos.form.discountType") })
   type!: PosDiscountType;
 
   /** percentage: percent (12.5 for 12,5 %). fixed: cents (500 for 5 €). */
@@ -76,7 +77,7 @@ export class PosDiscountDto {
   value!: number;
 
   @EmptyStringToUndefined() @IsOptional() @IsString()
-  @MaxLength(120, { message: "El motivo del descuento admite 120 caracteres como mucho." })
+  @MaxLength(120, { message: t("pos.form.discountReasonTooLong") })
   reason?: string;
 }
 
@@ -144,15 +145,15 @@ export class PosTenderDto {
 export class PosGiftCardSaleDto {
   /** Cents: 1 € to 10.000 €. */
   @Type(() => Number)
-  @IsInt({ message: "El importe de la tarjeta regalo va en céntimos." })
-  @Min(100, { message: "Una tarjeta regalo es de 1 € como mínimo." })
-  @Max(1_000_000, { message: "Una tarjeta regalo es de 10.000 € como mucho." })
+  @IsInt({ message: t("pos.form.giftCardAmountInteger") })
+  @Min(100, { message: t("pos.form.giftCardAmountMin") })
+  @Max(1_000_000, { message: t("pos.form.giftCardAmountMax") })
   amountCents!: number;
 
   @EmptyStringToUndefined() @IsOptional() @IsString() @MaxLength(120)
   recipientName?: string;
 
-  @EmptyStringToUndefined() @IsOptional() @IsEmail({}, { message: "El email de quien recibe la tarjeta no es válido." }) @MaxLength(254)
+  @EmptyStringToUndefined() @IsOptional() @IsEmail({}, { message: t("pos.form.giftCardRecipientEmail") }) @MaxLength(254)
   recipientEmail?: string;
 
   @EmptyStringToUndefined() @IsOptional() @IsString() @MaxLength(500)
@@ -216,8 +217,8 @@ export class PosQuoteDto {
    * reward (promotions/promotion-at-till.ts). Outside the staff's limit.
    */
   @EmptyStringToUndefined() @IsOptional() @IsString()
-  @MaxLength(50, { message: "El código promocional admite 50 caracteres como mucho." })
-  @Matches(/^\s*\S+\s*$/, { message: "El código promocional no puede tener espacios." })
+  @MaxLength(50, { message: t("pos.form.promotionCodeTooLong") })
+  @Matches(/^\s*\S+\s*$/, { message: t("pos.form.promotionCodeSpaces") })
   promotionCode?: string;
 }
 
@@ -233,7 +234,7 @@ export class CreatePosOrderDto extends PosQuoteDto {
    * retried request with the same id returns the first sale's answer
    * instead of charging twice.
    */
-  @IsOptional() @IsUUID("all", { message: "El identificador de la venta no es válido." })
+  @IsOptional() @IsUUID("all", { message: t("pos.form.saleIdInvalid") })
   saleId?: string;
 
   @IsArray() @ArrayMinSize(1) @ArrayMaxSize(10)
@@ -245,9 +246,9 @@ export class CreatePosOrderDto extends PosQuoteDto {
 export class PosSettingsDto {
   /** The most a staff member may take off a line, in percent. 0: staff cannot discount. */
   @Type(() => Number)
-  @IsInt({ message: "El límite de descuento del personal es un porcentaje entero." })
-  @Min(0, { message: "El límite de descuento del personal va de 0 a 100." })
-  @Max(100, { message: "El límite de descuento del personal va de 0 a 100." })
+  @IsInt({ message: t("pos.form.staffDiscountLimitInteger") })
+  @Min(0, { message: t("pos.form.staffDiscountLimitRange") })
+  @Max(100, { message: t("pos.form.staffDiscountLimitRange") })
   maxStaffDiscountPercent!: number;
 }
 
@@ -258,14 +259,14 @@ export class PosQuickSaleDto {
   @IsUUID()
   serviceId!: string;
 
-  @IsIn(QUICK_SALE_METHODS as unknown as string[], { message: "Forma de pago no válida." })
+  @IsIn(QUICK_SALE_METHODS as unknown as string[], { message: t("pos.form.paymentMethodInvalid") })
   paymentMethod!: (typeof QUICK_SALE_METHODS)[number];
 
   @IsOptional() @IsUUID()
   clientId?: string;
 
   /** As CreatePosOrderDto.saleId: a retry returns the first sale. */
-  @IsOptional() @IsUUID("all", { message: "El identificador de la venta no es válido." })
+  @IsOptional() @IsUUID("all", { message: t("pos.form.saleIdInvalid") })
   saleId?: string;
 
   /** Who did the service (its commission), as a ticket line's professionalId. */
