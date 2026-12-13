@@ -1,0 +1,375 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`WhatsApp forms, message by message CreateWhatsAppCampaignDto 1`] = `
+[
+  "body must be a string",
+  "body must be longer than or equal to 1 characters",
+  "body must be shorter than or equal to 1074 characters",
+  "inactiveDays must be an integer number",
+  "inactiveDays must not be greater than 3650",
+  "inactiveDays must not be less than 1",
+  "name must be a string",
+  "name must be longer than or equal to 1 characters",
+  "name must be shorter than or equal to 120 characters",
+  "scheduledAt must be a valid ISO 8601 date string",
+]
+`;
+
+exports[`WhatsApp forms, message by message ManualWhatsAppConnectDto 1`] = `
+[
+  "accessToken must be a string",
+  "accessToken must be shorter than or equal to 1000 characters",
+  "accessToken should not be empty",
+  "displayName must be a string",
+  "displayName must be shorter than or equal to 200 characters",
+  "displayPhone must be a string",
+  "displayPhone must be shorter than or equal to 30 characters",
+  "phoneNumberId must be the numeric id Meta shows",
+  "wabaId must be the numeric id Meta shows",
+]
+`;
+
+exports[`WhatsApp forms, message by message UpdateWhatsAppCampaignDto 1`] = `
+[
+  "body must be a string",
+  "body must be longer than or equal to 1 characters",
+  "body must be shorter than or equal to 1074 characters",
+  "inactiveDays must be an integer number",
+  "inactiveDays must not be greater than 3650",
+  "inactiveDays must not be less than 1",
+  "name must be a string",
+  "name must be longer than or equal to 1 characters",
+  "name must be shorter than or equal to 120 characters",
+  "scheduledAt must be a valid ISO 8601 date string",
+]
+`;
+
+exports[`why a campaign is paused each account-level reason 1`] = `
+{
+  "DISCONNECTED_REASON": "El WhatsApp del salón se ha desconectado. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "PLAN_REASON": "Tu plan no incluye campañas de WhatsApp",
+  "TOKEN_EXPIRED_REASON": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "meta_0": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "meta_10": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "meta_131005": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "meta_131031": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "meta_131042": "Meta no puede cobrar los mensajes: revisa el método de pago de tu cuenta de WhatsApp Business en Meta Business Suite y pulsa Reanudar.",
+  "meta_131045": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "meta_131048": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "meta_132001": "La plantilla de esta campaña ya no existe en tu cuenta de WhatsApp Business. Crea la campaña de nuevo.",
+  "meta_132015": "Meta ha pausado la plantilla de esta campaña por su calidad (bloqueos o quejas de clientes). Cuando Meta la reactive, pulsa Reanudar.",
+  "meta_132016": "Meta ha desactivado la plantilla de esta campaña por su calidad. No se podrá reanudar: crea una campaña nueva con otro texto.",
+  "meta_133010": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "meta_190": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "meta_200": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "meta_368": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "not_connected": "El WhatsApp del salón se ha desconectado. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "nothing": null,
+  "oneClient": null,
+}
+`;
+
+exports[`why a campaign is refused a campaign that cannot be resumed 1`] = `
+[
+  {
+    "error": "Conflict",
+    "message": "Esta campaña no está en pausa.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Tu plan no incluye campañas de WhatsApp: cambia a Pro en Facturación para reanudarla.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "El WhatsApp del salón no está conectado: conéctalo en Ajustes → WhatsApp antes de reanudar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "El WhatsApp del salón no está conectado: conéctalo en Ajustes → WhatsApp antes de reanudar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "El acceso a tu cuenta de WhatsApp Business ha caducado: vuelve a conectar el WhatsApp en Ajustes → WhatsApp antes de reanudar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "No se ha podido comprobar la campaña con Meta (Error validating access token). Si el acceso ha caducado, vuelve a conectar el WhatsApp en Ajustes → WhatsApp.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "La plantilla de esta campaña ya no está en tu cuenta de WhatsApp Business: crea la campaña de nuevo.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Meta mantiene en pausa la plantilla de esta campaña. Vuelve a intentarlo más tarde.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Meta ha desactivado la plantilla de esta campaña: no se puede reanudar. Crea una campaña nueva con otro texto.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Meta tiene la plantilla en estado PENDING: todavía no se puede reanudar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Meta tiene la plantilla en estado IN_APPEAL: todavía no se puede reanudar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Esta campaña no está en pausa.",
+    "statusCode": 409,
+  },
+]
+`;
+
+exports[`why a campaign is refused a campaign that cannot be sent to review 1`] = `
+[
+  {
+    "error": "Conflict",
+    "message": "Esta campaña ya está enviada a revisión.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha de envío ya ha pasado: cámbiala o quítala.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Usa {{nombre}} una sola vez en el mensaje.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Conecta el WhatsApp del salón (Ajustes → WhatsApp) antes de enviar campañas.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no ha aceptado el mensaje: Invalid parameter: el texto no cumple las normas",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no ha aceptado el mensaje: El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused a campaign that is not there, or not in the right state 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Campaña no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Conflict",
+    "message": "Solo se puede editar una campaña en borrador.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "La campaña se está enviando: cancélala primero.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Esta campaña no está programada ni enviándose.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El mensaje no puede empezar ni terminar con {{nombre}}: añade texto antes y después.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Escribe el mensaje de la campaña.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused what the dispatcher writes on a campaign it stops 1`] = `
+{
+  "disconnected": [
+    "El WhatsApp del salón se ha desconectado. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  ],
+  "expired": [
+    "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  ],
+  "noPlanDue": [
+    "Tu plan no incluye campañas de WhatsApp",
+  ],
+  "noPlanSending": [
+    "Tu plan no incluye campañas de WhatsApp",
+  ],
+  "nobody": [
+    "Ningún cliente había aceptado recibir promociones por WhatsApp.",
+  ],
+}
+`;
+
+exports[`why a campaign's text is not accepted each rule of the message 1`] = `
+[
+  {
+    "error": "Escribe el mensaje de la campaña.",
+  },
+  {
+    "error": "Escribe el mensaje de la campaña.",
+  },
+  {
+    "error": "Usa {{nombre}} una sola vez en el mensaje.",
+  },
+  {
+    "error": "El único marcador permitido es {{nombre}}.",
+  },
+  {
+    "error": "El único marcador permitido es {{nombre}}.",
+  },
+  {
+    "error": "El mensaje no puede empezar ni terminar con {{nombre}}: añade texto antes y después.",
+  },
+  {
+    "error": "El mensaje no puede empezar ni terminar con {{nombre}}: añade texto antes y después.",
+  },
+  {
+    "error": "El mensaje tiene 1025 caracteres; WhatsApp admite 1024 como máximo.",
+  },
+  {
+    "error": "El mensaje tiene 1066 caracteres; WhatsApp admite 1024 como máximo.",
+  },
+  {
+    "error": "Deja como mucho una línea en blanco seguida.",
+  },
+  {
+    "text": "Hola {{1}}, vuelve.",
+    "usesName": true,
+  },
+]
+`;
+
+exports[`why a connection with Meta is refused the access problem shown on a connection Meta refuses 1`] = `
+[
+  "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
+  "Meta no puede cobrar los mensajes: revisa el método de pago de tu cuenta de WhatsApp Business en Meta Business Suite y pulsa Reanudar.",
+]
+`;
+
+exports[`why a connection with Meta is refused the fixed explanations 1`] = `
+{
+  "CONNECT_ERRORS": {
+    "numberNotInWaba": "Ese número no pertenece a esa cuenta de WhatsApp Business. Revisa los dos identificadores.",
+    "phoneNotFound": "Meta no encuentra ese identificador de número (Phone number ID). Cópialo de la página «Configuración de la API» de WhatsApp en Meta.",
+    "tokenInvalid": "Meta no acepta este token de acceso: ha caducado o no es válido. Copia un token permanente (de un usuario del sistema) desde el Administrador comercial de Meta.",
+    "tokenPermissions": "El token no tiene permiso sobre esta cuenta de WhatsApp Business. Al crearlo, dale los permisos whatsapp_business_management y whatsapp_business_messaging y acceso a la cuenta.",
+    "unreachable": "No se ha podido comprobar la conexión con Meta. Vuelve a intentarlo en unos minutos.",
+    "wabaNotFound": "Meta no encuentra esa cuenta de WhatsApp Business (WABA ID), o el token no tiene acceso a ella.",
+  },
+  "RECEIVING_UNAVAILABLE": "KiraRoom todavía no puede recibir mensajes de WhatsApp: falta configurar la app de Meta de la plataforma. Los recordatorios y avisos sí salen desde tu número, pero la recepcionista no contestará y las respuestas «BAJA» no se registrarán hasta que lo activemos. Escríbenos a soporte si lo necesitas ya.",
+  "WEBHOOK_OTHER_APP": "Meta envía los mensajes de esta cuenta a otra app (la del token), no a la de KiraRoom: la recepcionista no los recibirá ni se registrarán las respuestas «BAJA». Escríbenos a soporte para completar la conexión.",
+  "WHATSAPP_NUMBER_TAKEN": "Ese número de WhatsApp ya está conectado a otro salón. Si es tuyo, escríbenos a soporte para revisarlo.",
+  "WHATSAPP_OAUTH_UNAVAILABLE": "La conexión automática con Meta no está disponible todavía. Conecta tu número de WhatsApp Business con la conexión manual, en Ajustes > WhatsApp Business.",
+  "tokenExpiresSoon": "Este token caduca el 20/12/2026: es un token temporal y WhatsApp dejaría de funcionar ese día. Crea un token permanente de un usuario del sistema en el Administrador comercial de Meta.",
+  "webhookRefused": "Meta no ha permitido que KiraRoom reciba los mensajes de esta cuenta: (#200) Permissions error",
+}
+`;
+
+exports[`why a connection with Meta is refused what Meta answers about the token, the number and the account 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "No se ha podido comprobar la conexión con Meta. Vuelve a intentarlo en unos minutos.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "No se ha podido comprobar la conexión con Meta. Vuelve a intentarlo en unos minutos.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no acepta este token de acceso: ha caducado o no es válido. Copia un token permanente (de un usuario del sistema) desde el Administrador comercial de Meta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El token no tiene permiso sobre esta cuenta de WhatsApp Business. Al crearlo, dale los permisos whatsapp_business_management y whatsapp_business_messaging y acceso a la cuenta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no encuentra ese identificador de número (Phone number ID). Cópialo de la página «Configuración de la API» de WhatsApp en Meta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no encuentra esa cuenta de WhatsApp Business (WABA ID), o el token no tiene acceso a ella.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no aceptó los datos: Application request limit reached",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Ese número no pertenece a esa cuenta de WhatsApp Business. Revisa los dos identificadores.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Meta no acepta este token de acceso: ha caducado o no es válido. Copia un token permanente (de un usuario del sistema) desde el Administrador comercial de Meta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Este token caduca el 20/12/2026: es un token temporal y WhatsApp dejaría de funcionar ese día. Crea un token permanente de un usuario del sistema en el Administrador comercial de Meta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "Ese número de WhatsApp ya está conectado a otro salón. Si es tuyo, escríbenos a soporte para revisarlo.",
+    "statusCode": 409,
+  },
+]
+`;
+
+exports[`why a connection with Meta is refused what the WhatsApp page says when the platform cannot receive 1`] = `
+[
+  {
+    "receivingAvailable": false,
+    "receivingProblem": "KiraRoom todavía no puede recibir mensajes de WhatsApp: falta configurar la app de Meta de la plataforma. Los recordatorios y avisos sí salen desde tu número, pero la recepcionista no contestará y las respuestas «BAJA» no se registrarán hasta que lo activemos. Escríbenos a soporte si lo necesitas ya.",
+  },
+  {
+    "receivingAvailable": true,
+    "receivingProblem": null,
+  },
+]
+`;
+
+exports[`why a connection with Meta is refused why the salon's messages do not reach KiraRoom 1`] = `
+[
+  "No se ha podido comprobar la conexión con Meta. Vuelve a intentarlo en unos minutos.",
+  "Meta no ha permitido que KiraRoom reciba los mensajes de esta cuenta: (#200) Permissions error",
+  "Meta no ha permitido que KiraRoom reciba los mensajes de esta cuenta: error desconocido",
+  "Meta no ha permitido que KiraRoom reciba los mensajes de esta cuenta: error desconocido",
+  "Meta envía los mensajes de esta cuenta a otra app (la del token), no a la de KiraRoom: la recepcionista no los recibirá ni se registrarán las respuestas «BAJA». Escríbenos a soporte para completar la conexión.",
+  null,
+]
+`;

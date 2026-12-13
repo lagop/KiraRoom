@@ -16,6 +16,7 @@ import {
 import { DISCONNECTED_REASON, TOKEN_EXPIRED_REASON, accountLevelReason } from "./meta-account-errors";
 import { MonitoredJob } from "../../common/ops-alerts/ops-alert-sink";
 import { MARKETING_SENDS_TENANT_WHERE } from "../../common/tenancy/send-policy";
+import { clientText as t } from "../../translations/client-texts";
 
 export interface CampaignInput {
   name: string;
@@ -43,7 +44,7 @@ const EDITABLE: WhatsAppCampaignStatus[] = [WhatsAppCampaignStatus.draft];
 /** The plan feature WhatsApp campaigns need (Pro and Empresa). */
 export const CAMPAIGN_FEATURE = "whatsapp_marketing" as const;
 /** Why a campaign of a salon whose plan lost campaigns stopped. */
-export const PLAN_REASON = "Tu plan no incluye campañas de WhatsApp";
+export const PLAN_REASON = t("whatsapp.reason.planExcluded");
 
 /**
  * WhatsApp promotions from the salon's own number.
@@ -147,7 +148,7 @@ export class WhatsAppCampaignsService {
   async update(tenantId: string, id: string, input: Partial<CampaignInput>) {
     const campaign = await this.find(tenantId, id);
     if (!EDITABLE.includes(campaign.status)) {
-      throw new ConflictException("Solo se puede editar una campaña en borrador.");
+      throw new ConflictException(t("whatsapp.error.campaignNotDraft"));
     }
     if (input.body !== undefined) this.assertBody(input.body);
     return this.prisma.whatsAppCampaign.update({
@@ -164,7 +165,7 @@ export class WhatsAppCampaignsService {
   async remove(tenantId: string, id: string) {
     const campaign = await this.find(tenantId, id);
     if (campaign.status === WhatsAppCampaignStatus.sending) {
-      throw new ConflictException("La campaña se está enviando: cancélala primero.");
+      throw new ConflictException(t("whatsapp.error.campaignSending"));
     }
     await this.prisma.whatsAppCampaign.delete({ where: { id } });
     // Its template would otherwise stay on the salon's WhatsApp Business
@@ -182,7 +183,7 @@ export class WhatsAppCampaignsService {
       WhatsAppCampaignStatus.paused,
     ];
     if (!cancellable.includes(campaign.status)) {
-      throw new ConflictException("Esta campaña no está programada ni enviándose.");
+      throw new ConflictException(t("whatsapp.error.campaignNotCancellable"));
     }
     return this.prisma.whatsAppCampaign.update({
       where: { id },
@@ -200,39 +201,35 @@ export class WhatsAppCampaignsService {
   async resume(tenantId: string, id: string) {
     const campaign = await this.find(tenantId, id);
     if (campaign.status !== WhatsAppCampaignStatus.paused) {
-      throw new ConflictException("Esta campaña no está en pausa.");
+      throw new ConflictException(t("whatsapp.error.campaignNotPaused"));
     }
     if (!(await this.planIncludesCampaigns(campaign.tenantId))) {
-      throw new ConflictException(`${PLAN_REASON}: cambia a Pro en Facturación para reanudarla.`);
+      throw new ConflictException(t("whatsapp.error.resumePlanExcluded"));
     }
     const account = await this.accountProblem(tenantId, new Date());
     if (account === "disconnected") {
-      throw new ConflictException("El WhatsApp del salón no está conectado: conéctalo en Ajustes → WhatsApp antes de reanudar.");
+      throw new ConflictException(t("whatsapp.error.resumeDisconnected"));
     }
     if (account === "expired") {
-      throw new ConflictException(
-        "El acceso a tu cuenta de WhatsApp Business ha caducado: vuelve a conectar el WhatsApp en Ajustes → WhatsApp antes de reanudar.",
-      );
+      throw new ConflictException(t("whatsapp.error.resumeTokenExpired"));
     }
     let review: { status: string; reason?: string } | null;
     try {
       review = await this.templates.templateReview(tenantId, campaign.templateId);
     } catch (err) {
-      throw new ConflictException(
-        `No se ha podido comprobar la campaña con Meta (${(err as Error).message}). Si el acceso ha caducado, vuelve a conectar el WhatsApp en Ajustes → WhatsApp.`,
-      );
+      throw new ConflictException(t("whatsapp.error.resumeCheckFailed", { detail: String((err as Error).message) }));
     }
     if (!review) {
-      throw new ConflictException("La plantilla de esta campaña ya no está en tu cuenta de WhatsApp Business: crea la campaña de nuevo.");
+      throw new ConflictException(t("whatsapp.error.resumeTemplateGone"));
     }
     if (review.status !== "APPROVED") {
       await this.prisma.whatsAppCampaign.update({ where: { id }, data: { templateStatus: review.status } });
       throw new ConflictException(
         review.status === "PAUSED"
-          ? "Meta mantiene en pausa la plantilla de esta campaña. Vuelve a intentarlo más tarde."
+          ? t("whatsapp.error.resumeTemplatePaused")
           : review.status === "DISABLED"
-            ? "Meta ha desactivado la plantilla de esta campaña: no se puede reanudar. Crea una campaña nueva con otro texto."
-            : `Meta tiene la plantilla en estado ${review.status}: todavía no se puede reanudar.`,
+            ? t("whatsapp.error.resumeTemplateDisabled")
+            : t("whatsapp.error.resumeTemplateStatus", { status: String(review.status) }),
       );
     }
     // Paused before it started (its plan lost campaigns while it waited):
@@ -245,7 +242,7 @@ export class WhatsAppCampaignsService {
         templateStatus: "APPROVED",
       },
     });
-    if (resumed.count === 0) throw new ConflictException("Esta campaña no está en pausa.");
+    if (resumed.count === 0) throw new ConflictException(t("whatsapp.error.campaignNotPaused"));
     return this.get(tenantId, id);
   }
 
@@ -275,10 +272,10 @@ export class WhatsAppCampaignsService {
   async submit(tenantId: string, id: string) {
     const campaign = await this.find(tenantId, id);
     if (!EDITABLE.includes(campaign.status)) {
-      throw new ConflictException("Esta campaña ya está enviada a revisión.");
+      throw new ConflictException(t("whatsapp.error.campaignAlreadySubmitted"));
     }
     if (campaign.scheduledAt && campaign.scheduledAt.getTime() < Date.now() - 60_000) {
-      throw new BadRequestException("La fecha de envío ya ha pasado: cámbiala o quítala.");
+      throw new BadRequestException(t("whatsapp.error.campaignDatePassed"));
     }
     const body = this.assertBody(campaign.body);
     const name = templateNameFor(campaign.id, attemptOf(campaign.templateId) + 1);
@@ -286,8 +283,8 @@ export class WhatsAppCampaignsService {
     if ("error" in result) {
       throw new BadRequestException(
         result.error === "not_connected"
-          ? "Conecta el WhatsApp del salón (Ajustes → WhatsApp) antes de enviar campañas."
-          : `Meta no ha aceptado el mensaje: ${result.error}`,
+          ? t("whatsapp.error.campaignNeedsConnection")
+          : t("whatsapp.error.metaRefusedMessage", { detail: String(result.error) }),
       );
     }
     const updated = await this.prisma.whatsAppCampaign.update({
@@ -408,7 +405,7 @@ export class WhatsAppCampaignsService {
             ? {
                 status: WhatsAppCampaignStatus.completed,
                 completedAt: now,
-                lastError: "Ningún cliente había aceptado recibir promociones por WhatsApp.",
+                lastError: t("whatsapp.reason.noAudience"),
               }
             : {}),
         },
@@ -622,7 +619,7 @@ export class WhatsAppCampaignsService {
 
   private async find(tenantId: string, id: string) {
     const campaign = await this.prisma.whatsAppCampaign.findFirst({ where: { id, tenantId } });
-    if (!campaign) throw new NotFoundException("Campaña no encontrada");
+    if (!campaign) throw new NotFoundException(t("whatsapp.error.campaignNotFound"));
     return campaign;
   }
 }

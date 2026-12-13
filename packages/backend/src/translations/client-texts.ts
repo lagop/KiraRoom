@@ -6,6 +6,7 @@ import esAppointment from "./locales/appointment.es.json";
 import esPayment from "./locales/payment.es.json";
 import esSubscription from "./locales/subscription.es.json";
 import esAuth from "./locales/auth.es.json";
+import esWhatsapp from "./locales/whatsapp.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -35,6 +36,8 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // its web address, its invitation, deleting the salon). auth.es.json, under
   // `auth.`: what signing in, signing up, passwords, two-step verification
   // and sessions answer with.
+  // whatsapp.es.json, under `whatsapp.`: what a salon reads about its WhatsApp
+  // connection and its WhatsApp campaigns when something is refused or stops.
   es: {
     ...esClient,
     owner: esOwner,
@@ -43,6 +46,7 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     payment: esPayment,
     subscription: esSubscription,
     auth: esAuth,
+    whatsapp: esWhatsapp,
   },
 };
 

@@ -9,6 +9,8 @@
  * reviews it (from minutes to a day) before anything is sent.
  */
 
+import { clientText as t } from "../../translations/client-texts";
+
 /** Meta's limit for a template body. */
 export const MAX_BODY_LENGTH = 1024;
 
@@ -20,6 +22,8 @@ export const MAX_BODY_LENGTH = 1024;
 export const CAMPAIGN_FOOTER = "Responde BAJA si no quieres más promociones";
 
 const NAME_PLACEHOLDER = /\{\{\s*nombre\s*\}\}/gi;
+/** The marker as the salon types it, and as the messages about it name it. */
+const NAME_MARK = "{{nombre}}";
 
 export interface CompiledBody {
   /** The body as Meta takes it, with {{1}} for the name. */
@@ -35,23 +39,23 @@ export interface CompiledBody {
  */
 export function compileBody(raw: string): CompiledBody | { error: string } {
   const source = (raw ?? "").replace(/\r\n/g, "\n").trim();
-  if (!source) return { error: "Escribe el mensaje de la campaña." };
+  if (!source) return { error: t("whatsapp.form.messageRequired") };
 
   const names = source.match(NAME_PLACEHOLDER) ?? [];
-  if (names.length > 1) return { error: "Usa {{nombre}} una sola vez en el mensaje." };
+  if (names.length > 1) return { error: t("whatsapp.form.nameOnce", { placeholder: NAME_MARK }) };
   const text = source.replace(NAME_PLACEHOLDER, "{{1}}");
 
   if (/\{\{(?!1\}\})/.test(text) || /\{\{1\}\}[\s\S]*\{\{/.test(text)) {
-    return { error: "El único marcador permitido es {{nombre}}." };
+    return { error: t("whatsapp.form.onlyNameMark", { placeholder: NAME_MARK }) };
   }
   if (text.startsWith("{{1}}") || text.endsWith("{{1}}")) {
-    return { error: "El mensaje no puede empezar ni terminar con {{nombre}}: añade texto antes y después." };
+    return { error: t("whatsapp.form.nameNotAtEdges", { placeholder: NAME_MARK }) };
   }
   if (text.length > MAX_BODY_LENGTH) {
-    return { error: `El mensaje tiene ${text.length} caracteres; WhatsApp admite ${MAX_BODY_LENGTH} como máximo.` };
+    return { error: t("whatsapp.form.tooLong", { length: text.length, max: MAX_BODY_LENGTH }) };
   }
   if (/\n{3,}/.test(text)) {
-    return { error: "Deja como mucho una línea en blanco seguida." };
+    return { error: t("whatsapp.form.blankLines") };
   }
   return { text, usesName: names.length === 1 };
 }

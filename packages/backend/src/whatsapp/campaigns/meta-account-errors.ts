@@ -10,12 +10,10 @@
  *
  * Codes from Meta's Cloud API error reference.
  */
+import { clientText as t } from "../../translations/client-texts";
 
-const RECONNECT = "Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.";
-
-export const DISCONNECTED_REASON = `El WhatsApp del salón se ha desconectado. ${RECONNECT}`;
-export const TOKEN_EXPIRED_REASON =
-  `El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. ${RECONNECT}`;
+export const DISCONNECTED_REASON = t("whatsapp.reason.disconnected");
+export const TOKEN_EXPIRED_REASON = t("whatsapp.reason.tokenExpired");
 
 const AUTH = new Set([
   0, // AuthException
@@ -50,19 +48,19 @@ export function accountLevelReason(reason: string | number | null | undefined): 
   if (code === null) return null;
   if (AUTH.has(code) || (code >= 200 && code <= 299)) return TOKEN_EXPIRED_REASON;
   if (PAYMENT.has(code)) {
-    return "Meta no puede cobrar los mensajes: revisa el método de pago de tu cuenta de WhatsApp Business en Meta Business Suite y pulsa Reanudar.";
+    return t("whatsapp.reason.paymentProblem");
   }
   if (code === 132015) {
-    return "Meta ha pausado la plantilla de esta campaña por su calidad (bloqueos o quejas de clientes). Cuando Meta la reactive, pulsa Reanudar.";
+    return t("whatsapp.reason.templatePaused");
   }
   if (code === 132016) {
-    return "Meta ha desactivado la plantilla de esta campaña por su calidad. No se podrá reanudar: crea una campaña nueva con otro texto.";
+    return t("whatsapp.reason.templateDisabled");
   }
   if (code === 132001) {
-    return "La plantilla de esta campaña ya no existe en tu cuenta de WhatsApp Business. Crea la campaña de nuevo.";
+    return t("whatsapp.reason.templateGone");
   }
   if (RESTRICTED.has(code)) {
-    return "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.";
+    return t("whatsapp.reason.numberRestricted");
   }
   return null;
 }
