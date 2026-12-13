@@ -1,0 +1,715 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`service forms, message by message CreateServiceDto: every field given the same junk 1`] = `
+[
+  "El nombre no es válido",
+  "El porcentaje de señal no es válido",
+  "El porcentaje de señal no puede pasar del 100 %",
+  "El porcentaje de señal no puede ser negativo",
+  "El precio máximo es 100000 €",
+  "El precio no puede ser negativo",
+  "El precio tiene que ser un importe con 2 decimales como máximo",
+  "El tiempo de limpieza máximo es de 240 minutos",
+  "El tiempo de limpieza no puede ser negativo",
+  "El tiempo de limpieza tiene que ser un número entero de minutos",
+  "Escribe el nombre del servicio",
+  "La antelación máxima es de al menos 1 día",
+  "La antelación máxima no puede pasar de 730 días",
+  "La antelación máxima tiene que ser un número entero de días",
+  "La antelación mínima no puede pasar de 720 horas",
+  "La antelación mínima no puede ser negativa",
+  "La antelación mínima tiene que ser un número entero de horas",
+  "La duración máxima es de 600 minutos",
+  "La duración mínima es de 5 minutos",
+  "La duración tiene que ser un número entero de minutos",
+  "La señal no es un importe válido",
+  "La señal no puede ser negativa",
+  "Las monedas disponibles son: EUR",
+  "allowPrepay must be a boolean value",
+  "category must be one of: hair, nails, facial, massage, body, other",
+  "depositRequired must be a boolean value",
+  "description must be a string",
+  "isActive must be a boolean value",
+  "isMobile must be a boolean value",
+  "isOnlineBookable must be a boolean value",
+  "requiresApproval must be a boolean value",
+]
+`;
+
+exports[`service forms, message by message CreateServiceDto: field by field 1`] = `
+[
+  [
+    "name",
+    [
+      "El nombre no es válido",
+      "Escribe el nombre del servicio",
+    ],
+  ],
+  [
+    "description",
+    [
+      "description must be a string",
+    ],
+  ],
+  [
+    "category",
+    [
+      "category must be one of: hair, nails, facial, massage, body, other",
+    ],
+  ],
+  [
+    "duration",
+    [
+      "La duración máxima es de 600 minutos",
+      "La duración mínima es de 5 minutos",
+      "La duración tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "price",
+    [
+      "El precio máximo es 100000 €",
+      "El precio no puede ser negativo",
+      "El precio tiene que ser un importe con 2 decimales como máximo",
+    ],
+  ],
+  [
+    "currency",
+    [
+      "Las monedas disponibles son: EUR",
+    ],
+  ],
+  [
+    "isActive",
+    [
+      "isActive must be a boolean value",
+    ],
+  ],
+  [
+    "requiresApproval",
+    [
+      "requiresApproval must be a boolean value",
+    ],
+  ],
+  [
+    "maxAdvanceBooking",
+    [
+      "La antelación máxima es de al menos 1 día",
+      "La antelación máxima no puede pasar de 730 días",
+      "La antelación máxima tiene que ser un número entero de días",
+    ],
+  ],
+  [
+    "minAdvanceBooking",
+    [
+      "La antelación mínima no puede pasar de 720 horas",
+      "La antelación mínima no puede ser negativa",
+      "La antelación mínima tiene que ser un número entero de horas",
+    ],
+  ],
+  [
+    "bufferTime",
+    [
+      "El tiempo de limpieza máximo es de 240 minutos",
+      "El tiempo de limpieza no puede ser negativo",
+      "El tiempo de limpieza tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "isOnlineBookable",
+    [
+      "isOnlineBookable must be a boolean value",
+    ],
+  ],
+  [
+    "isMobile",
+    [
+      "isMobile must be a boolean value",
+    ],
+  ],
+  [
+    "depositRequired",
+    [
+      "depositRequired must be a boolean value",
+    ],
+  ],
+  [
+    "depositAmount",
+    [
+      "La señal no es un importe válido",
+      "La señal no puede ser negativa",
+    ],
+  ],
+  [
+    "allowPrepay",
+    [
+      "allowPrepay must be a boolean value",
+    ],
+  ],
+  [
+    "depositPercentage",
+    [
+      "El porcentaje de señal no es válido",
+      "El porcentaje de señal no puede pasar del 100 %",
+      "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+]
+`;
+
+exports[`service forms, message by message CreateServiceDto: just outside each limit, and just inside 1`] = `
+[
+  [
+    "nothing wrong",
+    [],
+  ],
+  [
+    "a name of spaces",
+    [
+      "Escribe el nombre del servicio",
+    ],
+  ],
+  [
+    "4 minutes",
+    [
+      "La duración mínima es de 5 minutos",
+    ],
+  ],
+  [
+    "5 minutes",
+    [],
+  ],
+  [
+    "600 minutes",
+    [],
+  ],
+  [
+    "601 minutes",
+    [
+      "La duración máxima es de 600 minutos",
+    ],
+  ],
+  [
+    "7.5 minutes",
+    [
+      "La duración tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "a price sent as text",
+    [],
+  ],
+  [
+    "a price of three decimals",
+    [
+      "El precio tiene que ser un importe con 2 decimales como máximo",
+    ],
+  ],
+  [
+    "a price below zero",
+    [
+      "El precio no puede ser negativo",
+    ],
+  ],
+  [
+    "the highest price",
+    [],
+  ],
+  [
+    "over the highest price",
+    [
+      "El precio máximo es 100000 €",
+    ],
+  ],
+  [
+    "a currency nothing handles",
+    [
+      "Las monedas disponibles son: EUR",
+    ],
+  ],
+  [
+    "a currency in lower case",
+    [
+      "Las monedas disponibles son: EUR",
+    ],
+  ],
+  [
+    "no days ahead",
+    [
+      "La antelación máxima es de al menos 1 día",
+    ],
+  ],
+  [
+    "731 days ahead",
+    [
+      "La antelación máxima no puede pasar de 730 días",
+    ],
+  ],
+  [
+    "half a day ahead",
+    [
+      "La antelación máxima es de al menos 1 día",
+      "La antelación máxima tiene que ser un número entero de días",
+    ],
+  ],
+  [
+    "notice below zero",
+    [
+      "La antelación mínima no puede ser negativa",
+    ],
+  ],
+  [
+    "721 hours of notice",
+    [
+      "La antelación mínima no puede pasar de 720 horas",
+    ],
+  ],
+  [
+    "notice of half an hour",
+    [
+      "La antelación mínima tiene que ser un número entero de horas",
+    ],
+  ],
+  [
+    "cleanup below zero",
+    [
+      "El tiempo de limpieza no puede ser negativo",
+    ],
+  ],
+  [
+    "241 minutes of cleanup",
+    [
+      "El tiempo de limpieza máximo es de 240 minutos",
+    ],
+  ],
+  [
+    "cleanup of half a minute",
+    [
+      "El tiempo de limpieza tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "a deposit that is not an amount",
+    [
+      "La señal no es un importe válido",
+      "La señal no puede ser negativa",
+    ],
+  ],
+  [
+    "a deposit below zero",
+    [
+      "La señal no puede ser negativa",
+    ],
+  ],
+  [
+    "a percentage that is not one",
+    [
+      "El porcentaje de señal no es válido",
+      "El porcentaje de señal no puede pasar del 100 %",
+      "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+  [
+    "a percentage below zero",
+    [
+      "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+  [
+    "a percentage over 100",
+    [
+      "El porcentaje de señal no puede pasar del 100 %",
+    ],
+  ],
+]
+`;
+
+exports[`service forms, message by message UpdateServiceDto: every field given the same junk 1`] = `
+[
+  "El nombre no es válido",
+  "El porcentaje de señal no es válido",
+  "El porcentaje de señal no puede pasar del 100 %",
+  "El porcentaje de señal no puede ser negativo",
+  "El precio máximo es 100000 €",
+  "El precio no puede ser negativo",
+  "El precio tiene que ser un importe con 2 decimales como máximo",
+  "El tiempo de limpieza máximo es de 240 minutos",
+  "El tiempo de limpieza no puede ser negativo",
+  "El tiempo de limpieza tiene que ser un número entero de minutos",
+  "Escribe el nombre del servicio",
+  "La antelación máxima es de al menos 1 día",
+  "La antelación máxima no puede pasar de 730 días",
+  "La antelación máxima tiene que ser un número entero de días",
+  "La antelación mínima no puede pasar de 720 horas",
+  "La antelación mínima no puede ser negativa",
+  "La antelación mínima tiene que ser un número entero de horas",
+  "La duración máxima es de 600 minutos",
+  "La duración mínima es de 5 minutos",
+  "La duración tiene que ser un número entero de minutos",
+  "La señal no es un importe válido",
+  "La señal no puede ser negativa",
+  "Las monedas disponibles son: EUR",
+  "allowPrepay must be a boolean value",
+  "category must be one of: hair, nails, facial, massage, body, other",
+  "depositRequired must be a boolean value",
+  "description must be a string",
+  "isActive must be a boolean value",
+  "isMobile must be a boolean value",
+  "isOnlineBookable must be a boolean value",
+  "requiresApproval must be a boolean value",
+]
+`;
+
+exports[`service forms, message by message UpdateServiceDto: field by field 1`] = `
+[
+  [
+    "name",
+    [
+      "El nombre no es válido",
+      "Escribe el nombre del servicio",
+    ],
+  ],
+  [
+    "description",
+    [
+      "description must be a string",
+    ],
+  ],
+  [
+    "category",
+    [
+      "category must be one of: hair, nails, facial, massage, body, other",
+    ],
+  ],
+  [
+    "duration",
+    [
+      "La duración máxima es de 600 minutos",
+      "La duración mínima es de 5 minutos",
+      "La duración tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "price",
+    [
+      "El precio máximo es 100000 €",
+      "El precio no puede ser negativo",
+      "El precio tiene que ser un importe con 2 decimales como máximo",
+    ],
+  ],
+  [
+    "currency",
+    [
+      "Las monedas disponibles son: EUR",
+    ],
+  ],
+  [
+    "isActive",
+    [
+      "isActive must be a boolean value",
+    ],
+  ],
+  [
+    "requiresApproval",
+    [
+      "requiresApproval must be a boolean value",
+    ],
+  ],
+  [
+    "maxAdvanceBooking",
+    [
+      "La antelación máxima es de al menos 1 día",
+      "La antelación máxima no puede pasar de 730 días",
+      "La antelación máxima tiene que ser un número entero de días",
+    ],
+  ],
+  [
+    "minAdvanceBooking",
+    [
+      "La antelación mínima no puede pasar de 720 horas",
+      "La antelación mínima no puede ser negativa",
+      "La antelación mínima tiene que ser un número entero de horas",
+    ],
+  ],
+  [
+    "bufferTime",
+    [
+      "El tiempo de limpieza máximo es de 240 minutos",
+      "El tiempo de limpieza no puede ser negativo",
+      "El tiempo de limpieza tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "isOnlineBookable",
+    [
+      "isOnlineBookable must be a boolean value",
+    ],
+  ],
+  [
+    "isMobile",
+    [
+      "isMobile must be a boolean value",
+    ],
+  ],
+  [
+    "depositRequired",
+    [
+      "depositRequired must be a boolean value",
+    ],
+  ],
+  [
+    "depositAmount",
+    [
+      "La señal no es un importe válido",
+      "La señal no puede ser negativa",
+    ],
+  ],
+  [
+    "allowPrepay",
+    [
+      "allowPrepay must be a boolean value",
+    ],
+  ],
+  [
+    "depositPercentage",
+    [
+      "El porcentaje de señal no es válido",
+      "El porcentaje de señal no puede pasar del 100 %",
+      "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+]
+`;
+
+exports[`service forms, message by message UpdateServiceDto: just outside each limit, and just inside 1`] = `
+[
+  [
+    "nothing wrong",
+    [],
+  ],
+  [
+    "a name of spaces",
+    [
+      "Escribe el nombre del servicio",
+    ],
+  ],
+  [
+    "4 minutes",
+    [
+      "La duración mínima es de 5 minutos",
+    ],
+  ],
+  [
+    "5 minutes",
+    [],
+  ],
+  [
+    "600 minutes",
+    [],
+  ],
+  [
+    "601 minutes",
+    [
+      "La duración máxima es de 600 minutos",
+    ],
+  ],
+  [
+    "7.5 minutes",
+    [
+      "La duración tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "a price sent as text",
+    [],
+  ],
+  [
+    "a price of three decimals",
+    [
+      "El precio tiene que ser un importe con 2 decimales como máximo",
+    ],
+  ],
+  [
+    "a price below zero",
+    [
+      "El precio no puede ser negativo",
+    ],
+  ],
+  [
+    "the highest price",
+    [],
+  ],
+  [
+    "over the highest price",
+    [
+      "El precio máximo es 100000 €",
+    ],
+  ],
+  [
+    "a currency nothing handles",
+    [
+      "Las monedas disponibles son: EUR",
+    ],
+  ],
+  [
+    "a currency in lower case",
+    [
+      "Las monedas disponibles son: EUR",
+    ],
+  ],
+  [
+    "no days ahead",
+    [
+      "La antelación máxima es de al menos 1 día",
+    ],
+  ],
+  [
+    "731 days ahead",
+    [
+      "La antelación máxima no puede pasar de 730 días",
+    ],
+  ],
+  [
+    "half a day ahead",
+    [
+      "La antelación máxima es de al menos 1 día",
+      "La antelación máxima tiene que ser un número entero de días",
+    ],
+  ],
+  [
+    "notice below zero",
+    [
+      "La antelación mínima no puede ser negativa",
+    ],
+  ],
+  [
+    "721 hours of notice",
+    [
+      "La antelación mínima no puede pasar de 720 horas",
+    ],
+  ],
+  [
+    "notice of half an hour",
+    [
+      "La antelación mínima tiene que ser un número entero de horas",
+    ],
+  ],
+  [
+    "cleanup below zero",
+    [
+      "El tiempo de limpieza no puede ser negativo",
+    ],
+  ],
+  [
+    "241 minutes of cleanup",
+    [
+      "El tiempo de limpieza máximo es de 240 minutos",
+    ],
+  ],
+  [
+    "cleanup of half a minute",
+    [
+      "El tiempo de limpieza tiene que ser un número entero de minutos",
+    ],
+  ],
+  [
+    "a deposit that is not an amount",
+    [
+      "La señal no es un importe válido",
+      "La señal no puede ser negativa",
+    ],
+  ],
+  [
+    "a deposit below zero",
+    [
+      "La señal no puede ser negativa",
+    ],
+  ],
+  [
+    "a percentage that is not one",
+    [
+      "El porcentaje de señal no es válido",
+      "El porcentaje de señal no puede pasar del 100 %",
+      "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+  [
+    "a percentage below zero",
+    [
+      "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+  [
+    "a percentage over 100",
+    [
+      "El porcentaje de señal no puede pasar del 100 %",
+    ],
+  ],
+]
+`;
+
+exports[`why saving a service is refused creating 1`] = `
+[
+  [
+    "a deposit with no amount",
+    {
+      "error": "Bad Request",
+      "message": "Indica la señal: un importe fijo o un porcentaje del precio.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a deposit over the price",
+    {
+      "error": "Bad Request",
+      "message": "La señal no puede ser mayor que el precio del servicio.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "another country's currency",
+    {
+      "error": "Bad Request",
+      "message": "La moneda de este salón es EUR",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why saving a service is refused editing 1`] = `
+[
+  [
+    "not there",
+    {
+      "error": "Not Found",
+      "message": "Service with ID s1 not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a deposit with no amount",
+    {
+      "error": "Bad Request",
+      "message": "Indica la señal: un importe fijo o un porcentaje del precio.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "another country's currency",
+    {
+      "error": "Bad Request",
+      "message": "La moneda de este salón es EUR",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "seen from outside: not there",
+    {
+      "error": "Not Found",
+      "message": "Service with ID s1 not found",
+      "statusCode": 404,
+    },
+  ],
+]
+`;

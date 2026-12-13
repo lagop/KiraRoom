@@ -1,0 +1,39 @@
+{
+  "form": {
+    "firstNameInvalid": "El nombre no es válido.",
+    "firstNameRequired": "Escribe el nombre del profesional.",
+    "lastNameInvalid": "Los apellidos no son válidos.",
+    "emailInvalid": "El email del profesional no es válido.",
+    "emailRequired": "Escribe el email del profesional.",
+    "webNameDisplayInvalid": "Elige cómo se muestra en la web: nombre completo, nombre e inicial o no mostrar.",
+    "commissionNumber": "La comisión debe ser un número.",
+    "commissionRange": "La comisión va de 0 a 100 (%).",
+    "productCommissionNumber": "La comisión de productos debe ser un número.",
+    "productCommissionRange": "La comisión de productos va de 0 a 100 (%).",
+    "locationsInvalid": "Alguno de los locales elegidos no es válido.",
+    "primaryLocationInvalid": "El local principal no es válido."
+  },
+  "hours": {
+    "notList": "El horario debe ser una lista de tramos.",
+    "tooMany": "El horario admite como máximo {max} tramos (tres por día).",
+    "entryShape": "Cada tramo del horario necesita día, hora de inicio y hora de fin.",
+    "dayInvalid": "\"{day}\" no es un día de la semana válido.",
+    "timeInvalid": "La hora \"{time}\" no es válida: usa el formato HH:MM.",
+    "endsBeforeStart": "El tramo del {day} termina ({end}) antes de empezar ({start}).",
+    "overlap": "Los tramos del {day} se solapan ({firstStart}–{firstEnd} y {secondStart}–{secondEnd}).",
+    "invalid": "El horario no es válido."
+  },
+  "day": {
+    "monday": "lunes",
+    "tuesday": "martes",
+    "wednesday": "miércoles",
+    "thursday": "jueves",
+    "friday": "viernes",
+    "saturday": "sábado",
+    "sunday": "domingo"
+  },
+  "error": {
+    "limitReached": "Tu plan {plan} permite hasta {limit} profesionales activos. Desactiva a alguien o cambia de plan para añadir más.",
+    "notFound": "Profesional no encontrado"
+  }
+}

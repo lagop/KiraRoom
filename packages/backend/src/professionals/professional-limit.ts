@@ -2,6 +2,7 @@ import { ForbiddenException } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { hasTrialAccess, normalizePlan, PLAN_LABELS_ES, PLAN_MAX_PROFESSIONALS, type PlanId } from "@kira/shared";
 import type { PrismaService } from "../common/prisma/prisma.service";
+import { clientText as t } from "../translations/client-texts";
 
 /** What the check reads: the salon's plan and its active professionals. */
 type SlotReader = Pick<Prisma.TransactionClient, "tenant" | "professional">;
@@ -35,7 +36,7 @@ export async function assertProfessionalSlot(prisma: SlotReader, tenantId: strin
   if (active >= limit) {
     throw new ForbiddenException({
       code: "PROFESSIONAL_LIMIT_REACHED",
-      message: `Tu plan ${PLAN_LABELS_ES[plan]} permite hasta ${limit} profesionales activos. Desactiva a alguien o cambia de plan para añadir más.`,
+      message: t("professional.error.limitReached", { plan: PLAN_LABELS_ES[plan], limit }),
       limit,
       upgradeUrl: "/dashboard/billing",
     });

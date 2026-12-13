@@ -1,0 +1,19 @@
+{
+  "error": {
+    "notFound": "Local no encontrado",
+    "planOnly": "Multi-local está disponible solo en el plan Empresa.",
+    "tenantNotFound": "Tenant no encontrado",
+    "slugRequired": "slug es obligatorio",
+    "slugTaken": "Ya existe un local con slug '{slug}'.",
+    "limitOne": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "limitMany": "Tu plan Empresa incluye {count} locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "lastActive": "No puedes desactivar tu único local activo. Crea o reactiva otro antes.",
+    "reportsPlanOnly": "Los informes consolidados están disponibles solo en el plan Empresa.",
+    "noActiveLocations": "No tienes locales activos. Crea uno en Multi-local para ver el informe.",
+    "rangeInvalid": "range debe ser uno de: {keys}",
+    "notFoundOrClosed": "Ese local no existe o está cerrado.",
+    "primaryNotInList": "El local principal tiene que estar entre los locales del profesional.",
+    "someNotFoundOrClosed": "Alguno de los locales elegidos no existe o está cerrado. Recarga la página.",
+    "professionalNotHere": "Ese profesional no trabaja en este local. Elige otro profesional o local."
+  }
+}

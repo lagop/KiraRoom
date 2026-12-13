@@ -1,0 +1,27 @@
+{
+  "form": {
+    "nameInvalid": "El nombre no es válido",
+    "nameRequired": "Escribe el nombre del servicio",
+    "durationInteger": "La duración tiene que ser un número entero de minutos",
+    "durationMin": "La duración mínima es de {minutes} minutos",
+    "durationMax": "La duración máxima es de {minutes} minutos",
+    "priceDecimals": "El precio tiene que ser un importe con 2 decimales como máximo",
+    "priceNegative": "El precio no puede ser negativo",
+    "priceMax": "El precio máximo es {amount} €",
+    "currencies": "Las monedas disponibles son: {currencies}",
+    "maxAdvanceInteger": "La antelación máxima tiene que ser un número entero de días",
+    "maxAdvanceMin": "La antelación máxima es de al menos 1 día",
+    "maxAdvanceMax": "La antelación máxima no puede pasar de {days} días",
+    "minAdvanceInteger": "La antelación mínima tiene que ser un número entero de horas",
+    "minAdvanceNegative": "La antelación mínima no puede ser negativa",
+    "minAdvanceMax": "La antelación mínima no puede pasar de {hours} horas",
+    "bufferInteger": "El tiempo de limpieza tiene que ser un número entero de minutos",
+    "bufferNegative": "El tiempo de limpieza no puede ser negativo",
+    "bufferMax": "El tiempo de limpieza máximo es de {minutes} minutos",
+    "depositAmountInvalid": "La señal no es un importe válido",
+    "depositAmountNegative": "La señal no puede ser negativa",
+    "depositPercentInvalid": "El porcentaje de señal no es válido",
+    "depositPercentNegative": "El porcentaje de señal no puede ser negativo",
+    "depositPercentMax": "El porcentaje de señal no puede pasar del 100 %"
+  }
+}

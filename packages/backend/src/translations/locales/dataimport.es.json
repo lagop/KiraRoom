@@ -1,0 +1,66 @@
+{
+  "error": {
+    "fileMissing": "Falta el archivo (CSV o Excel .xlsx)",
+    "fileEmpty": "El archivo está vacío",
+    "tooManyRows": "El archivo tiene más de 5.000 filas: divídelo en varios.",
+    "excelTooBig": "El archivo Excel es demasiado grande por dentro para leerlo. Divídelo en varios o guárdalo como CSV.",
+    "excelUnreadable": "No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV."
+  },
+  "column": {
+    "name": "nombre",
+    "phone": "teléfono",
+    "email": "email",
+    "birthDate": "fecha de nacimiento",
+    "duration": "duración",
+    "price": "precio",
+    "date": "fecha",
+    "time": "hora",
+    "client": "cliente",
+    "service": "servicio",
+    "professional": "profesional",
+    "database": "base de datos"
+  },
+  "reason": {
+    "nameMissing": "Falta el nombre",
+    "contactMissing": "Hace falta un teléfono o un email",
+    "emailInvalid": "Email no válido",
+    "phoneInvalid": "Teléfono no válido",
+    "dateUnknown": "Fecha no reconocida",
+    "dateMissing": "Falta la fecha",
+    "timeUnknown": "Hora no reconocida",
+    "timeMissing": "Falta la hora",
+    "clientNameMissing": "Falta el nombre del cliente",
+    "serviceNameMissing": "Falta el nombre del servicio",
+    "durationUnknown": "Duración no reconocida (minutos)",
+    "durationMissing": "Falta la duración",
+    "priceUnknown": "Precio no reconocido",
+    "priceMissing": "Falta el precio",
+    "serviceMissing": "Falta el servicio",
+    "serviceNoMatch": "\"{name}\" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+    "professionalMissing": "Falta el profesional",
+    "professionalNoMatch": "\"{name}\" no coincide con ningún profesional",
+    "ambiguous": "\"{name}\" puede ser varios ({candidates}): pon el nombre completo en el archivo"
+  },
+  "database": {
+    "emailTaken": "Ese email ya lo tiene otra clienta.",
+    "serviceNameTaken": "Ya hay un servicio con ese nombre.",
+    "duplicate": "Ya existe un registro con esos mismos datos.",
+    "tooLong": "Un dato es demasiado largo para guardarlo.",
+    "appointmentRelationGone": "El servicio, la profesional o la clienta ya no existe.",
+    "relationGone": "Un dato relacionado ya no existe.",
+    "rowNotSaved": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo."
+  },
+  "note": {
+    "sharedPhone": "Comparte teléfono con {name}: se crea como clienta aparte",
+    "marketingRefusal": "No acepta publicidad: se guardará en su ficha",
+    "cancelledElsewhere": "Cancelada en el otro programa",
+    "alreadyPast": "Ya ha pasado",
+    "newClient": "Cliente nuevo",
+    "newClientSharedPhone": "Cliente nuevo (comparte teléfono con {name})",
+    "joinedToService": "Unida a «{service}»"
+  },
+  "warning": {
+    "monthFirstBirthDates": "Las fechas de nacimiento del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.",
+    "monthFirstDates": "Las fechas del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien."
+  }
+}

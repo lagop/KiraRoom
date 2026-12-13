@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsEmail, IsBoolean, IsOptional, IsNumber, Min, Max, IsArray, ArrayMaxSize, IsUUID, ValidateIf } from 'class-validator';
 import { IsWorkingHours } from '../working-hours-input';
+import { clientText as t } from '../../translations/client-texts';
 import { CommissionRateInput } from '../optional-fields';
 
 export class UpdateProfessionalDto {
@@ -56,17 +57,17 @@ export class UpdateProfessionalDto {
   @ApiProperty({ description: 'Commission rate', required: false })
   @CommissionRateInput()
   @IsOptional()
-  @IsNumber({}, { message: 'La comisión debe ser un número.' })
-  @Min(0, { message: 'La comisión va de 0 a 100 (%).' })
-  @Max(100, { message: 'La comisión va de 0 a 100 (%).' })
+  @IsNumber({}, { message: t('professional.form.commissionNumber') })
+  @Min(0, { message: t('professional.form.commissionRange') })
+  @Max(100, { message: t('professional.form.commissionRange') })
   commissionRate?: number | null;
 
   @ApiProperty({ description: '"Comisión de productos": percent of the products sold at the till (0-100); null: the salon default', required: false })
   @CommissionRateInput()
   @IsOptional()
-  @IsNumber({}, { message: 'La comisión de productos debe ser un número.' })
-  @Min(0, { message: 'La comisión de productos va de 0 a 100 (%).' })
-  @Max(100, { message: 'La comisión de productos va de 0 a 100 (%).' })
+  @IsNumber({}, { message: t('professional.form.productCommissionNumber') })
+  @Min(0, { message: t('professional.form.productCommissionRange') })
+  @Max(100, { message: t('professional.form.productCommissionRange') })
   productCommissionRate?: number | null;
 
   @ApiProperty({ description: 'Hire date', required: false })
@@ -112,13 +113,13 @@ export class UpdateProfessionalDto {
   @ApiProperty({ description: 'Locations the professional works at', type: [String], required: false })
   @IsArray()
   @ArrayMaxSize(50)
-  @IsUUID(undefined, { each: true, message: 'Alguno de los locales elegidos no es válido.' })
+  @IsUUID(undefined, { each: true, message: t('professional.form.locationsInvalid') })
   @IsOptional()
   locationIds?: string[];
 
   /** Which of locationIds is their main one; the first when left out. */
   @ApiProperty({ description: 'Main location (one of locationIds)', required: false })
   @ValidateIf((o) => o.primaryLocationId !== undefined && o.primaryLocationId !== null && o.primaryLocationId !== '')
-  @IsUUID(undefined, { message: 'El local principal no es válido.' })
+  @IsUUID(undefined, { message: t('professional.form.primaryLocationInvalid') })
   primaryLocationId?: string | null;
 }

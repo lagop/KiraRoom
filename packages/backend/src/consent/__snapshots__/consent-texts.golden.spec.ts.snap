@@ -1,0 +1,581 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`consent forms, message by message ClientNoticesDto 1`] = `
+[
+  "clientAsked must be a boolean value",
+  "email must be a boolean value",
+  "sms must be a boolean value",
+  "whatsapp must be a boolean value",
+]
+`;
+
+exports[`consent forms, message by message ConsentFormFieldDto 1`] = `
+[
+  "each value in options must be a string",
+  "each value in options must be shorter than or equal to 200 characters",
+  "helpText must be a string",
+  "helpText must be shorter than or equal to 5000 characters",
+  "id must be a string",
+  "id must be shorter than or equal to 100 characters",
+  "id should not be empty",
+  "label must be a string",
+  "label must be shorter than or equal to 5000 characters",
+  "options must be an array",
+  "options must contain no more than 50 elements",
+  "required must be a boolean value",
+  "type must be one of the following values: boolean, text, select, date, info",
+]
+`;
+
+exports[`consent forms, message by message CreateConsentFormDto 1`] = `
+[
+  "description must be a string",
+  "description must be shorter than or equal to 5000 characters",
+  "each value in nested property fields must be either object or array",
+  "each value in serviceIds must be a UUID",
+  "fields must be an array",
+  "fields must contain at least 1 elements",
+  "fields must contain no more than 100 elements",
+  "id must be a string",
+  "id must be shorter than or equal to 100 characters",
+  "id should not be empty",
+  "label must be a string",
+  "label must be shorter than or equal to 5000 characters",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "serviceIds must be an array",
+  "serviceIds must contain no more than 500 elements",
+  "type must be one of the following values: boolean, text, select, date, info",
+]
+`;
+
+exports[`consent forms, message by message MarketingChoiceDto 1`] = `
+[
+  "accepts must be a boolean value",
+]
+`;
+
+exports[`consent forms, message by message RevokeConsentDto 1`] = `
+[
+  "reason must be a string",
+  "reason must be shorter than or equal to 2000 characters",
+]
+`;
+
+exports[`consent forms, message by message SalonWhatsAppChoiceDto 1`] = `
+[
+  "accepts must be a boolean value",
+  "confirmedInPerson must be a boolean value",
+]
+`;
+
+exports[`consent forms, message by message SignConsentDto 1`] = `
+[
+  "appointmentId must be a UUID",
+  "clientId must be a UUID",
+  "formId must be a UUID",
+  "responses must be an object",
+  "serviceId must be a UUID",
+  "signatureName must be a string",
+  "signatureName must be longer than or equal to 2 characters",
+  "signatureName must be shorter than or equal to 200 characters",
+]
+`;
+
+exports[`consent forms, message by message UpdateConsentFormDto 1`] = `
+[
+  "description must be a string",
+  "description must be shorter than or equal to 5000 characters",
+  "each value in nested property fields must be either object or array",
+  "each value in serviceIds must be a UUID",
+  "fields must be an array",
+  "fields must contain at least 1 elements",
+  "fields must contain no more than 100 elements",
+  "id must be a string",
+  "id must be shorter than or equal to 100 characters",
+  "id should not be empty",
+  "label must be a string",
+  "label must be shorter than or equal to 5000 characters",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "serviceIds must be an array",
+  "serviceIds must contain no more than 500 elements",
+  "type must be one of the following values: boolean, text, select, date, info",
+]
+`;
+
+exports[`the sentences other files read by name say what they said 1`] = `
+{
+  "CONSENT_FORM_HAS_SIGNATURES": "Este formulario tiene firmas; no se puede borrar.",
+}
+`;
+
+exports[`the wording a client accepts: legal text, kept in the code has not changed 1`] = `
+{
+  "BOOKING_EMAIL_REFUSAL_TEXT": "No quiero recibir promociones ni novedades del salón por email. Si no marcas la casilla, el salón puede enviarte por email promociones de servicios parecidos a los que reservas. Puedes darte de baja cuando quieras con el enlace que llega en cada email.",
+  "BOOKING_WHATSAPP_NOTICES_TEXT": "Recibir los avisos de mi cita por WhatsApp (confirmación, recordatorios y cambios).",
+  "BOOKING_WHATSAPP_PROMOTIONS_LABEL": "Quiero recibir promociones de {salon} por WhatsApp.",
+  "BOOKING_WHATSAPP_PROMOTIONS_NOTICE": "Puedes darte de baja cuando quieras respondiendo BAJA.",
+  "BOOKING_WHATSAPP_PROMOTIONS_VERSION": "2026-11-02",
+  "MARKETING_FIELDS": [
+    {
+      "id": "accepts",
+      "label": "Quiero recibir por email promociones, ofertas y novedades del salón. Puedo darme de baja cuando quiera con el enlace que llega en cada email o pidiéndoselo al salón.",
+      "required": false,
+      "type": "boolean",
+    },
+  ],
+  "MARKETING_FORM_NAME": "Comunicaciones comerciales",
+  "WHATSAPP_MARKETING_FIELDS": [
+    {
+      "id": "accepts",
+      "label": "Quiero recibir por WhatsApp promociones, ofertas y novedades del salón. Puedo darme de baja cuando quiera respondiendo BAJA o pidiéndoselo al salón.",
+      "required": false,
+      "type": "boolean",
+    },
+  ],
+  "WHATSAPP_MARKETING_FORM_NAME": "Promociones por WhatsApp",
+  "WHATSAPP_NOTICES_FIELDS": [
+    {
+      "id": "accepts",
+      "label": "Quiero recibir por WhatsApp los avisos de mis citas (confirmación, recordatorios y cambios). Puedo dejar de recibirlos pidiéndoselo al salón.",
+      "required": false,
+      "type": "boolean",
+    },
+  ],
+  "WHATSAPP_NOTICES_FORM_NAME": "Avisos de citas por WhatsApp",
+  "forms": [
+    {
+      "fields": [
+        {
+          "id": "accepts",
+          "label": "Quiero recibir por email promociones, ofertas y novedades del salón. Puedo darme de baja cuando quiera con el enlace que llega en cada email o pidiéndoselo al salón.",
+          "required": false,
+          "type": "boolean",
+        },
+      ],
+      "name": "Comunicaciones comerciales",
+    },
+    {
+      "fields": [
+        {
+          "id": "accepts",
+          "label": "Quiero recibir por WhatsApp promociones, ofertas y novedades del salón. Puedo darme de baja cuando quiera respondiendo BAJA o pidiéndoselo al salón.",
+          "required": false,
+          "type": "boolean",
+        },
+      ],
+      "name": "Promociones por WhatsApp",
+    },
+    {
+      "fields": [
+        {
+          "id": "accepts",
+          "label": "Quiero recibir por WhatsApp los avisos de mis citas (confirmación, recordatorios y cambios). Puedo dejar de recibirlos pidiéndoselo al salón.",
+          "required": false,
+          "type": "boolean",
+        },
+      ],
+      "name": "Avisos de citas por WhatsApp",
+    },
+  ],
+  "promotionsBox": [
+    "Quiero recibir promociones de Salón Aurora por WhatsApp. Puedes darte de baja cuando quieras respondiendo BAJA.",
+    "Quiero recibir promociones de el salón por WhatsApp. Puedes darte de baja cuando quieras respondiendo BAJA.",
+    "Quiero recibir promociones de {salon} & <b> por WhatsApp. Puedes darte de baja cuando quieras respondiendo BAJA.",
+  ],
+}
+`;
+
+exports[`the wording a client accepts: legal text, kept in the code the description stored with a system form 1`] = `
+[
+  [
+    "marketing",
+    "Comunicaciones comerciales",
+    "Elección de cada cliente sobre las comunicaciones comerciales. La gestiona el sistema.",
+  ],
+  [
+    "marketing_whatsapp",
+    "Promociones por WhatsApp",
+    "Elección de cada cliente sobre las comunicaciones comerciales. La gestiona el sistema.",
+  ],
+  [
+    "notices_whatsapp",
+    "Avisos de citas por WhatsApp",
+    "Petición de cada cliente de recibir los avisos de sus citas por WhatsApp. La gestiona el sistema.",
+  ],
+]
+`;
+
+exports[`why a client's choice about promotions cannot be recorded by WhatsApp 1`] = `
+[
+  [
+    "yes, not confirmed in person",
+    {
+      "error": "Bad Request",
+      "message": "Confirma que el cliente ha aceptado recibir promociones por WhatsApp",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "yes, confirmed as false",
+    {
+      "error": "Bad Request",
+      "message": "Confirma que el cliente ha aceptado recibir promociones por WhatsApp",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "yes, a client that is not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "no, a client out of a professional's reach",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a client's choice about promotions cannot be recorded by email 1`] = `
+[
+  [
+    "the salon records a yes",
+    {
+      "error": "Bad Request",
+      "message": "El salón solo puede anotar que la clienta no quiere promociones por email",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the salon records nothing",
+    {
+      "error": "Bad Request",
+      "message": "El salón solo puede anotar que la clienta no quiere promociones por email",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a no, a client that is not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "reading both choices of a client that is not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "recording a choice for a client that is not there",
+    {
+      "error": "Not Found",
+      "message": "Client not found",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a form cannot be saved or deleted deleting 1`] = `
+[
+  [
+    "not there",
+    {
+      "error": "Not Found",
+      "message": "Consent form not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a system form",
+    {
+      "error": "Bad Request",
+      "message": "The marketing consent form is managed by the system",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a form with signatures",
+    {
+      "error": "Conflict",
+      "message": "Este formulario tiene firmas; no se puede borrar.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`why a form cannot be saved or deleted saving 1`] = `
+[
+  [
+    "a service of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Algún servicio no es de este salón.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no name",
+    {
+      "error": "Bad Request",
+      "message": "name required",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no fields",
+    {
+      "error": "Bad Request",
+      "message": "fields must be a non-empty array",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "edit: not there",
+    {
+      "error": "Not Found",
+      "message": "Consent form not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "edit: a system form",
+    {
+      "error": "Bad Request",
+      "message": "The marketing consent form is managed by the system",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "edit: an old version",
+    {
+      "error": "Bad Request",
+      "message": "Cannot edit a previous version — create a new form instead",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "edit: a service of another salon",
+    {
+      "error": "Bad Request",
+      "message": "Algún servicio no es de este salón.",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why a signature cannot be recorded what the salon does not have 1`] = `
+[
+  [
+    "the form is not there",
+    {
+      "error": "Not Found",
+      "message": "Consent form not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "the form is another salon's",
+    {
+      "error": "Not Found",
+      "message": "Consent form not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "an old version of the form",
+    {
+      "error": "Bad Request",
+      "message": "Form version is no longer active",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a system form",
+    {
+      "error": "Bad Request",
+      "message": "Communication choices are recorded through their own routes",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a name of one letter",
+    {
+      "error": "Bad Request",
+      "message": "Typed signature name required",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "answers too large",
+    {
+      "error": "Bad Request",
+      "message": "Responses too large",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the client is not there",
+    {
+      "error": "Not Found",
+      "message": "Client not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "the appointment is not hers",
+    {
+      "error": "Not Found",
+      "message": "Appointment not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "the service is not of the appointment",
+    {
+      "error": "Bad Request",
+      "message": "The service is not part of this appointment",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the service is not there",
+    {
+      "error": "Not Found",
+      "message": "Service not found",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a consent to revoke that is not there",
+    {
+      "error": "Not Found",
+      "message": "Consent not found",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a signature cannot be recorded what the team member left out 1`] = `
+[
+  [
+    "no client",
+    {
+      "error": "Bad Request",
+      "message": "Indica la clienta que firma",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no client, an empty one",
+    {
+      "error": "Bad Request",
+      "message": "Indica la clienta que firma",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no name typed",
+    {
+      "error": "Bad Request",
+      "message": "Escribe el nombre con el que firma la clienta",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a name of spaces",
+    {
+      "error": "Bad Request",
+      "message": "Escribe el nombre con el que firma la clienta",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why the channels of a client's appointment notices cannot be set each refusal, in the order it is checked 1`] = `
+[
+  [
+    "read: a client that is not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "read: out of reach",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "set: out of reach",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "set: a client that is not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "WhatsApp on from the panel, not confirmed she asked",
+    {
+      "error": "Bad Request",
+      "message": "Confirma que la clienta ha pedido recibir los avisos de sus citas por WhatsApp",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "WhatsApp on, a client with no phone",
+    {
+      "error": "Bad Request",
+      "message": "La clienta no tiene teléfono: añádelo a su ficha antes",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "WhatsApp on, the salon has no WhatsApp connected",
+    {
+      "error": "Bad Request",
+      "message": "Conecta el WhatsApp del salón en Ajustes para enviar avisos por WhatsApp",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "WhatsApp on from the booking page, no WhatsApp connected",
+    {
+      "error": "Bad Request",
+      "message": "Conecta el WhatsApp del salón en Ajustes para enviar avisos por WhatsApp",
+      "statusCode": 400,
+    },
+  ],
+]
+`;

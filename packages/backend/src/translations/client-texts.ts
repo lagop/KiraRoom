@@ -11,6 +11,13 @@ import esPos from "./locales/pos.es.json";
 import esEmailcampaign from "./locales/emailcampaign.es.json";
 import esWaitlist from "./locales/waitlist.es.json";
 import esTimeoff from "./locales/timeoff.es.json";
+import esDataimport from "./locales/dataimport.es.json";
+import esService from "./locales/service.es.json";
+import esProfessional from "./locales/professional.es.json";
+import esClientfile from "./locales/clientfile.es.json";
+import esConsent from "./locales/consent.es.json";
+import esOnboarding from "./locales/onboarding.es.json";
+import esLocation from "./locales/location.es.json";
 import esLoyalty from "./locales/loyalty.es.json";
 import esGiftcard from "./locales/giftcard.es.json";
 import esPromotion from "./locales/promotion.es.json";
@@ -55,6 +62,21 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // why a notice did not go out.
   // timeoff.es.json, under `timeoff.`: what time off and closures answer with,
   // the reasons a booking is refused because of them included.
+  // dataimport.es.json, under `dataimport.`: what importing a salon's clients,
+  // services and appointments answers with: why a file or a row is refused,
+  // the preview's notes and warnings.
+  // service.es.json, under `service.`: what the service forms answer with.
+  // professional.es.json, under `professional.`: what the professionals' forms
+  // answer with, why a weekly schedule cannot be stored (the salon's own hours
+  // read it too) and the plan's limit on active professionals.
+  // clientfile.es.json, under `clientfile.`: what the client file answers the
+  // salon with (client.es.json, at the root, is what a client herself reads).
+  // consent.es.json, under `consent.`: what the consent API refuses with. The
+  // wording a client accepts is legal text and stays in consent/.
+  // onboarding.es.json, under `onboarding.`: what the first-steps wizard
+  // answers with when something is typed wrong or the test booking is refused.
+  // location.es.json, under `location.`: what the salon's locations answer
+  // with, the reasons a professional cannot be booked at one included.
   // loyalty.es.json, under `loyalty.`: what the loyalty programme, its rewards,
   // its levels and a redemption at the till answer with.
   // giftcard.es.json, under `giftcard.`: what issuing, selling, redeeming and
@@ -78,6 +100,13 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     emailcampaign: esEmailcampaign,
     waitlist: esWaitlist,
     timeoff: esTimeoff,
+    dataimport: esDataimport,
+    service: esService,
+    professional: esProfessional,
+    clientfile: esClientfile,
+    consent: esConsent,
+    onboarding: esOnboarding,
+    location: esLocation,
     loyalty: esLoyalty,
     giftcard: esGiftcard,
     promotion: esPromotion,

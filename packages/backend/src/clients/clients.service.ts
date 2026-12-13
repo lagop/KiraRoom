@@ -7,6 +7,7 @@ import {
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { CreateClientDto, UpdateClientDto } from "./dto";
+import { clientText as t } from "../translations/client-texts";
 import { deleteClientKeepingHistory } from "../common/prisma/history-deletes";
 import {
   CLIENT_APPOINTMENTS_LIMIT,
@@ -47,8 +48,7 @@ export function clientScopeWhere(scope: ClientScope): Prisma.ClientWhereInput {
   return scope.professionalId ? clientReachWhere({ professionalId: scope.professionalId }) : {};
 }
 
-export const STAFF_MAY_NOT_CHANGE =
-  "Solo el propietario o un administrador pueden cambiar el email o el estado de un cliente";
+export const STAFF_MAY_NOT_CHANGE = t("clientfile.error.staffMayNotChange");
 
 export interface ClientFilters {
   gender?: "male" | "female" | "other";
@@ -72,7 +72,7 @@ export interface ClientFilters {
  * repeated tags are dropped; null when none is left.
  */
 export function tagsFilter(tags?: string[] | null): Prisma.ClientWhereInput | null {
-  const wanted = [...new Set((tags ?? []).map((t) => String(t).trim()).filter(Boolean))];
+  const wanted = [...new Set((tags ?? []).map((tag) => String(tag).trim()).filter(Boolean))];
   if (wanted.length === 0) return null;
   return { OR: wanted.map((tag) => ({ tags: { array_contains: [tag] } })) };
 }
@@ -160,17 +160,13 @@ export class ClientsService {
     // Validate age filters
     if (filters.minAge !== undefined) {
       if (filters.minAge < 0 || filters.minAge > 120) {
-        throw new BadRequestException(
-          "La edad mínima debe estar entre 0 y 120",
-        );
+        throw new BadRequestException(t("clientfile.query.minAgeRange"));
       }
     }
 
     if (filters.maxAge !== undefined) {
       if (filters.maxAge < 0 || filters.maxAge > 120) {
-        throw new BadRequestException(
-          "La edad máxima debe estar entre 0 y 120",
-        );
+        throw new BadRequestException(t("clientfile.query.maxAgeRange"));
       }
     }
 
@@ -179,9 +175,7 @@ export class ClientsService {
       filters.maxAge !== undefined &&
       filters.minAge > filters.maxAge
     ) {
-      throw new BadRequestException(
-        "La edad mínima no puede ser mayor que la edad máxima",
-      );
+      throw new BadRequestException(t("clientfile.query.minAgeAboveMax"));
     }
 
     // Filter by gender
@@ -259,7 +253,7 @@ export class ClientsService {
     });
 
     if (!client) {
-      throw new NotFoundException("Cliente no encontrado");
+      throw new NotFoundException(t("clientfile.error.notFound"));
     }
 
     return scope.professionalId ? clientAsStaffSees(client, scope.professionalId) : client;
@@ -283,7 +277,7 @@ export class ClientsService {
     });
 
     if (!client) {
-      throw new NotFoundException("Cliente no encontrado");
+      throw new NotFoundException(t("clientfile.error.notFound"));
     }
 
     if (scope.professionalId) {

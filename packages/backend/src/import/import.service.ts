@@ -30,6 +30,7 @@ import {
 import { MAX_CELL_CHARS, readXlsxRows, SpreadsheetError } from "./spreadsheet";
 import { appointmentLocations } from "../multi-location/appointment-location";
 import { ConsentService } from "../consent/consent.service";
+import { clientText as t } from "../translations/client-texts";
 
 /** The uploaded file: CSV text, or the bytes of an .xlsx (its first sheet is read). */
 export type ImportFile = string | { xlsx: Buffer };
@@ -68,7 +69,7 @@ function slotKey(professionalId: string, date: Date | string, time: string, clie
 
 function ambiguous(text: string, names: string[]): string {
   const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : "");
-  return `"${text}" puede ser varios (${shown}): pon el nombre completo en el archivo`;
+  return t("dataimport.reason.ambiguous", { name: text, candidates: shown });
 }
 
 /**
@@ -142,26 +143,23 @@ export function dbErrorMessage(err: unknown, kind: "client" | "service" | "appoi
   const e = err as { code?: string; meta?: { target?: unknown } };
   if (e?.code === "P2002") {
     const target = String(e.meta?.target ?? "");
-    if (/email/i.test(target)) return "Ese email ya lo tiene otra clienta.";
-    if (kind === "service") return "Ya hay un servicio con ese nombre.";
-    return "Ya existe un registro con esos mismos datos.";
+    if (/email/i.test(target)) return t("dataimport.database.emailTaken");
+    if (kind === "service") return t("dataimport.database.serviceNameTaken");
+    return t("dataimport.database.duplicate");
   }
-  if (e?.code === "P2000") return "Un dato es demasiado largo para guardarlo.";
+  if (e?.code === "P2000") return t("dataimport.database.tooLong");
   if (e?.code === "P2003" || e?.code === "P2025") {
     return kind === "appointment"
-      ? "El servicio, la profesional o la clienta ya no existe."
-      : "Un dato relacionado ya no existe.";
+      ? t("dataimport.database.appointmentRelationGone")
+      : t("dataimport.database.relationGone");
   }
-  return "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.";
+  return t("dataimport.database.rowNotSaved");
 }
 
-/** The file-wide notices (see ReadInfo). */
-function readWarnings(info: ReadInfo, what: string): string[] {
-  return info.monthFirst
-    ? [
-        `Las ${what} del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.`,
-      ]
-    : [];
+/** The file-wide notices (see ReadInfo): its dates, or its birth dates, were read month first. */
+function readWarnings(info: ReadInfo, what: "dates" | "birthDates"): string[] {
+  if (!info.monthFirst) return [];
+  return [what === "birthDates" ? t("dataimport.warning.monthFirstBirthDates") : t("dataimport.warning.monthFirstDates")];
 }
 
 /** "10:30" + 45 -> "11:15" (wraps past midnight). */
@@ -250,9 +248,9 @@ export class ImportService {
       // already in KiraRoom (not for a row left out on purpose, nor for the
       // same person's second row in the file: the first one decides).
       const refuses = row.marketing === "no" && status !== "invalid" && row.action !== "skip" && !repeated.id;
-      const sharedNote = status === "ok" && sharesWith ? `Comparte teléfono con ${sharesWith}: se crea como clienta aparte` : undefined;
+      const sharedNote = status === "ok" && sharesWith ? t("dataimport.note.sharedPhone", { name: sharesWith }) : undefined;
       const note =
-        [sharedNote, refuses ? "No acepta publicidad: se guardará en su ficha" : undefined].filter(Boolean).join(" · ") ||
+        [sharedNote, refuses ? t("dataimport.note.marketingRefusal") : undefined].filter(Boolean).join(" · ") ||
         undefined;
       if (preview.length < 50) preview.push({ rowIndex, data: row, errors: rowErrors, status, existingId, note });
 
@@ -311,7 +309,7 @@ export class ImportService {
         if (refuses && (await this.recordMarketingRefusal(tenantId, clientId, actorId))) marketingRefusals++;
       } catch (err: any) {
         this.logger.warn(`import clients row ${rowIndex}: ${err?.message}`);
-        errors.push({ row: rowIndex, fields: [{ col: "base de datos", msg: dbErrorMessage(err, "client") }], data: raw[i] });
+        errors.push({ row: rowIndex, fields: [{ col: t("dataimport.column.database"), msg: dbErrorMessage(err, "client") }], data: raw[i] });
       }
     }
 
@@ -320,7 +318,7 @@ export class ImportService {
       updated,
       skipped,
     });
-    return { ...result, marketingRefusals, warnings: readWarnings(info, "fechas de nacimiento") };
+    return { ...result, marketingRefusals, warnings: readWarnings(info, "birthDates") };
   }
 
   /**
@@ -427,7 +425,7 @@ export class ImportService {
         }
       } catch (err: any) {
         this.logger.warn(`import services row ${rowIndex}: ${err?.message}`);
-        errors.push({ row: rowIndex, fields: [{ col: "base de datos", msg: dbErrorMessage(err, "service") }], data: source[i] });
+        errors.push({ row: rowIndex, fields: [{ col: t("dataimport.column.database"), msg: dbErrorMessage(err, "service") }], data: source[i] });
       }
     }
 
@@ -525,18 +523,18 @@ export class ImportService {
       const { row, raw } = rows[i];
       const rowIndex = i + 2;
       const rowErrors: RowErrors = [];
-      if (!row.date) rowErrors.push({ col: "fecha", msg: raw.date ? "Fecha no reconocida" : "Falta la fecha" });
-      if (!row.time) rowErrors.push({ col: "hora", msg: raw.time ? "Hora no reconocida" : "Falta la hora" });
-      if (!row.firstName) rowErrors.push({ col: "cliente", msg: "Falta el nombre del cliente" });
+      if (!row.date) rowErrors.push({ col: t("dataimport.column.date"), msg: raw.date ? t("dataimport.reason.dateUnknown") : t("dataimport.reason.dateMissing") });
+      if (!row.time) rowErrors.push({ col: t("dataimport.column.time"), msg: raw.time ? t("dataimport.reason.timeUnknown") : t("dataimport.reason.timeMissing") });
+      if (!row.firstName) rowErrors.push({ col: t("dataimport.column.client"), msg: t("dataimport.reason.clientNameMissing") });
 
       const serviceMatch = row.service ? nameMatches(row.service, services, (s) => [s.name]) : { items: [], exact: false };
       const serviceMatches = serviceMatch.items;
       const service = serviceMatches.length === 1 ? serviceMatches[0] : null;
-      if (!row.service) rowErrors.push({ col: "servicio", msg: "Falta el servicio" });
+      if (!row.service) rowErrors.push({ col: t("dataimport.column.service"), msg: t("dataimport.reason.serviceMissing") });
       else if (serviceMatches.length > 1) {
-        rowErrors.push({ col: "servicio", msg: ambiguous(row.service, serviceMatches.map((s) => s.name)) });
+        rowErrors.push({ col: t("dataimport.column.service"), msg: ambiguous(row.service, serviceMatches.map((s) => s.name)) });
       } else if (!service) {
-        rowErrors.push({ col: "servicio", msg: `"${row.service}" no coincide con ningún servicio tuyo (impórtalos o créalos primero)` });
+        rowErrors.push({ col: t("dataimport.column.service"), msg: t("dataimport.reason.serviceNoMatch", { name: row.service }) });
       }
 
       // With a single professional, a file with no such column is unambiguous.
@@ -548,15 +546,17 @@ export class ImportService {
           : [];
       const professional = proMatches.length === 1 ? proMatches[0] : null;
       if (proMatches.length > 1) {
-        rowErrors.push({ col: "profesional", msg: ambiguous(row.professional, proMatches.map(fullName)) });
+        rowErrors.push({ col: t("dataimport.column.professional"), msg: ambiguous(row.professional, proMatches.map(fullName)) });
       } else if (!professional) {
         rowErrors.push({
-          col: "profesional",
-          msg: row.professional ? `"${row.professional}" no coincide con ningún profesional` : "Falta el profesional",
+          col: t("dataimport.column.professional"),
+          msg: row.professional
+            ? t("dataimport.reason.professionalNoMatch", { name: row.professional })
+            : t("dataimport.reason.professionalMissing"),
         });
       }
       if (raw.duration && (!row.duration || row.duration < 5 || row.duration > 600)) {
-        rowErrors.push({ col: "duración", msg: "Duración no reconocida (minutos)" });
+        rowErrors.push({ col: t("dataimport.column.duration"), msg: t("dataimport.reason.durationUnknown") });
       }
 
       // The client: by email, or by phone when the name fits too (a phone
@@ -579,10 +579,10 @@ export class ImportService {
         professional && row.date && row.time ? slotKey(professional.id, row.date, row.time, nameKey(row.clientName)) : null;
       if (row.cancelled) {
         status = "skip";
-        note = "Cancelada en el otro programa";
+        note = t("dataimport.note.cancelledElsewhere");
       } else if (startsAt && startsAt.getTime() < now) {
         status = "skip";
-        note = "Ya ha pasado";
+        note = t("dataimport.note.alreadyPast");
       } else if (rowErrors.length > 0) {
         status = "invalid";
       } else if ((key && taken.has(key)) || (fileKey && inFile.has(fileKey))) {
@@ -590,9 +590,13 @@ export class ImportService {
       } else {
         status = "ok";
         const notes = [
-          !clientId ? (match.sharesPhoneWith ? `Cliente nuevo (comparte teléfono con ${match.sharesPhoneWith})` : "Cliente nuevo") : null,
+          !clientId
+            ? match.sharesPhoneWith
+              ? t("dataimport.note.newClientSharedPhone", { name: match.sharesPhoneWith })
+              : t("dataimport.note.newClient")
+            : null,
           // "Corte" taken as "Corte y peinado": said, so it can be checked (O16).
-          service && !serviceMatch.exact ? `Unida a «${service.name}»` : null,
+          service && !serviceMatch.exact ? t("dataimport.note.joinedToService", { service: service.name }) : null,
         ].filter(Boolean);
         note = notes.length > 0 ? notes.join(" · ") : undefined;
       }
@@ -684,7 +688,7 @@ export class ImportService {
         this.logger.warn(`import appointments row ${rowIndex}: ${err?.message}`);
         errors.push({
           row: rowIndex,
-          fields: [{ col: "base de datos", msg: dbErrorMessage(err, "appointment") }],
+          fields: [{ col: t("dataimport.column.database"), msg: dbErrorMessage(err, "appointment") }],
           data: source[i],
         });
       }
@@ -695,7 +699,7 @@ export class ImportService {
       updated: 0,
       skipped,
     });
-    return { ...result, newClients, warnings: readWarnings(info, "fechas") };
+    return { ...result, newClients, warnings: readWarnings(info, "dates") };
   }
 
   // ---- Shared -------------------------------------------------------------
@@ -789,13 +793,13 @@ export class ImportService {
       if (err instanceof SpreadsheetError) throw new BadRequestException(err.message);
       throw err;
     }
-    if (rows.length === 0) throw new BadRequestException("El archivo está vacío");
+    if (rows.length === 0) throw new BadRequestException(t("dataimport.error.fileEmpty"));
     return rows;
   }
 
   private parseCsv(csvText: string): Record<string, string>[] {
     if (!csvText || !csvText.trim()) {
-      throw new BadRequestException("El archivo está vacío");
+      throw new BadRequestException(t("dataimport.error.fileEmpty"));
     }
     // Strip a UTF-8 BOM (Excel adds one); the delimiter (, or ;) is detected.
     const result = Papa.parse<Record<string, string>>(csvText.replace(/^\uFEFF/, "").trim(), {
@@ -811,7 +815,7 @@ export class ImportService {
       Object.values(r).some((v) => (v ?? "").toString().trim().length > 0),
     );
     if (rows.length > 5000) {
-      throw new BadRequestException("El archivo tiene más de 5.000 filas: divídelo en varios.");
+      throw new BadRequestException(t("dataimport.error.tooManyRows"));
     }
     // Each cell cut as the Excel path cuts them (spreadsheet.ts): a 4 MB
     // "name" used to reach the database.

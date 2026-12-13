@@ -1,0 +1,342 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`locations' forms, message by message opening and editing a location 1`] = `
+[
+  [
+    "city must be a string",
+    "city must be shorter than or equal to 120 characters",
+    "country must be a string",
+    "country must be shorter than or equal to 2 characters",
+    "email must be a string",
+    "email must be shorter than or equal to 200 characters",
+    "name must be a string",
+    "name must be shorter than or equal to 120 characters",
+    "name should not be empty",
+    "phone must be a string",
+    "phone must be shorter than or equal to 40 characters",
+    "postalCode must be a string",
+    "postalCode must be shorter than or equal to 20 characters",
+    "slug must be a string",
+    "slug must be shorter than or equal to 64 characters",
+    "state must be a string",
+    "state must be shorter than or equal to 120 characters",
+    "street must be a string",
+    "street must be shorter than or equal to 200 characters",
+    "timezone must be a string",
+    "timezone must be shorter than or equal to 64 characters",
+  ],
+  [
+    "city must be a string",
+    "city must be shorter than or equal to 120 characters",
+    "country must be a string",
+    "country must be shorter than or equal to 2 characters",
+    "email must be a string",
+    "email must be shorter than or equal to 200 characters",
+    "isActive must be a boolean value",
+    "name must be a string",
+    "name must be shorter than or equal to 120 characters",
+    "name should not be empty",
+    "phone must be a string",
+    "phone must be shorter than or equal to 40 characters",
+    "postalCode must be a string",
+    "postalCode must be shorter than or equal to 20 characters",
+    "slug must be a string",
+    "slug must be shorter than or equal to 64 characters",
+    "state must be a string",
+    "state must be shorter than or equal to 120 characters",
+    "street must be a string",
+    "street must be shorter than or equal to 200 characters",
+    "timezone must be a string",
+    "timezone must be shorter than or equal to 64 characters",
+  ],
+]
+`;
+
+exports[`the plan's limit on active locations one location paid for, several, none 1`] = `
+[
+  [
+    0,
+    "Tu plan Empresa incluye 0 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+  ],
+  [
+    1,
+    "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+  ],
+  [
+    2,
+    "Tu plan Empresa incluye 2 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+  ],
+  [
+    3,
+    "Tu plan Empresa incluye 3 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+  ],
+  [
+    10,
+    "Tu plan Empresa incluye 10 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+  ],
+  [
+    150,
+    "Tu plan Empresa incluye 150 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+  ],
+]
+`;
+
+exports[`the sentences other files read by name say what they said 1`] = `
+{
+  "LOCATION_NOT_FOUND": "Ese local no existe o está cerrado.",
+}
+`;
+
+exports[`why a professional cannot be assigned to, or booked at, a location assigning locations 1`] = `
+[
+  [
+    "a main location that is not in the list",
+    {
+      "error": "Bad Request",
+      "message": "El local principal tiene que estar entre los locales del profesional.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a location that is closed or another salon's",
+    {
+      "error": "Bad Request",
+      "message": "Alguno de los locales elegidos no existe o está cerrado. Recarga la página.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a professional cannot be assigned to, or booked at, a location booking at a location 1`] = `
+[
+  [
+    "a location that is closed or another salon's",
+    {
+      "error": "Not Found",
+      "message": "Ese local no existe o está cerrado.",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "the same, when booking",
+    {
+      "error": "Not Found",
+      "message": "Ese local no existe o está cerrado.",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a professional who does not work there",
+    {
+      "error": "Bad Request",
+      "message": "Ese profesional no trabaja en este local. Elige otro profesional o local.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why opening, editing or closing a location is refused opening one 1`] = `
+[
+  [
+    "a plan without several locations",
+    {
+      "error": "Forbidden",
+      "message": "Multi-local está disponible solo en el plan Empresa.",
+      "statusCode": 403,
+    },
+  ],
+  [
+    "a salon that is not there",
+    {
+      "error": "Not Found",
+      "message": "Tenant no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "at the limit: one paid for",
+    {
+      "billingUrl": "/dashboard/billing",
+      "code": "LOCATION_LIMIT_REACHED",
+      "limit": 1,
+      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    },
+  ],
+  [
+    "at the limit: three paid for",
+    {
+      "billingUrl": "/dashboard/billing",
+      "code": "LOCATION_LIMIT_REACHED",
+      "limit": 3,
+      "message": "Tu plan Empresa incluye 3 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    },
+  ],
+  [
+    "at the limit: nothing stored as paid for",
+    {
+      "billingUrl": "/dashboard/billing",
+      "code": "LOCATION_LIMIT_REACHED",
+      "limit": 1,
+      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    },
+  ],
+  [
+    "a name that leaves no address",
+    {
+      "error": "Bad Request",
+      "message": "slug es obligatorio",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an address already taken",
+    {
+      "error": "Bad Request",
+      "message": "Ya existe un local con slug 'centro-nandu'.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an address already taken, typed by hand",
+    {
+      "error": "Bad Request",
+      "message": "Ya existe un local con slug 'mi-local'.",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why opening, editing or closing a location is refused reading, editing, closing 1`] = `
+[
+  [
+    "read: not there",
+    {
+      "error": "Not Found",
+      "message": "Local no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "edit: not there",
+    {
+      "error": "Not Found",
+      "message": "Local no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "close: not there",
+    {
+      "error": "Not Found",
+      "message": "Local no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "what closing affects: not there",
+    {
+      "error": "Not Found",
+      "message": "Local no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "its figures: not there",
+    {
+      "error": "Not Found",
+      "message": "Local no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "close: the only one open",
+    {
+      "error": "Bad Request",
+      "message": "No puedes desactivar tu único local activo. Crea o reactiva otro antes.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "switch off: the only one open",
+    {
+      "error": "Bad Request",
+      "message": "No puedes desactivar tu único local activo. Crea o reactiva otro antes.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "reopen: at the limit",
+    {
+      "billingUrl": "/dashboard/billing",
+      "code": "LOCATION_LIMIT_REACHED",
+      "limit": 2,
+      "message": "Tu plan Empresa incluye 2 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    },
+  ],
+  [
+    "reopen: at the limit, one paid for",
+    {
+      "billingUrl": "/dashboard/billing",
+      "code": "LOCATION_LIMIT_REACHED",
+      "limit": 1,
+      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    },
+  ],
+]
+`;
+
+exports[`why opening, editing or closing a location is refused the consolidated report 1`] = `
+[
+  [
+    "a plan without it",
+    {
+      "error": "Forbidden",
+      "message": "Los informes consolidados están disponibles solo en el plan Empresa.",
+      "statusCode": 403,
+    },
+  ],
+  [
+    "no location open",
+    {
+      "error": "Bad Request",
+      "message": "No tienes locales activos. Crea uno en Multi-local para ver el informe.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a period that does not exist",
+    {
+      "error": "Bad Request",
+      "message": "range debe ser uno de: today, this_week, last_week, this_month, last_month, last_30_days, 3_months, 6_months, 12_months",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a period with signs",
+    {
+      "error": "Bad Request",
+      "message": "range debe ser uno de: today, this_week, last_week, this_month, last_month, last_30_days, 3_months, 6_months, 12_months",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a period that exists, no location open",
+    {
+      "error": "Bad Request",
+      "message": "No tienes locales activos. Crea uno en Multi-local para ver el informe.",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
