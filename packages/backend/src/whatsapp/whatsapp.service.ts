@@ -25,6 +25,7 @@ import { optOutIntent } from "./opt-out-words";
 import { WhatsAppReceptionistService } from "./whatsapp-receptionist.service";
 import { WhatsAppTemplateService } from "./whatsapp-template.service";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { clientText as t } from "../translations/client-texts";
 
 /** A campaign message's progress, in order. */
 const DELIVERY_STEPS: WhatsAppRecipientStatus[] = [
@@ -55,32 +56,26 @@ export function safeWhatsAppConnection(conn: WhatsAppConnection) {
 }
 
 /** Shown when a phone-number id is already another salon's. */
-export const WHATSAPP_NUMBER_TAKEN =
-  "Ese número de WhatsApp ya está conectado a otro salón. Si es tuyo, escríbenos a soporte para revisarlo.";
+export const WHATSAPP_NUMBER_TAKEN = t("whatsapp.error.numberTaken");
 
 /** Why a manual connection was refused, in Spanish (M4: checked with Meta before saving). */
 export const CONNECT_ERRORS = {
-  tokenInvalid:
-    "Meta no acepta este token de acceso: ha caducado o no es válido. Copia un token permanente (de un usuario del sistema) desde el Administrador comercial de Meta.",
-  tokenPermissions:
-    "El token no tiene permiso sobre esta cuenta de WhatsApp Business. Al crearlo, dale los permisos whatsapp_business_management y whatsapp_business_messaging y acceso a la cuenta.",
-  phoneNotFound:
-    "Meta no encuentra ese identificador de número (Phone number ID). Cópialo de la página «Configuración de la API» de WhatsApp en Meta.",
-  wabaNotFound:
-    "Meta no encuentra esa cuenta de WhatsApp Business (WABA ID), o el token no tiene acceso a ella.",
-  numberNotInWaba: "Ese número no pertenece a esa cuenta de WhatsApp Business. Revisa los dos identificadores.",
-  unreachable: "No se ha podido comprobar la conexión con Meta. Vuelve a intentarlo en unos minutos.",
+  tokenInvalid: t("whatsapp.error.tokenInvalid"),
+  tokenPermissions: t("whatsapp.error.tokenPermissions"),
+  phoneNotFound: t("whatsapp.error.phoneNotFound"),
+  wabaNotFound: t("whatsapp.error.wabaNotFound"),
+  numberNotInWaba: t("whatsapp.error.numberNotInWaba"),
+  unreachable: t("whatsapp.error.metaUnreachable"),
 };
 
 export function tokenExpiresSoon(date: Date): string {
-  return `Este token caduca el ${date.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}: es un token temporal y WhatsApp dejaría de funcionar ese día. Crea un token permanente de un usuario del sistema en el Administrador comercial de Meta.`;
+  return t("whatsapp.error.tokenExpiresSoon", { date: date.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" }) });
 }
 
 /** The webhook subscription could not be made or confirmed (M1). */
-export const WEBHOOK_OTHER_APP =
-  "Meta envía los mensajes de esta cuenta a otra app (la del token), no a la de KiraRoom: la recepcionista no los recibirá ni se registrarán las respuestas «BAJA». Escríbenos a soporte para completar la conexión.";
+export const WEBHOOK_OTHER_APP = t("whatsapp.reason.webhookOtherApp");
 export function webhookRefused(metaMessage: string): string {
-  return `Meta no ha permitido que KiraRoom reciba los mensajes de esta cuenta: ${metaMessage}`;
+  return t("whatsapp.reason.webhookRefused", { detail: String(metaMessage) });
 }
 
 /** A token shorter-lived than this is refused: it is the 24-hour one from "API Setup". */
@@ -117,8 +112,7 @@ const OPT_OUT_CONFIRM_WINDOW_MS = 23 * 60 * 60 * 1000;
  * token, but every webhook from Meta is refused (its signature cannot be
  * checked), so nothing is received.
  */
-export const RECEIVING_UNAVAILABLE =
-  "KiraRoom todavía no puede recibir mensajes de WhatsApp: falta configurar la app de Meta de la plataforma. Los recordatorios y avisos sí salen desde tu número, pero la recepcionista no contestará y las respuestas «BAJA» no se registrarán hasta que lo activemos. Escríbenos a soporte si lo necesitas ya.";
+export const RECEIVING_UNAVAILABLE = t("whatsapp.reason.receivingUnavailable");
 
 /** An event from Meta counts for the reception test this long before the test started (throttle below). */
 const INBOUND_TOUCH_MS = 60 * 1000;
@@ -277,7 +271,7 @@ export class WhatsAppService implements OnModuleInit {
     if (error.code === 100 || error.code === 803) {
       return new MetaCheckError(what === "phone" ? CONNECT_ERRORS.phoneNotFound : CONNECT_ERRORS.wabaNotFound);
     }
-    return new MetaCheckError(`Meta no aceptó los datos: ${error.message}`);
+    return new MetaCheckError(t("whatsapp.error.metaRefusedData", { detail: String(error.message) }));
   }
 
   /**
@@ -291,7 +285,7 @@ export class WhatsAppService implements OnModuleInit {
     let error: string | null = null;
     const sub = await this.meta.subscribeApp(token, wabaId);
     if (!sub.ok) {
-      error = sub.error?.network ? CONNECT_ERRORS.unreachable : webhookRefused(sub.error?.message ?? "error desconocido");
+      error = sub.error?.network ? CONNECT_ERRORS.unreachable : webhookRefused(sub.error?.message ?? t("whatsapp.reason.unknownError"));
       if (!sub.error?.network) await this.health?.whatsAppError(tenantId, sub.error?.code);
     } else {
       const appId = this.config.get<string>("META_APP_ID");
