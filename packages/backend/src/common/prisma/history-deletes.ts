@@ -2,6 +2,7 @@ import { ConflictException, NotFoundException } from "@nestjs/common";
 import { ClientStatus } from "@prisma/client";
 import type { PrismaService } from "./prisma.service";
 import { revokePanelLogin } from "../../professionals/panel-login";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * Deleting a client, professional or service from the panel.
@@ -23,12 +24,9 @@ export interface HistoryDeleteResult {
   deactivated: boolean;
 }
 
-export const CLIENT_HAS_HISTORY =
-  "Esta clienta tiene citas, pagos, compras o saldo en su historial y no se puede eliminar. Desactívala para ocultarla sin perder ese historial.";
-export const PROFESSIONAL_HAS_HISTORY =
-  "Este profesional tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de aparecer en las reservas.";
-export const SERVICE_HAS_HISTORY =
-  "Este servicio tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de poder reservarse.";
+export const CLIENT_HAS_HISTORY = t("common.reason.clientHasHistory");
+export const PROFESSIONAL_HAS_HISTORY = t("common.reason.professionalHasHistory");
+export const SERVICE_HAS_HISTORY = t("common.reason.serviceHasHistory");
 
 /** Prisma's "a foreign key still points at this row". */
 export function isForeignKeyViolation(error: unknown): boolean {
@@ -77,7 +75,7 @@ export async function deleteClientKeepingHistory(
   id: string,
 ): Promise<HistoryDeleteResult> {
   const client = await prisma.client.findFirst({ where: { id, tenantId }, select: { id: true } });
-  if (!client) throw new NotFoundException("Cliente no encontrado");
+  if (!client) throw new NotFoundException(t("common.error.clientNotFound"));
   return deleteOrDeactivate(
     () => clientHasHistory(prisma, tenantId, id),
     () => prisma.client.update({ where: { id, tenantId }, data: { status: ClientStatus.inactive } }),
@@ -95,7 +93,7 @@ export async function deleteProfessionalKeepingHistory(
     where: { id, tenantId },
     select: { id: true, userId: true },
   });
-  if (!professional) throw new NotFoundException("Profesional no encontrado");
+  if (!professional) throw new NotFoundException(t("common.error.professionalNotFound"));
   const result = await deleteOrDeactivate(
     () =>
       anyOf(
@@ -119,7 +117,7 @@ export async function deleteServiceKeepingHistory(
   id: string,
 ): Promise<HistoryDeleteResult> {
   const service = await prisma.service.findFirst({ where: { id, tenantId }, select: { id: true } });
-  if (!service) throw new NotFoundException("Servicio no encontrado");
+  if (!service) throw new NotFoundException(t("common.error.serviceNotFound"));
   return deleteOrDeactivate(
     () =>
       anyOf(

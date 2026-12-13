@@ -1,0 +1,100 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what a salon reads about its web address (golden, taken before the move to the catalogue) asking whether an address is free 1`] = `
+{
+  "format": {
+    "available": false,
+    "message": "Usa solo letras sin acentos, números y guiones, sin espacios. Por ejemplo: peluqueria-lucia.",
+    "problem": "format",
+    "slug": "peluquería lucía",
+  },
+  "free": {
+    "available": true,
+    "message": null,
+    "problem": null,
+    "slug": "ana-sol",
+  },
+  "platformWord": {
+    "available": false,
+    "message": "La dirección no puede incluir «kiraroom» ni «soporte»: parecería una página de KiraRoom.",
+    "problem": "platform_word",
+    "slug": "kiraroom-madrid",
+  },
+  "reserved": {
+    "available": false,
+    "message": "Esa dirección no se puede usar. Añade algo más, por ejemplo la ciudad.",
+    "problem": "reserved",
+    "slug": "www",
+  },
+  "taken": {
+    "available": false,
+    "message": "Esa dirección ya la usa otro salón. Prueba con otra, por ejemplo añadiendo la ciudad.",
+    "problem": "taken",
+    "slug": "lucia",
+  },
+  "tooLong": {
+    "available": false,
+    "message": "La dirección puede tener como mucho 63 caracteres.",
+    "problem": "too_long",
+    "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  },
+  "tooShort": {
+    "available": false,
+    "message": "La dirección necesita al menos 3 caracteres.",
+    "problem": "too_short",
+    "slug": "ab",
+  },
+}
+`;
+
+exports[`what a salon reads about its web address (golden, taken before the move to the catalogue) the once-only change is refused 1`] = `
+{
+  "alreadyChanged": {
+    "error": "Bad Request",
+    "message": "La dirección web solo se puede cambiar una vez y ya la cambiaste. Si necesitas otra, escríbenos.",
+    "statusCode": 400,
+  },
+  "alreadyChangedText": "La dirección web solo se puede cambiar una vez y ya la cambiaste. Si necesitas otra, escríbenos.",
+  "badShape": {
+    "error": "Bad Request",
+    "message": "La dirección necesita al menos 3 caracteres.",
+    "statusCode": 400,
+  },
+  "notTheOwner": {
+    "error": "Forbidden",
+    "message": "Solo la dirección del salón puede cambiar su dirección web.",
+    "statusCode": 403,
+  },
+  "sameAddress": {
+    "error": "Bad Request",
+    "message": "Esa ya es la dirección de tu salón.",
+    "statusCode": 400,
+  },
+  "supportSession": {
+    "error": "Forbidden",
+    "message": "La dirección web la cambia la dirección del salón, no una sesión de soporte.",
+    "statusCode": 403,
+  },
+  "taken": {
+    "error": "Bad Request",
+    "message": "Esa dirección ya la usa otro salón. Prueba con otra, por ejemplo añadiendo la ciudad.",
+    "statusCode": 400,
+  },
+  "takenMeanwhile": {
+    "error": "Conflict",
+    "message": "Esa dirección ya la usa otro salón. Prueba con otra, por ejemplo añadiendo la ciudad.",
+    "statusCode": 409,
+  },
+}
+`;
+
+exports[`what a salon reads about its web address (golden, taken before the move to the catalogue) why an address cannot be used: the six reasons 1`] = `
+{
+  "format": "Usa solo letras sin acentos, números y guiones, sin espacios. Por ejemplo: peluqueria-lucia.",
+  "platform_word": "La dirección no puede incluir «kiraroom» ni «soporte»: parecería una página de KiraRoom.",
+  "reserved": "Esa dirección no se puede usar. Añade algo más, por ejemplo la ciudad.",
+  "taken": "Esa dirección ya la usa otro salón. Prueba con otra, por ejemplo añadiendo la ciudad.",
+  "too_long": "La dirección puede tener como mucho 63 caracteres.",
+  "too_short": "La dirección necesita al menos 3 caracteres.",
+}
+`;

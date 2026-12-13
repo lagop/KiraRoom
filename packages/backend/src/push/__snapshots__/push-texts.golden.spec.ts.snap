@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what turning on a device's notices is refused with (golden, taken before the move to the catalogue) push is off, a support session, a bad address, no session, no kind of notice chosen 1`] = `
+{
+  "badAddress": {
+    "error": "Bad Request",
+    "message": "Este navegador no ha dado una dirección de avisos válida.",
+    "statusCode": 400,
+  },
+  "noKindChosen": {
+    "error": "Bad Request",
+    "message": "Elige al menos un tipo de aviso, o desactiva los avisos en este dispositivo.",
+    "statusCode": 400,
+  },
+  "noSession": {
+    "error": "Bad Request",
+    "message": "No hemos podido reconocer esta sesión. Cierra sesión, vuelve a entrar y activa los avisos.",
+    "statusCode": 400,
+  },
+  "pushOff": {
+    "error": "Bad Request",
+    "message": "Los avisos en el móvil no están disponibles ahora mismo.",
+    "statusCode": 400,
+  },
+  "supportSession": {
+    "error": "Forbidden",
+    "message": "No disponible en modo soporte.",
+    "statusCode": 403,
+  },
+}
+`;

@@ -1,0 +1,9 @@
+{
+  "form": {
+    "colorInvalid": "El color tiene que ser un código como #1a2b3c",
+    "originInvalid": "Cada origen permitido tiene que ser una dirección https, como https://misalon.com"
+  },
+  "error": {
+    "salonGone": "Este salón ya no reserva en KiraRoom"
+  }
+}

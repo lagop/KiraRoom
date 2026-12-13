@@ -1,0 +1,16 @@
+{
+  "reason": {
+    "format": "Usa solo letras sin acentos, números y guiones, sin espacios. Por ejemplo: peluqueria-lucia.",
+    "tooShort": "La dirección necesita al menos {min} caracteres.",
+    "tooLong": "La dirección puede tener como mucho {max} caracteres.",
+    "reserved": "Esa dirección no se puede usar. Añade algo más, por ejemplo la ciudad.",
+    "platformWord": "La dirección no puede incluir «kiraroom» ni «soporte»: parecería una página de KiraRoom.",
+    "taken": "Esa dirección ya la usa otro salón. Prueba con otra, por ejemplo añadiendo la ciudad."
+  },
+  "error": {
+    "alreadyChanged": "La dirección web solo se puede cambiar una vez y ya la cambiaste. Si necesitas otra, escríbenos.",
+    "ownerOnly": "Solo la dirección del salón puede cambiar su dirección web.",
+    "notDuringSupport": "La dirección web la cambia la dirección del salón, no una sesión de soporte.",
+    "sameAddress": "Esa ya es la dirección de tu salón."
+  }
+}

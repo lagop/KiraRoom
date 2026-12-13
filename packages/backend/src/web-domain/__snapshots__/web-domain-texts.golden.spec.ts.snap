@@ -1,0 +1,87 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what a salon reads about its own domain (golden, taken before the move to the catalogue) storing or checking a domain is refused 1`] = `
+{
+  "notADomain": {
+    "error": "Bad Request",
+    "message": "Escribe solo el dominio, por ejemplo reservas.misalon.com (sin https:// ni rutas).",
+    "statusCode": 400,
+  },
+  "notText": {
+    "error": "Bad Request",
+    "message": "Escribe solo el dominio, por ejemplo reservas.misalon.com (sin https:// ni rutas).",
+    "statusCode": 400,
+  },
+  "nothingToCheck": {
+    "error": "Bad Request",
+    "message": "Primero indica tu dominio.",
+    "statusCode": 400,
+  },
+  "platformDomain": {
+    "error": "Bad Request",
+    "message": "Ese dominio es de la plataforma. Usa un dominio tuyo.",
+    "statusCode": 400,
+  },
+  "salonNotFound": {
+    "error": "Not Found",
+    "message": "Salón no encontrado",
+    "statusCode": 404,
+  },
+}
+`;
+
+exports[`what a salon reads about its own domain (golden, taken before the move to the catalogue) the DNS check: every reason it does not pass 1`] = `
+{
+  "addressElsewhere": {
+    "error": "reservas.misalon.com apunta a 203.0.113.7, 203.0.113.8, que no es app.kiraroom.net (198.51.100.1, 198.51.100.2).",
+    "ok": false,
+  },
+  "addressElsewhereTargetUnknown": {
+    "error": "reservas.misalon.com apunta a 203.0.113.7, que no es app.kiraroom.net.",
+    "ok": false,
+  },
+  "cnameElsewhere": {
+    "error": "reservas.misalon.com apunta a otro.ejemplo.com, mas.ejemplo.com, no a app.kiraroom.net. Cambia el registro CNAME para que apunte a app.kiraroom.net.",
+    "ok": false,
+  },
+  "noTxt": {
+    "error": "No encontramos el registro TXT en _kiraroom.reservas.misalon.com. Si acabas de crearlo, la propagación puede tardar hasta unas horas.",
+    "ok": false,
+  },
+  "otherTxt": {
+    "error": "El registro TXT de _kiraroom.reservas.misalon.com no tiene el valor esperado (kiraroom-verify=abc123).",
+    "ok": false,
+  },
+  "pointsNowhere": {
+    "error": "reservas.misalon.com todavía no apunta a ningún sitio. Crea el registro CNAME hacia app.kiraroom.net.",
+    "ok": false,
+  },
+}
+`;
+
+exports[`what a salon reads about its own domain (golden, taken before the move to the catalogue) the reasons a check saves on the domain 1`] = `
+{
+  "failing": [
+    {
+      "lastCheckError": "No encontramos el registro TXT en _kiraroom.reservas.misalon.com. Si acabas de crearlo, la propagación puede tardar hasta unas horas.",
+      "op": "update",
+    },
+  ],
+  "passing": [
+    {
+      "lastCheckError": "Otro salón ha demostrado ser el titular de este dominio.",
+      "op": "updateMany",
+    },
+    {
+      "lastCheckError": null,
+      "op": "update",
+    },
+  ],
+  "silent": [
+    {
+      "lastCheckError": "La comprobación DNS falló.",
+      "op": "update",
+    },
+  ],
+}
+`;

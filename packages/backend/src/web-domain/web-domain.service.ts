@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { randomBytes } from "node:crypto";
 import { PrismaService } from "../common/prisma/prisma.service";
+import { clientText as t } from "../translations/client-texts";
 import { runUnscoped } from "../common/tenancy/tenant.context";
 import {
   DnsLookup,
@@ -183,7 +184,7 @@ export class WebDomainService {
       where: { id: tenantId },
       select: { slug: true },
     });
-    if (!tenant) throw new NotFoundException("Salón no encontrado");
+    if (!tenant) throw new NotFoundException(t("webdomain.error.salonNotFound"));
     const row = await this.prisma.customDomain.findFirst({ where: { tenantId } });
     const target = this.target();
     const servingEnabled = this.servingEnabled();
@@ -227,12 +228,10 @@ export class WebDomainService {
   async setDomain(tenantId: string, input: unknown): Promise<WebDomainStatus> {
     const domain = normalizeDomain(input);
     if (!domain) {
-      throw new BadRequestException(
-        "Escribe solo el dominio, por ejemplo reservas.misalon.com (sin https:// ni rutas).",
-      );
+      throw new BadRequestException(t("webdomain.error.notADomain"));
     }
     if (isPlatformDomain(domain, this.target())) {
-      throw new BadRequestException("Ese dominio es de la plataforma. Usa un dominio tuyo.");
+      throw new BadRequestException(t("webdomain.error.platformDomain"));
     }
 
     const existing = await this.prisma.customDomain.findFirst({ where: { tenantId } });
@@ -261,7 +260,7 @@ export class WebDomainService {
   /** "Comprobar ahora" in the panel: real DNS lookups. */
   async verify(tenantId: string): Promise<WebDomainStatus> {
     const row = await this.prisma.customDomain.findFirst({ where: { tenantId } });
-    if (!row) throw new BadRequestException("Primero indica tu dominio.");
+    if (!row) throw new BadRequestException(t("webdomain.error.noDomainYet"));
     await this.check(row, { manual: true });
     return this.getStatus(tenantId);
   }
@@ -313,7 +312,7 @@ export class WebDomainService {
             data: {
               verifiedAt: null,
               lastCheckedAt: now,
-              lastCheckError: "Otro salón ha demostrado ser el titular de este dominio.",
+              lastCheckError: t("webdomain.reason.takenByAnotherSalon"),
             },
           }),
           this.prisma.customDomain.update({
@@ -332,7 +331,7 @@ export class WebDomainService {
         where: { id: row.id },
         data: {
           lastCheckedAt: now,
-          lastCheckError: result.error ?? "La comprobación DNS falló.",
+          lastCheckError: result.error ?? t("webdomain.reason.checkFailed"),
           ...(unverify ? { verifiedAt: null } : {}),
         },
       }),

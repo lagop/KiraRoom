@@ -1,0 +1,119 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) a read-only salon is refused: suspended and cancelled 1`] = `
+{
+  "cancelled": {
+    "code": "SUBSCRIPTION_CANCELLED",
+    "exportAvailable": true,
+    "message": "Tu suscripción está cancelada. Esta acción está disponible solo para planes activos.",
+    "reactivateUrl": "/dashboard/billing",
+    "upgradeUrl": "/dashboard/billing",
+  },
+  "suspended": {
+    "code": "SUBSCRIPTION_SUSPENDED",
+    "exportAvailable": true,
+    "message": "Tu suscripción está suspendida por falta de pago. Esta acción está disponible solo para planes activos.",
+    "reactivateUrl": "/dashboard/billing",
+    "upgradeUrl": "/dashboard/billing",
+  },
+}
+`;
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) a record with history cannot be deleted: the three sentences 1`] = `
+{
+  "CLIENT_HAS_HISTORY": "Esta clienta tiene citas, pagos, compras o saldo en su historial y no se puede eliminar. Desactívala para ocultarla sin perder ese historial.",
+  "PROFESSIONAL_HAS_HISTORY": "Este profesional tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de aparecer en las reservas.",
+  "SERVICE_HAS_HISTORY": "Este servicio tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de poder reservarse.",
+}
+`;
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) a support session is refused 1`] = `
+{
+  "refusal": {
+    "code": "SUPPORT_MODE",
+    "message": "No disponible en modo soporte",
+  },
+  "text": "No disponible en modo soporte",
+}
+`;
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) another currency than the salon's is refused 1`] = `
+{
+  "euros": {
+    "error": "Bad Request",
+    "message": "La moneda de este salón es EUR",
+    "statusCode": 400,
+  },
+  "pesos": {
+    "error": "Bad Request",
+    "message": "La moneda de este salón es MXN",
+    "statusCode": 400,
+  },
+}
+`;
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) deleting a client, a professional or a service that is not there 1`] = `
+{
+  "client": {
+    "error": "Not Found",
+    "message": "Cliente no encontrado",
+    "statusCode": 404,
+  },
+  "professional": {
+    "error": "Not Found",
+    "message": "Profesional no encontrado",
+    "statusCode": 404,
+  },
+  "service": {
+    "error": "Not Found",
+    "message": "Servicio no encontrado",
+    "statusCode": 404,
+  },
+}
+`;
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) deleting one whose history appears between the check and the delete 1`] = `
+{
+  "client": {
+    "error": "Conflict",
+    "message": "Esta clienta tiene citas, pagos, compras o saldo en su historial y no se puede eliminar. Desactívala para ocultarla sin perder ese historial.",
+    "statusCode": 409,
+  },
+  "professional": {
+    "error": "Conflict",
+    "message": "Este profesional tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de aparecer en las reservas.",
+    "statusCode": 409,
+  },
+  "service": {
+    "error": "Conflict",
+    "message": "Este servicio tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de poder reservarse.",
+    "statusCode": 409,
+  },
+}
+`;
+
+exports[`what the shared code answers with (golden, taken before the move to the catalogue) the feature guard refuses: suspended, cancelled, and a feature the plan does not have 1`] = `
+{
+  "cancelled": {
+    "code": "SUBSCRIPTION_CANCELLED",
+    "exportAvailable": true,
+    "message": "Tu suscripción está cancelada. Esta acción está disponible solo para planes activos.",
+    "reactivateUrl": "/dashboard/billing",
+    "upgradeUrl": "/dashboard/billing",
+  },
+  "notInPlan": {
+    "code": "FEATURE_NOT_IN_PLAN",
+    "exportAvailable": false,
+    "message": "Feature 'marketing_campaigns' no disponible en tu plan actual.",
+    "reactivateUrl": "/dashboard/billing",
+    "upgradeUrl": "/dashboard/billing",
+  },
+  "suspended": {
+    "code": "SUBSCRIPTION_SUSPENDED",
+    "exportAvailable": true,
+    "message": "Tu suscripción está suspendida por falta de pago. Esta acción está disponible solo para planes activos.",
+    "reactivateUrl": "/dashboard/billing",
+    "upgradeUrl": "/dashboard/billing",
+  },
+}
+`;

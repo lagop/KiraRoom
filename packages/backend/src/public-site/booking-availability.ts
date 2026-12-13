@@ -1,5 +1,6 @@
 import { ForbiddenException } from "@nestjs/common";
 import { isReadOnlyStatus } from "../common/guards/read-only-tenant.guard";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Whether a salon is set up to take bookings online ("bookingReady"): at
@@ -39,7 +40,7 @@ export async function salonBookingReady(db: BookingReadyDb, tenantId: string): P
 }
 
 /** What a client is told when the salon is not ready yet (API refusals). */
-export const SALON_NOT_READY_MESSAGE = "Este salón está preparando sus reservas online. Vuelve pronto.";
+export const SALON_NOT_READY_MESSAGE = t("publicsite.error.salonNotReady");
 
 /** The refusal of an online booking or availability request before the salon is ready. */
 export function salonNotReadyError(): ForbiddenException {

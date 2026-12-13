@@ -8,6 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { FeatureFlagService } from '../feature-flags/feature-flag.service';
 import { FeatureKey } from '../../payments/services/subscriptions.service';
 import { FEATURE_KEY_METADATA } from '../decorators/feature.decorator';
+import { clientText as t } from "../../translations/client-texts";
 
 @Injectable()
 export class FeatureGuard implements CanActivate {
@@ -58,9 +59,9 @@ export class FeatureGuard implements CanActivate {
           : "FEATURE_NOT_IN_PLAN",
         message: isCancelledOrSuspended
           ? subscriptionStatus === "suspended"
-            ? `Tu suscripción está suspendida por falta de pago. Esta acción está disponible solo para planes activos.`
-            : `Tu suscripción está cancelada. Esta acción está disponible solo para planes activos.`
-          : `Feature '${key}' no disponible en tu plan actual.`,
+            ? t("common.error.subscriptionSuspended")
+            : t("common.error.subscriptionCancelled")
+          : t("common.error.featureNotInPlan", { feature: key }),
         reactivateUrl: "/dashboard/billing",
         upgradeUrl: "/dashboard/billing",
         exportAvailable: isCancelledOrSuspended,

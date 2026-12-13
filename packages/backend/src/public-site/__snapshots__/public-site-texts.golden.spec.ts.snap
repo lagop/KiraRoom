@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what the public booking page answers with (golden, taken before the move to the catalogue) the salon is not ready to take online bookings 1`] = `
+{
+  "refusal": {
+    "code": "SALON_NOT_READY",
+    "message": "Este salón está preparando sus reservas online. Vuelve pronto.",
+  },
+  "refused": {
+    "code": "SALON_NOT_READY",
+    "message": "Este salón está preparando sus reservas online. Vuelve pronto.",
+  },
+  "text": "Este salón está preparando sus reservas online. Vuelve pronto.",
+}
+`;

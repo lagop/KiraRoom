@@ -11,6 +11,7 @@ import { Public } from "../auth/decorators/public.decorator";
 import { HEX_COLOR, WidgetService } from "./widget.service";
 import { CreateWidgetDto, MAX_WIDGET_THEME_BYTES, UpdateWidgetDto } from "./widget.dto";
 import { Roles, SALON_MANAGERS } from "../auth/decorators/roles.decorator";
+import { clientText as t } from "../translations/client-texts";
 
 interface AuthedRequest extends Request {
   user: { id: string; tenantId: string; role: string };
@@ -23,7 +24,7 @@ function assertThemeSize(theme: unknown): void {
   // The widget's main colour: a hex code or nothing (widgetTheme).
   const color = theme && typeof theme === "object" ? (theme as Record<string, unknown>).primaryColor : undefined;
   if (color !== undefined && color !== null && color !== "" && !(typeof color === "string" && HEX_COLOR.test(color.trim()))) {
-    throw new BadRequestException("El color tiene que ser un código como #1a2b3c");
+    throw new BadRequestException(t("widget.form.colorInvalid"));
   }
 }
 

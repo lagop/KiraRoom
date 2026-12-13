@@ -1,0 +1,10 @@
+{
+  "reason": {
+    "googleBusinessApi": "La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).",
+    "oauth": "La conexión con {platform} todavía no está disponible.",
+    "publish": "Publicar en redes sociales todavía no está disponible: la publicación queda guardada como borrador."
+  },
+  "error": {
+    "postNotFound": "Publicación no encontrada"
+  }
+}

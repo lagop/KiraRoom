@@ -11,6 +11,7 @@ import {
   MaxLength,
 } from "class-validator";
 import { WIDGET_ORIGIN_RE as ORIGIN, normalizeWidgetOrigin } from "./frame-origins";
+import { clientText as t } from "../translations/client-texts";
 
 /** "https://MiSalon.com/ " -> "https://misalon.com": what people paste (frame-origins.ts). */
 const normalizeOrigins = () =>
@@ -31,7 +32,7 @@ export class CreateWidgetDto {
   name!: string;
 
   @IsOptional() @normalizeOrigins() @IsArray() @ArrayMaxSize(20)
-  @Matches(ORIGIN, { each: true, message: "Cada origen permitido tiene que ser una dirección https, como https://misalon.com" })
+  @Matches(ORIGIN, { each: true, message: t("widget.form.originInvalid") })
   @MaxLength(253, { each: true })
   allowedOrigins?: string[];
 
@@ -51,7 +52,7 @@ export class UpdateWidgetDto {
   name?: string;
 
   @IsOptional() @normalizeOrigins() @IsArray() @ArrayMaxSize(20)
-  @Matches(ORIGIN, { each: true, message: "Cada origen permitido tiene que ser una dirección https, como https://misalon.com" })
+  @Matches(ORIGIN, { each: true, message: t("widget.form.originInvalid") })
   @MaxLength(253, { each: true })
   allowedOrigins?: string[];
 

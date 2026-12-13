@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, NotImplementedException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { SocialPlatform, SocialConnectionStatus } from '@prisma/client';
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Why each Google / social capability is off. These endpoints used to answer
@@ -10,12 +11,9 @@ import { SocialPlatform, SocialConnectionStatus } from '@prisma/client';
  * talks to Google, Facebook or Instagram, so they now say so instead.
  */
 export const UNAVAILABLE = {
-  googleBusinessApi:
-    'La conexión con Google Business Profile (leer y responder reseñas de Google, sincronizar la ficha) no está disponible: necesita que Google apruebe el acceso a su API. Mientras tanto, las clientas dejan su reseña en Google desde el enlace de tu ficha (Reseñas > Configuración).',
-  oauth: (platform: string) =>
-    `La conexión con ${platform} todavía no está disponible.`,
-  publish:
-    'Publicar en redes sociales todavía no está disponible: la publicación queda guardada como borrador.',
+  googleBusinessApi: t("social.reason.googleBusinessApi"),
+  oauth: (platform: string) => t("social.reason.oauth", { platform }),
+  publish: t("social.reason.publish"),
 } as const;
 
 @Injectable()
@@ -247,7 +245,7 @@ export class SocialIntegrationsService {
       where: { id: postId, tenantId },
       select: { id: true },
     });
-    if (!post) throw new NotFoundException('Publicación no encontrada');
+    if (!post) throw new NotFoundException(t("social.error.postNotFound"));
     return post;
   }
 }

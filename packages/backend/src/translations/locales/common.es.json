@@ -1,0 +1,17 @@
+{
+  "error": {
+    "supportMode": "No disponible en modo soporte",
+    "subscriptionSuspended": "Tu suscripción está suspendida por falta de pago. Esta acción está disponible solo para planes activos.",
+    "subscriptionCancelled": "Tu suscripción está cancelada. Esta acción está disponible solo para planes activos.",
+    "featureNotInPlan": "Feature '{feature}' no disponible en tu plan actual.",
+    "clientNotFound": "Cliente no encontrado",
+    "professionalNotFound": "Profesional no encontrado",
+    "serviceNotFound": "Servicio no encontrado",
+    "currencyMismatch": "La moneda de este salón es {currency}"
+  },
+  "reason": {
+    "clientHasHistory": "Esta clienta tiene citas, pagos, compras o saldo en su historial y no se puede eliminar. Desactívala para ocultarla sin perder ese historial.",
+    "professionalHasHistory": "Este profesional tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de aparecer en las reservas.",
+    "serviceHasHistory": "Este servicio tiene citas en su historial y no se puede eliminar. Desactívalo para que deje de poder reservarse."
+  }
+}

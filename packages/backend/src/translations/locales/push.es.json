@@ -1,0 +1,9 @@
+{
+  "error": {
+    "badEndpoint": "Este navegador no ha dado una dirección de avisos válida.",
+    "sessionUnknown": "No hemos podido reconocer esta sesión. Cierra sesión, vuelve a entrar y activa los avisos.",
+    "unavailable": "Los avisos en el móvil no están disponibles ahora mismo.",
+    "supportMode": "No disponible en modo soporte.",
+    "noEventChosen": "Elige al menos un tipo de aviso, o desactiva los avisos en este dispositivo."
+  }
+}

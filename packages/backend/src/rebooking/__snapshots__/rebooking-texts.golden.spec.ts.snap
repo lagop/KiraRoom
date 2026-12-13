@@ -1,0 +1,12 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what the rebooking settings answer with (golden, taken before the move to the catalogue) the settings form, field by field 1`] = `
+[
+  "channelFallback: channelFallback must be one of the following values: email, whatsapp, both",
+  "enabled: enabled must be a boolean value",
+  "leadDays: Los días de antelación tienen que ser un número entero, de 1 a 7.",
+  "leadDays: Los días de antelación van de 1 a 7.",
+  "minVisits: El mínimo de visitas tiene que ser un número entero, de 1 a 10.",
+  "minVisits: El mínimo de visitas va de 1 a 10.",
+]
+`;
