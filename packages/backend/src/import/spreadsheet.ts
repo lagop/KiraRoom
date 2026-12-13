@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { Readable } from "stream";
 import { inflateRawSync } from "zlib";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Reading an .xlsx export as if it were the CSV.
@@ -40,10 +41,8 @@ export const MAX_CELL_CHARS = 1000;
 /** A real export has a few dozen files inside; thousands is not a spreadsheet. */
 const MAX_ENTRIES = 2000;
 
-const TOO_BIG =
-  "El archivo Excel es demasiado grande por dentro para leerlo. Divídelo en varios o guárdalo como CSV.";
-const UNREADABLE =
-  "No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV.";
+const tooBig = () => t("dataimport.error.excelTooBig");
+const unreadable = () => t("dataimport.error.excelUnreadable");
 
 export async function readXlsxRows(buffer: Buffer): Promise<Record<string, string>[]> {
   const entries = checkZip(buffer);
@@ -97,13 +96,13 @@ export async function readXlsxRows(buffer: Buffer): Promise<Record<string, strin
         if (!Object.values(out).some((v) => v.length > 0)) continue;
         rows.push(out);
         if (rows.length > MAX_ROWS) {
-          throw new SpreadsheetError("El archivo tiene más de 5.000 filas: divídelo en varios.");
+          throw new SpreadsheetError(t("dataimport.error.tooManyRows"));
         }
       }
     }
   } catch (err) {
     if (err instanceof SpreadsheetError) throw err;
-    throw new SpreadsheetError(UNREADABLE);
+    throw new SpreadsheetError(unreadable());
   }
   return rows;
 }
@@ -119,19 +118,19 @@ export class SpreadsheetError extends Error {}
  */
 export function checkZip(buffer: Buffer): ZipEntry[] {
   const eocd = findEndOfCentralDirectory(buffer);
-  if (eocd < 0) throw new SpreadsheetError(UNREADABLE);
+  if (eocd < 0) throw new SpreadsheetError(unreadable());
   const count = buffer.readUInt16LE(eocd + 10);
   const cdOffset = buffer.readUInt32LE(eocd + 16);
   // ZIP64 markers: no export of a salon's clients needs a 4 GB zip.
-  if (count === 0xffff || cdOffset === 0xffffffff) throw new SpreadsheetError(TOO_BIG);
-  if (count > MAX_ENTRIES) throw new SpreadsheetError(TOO_BIG);
+  if (count === 0xffff || cdOffset === 0xffffffff) throw new SpreadsheetError(tooBig());
+  if (count > MAX_ENTRIES) throw new SpreadsheetError(tooBig());
 
   const entries: ZipEntry[] = [];
   let declaredTotal = 0;
   let realTotal = 0;
   let p = cdOffset;
   for (let i = 0; i < count; i++) {
-    if (p + 46 > buffer.length || buffer.readUInt32LE(p) !== 0x02014b50) throw new SpreadsheetError(UNREADABLE);
+    if (p + 46 > buffer.length || buffer.readUInt32LE(p) !== 0x02014b50) throw new SpreadsheetError(unreadable());
     const centralStart = p;
     const flags = buffer.readUInt16LE(p + 8);
     const method = buffer.readUInt16LE(p + 10);
@@ -145,15 +144,15 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
     const name = buffer.toString("utf8", centralStart + 46, centralStart + 46 + nameLength);
 
     if (compressedSize === 0xffffffff || declared === 0xffffffff || localOffset === 0xffffffff) {
-      throw new SpreadsheetError(TOO_BIG);
+      throw new SpreadsheetError(tooBig());
     }
     declaredTotal += declared;
-    if (declared > MAX_ENTRY_BYTES || declaredTotal > MAX_TOTAL_BYTES) throw new SpreadsheetError(TOO_BIG);
+    if (declared > MAX_ENTRY_BYTES || declaredTotal > MAX_TOTAL_BYTES) throw new SpreadsheetError(tooBig());
 
     // The entry's data follows its local header (whose name and extra
     // lengths may differ from the central directory's).
     if (localOffset + 30 > buffer.length || buffer.readUInt32LE(localOffset) !== 0x04034b50) {
-      throw new SpreadsheetError(UNREADABLE);
+      throw new SpreadsheetError(unreadable());
     }
     const dataStart =
       localOffset + 30 + buffer.readUInt16LE(localOffset + 26) + buffer.readUInt16LE(localOffset + 28);
@@ -168,21 +167,21 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
         real = inflateRawSync(data, { maxOutputLength: cap + 1 }).length;
       } catch (err) {
         if ((err as { code?: string }).code === "ERR_BUFFER_TOO_LARGE" || err instanceof RangeError) {
-          throw new SpreadsheetError(TOO_BIG);
+          throw new SpreadsheetError(tooBig());
         }
-        throw new SpreadsheetError(UNREADABLE);
+        throw new SpreadsheetError(unreadable());
       }
     } else {
-      throw new SpreadsheetError(UNREADABLE);
+      throw new SpreadsheetError(unreadable());
     }
     realTotal += real;
-    if (real > MAX_ENTRY_BYTES || realTotal > MAX_TOTAL_BYTES) throw new SpreadsheetError(TOO_BIG);
+    if (real > MAX_ENTRY_BYTES || realTotal > MAX_TOTAL_BYTES) throw new SpreadsheetError(tooBig());
 
     // Where the entry ends: after its data, and its data descriptor when
     // the flags say one follows (with or without its signature).
     let localEnd = dataStart + compressedSize;
     if (flags & 0x08) localEnd += buffer.readUInt32LE(localEnd) === 0x08074b50 ? 16 : 12;
-    if (localEnd > buffer.length) throw new SpreadsheetError(UNREADABLE);
+    if (localEnd > buffer.length) throw new SpreadsheetError(unreadable());
     entries.push({ name, local: buffer.subarray(localOffset, localEnd), central: buffer.subarray(centralStart, p) });
   }
   return entries;

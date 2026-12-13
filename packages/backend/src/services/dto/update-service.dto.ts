@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { ServiceCategory } from '@prisma/client';
 import { SERVICE_CURRENCIES, SERVICE_LIMITS as L, numberFromText, trimmed } from './service-fields';
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * Left out, a field is not changed. Sent, it must be valid -- null too:
@@ -30,8 +31,8 @@ export class UpdateServiceDto {
   @ApiProperty({ description: 'Service name', required: false })
   @Transform(trimmed)
   @IfSent()
-  @IsString({ message: 'El nombre no es válido' })
-  @IsNotEmpty({ message: 'Escribe el nombre del servicio' })
+  @IsString({ message: t("service.form.nameInvalid") })
+  @IsNotEmpty({ message: t("service.form.nameRequired") })
   name?: string;
 
   @ApiProperty({ description: 'Service description', required: false })
@@ -49,22 +50,22 @@ export class UpdateServiceDto {
   @ApiProperty({ description: 'Service duration in minutes', required: false })
   @Transform(numberFromText)
   @IfSent()
-  @IsInt({ message: 'La duración tiene que ser un número entero de minutos' })
-  @Min(L.durationMin, { message: `La duración mínima es de ${L.durationMin} minutos` })
-  @Max(L.durationMax, { message: `La duración máxima es de ${L.durationMax} minutos` })
+  @IsInt({ message: t("service.form.durationInteger") })
+  @Min(L.durationMin, { message: t("service.form.durationMin", { minutes: L.durationMin }) })
+  @Max(L.durationMax, { message: t("service.form.durationMax", { minutes: L.durationMax }) })
   duration?: number;
 
   @ApiProperty({ description: 'Service price', required: false })
   @Transform(numberFromText)
   @IfSent()
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'El precio tiene que ser un importe con 2 decimales como máximo' })
-  @Min(0, { message: 'El precio no puede ser negativo' })
-  @Max(L.priceMax, { message: `El precio máximo es ${L.priceMax} €` })
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: t("service.form.priceDecimals") })
+  @Min(0, { message: t("service.form.priceNegative") })
+  @Max(L.priceMax, { message: t("service.form.priceMax", { amount: L.priceMax }) })
   price?: number;
 
   @ApiProperty({ description: 'Service currency', required: false, enum: SERVICE_CURRENCIES })
   @IfSent()
-  @IsIn(SERVICE_CURRENCIES, { message: `Las monedas disponibles son: ${SERVICE_CURRENCIES.join(', ')}` })
+  @IsIn(SERVICE_CURRENCIES, { message: t("service.form.currencies", { currencies: SERVICE_CURRENCIES.join(', ') }) })
   currency?: string;
 
   @ApiProperty({ description: 'Is service active', required: false })
@@ -80,25 +81,25 @@ export class UpdateServiceDto {
   @ApiProperty({ description: 'Max advance booking days', required: false })
   @Transform(numberFromText)
   @IfSent()
-  @IsInt({ message: 'La antelación máxima tiene que ser un número entero de días' })
-  @Min(1, { message: 'La antelación máxima es de al menos 1 día' })
-  @Max(L.maxAdvanceDaysMax, { message: `La antelación máxima no puede pasar de ${L.maxAdvanceDaysMax} días` })
+  @IsInt({ message: t("service.form.maxAdvanceInteger") })
+  @Min(1, { message: t("service.form.maxAdvanceMin") })
+  @Max(L.maxAdvanceDaysMax, { message: t("service.form.maxAdvanceMax", { days: L.maxAdvanceDaysMax }) })
   maxAdvanceBooking?: number;
 
   @ApiProperty({ description: 'Min advance booking hours', required: false })
   @Transform(numberFromText)
   @IfSent()
-  @IsInt({ message: 'La antelación mínima tiene que ser un número entero de horas' })
-  @Min(0, { message: 'La antelación mínima no puede ser negativa' })
-  @Max(L.minAdvanceHoursMax, { message: `La antelación mínima no puede pasar de ${L.minAdvanceHoursMax} horas` })
+  @IsInt({ message: t("service.form.minAdvanceInteger") })
+  @Min(0, { message: t("service.form.minAdvanceNegative") })
+  @Max(L.minAdvanceHoursMax, { message: t("service.form.minAdvanceMax", { hours: L.minAdvanceHoursMax }) })
   minAdvanceBooking?: number;
 
   @ApiProperty({ description: 'Cleanup time after each appointment, in minutes (blocks the agenda; 0 = none)', required: false })
   @Transform(numberFromText)
   @IfSent()
-  @IsInt({ message: 'El tiempo de limpieza tiene que ser un número entero de minutos' })
-  @Min(0, { message: 'El tiempo de limpieza no puede ser negativo' })
-  @Max(L.bufferMax, { message: `El tiempo de limpieza máximo es de ${L.bufferMax} minutos` })
+  @IsInt({ message: t("service.form.bufferInteger") })
+  @Min(0, { message: t("service.form.bufferNegative") })
+  @Max(L.bufferMax, { message: t("service.form.bufferMax", { minutes: L.bufferMax }) })
   bufferTime?: number;
 
   @ApiProperty({ description: 'Is online bookable', required: false })
@@ -118,8 +119,8 @@ export class UpdateServiceDto {
 
   @ApiProperty({ description: 'Deposit amount (fixed)', required: false })
   @Transform(numberFromText)
-  @IsNumber({}, { message: 'La señal no es un importe válido' })
-  @Min(0, { message: 'La señal no puede ser negativa' })
+  @IsNumber({}, { message: t("service.form.depositAmountInvalid") })
+  @Min(0, { message: t("service.form.depositAmountNegative") })
   @IsOptional()
   depositAmount?: number;
 
@@ -130,9 +131,9 @@ export class UpdateServiceDto {
 
   @ApiProperty({ description: 'Deposit percentage (of total price)', required: false })
   @Transform(numberFromText)
-  @IsNumber({}, { message: 'El porcentaje de señal no es válido' })
-  @Min(0, { message: 'El porcentaje de señal no puede ser negativo' })
-  @Max(100, { message: 'El porcentaje de señal no puede pasar del 100 %' })
+  @IsNumber({}, { message: t("service.form.depositPercentInvalid") })
+  @Min(0, { message: t("service.form.depositPercentNegative") })
+  @Max(100, { message: t("service.form.depositPercentMax") })
   @IsOptional()
   depositPercentage?: number;
 }

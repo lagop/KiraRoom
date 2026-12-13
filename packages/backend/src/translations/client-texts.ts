@@ -11,6 +11,8 @@ import esPos from "./locales/pos.es.json";
 import esEmailcampaign from "./locales/emailcampaign.es.json";
 import esWaitlist from "./locales/waitlist.es.json";
 import esTimeoff from "./locales/timeoff.es.json";
+import esDataimport from "./locales/dataimport.es.json";
+import esService from "./locales/service.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -50,6 +52,10 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // why a notice did not go out.
   // timeoff.es.json, under `timeoff.`: what time off and closures answer with,
   // the reasons a booking is refused because of them included.
+  // dataimport.es.json, under `dataimport.`: what importing a salon's clients,
+  // services and appointments answers with: why a file or a row is refused,
+  // the preview's notes and warnings.
+  // service.es.json, under `service.`: what the service forms answer with.
   es: {
     ...esClient,
     owner: esOwner,
@@ -63,6 +69,8 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     emailcampaign: esEmailcampaign,
     waitlist: esWaitlist,
     timeoff: esTimeoff,
+    dataimport: esDataimport,
+    service: esService,
   },
 };
 

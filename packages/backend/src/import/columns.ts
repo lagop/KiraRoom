@@ -1,4 +1,5 @@
 import { PHONE_PATTERN, normalizePhone } from "../common/phone";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Reading other programs' exports.
@@ -148,11 +149,11 @@ export function parseYesNo(value: string): "yes" | "no" | undefined {
 
 export function clientRowErrors(row: ClientRow, rawDate?: string): { col: string; msg: string }[] {
   const errors: { col: string; msg: string }[] = [];
-  if (!row.firstName) errors.push({ col: "nombre", msg: "Falta el nombre" });
-  if (!row.phone && !row.email) errors.push({ col: "teléfono", msg: "Hace falta un teléfono o un email" });
-  if (row.email && !EMAIL_RE.test(row.email)) errors.push({ col: "email", msg: "Email no válido" });
-  if (row.phone && !PHONE_PATTERN.test(row.phone)) errors.push({ col: "teléfono", msg: "Teléfono no válido" });
-  if (rawDate && !row.dateOfBirth) errors.push({ col: "fecha de nacimiento", msg: "Fecha no reconocida" });
+  if (!row.firstName) errors.push({ col: t("dataimport.column.name"), msg: t("dataimport.reason.nameMissing") });
+  if (!row.phone && !row.email) errors.push({ col: t("dataimport.column.phone"), msg: t("dataimport.reason.contactMissing") });
+  if (row.email && !EMAIL_RE.test(row.email)) errors.push({ col: t("dataimport.column.email"), msg: t("dataimport.reason.emailInvalid") });
+  if (row.phone && !PHONE_PATTERN.test(row.phone)) errors.push({ col: t("dataimport.column.phone"), msg: t("dataimport.reason.phoneInvalid") });
+  if (rawDate && !row.dateOfBirth) errors.push({ col: t("dataimport.column.birthDate"), msg: t("dataimport.reason.dateUnknown") });
   return errors;
 }
 
@@ -223,12 +224,12 @@ export function readServiceRows(rows: Record<string, unknown>[]): { row: Service
 
 export function serviceRowErrors(row: ServiceRow, raw: { duration: string; price: string }): { col: string; msg: string }[] {
   const errors: { col: string; msg: string }[] = [];
-  if (!row.name) errors.push({ col: "nombre", msg: "Falta el nombre del servicio" });
+  if (!row.name) errors.push({ col: t("dataimport.column.name"), msg: t("dataimport.reason.serviceNameMissing") });
   if (!row.duration || row.duration < 5 || row.duration > 600) {
-    errors.push({ col: "duración", msg: raw.duration ? "Duración no reconocida (minutos)" : "Falta la duración" });
+    errors.push({ col: t("dataimport.column.duration"), msg: raw.duration ? t("dataimport.reason.durationUnknown") : t("dataimport.reason.durationMissing") });
   }
   if (row.price === undefined || row.price < 0) {
-    errors.push({ col: "precio", msg: raw.price ? "Precio no reconocido" : "Falta el precio" });
+    errors.push({ col: t("dataimport.column.price"), msg: raw.price ? t("dataimport.reason.priceUnknown") : t("dataimport.reason.priceMissing") });
   }
   return errors;
 }
