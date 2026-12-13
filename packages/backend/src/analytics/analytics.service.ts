@@ -40,6 +40,7 @@ import {
 import { timeOffBetween } from "../time-off/time-off-query";
 import { VISIT_ROW_ORDER, VISIT_ROW_SELECT } from "../appointments/visit-totals";
 import { REFUNDABLE_KINDS, centsLeft } from "../payments/refund-lines";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Every figure here is computed from the salon's own rows; the definitions
@@ -221,7 +222,7 @@ export class AnalyticsService {
         select: { professionalId: true, locationId: true, isPrimary: true },
       }),
     ]);
-    if (!location) throw new NotFoundException("Local no encontrado");
+    if (!location) throw new NotFoundException(t("analytics.error.locationNotFound"));
     return locationScopeOf(location, links, active.map((l) => l.id));
   }
 

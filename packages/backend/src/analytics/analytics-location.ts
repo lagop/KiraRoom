@@ -16,6 +16,7 @@
 
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import { LocationLink, homeLocations } from "../multi-location/consolidated-report";
+import { clientText as t } from "../translations/client-texts";
 
 export interface LocationScope {
   locationId: string;
@@ -84,7 +85,7 @@ export async function requestedLocationScope(
 ): Promise<LocationScope | undefined> {
   if (locationId === undefined || locationId === "") return undefined;
   if (typeof locationId !== "string" || !isLocationId(locationId)) {
-    throw new BadRequestException("El local no es válido.");
+    throw new BadRequestException(t("analytics.error.locationInvalid"));
   }
   if (!(await deps.hasLocationFilter(tenantId))) {
     throw new ForbiddenException({
