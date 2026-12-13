@@ -1,0 +1,844 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`till forms, message by message CashMovementDto 1`] = `
+[
+  "El importe debe ser mayor que 0.",
+  "El importe no es válido.",
+  "El importe va en céntimos: un número entero.",
+  "Elige si es una entrada o una salida de caja.",
+  "Indica el motivo.",
+  "reason must be shorter than or equal to 300 characters",
+]
+`;
+
+exports[`till forms, message by message CashSessionListQueryDto 1`] = `
+[
+  "Fecha no válida (AAAA-MM-DD).",
+  "limit must be an integer number",
+  "limit must not be greater than 100",
+  "limit must not be less than 1",
+  "page must be an integer number",
+  "page must not be less than 1",
+]
+`;
+
+exports[`till forms, message by message CloseCashSessionDto 1`] = `
+[
+  "El efectivo contado no es válido.",
+  "El efectivo contado no puede ser negativo.",
+  "El efectivo contado va en céntimos: un número entero.",
+  "breakdown must be an object",
+  "notes must be a string",
+  "notes must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`till forms, message by message CreatePosOrderDto 1`] = `
+[
+  "El código promocional admite 50 caracteres como mucho.",
+  "El código promocional no puede tener espacios.",
+  "El descuento es en porcentaje o un importe fijo.",
+  "El identificador de la venta no es válido.",
+  "El importe de la tarjeta regalo va en céntimos.",
+  "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+  "Una tarjeta regalo es de 1 € como mínimo.",
+  "Una tarjeta regalo es de 10.000 € como mucho.",
+  "amount must be an integer number",
+  "amount must not be greater than 100000000",
+  "amount must not be less than 0",
+  "appointmentIds must be an array",
+  "appointmentIds must contain no more than 50 elements",
+  "clientId must be a UUID",
+  "each value in appointmentIds must be a UUID",
+  "each value in nested property giftCards must be either object or array",
+  "each value in nested property items must be either object or array",
+  "each value in nested property payments must be either object or array",
+  "firstName must be a string",
+  "firstName must be shorter than or equal to 100 characters",
+  "firstName should not be empty",
+  "giftCards must be an array",
+  "giftCards must contain no more than 10 elements",
+  "items must be an array",
+  "items must contain no more than 100 elements",
+  "loyaltyRewardId must be a UUID",
+  "method must be one of the following values: card, cash, bank_transfer, bizum, wallet, gift_card",
+  "nested property clientInfo must be either object or array",
+  "nested property discount must be either object or array",
+  "notes must be a string",
+  "notes must be shorter than or equal to 5000 characters",
+  "payments must be an array",
+  "payments must contain at least 1 elements",
+  "payments must contain no more than 10 elements",
+  "productId must be a UUID",
+  "promotionCode must be a string",
+  "quantity must be an integer number",
+  "quantity must not be greater than 99",
+  "quantity must not be less than 1",
+  "serviceId must be a UUID",
+]
+`;
+
+exports[`till forms, message by message CreateProductCategoryDto 1`] = `
+[
+  "description must be a string",
+  "description must be shorter than or equal to 2000 characters",
+  "displayOrder must be an integer number",
+  "displayOrder must not be greater than 10000",
+  "displayOrder must not be less than 0",
+  "imageUrl must be a URL address",
+  "imageUrl must be shorter than or equal to 2000 characters",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "parentId must be a UUID",
+]
+`;
+
+exports[`till forms, message by message CreateProductDto 1`] = `
+[
+  "barcode must be a string",
+  "barcode must be shorter than or equal to 100 characters",
+  "category must be a string",
+  "category must be shorter than or equal to 200 characters",
+  "costPrice must be a number conforming to the specified constraints",
+  "costPrice must not be greater than 1000000",
+  "costPrice must not be less than 0",
+  "currency must be one of the following values: EUR",
+  "description must be a string",
+  "description must be shorter than or equal to 5000 characters",
+  "each value in images must be a URL address",
+  "each value in images must be shorter than or equal to 2000 characters",
+  "earnPoints must be a boolean value",
+  "imageUrl must be a URL address",
+  "imageUrl must be shorter than or equal to 2000 characters",
+  "images must be an array",
+  "images must contain no more than 20 elements",
+  "isActive must be a boolean value",
+  "isFeatured must be a boolean value",
+  "lowStockAlert must be an integer number",
+  "lowStockAlert must not be greater than 1000000",
+  "lowStockAlert must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "onlinePrice must be a number conforming to the specified constraints",
+  "onlinePrice must not be greater than 1000000",
+  "onlinePrice must not be less than 0",
+  "pointsEarned must be an integer number",
+  "pointsEarned must not be greater than 1000000",
+  "pointsEarned must not be less than 0",
+  "price must be a number conforming to the specified constraints",
+  "price must not be greater than 1000000",
+  "price must not be less than 0",
+  "quantity must be an integer number",
+  "quantity must not be greater than 1000000",
+  "quantity must not be less than 0",
+  "showOnline must be a boolean value",
+  "sku must be a string",
+  "sku must be shorter than or equal to 100 characters",
+  "subcategory must be a string",
+  "subcategory must be shorter than or equal to 200 characters",
+  "taxRate must be a number conforming to the specified constraints",
+  "taxRate must not be greater than 1",
+  "taxRate must not be less than 0",
+  "trackInventory must be a boolean value",
+]
+`;
+
+exports[`till forms, message by message InventoryAdjustmentBodyDto 1`] = `
+[
+  "productId must be a UUID",
+  "quantity must be an integer number",
+  "quantity must not be greater than 1000000",
+  "quantity must not be less than 0",
+  "reason must be a string",
+  "reason must be shorter than or equal to 500 characters",
+  "type must be one of the following values: restock, adjustment, transfer, damaged, expired",
+]
+`;
+
+exports[`till forms, message by message OpenCashSessionDto 1`] = `
+[
+  "El fondo de caja no es válido.",
+  "El fondo de caja no puede ser negativo.",
+  "El fondo de caja va en céntimos: un número entero.",
+  "notes must be a string",
+  "notes must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`till forms, message by message PosCartItemDto 1`] = `
+[
+  "El descuento es en porcentaje o un importe fijo.",
+  "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+  "appointmentId must be a UUID",
+  "nested property discount must be either object or array",
+  "productId must be a UUID",
+  "professionalId must be a UUID",
+  "quantity must be an integer number",
+  "quantity must not be greater than 99",
+  "quantity must not be less than 1",
+  "serviceId must be a UUID",
+]
+`;
+
+exports[`till forms, message by message PosClientInfoDto 1`] = `
+[
+  "email must be an email",
+  "email must be shorter than or equal to 254 characters",
+  "firstName must be a string",
+  "firstName must be shorter than or equal to 100 characters",
+  "firstName should not be empty",
+  "lastName must be a string",
+  "lastName must be shorter than or equal to 100 characters",
+  "phone must be a string",
+  "phone must be shorter than or equal to 30 characters",
+]
+`;
+
+exports[`till forms, message by message PosDiscountDto 1`] = `
+[
+  "El descuento es en porcentaje o un importe fijo.",
+  "El motivo del descuento admite 120 caracteres como mucho.",
+  "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+  "reason must be a string",
+]
+`;
+
+exports[`till forms, message by message PosGiftCardSaleDto 1`] = `
+[
+  "El email de quien recibe la tarjeta no es válido.",
+  "El importe de la tarjeta regalo va en céntimos.",
+  "Una tarjeta regalo es de 1 € como mínimo.",
+  "Una tarjeta regalo es de 10.000 € como mucho.",
+  "message must be a string",
+  "message must be shorter than or equal to 500 characters",
+  "recipientEmail must be shorter than or equal to 254 characters",
+  "recipientName must be a string",
+  "recipientName must be shorter than or equal to 120 characters",
+]
+`;
+
+exports[`till forms, message by message PosQuickSaleDto 1`] = `
+[
+  "El identificador de la venta no es válido.",
+  "Forma de pago no válida.",
+  "clientId must be a UUID",
+  "professionalId must be a UUID",
+  "serviceId must be a UUID",
+]
+`;
+
+exports[`till forms, message by message PosQuoteDto 1`] = `
+[
+  "El código promocional admite 50 caracteres como mucho.",
+  "El código promocional no puede tener espacios.",
+  "El descuento es en porcentaje o un importe fijo.",
+  "El importe de la tarjeta regalo va en céntimos.",
+  "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+  "Una tarjeta regalo es de 1 € como mínimo.",
+  "Una tarjeta regalo es de 10.000 € como mucho.",
+  "appointmentIds must be an array",
+  "appointmentIds must contain no more than 50 elements",
+  "clientId must be a UUID",
+  "each value in appointmentIds must be a UUID",
+  "each value in nested property giftCards must be either object or array",
+  "each value in nested property items must be either object or array",
+  "firstName must be a string",
+  "firstName must be shorter than or equal to 100 characters",
+  "firstName should not be empty",
+  "giftCards must be an array",
+  "giftCards must contain no more than 10 elements",
+  "items must be an array",
+  "items must contain no more than 100 elements",
+  "loyaltyRewardId must be a UUID",
+  "nested property clientInfo must be either object or array",
+  "nested property discount must be either object or array",
+  "notes must be a string",
+  "notes must be shorter than or equal to 5000 characters",
+  "productId must be a UUID",
+  "promotionCode must be a string",
+  "quantity must be an integer number",
+  "quantity must not be greater than 99",
+  "quantity must not be less than 1",
+  "serviceId must be a UUID",
+]
+`;
+
+exports[`till forms, message by message PosSettingsDto 1`] = `
+[
+  "El límite de descuento del personal es un porcentaje entero.",
+  "El límite de descuento del personal va de 0 a 100.",
+]
+`;
+
+exports[`till forms, message by message PosTenderDto 1`] = `
+[
+  "amount must be an integer number",
+  "amount must not be greater than 100000000",
+  "amount must not be less than 0",
+  "giftCardCode must be a string",
+  "giftCardCode must be shorter than or equal to 40 characters",
+  "method must be one of the following values: card, cash, bank_transfer, bizum, wallet, gift_card",
+]
+`;
+
+exports[`till forms, message by message UpdateProductDto 1`] = `
+[
+  "barcode must be a string",
+  "barcode must be shorter than or equal to 100 characters",
+  "category must be a string",
+  "category must be shorter than or equal to 200 characters",
+  "costPrice must be a number conforming to the specified constraints",
+  "costPrice must not be greater than 1000000",
+  "costPrice must not be less than 0",
+  "currency must be one of the following values: EUR",
+  "description must be a string",
+  "description must be shorter than or equal to 5000 characters",
+  "each value in images must be a URL address",
+  "each value in images must be shorter than or equal to 2000 characters",
+  "earnPoints must be a boolean value",
+  "imageUrl must be a URL address",
+  "imageUrl must be shorter than or equal to 2000 characters",
+  "images must be an array",
+  "images must contain no more than 20 elements",
+  "isActive must be a boolean value",
+  "isFeatured must be a boolean value",
+  "lowStockAlert must be an integer number",
+  "lowStockAlert must not be greater than 1000000",
+  "lowStockAlert must not be less than 0",
+  "name must be a string",
+  "name must be shorter than or equal to 200 characters",
+  "name should not be empty",
+  "onlinePrice must be a number conforming to the specified constraints",
+  "onlinePrice must not be greater than 1000000",
+  "onlinePrice must not be less than 0",
+  "pointsEarned must be an integer number",
+  "pointsEarned must not be greater than 1000000",
+  "pointsEarned must not be less than 0",
+  "price must be a number conforming to the specified constraints",
+  "price must not be greater than 1000000",
+  "price must not be less than 0",
+  "quantity must be an integer number",
+  "quantity must not be greater than 1000000",
+  "quantity must not be less than 0",
+  "showOnline must be a boolean value",
+  "sku must be a string",
+  "sku must be shorter than or equal to 100 characters",
+  "subcategory must be a string",
+  "subcategory must be shorter than or equal to 200 characters",
+  "taxRate must be a number conforming to the specified constraints",
+  "taxRate must not be greater than 1",
+  "taxRate must not be less than 0",
+  "trackInventory must be a boolean value",
+]
+`;
+
+exports[`till forms, message by message a discount's value, by its kind 1`] = `
+[
+  "El descuento es en porcentaje o un importe fijo.",
+  "El motivo del descuento admite 120 caracteres como mucho.",
+  "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+  "Un descuento fijo va en céntimos: un número entero, 0 o más.",
+  "reason must be a string",
+]
+`;
+
+exports[`till forms, message by message a promotion code 1`] = `
+[
+  "El código promocional admite 50 caracteres como mucho.",
+  "El código promocional no puede tener espacios.",
+  "El descuento es en porcentaje o un importe fijo.",
+  "El importe de la tarjeta regalo va en céntimos.",
+  "Un descuento en porcentaje va de 0 a 100 (hasta 2 decimales).",
+  "Una tarjeta regalo es de 1 € como mínimo.",
+  "Una tarjeta regalo es de 10.000 € como mucho.",
+  "appointmentIds must be an array",
+  "appointmentIds must contain no more than 50 elements",
+  "clientId must be a UUID",
+  "each value in appointmentIds must be a UUID",
+  "each value in nested property giftCards must be either object or array",
+  "each value in nested property items must be either object or array",
+  "firstName must be a string",
+  "firstName must be shorter than or equal to 100 characters",
+  "firstName should not be empty",
+  "giftCards must be an array",
+  "giftCards must contain no more than 10 elements",
+  "items must be an array",
+  "items must contain no more than 100 elements",
+  "loyaltyRewardId must be a UUID",
+  "nested property clientInfo must be either object or array",
+  "nested property discount must be either object or array",
+  "notes must be a string",
+  "notes must be shorter than or equal to 5000 characters",
+  "productId must be a UUID",
+  "promotionCode must be a string",
+  "quantity must be an integer number",
+  "quantity must not be greater than 99",
+  "quantity must not be less than 1",
+  "serviceId must be a UUID",
+]
+`;
+
+exports[`why a product or its stock is refused a product 1`] = `
+[
+  {
+    "error": "Conflict",
+    "message": "Ya tienes un producto con ese código (SKU).",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Ya tienes un producto con ese código (SKU).",
+    "statusCode": 409,
+  },
+  {
+    "error": "Not Found",
+    "message": "Producto no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Conflict",
+    "message": "Este producto tiene historial: desactívalo en lugar de borrarlo.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Not Found",
+    "message": "Categoría no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Pedido no encontrado",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why a product or its stock is refused its stock 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "No hay tantas unidades de Champú: quedan 2.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "El stock de este producto acaba de cambiar (una venta). Recarga y vuelve a intentarlo.",
+    "statusCode": 409,
+  },
+]
+`;
+
+exports[`why a sale is refused a discount on an appointment invoiced already 1`] = `
+[
+  {
+    "appointmentId": "a1",
+    "code": "APPOINTMENT_ALREADY_INVOICED",
+    "message": "Esta cita ya tiene su factura emitida: no se le puede aplicar un descuento en caja. Cóbrala sin descuento o emite una factura rectificativa.",
+  },
+  {
+    "appointmentId": "a1",
+    "code": "APPOINTMENT_INVOICE_CANCELLED",
+    "message": "La factura de esta cita (A000001) está anulada: no se le puede aplicar un descuento en caja. Cóbrala sin descuento.",
+  },
+  {
+    "appointmentId": "a1",
+    "code": "APPOINTMENT_INVOICE_NOT_CREDITABLE",
+    "message": "La factura de esta cita (A000001) ya está emitida y el descuento no cabe en una rectificativa: Solo quedan 2,00 € por rectificar de esta factura. Cóbrala sin descuento o con uno menor.",
+  },
+]
+`;
+
+exports[`why a sale is refused a payment the till cannot take 1`] = `
+[
+  {
+    "code": "CASH_SESSION_CLOSED",
+    "message": "La caja está cerrada: ábrela (Abrir caja) para cobrar en efectivo. Con tarjeta o Bizum puedes cobrar igualmente.",
+  },
+  {
+    "error": "Bad Request",
+    "message": "Para cobrar con la cartera elige a la clienta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Se puede pagar con una sola tarjeta regalo por ticket: cobra el resto con otra forma de pago.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una tarjeta regalo no se puede pagar con otra tarjeta regalo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Los puntos no están disponibles ahora mismo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El importe cobrado es menor que el total del ticket.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a sale is refused a promotion code 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "El código NOEXISTE no es de ninguna promoción del salón.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La promoción no descuenta nada en este ticket.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a sale is refused a sale over the simplified invoice's limit 1`] = `
+[
+  {
+    "kind": "full",
+    "problem": "Esta venta (3100,00 €) pasa de 3.000 €, el máximo de una factura simplificada. Para cobrarla hace falta una factura completa: elige a la clienta y añade su NIF en su ficha.",
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta venta (3100,00 €) pasa de 3.000 €, el máximo de una factura simplificada. Para cobrarla hace falta una factura completa: elige a la clienta y añade su NIF en su ficha.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a sale is refused a sale that stops while it is written 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Ahora mismo no se puede cobrar con tarjeta regalo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Sin stock suficiente de Champú: quedan 0.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a sale is refused a ticket or a sale that is not there, or not theirs 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Venta no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Forbidden",
+    "message": "Solo puedes ver los tickets de las ventas que has cobrado tú.",
+    "statusCode": 403,
+  },
+  {
+    "error": "Not Found",
+    "message": "Venta no encontrada",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why a sale is refused a ticket that cannot be priced 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "El ticket está vacío: añade un servicio, un producto, una cita o una tarjeta regalo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Cada línea del ticket es un servicio o un producto.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Cada línea del ticket es un servicio o un producto.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una cita se cobra en una línea de servicio, no de producto.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una línea cobra una cita que no está en este ticket.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Not Found",
+    "message": "Servicio no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Producto no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El servicio "Mechas antiguas" está desactivado. Actívalo en Servicios para poder venderlo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El producto "Tinte viejo" no está a la venta (desactivado).",
+    "statusCode": 400,
+  },
+  {
+    "error": "Not Found",
+    "message": "Profesional no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Forbidden",
+    "message": "Solo puedes anotarte a ti los servicios que vendes.",
+    "statusCode": 403,
+  },
+  {
+    "error": "Not Found",
+    "message": "Clienta no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Cita no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Los puntos no están disponibles ahora mismo.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a sale is refused gift cards the till cannot sell 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Ahora mismo no se pueden vender tarjetas regalo desde la caja.",
+    "statusCode": 400,
+  },
+  {
+    "code": "FEATURE_NOT_IN_PLAN",
+    "message": "Las tarjetas regalo están en el plan Pro y superiores.",
+    "upgradeUrl": "/dashboard/billing",
+  },
+]
+`;
+
+exports[`why a sale is refused someone else's appointment 1`] = `
+{
+  "error": "Forbidden",
+  "message": "Solo puedes cobrar tus propias citas.",
+  "statusCode": 403,
+}
+`;
+
+exports[`why the cash drawer refuses a report that is not there, or not theirs 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Caja no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Forbidden",
+    "message": "Solo puedes ver las cajas que has abierto o cerrado tú.",
+    "statusCode": 403,
+  },
+]
+`;
+
+exports[`why the cash drawer refuses closing it 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": ""3" no es una moneda ni un billete de euro.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El número de monedas o billetes debe ser un entero de 0 o más.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El desglose de monedas y billetes no suma el efectivo contado.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Not Found",
+    "message": "Caja no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "code": "CASH_SESSION_NOT_OPEN",
+    "message": "Esta caja ya está cerrada. Recarga la página para ver la caja actual.",
+  },
+]
+`;
+
+exports[`why the cash drawer refuses money in and out 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Indica el motivo.",
+    "statusCode": 400,
+  },
+  {
+    "code": "CASH_SESSION_NOT_OPEN",
+    "message": "Esta caja ya está cerrada. Recarga la página para ver la caja actual.",
+  },
+  {
+    "code": "CASH_SESSION_NOT_OPEN",
+    "message": "Esta caja ya está cerrada. Recarga la página para ver la caja actual.",
+  },
+  {
+    "error": "Bad Request",
+    "message": "En la caja debería haber 10,00 €: no se puede sacar más.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why the cash drawer refuses opening it twice 1`] = `
+{
+  "code": "CASH_SESSION_ALREADY_OPEN",
+  "message": "Ya hay una caja abierta. Recarga la página para verla.",
+}
+`;
+
+exports[`why the till refuses a count by coins and notes 1`] = `
+[
+  "threw: "3" no es una moneda ni un billete de euro.",
+  "threw: El número de monedas o billetes debe ser un entero de 0 o más.",
+  "threw: El número de monedas o billetes debe ser un entero de 0 o más.",
+  "threw: El desglose de monedas y billetes no suma el efectivo contado.",
+  {
+    "5000": 1,
+  },
+]
+`;
+
+exports[`why the till refuses a discount 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "El descuento no puede ser negativo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Un descuento en porcentaje va de 0 a 100.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Un descuento fijo va en céntimos enteros.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El descuento (40,01 €) supera el importe de la línea (40,00 €).",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Tipo de descuento desconocido.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El descuento (5,01 €) supera el importe del ticket (5,00 €).",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El descuento (2469,13 €) supera el importe de la línea (2469,12 €).",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why the till refuses a loyalty gift with no stock 1`] = `
+{
+  "error": "Bad Request",
+  "message": "No queda stock de Champú para el regalo de fidelidad: elige otra recompensa o repón el producto.",
+  "statusCode": 400,
+}
+`;
+
+exports[`why the till refuses cash with the drawer closed 1`] = `
+{
+  "code": "CASH_SESSION_CLOSED",
+  "message": "La caja está cerrada: ábrela (Abrir caja) para cobrar en efectivo. Con tarjeta o Bizum puedes cobrar igualmente.",
+}
+`;
+
+exports[`why the till refuses what the client hands over 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Escribe el código de la tarjeta regalo con la que paga la clienta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Los puntos se canjean eligiendo una recompensa, no como forma de pago.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El importe cobrado es menor que el total del ticket.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Con tarjeta, transferencia, Bizum, cartera o tarjeta regalo se cobra exactamente lo que falta: solo el efectivo puede ser mayor (se devuelve el cambio).",
+    "statusCode": 400,
+  },
+  {
+    "change": 200,
+    "tenders": [
+      {
+        "amount": 1000,
+        "method": "bizum",
+      },
+    ],
+  },
+]
+`;
+
+exports[`why the till refuses who may give a discount 1`] = `
+[
+  {
+    "error": "Forbidden",
+    "message": "Solo la propietaria o un encargado pueden aplicar descuentos en caja.",
+    "statusCode": 403,
+  },
+  {
+    "error": "Forbidden",
+    "message": "Tu límite de descuento es del 10 % por línea. Para descontar más, pide a un encargado que lo aplique.",
+    "statusCode": 403,
+  },
+  {
+    "error": "Forbidden",
+    "message": "Tu límite de descuento es del 25 % por línea. Para descontar más, pide a un encargado que lo aplique.",
+    "statusCode": 403,
+  },
+  undefined,
+  undefined,
+]
+`;
