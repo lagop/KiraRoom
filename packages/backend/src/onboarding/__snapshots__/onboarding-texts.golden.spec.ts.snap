@@ -1,0 +1,587 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`the link to stop KiraRoom's tips one that is not valid 1`] = `
+[
+  [
+    "opening it",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "confirming it",
+    {
+      "error": "Not Found",
+      "message": "Enlace no válido",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`the wizard's forms, message by message BookingLinkSharedDto 1`] = `
+[
+  "Acción no válida.",
+]
+`;
+
+exports[`the wizard's forms, message by message SubmitOnboardingWizardDto 1`] = `
+[
+  "Cada servicio tiene que durar al menos 5 minutos.",
+  "Cada tramo del horario necesita día, hora de inicio y hora de fin.",
+  "El horario admite como máximo 21 tramos (tres por día).",
+  "El horario debe ser una lista de tramos.",
+  "El nombre de la clienta de prueba no es válido.",
+  "El nombre de la clienta es demasiado largo.",
+  "El nombre del servicio es demasiado largo (máximo 200 caracteres).",
+  "El nombre del servicio es demasiado largo.",
+  "El nombre del servicio no es válido.",
+  "El precio es demasiado alto.",
+  "El precio no puede ser negativo.",
+  "El precio tiene que ser un importe con 2 decimales como máximo.",
+  "Elige el servicio de la cita de prueba.",
+  "Escribe el nombre de cada servicio.",
+  "Escribe un nombre para la clienta de prueba.",
+  "La duración de cada servicio tiene que ser un número entero de minutos.",
+  "La fecha de la cita de prueba no es válida.",
+  "La hora de la cita de prueba no es válida (HH:MM).",
+  "La lista de servicios no es válida.",
+  "Puedes añadir hasta 50 servicios a la vez.",
+  "Un servicio no puede durar más de 24 horas.",
+  "each value in nested property services must be either object or array",
+  "nested property firstAppointment must be either object or array",
+  "nested property workingHours must be either object or array",
+]
+`;
+
+exports[`the wizard's forms, message by message WizardFirstAppointmentDto 1`] = `
+[
+  "El nombre de la clienta de prueba no es válido.",
+  "El nombre de la clienta es demasiado largo.",
+  "El nombre del servicio es demasiado largo.",
+  "Elige el servicio de la cita de prueba.",
+  "Escribe un nombre para la clienta de prueba.",
+  "La fecha de la cita de prueba no es válida.",
+  "La hora de la cita de prueba no es válida (HH:MM).",
+]
+`;
+
+exports[`the wizard's forms, message by message WizardServiceDto 1`] = `
+[
+  "Cada servicio tiene que durar al menos 5 minutos.",
+  "El nombre del servicio es demasiado largo (máximo 200 caracteres).",
+  "El nombre del servicio no es válido.",
+  "El precio es demasiado alto.",
+  "El precio no puede ser negativo.",
+  "El precio tiene que ser un importe con 2 decimales como máximo.",
+  "Escribe el nombre de cada servicio.",
+  "La descripción es demasiado larga (máximo 2.000 caracteres).",
+  "La descripción no es válida.",
+  "La duración de cada servicio tiene que ser un número entero de minutos.",
+  "Un servicio no puede durar más de 24 horas.",
+]
+`;
+
+exports[`the wizard's forms, message by message WizardWorkingWeekDto 1`] = `
+[
+  "close must match /^([01]\\d|2[0-3]):[0-5]\\d$/ regular expression",
+  "nested property fri must be either object or array",
+  "nested property mon must be either object or array",
+  "nested property sat must be either object or array",
+  "nested property sun must be either object or array",
+  "nested property thu must be either object or array",
+  "nested property tue must be either object or array",
+  "nested property wed must be either object or array",
+  "open must match /^([01]\\d|2[0-3]):[0-5]\\d$/ regular expression",
+]
+`;
+
+exports[`the wizard's forms, message by message a service, field by field 1`] = `
+[
+  [
+    "no name",
+    [
+      "Escribe el nombre de cada servicio.",
+    ],
+  ],
+  [
+    "a name that is not text",
+    [
+      "El nombre del servicio es demasiado largo (máximo 200 caracteres).",
+      "El nombre del servicio no es válido.",
+    ],
+  ],
+  [
+    "a name too long",
+    [
+      "El nombre del servicio es demasiado largo (máximo 200 caracteres).",
+    ],
+  ],
+  [
+    "a duration that is not a number",
+    [
+      "Cada servicio tiene que durar al menos 5 minutos.",
+      "La duración de cada servicio tiene que ser un número entero de minutos.",
+      "Un servicio no puede durar más de 24 horas.",
+    ],
+  ],
+  [
+    "a duration with decimals",
+    [
+      "La duración de cada servicio tiene que ser un número entero de minutos.",
+    ],
+  ],
+  [
+    "a duration too short",
+    [
+      "Cada servicio tiene que durar al menos 5 minutos.",
+    ],
+  ],
+  [
+    "a duration too long",
+    [
+      "Un servicio no puede durar más de 24 horas.",
+    ],
+  ],
+  [
+    "a price that is not a number",
+    [
+      "El precio es demasiado alto.",
+      "El precio no puede ser negativo.",
+      "El precio tiene que ser un importe con 2 decimales como máximo.",
+    ],
+  ],
+  [
+    "a price with three decimals",
+    [
+      "El precio tiene que ser un importe con 2 decimales como máximo.",
+    ],
+  ],
+  [
+    "a negative price",
+    [
+      "El precio no puede ser negativo.",
+    ],
+  ],
+  [
+    "a price too high",
+    [
+      "El precio es demasiado alto.",
+    ],
+  ],
+  [
+    "a description that is not text",
+    [
+      "La descripción es demasiado larga (máximo 2.000 caracteres).",
+      "La descripción no es válida.",
+    ],
+  ],
+  [
+    "a description too long",
+    [
+      "La descripción es demasiado larga (máximo 2.000 caracteres).",
+    ],
+  ],
+  [
+    "numbers sent as text",
+    [],
+  ],
+  [
+    "nothing wrong",
+    [],
+  ],
+]
+`;
+
+exports[`the wizard's forms, message by message the list of services 1`] = `
+[
+  [
+    "not a list",
+    [
+      "La lista de servicios no es válida.",
+      "Puedes añadir hasta 50 servicios a la vez.",
+      "each value in nested property services must be either object or array",
+    ],
+  ],
+  [
+    "too many",
+    [
+      "Puedes añadir hasta 50 servicios a la vez.",
+    ],
+  ],
+  [
+    "fifty",
+    [],
+  ],
+]
+`;
+
+exports[`the wizard's forms, message by message the salon's week 1`] = `
+[
+  [
+    "not a list",
+    [
+      "El horario debe ser una lista de tramos.",
+    ],
+  ],
+  [
+    "a day in Spanish",
+    [
+      ""lunes" no es un día de la semana válido.",
+    ],
+  ],
+  [
+    "an hour that is not one",
+    [
+      "La hora "9h" no es válida: usa el formato HH:MM.",
+    ],
+  ],
+  [
+    "ends before it starts",
+    [
+      "El tramo del sábado termina (09:00) antes de empezar (14:00).",
+    ],
+  ],
+  [
+    "two shifts that overlap",
+    [
+      "Los tramos del miércoles se solapan (09:00–14:00 y 13:00–20:00).",
+    ],
+  ],
+  [
+    "the old format, an hour that is not one",
+    [
+      "open must match /^([01]\\d|2[0-3]):[0-5]\\d$/ regular expression",
+    ],
+  ],
+  [
+    "nothing wrong",
+    [],
+  ],
+]
+`;
+
+exports[`the wizard's forms, message by message the test booking, field by field 1`] = `
+[
+  [
+    "no client name",
+    [
+      "Escribe un nombre para la clienta de prueba.",
+    ],
+  ],
+  [
+    "a client name that is not text",
+    [
+      "El nombre de la clienta de prueba no es válido.",
+      "El nombre de la clienta es demasiado largo.",
+    ],
+  ],
+  [
+    "a client name too long",
+    [
+      "El nombre de la clienta es demasiado largo.",
+    ],
+  ],
+  [
+    "no service",
+    [
+      "Elige el servicio de la cita de prueba.",
+    ],
+  ],
+  [
+    "a service that is not text",
+    [
+      "El nombre del servicio es demasiado largo.",
+      "Elige el servicio de la cita de prueba.",
+    ],
+  ],
+  [
+    "a service name too long",
+    [
+      "El nombre del servicio es demasiado largo.",
+    ],
+  ],
+  [
+    "a date that is not one",
+    [
+      "La fecha de la cita de prueba no es válida.",
+    ],
+  ],
+  [
+    "no date",
+    [
+      "La fecha de la cita de prueba no es válida.",
+    ],
+  ],
+  [
+    "an hour that is not one",
+    [
+      "La hora de la cita de prueba no es válida (HH:MM).",
+    ],
+  ],
+  [
+    "an hour past 23:59",
+    [
+      "La hora de la cita de prueba no es válida (HH:MM).",
+    ],
+  ],
+  [
+    "nothing wrong",
+    [],
+  ],
+]
+`;
+
+exports[`the wizard's forms, message by message what was taken from Compartir 1`] = `
+[
+  [
+    "Acción no válida.",
+  ],
+  [
+    "Acción no válida.",
+  ],
+  [],
+  [],
+]
+`;
+
+exports[`what the wizard writes that stays in the code the example services it offers 1`] = `
+[
+  {
+    "durationMinutes": 30,
+    "name": "Corte de cabello",
+    "price": 18,
+  },
+  {
+    "durationMinutes": 90,
+    "name": "Tinte / Coloración",
+    "price": 55,
+  },
+  {
+    "durationMinutes": 45,
+    "name": "Peinado",
+    "price": 30,
+  },
+  {
+    "durationMinutes": 45,
+    "name": "Manicura",
+    "price": 25,
+  },
+  {
+    "durationMinutes": 60,
+    "name": "Pedicura",
+    "price": 35,
+  },
+  {
+    "durationMinutes": 60,
+    "name": "Tratamiento facial",
+    "price": 55,
+  },
+  {
+    "durationMinutes": 30,
+    "name": "Depilación",
+    "price": 20,
+  },
+  {
+    "durationMinutes": 45,
+    "name": "Maquillaje",
+    "price": 40,
+  },
+]
+`;
+
+exports[`what the wizard writes that stays in the code the test booking and its client, as stored 1`] = `
+[
+  [
+    "client",
+    {
+      "firstName": "Lucía",
+      "lastName": "Ejemplo",
+    },
+  ],
+  [
+    "appointment",
+    {
+      "notes": "Cita de prueba del configurador: se borra sola mañana si no se cobra ni se factura.",
+      "status": "confirmed",
+    },
+  ],
+]
+`;
+
+exports[`why the wizard refuses what was sent a salon that is not there 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Tenant not found",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Tenant not found",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why the wizard refuses what was sent a test booking in the past, or on top of another appointment 1`] = `
+[
+  [
+    "yesterday",
+    {
+      "error": "Bad Request",
+      "message": "La cita de prueba tiene que ser a partir de ahora: elige otra fecha u hora.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "today, an hour already gone",
+    {
+      "error": "Bad Request",
+      "message": "La cita de prueba tiene que ser a partir de ahora: elige otra fecha u hora.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "on top of one that starts before",
+    {
+      "error": "Bad Request",
+      "message": "Carmen Sánchez ya tiene una cita a las 10:00 ese día. Elige otra hora para la cita de prueba.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "on top of one that starts during it",
+    {
+      "error": "Bad Request",
+      "message": "Carmen Sánchez ya tiene una cita a las 11:00 ese día. Elige otra hora para la cita de prueba.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "on top of one at a single-digit hour",
+    {
+      "error": "Bad Request",
+      "message": "Carmen Sánchez ya tiene una cita a las 9:50 ese día. Elige otra hora para la cita de prueba.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a professional with no last name",
+    {
+      "error": "Bad Request",
+      "message": "Carmen ya tiene una cita a las 10:30 ese día. Elige otra hora para la cita de prueba.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a professional whose name has signs",
+    {
+      "error": "Bad Request",
+      "message": "{name} & <b> ya tiene una cita a las 10:30 ese día. Elige otra hora para la cita de prueba.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "touching another: nothing wrong",
+    "nothing refused",
+  ],
+  [
+    "nobody to do it: nothing refused",
+    "nothing refused",
+  ],
+  [
+    "a service the salon does not have: nothing refused",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why the wizard refuses what was sent a week that cannot be stored 1`] = `
+[
+  [
+    "a day that closes before it opens",
+    {
+      "error": "Bad Request",
+      "message": "El tramo del lunes termina (09:00) antes de empezar (18:00).",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "two shifts that overlap",
+    {
+      "error": "Bad Request",
+      "message": "Los tramos del domingo se solapan (09:00–14:00 y 13:30–20:00).",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an hour that is not one",
+    {
+      "error": "Bad Request",
+      "message": "La hora "nueve" no es válida: usa el formato HH:MM.",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why the wizard refuses what was sent skipping a step 1`] = `
+[
+  [
+    "a step that does not exist",
+    {
+      "error": "Not Found",
+      "message": "Unknown step nada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "a mandatory step",
+    {
+      "error": "Bad Request",
+      "message": "Step service_create is required and cannot be skipped",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why the wizard refuses what was sent the date and hour of the test booking 1`] = `
+[
+  [
+    "a date that is not one",
+    {
+      "error": "Bad Request",
+      "message": "Fecha u hora de la primera cita no válidas",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no date",
+    {
+      "error": "Bad Request",
+      "message": "Fecha u hora de la primera cita no válidas",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an hour that is not one",
+    {
+      "error": "Bad Request",
+      "message": "Fecha u hora de la primera cita no válidas",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no hour",
+    {
+      "error": "Bad Request",
+      "message": "Fecha u hora de la primera cita no válidas",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
