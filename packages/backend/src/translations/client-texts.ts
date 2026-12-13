@@ -11,6 +11,11 @@ import esPos from "./locales/pos.es.json";
 import esEmailcampaign from "./locales/emailcampaign.es.json";
 import esWaitlist from "./locales/waitlist.es.json";
 import esTimeoff from "./locales/timeoff.es.json";
+import esLoyalty from "./locales/loyalty.es.json";
+import esGiftcard from "./locales/giftcard.es.json";
+import esPromotion from "./locales/promotion.es.json";
+import esCommission from "./locales/commission.es.json";
+import esReview from "./locales/review.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -50,6 +55,16 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // why a notice did not go out.
   // timeoff.es.json, under `timeoff.`: what time off and closures answer with,
   // the reasons a booking is refused because of them included.
+  // loyalty.es.json, under `loyalty.`: what the loyalty programme, its rewards,
+  // its levels and a redemption at the till answer with.
+  // giftcard.es.json, under `giftcard.`: what issuing, selling, redeeming and
+  // refunding a gift card answer with.
+  // promotion.es.json, under `promotion.`: what a promotion answers with, the
+  // reasons a code cannot be used at the till included.
+  // commission.es.json, under `commission.`: what commissions, their payouts
+  // and their reports answer with.
+  // review.es.json, under `review.`: what reviews answer with (the public
+  // review link included) and the reasons a review can be rejected for.
   es: {
     ...esClient,
     owner: esOwner,
@@ -63,6 +78,11 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     emailcampaign: esEmailcampaign,
     waitlist: esWaitlist,
     timeoff: esTimeoff,
+    loyalty: esLoyalty,
+    giftcard: esGiftcard,
+    promotion: esPromotion,
+    commission: esCommission,
+    review: esReview,
   },
 };
 

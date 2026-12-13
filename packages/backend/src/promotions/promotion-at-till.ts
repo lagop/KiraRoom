@@ -4,6 +4,7 @@ import { salonInstant } from "../appointments/salon-time";
 import { addDays } from "../analytics/analytics-metrics";
 import { discountCents } from "../pos/pos-discounts";
 import { loyaltyShares } from "../pos/pos-ticket";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * A promotion code applied at the till (POS). The till is the only place a
@@ -106,14 +107,14 @@ export function promotionWindow(
 
 /** Why the code cannot be used now, in Spanish (null: it can). The per-client limit is checked with the client. */
 export function promotionProblem(p: TillPromotion, now: Date, timeZone: string): string | null {
-  if (p.archivedAt || !p.isActive) return "La promoción ya no está activa.";
+  if (p.archivedAt || !p.isActive) return t("promotion.reason.notActive");
   if (p.type !== "PERCENTAGE" && p.type !== "FIXED") {
-    return "Esta promoción no se puede aplicar en caja: solo las de porcentaje o importe fijo.";
+    return t("promotion.reason.notForTill");
   }
   const { from, until } = promotionWindow(p, timeZone);
-  if (now < from) return "La promoción todavía no ha empezado.";
-  if (until && now >= until) return "La promoción ha terminado.";
-  if (p.maxUses != null && p.usedCount >= p.maxUses) return "La promoción ya ha llegado a su máximo de usos.";
+  if (now < from) return t("promotion.reason.notStarted");
+  if (until && now >= until) return t("promotion.reason.ended");
+  if (p.maxUses != null && p.usedCount >= p.maxUses) return t("promotion.reason.maxUsesReached");
   return null;
 }
 
@@ -170,15 +171,15 @@ export function promotionOnLines(
   const minCents = Math.round(Number(p.minOrderValue ?? 0) * 100);
   if (minCents > 0 && orderCents < minCents) {
     throw new BadRequestException(
-      `El importe mínimo para usar la promoción es ${euros(minCents)} y el ticket suma ${euros(Math.max(0, orderCents))}.`,
+      t("promotion.error.belowMinimumOrder", { minimum: euros(minCents), total: euros(Math.max(0, orderCents)) }),
     );
   }
   const eligible = lines.map((l, i) => ({ l, i })).filter(({ l }) => l.netCents > 0 && promotionAppliesTo(p, l));
   if (eligible.length === 0) {
     throw new BadRequestException(
       isRestricted(p)
-        ? "La promoción solo vale para algunos servicios y no hay ninguno de ellos en este ticket."
-        : "No hay nada en el ticket a lo que aplicar la promoción.",
+        ? t("promotion.error.noneOfItsServices")
+        : t("promotion.error.nothingToApplyTo"),
     );
   }
   const baseCents = eligible.reduce((s, { l }) => s + l.netCents, 0);
@@ -200,11 +201,11 @@ type Tx = Prisma.TransactionClient | any;
 export async function assertClientMayUse(db: Tx, p: TillPromotion, clientId: string | null | undefined): Promise<void> {
   if (!p.maxUsesPerClient) return;
   if (!clientId) {
-    throw new BadRequestException("Esta promoción tiene un límite de usos por clienta: elige a la clienta para aplicarla.");
+    throw new BadRequestException(t("promotion.error.perClientNeedsClient"));
   }
   const used = await db.promotionUsage.count({ where: { promotionId: p.id, clientId, releasedAt: null } });
   if (used >= p.maxUsesPerClient) {
-    throw new BadRequestException("Esta clienta ya ha usado la promoción las veces permitidas.");
+    throw new BadRequestException(t("promotion.error.perClientUsedUp"));
   }
 }
 
@@ -241,10 +242,10 @@ export async function claimPromotionIn(
     throw new ConflictException({
       code: "PROMOTION_NOT_AVAILABLE",
       message: full
-        ? "La promoción acaba de llegar a su máximo de usos: cobra sin ella."
+        ? t("promotion.error.justReachedMaxUses")
         : now && (!now.isActive || now.archivedAt)
-          ? "La promoción ya no está activa: cobra sin ella."
-          : "La promoción acaba de cambiar. Vuelve a aplicar el código.",
+          ? t("promotion.error.justSwitchedOff")
+          : t("promotion.error.justChanged"),
     });
   }
   await assertClientMayUse(tx, p, args.clientId);

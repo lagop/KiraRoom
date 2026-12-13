@@ -19,6 +19,7 @@ import { lockProfessionalCommissions } from "./commission-lock";
 import { CommissionBase, CommissionTerms, commissionTermsOf } from "./commission-terms";
 import { salonToday } from "../analytics/analytics-metrics";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
+import { clientText as t } from "../translations/client-texts";
 
 /** The Prisma client or a transaction on it. */
 type Db = any;
@@ -499,11 +500,11 @@ export class CommissionsService {
     });
 
     if (!professional) {
-      throw new NotFoundException("Profesional no encontrado");
+      throw new NotFoundException(t("commission.error.professionalNotFound"));
     }
 
     const day = upTo === undefined || upTo === null || upTo === "" ? null : periodDay(upTo);
-    if (upTo && !day) throw new BadRequestException("Indica la fecha «Pagar hasta» como AAAA-MM-DD.");
+    if (upTo && !day) throw new BadRequestException(t("commission.error.payUpToInvalid"));
     const timeZone = await this.salonTimeZone(tenantId);
     const cutoff = this.upTo(timeZone, now, day);
     const month = this.monthToDate(timeZone, now);
@@ -587,7 +588,7 @@ export class CommissionsService {
       where: { id: professionalId, tenantId },
     });
     if (!professional) {
-      throw new NotFoundException("Profesional no encontrado");
+      throw new NotFoundException(t("commission.error.professionalNotFound"));
     }
 
     const timeZone = await this.salonTimeZone(tenantId);
@@ -616,8 +617,7 @@ export class CommissionsService {
           Math.abs(pending.total - Number(dto.expectedAmount)) > 0.005
         ) {
           throw new ConflictException(
-            `Lo pendiente ha cambiado desde que abriste el aviso: ahora es ${eurosFromCents(pending.total)}. ` +
-              "No se ha pagado nada. Revísalo y vuelve a pagar.",
+            t("commission.error.pendingChangedSinceShown", { amount: eurosFromCents(pending.total) }),
           );
         }
 
@@ -679,7 +679,7 @@ export class CommissionsService {
         if (count !== pending.entries.length) {
           // Someone else paid or changed an item meanwhile: all of it is rolled back.
           throw new ConflictException(
-            "Lo pendiente ha cambiado mientras se pagaba. No se ha pagado nada. Recarga y vuelve a pagar.",
+            t("commission.error.pendingChangedWhilePaying"),
           );
         }
 
@@ -733,13 +733,13 @@ export class CommissionsService {
   ): Promise<{ payoutId: string; professionalId: string; amountCents: number; itemCount: number }> {
     const model = (this.prisma as any).commissionPayout;
     const found = model?.findFirst ? await model.findFirst({ where: { id: payoutId, tenantId } }) : null;
-    if (!found) throw new NotFoundException("Pago no encontrado");
+    if (!found) throw new NotFoundException(t("commission.error.payoutNotFound"));
 
     return this.prisma.$transaction(
       async (tx: Db) => {
         await lockProfessionalCommissions(tx, tenantId, [found.professionalId]);
         const payout = await tx.commissionPayout.findFirst({ where: { id: payoutId, tenantId } });
-        if (!payout || payout.undoneAt) throw new ConflictException("Este pago ya se ha deshecho.");
+        if (!payout || payout.undoneAt) throw new ConflictException(t("commission.error.payoutAlreadyUndone"));
         const latest = await tx.commissionPayout.findFirst({
           where: { tenantId, professionalId: payout.professionalId, undoneAt: null },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -747,7 +747,7 @@ export class CommissionsService {
         });
         if (latest?.id !== payout.id) {
           throw new ConflictException(
-            "Solo se puede deshacer el último pago de cada profesional. Deshaz primero los posteriores.",
+            t("commission.error.onlyLatestPayout"),
           );
         }
 
@@ -950,7 +950,7 @@ export class CommissionsService {
   private periodOf(startDate: Date | string, endDate: Date | string): { start: string; end: string } {
     const start = periodDay(startDate);
     const end = periodDay(endDate);
-    if (!start || !end) throw new BadRequestException("Indica las fechas de inicio y fin del periodo (AAAA-MM-DD).");
+    if (!start || !end) throw new BadRequestException(t("commission.error.periodDatesRequired"));
     return start <= end ? { start, end } : { start: end, end: start };
   }
 
@@ -1194,7 +1194,7 @@ export class CommissionsService {
     totals: { sales: number; earned: number; adjustments: number; net: number; paid: number };
   }> {
     const professional: any = await this.prisma.professional.findFirst({ where: { id: professionalId, tenantId } });
-    if (!professional) throw new NotFoundException("Profesional no encontrado");
+    if (!professional) throw new NotFoundException(t("commission.error.professionalNotFound"));
     const period = this.periodOf(startDate, endDate);
     const range = commissionPeriodFilters(period.start, period.end, await this.salonTimeZone(tenantId));
     const terms = await commissionTermsOf(this.prisma, tenantId);

@@ -1,0 +1,31 @@
+{
+  "form": {
+    "discountBoth": "Un descuento es un porcentaje o un importe fijo, no los dos.",
+    "discountNeither": "Indica el descuento: un porcentaje o un importe fijo mayor que 0."
+  },
+  "error": {
+    "programNotConfigured": "El salón aún no ha configurado su programa de fidelización",
+    "redeemedAboveLimit": "Ya se ha canjeado {count} veces: el límite no puede ser menor.",
+    "rewardNotFound": "Recompensa no encontrada",
+    "productRequired": "Elige el producto que regala la recompensa",
+    "productNotOwn": "Ese producto no es de este salón",
+    "serviceRequired": "Elige el servicio que regala la recompensa",
+    "serviceNotOwn": "Ese servicio no es de este salón",
+    "tierNameTaken": "Ya hay un nivel llamado «{name}». Elige otro nombre.",
+    "tierNotFound": "Nivel no encontrado",
+    "programInactive": "El programa de fidelización no está activo",
+    "clientNotFound": "Cliente no encontrado",
+    "memberNotFound": "Socio no encontrado",
+    "rewardUnavailable": "Esta recompensa ya no está disponible",
+    "clientRequired": "Elige el cliente para canjear sus puntos",
+    "notMember": "El cliente no es socio del programa de fidelización",
+    "rewardNotFoundOrOff": "Recompensa no encontrada o desactivada",
+    "negativeBalance": "Tiene un saldo de puntos negativo ({points}): no puede canjear hasta recuperarlo con sus próximas visitas",
+    "rewardExpired": "Esta recompensa ha caducado",
+    "belowMinimum": "Hacen falta al menos {min} puntos para canjear (tiene {points})",
+    "notEnoughForReward": "Puntos insuficientes: la recompensa cuesta {cost} y tiene {points}",
+    "freeServiceNotInTicket": "\"{name}\" regala un servicio que no está en el ticket",
+    "notEnoughPointsBalance": "Puntos insuficientes (tiene {balance})",
+    "notEnoughPoints": "Puntos insuficientes"
+  }
+}

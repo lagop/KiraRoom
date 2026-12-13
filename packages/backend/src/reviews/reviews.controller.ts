@@ -33,6 +33,7 @@ import { Public } from "../auth/decorators/public.decorator";
 import { ReviewsService } from "./reviews.service";
 import { Roles, SALON_MANAGERS } from "../auth/decorators/roles.decorator";
 import { REVIEW_REJECTION_REASONS } from "./review-rules";
+import { clientText as t } from "../translations/client-texts";
 
 interface AuthedRequest extends Request {
   user: { id: string; tenantId: string; role: string };
@@ -45,7 +46,7 @@ export class ModerateReviewDto {
   /** Required to reject or hide: one of REVIEW_REJECTION_REASONS (review-rules.ts). */
   @ValidateIf((o) => o.action === "reject")
   @IsIn([...REVIEW_REJECTION_REASONS], {
-    message: "Elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada",
+    message: t("review.form.rejectReason"),
   })
   reason?: string;
 }
@@ -104,7 +105,7 @@ export class ReviewsController {
     @Query("professionalId") professionalId?: string,
     @Query("status") status?: string,
   ) {
-    if (status && !STATUSES.includes(status)) throw new BadRequestException("status no válido");
+    if (status && !STATUSES.includes(status)) throw new BadRequestException(t("review.error.statusInvalid"));
     const stars = rating ? Number(rating) : undefined;
     return this.service.listForTenant(req.user.tenantId, {
       rating: stars && stars >= 1 && stars <= 5 ? stars : undefined,

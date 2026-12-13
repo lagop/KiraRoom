@@ -1,0 +1,17 @@
+{
+  "form": {
+    "upToInvalid": "Indica la fecha como AAAA-MM-DD.",
+    "startDateInvalid": "Indica la fecha de inicio como AAAA-MM-DD.",
+    "endDateInvalid": "Indica la fecha de fin como AAAA-MM-DD."
+  },
+  "error": {
+    "professionalNotFound": "Profesional no encontrado",
+    "payUpToInvalid": "Indica la fecha «Pagar hasta» como AAAA-MM-DD.",
+    "pendingChangedSinceShown": "Lo pendiente ha cambiado desde que abriste el aviso: ahora es {amount}. No se ha pagado nada. Revísalo y vuelve a pagar.",
+    "pendingChangedWhilePaying": "Lo pendiente ha cambiado mientras se pagaba. No se ha pagado nada. Recarga y vuelve a pagar.",
+    "payoutNotFound": "Pago no encontrado",
+    "payoutAlreadyUndone": "Este pago ya se ha deshecho.",
+    "onlyLatestPayout": "Solo se puede deshacer el último pago de cada profesional. Deshaz primero los posteriores.",
+    "periodDatesRequired": "Indica las fechas de inicio y fin del periodo (AAAA-MM-DD)."
+  }
+}

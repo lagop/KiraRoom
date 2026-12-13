@@ -35,6 +35,7 @@ import {
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { publicNameOf } from "../public-site/public-professional";
 import { MARKETING_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
+import { clientText as t } from "../translations/client-texts";
 
 /** The add-on that pays for automatic review requests. */
 export const REVIEW_ADDON_KEY = "google_reviews_auto" as const;
@@ -259,13 +260,13 @@ export class ReviewsService {
     actor: ReviewModerator,
   ) {
     const r = await this.prisma.review.findFirst({ where: { id, tenantId } });
-    if (!r) throw new NotFoundException("Reseña no encontrada");
+    if (!r) throw new NotFoundException(t("review.error.notFound"));
     if (r.status === ReviewStatus.pending) {
-      throw new BadRequestException("La clienta todavía no ha respondido");
+      throw new BadRequestException(t("review.error.notAnsweredYet"));
     }
     if (action === "reject" && !isRejectionReason(reason)) {
       throw new BadRequestException(
-        "Para rechazar u ocultar una reseña elige el motivo: insultos o contenido ofensivo, datos personales, no habla del servicio, o spam o duplicada.",
+        t("review.error.rejectReasonRequired"),
       );
     }
     const updated = await this.prisma.review.update({
@@ -334,7 +335,7 @@ export class ReviewsService {
       const placeId = (input.googlePlaceId ?? "").trim();
       if (placeId && !PLACE_ID_RE.test(placeId)) {
         throw new BadRequestException(
-          "El Place ID no parece válido: es un código como ChIJN1t_tDeuEmsRUsoyG83frY4.",
+          t("review.error.placeIdInvalid"),
         );
       }
       data.placeId = placeId || null;
@@ -343,7 +344,7 @@ export class ReviewsService {
       const url = (input.googleWriteReviewUrl ?? "").trim();
       if (url && !isGoogleReviewUrl(url)) {
         throw new BadRequestException(
-          "El enlace tiene que ser de Google: https://g.page/r/..., https://maps.app.goo.gl/..., https://search.google.com/local/writereview?... o https://www.google.es/maps/...",
+          t("review.error.googleLinkInvalid"),
         );
       }
       data.writeReviewUrl = url || null;
@@ -367,11 +368,11 @@ export class ReviewsService {
    */
   async submitWhatsAppTemplate(tenantId: string) {
     if (!(await salonWhatsAppConnected(this.prisma, tenantId))) {
-      throw new BadRequestException("Conecta el WhatsApp del salón en Ajustes → WhatsApp antes de enviar la plantilla.");
+      throw new BadRequestException(t("review.error.whatsappNotConnected"));
     }
     const result = await this.whatsappTemplates.submitTemplate(tenantId, REVIEW_REQUEST);
     if ("error" in result) {
-      throw new BadRequestException(`Meta no ha aceptado la plantilla: ${result.error}`);
+      throw new BadRequestException(t("review.error.templateNotAccepted", { error: String(result.error) }));
     }
     return this.getSettings(tenantId);
   }
@@ -379,7 +380,7 @@ export class ReviewsService {
   private async whatsappReviewTemplateStatus(tenantId: string): Promise<WhatsAppReviewChannel> {
     if (!(await salonWhatsAppConnected(this.prisma, tenantId))) return "not_connected";
     try {
-      const status = (await this.whatsappTemplates.standardStatus(tenantId)).find((t) => t.name === REVIEW_REQUEST.name);
+      const status = (await this.whatsappTemplates.standardStatus(tenantId)).find((tpl) => tpl.name === REVIEW_REQUEST.name);
       return status?.status ?? "NOT_SUBMITTED";
     } catch (err: any) {
       this.logger.warn(`WhatsApp template status for tenant ${tenantId} unavailable: ${err.message}`);
@@ -429,7 +430,7 @@ export class ReviewsService {
     ]);
     const submitted = review.status !== ReviewStatus.pending;
     if (!submitted && review.reviewTokenExpiresAt && review.reviewTokenExpiresAt < new Date()) {
-      throw new GoneException("El enlace ha caducado");
+      throw new GoneException(t("review.error.linkExpired"));
     }
     const serviceName = appointment?.serviceName ?? appointment?.service?.name ?? null;
     return {
@@ -457,14 +458,14 @@ export class ReviewsService {
   async submit(token: string, input: { rating: number; comment?: string; publishConsent?: boolean }) {
     const review = await this.findByToken(token);
     if (review.status !== ReviewStatus.pending) {
-      throw new ConflictException("Ya nos enviaste tu opinión. ¡Gracias!");
+      throw new ConflictException(t("review.error.alreadySubmitted"));
     }
     const now = new Date();
     if (review.reviewTokenExpiresAt && review.reviewTokenExpiresAt < now) {
-      throw new GoneException("El enlace ha caducado");
+      throw new GoneException(t("review.error.linkExpired"));
     }
     const rating = Math.round(input.rating);
-    if (!(rating >= 1 && rating <= 5)) throw new BadRequestException("La valoración va de 1 a 5");
+    if (!(rating >= 1 && rating <= 5)) throw new BadRequestException(t("review.error.ratingRange"));
     const comment = input.comment?.trim() || null;
     const consent = input.publishConsent === true ? "granted" : "declined";
 
@@ -488,7 +489,7 @@ export class ReviewsService {
       },
     });
     if (claimed.count !== 1) {
-      throw new ConflictException("Ya nos enviaste tu opinión. ¡Gracias!");
+      throw new ConflictException(t("review.error.alreadySubmitted"));
     }
     if (review.appointmentId) {
       await this.prisma.appointment
@@ -894,8 +895,8 @@ export class ReviewsService {
    * read never stops the request.
    */
   private async loyaltyLine(tenantId: string, clientId: string | null) {
-    return reviewEmailPoints(this.prisma as any, tenantId, clientId, (t) =>
-      this.featureFlags.isFeatureUnlocked(t, "loyalty"),
+    return reviewEmailPoints(this.prisma as any, tenantId, clientId, (tenant) =>
+      this.featureFlags.isFeatureUnlocked(tenant, "loyalty"),
     ).catch((err: Error) => {
       this.logger.warn(`Review request: loyalty line not read: ${err.message}`);
       return null;
@@ -924,9 +925,9 @@ export class ReviewsService {
   // ───────────────────────── Helpers ─────────────────────────
 
   private async findByToken(token: string) {
-    if (!token || !TOKEN_RE.test(token)) throw new NotFoundException("Enlace no válido");
+    if (!token || !TOKEN_RE.test(token)) throw new NotFoundException(t("review.error.linkInvalid"));
     const review = await this.prisma.review.findUnique({ where: { reviewToken: token } });
-    if (!review) throw new NotFoundException("Enlace no válido");
+    if (!review) throw new NotFoundException(t("review.error.linkInvalid"));
     return review;
   }
 
