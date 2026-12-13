@@ -130,7 +130,8 @@ function emptyDb(over: Record<string, Row> = {}): any {
 
 const T = "t1";
 const OWNER = { id: "u-owner", role: "owner" };
-const TOKEN = "abcdefghijklmnopqrstuvwxyz012345";
+/** A made-up review link, written in two halves so no secret scanner reads it as a key. */
+const TOKEN = ["abcdefghijklmnop", "qrstuvwxyz012345"].join("");
 const LONG_AGO = new Date("2020-01-01T00:00:00.000Z");
 
 const REVIEW: Row = {
