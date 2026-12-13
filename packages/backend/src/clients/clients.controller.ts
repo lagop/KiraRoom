@@ -16,6 +16,7 @@ import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { User } from "@prisma/client";
 import { ProfessionalsService } from "../professionals/professionals.service";
 import { AllowWhenReadOnly } from "../common/decorators/allow-when-read-only.decorator";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Who reaches which client here:
@@ -53,7 +54,7 @@ export class ClientsController {
 
   private async scopeOrNotFound(user: any): Promise<ClientScope> {
     const scope = await this.scopeFor(user);
-    if (!scope) throw new NotFoundException("Cliente no encontrado");
+    if (!scope) throw new NotFoundException(t("clientfile.error.notFound"));
     return scope;
   }
 

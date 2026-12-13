@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import { Public } from "../auth/decorators/public.decorator";
 import { OnboardingNudgeService } from "./onboarding-nudge.service";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The unsubscribe link of KiraRoom's tips to salon owners (the day-2
@@ -22,7 +23,7 @@ export class OnboardingNudgeController {
   @ApiOperation({ summary: "Whether a tips unsubscribe link is valid, and already used" })
   async describe(@Param("token") token: string) {
     const found = await this.nudges.describe(token);
-    if (!found) throw new NotFoundException("Enlace no válido");
+    if (!found) throw new NotFoundException(t("onboarding.error.tipsLinkInvalid"));
     return found;
   }
 
@@ -32,7 +33,7 @@ export class OnboardingNudgeController {
   @ApiOperation({ summary: "No more KiraRoom tips to this user" })
   async unsubscribe(@Param("token") token: string) {
     const done = await this.nudges.unsubscribe(token);
-    if (!done) throw new NotFoundException("Enlace no válido");
+    if (!done) throw new NotFoundException(t("onboarding.error.tipsLinkInvalid"));
     return done;
   }
 }

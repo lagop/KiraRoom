@@ -1,0 +1,18 @@
+{
+  "error": {
+    "notFound": "Cliente no encontrado",
+    "emailTaken": "Ese email ya está en uso en este salón",
+    "taxIdInvalid": "El NIF/CIF/NIE no es válido ({error}). Si es un pasaporte u otro documento, elige ese tipo.",
+    "nameRequired": "El nombre y los apellidos son obligatorios",
+    "staffMayNotChange": "Solo el propietario o un administrador pueden cambiar el email o el estado de un cliente",
+    "upcomingOne": "Tiene una cita pendiente. Cancélala antes de anonimizar sus datos.",
+    "upcomingMany": "Tiene {count} citas pendientes. Cancélalas antes de anonimizar sus datos."
+  },
+  "query": {
+    "positiveInteger": "{name} debe ser un número entero mayor que 0",
+    "statusInvalid": "Estado de cliente no válido",
+    "minAgeRange": "La edad mínima debe estar entre 0 y 120",
+    "maxAgeRange": "La edad máxima debe estar entre 0 y 120",
+    "minAgeAboveMax": "La edad mínima no puede ser mayor que la edad máxima"
+  }
+}

@@ -11,6 +11,7 @@ import { workingHoursProblem } from "../professionals/working-hours-input";
 import { salonHoursEntries } from "../appointments/working-hours";
 import { categoryFor } from "../import/columns";
 import { randomUUID } from "crypto";
+import { clientText as t } from "../translations/client-texts";
 
 interface StepStatusRecord {
   status: "pending" | "done" | "skipped" | "dismissed";
@@ -294,7 +295,7 @@ export class OnboardingService {
       (!/^\d{4}-\d{2}-\d{2}$/.test(String(ap.date ?? "").slice(0, 10)) ||
         !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(ap.time ?? "")))
     ) {
-      throw new BadRequestException("Fecha u hora de la primera cita no válidas");
+      throw new BadRequestException(t("onboarding.error.firstAppointmentDateTime"));
     }
     // A day that closes before it opens would be read as closed: refused
     // with the reason instead, before anything is written.
@@ -359,17 +360,13 @@ export class OnboardingService {
           const day = ap.date.slice(0, 10);
           const startAt = salonInstant(day, ap.time, timeZone);
           if (startAt.getTime() < now.getTime()) {
-            throw new BadRequestException(
-              "La cita de prueba tiene que ser a partir de ahora: elige otra fecha u hora.",
-            );
+            throw new BadRequestException(t("onboarding.error.testBookingInPast"));
           }
           const start = toMinutes(ap.time);
           const end = start + service.duration;
           const clash = await this.slotTaken(tenantId, professional.id, day, start, end);
           if (clash) {
-            throw new BadRequestException(
-              `${professional.name} ya tiene una cita a las ${clash} ese día. Elige otra hora para la cita de prueba.`,
-            );
+            throw new BadRequestException(t("onboarding.error.testBookingClash", { name: professional.name, time: clash }));
           }
           booking = {
             service,

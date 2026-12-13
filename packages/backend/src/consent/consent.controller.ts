@@ -9,6 +9,7 @@ import { CreateConsentFormDto, RevokeConsentDto, SignConsentDto, UpdateConsentFo
 import { Roles, SALON_TEAM, SALON_MANAGERS } from "../auth/decorators/roles.decorator";
 // The signer's address from the trusted proxy, not the header she sends.
 import { clientIp } from "../common/client-ip";
+import { clientText as t } from "../translations/client-texts";
 
 /** A choice about email promotions (the salon only records a refusal). */
 export class MarketingChoiceDto {
@@ -123,9 +124,9 @@ export class ConsentController {
   @Roles(...SALON_TEAM)
   @Throttle({ default: { ttl: 60_000, limit: 30 } })
   async sign(@Body() body: SignConsentDto, @Req() req: AuthedRequest) {
-    if (!body.clientId) throw new BadRequestException("Indica la clienta que firma");
+    if (!body.clientId) throw new BadRequestException(t("consent.error.signerRequired"));
     if (!body.signatureName?.trim()) {
-      throw new BadRequestException("Escribe el nombre con el que firma la clienta");
+      throw new BadRequestException(t("consent.error.signatureNameRequired"));
     }
     return this.service.sign({
       tenantId: req.user.tenantId,
@@ -166,7 +167,7 @@ export class ConsentController {
     @Body() dto: SalonWhatsAppChoiceDto,
   ) {
     if (dto.accepts && dto.confirmedInPerson !== true) {
-      throw new BadRequestException("Confirma que el cliente ha aceptado recibir promociones por WhatsApp");
+      throw new BadRequestException(t("consent.error.whatsappPromotionsConfirm"));
     }
     await this.service.assertClientInReach(req.user.tenantId, clientId, req.user);
     return this.service.recordMarketingChoice({
@@ -196,9 +197,7 @@ export class ConsentController {
     @Body() dto: MarketingChoiceDto,
   ) {
     if (dto.accepts !== false) {
-      throw new BadRequestException(
-        "El salón solo puede anotar que la clienta no quiere promociones por email",
-      );
+      throw new BadRequestException(t("consent.error.emailRefusalOnly"));
     }
     await this.service.assertClientInReach(req.user.tenantId, clientId, req.user);
     return this.service.recordMarketingChoice({

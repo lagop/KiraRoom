@@ -9,6 +9,7 @@ import { FeatureGuard } from "../common/guards/feature.guard";
 import { Feature } from "../common/decorators/feature.decorator";
 import { MultiLocationService } from "./multi-location.service";
 import { CreateLocationDto, UpdateLocationDto } from "./location.dto";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The salon's locations. Creating, editing and the per-location KPIs are
@@ -101,7 +102,7 @@ export class ConsolidatedReportsController {
   @Roles(...SALON_MANAGERS)
   consolidated(@Req() req: any, @Query("range") range?: string) {
     if (range && !(RANGE_KEYS as readonly string[]).includes(range)) {
-      throw new BadRequestException(`range debe ser uno de: ${RANGE_KEYS.join(", ")}`);
+      throw new BadRequestException(t("location.error.rangeInvalid", { keys: RANGE_KEYS.join(", ") }));
     }
     return this.service.getConsolidated(req.user.tenantId, range);
   }

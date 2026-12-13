@@ -17,50 +17,51 @@ import {
 import { OpeningHoursDto } from "../../auth/dto/update-tenant.dto";
 import { IsWorkingHours } from "../../professionals/working-hours-input";
 import type { WorkingHoursEntry } from "../../appointments/working-hours";
+import { clientText as t } from "../../translations/client-texts";
 
 // Spanish messages: the wizard shows the server's text as it comes, and
 // class-validator's own ("services.0.durationMinutes must not be less than
 // 5") reached the owner (O14).
 export class WizardServiceDto {
-  @IsString({ message: "El nombre del servicio no es válido." })
-  @IsNotEmpty({ message: "Escribe el nombre de cada servicio." })
-  @MaxLength(200, { message: "El nombre del servicio es demasiado largo (máximo 200 caracteres)." })
+  @IsString({ message: t("onboarding.form.serviceNameInvalid") })
+  @IsNotEmpty({ message: t("onboarding.form.serviceNameRequired") })
+  @MaxLength(200, { message: t("onboarding.form.serviceNameTooLong") })
   name!: string;
 
   @Type(() => Number)
-  @IsInt({ message: "La duración de cada servicio tiene que ser un número entero de minutos." })
-  @Min(5, { message: "Cada servicio tiene que durar al menos 5 minutos." })
-  @Max(1440, { message: "Un servicio no puede durar más de 24 horas." })
+  @IsInt({ message: t("onboarding.form.durationInteger") })
+  @Min(5, { message: t("onboarding.form.durationMin") })
+  @Max(1440, { message: t("onboarding.form.durationMax") })
   durationMinutes!: number;
 
   /** Euros, as Service.price. */
   @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: "El precio tiene que ser un importe con 2 decimales como máximo." })
-  @Min(0, { message: "El precio no puede ser negativo." })
-  @Max(1_000_000, { message: "El precio es demasiado alto." })
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: t("onboarding.form.priceDecimals") })
+  @Min(0, { message: t("onboarding.form.priceNegative") })
+  @Max(1_000_000, { message: t("onboarding.form.priceTooHigh") })
   price!: number;
 
   @IsOptional()
-  @IsString({ message: "La descripción no es válida." })
-  @MaxLength(2000, { message: "La descripción es demasiado larga (máximo 2.000 caracteres)." })
+  @IsString({ message: t("onboarding.form.descriptionInvalid") })
+  @MaxLength(2000, { message: t("onboarding.form.descriptionTooLong") })
   description?: string;
 }
 
 export class WizardFirstAppointmentDto {
-  @IsString({ message: "El nombre de la clienta de prueba no es válido." })
-  @IsNotEmpty({ message: "Escribe un nombre para la clienta de prueba." })
-  @MaxLength(200, { message: "El nombre de la clienta es demasiado largo." })
+  @IsString({ message: t("onboarding.form.testClientNameInvalid") })
+  @IsNotEmpty({ message: t("onboarding.form.testClientNameRequired") })
+  @MaxLength(200, { message: t("onboarding.form.testClientNameTooLong") })
   clientName!: string;
 
-  @IsString({ message: "Elige el servicio de la cita de prueba." })
-  @IsNotEmpty({ message: "Elige el servicio de la cita de prueba." })
-  @MaxLength(200, { message: "El nombre del servicio es demasiado largo." })
+  @IsString({ message: t("onboarding.form.testServiceRequired") })
+  @IsNotEmpty({ message: t("onboarding.form.testServiceRequired") })
+  @MaxLength(200, { message: t("onboarding.form.testServiceNameTooLong") })
   serviceName!: string;
 
-  @Matches(/^\d{4}-\d{2}-\d{2}/, { message: "La fecha de la cita de prueba no es válida." })
+  @Matches(/^\d{4}-\d{2}-\d{2}/, { message: t("onboarding.form.testDateInvalid") })
   date!: string;
 
-  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, { message: "La hora de la cita de prueba no es válida (HH:MM)." })
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, { message: t("onboarding.form.testTimeInvalid") })
   time!: string;
 }
 
@@ -82,8 +83,8 @@ export class WizardWorkingWeekDto {
  */
 export class SubmitOnboardingWizardDto {
   @IsOptional()
-  @IsArray({ message: "La lista de servicios no es válida." })
-  @ArrayMaxSize(50, { message: "Puedes añadir hasta 50 servicios a la vez." })
+  @IsArray({ message: t("onboarding.form.servicesInvalid") })
+  @ArrayMaxSize(50, { message: t("onboarding.form.servicesTooMany") })
   @ValidateNested({ each: true }) @Type(() => WizardServiceDto)
   services?: WizardServiceDto[];
 
@@ -108,6 +109,6 @@ export class SubmitOnboardingWizardDto {
 /** Body of `POST /onboarding/events/booking-link-shared`: what was taken from Compartir. */
 export class BookingLinkSharedDto {
   @IsOptional()
-  @IsIn(["qr_download", "link_copy", "link_share", "widget_copy"], { message: "Acción no válida." })
+  @IsIn(["qr_download", "link_copy", "link_share", "widget_copy"], { message: t("onboarding.form.shareActionInvalid") })
   how?: "qr_download" | "link_copy" | "link_share" | "widget_copy";
 }

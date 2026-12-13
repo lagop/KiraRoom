@@ -1,0 +1,422 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`her data: the export and the erasure a client that is not there 1`] = `
+[
+  [
+    "export",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "erase",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`her data: the export and the erasure erasing a client with appointments still to come 1`] = `
+[
+  [
+    "one",
+    {
+      "error": "Conflict",
+      "message": "Tiene una cita pendiente. Cancélala antes de anonimizar sus datos.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "two",
+    {
+      "error": "Conflict",
+      "message": "Tiene 2 citas pendientes. Cancélalas antes de anonimizar sus datos.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "many",
+    {
+      "error": "Conflict",
+      "message": "Tiene 14 citas pendientes. Cancélalas antes de anonimizar sus datos.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`her data: the export and the erasure the note at the top of her export 1`] = `
+{
+  "about": "Copia de los datos personales que el salón guarda sobre la clienta (RGPD, arts. 15 y 20). Importes: los campos que terminan en Cents, los pagos (payments), las devoluciones y el monedero (wallet) van en céntimos; los precios de citas y compras, en euros.",
+  "format": "kiraroom-client-export-v1",
+}
+`;
+
+exports[`the client forms, message by message CreateClientDto 1`] = `
+[
+  "dateOfBirth must be a valid ISO 8601 date string",
+  "email must be an email",
+  "firstName must be a string",
+  "firstName should not be empty",
+  "gender must be one of the following values: male, female, other, prefer_not_to_say",
+  "lastName must be a string",
+  "lastName should not be empty",
+  "notes must be a string",
+  "phone must be a string",
+  "profileImage must be a string",
+  "status must be one of the following values: active, inactive, blocked",
+  "taxId must be a string",
+  "taxIdType must be one of the following values: nif, cif, nie, passport, other",
+  "tenantId must be a string",
+]
+`;
+
+exports[`the client forms, message by message UpdateClientDto 1`] = `
+[
+  "communicationPreferences must be an object",
+  "dateOfBirth must be a valid ISO 8601 date string",
+  "email must be an email",
+  "firstName must be a string",
+  "firstName should not be empty",
+  "gender must be one of the following values: male, female, other, prefer_not_to_say",
+  "lastName must be a string",
+  "lastName should not be empty",
+  "notes must be a string",
+  "phone must be a string",
+  "preferredLanguage must be a string",
+  "preferredProfessionals must be an array",
+  "preferredServices must be an array",
+  "preferredTimes must be an array",
+  "profileImage must be a string",
+  "status must be one of the following values: active, inactive, blocked",
+  "taxId must be a string",
+  "taxIdType must be one of the following values: nif, cif, nie, passport, other",
+]
+`;
+
+exports[`the client list and the campaign filter: parameters that are refused the filter's ages 1`] = `
+[
+  [
+    "a minimum age below 0",
+    {
+      "error": "Bad Request",
+      "message": "La edad mínima debe estar entre 0 y 120",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a minimum age above 120",
+    {
+      "error": "Bad Request",
+      "message": "La edad mínima debe estar entre 0 y 120",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a maximum age below 0",
+    {
+      "error": "Bad Request",
+      "message": "La edad máxima debe estar entre 0 y 120",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a maximum age above 120",
+    {
+      "error": "Bad Request",
+      "message": "La edad máxima debe estar entre 0 y 120",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "the minimum above the maximum",
+    {
+      "error": "Bad Request",
+      "message": "La edad mínima no puede ser mayor que la edad máxima",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "both out of range",
+    {
+      "error": "Bad Request",
+      "message": "La edad mínima debe estar entre 0 y 120",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`the client list and the campaign filter: parameters that are refused the list's page, size and status 1`] = `
+[
+  [
+    "page 0",
+    {
+      "error": "Bad Request",
+      "message": "page debe ser un número entero mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "page: a word",
+    {
+      "error": "Bad Request",
+      "message": "page debe ser un número entero mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "page: a fraction",
+    {
+      "error": "Bad Request",
+      "message": "page debe ser un número entero mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "pageSize: negative",
+    {
+      "error": "Bad Request",
+      "message": "pageSize debe ser un número entero mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "pageSize: a word",
+    {
+      "error": "Bad Request",
+      "message": "pageSize debe ser un número entero mayor que 0",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a status that does not exist",
+    {
+      "error": "Bad Request",
+      "message": "Estado de cliente no válido",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`the sentences other files read by name say what they said 1`] = `
+{
+  "ANONYMIZED_NAME": "Clienta anonimizada",
+  "CLIENT_EMAIL_TAKEN": "Ese email ya está en uso en este salón",
+  "STAFF_MAY_NOT_CHANGE": "Solo el propietario o un administrador pueden cambiar el email o el estado de un cliente",
+}
+`;
+
+exports[`why a client cannot be written a client that is not there, and what staff may not change 1`] = `
+[
+  [
+    "read: not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "edit: not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "staff changes her email",
+    {
+      "error": "Forbidden",
+      "message": "Solo el propietario o un administrador pueden cambiar el email o el estado de un cliente",
+      "statusCode": 403,
+    },
+  ],
+  [
+    "staff changes her status",
+    {
+      "error": "Forbidden",
+      "message": "Solo el propietario o un administrador pueden cambiar el email o el estado de un cliente",
+      "statusCode": 403,
+    },
+  ],
+  [
+    "staff sends back what is stored",
+    "nothing refused",
+  ],
+]
+`;
+
+exports[`why a client cannot be written a team account with no professional of its own 1`] = `
+[
+  [
+    "opens a client",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "edits a client",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "the owner opens one that is not there",
+    {
+      "error": "Not Found",
+      "message": "Cliente no encontrado",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why a client cannot be written an email another client of the salon has 1`] = `
+[
+  [
+    "as it is rethrown",
+    {
+      "error": "Conflict",
+      "message": "Ese email ya está en uso en este salón",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "another failure is not hers to read",
+    "threw: connection lost",
+  ],
+  [
+    "on create",
+    {
+      "error": "Conflict",
+      "message": "Ese email ya está en uso en este salón",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "on update",
+    {
+      "error": "Conflict",
+      "message": "Ese email ya está en uso en este salón",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`why a client cannot be written her name and her tax id 1`] = `
+[
+  [
+    "no name at all",
+    {
+      "error": "Bad Request",
+      "message": "El nombre y los apellidos son obligatorios",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no last name",
+    {
+      "error": "Bad Request",
+      "message": "El nombre y los apellidos son obligatorios",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a name of spaces",
+    {
+      "error": "Bad Request",
+      "message": "El nombre y los apellidos son obligatorios",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a tax id that is not one",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (length). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a NIF with the wrong letter",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (nif-checksum). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a CIF that is not one",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (format). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a NIE that is not one",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (length). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a tax id with signs",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (length). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an edit: the type changed to NIF over a passport number",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (length). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an edit: a tax id that is not one",
+    {
+      "error": "Bad Request",
+      "message": "El NIF/CIF/NIE no es válido (length). Si es un pasaporte u otro documento, elige ese tipo.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "nothing wrong: a passport",
+    "nothing refused",
+  ],
+  [
+    "nothing wrong: a NIF",
+    "nothing refused",
+  ],
+  [
+    "nothing wrong",
+    "nothing refused",
+  ],
+]
+`;

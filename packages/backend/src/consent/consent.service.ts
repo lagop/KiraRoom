@@ -28,9 +28,10 @@ import {
 } from "./client-notices";
 import { samePhone } from "../common/phone";
 import { clientReachWhere } from "../clients/client-reach";
+import { clientText as t } from "../translations/client-texts";
 
 /** Why a consent form with signatures can't be deleted. */
-export const CONSENT_FORM_HAS_SIGNATURES = "Este formulario tiene firmas; no se puede borrar.";
+export const CONSENT_FORM_HAS_SIGNATURES = t("consent.error.formHasSignatures");
 
 /** A client's appointment notices, for the client file. */
 export interface ClientNoticesState {
@@ -79,7 +80,7 @@ export class ConsentService {
     const ids = [...new Set(serviceIds ?? [])];
     if (ids.length === 0) return;
     const found = await this.prisma.service.count({ where: { id: { in: ids }, tenantId } });
-    if (found !== ids.length) throw new BadRequestException("Algún servicio no es de este salón.");
+    if (found !== ids.length) throw new BadRequestException(t("consent.error.serviceNotOwn"));
   }
 
   async createForm(tenantId: string, input: CreateConsentFormInput) {
@@ -470,7 +471,7 @@ export class ConsentService {
         ? { id: clientId, tenantId, ...clientReachWhere({ professional: { userId: user.id } }) }
         : { id: clientId, tenantId };
     const found = await this.prisma.client.findFirst({ where, select: { id: true } });
-    if (!found) throw new NotFoundException("Cliente no encontrado");
+    if (!found) throw new NotFoundException(t("consent.error.clientNotFound"));
   }
 
   // ────────── Appointment notices (see client-notices.ts) ──────────
@@ -486,7 +487,7 @@ export class ConsentService {
       where: { id: clientId, tenantId },
       select: { email: true, phone: true },
     });
-    if (!client) throw new NotFoundException("Cliente no encontrado");
+    if (!client) throw new NotFoundException(t("consent.error.clientNotFound"));
     const [prefs, whatsappRequest, whatsapp] = await Promise.all([
       this.prisma.notificationPreference.findUnique({ where: { clientId }, select: { preferences: true } }),
       this.getMarketingConsent(tenantId, clientId, "whatsapp_notices"),
@@ -524,17 +525,17 @@ export class ConsentService {
       where: { id: clientId, tenantId },
       select: { phone: true },
     });
-    if (!client) throw new NotFoundException("Cliente no encontrado");
+    if (!client) throw new NotFoundException(t("consent.error.clientNotFound"));
 
     if (changes.whatsapp === true) {
       if (input.recordedBy && input.clientAsked !== true) {
-        throw new BadRequestException("Confirma que la clienta ha pedido recibir los avisos de sus citas por WhatsApp");
+        throw new BadRequestException(t("consent.error.whatsappNoticesConfirm"));
       }
       if (!client.phone?.trim()) {
-        throw new BadRequestException("La clienta no tiene teléfono: añádelo a su ficha antes");
+        throw new BadRequestException(t("consent.error.clientNoPhone"));
       }
       if (!(await this.whatsappConnected(tenantId))) {
-        throw new BadRequestException("Conecta el WhatsApp del salón en Ajustes para enviar avisos por WhatsApp");
+        throw new BadRequestException(t("consent.error.whatsappNotConnected"));
       }
     }
 

@@ -13,6 +13,11 @@ import esWaitlist from "./locales/waitlist.es.json";
 import esTimeoff from "./locales/timeoff.es.json";
 import esDataimport from "./locales/dataimport.es.json";
 import esService from "./locales/service.es.json";
+import esProfessional from "./locales/professional.es.json";
+import esClientfile from "./locales/clientfile.es.json";
+import esConsent from "./locales/consent.es.json";
+import esOnboarding from "./locales/onboarding.es.json";
+import esLocation from "./locales/location.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -56,6 +61,17 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // services and appointments answers with: why a file or a row is refused,
   // the preview's notes and warnings.
   // service.es.json, under `service.`: what the service forms answer with.
+  // professional.es.json, under `professional.`: what the professionals' forms
+  // answer with, why a weekly schedule cannot be stored (the salon's own hours
+  // read it too) and the plan's limit on active professionals.
+  // clientfile.es.json, under `clientfile.`: what the client file answers the
+  // salon with (client.es.json, at the root, is what a client herself reads).
+  // consent.es.json, under `consent.`: what the consent API refuses with. The
+  // wording a client accepts is legal text and stays in consent/.
+  // onboarding.es.json, under `onboarding.`: what the first-steps wizard
+  // answers with when something is typed wrong or the test booking is refused.
+  // location.es.json, under `location.`: what the salon's locations answer
+  // with, the reasons a professional cannot be booked at one included.
   es: {
     ...esClient,
     owner: esOwner,
@@ -71,6 +87,11 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     timeoff: esTimeoff,
     dataimport: esDataimport,
     service: esService,
+    professional: esProfessional,
+    clientfile: esClientfile,
+    consent: esConsent,
+    onboarding: esOnboarding,
+    location: esLocation,
   },
 };
 

@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Which of the salon's locations a professional works at.
@@ -31,7 +32,7 @@ export interface LocationsDb {
   };
 }
 
-export const LOCATION_NOT_FOUND = "Ese local no existe o está cerrado.";
+export const LOCATION_NOT_FOUND = t("location.error.notFoundOrClosed");
 
 /**
  * Replaces the professional's locations with `locationIds` (this salon's
@@ -49,7 +50,7 @@ export async function setProfessionalLocations(
 ): Promise<Array<{ locationId: string; isPrimary: boolean }>> {
   const wanted = [...new Set(locationIds)];
   if (primaryLocationId && !wanted.includes(primaryLocationId)) {
-    throw new BadRequestException("El local principal tiene que estar entre los locales del profesional.");
+    throw new BadRequestException(t("location.error.primaryNotInList"));
   }
   if (wanted.length > 0) {
     const found = await db.location.findMany({
@@ -57,7 +58,7 @@ export async function setProfessionalLocations(
       select: { id: true },
     });
     if (found.length !== wanted.length) {
-      throw new BadRequestException("Alguno de los locales elegidos no existe o está cerrado. Recarga la página.");
+      throw new BadRequestException(t("location.error.someNotFoundOrClosed"));
     }
   }
 
@@ -139,6 +140,6 @@ export async function assertProfessionalsAt(
   const here = await professionalsAt(db, tenantId, locationId);
   const away = professionalIds.filter((id): id is string => !!id).find((id) => !here.has(id));
   if (away) {
-    throw new BadRequestException("Ese profesional no trabaja en este local. Elige otro profesional o local.");
+    throw new BadRequestException(t("location.error.professionalNotHere"));
   }
 }
