@@ -1,0 +1,70 @@
+{
+  "form": {
+    "emailInvalid": "Escribe un email válido.",
+    "emailTooLong": "El email es demasiado largo.",
+    "signInPasswordMissing": "Escribe la contraseña.",
+    "passwordMissing": "Escribe una contraseña.",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "passwordTooLong": "La contraseña es demasiado larga (máximo 128 caracteres).",
+    "currentPasswordMissing": "Escribe tu contraseña actual.",
+    "newPasswordTooShort": "La contraseña nueva debe tener al menos 8 caracteres.",
+    "newPasswordTooLong": "La contraseña nueva es demasiado larga (máximo 128 caracteres).",
+    "salonNameMissing": "Escribe el nombre del salón.",
+    "salonNameTooLong": "El nombre del salón es demasiado largo (máximo 80 caracteres).",
+    "phoneMissing": "Escribe un teléfono de contacto.",
+    "phoneTooLong": "El teléfono es demasiado largo (máximo 30 caracteres).",
+    "ownerNameMissing": "Escribe tu nombre.",
+    "ownerNameTooLong": "El nombre es demasiado largo (máximo 80 caracteres).",
+    "languageInvalid": "El idioma tiene que ser español o inglés.",
+    "termsNotAccepted": "Tienes que aceptar los términos para crear la cuenta.",
+    "updatedTermsNotAccepted": "Marca la casilla para aceptar los términos actualizados."
+  },
+  "salonForm": {
+    "phoneInvalid": "Introduce un teléfono válido (al menos 9 cifras)",
+    "emailInvalid": "Introduce un correo electrónico válido o déjalo vacío",
+    "cancellationPolicyTooLong": "La política de cancelación puede tener como mucho {max} caracteres",
+    "instagramInvalid": "Instagram: escribe tu usuario (@tusalon) o el enlace a tu perfil",
+    "facebookInvalid": "Facebook: escribe el nombre de tu página o el enlace a ella",
+    "websiteInvalid": "Escribe la dirección completa de tu web, como https://misalon.com",
+    "privacyPolicyUrlInvalid": "La política de privacidad tiene que ser una dirección https, como https://misalon.com/privacidad"
+  },
+  "error": {
+    "invalidCredentials": "Email o contraseña incorrectos.",
+    "accountDisabled": "Esta cuenta está desactivada. Pide acceso a quien gestiona el salón.",
+    "lockedOneMinute": "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en {minutes} minuto.",
+    "lockedMinutes": "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en {minutes} minutos.",
+    "addressLocked": "Demasiados intentos desde esta conexión: vuelve a intentarlo en 30 minutos o entra desde otra red.",
+    "captcha": "Confirma que no eres un robot y vuelve a intentarlo.",
+    "salonDeleted": "Este salón se ha dado de baja en KiraRoom y ya no se puede entrar. Si crees que es un error, escríbenos.",
+    "salonBlocked": "Ahora mismo no se puede entrar en este salón. Si crees que es un error, escríbenos a info@kiraroom.com.",
+    "disposableEmail": "No admitimos direcciones de email temporales. Usa el email que consultas a diario: ahí te llegarán los avisos del salón.",
+    "tooManySignups": "Se han creado demasiadas cuentas seguidas desde aquí. Espera un rato y vuelve a probar, o escríbenos.",
+    "emailAlreadyRegistered": "Este email ya tiene una cuenta en KiraRoom (quizá como parte del equipo de otro salón). Inicia sesión o usa otro email para tu salón.",
+    "slugTaken": "Ya hay otro salón con esa dirección en KiraRoom. Prueba con otra.",
+    "tooManyVerificationEmails": "Ya te hemos enviado varios emails de confirmación en la última hora. Revisa también la carpeta de spam y vuelve a probar más tarde.",
+    "emailNotVerified": "Confirma el email de la cuenta para hacer esto: te enviamos un enlace al crearla. Puedes pedir otro desde el aviso de arriba del panel.",
+    "onlyOwnerAcceptsTerms": "Solo la dirección del salón puede aceptar los términos.",
+    "resetLinkInvalid": "El enlace no es válido o ha caducado. Pide uno nuevo.",
+    "currentPasswordWrong": "La contraseña actual no es correcta.",
+    "newPasswordSame": "La contraseña nueva tiene que ser distinta de la actual."
+  },
+  "done": {
+    "resetLinkSent": "Si hay una cuenta con ese email, te hemos enviado un enlace para restablecer la contraseña.",
+    "passwordChanged": "Contraseña cambiada. Ya puedes iniciar sesión."
+  },
+  "twoFactor": {
+    "challengeExpired": "Han pasado más de 5 minutos. Vuelve a escribir la contraseña.",
+    "retypePassword": "Vuelve a escribir la contraseña.",
+    "codeWrong": "El código no es correcto.",
+    "codeWrongTryCurrent": "El código no es correcto. Prueba con el que muestra ahora la app.",
+    "alreadyOn": "La verificación en dos pasos ya está activada.",
+    "notOn": "La verificación en dos pasos no está activada.",
+    "startAgain": "Empieza de nuevo: escanea el código QR.",
+    "passwordWrong": "La contraseña no es correcta."
+  },
+  "session": {
+    "notOpen": "Esa sesión ya no está abierta.",
+    "memberNotFound": "No encontramos a esa profesional en tu salón.",
+    "memberNotTeam": "Solo puedes cerrar desde aquí las sesiones de las profesionales del equipo, no las de la cuenta principal del salón."
+  }
+}

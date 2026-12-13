@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * D1 (owner's decision, 2026-11-04): until the salon owner confirms their
@@ -13,9 +14,7 @@ import type { Prisma } from "@prisma/client";
  */
 export const EMAIL_NOT_VERIFIED_CODE = "EMAIL_NOT_VERIFIED";
 
-export const EMAIL_NOT_VERIFIED_MESSAGE =
-  "Confirma el email de la cuenta para hacer esto: te enviamos un enlace al crearla. " +
-  "Puedes pedir otro desde el aviso de arriba del panel.";
+export const EMAIL_NOT_VERIFIED_MESSAGE = t("auth.error.emailNotVerified");
 
 /** Prisma filter: the tenant has an owner with a confirmed email. */
 export const TENANT_OWNER_EMAIL_VERIFIED: Prisma.TenantWhereInput = {

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { clientText as t } from "../../translations/client-texts";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const TIMEOUT_MS = 5_000;
@@ -59,7 +60,7 @@ export class TurnstileService {
 }
 
 /** What the forms show when the check is missing or failed. */
-export const CAPTCHA_MESSAGE = "Confirma que no eres un robot y vuelve a intentarlo.";
+export const CAPTCHA_MESSAGE = t("auth.error.captcha");
 
 /** Machine-readable code the login form uses to show the widget. */
 export const CAPTCHA_REQUIRED_CODE = "CAPTCHA_REQUIRED";
