@@ -16,6 +16,7 @@ import { EmailService } from '../notifications/services/email.service';
 import { SmsService } from '../notifications/services/sms.service';
 import { NotificationType } from '../notifications/dto';
 import { salonPublicUrlFromEnv } from '../web-domain/public-url';
+import { clientText as t } from '../translations/client-texts';
 import { WhatsAppTemplateService } from '../whatsapp/whatsapp-template.service';
 import { WAITLIST_SLOT_AVAILABLE, spanishDate } from '../whatsapp/whatsapp-templates';
 import {
@@ -159,10 +160,6 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
-const WHATSAPP_REASONS: Record<string, string> = {
-  not_connected: 'el salón no ha conectado su número de WhatsApp',
-};
-
 /**
  * A calendar day from "YYYY-MM-DD" (a full ISO date-time is cut to its day),
  * as midnight UTC like the rest of the app's dates. "2026-13-01" or
@@ -172,7 +169,7 @@ export function parseDay(value: string, label: string): Date {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''));
   const d = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
   if (!m || !d || d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) {
-    throw new BadRequestException(`${label}: la fecha no es válida`);
+    throw new BadRequestException(t('waitlist.error.dayInvalid', { label }));
   }
   return d;
 }
@@ -286,15 +283,15 @@ export class WaitListService {
       this.prisma.service.findFirst({ where: { id: dto.serviceId, tenantId }, select: { id: true } }),
       this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } }),
     ]);
-    if (!client) throw new NotFoundException('Cliente no encontrado');
-    if (!service) throw new NotFoundException('Servicio no encontrado');
+    if (!client) throw new NotFoundException(t('waitlist.error.clientNotFound'));
+    if (!service) throw new NotFoundException(t('waitlist.error.serviceNotFound'));
     if (dto.professionalId) {
       const pro = await this.prisma.professional.findFirst({ where: { id: dto.professionalId, tenantId } });
-      if (!pro) throw new NotFoundException('Profesional no encontrado');
+      if (!pro) throw new NotFoundException(t('waitlist.error.professionalNotFound'));
     }
     const window = this.checkWindow(
-      dto.earliestDate ? parseDay(dto.earliestDate, 'Desde') : null,
-      dto.latestDate ? parseDay(dto.latestDate, 'Hasta') : null,
+      dto.earliestDate ? parseDay(dto.earliestDate, t('waitlist.label.from')) : null,
+      dto.latestDate ? parseDay(dto.latestDate, t('waitlist.label.until')) : null,
       tenant?.timezone,
       { earliest: !!dto.earliestDate, latest: !!dto.latestDate },
     );
@@ -324,7 +321,7 @@ export class WaitListService {
     const entry = await this.own(tenantId, id);
     if (dto.status === 'notified') {
       // Only a notice that went out makes an entry "notified".
-      throw new BadRequestException('Usa "Avisar" para avisar al cliente');
+      throw new BadRequestException(t('waitlist.error.useNotify'));
     }
     const earliestGiven = dto.earliestDate !== undefined;
     const latestGiven = dto.latestDate !== undefined;
@@ -332,15 +329,15 @@ export class WaitListService {
     if (earliestGiven || latestGiven) {
       const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
       window = this.checkWindow(
-        earliestGiven ? (dto.earliestDate ? parseDay(dto.earliestDate, 'Desde') : null) : entry.earliestDate ?? null,
-        latestGiven ? (dto.latestDate ? parseDay(dto.latestDate, 'Hasta') : null) : entry.latestDate ?? null,
+        earliestGiven ? (dto.earliestDate ? parseDay(dto.earliestDate, t('waitlist.label.from')) : null) : entry.earliestDate ?? null,
+        latestGiven ? (dto.latestDate ? parseDay(dto.latestDate, t('waitlist.label.until')) : null) : entry.latestDate ?? null,
         tenant?.timezone,
         // Only a date being set now must not be in the past.
         { earliest: earliestGiven && !!dto.earliestDate, latest: latestGiven && !!dto.latestDate },
       );
     }
     if (dto.status === 'expired') {
-      throw new BadRequestException('Una entrada caduca sola; para cerrarla usa "Descartar"');
+      throw new BadRequestException(t('waitlist.error.expiresAlone'));
     }
     const reopening = dto.status === 'waiting' && !ACTIVE_STATUSES.includes(entry.status as WaitListStatus);
     if (reopening) {
@@ -349,7 +346,7 @@ export class WaitListService {
         const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
         const today = salonClock(this.clock(), tenant?.timezone || DEFAULT_TZ).day;
         if (latest.toISOString().slice(0, 10) < today) {
-          throw new BadRequestException('La fecha "Hasta" ya ha pasado: apúntalo de nuevo con otras fechas');
+          throw new BadRequestException(t('waitlist.error.untilPassedReopen'));
         }
       }
       await this.assertNoDuplicate(this.prisma, tenantId, entry.clientId, entry.serviceId, entry.professionalId ?? null, entry.id);
@@ -379,11 +376,11 @@ export class WaitListService {
   // ------------------------------------------------------------- settings
 
   async getSettings(tenantId: string) {
-    const t = await this.prisma.tenant.findUnique({
+    const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { waitListAutoNotify: true },
     });
-    return { autoNotify: !!t?.waitListAutoNotify };
+    return { autoNotify: !!tenant?.waitListAutoNotify };
   }
 
   async updateSettings(tenantId: string, autoNotify: boolean) {
@@ -414,7 +411,7 @@ export class WaitListService {
   ): Promise<NotifyResult> {
     const entry = await this.own(tenantId, id);
     if (!ACTIVE_STATUSES.includes(entry.status as WaitListStatus)) {
-      throw new BadRequestException('Esta entrada de la lista de espera ya está cerrada');
+      throw new BadRequestException(t('waitlist.error.entryClosed'));
     }
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
     const today = salonClock(this.clock(), tenant?.timezone || DEFAULT_TZ).day;
@@ -423,14 +420,14 @@ export class WaitListService {
       await this.expire([entry.id], stale);
       throw new BadRequestException(
         stale === CLOSED_REASONS.windowPassed
-          ? 'Esta entrada ha caducado: las fechas que pidió el cliente ya han pasado'
-          : `Esta entrada ha caducado: llevaba más de ${WAIT_LIST_MAX_AGE_DAYS} días sin cambios`,
+          ? t('waitlist.error.expiredWindowPassed')
+          : t('waitlist.error.expiredTooOld', { days: WAIT_LIST_MAX_AGE_DAYS }),
       );
     }
     if (slot.date) {
-      const day = parseDay(slot.date, 'Fecha del hueco');
+      const day = parseDay(slot.date, t('waitlist.label.slotDate'));
       if (day.toISOString().slice(0, 10) < today) {
-        throw new BadRequestException('La fecha del hueco ya ha pasado');
+        throw new BadRequestException(t('waitlist.error.slotDatePassed'));
       }
     }
     return this.deliver(tenantId, entry.id, slot, { actorId: actorId ?? null, auto: false });
@@ -625,18 +622,18 @@ export class WaitListService {
         },
       },
     });
-    if (!entry) throw new NotFoundException('Entrada de la lista de espera no encontrada');
+    if (!entry) throw new NotFoundException(t('waitlist.error.entryNotFound'));
     if (!ACTIVE_STATUSES.includes(entry.status as WaitListStatus)) {
-      throw new BadRequestException('Esta entrada de la lista de espera ya está cerrada');
+      throw new BadRequestException(t('waitlist.error.entryClosed'));
     }
     const clientStatus = (entry.client as { status?: string }).status ?? 'active';
     if (clientStatus === 'blocked') {
-      throw new BadRequestException('Este cliente está bloqueado: no se le envían avisos');
+      throw new BadRequestException(t('waitlist.error.clientBlocked'));
     }
     if (clientStatus !== 'active') {
-      throw new BadRequestException('Este cliente está dado de baja: no se le envían avisos');
+      throw new BadRequestException(t('waitlist.error.clientRemoved'));
     }
-    if (slot.date) parseDay(slot.date, 'Fecha del hueco');
+    if (slot.date) parseDay(slot.date, t('waitlist.label.slotDate'));
 
     const [tenant, service] = await Promise.all([
       this.prisma.tenant.findUnique({
@@ -683,11 +680,11 @@ export class WaitListService {
 
     // Email
     if (!email) {
-      outcomes.push({ channel: 'email', status: 'skipped', reason: 'el cliente no tiene email' });
+      outcomes.push({ channel: 'email', status: 'skipped', reason: t('waitlist.reason.noEmail') });
     } else if (!(await allowed('email'))) {
-      outcomes.push({ channel: 'email', status: 'skipped', reason: 'el cliente no quiere recibir emails' });
+      outcomes.push({ channel: 'email', status: 'skipped', reason: t('waitlist.reason.emailOptedOut') });
     } else if (!this.email.isConfigured()) {
-      outcomes.push({ channel: 'email', status: 'skipped', reason: 'no hay proveedor de email configurado' });
+      outcomes.push({ channel: 'email', status: 'skipped', reason: t('waitlist.reason.emailNotConfigured') });
     } else {
       const res = await this.email
         .sendEmail({
@@ -700,18 +697,18 @@ export class WaitListService {
       outcomes.push(
         res.success
           ? { channel: 'email', status: 'sent' }
-          : { channel: 'email', status: 'failed', reason: 'el proveedor de email no ha podido enviarlo' },
+          : { channel: 'email', status: 'failed', reason: t('waitlist.reason.emailProviderFailed') },
       );
     }
 
     // Phone: the salon's WhatsApp when it can, SMS otherwise. Not both.
     let phoneSent = false;
     if (!client.phone) {
-      outcomes.push({ channel: 'whatsapp', status: 'skipped', reason: 'el cliente no tiene teléfono' });
-      outcomes.push({ channel: 'sms', status: 'skipped', reason: 'el cliente no tiene teléfono' });
+      outcomes.push({ channel: 'whatsapp', status: 'skipped', reason: t('waitlist.reason.noPhone') });
+      outcomes.push({ channel: 'sms', status: 'skipped', reason: t('waitlist.reason.noPhone') });
     } else {
       if (!(await allowed('whatsapp'))) {
-        outcomes.push({ channel: 'whatsapp', status: 'skipped', reason: 'el cliente no quiere recibir WhatsApp' });
+        outcomes.push({ channel: 'whatsapp', status: 'skipped', reason: t('waitlist.reason.whatsappOptedOut') });
       } else {
         const res = await this.whatsapp
           .sendWaitlistSlot(tenantId, {
@@ -740,11 +737,11 @@ export class WaitListService {
       }
 
       if (phoneSent) {
-        outcomes.push({ channel: 'sms', status: 'skipped', reason: 'ya avisado por WhatsApp' });
+        outcomes.push({ channel: 'sms', status: 'skipped', reason: t('waitlist.reason.alreadyByWhatsapp') });
       } else if (!(await allowed('sms'))) {
-        outcomes.push({ channel: 'sms', status: 'skipped', reason: 'el cliente no quiere recibir SMS' });
+        outcomes.push({ channel: 'sms', status: 'skipped', reason: t('waitlist.reason.smsOptedOut') });
       } else if (!this.sms.isConfigured()) {
-        outcomes.push({ channel: 'sms', status: 'skipped', reason: 'no hay proveedor de SMS configurado' });
+        outcomes.push({ channel: 'sms', status: 'skipped', reason: t('waitlist.reason.smsNotConfigured') });
       } else {
         const how = bookingUrl
           ? `Resérvalo: ${bookingUrl}`
@@ -763,7 +760,7 @@ export class WaitListService {
         outcomes.push(
           res.success
             ? { channel: 'sms', status: 'sent' }
-            : { channel: 'sms', status: 'failed', reason: 'el proveedor de SMS no ha podido enviarlo' },
+            : { channel: 'sms', status: 'failed', reason: t('waitlist.reason.smsProviderFailed') },
         );
       }
     }
@@ -794,12 +791,18 @@ export class WaitListService {
     });
 
     const label: Record<Channel, string> = { email: 'email', whatsapp: 'WhatsApp', sms: 'SMS', inApp: 'aviso en la web' };
-    const summary = notified
-      ? `Avisado por ${delivered.map((o) => label[o.channel]).join(' y ')}`
-      : `No se ha podido avisar: ${outcomes
-          .filter((o) => o.channel !== 'inApp')
-          .map((o) => `${label[o.channel]}, ${o.reason ?? o.status}`)
-          .join('; ')}`;
+    // At most two channels deliver: email, and WhatsApp or SMS.
+    const [first, second] = delivered.map((o) => label[o.channel]);
+    const summary = !notified
+      ? t('waitlist.summary.notSent', {
+          reasons: outcomes
+            .filter((o) => o.channel !== 'inApp')
+            .map((o) => `${label[o.channel]}, ${o.reason ?? o.status}`)
+            .join('; '),
+        })
+      : second
+        ? t('waitlist.summary.sentByTwo', { first, second })
+        : t('waitlist.summary.sentBy', { channel: first });
     return { notified, channels: outcomes, bookingUrl, summary };
   }
 
@@ -868,12 +871,12 @@ export class WaitListService {
   }
 
   private whatsappReason(reason?: string): string {
-    if (!reason) return 'no disponible';
-    if (WHATSAPP_REASONS[reason]) return WHATSAPP_REASONS[reason];
-    if (reason.startsWith('template_')) return 'Meta aún no ha aprobado la plantilla de aviso de WhatsApp';
-    if (reason.startsWith('meta_')) return `WhatsApp rechazó el envío (código ${reason.slice(5)})`;
-    if (reason.startsWith('error')) return 'no se ha podido enviar por WhatsApp';
-    return 'no disponible';
+    if (!reason) return t('waitlist.reason.whatsappUnavailable');
+    if (reason === 'not_connected') return t('waitlist.reason.whatsappNotConnected');
+    if (reason.startsWith('template_')) return t('waitlist.reason.whatsappTemplatePending');
+    if (reason.startsWith('meta_')) return t('waitlist.reason.whatsappRejected', { code: reason.slice(5) });
+    if (reason.startsWith('error')) return t('waitlist.reason.whatsappFailed');
+    return t('waitlist.reason.whatsappUnavailable');
   }
 
   private emailBody(v: {
@@ -986,7 +989,7 @@ ${how}
   }
 
   private async byLeaveToken(token: string) {
-    const invalid = new NotFoundException('Enlace no válido');
+    const invalid = new NotFoundException(t('waitlist.error.linkInvalid'));
     const id = parseWaitListLeaveToken(token, process.env.JWT_SECRET ?? '');
     if (!id) throw invalid;
     const entry = await this.prisma.waitList.findUnique({
@@ -1032,13 +1035,13 @@ ${how}
     const today = salonClock(this.clock(), timeZone || DEFAULT_TZ).day;
     const day = (d: Date) => d.toISOString().slice(0, 10);
     if (setNow.earliest && earliest && day(earliest) < today) {
-      throw new BadRequestException('La fecha "Desde" ya ha pasado');
+      throw new BadRequestException(t('waitlist.error.fromPassed'));
     }
     if (setNow.latest && latest && day(latest) < today) {
-      throw new BadRequestException('La fecha "Hasta" ya ha pasado');
+      throw new BadRequestException(t('waitlist.error.untilPassed'));
     }
     if (earliest && latest && latest.getTime() < earliest.getTime()) {
-      throw new BadRequestException('La fecha "Hasta" no puede ser anterior a "Desde"');
+      throw new BadRequestException(t('waitlist.error.untilBeforeFrom'));
     }
     return { earliest, latest };
   }
@@ -1063,24 +1066,20 @@ ${how}
       select: { id: true },
     });
     if (dup) {
-      throw new ConflictException(
-        'Este cliente ya está en la lista de espera para este servicio. Edita esa entrada en lugar de crear otra.',
-      );
+      throw new ConflictException(t('waitlist.error.duplicate'));
     }
   }
 
   private async own(tenantId: string, id: string) {
     await this.assertEnabled(tenantId);
     const row = await this.prisma.waitList.findFirst({ where: { id, tenantId } });
-    if (!row) throw new NotFoundException('Entrada de la lista de espera no encontrada');
+    if (!row) throw new NotFoundException(t('waitlist.error.entryNotFound'));
     return row;
   }
 
   private async assertEnabled(tenantId: string) {
     if (!(await this.isEnabled(tenantId))) {
-      throw new NotFoundException(
-        'La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.',
-      );
+      throw new NotFoundException(t('waitlist.error.notInPlan'));
     }
   }
 
