@@ -10,6 +10,7 @@ import { FeatureGuard } from "../common/guards/feature.guard";
 import { Public } from "../auth/decorators/public.decorator";
 import { OptOutNotRecordedError, WhatsAppService } from "./whatsapp.service";
 import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from "class-validator";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Manual connection with the salon's own Meta credentials. Was an inline
@@ -45,8 +46,7 @@ export class ManualWhatsAppConnectDto {
  * (expiry, OAUTH_STATE_SECRET, session nonce). The manual connection is
  * unaffected.
  */
-export const WHATSAPP_OAUTH_UNAVAILABLE =
-  "La conexión automática con Meta no está disponible todavía. Conecta tu número de WhatsApp Business con la conexión manual, en Ajustes > WhatsApp Business.";
+export const WHATSAPP_OAUTH_UNAVAILABLE = t("whatsapp.error.oauthUnavailable");
 
 interface AuthedRequest extends Request {
   user: { id: string; tenantId: string; role: string };
