@@ -1,0 +1,155 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`accounting: sending invoices to Holded 'Enviar pendientes' without Holded connected 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Conecta Holded antes de enviar facturas.",
+  "statusCode": 400,
+}
+`;
+
+exports[`accounting: sending invoices to Holded 'Enviar pendientes' without Holded connected 2`] = `
+{
+  "error": "Bad Request",
+  "message": "Conecta Holded antes de enviar facturas.",
+  "statusCode": 400,
+}
+`;
+
+exports[`accounting: sending invoices to Holded what a sync leaves on the invoice (stored, stays in the code) 1`] = `
+{
+  "corrective": {
+    "error": "Las facturas rectificativas no se envían a Holded automáticamente. Regístrala en Holded a mano o pásala a tu gestoría con el libro de facturas.",
+    "status": "error",
+  },
+  "holdedDown": {
+    "error": "Holded no está disponible ahora (503). Se reintentará solo.",
+    "status": "pending",
+  },
+  "holdedUnreachable": {
+    "error": "Holded no está disponible ahora (sin respuesta). Se reintentará solo.",
+    "status": "pending",
+  },
+  "keyRevoked": {
+    "error": "Holded ha rechazado la clave API (revocada o cambiada). Vuelve a conectar Holded.",
+    "status": "error",
+  },
+  "keyUnreadable": {
+    "error": "No se pudo leer la clave de Holded guardada. Vuelve a conectar Holded.",
+    "status": "error",
+  },
+  "ourOwn": {
+    "error": "Error interno al enviar a Holded: database gone",
+    "status": "pending",
+  },
+  "permissionMissing": {
+    "error": "A la clave de Holded le falta un permiso: invoices:write",
+    "status": "error",
+  },
+  "refused": {
+    "error": "Holded rechazó la factura: contact missing",
+    "status": "error",
+  },
+}
+`;
+
+exports[`accounting: what connecting Holded is refused with a key Holded does not know, one without permissions, Holded down, anything else 1`] = `
+{
+  "anythingElse": {
+    "error": "Bad Request",
+    "message": "Holded rechazó la clave: algo salió mal",
+    "statusCode": 400,
+  },
+  "holdedDown": {
+    "error": "Service Unavailable",
+    "message": "No hemos podido hablar con Holded ahora mismo. Inténtalo en unos minutos.",
+    "statusCode": 503,
+  },
+  "holdedUnreachable": {
+    "error": "Service Unavailable",
+    "message": "No hemos podido hablar con Holded ahora mismo. Inténtalo en unos minutos.",
+    "statusCode": 503,
+  },
+  "missingPermissions": {
+    "error": "Bad Request",
+    "message": "La clave es válida pero le faltan permisos. Dale lectura de impuestos, lectura y escritura de contactos y de facturas de venta.",
+    "statusCode": 400,
+  },
+  "refusedOtherwise": {
+    "error": "Bad Request",
+    "message": "Holded rechazó la clave: Holded HTTP 400: Bad request",
+    "statusCode": 400,
+  },
+  "tooManyRequests": {
+    "error": "Service Unavailable",
+    "message": "No hemos podido hablar con Holded ahora mismo. Inténtalo en unos minutos.",
+    "statusCode": 503,
+  },
+  "unknownKey": {
+    "error": "Bad Request",
+    "message": "Holded no reconoce esta clave API. Cópiala de nuevo desde Holded > Ajustes > API.",
+    "statusCode": 400,
+  },
+}
+`;
+
+exports[`accounting: what its forms answer with ConnectHoldedDto 1`] = `
+[
+  "La clave API no puede contener espacios",
+  "apiKey must be a string",
+  "apiKey must be longer than or equal to 10 and shorter than or equal to 300 characters",
+  "apiKey must be longer than or equal to 10 characters",
+  "apiKey must be shorter than or equal to 300 characters",
+]
+`;
+
+exports[`accounting: what its forms answer with InvoiceBookQueryDto 1`] = `
+[
+  "format must be one of the following values: csv, xlsx",
+  "from debe tener el formato AAAA-MM-DD",
+  "to debe tener el formato AAAA-MM-DD",
+]
+`;
+
+exports[`accounting: what its forms answer with PushPendingDto 1`] = `
+[
+  "from debe tener el formato AAAA-MM-DD",
+]
+`;
+
+exports[`accounting: what its forms answer with SyncInvoiceDto 1`] = `
+[
+  "invoiceId must be a string",
+]
+`;
+
+exports[`accounting: what its forms answer with UpdateAccountingSettingsDto 1`] = `
+[
+  "syncOnIssue must be a boolean value",
+]
+`;
+
+exports[`accounting: what the invoice book refuses a period with days that are not days, an end before the start, more than a year 1`] = `
+{
+  "endBeforeStart": {
+    "error": "Bad Request",
+    "message": "La fecha final es anterior a la inicial.",
+    "statusCode": 400,
+  },
+  "notADay": {
+    "error": "Bad Request",
+    "message": "Fechas no válidas: usa el formato AAAA-MM-DD.",
+    "statusCode": 400,
+  },
+  "notADayEither": {
+    "error": "Bad Request",
+    "message": "Fechas no válidas: usa el formato AAAA-MM-DD.",
+    "statusCode": 400,
+  },
+  "overAYear": {
+    "error": "Bad Request",
+    "message": "El periodo máximo es de un año.",
+    "statusCode": 400,
+  },
+}
+`;

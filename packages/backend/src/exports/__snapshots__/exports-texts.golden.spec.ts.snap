@@ -1,0 +1,58 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`exports: one location's file a plan without per-location reports, a location id that is not one 1`] = `
+{
+  "appointmentsOnAnotherPlan": {
+    "code": "FEATURE_NOT_IN_PLAN",
+    "message": "Exportar por local está disponible en el plan Empresa.",
+    "upgradeUrl": "/dashboard/billing",
+  },
+  "malformedLocation": {
+    "error": "Bad Request",
+    "message": "El local no es válido.",
+    "statusCode": 400,
+  },
+  "paymentsOnAnotherPlan": {
+    "code": "FEATURE_NOT_IN_PLAN",
+    "message": "Exportar por local está disponible en el plan Empresa.",
+    "upgradeUrl": "/dashboard/billing",
+  },
+}
+`;
+
+exports[`exports: what a date range is refused with a day that is not one, from after to 1`] = `
+{
+  "fromAfterTo": {
+    "error": "Bad Request",
+    "message": "La fecha desde no puede ser posterior a la fecha hasta.",
+    "statusCode": 400,
+  },
+  "notADayFrom": {
+    "error": "Bad Request",
+    "message": "La fecha no es válida: usa el formato AAAA-MM-DD.",
+    "statusCode": 400,
+  },
+  "notADayTo": {
+    "error": "Bad Request",
+    "message": "La fecha no es válida: usa el formato AAAA-MM-DD.",
+    "statusCode": 400,
+  },
+}
+`;
+
+exports[`exports: what their query forms answer with appointments 1`] = `
+[
+  "El local no es válido.",
+  "La fecha no es válida: usa el formato AAAA-MM-DD.",
+]
+`;
+
+exports[`exports: what their query forms answer with payments 1`] = `
+[
+  "El estado no es válido: pending, paid, failed o refunded.",
+  "El local no es válido.",
+  "La clienta no es válida.",
+  "La fecha no es válida: usa el formato AAAA-MM-DD.",
+  "La forma de pago no es válida.",
+]
+`;
