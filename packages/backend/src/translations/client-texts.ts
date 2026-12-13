@@ -3,6 +3,7 @@ import esClient from "./locales/client.es.json";
 import esOwner from "./locales/owner.es.json";
 import esInvoice from "./locales/invoice.es.json";
 import esAppointment from "./locales/appointment.es.json";
+import esPayment from "./locales/payment.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -26,7 +27,9 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // under `invoice.`: what an invoice PDF says and what the invoice forms
   // answer with. appointment.es.json, under `appointment.`: what the agenda
   // and the booking forms answer with when something cannot be done.
-  es: { ...esClient, owner: esOwner, invoice: esInvoice, appointment: esAppointment },
+  // payment.es.json, under `payment.`: the same for the salon's payments,
+  // refunds and wallets.
+  es: { ...esClient, owner: esOwner, invoice: esInvoice, appointment: esAppointment, payment: esPayment },
 };
 
 /** The catalogues a locale reads, most specific first: "es-MX" → es-MX, es. */

@@ -4,6 +4,7 @@ import { IsEnum, IsIn, IsInt, IsISO8601, IsOptional, IsUUID, Max, Min } from "cl
 import { PaymentMethod, PaymentStatus, Prisma } from "@prisma/client";
 import { addDays } from "../analytics/analytics-metrics";
 import { salonInstant } from "../appointments/salon-time";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The query of the payments list (GET /payments), of its summary cards
@@ -17,20 +18,20 @@ import { salonInstant } from "../appointments/salon-time";
 export const PAYMENT_SORT_FIELDS = ["createdAt", "amount", "status", "method", "id"] as const;
 export const MAX_PAGE_SIZE = 100;
 
-const DATE_MESSAGE = "La fecha no es válida: usa el formato AAAA-MM-DD.";
+const DATE_MESSAGE = t("payment.form.dateInvalid");
 
 /** The filters, shared by the list, the summary and the export. */
 export class PaymentFiltersDto {
   @IsOptional()
-  @IsEnum(PaymentStatus, { message: "El estado no es válido: pending, paid, failed o refunded." })
+  @IsEnum(PaymentStatus, { message: t("payment.form.statusInvalid") })
   status?: PaymentStatus;
 
   @IsOptional()
-  @IsEnum(PaymentMethod, { message: "La forma de pago no es válida." })
+  @IsEnum(PaymentMethod, { message: t("payment.form.methodInvalid") })
   method?: PaymentMethod;
 
   @IsOptional()
-  @IsUUID(undefined, { message: "La clienta no es válida." })
+  @IsUUID(undefined, { message: t("payment.form.clientInvalid") })
   clientId?: string;
 
   /** A salon calendar day (YYYY-MM-DD) or an exact instant (ISO 8601). */
@@ -47,23 +48,23 @@ export class PaymentFiltersDto {
 export class PaymentsListQueryDto extends PaymentFiltersDto {
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "La página debe ser un número entero." })
-  @Min(1, { message: "La página debe ser 1 o mayor." })
+  @IsInt({ message: t("payment.form.pageInteger") })
+  @Min(1, { message: t("payment.form.pageMin") })
   page?: number;
 
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "El tamaño de página debe ser un número entero." })
-  @Min(1, { message: "El tamaño de página debe ser 1 o mayor." })
-  @Max(MAX_PAGE_SIZE, { message: `Como máximo se pueden pedir ${MAX_PAGE_SIZE} pagos por página.` })
+  @IsInt({ message: t("payment.form.pageSizeInteger") })
+  @Min(1, { message: t("payment.form.pageSizeMin") })
+  @Max(MAX_PAGE_SIZE, { message: t("payment.form.pageSizeMax", { max: MAX_PAGE_SIZE }) })
   limit?: number;
 
   @IsOptional()
-  @IsIn(PAYMENT_SORT_FIELDS as unknown as string[], { message: "No se puede ordenar por ese campo." })
+  @IsIn(PAYMENT_SORT_FIELDS as unknown as string[], { message: t("payment.form.sortInvalid") })
   sortBy?: (typeof PAYMENT_SORT_FIELDS)[number];
 
   @IsOptional()
-  @IsIn(["asc", "desc"], { message: "El orden debe ser asc o desc." })
+  @IsIn(["asc", "desc"], { message: t("payment.form.orderInvalid") })
   sortOrder?: "asc" | "desc";
 }
 
@@ -131,7 +132,7 @@ export function paymentWhere(
     if (d && Number.isNaN(d.getTime())) throw new BadRequestException(DATE_MESSAGE);
   }
   if (from && to && (to.lt ? from.getTime() >= to.lt.getTime() : from.getTime() > to.lte!.getTime())) {
-    throw new BadRequestException("La fecha desde no puede ser posterior a la fecha hasta.");
+    throw new BadRequestException(t("payment.form.dateRange"));
   }
   if (from || to) where.createdAt = { ...(from ? { gte: from } : {}), ...(to ?? {}) };
   return where;

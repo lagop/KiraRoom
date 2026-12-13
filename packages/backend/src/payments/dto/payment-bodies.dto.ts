@@ -16,6 +16,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { PaymentMethod, PaymentType } from "@prisma/client";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * Bodies of the payments routes. They were inline object types, which the
@@ -71,13 +72,13 @@ export class WalletAmountDto {
 
 /** A line of a till sale given back: its id (GET /payments/:id/refund-lines) and how many units. */
 export class RefundLineDto {
-  @IsUUID("4", { message: "Una de las líneas elegidas no es válida." })
+  @IsUUID("4", { message: t("payment.form.lineInvalid") })
   lineId!: string;
 
   @Type(() => Number)
-  @IsInt({ message: "Las unidades a devolver deben ser un número entero." })
-  @Min(1, { message: "Las unidades a devolver deben ser al menos 1." })
-  @Max(10_000, { message: "Las unidades a devolver no son válidas." })
+  @IsInt({ message: t("payment.form.unitsInteger") })
+  @Min(1, { message: t("payment.form.unitsMin") })
+  @Max(10_000, { message: t("payment.form.unitsInvalid") })
   quantity!: number;
 }
 
@@ -97,7 +98,7 @@ export type WalletTenderMethod = WalletTopUpMethod;
  * open; the rest is linked to the open drawer, if any, for its report.
  */
 export class WalletDepositDto extends WalletAmountDto {
-  @IsIn(WALLET_TOP_UP_METHODS, { message: "Indica cómo paga la recarga: efectivo, tarjeta, Bizum o transferencia." })
+  @IsIn(WALLET_TOP_UP_METHODS, { message: t("payment.form.topUpMethod") })
   method!: WalletTopUpMethod;
 }
 
@@ -108,7 +109,7 @@ export class WalletDepositDto extends WalletAmountDto {
  * any, for its report.
  */
 export class WalletWithdrawDto extends WalletAmountDto {
-  @IsIn(WALLET_TENDER_METHODS, { message: "Indica cómo se le devuelve el dinero: efectivo, tarjeta, Bizum o transferencia." })
+  @IsIn(WALLET_TENDER_METHODS, { message: t("payment.form.withdrawMethod") })
   method!: WalletTenderMethod;
 }
 
@@ -121,21 +122,21 @@ export class WalletWithdrawDto extends WalletAmountDto {
  */
 export class RefundPaymentDto {
   @IsOptional()
-  @IsArray({ message: "Las líneas a devolver no son válidas." })
-  @ArrayMaxSize(200, { message: "Demasiadas líneas en una devolución." })
+  @IsArray({ message: t("payment.form.linesInvalid") })
+  @ArrayMaxSize(200, { message: t("payment.form.tooManyLines") })
   @ValidateNested({ each: true })
   @Type(() => RefundLineDto)
   lines?: RefundLineDto[];
 
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: "El importe a devolver debe ser un número entero de céntimos." })
-  @Min(1, { message: "El importe a devolver debe ser mayor que 0." })
-  @Max(MAX_CENTS, { message: "El importe a devolver no es válido." })
+  @IsInt({ message: t("payment.form.amountInteger") })
+  @Min(1, { message: t("payment.form.amountPositive") })
+  @Max(MAX_CENTS, { message: t("payment.form.amountInvalid") })
   amount?: number;
 
-  @IsString({ message: "Indica el motivo de la devolución." })
-  @Matches(/\S/, { message: "Indica el motivo de la devolución." })
-  @MaxLength(500, { message: "El motivo puede tener como máximo 500 caracteres." })
+  @IsString({ message: t("payment.form.reasonRequired") })
+  @Matches(/\S/, { message: t("payment.form.reasonRequired") })
+  @MaxLength(500, { message: t("payment.form.reasonTooLong", { max: 500 }) })
   reason!: string;
 }

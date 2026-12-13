@@ -45,6 +45,7 @@ import {
 import { PaymentFiltersDto, PaymentsListQueryDto } from "./payments-query";
 import { VerifiedOwnerEmailGuard } from "../auth/email-verified/verified-owner-email.guard";
 import { NotDuringSupport } from "../common/decorators/not-during-support.decorator";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Who sees which payments:
@@ -92,7 +93,7 @@ export class PaymentsController {
     );
     if (!professional?.id) {
       throw new ForbiddenException(
-        "Tu usuario no tiene ficha de profesional: no puedes ver cobros. Pide al responsable del salón que te la asigne.",
+        t("payment.error.noProfessionalProfile"),
       );
     }
     return professional.id;
@@ -208,7 +209,7 @@ export class PaymentsController {
 
     if (paymentAge < twentyFourHours) {
       throw new BadRequestException(
-        "Solo se pueden borrar cobros de hace más de 24 horas.",
+        t("payment.error.deleteTooRecent"),
       );
     }
 
