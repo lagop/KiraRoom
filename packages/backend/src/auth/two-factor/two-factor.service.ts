@@ -10,6 +10,7 @@ import {
   otpauthUrl,
   verifyCode,
 } from "./totp";
+import { clientText as t } from "../../translations/client-texts";
 
 export interface TwoFactorStatus {
   enabled: boolean;
@@ -66,7 +67,7 @@ export class TwoFactorService {
   /** A new secret for the authenticator app; it counts only after `enable`. */
   async setup(userId: string): Promise<{ secret: string; otpauthUrl: string }> {
     const u = await this.user(userId);
-    if (u.twoFactorEnabled) throw new ConflictException("La verificación en dos pasos ya está activada.");
+    if (u.twoFactorEnabled) throw new ConflictException(t("auth.twoFactor.alreadyOn"));
     const secret = generateSecret();
     await this.prisma.user.update({
       where: { id: userId },
@@ -78,11 +79,11 @@ export class TwoFactorService {
   /** Confirms the app with its first code; returns the recovery codes, shown once. */
   async enable(userId: string, code: string, now = new Date()): Promise<{ recoveryCodes: string[] }> {
     const u = await this.user(userId);
-    if (u.twoFactorEnabled) throw new ConflictException("La verificación en dos pasos ya está activada.");
-    if (!u.twoFactorPendingSecret) throw new BadRequestException("Empieza de nuevo: escanea el código QR.");
+    if (u.twoFactorEnabled) throw new ConflictException(t("auth.twoFactor.alreadyOn"));
+    if (!u.twoFactorPendingSecret) throw new BadRequestException(t("auth.twoFactor.startAgain"));
     const secret = this.encryption.decrypt(u.twoFactorPendingSecret);
     const step = verifyCode(secret, code, now);
-    if (step === null) throw new BadRequestException("El código no es correcto. Prueba con el que muestra ahora la app.");
+    if (step === null) throw new BadRequestException(t("auth.twoFactor.codeWrongTryCurrent"));
 
     const recoveryCodes = generateRecoveryCodes();
     await this.prisma.user.update({
@@ -109,10 +110,10 @@ export class TwoFactorService {
     const u = await this.user(userId);
     if (!u.twoFactorEnabled) return { enabled: false, recoveryCodesLeft: 0 };
     if (!(await bcrypt.compare(password ?? "", u.passwordHash))) {
-      throw new BadRequestException("La contraseña no es correcta.");
+      throw new BadRequestException(t("auth.twoFactor.passwordWrong"));
     }
     if (!(await this.verifyForLogin(userId, code, now))) {
-      throw new BadRequestException("El código no es correcto.");
+      throw new BadRequestException(t("auth.twoFactor.codeWrong"));
     }
     await this.prisma.user.update({
       where: { id: userId },
@@ -132,9 +133,9 @@ export class TwoFactorService {
   /** Ten fresh recovery codes, replacing the old ones; needs a current code. */
   async regenerateRecoveryCodes(userId: string, code: string, now = new Date()): Promise<{ recoveryCodes: string[] }> {
     const u = await this.user(userId);
-    if (!u.twoFactorEnabled) throw new BadRequestException("La verificación en dos pasos no está activada.");
+    if (!u.twoFactorEnabled) throw new BadRequestException(t("auth.twoFactor.notOn"));
     if (!(await this.verifyForLogin(userId, code, now))) {
-      throw new BadRequestException("El código no es correcto.");
+      throw new BadRequestException(t("auth.twoFactor.codeWrong"));
     }
     const recoveryCodes = generateRecoveryCodes();
     await this.prisma.user.update({

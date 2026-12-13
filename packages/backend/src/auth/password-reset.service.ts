@@ -6,6 +6,7 @@ import { hashPassword } from "../saas/saas.helpers";
 import { sessionRevocations } from "./sessions/session-revocations";
 import { AuthRateLimitsService } from "./abuse/auth-rate-limits.service";
 import { normalizeEmail } from "./email-normalize";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Password reset by email, for salon users. (Clients had accounts too;
@@ -87,10 +88,10 @@ export class PasswordResetService {
 
   /** Sets the new password if the token is valid; signs out every session. */
   async reset(token: string, password: string): Promise<void> {
-    const invalid = new BadRequestException("El enlace no es válido o ha caducado. Pide uno nuevo.");
+    const invalid = new BadRequestException(t("auth.error.resetLinkInvalid"));
     if (!token || token.length < 32) throw invalid;
     if (!password || password.length < 8) {
-      throw new BadRequestException("La contraseña debe tener al menos 8 caracteres.");
+      throw new BadRequestException(t("auth.form.passwordTooShort"));
     }
     const tokenHash = PasswordResetService.hash(token);
     const live = { passwordResetToken: tokenHash, passwordResetExpires: { gt: new Date() } };

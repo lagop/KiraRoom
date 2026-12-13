@@ -5,6 +5,7 @@ import esInvoice from "./locales/invoice.es.json";
 import esAppointment from "./locales/appointment.es.json";
 import esPayment from "./locales/payment.es.json";
 import esSubscription from "./locales/subscription.es.json";
+import esAuth from "./locales/auth.es.json";
 import esPos from "./locales/pos.es.json";
 
 /**
@@ -32,8 +33,10 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // payment.es.json, under `payment.`: the same for the salon's payments,
   // refunds and wallets. subscription.es.json, under `subscription.`: what a
   // salon reads about its own account with KiraRoom (plan, add-ons, Stripe,
-  // its web address, its invitation, deleting the salon). pos.es.json, under
-  // `pos.`: what the till, the cash drawer and the products answer with.
+  // its web address, its invitation, deleting the salon). auth.es.json, under
+  // `auth.`: what signing in, signing up, passwords, two-step verification
+  // and sessions answer with. pos.es.json, under `pos.`: what the till, the
+  // cash drawer and the products answer with.
   es: {
     ...esClient,
     owner: esOwner,
@@ -41,6 +44,7 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     appointment: esAppointment,
     payment: esPayment,
     subscription: esSubscription,
+    auth: esAuth,
     pos: esPos,
   },
 };
