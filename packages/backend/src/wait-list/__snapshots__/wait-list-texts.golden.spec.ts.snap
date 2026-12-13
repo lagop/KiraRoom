@@ -1,0 +1,910 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`wait-list forms, message by message NotifyWaitListDto 1`] = `
+[
+  "La fecha no es válida (AAAA-MM-DD)",
+  "La hora no es válida (HH:MM)",
+  "Profesional no válido",
+]
+`;
+
+exports[`wait-list forms, message by message WaitListCreateDto 1`] = `
+[
+  "Elige un cliente",
+  "Elige un servicio",
+  "La fecha no es válida (AAAA-MM-DD)",
+  "La nota no puede pasar de 500 caracteres",
+  "Profesional no válido",
+  "notes must be a string",
+]
+`;
+
+exports[`wait-list forms, message by message WaitListSettingsDto 1`] = `
+[
+  "autoNotify must be a boolean value",
+]
+`;
+
+exports[`wait-list forms, message by message WaitListUpdateDto 1`] = `
+[
+  "Estado no válido",
+  "La fecha no es válida (AAAA-MM-DD)",
+  "La nota no puede pasar de 500 caracteres",
+  "notes must be a string",
+]
+`;
+
+exports[`what the salon's managers are told about a freed slot (stays in the code) by hand, at night, and when nobody could be reached 1`] = `
+[
+  [
+    {
+      "message": "Hay 1 cliente esperando un hueco de Corte (domingo, 8 de noviembre a las 10:30). Avísales desde Lista de espera.",
+      "title": "Hueco libre con lista de espera",
+    },
+  ],
+  [
+    {
+      "message": "Hay 3 clientes esperando un hueco de Corte (domingo, 8 de noviembre a las 10:30). Avísales desde Lista de espera.",
+      "title": "Hueco libre con lista de espera",
+    },
+  ],
+  [
+    {
+      "message": "Hay 1 cliente esperando un hueco de este servicio (domingo, 8 de noviembre a las 10:30). Avísales desde Lista de espera.",
+      "title": "Hueco libre con lista de espera",
+    },
+  ],
+  [
+    {
+      "message": "Se ha liberado un hueco de Corte (domingo, 8 de noviembre a las 10:30) de noche, fuera del horario de avisos automáticos (de 9:00 a 21:00): no se ha avisado a nadie. Hay 2 clientes esperando; avísales desde Lista de espera.",
+      "title": "Hueco libre con lista de espera",
+    },
+  ],
+  [
+    {
+      "message": "Se ha liberado un hueco de Corte (domingo, 8 de noviembre a las 10:30) y el aviso automático no ha llegado a nadie (sin email ni teléfono, sin canales configurados o sin permiso). Hay 1 cliente esperando; revisa la Lista de espera.",
+      "title": "Hueco libre: nadie avisado",
+    },
+  ],
+  [
+    {
+      "message": "Se ha liberado un hueco de Corte (domingo, 8 de noviembre a las 10:30) y el aviso automático no ha llegado a nadie (sin email ni teléfono, sin canales configurados o sin permiso). Hay 1 cliente esperando; revisa la Lista de espera.",
+      "title": "Hueco libre: nadie avisado",
+    },
+  ],
+]
+`;
+
+exports[`why a notice did not go out WhatsApp cannot, for each reason 1`] = `
+[
+  {
+    "channel": "whatsapp",
+    "reason": "no disponible",
+    "status": "skipped",
+  },
+  {
+    "channel": "whatsapp",
+    "reason": "el salón no ha conectado su número de WhatsApp",
+    "status": "skipped",
+  },
+  {
+    "channel": "whatsapp",
+    "reason": "Meta aún no ha aprobado la plantilla de aviso de WhatsApp",
+    "status": "skipped",
+  },
+  {
+    "channel": "whatsapp",
+    "reason": "WhatsApp rechazó el envío (código 470)",
+    "status": "failed",
+  },
+  {
+    "channel": "whatsapp",
+    "reason": "no se ha podido enviar por WhatsApp",
+    "status": "failed",
+  },
+  {
+    "channel": "whatsapp",
+    "reason": "no disponible",
+    "status": "skipped",
+  },
+]
+`;
+
+exports[`why a notice did not go out WhatsApp, as the panel reads it before Avisar 1`] = `
+[
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": true,
+    "whatsappReason": null,
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "no disponible",
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "el salón no ha conectado su número de WhatsApp",
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "Meta aún no ha aprobado la plantilla de aviso de WhatsApp",
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "WhatsApp rechazó el envío (código 131026)",
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "no se ha podido enviar por WhatsApp",
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "no disponible",
+  },
+  {
+    "email": true,
+    "sms": false,
+    "whatsapp": false,
+    "whatsappReason": "no se ha podido enviar por WhatsApp",
+  },
+]
+`;
+
+exports[`why a notice did not go out it went out: by which channels 1`] = `
+[
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "status": "sent",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "el salón no ha conectado su número de WhatsApp",
+        "status": "skipped",
+      },
+      {
+        "channel": "sms",
+        "reason": "no hay proveedor de SMS configurado",
+        "status": "skipped",
+      },
+    ],
+    "notified": true,
+    "summary": "Avisado por email",
+  },
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "reason": "no hay proveedor de email configurado",
+        "status": "skipped",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "el salón no ha conectado su número de WhatsApp",
+        "status": "skipped",
+      },
+      {
+        "channel": "sms",
+        "status": "sent",
+      },
+    ],
+    "notified": true,
+    "summary": "Avisado por SMS",
+  },
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "reason": "no hay proveedor de email configurado",
+        "status": "skipped",
+      },
+      {
+        "channel": "whatsapp",
+        "status": "sent",
+      },
+      {
+        "channel": "sms",
+        "reason": "ya avisado por WhatsApp",
+        "status": "skipped",
+      },
+    ],
+    "notified": true,
+    "summary": "Avisado por WhatsApp",
+  },
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "status": "sent",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "el salón no ha conectado su número de WhatsApp",
+        "status": "skipped",
+      },
+      {
+        "channel": "sms",
+        "status": "sent",
+      },
+    ],
+    "notified": true,
+    "summary": "Avisado por email y SMS",
+  },
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "status": "sent",
+      },
+      {
+        "channel": "whatsapp",
+        "status": "sent",
+      },
+      {
+        "channel": "sms",
+        "reason": "ya avisado por WhatsApp",
+        "status": "skipped",
+      },
+    ],
+    "notified": true,
+    "summary": "Avisado por email y WhatsApp",
+  },
+]
+`;
+
+exports[`why a notice did not go out nothing is set up 1`] = `
+{
+  "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+  "channels": [
+    {
+      "channel": "email",
+      "reason": "no hay proveedor de email configurado",
+      "status": "skipped",
+    },
+    {
+      "channel": "whatsapp",
+      "reason": "el salón no ha conectado su número de WhatsApp",
+      "status": "skipped",
+    },
+    {
+      "channel": "sms",
+      "reason": "no hay proveedor de SMS configurado",
+      "status": "skipped",
+    },
+  ],
+  "notified": false,
+  "summary": "No se ha podido avisar: email, no hay proveedor de email configurado; WhatsApp, el salón no ha conectado su número de WhatsApp; SMS, no hay proveedor de SMS configurado",
+}
+`;
+
+exports[`why a notice did not go out the client has no email and no phone 1`] = `
+{
+  "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+  "channels": [
+    {
+      "channel": "email",
+      "reason": "el cliente no tiene email",
+      "status": "skipped",
+    },
+    {
+      "channel": "whatsapp",
+      "reason": "el cliente no tiene teléfono",
+      "status": "skipped",
+    },
+    {
+      "channel": "sms",
+      "reason": "el cliente no tiene teléfono",
+      "status": "skipped",
+    },
+  ],
+  "notified": false,
+  "summary": "No se ha podido avisar: email, el cliente no tiene email; WhatsApp, el cliente no tiene teléfono; SMS, el cliente no tiene teléfono",
+}
+`;
+
+exports[`why a notice did not go out the client wants none of it 1`] = `
+[
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "reason": "el cliente no quiere recibir emails",
+        "status": "skipped",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "el cliente no quiere recibir WhatsApp",
+        "status": "skipped",
+      },
+      {
+        "channel": "sms",
+        "reason": "el cliente no quiere recibir SMS",
+        "status": "skipped",
+      },
+    ],
+    "notified": false,
+    "summary": "No se ha podido avisar: email, el cliente no quiere recibir emails; WhatsApp, el cliente no quiere recibir WhatsApp; SMS, el cliente no quiere recibir SMS",
+  },
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "reason": "el cliente no quiere recibir emails",
+        "status": "skipped",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "el cliente no quiere recibir WhatsApp",
+        "status": "skipped",
+      },
+      {
+        "channel": "sms",
+        "reason": "el cliente no quiere recibir SMS",
+        "status": "skipped",
+      },
+    ],
+    "notified": false,
+    "summary": "No se ha podido avisar: email, el cliente no quiere recibir emails; WhatsApp, el cliente no quiere recibir WhatsApp; SMS, el cliente no quiere recibir SMS",
+  },
+]
+`;
+
+exports[`why a notice did not go out the providers fail 1`] = `
+[
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "reason": "el proveedor de email no ha podido enviarlo",
+        "status": "failed",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "WhatsApp rechazó el envío (código 131026)",
+        "status": "failed",
+      },
+      {
+        "channel": "sms",
+        "reason": "el proveedor de SMS no ha podido enviarlo",
+        "status": "failed",
+      },
+    ],
+    "notified": false,
+    "summary": "No se ha podido avisar: email, el proveedor de email no ha podido enviarlo; WhatsApp, WhatsApp rechazó el envío (código 131026); SMS, el proveedor de SMS no ha podido enviarlo",
+  },
+  {
+    "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+    "channels": [
+      {
+        "channel": "email",
+        "reason": "el proveedor de email no ha podido enviarlo",
+        "status": "failed",
+      },
+      {
+        "channel": "whatsapp",
+        "reason": "no se ha podido enviar por WhatsApp",
+        "status": "failed",
+      },
+      {
+        "channel": "sms",
+        "reason": "el proveedor de SMS no ha podido enviarlo",
+        "status": "failed",
+      },
+    ],
+    "notified": false,
+    "summary": "No se ha podido avisar: email, el proveedor de email no ha podido enviarlo; WhatsApp, no se ha podido enviar por WhatsApp; SMS, el proveedor de SMS no ha podido enviarlo",
+  },
+]
+`;
+
+exports[`why a notice did not go out what the client receives (stays in the code) 1`] = `
+[
+  {
+    "emails": [
+      {
+        "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>Salón Lucía</strong> para <strong>Corte</strong>, y se ha liberado un hueco: domingo, 8 de noviembre a las 10:30.</p>
+<p><a href="https://app.example.test/sites/salon-lucia?serviceId=s1&amp;date=2026-11-08">Reservar ahora</a></p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. ¿Ya no te interesa? <a href="https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC" style="color:#666">Sal de la lista de espera</a> y no te avisaremos más.</p>",
+        "subject": "Se ha liberado un hueco en Salón Lucía",
+        "to": "ana@example.test",
+      },
+    ],
+    "notes": [],
+    "sms": [],
+    "whatsapp": [
+      {
+        "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+        "clientName": "Ana",
+        "country": "ES",
+        "phone": "600111222",
+        "salonName": "Salón Lucía",
+        "serviceName": "Corte",
+        "slotText": "domingo, 8 de noviembre a las 10:30",
+      },
+    ],
+  },
+  {
+    "emails": [
+      {
+        "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>Salón Lucía</strong> para <strong>Corte</strong>, y se ha liberado un hueco: domingo, 8 de noviembre a las 10:30 con Lu.</p>
+<p><a href="https://app.example.test/sites/salon-lucia?serviceId=s1&amp;professionalId=p1&amp;date=2026-11-08">Reservar ahora</a></p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. ¿Ya no te interesa? <a href="https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC" style="color:#666">Sal de la lista de espera</a> y no te avisaremos más.</p>",
+        "subject": "Se ha liberado un hueco en Salón Lucía",
+        "to": "ana@example.test",
+      },
+    ],
+    "notes": [],
+    "sms": [
+      {
+        "body": "Salón Lucía: se ha liberado un hueco para Corte (domingo, 8 de noviembre a las 10:30 con Lu). Resérvalo: https://app.example.test/sites/salon-lucia?serviceId=s1&professionalId=p1&date=2026-11-08 Si ya no te interesa: https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC",
+        "to": "600111222",
+      },
+    ],
+    "whatsapp": [
+      {
+        "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&professionalId=p1&date=2026-11-08",
+        "clientName": "Ana",
+        "country": "ES",
+        "phone": "600111222",
+        "salonName": "Salón Lucía",
+        "serviceName": "Corte",
+        "slotText": "domingo, 8 de noviembre a las 10:30 con Lu",
+      },
+    ],
+  },
+  {
+    "emails": [
+      {
+        "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>Salón Lucía</strong> para <strong>Corte</strong>, y se ha liberado un hueco: hay huecos disponibles.</p>
+<p><a href="https://app.example.test/sites/salon-lucia?serviceId=s1">Reservar ahora</a></p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. ¿Ya no te interesa? <a href="https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC" style="color:#666">Sal de la lista de espera</a> y no te avisaremos más.</p>",
+        "subject": "Se ha liberado un hueco en Salón Lucía",
+        "to": "ana@example.test",
+      },
+    ],
+    "notes": [],
+    "sms": [
+      {
+        "body": "Salón Lucía: se ha liberado un hueco para Corte (hay huecos disponibles). Resérvalo: https://app.example.test/sites/salon-lucia?serviceId=s1 Si ya no te interesa: https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC",
+        "to": "600111222",
+      },
+    ],
+    "whatsapp": [
+      {
+        "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1",
+        "clientName": "Ana",
+        "country": "ES",
+        "phone": "600111222",
+        "salonName": "Salón Lucía",
+        "serviceName": "Corte",
+        "slotText": "hay huecos disponibles",
+      },
+    ],
+  },
+  {
+    "emails": [
+      {
+        "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>Salón Lucía</strong> para <strong>Corte</strong>, y se ha liberado un hueco: domingo, 8 de noviembre a las 10:30.</p>
+<p>Para reservarlo, llama al salón: <strong>910000000</strong>.</p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. ¿Ya no te interesa? <a href="https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC" style="color:#666">Sal de la lista de espera</a> y no te avisaremos más.</p>",
+        "subject": "Se ha liberado un hueco en Salón Lucía",
+        "to": "ana@example.test",
+      },
+    ],
+    "notes": [],
+    "sms": [
+      {
+        "body": "Salón Lucía: se ha liberado un hueco para Corte (domingo, 8 de noviembre a las 10:30). Para reservarlo, llama al salón: 910000000 Si ya no te interesa: https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC",
+        "to": "600111222",
+      },
+    ],
+    "whatsapp": [
+      {
+        "bookingUrl": "llamando al 910000000",
+        "clientName": "Ana",
+        "country": "ES",
+        "phone": "600111222",
+        "salonName": "Salón Lucía",
+        "serviceName": "Corte",
+        "slotText": "domingo, 8 de noviembre a las 10:30",
+      },
+    ],
+  },
+  {
+    "emails": [
+      {
+        "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>Salón Lucía</strong> para <strong>Corte</strong>, y se ha liberado un hueco: domingo, 8 de noviembre a las 10:30.</p>
+<p>Para reservarlo, ponte en contacto con el salón.</p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. ¿Ya no te interesa? <a href="https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC" style="color:#666">Sal de la lista de espera</a> y no te avisaremos más.</p>",
+        "subject": "Se ha liberado un hueco en Salón Lucía",
+        "to": "ana@example.test",
+      },
+    ],
+    "notes": [],
+    "sms": [
+      {
+        "body": "Salón Lucía: se ha liberado un hueco para Corte (domingo, 8 de noviembre a las 10:30). Para reservarlo, contacta con el salón. Si ya no te interesa: https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC",
+        "to": "600111222",
+      },
+    ],
+    "whatsapp": [
+      {
+        "bookingUrl": "contactando con el salón",
+        "clientName": "Ana",
+        "country": "ES",
+        "phone": "600111222",
+        "salonName": "Salón Lucía",
+        "serviceName": "Corte",
+        "slotText": "domingo, 8 de noviembre a las 10:30",
+      },
+    ],
+  },
+  {
+    "emails": [
+      {
+        "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>el salón</strong> para <strong>tu servicio</strong>, y se ha liberado un hueco: domingo, 8 de noviembre a las 10:30.</p>
+<p><a href="https://app.example.test/sites/?serviceId=s1&amp;date=2026-11-08">Reservar ahora</a></p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. ¿Ya no te interesa? <a href="https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC" style="color:#666">Sal de la lista de espera</a> y no te avisaremos más.</p>",
+        "subject": "Se ha liberado un hueco en el salón",
+        "to": "ana@example.test",
+      },
+    ],
+    "notes": [],
+    "sms": [
+      {
+        "body": "el salón: se ha liberado un hueco para tu servicio (domingo, 8 de noviembre a las 10:30). Resérvalo: https://app.example.test/sites/?serviceId=s1&date=2026-11-08 Si ya no te interesa: https://app.example.test/public/lista-espera/dy4xMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTU.Ei8SKyhdicf6_4DDo9-mMP9XnkoE_AaC",
+        "to": "600111222",
+      },
+    ],
+    "whatsapp": [
+      {
+        "bookingUrl": "https://app.example.test/sites/?serviceId=s1&date=2026-11-08",
+        "clientName": "Ana",
+        "country": undefined,
+        "phone": "600111222",
+        "salonName": "el salón",
+        "serviceName": "tu servicio",
+        "slotText": "domingo, 8 de noviembre a las 10:30",
+      },
+    ],
+  },
+]
+`;
+
+exports[`why a notice did not go out what the client receives without a signing secret (stays in the code) 1`] = `
+{
+  "emails": [
+    {
+      "html": "<p>Hola Ana,</p>
+<p>Estabas en la lista de espera de <strong>Salón Lucía</strong> para <strong>Corte</strong>, y se ha liberado un hueco: domingo, 8 de noviembre a las 10:30.</p>
+<p><a href="https://app.example.test/sites/salon-lucia?serviceId=s1&amp;date=2026-11-08">Reservar ahora</a></p>
+<p style="font-size:12px;color:#666">El hueco es para quien reserve primero. Si ya no te interesa, ignora este mensaje.</p>",
+      "subject": "Se ha liberado un hueco en Salón Lucía",
+      "to": "ana@example.test",
+    },
+  ],
+  "notes": [],
+  "sms": [
+    {
+      "body": "Salón Lucía: se ha liberado un hueco para Corte (domingo, 8 de noviembre a las 10:30). Resérvalo: https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+      "to": "600111222",
+    },
+  ],
+  "whatsapp": [
+    {
+      "bookingUrl": "https://app.example.test/sites/salon-lucia?serviceId=s1&date=2026-11-08",
+      "clientName": "Ana",
+      "country": "ES",
+      "phone": "600111222",
+      "salonName": "Salón Lucía",
+      "serviceName": "Corte",
+      "slotText": "domingo, 8 de noviembre a las 10:30",
+    },
+  ],
+}
+`;
+
+exports[`why the wait list refuses a change to an entry 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Entrada de la lista de espera no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Usa "Avisar" para avisar al cliente",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una entrada caduca sola; para cerrarla usa "Descartar"",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desde: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Hasta: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Desde" ya ha pasado",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Hasta" ya ha pasado",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Hasta" no puede ser anterior a "Desde"",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Hasta" ya ha pasado: apúntalo de nuevo con otras fechas",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "Este cliente ya está en la lista de espera para este servicio. Edita esa entrada en lugar de crear otra.",
+    "statusCode": 409,
+  },
+  "nothing refused",
+  {
+    "error": "Not Found",
+    "message": "Entrada de la lista de espera no encontrada",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why the wait list refuses a day that is not one 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Desde: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Hasta: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Fecha del hueco: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desde: la fecha no es válida",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why the wait list refuses a new entry 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Cliente no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Servicio no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Profesional no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desde: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Hasta: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Desde" ya ha pasado",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Hasta" ya ha pasado",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha "Hasta" no puede ser anterior a "Desde"",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "Este cliente ya está en la lista de espera para este servicio. Edita esa entrada en lugar de crear otra.",
+    "statusCode": 409,
+  },
+  "nothing refused",
+]
+`;
+
+exports[`why the wait list refuses a notice (Avisar) 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Entrada de la lista de espera no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta entrada de la lista de espera ya está cerrada",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta entrada ha caducado: las fechas que pidió el cliente ya han pasado",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta entrada ha caducado: llevaba más de 90 días sin cambios",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Fecha del hueco: la fecha no es válida",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha del hueco ya ha pasado",
+    "statusCode": 400,
+  },
+  {
+    "error": "Not Found",
+    "message": "Entrada de la lista de espera no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta entrada de la lista de espera ya está cerrada",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Este cliente está bloqueado: no se le envían avisos",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Este cliente está dado de baja: no se le envían avisos",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why the wait list refuses a salon without the wait list in its plan 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada.",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why the wait list refuses the public link, when it is 1`] = `
+[
+  {
+    "salonName": "Salón Lucía",
+    "serviceName": "Corte",
+    "waiting": true,
+  },
+  {
+    "salonName": "el salón",
+    "serviceName": "el servicio",
+    "waiting": false,
+  },
+  {
+    "salonName": "Salón Lucía",
+    "serviceName": "Corte",
+    "waiting": false,
+  },
+]
+`;
+
+exports[`why the wait list refuses the public link, when it is not valid 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace no válido",
+    "statusCode": 404,
+  },
+]
+`;
