@@ -6,6 +6,7 @@ import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { ImportFile, ImportService } from "./import.service";
 import { Roles, SALON_MANAGERS } from "../auth/decorators/roles.decorator";
 import { IsBase64, IsBoolean, IsOptional, IsString, MaxLength } from "class-validator";
+import { clientText as t } from "../translations/client-texts";
 
 interface AuthedRequest extends Request {
   user: { id: string; tenantId: string; role: string };
@@ -42,7 +43,7 @@ class CsvBody {
 function fileOf(body: CsvBody): ImportFile {
   if (body?.xlsx) return { xlsx: Buffer.from(body.xlsx, "base64") };
   if (body?.csv) return body.csv;
-  throw new BadRequestException("Falta el archivo (CSV o Excel .xlsx)");
+  throw new BadRequestException(t("dataimport.error.fileMissing"));
 }
 
 /** The name the import job is recorded under. */

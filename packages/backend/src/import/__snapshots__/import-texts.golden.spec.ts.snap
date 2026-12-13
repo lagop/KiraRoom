@@ -1,0 +1,2461 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`a client file, row by row birth dates written month first 1`] = `
+[
+  [
+    "Las fechas de nacimiento del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.",
+  ],
+  [
+    "1990-05-25",
+    "1985-11-05",
+  ],
+]
+`;
+
+exports[`a client file, row by row the database refuses the rows 1`] = `
+[
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ese email ya lo tiene otra clienta.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ese email ya lo tiene otra clienta.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ya existe un registro con esos mismos datos.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ya existe un registro con esos mismos datos.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato es demasiado largo para guardarlo.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato es demasiado largo para guardarlo.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato relacionado ya no existe.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato relacionado ya no existe.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+        },
+      ],
+    ],
+  ],
+]
+`;
+
+exports[`a client file, row by row the import, and what it writes about a shared phone 1`] = `
+[
+  {
+    "errors": [
+      [
+        3,
+        [
+          {
+            "col": "nombre",
+            "msg": "Falta el nombre",
+          },
+        ],
+      ],
+      [
+        4,
+        [
+          {
+            "col": "teléfono",
+            "msg": "Hace falta un teléfono o un email",
+          },
+        ],
+      ],
+      [
+        5,
+        [
+          {
+            "col": "email",
+            "msg": "Email no válido",
+          },
+        ],
+      ],
+      [
+        6,
+        [
+          {
+            "col": "teléfono",
+            "msg": "Teléfono no válido",
+          },
+        ],
+      ],
+      [
+        7,
+        [
+          {
+            "col": "fecha de nacimiento",
+            "msg": "Fecha no reconocida",
+          },
+        ],
+      ],
+    ],
+    "rows": [
+      [
+        2,
+        "ok",
+        null,
+        [],
+      ],
+      [
+        3,
+        "invalid",
+        null,
+        [
+          {
+            "col": "nombre",
+            "msg": "Falta el nombre",
+          },
+        ],
+      ],
+      [
+        4,
+        "invalid",
+        null,
+        [
+          {
+            "col": "teléfono",
+            "msg": "Hace falta un teléfono o un email",
+          },
+        ],
+      ],
+      [
+        5,
+        "invalid",
+        null,
+        [
+          {
+            "col": "email",
+            "msg": "Email no válido",
+          },
+        ],
+      ],
+      [
+        6,
+        "invalid",
+        null,
+        [
+          {
+            "col": "teléfono",
+            "msg": "Teléfono no válido",
+          },
+        ],
+      ],
+      [
+        7,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha de nacimiento",
+            "msg": "Fecha no reconocida",
+          },
+        ],
+      ],
+      [
+        8,
+        "ok",
+        "Comparte teléfono con María García: se crea como clienta aparte",
+        [],
+      ],
+      [
+        9,
+        "ok",
+        "No acepta publicidad: se guardará en su ficha",
+        [],
+      ],
+      [
+        10,
+        "ok",
+        "Comparte teléfono con Marta Díaz: se crea como clienta aparte · No acepta publicidad: se guardará en su ficha",
+        [],
+      ],
+      [
+        11,
+        "update",
+        "No acepta publicidad: se guardará en su ficha",
+        [],
+      ],
+      [
+        12,
+        "duplicate",
+        "No acepta publicidad: se guardará en su ficha",
+        [],
+      ],
+      [
+        13,
+        "duplicate",
+        null,
+        [],
+      ],
+      [
+        14,
+        "ok",
+        null,
+        [],
+      ],
+      [
+        15,
+        "ok",
+        "Comparte teléfono con Rosa: se crea como clienta aparte",
+        [],
+      ],
+    ],
+    "stats": {
+      "duplicateCount": 2,
+      "invalidCount": 5,
+      "okCount": 6,
+      "skipCount": 0,
+      "totalRows": 14,
+      "updateCount": 1,
+    },
+    "warnings": [],
+  },
+  [
+    [
+      "María",
+      "Prefiere las mañanas",
+    ],
+    [
+      "Lucía",
+      "Comparte teléfono con María García.",
+    ],
+    [
+      "Carmen",
+      null,
+    ],
+    [
+      "Sofía",
+      "Comparte teléfono con Marta Díaz.",
+    ],
+    [
+      "Inés",
+      "Comparte teléfono con Rosa.",
+    ],
+  ],
+]
+`;
+
+exports[`a client file, row by row the preview 1`] = `
+{
+  "errors": [
+    [
+      3,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre",
+        },
+      ],
+    ],
+    [
+      4,
+      [
+        {
+          "col": "teléfono",
+          "msg": "Hace falta un teléfono o un email",
+        },
+      ],
+    ],
+    [
+      5,
+      [
+        {
+          "col": "email",
+          "msg": "Email no válido",
+        },
+      ],
+    ],
+    [
+      6,
+      [
+        {
+          "col": "teléfono",
+          "msg": "Teléfono no válido",
+        },
+      ],
+    ],
+    [
+      7,
+      [
+        {
+          "col": "fecha de nacimiento",
+          "msg": "Fecha no reconocida",
+        },
+      ],
+    ],
+  ],
+  "rows": [
+    [
+      2,
+      "ok",
+      null,
+      [],
+    ],
+    [
+      3,
+      "invalid",
+      null,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre",
+        },
+      ],
+    ],
+    [
+      4,
+      "invalid",
+      null,
+      [
+        {
+          "col": "teléfono",
+          "msg": "Hace falta un teléfono o un email",
+        },
+      ],
+    ],
+    [
+      5,
+      "invalid",
+      null,
+      [
+        {
+          "col": "email",
+          "msg": "Email no válido",
+        },
+      ],
+    ],
+    [
+      6,
+      "invalid",
+      null,
+      [
+        {
+          "col": "teléfono",
+          "msg": "Teléfono no válido",
+        },
+      ],
+    ],
+    [
+      7,
+      "invalid",
+      null,
+      [
+        {
+          "col": "fecha de nacimiento",
+          "msg": "Fecha no reconocida",
+        },
+      ],
+    ],
+    [
+      8,
+      "ok",
+      "Comparte teléfono con María García: se crea como clienta aparte",
+      [],
+    ],
+    [
+      9,
+      "ok",
+      "No acepta publicidad: se guardará en su ficha",
+      [],
+    ],
+    [
+      10,
+      "ok",
+      "Comparte teléfono con Marta Díaz: se crea como clienta aparte · No acepta publicidad: se guardará en su ficha",
+      [],
+    ],
+    [
+      11,
+      "update",
+      "No acepta publicidad: se guardará en su ficha",
+      [],
+    ],
+    [
+      12,
+      "duplicate",
+      "No acepta publicidad: se guardará en su ficha",
+      [],
+    ],
+    [
+      13,
+      "duplicate",
+      null,
+      [],
+    ],
+    [
+      14,
+      "ok",
+      null,
+      [],
+    ],
+    [
+      15,
+      "ok",
+      "Comparte teléfono con Rosa: se crea como clienta aparte",
+      [],
+    ],
+  ],
+  "stats": {
+    "duplicateCount": 2,
+    "invalidCount": 5,
+    "okCount": 6,
+    "skipCount": 0,
+    "totalRows": 14,
+    "updateCount": 1,
+  },
+  "warnings": [],
+}
+`;
+
+exports[`a row the database did not take each failure, for each kind of file 1`] = `
+[
+  [
+    "the email is taken",
+    "client",
+    "Ese email ya lo tiene otra clienta.",
+  ],
+  [
+    "the email is taken",
+    "service",
+    "Ese email ya lo tiene otra clienta.",
+  ],
+  [
+    "the email is taken",
+    "appointment",
+    "Ese email ya lo tiene otra clienta.",
+  ],
+  [
+    "the email is taken, the target as text",
+    "client",
+    "Ese email ya lo tiene otra clienta.",
+  ],
+  [
+    "the email is taken, the target as text",
+    "service",
+    "Ese email ya lo tiene otra clienta.",
+  ],
+  [
+    "the email is taken, the target as text",
+    "appointment",
+    "Ese email ya lo tiene otra clienta.",
+  ],
+  [
+    "something else is taken",
+    "client",
+    "Ya existe un registro con esos mismos datos.",
+  ],
+  [
+    "something else is taken",
+    "service",
+    "Ya hay un servicio con ese nombre.",
+  ],
+  [
+    "something else is taken",
+    "appointment",
+    "Ya existe un registro con esos mismos datos.",
+  ],
+  [
+    "taken, nothing said about what",
+    "client",
+    "Ya existe un registro con esos mismos datos.",
+  ],
+  [
+    "taken, nothing said about what",
+    "service",
+    "Ya hay un servicio con ese nombre.",
+  ],
+  [
+    "taken, nothing said about what",
+    "appointment",
+    "Ya existe un registro con esos mismos datos.",
+  ],
+  [
+    "too long",
+    "client",
+    "Un dato es demasiado largo para guardarlo.",
+  ],
+  [
+    "too long",
+    "service",
+    "Un dato es demasiado largo para guardarlo.",
+  ],
+  [
+    "too long",
+    "appointment",
+    "Un dato es demasiado largo para guardarlo.",
+  ],
+  [
+    "a relation is gone",
+    "client",
+    "Un dato relacionado ya no existe.",
+  ],
+  [
+    "a relation is gone",
+    "service",
+    "Un dato relacionado ya no existe.",
+  ],
+  [
+    "a relation is gone",
+    "appointment",
+    "El servicio, la profesional o la clienta ya no existe.",
+  ],
+  [
+    "the row is gone",
+    "client",
+    "Un dato relacionado ya no existe.",
+  ],
+  [
+    "the row is gone",
+    "service",
+    "Un dato relacionado ya no existe.",
+  ],
+  [
+    "the row is gone",
+    "appointment",
+    "El servicio, la profesional o la clienta ya no existe.",
+  ],
+  [
+    "another code",
+    "client",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "another code",
+    "service",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "another code",
+    "appointment",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "not a prisma error",
+    "client",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "not a prisma error",
+    "service",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "not a prisma error",
+    "appointment",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "nothing at all",
+    "client",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "nothing at all",
+    "service",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+  [
+    "nothing at all",
+    "appointment",
+    "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+  ],
+]
+`;
+
+exports[`a service file, row by row the database refuses the rows 1`] = `
+[
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ya hay un servicio con ese nombre.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre del servicio",
+        },
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      4,
+      [
+        {
+          "col": "duración",
+          "msg": "Falta la duración",
+        },
+        {
+          "col": "precio",
+          "msg": "Falta el precio",
+        },
+      ],
+    ],
+    [
+      5,
+      [
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      6,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ya hay un servicio con ese nombre.",
+        },
+      ],
+    ],
+    [
+      8,
+      [
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato es demasiado largo para guardarlo.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre del servicio",
+        },
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      4,
+      [
+        {
+          "col": "duración",
+          "msg": "Falta la duración",
+        },
+        {
+          "col": "precio",
+          "msg": "Falta el precio",
+        },
+      ],
+    ],
+    [
+      5,
+      [
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      6,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato es demasiado largo para guardarlo.",
+        },
+      ],
+    ],
+    [
+      8,
+      [
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato relacionado ya no existe.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre del servicio",
+        },
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      4,
+      [
+        {
+          "col": "duración",
+          "msg": "Falta la duración",
+        },
+        {
+          "col": "precio",
+          "msg": "Falta el precio",
+        },
+      ],
+    ],
+    [
+      5,
+      [
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      6,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato relacionado ya no existe.",
+        },
+      ],
+    ],
+    [
+      8,
+      [
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre del servicio",
+        },
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      4,
+      [
+        {
+          "col": "duración",
+          "msg": "Falta la duración",
+        },
+        {
+          "col": "precio",
+          "msg": "Falta el precio",
+        },
+      ],
+    ],
+    [
+      5,
+      [
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      6,
+      [
+        {
+          "col": "base de datos",
+          "msg": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+        },
+      ],
+    ],
+    [
+      8,
+      [
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+  ],
+]
+`;
+
+exports[`a service file, row by row the preview 1`] = `
+{
+  "errors": [
+    [
+      3,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre del servicio",
+        },
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      4,
+      [
+        {
+          "col": "duración",
+          "msg": "Falta la duración",
+        },
+        {
+          "col": "precio",
+          "msg": "Falta el precio",
+        },
+      ],
+    ],
+    [
+      5,
+      [
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      8,
+      [
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+  ],
+  "rows": [
+    [
+      2,
+      "ok",
+      null,
+      [],
+    ],
+    [
+      3,
+      "invalid",
+      null,
+      [
+        {
+          "col": "nombre",
+          "msg": "Falta el nombre del servicio",
+        },
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      4,
+      "invalid",
+      null,
+      [
+        {
+          "col": "duración",
+          "msg": "Falta la duración",
+        },
+        {
+          "col": "precio",
+          "msg": "Falta el precio",
+        },
+      ],
+    ],
+    [
+      5,
+      "invalid",
+      null,
+      [
+        {
+          "col": "duración",
+          "msg": "Duración no reconocida (minutos)",
+        },
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+    [
+      6,
+      "update",
+      null,
+      [],
+    ],
+    [
+      7,
+      "duplicate",
+      null,
+      [],
+    ],
+    [
+      8,
+      "invalid",
+      null,
+      [
+        {
+          "col": "precio",
+          "msg": "Precio no reconocido",
+        },
+      ],
+    ],
+  ],
+  "stats": {
+    "duplicateCount": 1,
+    "invalidCount": 4,
+    "okCount": 1,
+    "skipCount": 0,
+    "totalRows": 7,
+    "updateCount": 1,
+  },
+  "warnings": "no warnings field",
+}
+`;
+
+exports[`an appointment file, row by row a salon with one professional, and one with none 1`] = `
+[
+  {
+    "errors": [
+      [
+        3,
+        [
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "rows": [
+      [
+        2,
+        "ok",
+        "Cliente nuevo",
+        [],
+      ],
+      [
+        3,
+        "invalid",
+        null,
+        [
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "stats": {
+      "duplicateCount": 0,
+      "invalidCount": 1,
+      "okCount": 1,
+      "skipCount": 0,
+      "totalRows": 2,
+      "updateCount": 0,
+    },
+    "warnings": [],
+  },
+  {
+    "errors": [
+      [
+        2,
+        [
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+        ],
+      ],
+      [
+        3,
+        [
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "rows": [
+      [
+        2,
+        "invalid",
+        null,
+        [
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+        ],
+      ],
+      [
+        3,
+        "invalid",
+        null,
+        [
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "stats": {
+      "duplicateCount": 0,
+      "invalidCount": 2,
+      "okCount": 0,
+      "skipCount": 0,
+      "totalRows": 2,
+      "updateCount": 0,
+    },
+    "warnings": [],
+  },
+]
+`;
+
+exports[`an appointment file, row by row dates written month first 1`] = `
+[
+  [
+    "Las fechas del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.",
+  ],
+  [
+    [
+      "2099-10-25",
+      "10:30",
+      "ok",
+    ],
+    [
+      "2099-11-05",
+      "09:00",
+      "ok",
+    ],
+  ],
+]
+`;
+
+exports[`an appointment file, row by row the database refuses the rows 1`] = `
+[
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "El servicio, la profesional o la clienta ya no existe.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "El servicio, la profesional o la clienta ya no existe.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "El servicio, la profesional o la clienta ya no existe.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "El servicio, la profesional o la clienta ya no existe.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ese email ya lo tiene otra clienta.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ese email ya lo tiene otra clienta.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ya existe un registro con esos mismos datos.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Ya existe un registro con esos mismos datos.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato es demasiado largo para guardarlo.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "Un dato es demasiado largo para guardarlo.",
+        },
+      ],
+    ],
+  ],
+  [
+    [
+      2,
+      [
+        {
+          "col": "base de datos",
+          "msg": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+        },
+      ],
+    ],
+    [
+      3,
+      [
+        {
+          "col": "base de datos",
+          "msg": "No se ha podido guardar esta fila. Revísala e inténtalo de nuevo.",
+        },
+      ],
+    ],
+  ],
+]
+`;
+
+exports[`an appointment file, row by row the import, and what it writes on each appointment 1`] = `
+[
+  {
+    "errors": [
+      [
+        3,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+          {
+            "col": "cliente",
+            "msg": "Falta el nombre del cliente",
+          },
+          {
+            "col": "servicio",
+            "msg": "Falta el servicio",
+          },
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        4,
+        [
+          {
+            "col": "fecha",
+            "msg": "Falta la fecha",
+          },
+          {
+            "col": "hora",
+            "msg": "Falta la hora",
+          },
+          {
+            "col": "servicio",
+            "msg": ""Corte" puede ser varios (Corte y peinado, Corte caballero): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        5,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Pedicura" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+      [
+        10,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Color" puede ser varios (Color raíz, Color completo, Color fantasía…): pon el nombre completo en el archivo",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Ana" puede ser varios (Ana López, Ana Ruiz, Ana Sanz…): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        11,
+        [
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        12,
+        [
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        15,
+        [
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+        ],
+      ],
+      [
+        17,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "servicio",
+            "msg": ""{service}" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""{text}" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "rows": [
+      [
+        2,
+        "ok",
+        "Cliente nuevo",
+        [],
+      ],
+      [
+        3,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+          {
+            "col": "cliente",
+            "msg": "Falta el nombre del cliente",
+          },
+          {
+            "col": "servicio",
+            "msg": "Falta el servicio",
+          },
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        4,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha",
+            "msg": "Falta la fecha",
+          },
+          {
+            "col": "hora",
+            "msg": "Falta la hora",
+          },
+          {
+            "col": "servicio",
+            "msg": ""Corte" puede ser varios (Corte y peinado, Corte caballero): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        5,
+        "invalid",
+        null,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Pedicura" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+      [
+        6,
+        "skip",
+        "Cancelada en el otro programa",
+        [],
+      ],
+      [
+        7,
+        "skip",
+        "Ya ha pasado",
+        [],
+      ],
+      [
+        8,
+        "ok",
+        "Cliente nuevo (comparte teléfono con María García) · Unida a «Corte y peinado»",
+        [],
+      ],
+      [
+        9,
+        "duplicate",
+        null,
+        [],
+      ],
+      [
+        10,
+        "invalid",
+        null,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Color" puede ser varios (Color raíz, Color completo, Color fantasía…): pon el nombre completo en el archivo",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Ana" puede ser varios (Ana López, Ana Ruiz, Ana Sanz…): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        11,
+        "invalid",
+        null,
+        [
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        12,
+        "invalid",
+        null,
+        [
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        13,
+        "ok",
+        "Unida a «Corte y peinado»",
+        [],
+      ],
+      [
+        14,
+        "ok",
+        null,
+        [],
+      ],
+      [
+        15,
+        "invalid",
+        null,
+        [
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+        ],
+      ],
+      [
+        16,
+        "skip",
+        "Cancelada en el otro programa",
+        [],
+      ],
+      [
+        17,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "servicio",
+            "msg": ""{service}" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""{text}" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "stats": {
+      "duplicateCount": 1,
+      "invalidCount": 8,
+      "okCount": 4,
+      "skipCount": 3,
+      "totalRows": 16,
+      "updateCount": 0,
+    },
+    "warnings": [],
+  },
+  2,
+  [
+    [
+      "10:30",
+      "Manicura",
+      "Importada de agenda de Booksy.csv",
+    ],
+    [
+      "10:00",
+      "Corte y peinado",
+      "Importada de agenda de Booksy.csv",
+    ],
+    [
+      "13:00",
+      "Corte y peinado",
+      "Importada de agenda de Booksy.csv",
+    ],
+    [
+      "14:00",
+      "Manicura",
+      "Importada de agenda de Booksy.csv",
+    ],
+  ],
+]
+`;
+
+exports[`an appointment file, row by row the preview 1`] = `
+[
+  {
+    "errors": [
+      [
+        3,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+          {
+            "col": "cliente",
+            "msg": "Falta el nombre del cliente",
+          },
+          {
+            "col": "servicio",
+            "msg": "Falta el servicio",
+          },
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        4,
+        [
+          {
+            "col": "fecha",
+            "msg": "Falta la fecha",
+          },
+          {
+            "col": "hora",
+            "msg": "Falta la hora",
+          },
+          {
+            "col": "servicio",
+            "msg": ""Corte" puede ser varios (Corte y peinado, Corte caballero): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        5,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Pedicura" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+      [
+        10,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Color" puede ser varios (Color raíz, Color completo, Color fantasía…): pon el nombre completo en el archivo",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Ana" puede ser varios (Ana López, Ana Ruiz, Ana Sanz…): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        11,
+        [
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        12,
+        [
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        15,
+        [
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+        ],
+      ],
+      [
+        17,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "servicio",
+            "msg": ""{service}" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""{text}" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "rows": [
+      [
+        2,
+        "ok",
+        "Cliente nuevo",
+        [],
+      ],
+      [
+        3,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+          {
+            "col": "cliente",
+            "msg": "Falta el nombre del cliente",
+          },
+          {
+            "col": "servicio",
+            "msg": "Falta el servicio",
+          },
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        4,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha",
+            "msg": "Falta la fecha",
+          },
+          {
+            "col": "hora",
+            "msg": "Falta la hora",
+          },
+          {
+            "col": "servicio",
+            "msg": ""Corte" puede ser varios (Corte y peinado, Corte caballero): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        5,
+        "invalid",
+        null,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Pedicura" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Lola" no coincide con ningún profesional",
+          },
+        ],
+      ],
+      [
+        6,
+        "skip",
+        "Cancelada en el otro programa",
+        [],
+      ],
+      [
+        7,
+        "skip",
+        "Ya ha pasado",
+        [],
+      ],
+      [
+        8,
+        "ok",
+        "Cliente nuevo (comparte teléfono con María García) · Unida a «Corte y peinado»",
+        [],
+      ],
+      [
+        9,
+        "duplicate",
+        null,
+        [],
+      ],
+      [
+        10,
+        "invalid",
+        null,
+        [
+          {
+            "col": "servicio",
+            "msg": ""Color" puede ser varios (Color raíz, Color completo, Color fantasía…): pon el nombre completo en el archivo",
+          },
+          {
+            "col": "profesional",
+            "msg": ""Ana" puede ser varios (Ana López, Ana Ruiz, Ana Sanz…): pon el nombre completo en el archivo",
+          },
+        ],
+      ],
+      [
+        11,
+        "invalid",
+        null,
+        [
+          {
+            "col": "profesional",
+            "msg": "Falta el profesional",
+          },
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        12,
+        "invalid",
+        null,
+        [
+          {
+            "col": "duración",
+            "msg": "Duración no reconocida (minutos)",
+          },
+        ],
+      ],
+      [
+        13,
+        "ok",
+        "Unida a «Corte y peinado»",
+        [],
+      ],
+      [
+        14,
+        "ok",
+        null,
+        [],
+      ],
+      [
+        15,
+        "invalid",
+        null,
+        [
+          {
+            "col": "hora",
+            "msg": "Hora no reconocida",
+          },
+        ],
+      ],
+      [
+        16,
+        "skip",
+        "Cancelada en el otro programa",
+        [],
+      ],
+      [
+        17,
+        "invalid",
+        null,
+        [
+          {
+            "col": "fecha",
+            "msg": "Fecha no reconocida",
+          },
+          {
+            "col": "servicio",
+            "msg": ""{service}" no coincide con ningún servicio tuyo (impórtalos o créalos primero)",
+          },
+          {
+            "col": "profesional",
+            "msg": ""{text}" no coincide con ningún profesional",
+          },
+        ],
+      ],
+    ],
+    "stats": {
+      "duplicateCount": 1,
+      "invalidCount": 8,
+      "okCount": 4,
+      "skipCount": 3,
+      "totalRows": 16,
+      "updateCount": 0,
+    },
+    "warnings": [],
+  },
+  2,
+]
+`;
+
+exports[`the template files clients and services 1`] = `
+[
+  "Nombre,Apellidos,Teléfono,Email,Fecha de nacimiento,Notas
+María,García López,612 345 678,maria@example.com,12/05/1990,Prefiere las mañanas
+Pedro,Ruiz,698 765 432,,,",
+  "Servicio,Duración,Precio,Categoría,Descripción
+Corte mujer,45 min,25,Peluquería,Lavado y corte
+Manicura semipermanente,1 h,22,Uñas,",
+]
+`;
+
+exports[`why a file is refused an Excel that cannot be read, is too big inside, is empty or too long 1`] = `
+[
+  [
+    "not a zip",
+    "threw: No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV.",
+  ],
+  [
+    "not a zip, checked alone",
+    "threw: No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV.",
+  ],
+  [
+    "a zip that is not a workbook's",
+    "threw: No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV.",
+  ],
+  [
+    "zip64",
+    "threw: El archivo Excel es demasiado grande por dentro para leerlo. Divídelo en varios o guárdalo como CSV.",
+  ],
+  [
+    "thousands of entries",
+    "threw: El archivo Excel es demasiado grande por dentro para leerlo. Divídelo en varios o guárdalo como CSV.",
+  ],
+  [
+    "through the import: not a zip",
+    {
+      "error": "Bad Request",
+      "message": "No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "through the import: too big",
+    {
+      "error": "Bad Request",
+      "message": "El archivo Excel es demasiado grande por dentro para leerlo. Divídelo en varios o guárdalo como CSV.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "through the import: only a header",
+    {
+      "error": "Bad Request",
+      "message": "El archivo está vacío",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "through the import: 5001 rows",
+    {
+      "error": "Bad Request",
+      "message": "El archivo tiene más de 5.000 filas: divídelo en varios.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "5001 rows, read alone",
+    "threw: El archivo tiene más de 5.000 filas: divídelo en varios.",
+  ],
+]
+`;
+
+exports[`why a file is refused no file, an empty one, one too long 1`] = `
+[
+  [
+    "no file: clients",
+    {
+      "error": "Bad Request",
+      "message": "Falta el archivo (CSV o Excel .xlsx)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no file: clients, for real",
+    {
+      "error": "Bad Request",
+      "message": "Falta el archivo (CSV o Excel .xlsx)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no file: services",
+    {
+      "error": "Bad Request",
+      "message": "Falta el archivo (CSV o Excel .xlsx)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no file: services, for real",
+    {
+      "error": "Bad Request",
+      "message": "Falta el archivo (CSV o Excel .xlsx)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no file: appointments",
+    {
+      "error": "Bad Request",
+      "message": "Falta el archivo (CSV o Excel .xlsx)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "no file: appointments, for real",
+    {
+      "error": "Bad Request",
+      "message": "Falta el archivo (CSV o Excel .xlsx)",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "spaces only",
+    {
+      "error": "Bad Request",
+      "message": "El archivo está vacío",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "an empty text",
+    {
+      "error": "Bad Request",
+      "message": "El archivo está vacío",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "5001 rows",
+    {
+      "error": "Bad Request",
+      "message": "El archivo tiene más de 5.000 filas: divídelo en varios.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "5001 rows of appointments",
+    {
+      "error": "Bad Request",
+      "message": "El archivo tiene más de 5.000 filas: divídelo en varios.",
+      "statusCode": 400,
+    },
+  ],
+]
+`;
+
+exports[`why a row of a client file is left out as read from a file 1`] = `
+[
+  [
+    "María",
+    [],
+  ],
+  [
+    "",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre",
+      },
+    ],
+  ],
+  [
+    "Pedro",
+    [
+      {
+        "col": "teléfono",
+        "msg": "Hace falta un teléfono o un email",
+      },
+    ],
+  ],
+  [
+    "Ana",
+    [
+      {
+        "col": "email",
+        "msg": "Email no válido",
+      },
+    ],
+  ],
+  [
+    "Luis",
+    [
+      {
+        "col": "teléfono",
+        "msg": "Teléfono no válido",
+      },
+    ],
+  ],
+  [
+    "Eva",
+    [
+      {
+        "col": "fecha de nacimiento",
+        "msg": "Fecha no reconocida",
+      },
+    ],
+  ],
+]
+`;
+
+exports[`why a row of a client file is left out each rule, alone and together 1`] = `
+[
+  [
+    "nothing wrong",
+    [],
+  ],
+  [
+    "no name",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre",
+      },
+    ],
+  ],
+  [
+    "no phone and no email",
+    [
+      {
+        "col": "teléfono",
+        "msg": "Hace falta un teléfono o un email",
+      },
+    ],
+  ],
+  [
+    "an email that is not one",
+    [
+      {
+        "col": "email",
+        "msg": "Email no válido",
+      },
+    ],
+  ],
+  [
+    "a phone that is not one",
+    [
+      {
+        "col": "teléfono",
+        "msg": "Teléfono no válido",
+      },
+    ],
+  ],
+  [
+    "a birth date that could not be read",
+    [
+      {
+        "col": "fecha de nacimiento",
+        "msg": "Fecha no reconocida",
+      },
+    ],
+  ],
+  [
+    "a birth date that was read",
+    [],
+  ],
+  [
+    "everything wrong",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre",
+      },
+      {
+        "col": "email",
+        "msg": "Email no válido",
+      },
+      {
+        "col": "teléfono",
+        "msg": "Teléfono no válido",
+      },
+      {
+        "col": "fecha de nacimiento",
+        "msg": "Fecha no reconocida",
+      },
+    ],
+  ],
+]
+`;
+
+exports[`why a row of a service file is left out as read from a file 1`] = `
+[
+  [
+    "Corte mujer",
+    [],
+  ],
+  [
+    "",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre del servicio",
+      },
+      {
+        "col": "duración",
+        "msg": "Duración no reconocida (minutos)",
+      },
+      {
+        "col": "precio",
+        "msg": "Precio no reconocido",
+      },
+    ],
+  ],
+  [
+    "Tinte",
+    [
+      {
+        "col": "duración",
+        "msg": "Falta la duración",
+      },
+      {
+        "col": "precio",
+        "msg": "Falta el precio",
+      },
+    ],
+  ],
+  [
+    "Mechas",
+    [
+      {
+        "col": "duración",
+        "msg": "Duración no reconocida (minutos)",
+      },
+      {
+        "col": "precio",
+        "msg": "Precio no reconocido",
+      },
+    ],
+  ],
+]
+`;
+
+exports[`why a row of a service file is left out each rule, alone and together 1`] = `
+[
+  [
+    "nothing wrong",
+    [],
+  ],
+  [
+    "free",
+    [],
+  ],
+  [
+    "no name",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre del servicio",
+      },
+    ],
+  ],
+  [
+    "no duration",
+    [
+      {
+        "col": "duración",
+        "msg": "Falta la duración",
+      },
+    ],
+  ],
+  [
+    "a duration that could not be read",
+    [
+      {
+        "col": "duración",
+        "msg": "Duración no reconocida (minutos)",
+      },
+    ],
+  ],
+  [
+    "4 minutes",
+    [
+      {
+        "col": "duración",
+        "msg": "Duración no reconocida (minutos)",
+      },
+    ],
+  ],
+  [
+    "601 minutes",
+    [
+      {
+        "col": "duración",
+        "msg": "Duración no reconocida (minutos)",
+      },
+    ],
+  ],
+  [
+    "no price",
+    [
+      {
+        "col": "precio",
+        "msg": "Falta el precio",
+      },
+    ],
+  ],
+  [
+    "a price that could not be read",
+    [
+      {
+        "col": "precio",
+        "msg": "Precio no reconocido",
+      },
+    ],
+  ],
+  [
+    "a price below zero",
+    [
+      {
+        "col": "precio",
+        "msg": "Precio no reconocido",
+      },
+    ],
+  ],
+  [
+    "everything wrong",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre del servicio",
+      },
+      {
+        "col": "duración",
+        "msg": "Duración no reconocida (minutos)",
+      },
+      {
+        "col": "precio",
+        "msg": "Precio no reconocido",
+      },
+    ],
+  ],
+  [
+    "everything missing",
+    [
+      {
+        "col": "nombre",
+        "msg": "Falta el nombre del servicio",
+      },
+      {
+        "col": "duración",
+        "msg": "Falta la duración",
+      },
+      {
+        "col": "precio",
+        "msg": "Falta el precio",
+      },
+    ],
+  ],
+]
+`;
