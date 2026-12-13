@@ -16,14 +16,15 @@ import {
   ValidatorConstraintInterface,
   IsDateString,
 } from "class-validator";
+import { clientText as t } from "../translations/client-texts";
 
 export const EARN_MODES = ["per_euro", "per_visit"] as const;
 export type EarnMode = (typeof EARN_MODES)[number];
 
 export const REWARD_TYPES = ["discount", "free_service", "product", "voucher"] as const;
 
-const BOTH = "Un descuento es un porcentaje o un importe fijo, no los dos.";
-const NEITHER = "Indica el descuento: un porcentaje o un importe fijo mayor que 0.";
+const BOTH = t("loyalty.form.discountBoth");
+const NEITHER = t("loyalty.form.discountNeither");
 
 /**
  * A discount reward takes off exactly one thing: a percent or an amount,

@@ -12,6 +12,7 @@ import {
   Max,
   Min,
 } from "class-validator";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * Body of `POST /commissions/pay/:professionalId`. It was an interface:
@@ -80,18 +81,18 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export class CommissionSummaryQueryDto {
   @IsOptional()
   @IsString()
-  @Matches(DAY, { message: "Indica la fecha como AAAA-MM-DD." })
+  @Matches(DAY, { message: t("commission.form.upToInvalid") })
   upTo?: string;
 }
 
 /** Query of the payroll report, its CSV and a statement: both days included. */
 export class CommissionPeriodQueryDto {
   @IsString()
-  @Matches(DAY, { message: "Indica la fecha de inicio como AAAA-MM-DD." })
+  @Matches(DAY, { message: t("commission.form.startDateInvalid") })
   startDate!: string;
 
   @IsString()
-  @Matches(DAY, { message: "Indica la fecha de fin como AAAA-MM-DD." })
+  @Matches(DAY, { message: t("commission.form.endDateInvalid") })
   endDate!: string;
 }
 

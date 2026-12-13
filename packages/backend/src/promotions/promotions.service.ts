@@ -4,13 +4,14 @@ import { usablePromotionWhere } from '../email-campaigns/campaign-content';
 import { safeTimeZone } from '../gift-cards/gift-card-expiry';
 import { CreatePromotionDto, UpdatePromotionDto } from './dto/promotion.dto';
 import { normalizePromotionCode, promotionProblem, type TillPromotion } from './promotion-at-till';
+import { clientText as t } from '../translations/client-texts';
 
 export { CreatePromotionDto, UpdatePromotionDto };
 
 /** A percentage over 100 would pay the client to come. */
 function assertValue(type: string, value: number | undefined) {
   if (type === 'PERCENTAGE' && value !== undefined && value !== null && Number(value) > 100) {
-    throw new BadRequestException('Un descuento en porcentaje no puede pasar del 100 %.');
+    throw new BadRequestException(t('promotion.error.percentOverHundred'));
   }
 }
 
@@ -28,7 +29,7 @@ export class PromotionsService {
     const unique = [...new Set(ids ?? [])];
     if (unique.length === 0) return [];
     const found = await this.prisma.service.count({ where: { tenantId, id: { in: unique } } });
-    if (found !== unique.length) throw new BadRequestException('Alguno de los servicios elegidos no es de tu salón.');
+    if (found !== unique.length) throw new BadRequestException(t('promotion.error.serviceNotOwn'));
     return unique;
   }
 
@@ -47,8 +48,8 @@ export class PromotionsService {
     if (existing) {
       throw new BadRequestException(
         existing.archivedAt
-          ? 'Ese código ya se usó en una promoción que eliminaste: elige otro.'
-          : 'Ya tienes una promoción con ese código.',
+          ? t('promotion.error.codeOfDeleted')
+          : t('promotion.error.codeTaken'),
       );
     }
     const applicableServiceIds = await this.serviceIds(tenantId, dto.applicableServiceIds);
@@ -102,7 +103,7 @@ export class PromotionsService {
     });
 
     if (!promotion) {
-      throw new NotFoundException('Promoción no encontrada');
+      throw new NotFoundException(t('promotion.error.notFound'));
     }
 
     return promotion;
@@ -117,7 +118,7 @@ export class PromotionsService {
     });
 
     if (!promotion) {
-      throw new NotFoundException('Promoción no encontrada');
+      throw new NotFoundException(t('promotion.error.notFound'));
     }
     if (dto.type !== undefined || dto.value !== undefined) {
       assertValue(dto.type ?? promotion.type, dto.value ?? Number(promotion.value));
@@ -154,7 +155,7 @@ export class PromotionsService {
     });
 
     if (!promotion) {
-      throw new NotFoundException('Promoción no encontrada');
+      throw new NotFoundException(t('promotion.error.notFound'));
     }
 
     // A re-engagement campaign that is running sends this code every day:
@@ -165,7 +166,7 @@ export class PromotionsService {
     });
     if (linked) {
       throw new ConflictException(
-        `La promoción se usa en la campaña «${linked.name}», que está activa. Desactiva la campaña o quítale la promoción antes de eliminarla.`,
+        t('promotion.error.usedByCampaign', { campaign: String(linked.name) }),
       );
     }
 
@@ -230,7 +231,7 @@ export class PromotionsService {
     });
 
     if (!promotion) {
-      return { valid: false, message: 'El código no es válido.' };
+      return { valid: false, message: t('promotion.reason.codeInvalid') };
     }
 
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
