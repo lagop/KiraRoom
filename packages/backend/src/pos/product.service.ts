@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { salonCurrencyById, salonCurrencyOrRefuse } from '../common/salon-currency';
 import { PrismaService } from '../common/prisma/prisma.service';
+import { clientText as t } from '../translations/client-texts';
 import { CreateProductDto, UpdateProductDto } from './dto/pos.dto';
 import { CLIENT_POS_SELECT } from '../clients/client-select';
 
@@ -44,7 +45,7 @@ export interface InventoryAdjustmentDto {
 /** The salon already has a product with this SKU (unique per salon). */
 function skuTaken(err: unknown): never {
   if ((err as { code?: string })?.code === 'P2002') {
-    throw new ConflictException('Ya tienes un producto con ese código (SKU).');
+    throw new ConflictException(t('pos.error.skuTaken'));
   }
   throw err;
 }
@@ -129,7 +130,7 @@ export class ProductService {
       where: { id, tenantId },
     });
     if (!product) {
-      throw new NotFoundException('Producto no encontrado');
+      throw new NotFoundException(t('pos.error.productNotFound'));
     }
     return product;
   }
@@ -187,7 +188,7 @@ export class ProductService {
       await this.prisma.product.delete({ where: { id: product.id } });
     } catch (err) {
       if ((err as { code?: string } | null)?.code === 'P2003') {
-        throw new ConflictException('Este producto tiene historial: desactívalo en lugar de borrarlo.');
+        throw new ConflictException(t('pos.error.productHasHistory'));
       }
       throw err;
     }
@@ -220,7 +221,7 @@ export class ProductService {
         where: { id: data.parentId, tenantId },
         select: { id: true },
       });
-      if (!parent) throw new NotFoundException('Categoría no encontrada');
+      if (!parent) throw new NotFoundException(t('pos.error.categoryNotFound'));
     }
     return this.prisma.productCategory.create({
       data: {
@@ -264,7 +265,7 @@ export class ProductService {
     }
 
     if (newQty < 0) {
-      throw new BadRequestException(`No hay tantas unidades de ${product.name}: quedan ${previousQty}.`);
+      throw new BadRequestException(t('pos.error.notEnoughUnits', { product: String(product.name), left: String(previousQty) }));
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -273,7 +274,7 @@ export class ProductService {
         data: { quantity: newQty },
       });
       if (count !== 1) {
-        throw new ConflictException('El stock de este producto acaba de cambiar (una venta). Recarga y vuelve a intentarlo.');
+        throw new ConflictException(t('pos.error.stockJustChanged'));
       }
       await tx.inventoryTransaction.create({
         data: {
@@ -358,7 +359,7 @@ export class ProductService {
         },
       },
     });
-    if (!order) throw new NotFoundException('Pedido no encontrado');
+    if (!order) throw new NotFoundException(t('pos.error.orderNotFound'));
     return order;
   }
 }

@@ -13,6 +13,7 @@ import { safeTimeZone } from '../gift-cards/gift-card-expiry';
 import { salonInstant } from '../appointments/salon-time';
 import { addDays } from '../analytics/analytics-metrics';
 import { openCashSessionId } from './cash-session-lock';
+import { clientText as t } from '../translations/client-texts';
 import { checkedBreakdown, discrepancyCents, sessionFigures, type SessionFigures } from './cash-session-math';
 import type { CashMovementDto, CashSessionListQueryDto, CloseCashSessionDto, OpenCashSessionDto } from './dto/cash-session.dto';
 
@@ -32,7 +33,7 @@ type Db = any;
 const notOpen = () =>
   new ConflictException({
     code: 'CASH_SESSION_NOT_OPEN',
-    message: 'Esta caja ya está cerrada. Recarga la página para ver la caja actual.',
+    message: t('pos.error.drawerNotOpen'),
   });
 
 function isUniqueViolation(err: unknown): boolean {
@@ -126,7 +127,7 @@ export class CashSessionsService {
       if (isUniqueViolation(err)) {
         throw new ConflictException({
           code: 'CASH_SESSION_ALREADY_OPEN',
-          message: 'Ya hay una caja abierta. Recarga la página para verla.',
+          message: t('pos.error.drawerAlreadyOpen'),
         });
       }
       throw err;
@@ -136,7 +137,7 @@ export class CashSessionsService {
   /** `POST /pos/cash-sessions/:id/movements`: money put in or taken out, with why. */
   async addMovement(tenantId: string, sessionId: string, actor: CashActor, dto: CashMovementDto) {
     const reason = dto.reason?.trim();
-    if (!reason) throw new BadRequestException('Indica el motivo.');
+    if (!reason) throw new BadRequestException(t('pos.form.movementReasonRequired'));
     return this.prisma.$transaction(async (tx: Db) => {
       // Held until this commits: the session cannot close under it.
       const openId = await openCashSessionId(tx, tenantId, 'share');
@@ -150,7 +151,7 @@ export class CashSessionsService {
         const figures = await this.figuresOf(tx, tenantId, session);
         if (dto.amountCents > figures.cash.expectedCents) {
           throw new BadRequestException(
-            `En la caja debería haber ${euros(Math.max(0, figures.cash.expectedCents))}: no se puede sacar más.`,
+            t('pos.error.drawerHoldsLess', { expected: euros(Math.max(0, figures.cash.expectedCents)) }),
           );
         }
       }
@@ -185,7 +186,7 @@ export class CashSessionsService {
         const openId = await openCashSessionId(tx, tenantId, 'update');
         if (openId !== sessionId) {
           const exists = await tx.cashSession.findFirst({ where: { id: sessionId, tenantId }, select: { id: true } });
-          if (!exists) throw new NotFoundException('Caja no encontrada');
+          if (!exists) throw new NotFoundException(t('pos.error.drawerNotFound'));
           throw notOpen();
         }
         const session = await tx.cashSession.findFirst({ where: { id: sessionId, tenantId } });
@@ -257,10 +258,10 @@ export class CashSessionsService {
    */
   async report(tenantId: string, sessionId: string, actor: CashActor) {
     const session = await this.prisma.cashSession.findFirst({ where: { id: sessionId, tenantId } });
-    if (!session) throw new NotFoundException('Caja no encontrada');
+    if (!session) throw new NotFoundException(t('pos.error.drawerNotFound'));
     const own = session.openedById === actor.id || session.closedById === actor.id;
     if (!this.isManager(actor) && session.status !== 'open' && !own) {
-      throw new ForbiddenException('Solo puedes ver las cajas que has abierto o cerrado tú.');
+      throw new ForbiddenException(t('pos.error.ownDrawersOnly'));
     }
     return this.view(this.prisma, tenantId, session, actor);
   }

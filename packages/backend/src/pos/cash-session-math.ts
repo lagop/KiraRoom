@@ -1,3 +1,5 @@
+import { clientText as t } from '../translations/client-texts';
+
 /**
  * The arithmetic of a cash-drawer session (arqueo), in cents. Pure: the
  * service reads the rows and this works out what the drawer should hold.
@@ -244,18 +246,18 @@ export function checkedBreakdown(
   for (const [key, raw] of Object.entries(breakdown)) {
     const cents = Number(key);
     if (!(CASH_DENOMINATIONS as readonly number[]).includes(cents)) {
-      throw new Error(`"${key}" no es una moneda ni un billete de euro.`);
+      throw new Error(t('pos.error.breakdownUnknownPiece', { piece: key }));
     }
     const pieces = Number(raw);
     if (!Number.isInteger(pieces) || pieces < 0 || pieces > 100_000) {
-      throw new Error('El número de monedas o billetes debe ser un entero de 0 o más.');
+      throw new Error(t('pos.error.breakdownPiecesInvalid'));
     }
     if (pieces === 0) continue;
     out[String(cents)] = pieces;
     total += cents * pieces;
   }
   if (total !== countedCents) {
-    throw new Error('El desglose de monedas y billetes no suma el efectivo contado.');
+    throw new Error(t('pos.error.breakdownMismatch'));
   }
   return out;
 }
