@@ -11,6 +11,7 @@ import { clientsWhoRefusedMarketing } from "../consent/marketing-consent";
 import { EmailSuppressionService } from "./email-suppression.service";
 import { EmailCampaignSender } from "./email-campaign-sender.service";
 import { promotionUsable } from "./campaign-content";
+import { clientText as t } from "../translations/client-texts";
 import {
   CreateCampaignDto,
   UpdateCampaignDto,
@@ -41,16 +42,6 @@ export interface CampaignAudience {
   /** The clients who cannot, with the reason, for the picker to mark them. */
   clients: Record<string, ExclusionReason>;
 }
-
-const NOT_CONFIGURED =
-  "El envío de emails todavía no está configurado en KiraRoom. Escríbenos y lo revisamos.";
-const NOT_FOUND = "Campaña no encontrada";
-const REENGAGEMENT_ONE_SHOT =
-  "Las campañas de reactivación se envían solas cada día, a quien lleva tiempo sin venir. Actívala en lugar de enviarla.";
-const NO_RECIPIENTS =
-  "La campaña no tiene destinatarias pendientes. Añade clientas antes de enviarla o programarla.";
-const NOBODY_REACHABLE =
-  "No hay clientas que puedan recibirla: hace falta email, al menos una visita completada y no haber rechazado las promociones.";
 
 /** "" from a form field is "not given". */
 const blankToNull = (value: string | null | undefined): string | null => {
@@ -126,7 +117,7 @@ export class EmailCampaignsService {
       },
     });
     if (!campaign) {
-      throw new NotFoundException(NOT_FOUND);
+      throw new NotFoundException(t("emailcampaign.error.campaignNotFound"));
     }
     return campaign;
   }
@@ -146,14 +137,14 @@ export class EmailCampaignsService {
       },
     });
     if (!campaign) {
-      throw new NotFoundException(NOT_FOUND);
+      throw new NotFoundException(t("emailcampaign.error.campaignNotFound"));
     }
     return campaign.recipients;
   }
 
   async createCampaign(tenantId: string, dto: CreateCampaignDto) {
     if (dto.campaignType === CampaignType.reengagement) {
-      throw new BadRequestException("Las campañas de reactivación se crean con el botón «Reactivación».");
+      throw new BadRequestException(t("emailcampaign.error.reengagementOwnButton"));
     }
     return this.prisma.emailCampaign.create({
       data: {
@@ -179,15 +170,15 @@ export class EmailCampaignsService {
     if (campaign.status !== "draft") {
       throw new BadRequestException(
         campaign.status === "scheduled"
-          ? "Desprográmala antes de editarla."
-          : "Solo se pueden editar las campañas en borrador.",
+          ? t("emailcampaign.error.unscheduleBeforeEdit")
+          : t("emailcampaign.error.onlyDraftEditable"),
       );
     }
     if (
       dto.campaignType !== undefined &&
       (dto.campaignType === CampaignType.reengagement) !== (campaign.campaignType === "reengagement")
     ) {
-      throw new BadRequestException("Una campaña de reactivación no puede convertirse en otro tipo, ni al revés.");
+      throw new BadRequestException(t("emailcampaign.error.reengagementTypeFixed"));
     }
 
     return this.prisma.emailCampaign.update({
@@ -214,22 +205,22 @@ export class EmailCampaignsService {
   async deleteCampaign(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.status === "sending") {
-      throw new ConflictException("La campaña se está enviando: no se puede eliminar.");
+      throw new ConflictException(t("emailcampaign.error.deleteWhileSending"));
     }
     if (campaign.status === "sent") {
-      throw new ConflictException("Una campaña enviada no se puede eliminar: archívala para quitarla de la lista.");
+      throw new ConflictException(t("emailcampaign.error.deleteSent"));
     }
     if (campaign.status === "active") {
-      throw new ConflictException("Desactiva la campaña antes de eliminarla.");
+      throw new ConflictException(t("emailcampaign.error.deactivateBeforeDelete"));
     }
     if (campaign.status === "scheduled") {
-      throw new ConflictException("Desprográmala antes de eliminarla.");
+      throw new ConflictException(t("emailcampaign.error.unscheduleBeforeDelete"));
     }
     const emailed = await this.prisma.emailCampaignRecipient.count({
       where: { campaignId, sentAt: { not: null } },
     });
     if (emailed > 0) {
-      throw new ConflictException("Esta campaña ya envió emails: archívala en lugar de eliminarla.");
+      throw new ConflictException(t("emailcampaign.error.deleteAlreadyEmailed"));
     }
 
     await this.prisma.emailCampaign.delete({
@@ -244,10 +235,10 @@ export class EmailCampaignsService {
     if (campaign.status === "sending" || campaign.status === "scheduled" || campaign.status === "active") {
       throw new BadRequestException(
         campaign.status === "sending"
-          ? "La campaña se está enviando: espera a que termine para archivarla."
+          ? t("emailcampaign.error.archiveWhileSending")
           : campaign.status === "scheduled"
-            ? "Desprográmala antes de archivarla."
-            : "Desactiva la campaña antes de archivarla.",
+            ? t("emailcampaign.error.unscheduleBeforeArchive")
+            : t("emailcampaign.error.deactivateBeforeArchive"),
       );
     }
     return this.prisma.emailCampaign.update({
@@ -271,13 +262,13 @@ export class EmailCampaignsService {
   ) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.campaignType === "reengagement") {
-      throw new BadRequestException(REENGAGEMENT_ONE_SHOT);
+      throw new BadRequestException(t("emailcampaign.error.reengagementSendsItself"));
     }
     if (campaign.status !== "draft") {
-      throw new BadRequestException("Solo se pueden programar las campañas en borrador.");
+      throw new BadRequestException(t("emailcampaign.error.onlyDraftSchedulable"));
     }
     if (Number.isNaN(scheduledAt.getTime()) || scheduledAt.getTime() < Date.now() - 60_000) {
-      throw new BadRequestException("Elige una fecha y hora que no hayan pasado.");
+      throw new BadRequestException(t("emailcampaign.error.scheduleInPast"));
     }
     await this.assertPendingRecipients(campaignId);
 
@@ -286,7 +277,7 @@ export class EmailCampaignsService {
       data: { status: "scheduled", scheduledAt, lastError: null },
     });
     if (claimed.count === 0) {
-      throw new BadRequestException("Solo se pueden programar las campañas en borrador.");
+      throw new BadRequestException(t("emailcampaign.error.onlyDraftSchedulable"));
     }
     return this.prisma.emailCampaign.findFirstOrThrow({ where: { id: campaignId, tenantId } });
   }
@@ -295,7 +286,7 @@ export class EmailCampaignsService {
   async unscheduleCampaign(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.status !== "scheduled") {
-      throw new BadRequestException("La campaña no está programada.");
+      throw new BadRequestException(t("emailcampaign.error.notScheduled"));
     }
     // Claimed from "scheduled" only: if the dispatcher has just started
     // it, it is already sending and stays so.
@@ -304,7 +295,7 @@ export class EmailCampaignsService {
       data: { status: "draft", scheduledAt: null },
     });
     if (claimed.count === 0) {
-      throw new ConflictException("La campaña ya ha empezado a enviarse.");
+      throw new ConflictException(t("emailcampaign.error.alreadyStartedSending"));
     }
     return this.prisma.emailCampaign.findFirstOrThrow({ where: { id: campaignId, tenantId } });
   }
@@ -319,15 +310,15 @@ export class EmailCampaignsService {
   async sendCampaignNow(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.campaignType === "reengagement") {
-      throw new BadRequestException(REENGAGEMENT_ONE_SHOT);
+      throw new BadRequestException(t("emailcampaign.error.reengagementSendsItself"));
     }
     if (campaign.status !== "draft" && campaign.status !== "scheduled") {
-      throw new BadRequestException("Esta campaña ya se ha enviado o se está enviando.");
+      throw new BadRequestException(t("emailcampaign.error.alreadySentOrSending"));
     }
     if (!this.emailService.isConfigured()) {
       // Before, every send "failed" silently and the campaign still ended
       // up as sent. Say it instead, and leave the campaign as it was.
-      throw new BadRequestException(NOT_CONFIGURED);
+      throw new BadRequestException(t("emailcampaign.error.notConfigured"));
     }
     const pending = await this.assertPendingRecipients(campaignId);
 
@@ -336,7 +327,7 @@ export class EmailCampaignsService {
       data: { status: "sending", lastError: null },
     });
     if (claimed.count === 0) {
-      throw new BadRequestException("Esta campaña ya se ha enviado o se está enviando.");
+      throw new BadRequestException(t("emailcampaign.error.alreadySentOrSending"));
     }
     this.sender.kick();
     return { success: true, queued: pending };
@@ -350,20 +341,20 @@ export class EmailCampaignsService {
   async sendToAllClients(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.campaignType === "reengagement") {
-      throw new BadRequestException(REENGAGEMENT_ONE_SHOT);
+      throw new BadRequestException(t("emailcampaign.error.reengagementSendsItself"));
     }
     if (campaign.status !== "draft" && campaign.status !== "scheduled") {
-      throw new BadRequestException("Esta campaña ya se ha enviado o se está enviando.");
+      throw new BadRequestException(t("emailcampaign.error.alreadySentOrSending"));
     }
     if (!this.emailService.isConfigured()) {
-      throw new BadRequestException(NOT_CONFIGURED);
+      throw new BadRequestException(t("emailcampaign.error.notConfigured"));
     }
     await this.addRecipients(tenantId, campaignId, "all");
     const pending = await this.prisma.emailCampaignRecipient.count({
       where: { campaignId, status: "pending" },
     });
     if (pending === 0) {
-      throw new BadRequestException(NOBODY_REACHABLE);
+      throw new BadRequestException(t("emailcampaign.error.nobodyReachable"));
     }
     return this.sendCampaignNow(tenantId, campaignId);
   }
@@ -376,17 +367,17 @@ export class EmailCampaignsService {
   async retryFailed(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.status !== "sent") {
-      throw new BadRequestException("Solo se pueden reintentar los envíos fallidos de una campaña ya enviada.");
+      throw new BadRequestException(t("emailcampaign.error.retryOnlySent"));
     }
     if (!this.emailService.isConfigured()) {
-      throw new BadRequestException(NOT_CONFIGURED);
+      throw new BadRequestException(t("emailcampaign.error.notConfigured"));
     }
     const claimed = await this.prisma.emailCampaign.updateMany({
       where: { id: campaignId, tenantId, status: "sent" },
       data: { status: "sending", lastError: null },
     });
     if (claimed.count === 0) {
-      throw new BadRequestException("La campaña se está enviando.");
+      throw new BadRequestException(t("emailcampaign.error.sendingNow"));
     }
     const reset = await this.prisma.emailCampaignRecipient.updateMany({
       where: { campaignId, status: "failed" },
@@ -397,7 +388,7 @@ export class EmailCampaignsService {
         where: { id: campaignId, status: "sending" },
         data: { status: "sent" },
       });
-      throw new BadRequestException("No hay envíos fallidos que reintentar.");
+      throw new BadRequestException(t("emailcampaign.error.nothingToRetry"));
     }
     this.sender.kick();
     return { success: true, queued: reset.count };
@@ -508,11 +499,11 @@ export class EmailCampaignsService {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.campaignType === "reengagement") {
       throw new BadRequestException(
-        "Una campaña de reactivación elige sola a quién escribir: no se le añaden destinatarias.",
+        t("emailcampaign.error.reengagementPicksRecipients"),
       );
     }
     if (campaign.status !== "draft" && campaign.status !== "scheduled") {
-      throw new BadRequestException("Solo se pueden añadir destinatarias a una campaña que no se ha enviado.");
+      throw new BadRequestException(t("emailcampaign.error.addOnlyBeforeSend"));
     }
 
     // A client already on the list is not added twice ("Enviar a todas"
@@ -551,7 +542,7 @@ export class EmailCampaignsService {
   ) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.status !== "draft" && campaign.status !== "scheduled") {
-      throw new BadRequestException("Solo se pueden quitar destinatarias de una campaña que no se ha enviado.");
+      throw new BadRequestException(t("emailcampaign.error.removeOnlyBeforeSend"));
     }
 
     // Delete recipients for the specified clients
@@ -581,7 +572,7 @@ export class EmailCampaignsService {
       where: { id: campaignId, tenantId },
     });
     if (!campaign) {
-      throw new NotFoundException(NOT_FOUND);
+      throw new NotFoundException(t("emailcampaign.error.campaignNotFound"));
     }
     return campaign;
   }
@@ -592,7 +583,7 @@ export class EmailCampaignsService {
       where: { campaignId, status: "pending" },
     });
     if (pending === 0) {
-      throw new BadRequestException(NO_RECIPIENTS);
+      throw new BadRequestException(t("emailcampaign.error.noPendingRecipients"));
     }
     return pending;
   }
@@ -611,7 +602,7 @@ export class EmailCampaignsService {
       where: { id: templateId, tenantId },
     });
     if (!template) {
-      throw new NotFoundException("Plantilla no encontrada");
+      throw new NotFoundException(t("emailcampaign.error.templateNotFound"));
     }
     return template;
   }
@@ -643,7 +634,7 @@ export class EmailCampaignsService {
       where: { id: templateId, tenantId },
     });
     if (!template) {
-      throw new NotFoundException("Plantilla no encontrada");
+      throw new NotFoundException(t("emailcampaign.error.templateNotFound"));
     }
 
     await this.prisma.emailCampaignTemplate.delete({
@@ -688,16 +679,16 @@ export class EmailCampaignsService {
 
   async broadcastToAllClients(tenantId: string, dto: SendCampaignDto) {
     if (dto.campaignType === CampaignType.reengagement) {
-      throw new BadRequestException(REENGAGEMENT_ONE_SHOT);
+      throw new BadRequestException(t("emailcampaign.error.reengagementSendsItself"));
     }
     if (dto.sendNow && !this.emailService.isConfigured()) {
-      throw new BadRequestException(NOT_CONFIGURED);
+      throw new BadRequestException(t("emailcampaign.error.notConfigured"));
     }
 
     const clients = await this.reachableClients(tenantId);
 
     if (clients.length === 0) {
-      throw new BadRequestException(NOBODY_REACHABLE);
+      throw new BadRequestException(t("emailcampaign.error.nobodyReachable"));
     }
 
     // Create campaign
@@ -744,7 +735,7 @@ export class EmailCampaignsService {
         where: { id: linkedPromotionId, tenantId },
       });
       if (!promotion || !promotionUsable(promotion)) {
-        throw new BadRequestException("La promoción no existe, está desactivada o ya ha terminado.");
+        throw new BadRequestException(t("emailcampaign.error.promotionUnusable"));
       }
     }
 
@@ -773,13 +764,13 @@ export class EmailCampaignsService {
   async activateCampaign(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.campaignType !== "reengagement") {
-      throw new BadRequestException("Solo se activan las campañas de reactivación.");
+      throw new BadRequestException(t("emailcampaign.error.onlyReengagementActivates"));
     }
     if (campaign.status !== "draft") {
-      throw new BadRequestException("Solo se puede activar una campaña en borrador.");
+      throw new BadRequestException(t("emailcampaign.error.onlyDraftActivates"));
     }
     if (campaign.archivedAt) {
-      throw new BadRequestException("Desarchívala antes de activarla.");
+      throw new BadRequestException(t("emailcampaign.error.unarchiveBeforeActivate"));
     }
 
     return this.prisma.emailCampaign.update({
@@ -796,7 +787,7 @@ export class EmailCampaignsService {
   async deactivateCampaign(tenantId: string, campaignId: string) {
     const campaign = await this.findCampaign(tenantId, campaignId);
     if (campaign.campaignType !== "reengagement" || campaign.status !== "active") {
-      throw new BadRequestException("Solo se puede desactivar una campaña de reactivación activa.");
+      throw new BadRequestException(t("emailcampaign.error.onlyActiveReengagementDeactivates"));
     }
 
     const claimed = await this.prisma.emailCampaign.updateMany({
@@ -804,7 +795,7 @@ export class EmailCampaignsService {
       data: { status: "draft" },
     });
     if (claimed.count === 0) {
-      throw new BadRequestException("Solo se puede desactivar una campaña de reactivación activa.");
+      throw new BadRequestException(t("emailcampaign.error.onlyActiveReengagementDeactivates"));
     }
     return this.prisma.emailCampaign.findFirstOrThrow({ where: { id: campaignId, tenantId } });
   }

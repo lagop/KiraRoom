@@ -5,6 +5,7 @@ import type Stripe from "stripe";
 import { formatCountEs } from "@kira/shared";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { PLATFORM_BILLING_CURRENCY } from "../payments/charge-currency";
+import { clientText as t } from "../translations/client-texts";
 import { PlatformEmailConfigService } from "../platform/platform-email-config.service";
 import { PlatformStripeConfigService } from "../platform/platform-stripe-config.service";
 import {
@@ -89,16 +90,16 @@ export class EmailPacksService {
 
   async createCheckout(tenantId: string): Promise<{ url: string }> {
     const pack = this.platformEmail.marketingPack();
-    if (!pack) throw new BadRequestException("El bono de emails todavía no está a la venta.");
+    if (!pack) throw new BadRequestException(t("emailcampaign.error.packNotOnSale"));
     const stripe = this.platformStripe.client();
     if (!stripe) {
-      throw new ServiceUnavailableException("Los pagos no están configurados todavía. Escríbenos y lo revisamos.");
+      throw new ServiceUnavailableException(t("emailcampaign.error.paymentsNotConfigured"));
     }
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { id: true, email: true, stripeCustomerId: true, stripeCustomerLivemode: true, isInternal: true },
     });
-    if (!tenant) throw new NotFoundException("Salón no encontrado");
+    if (!tenant) throw new NotFoundException(t("emailcampaign.error.salonNotFound"));
     // Nothing is charged with test keys: a real salon cannot buy (D8).
     if (testModeRefusesPayment(livemodeOf(keyMode(this.platformStripe.current().secretKey)), tenant)) {
       throw new ConflictException(TEST_MODE_PAYMENTS_REFUSED);
@@ -148,7 +149,7 @@ export class EmailPacksService {
       cancel_url: `${base}/dashboard/email-campaigns?bono=cancelado`,
       ...(tax as Record<string, unknown>),
     } as Stripe.Checkout.SessionCreateParams);
-    if (!session.url) throw new ServiceUnavailableException("Stripe no ha devuelto la página de pago. Inténtalo de nuevo.");
+    if (!session.url) throw new ServiceUnavailableException(t("emailcampaign.error.noPaymentPage"));
     this.logger.log(`Tenant ${tenantId}: bono de emails checkout ${session.id} (${pack.emails} emails, ${pack.priceCents} cents)`);
     return { url: session.url };
   }

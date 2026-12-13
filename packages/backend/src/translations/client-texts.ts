@@ -8,6 +8,7 @@ import esSubscription from "./locales/subscription.es.json";
 import esAuth from "./locales/auth.es.json";
 import esWhatsapp from "./locales/whatsapp.es.json";
 import esPos from "./locales/pos.es.json";
+import esEmailcampaign from "./locales/emailcampaign.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -41,6 +42,8 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // connection and its WhatsApp campaigns when something is refused or stops.
   // pos.es.json, under `pos.`: what the till, the cash drawer and the products
   // answer with.
+  // emailcampaign.es.json, under `emailcampaign.`: what the email campaigns
+  // refuse with, and the reasons saved on a campaign when a send stops.
   es: {
     ...esClient,
     owner: esOwner,
@@ -51,6 +54,7 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     auth: esAuth,
     whatsapp: esWhatsapp,
     pos: esPos,
+    emailcampaign: esEmailcampaign,
   },
 };
 
