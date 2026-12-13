@@ -1,0 +1,1867 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`the days and hours of a block, as a sentence ends the period 1`] = `
+[
+  [
+    "one day",
+    "el 24/12/2026",
+  ],
+  [
+    "one day, hours",
+    "el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "several days",
+    "del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "several days, hours",
+    "del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "dates from the database",
+    "del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "only a start hour",
+    "el 24/12/2026",
+  ],
+]
+`;
+
+exports[`the days and hours of a block, as a sentence ends what was asked for, each kind 1`] = `
+[
+  [
+    "vacation",
+    "one day",
+    "vacaciones el 24/12/2026",
+  ],
+  [
+    "vacation",
+    "one day, hours",
+    "vacaciones el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "vacation",
+    "several days",
+    "vacaciones del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "vacation",
+    "several days, hours",
+    "vacaciones del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "vacation",
+    "dates from the database",
+    "vacaciones del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "vacation",
+    "only a start hour",
+    "vacaciones el 24/12/2026",
+  ],
+  [
+    "day_off",
+    "one day",
+    "un día libre el 24/12/2026",
+  ],
+  [
+    "day_off",
+    "one day, hours",
+    "un día libre el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "day_off",
+    "several days",
+    "un día libre del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "day_off",
+    "several days, hours",
+    "un día libre del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "day_off",
+    "dates from the database",
+    "un día libre del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "day_off",
+    "only a start hour",
+    "un día libre el 24/12/2026",
+  ],
+  [
+    "sick_leave",
+    "one day",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "sick_leave",
+    "one day, hours",
+    "una ausencia el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "sick_leave",
+    "several days",
+    "una ausencia del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "sick_leave",
+    "several days, hours",
+    "una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "sick_leave",
+    "dates from the database",
+    "una ausencia del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "sick_leave",
+    "only a start hour",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "other",
+    "one day",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "other",
+    "one day, hours",
+    "una ausencia el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "other",
+    "several days",
+    "una ausencia del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "other",
+    "several days, hours",
+    "una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "other",
+    "dates from the database",
+    "una ausencia del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "other",
+    "only a start hour",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "closure",
+    "one day",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "closure",
+    "one day, hours",
+    "una ausencia el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "closure",
+    "several days",
+    "una ausencia del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "closure",
+    "several days, hours",
+    "una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "closure",
+    "dates from the database",
+    "una ausencia del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "closure",
+    "only a start hour",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "siesta",
+    "one day",
+    "una ausencia el 24/12/2026",
+  ],
+  [
+    "siesta",
+    "one day, hours",
+    "una ausencia el 24/12/2026 de 10:00 a 12:00",
+  ],
+  [
+    "siesta",
+    "several days",
+    "una ausencia del 24/12/2026 al 26/12/2026",
+  ],
+  [
+    "siesta",
+    "several days, hours",
+    "una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00",
+  ],
+  [
+    "siesta",
+    "dates from the database",
+    "una ausencia del 24/12/2026 al 02/01/2027",
+  ],
+  [
+    "siesta",
+    "only a start hour",
+    "una ausencia el 24/12/2026",
+  ],
+]
+`;
+
+exports[`time off forms, message by message CreateTimeOffDto 1`] = `
+[
+  "El local no es válido.",
+  "El profesional no es válido.",
+  "El tipo de ausencia no es válido.",
+  "La nota puede tener como máximo 200 caracteres.",
+  "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  "Las horas tienen que ser HH:MM.",
+  "Solo un cierre puede ser de un local.",
+  "Un cierre es de todo el salón: no lleva profesional.",
+  "note must be a string",
+]
+`;
+
+exports[`time off forms, message by message CreateTimeOffRequestDto 1`] = `
+[
+  "El tipo de ausencia no es válido.",
+  "La nota puede tener como máximo 200 caracteres.",
+  "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  "Las horas tienen que ser HH:MM.",
+  "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+  "Un cierre es de todo el salón: no lleva profesional.",
+  "note must be a string",
+]
+`;
+
+exports[`time off forms, message by message DecideTimeOffDto 1`] = `
+[
+  "El motivo puede tener como máximo 200 caracteres.",
+  "note must be a string",
+]
+`;
+
+exports[`time off forms, message by message TimeOffQueryDto 1`] = `
+[
+  "El profesional no es válido.",
+  "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+]
+`;
+
+exports[`time off forms, message by message TimeOffRequestsQueryDto 1`] = `
+[
+  "El estado no es válido.",
+]
+`;
+
+exports[`time off forms, message by message UpdateTimeOffDto 1`] = `
+[
+  "El local no es válido.",
+  "El tipo de ausencia no es válido.",
+  "La nota puede tener como máximo 200 caracteres.",
+  "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  "Las horas tienen que ser HH:MM.",
+  "note must be a string",
+]
+`;
+
+exports[`time off forms, message by message an answer's note and a list's filter 1`] = `
+[
+  [
+    "El motivo puede tener como máximo 200 caracteres.",
+    "note must be a string",
+  ],
+  [
+    "El estado no es válido.",
+  ],
+  [
+    "El profesional no es válido.",
+    "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  ],
+]
+`;
+
+exports[`time off forms, message by message asking for time off: the rules between its fields 1`] = `
+[
+  [
+    "a kind that does not exist",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a closure with a professional",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a professional's time off at one location",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a day that is not a date",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a day that does not exist",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "no dates at all",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "the end before the start",
+    [
+      "El tipo de ausencia no es válido.",
+      "La fecha de fin no puede ser anterior a la de inicio.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "longer than a year",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "Una ausencia puede durar como máximo 366 días.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a start hour with no end",
+    [
+      "El tipo de ausencia no es válido.",
+      "Indica la hora de inicio y la de fin, o marca todo el día.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "an end hour with no start",
+    [
+      "El tipo de ausencia no es válido.",
+      "Indica la hora de inicio y la de fin, o marca todo el día.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "hours that are not hours",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "the end hour before the start",
+    [
+      "El tipo de ausencia no es válido.",
+      "La hora de fin tiene que ser posterior a la de inicio.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "the same hour twice",
+    [
+      "El tipo de ausencia no es válido.",
+      "La hora de fin tiene que ser posterior a la de inicio.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a note too long",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "nothing wrong",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "nothing wrong: a few hours",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "sick leave",
+    [
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+]
+`;
+
+exports[`time off forms, message by message recording time off: the rules between its fields 1`] = `
+[
+  [
+    "a kind that does not exist",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "no professional and not a closure",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "Elige un profesional, o registra un cierre del salón.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a closure with a professional",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a professional's time off at one location",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a day that is not a date",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a day that does not exist",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "no dates at all",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "the end before the start",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La fecha de fin no puede ser anterior a la de inicio.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "longer than a year",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "Una ausencia puede durar como máximo 366 días.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a start hour with no end",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "Indica la hora de inicio y la de fin, o marca todo el día.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "an end hour with no start",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "Indica la hora de inicio y la de fin, o marca todo el día.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "hours that are not hours",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "the end hour before the start",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La hora de fin tiene que ser posterior a la de inicio.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "the same hour twice",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La hora de fin tiene que ser posterior a la de inicio.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "a note too long",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "nothing wrong",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "nothing wrong: a closure of one location",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+  [
+    "nothing wrong: a few hours",
+    [
+      "El local no es válido.",
+      "El profesional no es válido.",
+      "El tipo de ausencia no es válido.",
+      "La nota puede tener como máximo 200 caracteres.",
+      "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+      "Las horas tienen que ser HH:MM.",
+      "Solo un cierre puede ser de un local.",
+      "Un cierre es de todo el salón: no lleva profesional.",
+      "note must be a string",
+    ],
+  ],
+]
+`;
+
+exports[`why a block cannot be stored each rule, in the order it is checked 1`] = `
+[
+  [
+    "a kind that does not exist",
+    "El tipo de ausencia no es válido.",
+  ],
+  [
+    "no professional and not a closure",
+    "Elige un profesional, o registra un cierre del salón.",
+  ],
+  [
+    "a closure with a professional",
+    "Un cierre es de todo el salón: no lleva profesional.",
+  ],
+  [
+    "a professional's time off at one location",
+    "Solo un cierre puede ser de un local.",
+  ],
+  [
+    "a day that is not a date",
+    "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  ],
+  [
+    "a day that does not exist",
+    "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  ],
+  [
+    "no dates at all",
+    "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+  ],
+  [
+    "the end before the start",
+    "La fecha de fin no puede ser anterior a la de inicio.",
+  ],
+  [
+    "longer than a year",
+    "Una ausencia puede durar como máximo 366 días.",
+  ],
+  [
+    "a start hour with no end",
+    "Indica la hora de inicio y la de fin, o marca todo el día.",
+  ],
+  [
+    "an end hour with no start",
+    "Indica la hora de inicio y la de fin, o marca todo el día.",
+  ],
+  [
+    "hours that are not hours",
+    "Las horas tienen que ser HH:MM.",
+  ],
+  [
+    "the end hour before the start",
+    "La hora de fin tiene que ser posterior a la de inicio.",
+  ],
+  [
+    "the same hour twice",
+    "La hora de fin tiene que ser posterior a la de inicio.",
+  ],
+  [
+    "a note too long",
+    "La nota puede tener como máximo 200 caracteres.",
+  ],
+  [
+    "nothing wrong",
+    null,
+  ],
+  [
+    "nothing wrong: a closure of one location",
+    null,
+  ],
+  [
+    "nothing wrong: a few hours",
+    null,
+  ],
+]
+`;
+
+exports[`why a booking is refused: someone is away or the salon is closed a closure of the salon, with and without its note 1`] = `
+[
+  [
+    "all day",
+    "El salón está cerrado ese día.",
+  ],
+  [
+    "all day, with a note",
+    "El salón está cerrado ese día (Navidad).",
+  ],
+  [
+    "all day, a note with spaces around",
+    "El salón está cerrado ese día (Navidad).",
+  ],
+  [
+    "all day, a note of spaces",
+    "El salón está cerrado ese día.",
+  ],
+  [
+    "all day, a note with signs",
+    "El salón está cerrado ese día ({note} (obras) & <b>).",
+  ],
+  [
+    "all day, several days",
+    "El salón está cerrado ese día (Navidad).",
+  ],
+  [
+    "hours",
+    "El salón está cerrado de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "hours, with a note",
+    "El salón está cerrado de 10:00 a 12:30 ese día (Formación).",
+  ],
+  [
+    "hours, several days",
+    "El salón está cerrado de 10:00 a 12:30 ese día (Inventario).",
+  ],
+  [
+    "hours that cannot be read",
+    "El salón está cerrado de 00:00 a 24:00 ese día.",
+  ],
+  [
+    "an end before its start",
+    "El salón está cerrado de 00:00 a 24:00 ese día.",
+  ],
+  [
+    "one location's",
+    "El salón está cerrado ese día (Obras).",
+  ],
+  [
+    "another kind with no professional",
+    "El salón está cerrado ese día.",
+  ],
+]
+`;
+
+exports[`why a booking is refused: someone is away or the salon is closed a professional with no name, and one with signs in it 1`] = `
+[
+  " está de vacaciones ese día.",
+  "{name} & <b>Ana</b> libra ese día.",
+  "{from} no está disponible de 10:00 a 12:30 ese día.",
+]
+`;
+
+exports[`why a booking is refused: someone is away or the salon is closed a professional's time off, each kind, all day and a few hours 1`] = `
+[
+  [
+    "vacation",
+    "all day",
+    "Ana López está de vacaciones ese día.",
+  ],
+  [
+    "vacation",
+    "all day, with a note",
+    "Ana López está de vacaciones ese día.",
+  ],
+  [
+    "vacation",
+    "hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "vacation",
+    "hours, with a note",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "vacation",
+    "several days",
+    "Ana López está de vacaciones ese día.",
+  ],
+  [
+    "vacation",
+    "several days, hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "day_off",
+    "all day",
+    "Ana López libra ese día.",
+  ],
+  [
+    "day_off",
+    "all day, with a note",
+    "Ana López libra ese día.",
+  ],
+  [
+    "day_off",
+    "hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "day_off",
+    "hours, with a note",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "day_off",
+    "several days",
+    "Ana López libra ese día.",
+  ],
+  [
+    "day_off",
+    "several days, hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "sick_leave",
+    "all day",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "sick_leave",
+    "all day, with a note",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "sick_leave",
+    "hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "sick_leave",
+    "hours, with a note",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "sick_leave",
+    "several days",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "sick_leave",
+    "several days, hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "other",
+    "all day",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "other",
+    "all day, with a note",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "other",
+    "hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "other",
+    "hours, with a note",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "other",
+    "several days",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "other",
+    "several days, hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "closure",
+    "all day",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "closure",
+    "all day, with a note",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "closure",
+    "hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "closure",
+    "hours, with a note",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "closure",
+    "several days",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "closure",
+    "several days, hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "siesta",
+    "all day",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "siesta",
+    "all day, with a note",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "siesta",
+    "hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "siesta",
+    "hours, with a note",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "siesta",
+    "several days",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "siesta",
+    "several days, hours",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+]
+`;
+
+exports[`why a booking is refused: someone is away or the salon is closed a service asked for on a day with blocks 1`] = `
+[
+  [
+    "nothing recorded",
+    null,
+  ],
+  [
+    "on vacation",
+    "Ana López está de vacaciones ese día.",
+  ],
+  [
+    "a day off",
+    "Ana López libra ese día.",
+  ],
+  [
+    "sick leave",
+    "Ana López no está disponible ese día.",
+  ],
+  [
+    "inside the hours away",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "touching the hours away",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "before the hours away",
+    null,
+  ],
+  [
+    "after the hours away",
+    null,
+  ],
+  [
+    "no duration, inside",
+    "Ana López no está disponible de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "another day",
+    null,
+  ],
+  [
+    "a colleague's",
+    null,
+  ],
+  [
+    "still pending",
+    null,
+  ],
+  [
+    "rejected",
+    null,
+  ],
+  [
+    "the salon closed and her on vacation",
+    "El salón está cerrado ese día (Navidad).",
+  ],
+  [
+    "the salon closed a few hours",
+    "El salón está cerrado de 10:00 a 12:30 ese día.",
+  ],
+  [
+    "in a range of days",
+    "Ana López está de vacaciones ese día.",
+  ],
+]
+`;
+
+exports[`why a request for time off is refused, and what is said about it a request nobody answered expires 1`] = `
+[
+  "Caducada: no se respondió a tiempo",
+  [
+    {
+      "message": "Tu solicitud de vacaciones del 01/12/2026 al 02/12/2026 ha caducado: nadie la respondió antes de esas fechas.",
+      "title": "Solicitud caducada",
+    },
+    {
+      "message": "Tu solicitud de un día libre el 10/12/2026 de 16:00 a 20:00 ha caducado: nadie la respondió antes de esas fechas.",
+      "title": "Solicitud caducada",
+    },
+  ],
+  [
+    {
+      "html": "<p>Hola Ana,</p>
+<p>Tu solicitud de vacaciones del 01/12/2026 al 02/12/2026 ha caducado: nadie la respondió antes de esas fechas.</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+      "subject": "Solicitud caducada",
+    },
+    {
+      "html": "<p>Hola Ana,</p>
+<p>Tu solicitud de un día libre el 10/12/2026 de 16:00 a 20:00 ha caducado: nadie la respondió antes de esas fechas.</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+      "subject": "Solicitud caducada",
+    },
+  ],
+]
+`;
+
+exports[`why a request for time off is refused, and what is said about it asking 1`] = `
+[
+  [
+    "an account with no professional",
+    {
+      "error": "Forbidden",
+      "message": "Tu cuenta no está vinculada a ningún profesional del salón.",
+      "statusCode": 403,
+    },
+  ],
+  [
+    "the same, in the preview",
+    {
+      "error": "Forbidden",
+      "message": "Tu cuenta no está vinculada a ningún profesional del salón.",
+      "statusCode": 403,
+    },
+  ],
+  [
+    "sick leave",
+    {
+      "error": "Bad Request",
+      "message": "Puedes pedir vacaciones, un día libre u otra ausencia.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "a closure",
+    {
+      "error": "Bad Request",
+      "message": "Puedes pedir vacaciones, un día libre u otra ausencia.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "against the rules",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de fin no puede ser anterior a la de inicio.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "days already gone",
+    {
+      "error": "Bad Request",
+      "message": "No puedes pedir una ausencia para días que ya han pasado.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "on top of a request of their own",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una solicitud pendiente del 24/12/2026 al 26/12/2026 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "on top of approved time off",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una ausencia aprobada del 24/12/2026 al 26/12/2026 de 10:00 a 12:00 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`why a request for time off is refused, and what is said about it the professional is told the answer 1`] = `
+[
+  [
+    "approved",
+    [
+      {
+        "message": "Tu solicitud de vacaciones del 24/12/2026 al 26/12/2026 ha sido aprobada.",
+        "title": "Ausencia aprobada",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Ana &amp; Co,</p>
+<p>Tu solicitud de vacaciones del 24/12/2026 al 26/12/2026 ha sido aprobada.</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+        "subject": "Ausencia aprobada",
+      },
+    ],
+  ],
+  [
+    "approved, with a note",
+    [
+      {
+        "message": "Tu solicitud de vacaciones del 24/12/2026 al 26/12/2026 ha sido aprobada. Nota: Disfruta <3",
+        "title": "Ausencia aprobada",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Ana &amp; Co,</p>
+<p>Tu solicitud de vacaciones del 24/12/2026 al 26/12/2026 ha sido aprobada. Nota: Disfruta &lt;3</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+        "subject": "Ausencia aprobada",
+      },
+    ],
+  ],
+  [
+    "rejected",
+    [
+      {
+        "message": "Tu solicitud de un día libre el 24/12/2026 ha sido rechazada.",
+        "title": "Ausencia rechazada",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Ana &amp; Co,</p>
+<p>Tu solicitud de un día libre el 24/12/2026 ha sido rechazada.</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+        "subject": "Ausencia rechazada",
+      },
+    ],
+  ],
+  [
+    "rejected, with a reason",
+    [
+      {
+        "message": "Tu solicitud de una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00 ha sido rechazada. Motivo: Esa semana estamos completas",
+        "title": "Ausencia rechazada",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Ana &amp; Co,</p>
+<p>Tu solicitud de una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00 ha sido rechazada. Motivo: Esa semana estamos completas</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+        "subject": "Ausencia rechazada",
+      },
+    ],
+  ],
+  [
+    "approved, a requester with no name",
+    [
+      {
+        "message": "Tu solicitud de vacaciones del 24/12/2026 al 26/12/2026 ha sido aprobada.",
+        "title": "Ausencia aprobada",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola,</p>
+<p>Tu solicitud de vacaciones del 24/12/2026 al 26/12/2026 ha sido aprobada.</p>
+<p><a href="https://panel.example/dashboard/mis-ausencias">Ver mis ausencias</a></p>",
+        "subject": "Ausencia aprobada",
+      },
+    ],
+  ],
+]
+`;
+
+exports[`why a request for time off is refused, and what is said about it whoever runs the salon is told of a request 1`] = `
+[
+  [
+    "vacation, nothing booked",
+    [
+      {
+        "message": "Ana López ha pedido vacaciones del 24/12/2026 al 26/12/2026.",
+        "title": "Nueva solicitud de ausencia",
+      },
+      {
+        "message": "Ana López ha pedido vacaciones del 24/12/2026 al 26/12/2026.",
+        "title": "Nueva solicitud de ausencia",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Marta &lt;b&gt;,</p>
+<p><strong>Ana López</strong> ha pedido vacaciones del 24/12/2026 al 26/12/2026.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Ana López",
+      },
+      {
+        "html": "<p>Hola,</p>
+<p><strong>Ana López</strong> ha pedido vacaciones del 24/12/2026 al 26/12/2026.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Ana López",
+      },
+    ],
+  ],
+  [
+    "a day off, one appointment",
+    [
+      {
+        "message": "Ana López ha pedido un día libre el 24/12/2026. Coincide con 1 cita.",
+        "title": "Nueva solicitud de ausencia",
+      },
+      {
+        "message": "Ana López ha pedido un día libre el 24/12/2026. Coincide con 1 cita.",
+        "title": "Nueva solicitud de ausencia",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Marta &lt;b&gt;,</p>
+<p><strong>Ana López</strong> ha pedido un día libre el 24/12/2026. Coincide con 1 cita.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Ana López",
+      },
+      {
+        "html": "<p>Hola,</p>
+<p><strong>Ana López</strong> ha pedido un día libre el 24/12/2026. Coincide con 1 cita.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Ana López",
+      },
+    ],
+  ],
+  [
+    "a few hours, several appointments",
+    [
+      {
+        "message": "Ana López ha pedido una ausencia el 24/12/2026 de 10:00 a 12:00. Coincide con 3 citas.",
+        "title": "Nueva solicitud de ausencia",
+      },
+      {
+        "message": "Ana López ha pedido una ausencia el 24/12/2026 de 10:00 a 12:00. Coincide con 3 citas.",
+        "title": "Nueva solicitud de ausencia",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Marta &lt;b&gt;,</p>
+<p><strong>Ana López</strong> ha pedido una ausencia el 24/12/2026 de 10:00 a 12:00. Coincide con 3 citas.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Ana López",
+      },
+      {
+        "html": "<p>Hola,</p>
+<p><strong>Ana López</strong> ha pedido una ausencia el 24/12/2026 de 10:00 a 12:00. Coincide con 3 citas.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Ana López",
+      },
+    ],
+  ],
+  [
+    "a professional with no name",
+    [
+      {
+        "message": "Un profesional ha pedido vacaciones del 24/12/2026 al 26/12/2026. Coincide con 2 citas.",
+        "title": "Nueva solicitud de ausencia",
+      },
+      {
+        "message": "Un profesional ha pedido vacaciones del 24/12/2026 al 26/12/2026. Coincide con 2 citas.",
+        "title": "Nueva solicitud de ausencia",
+      },
+    ],
+    [
+      {
+        "html": "<p>Hola Marta &lt;b&gt;,</p>
+<p><strong>Un profesional</strong> ha pedido vacaciones del 24/12/2026 al 26/12/2026. Coincide con 2 citas.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Un profesional",
+      },
+      {
+        "html": "<p>Hola,</p>
+<p><strong>Un profesional</strong> ha pedido vacaciones del 24/12/2026 al 26/12/2026. Coincide con 2 citas.</p>
+<p>No bloquea la agenda hasta que la apruebes.</p>
+<p><a href="https://panel.example/dashboard/solicitudes-ausencia">Aprobar o rechazar la solicitud</a></p>",
+        "subject": "Nueva solicitud de ausencia de Un profesional",
+      },
+    ],
+  ],
+]
+`;
+
+exports[`why a request for time off is refused, and what is said about it withdrawing or answering one that is not there, or already answered 1`] = `
+[
+  [
+    "withdraw: not there",
+    {
+      "error": "Not Found",
+      "message": "Solicitud no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "withdraw: answered",
+    {
+      "error": "Conflict",
+      "message": "Esta solicitud ya está respondida: si necesitas cambiarla, habla con el responsable del salón.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "preview of approving: not there",
+    {
+      "error": "Not Found",
+      "message": "Solicitud no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "preview of approving: answered",
+    {
+      "error": "Conflict",
+      "message": "Esta solicitud ya está respondida.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approve: not there",
+    {
+      "error": "Not Found",
+      "message": "Solicitud no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "approve: answered",
+    {
+      "error": "Conflict",
+      "message": "Esta solicitud ya está respondida.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "reject: not there",
+    {
+      "error": "Not Found",
+      "message": "Solicitud no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "reject: answered",
+    {
+      "error": "Conflict",
+      "message": "Esta solicitud ya está respondida.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approve: on top of their other time off",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una ausencia aprobada del 24/12/2026 al 26/12/2026 que coincide con estas fechas: cámbiala en lugar de registrar otra.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
+
+exports[`why recording time off is refused a block against the rules, a professional of another salon 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La fecha de fin no puede ser anterior a la de inicio.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Un cierre es de todo el salón: no lleva profesional.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Not Found",
+    "message": "Profesional no encontrado en este salón",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Profesional no encontrado en este salón",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why recording time off is refused a closure of one location 1`] = `
+[
+  {
+    "error": "Forbidden",
+    "message": "Los cierres por local son parte del plan Empresa (multi-local).",
+    "statusCode": 403,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Ese local no existe o está cerrado.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Forbidden",
+    "message": "Los cierres por local son parte del plan Empresa (multi-local).",
+    "statusCode": 403,
+  },
+]
+`;
+
+exports[`why recording time off is refused a list of too many days, or backwards 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La fecha final no puede ser anterior a la inicial.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Se pueden consultar como máximo 400 días a la vez.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Se pueden consultar como máximo 400 días a la vez.",
+    "statusCode": 400,
+  },
+  "nothing refused",
+]
+`;
+
+exports[`why recording time off is refused an edit or a removal 1`] = `
+[
+  [
+    "edit: not there",
+    {
+      "error": "Not Found",
+      "message": "Ausencia no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "preview of an edit: not there",
+    {
+      "error": "Not Found",
+      "message": "Ausencia no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "edit: against the rules",
+    {
+      "error": "Bad Request",
+      "message": "La fecha de fin no puede ser anterior a la de inicio.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "edit: hours left half",
+    {
+      "error": "Bad Request",
+      "message": "Indica la hora de inicio y la de fin, o marca todo el día.",
+      "statusCode": 400,
+    },
+  ],
+  [
+    "edit: on top of another",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una ausencia aprobada del 24/12/2026 al 26/12/2026 que coincide con estas fechas: cámbiala en lugar de registrar otra.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "remove: not there",
+    {
+      "error": "Not Found",
+      "message": "Ausencia no encontrada",
+      "statusCode": 404,
+    },
+  ],
+  [
+    "remove: a request still pending",
+    {
+      "error": "Conflict",
+      "message": "Esta solicitud está pendiente: recházala para que quede respuesta.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "remove: gone meanwhile",
+    {
+      "error": "Not Found",
+      "message": "Ausencia no encontrada",
+      "statusCode": 404,
+    },
+  ],
+]
+`;
+
+exports[`why recording time off is refused the professional is told when the salon changes or removes what they asked for 1`] = `
+[
+  [
+    "moved a day",
+    [
+      {
+        "message": "El responsable del salón ha cambiado tu ausencia: antes vacaciones del 24/12/2026 al 26/12/2026, ahora vacaciones del 24/12/2026 al 27/12/2026.",
+        "title": "Ausencia modificada",
+      },
+    ],
+  ],
+  [
+    "now a few hours of one day",
+    [
+      {
+        "message": "El responsable del salón ha cambiado tu ausencia: antes vacaciones del 24/12/2026 al 26/12/2026, ahora una ausencia el 24/12/2026 de 10:00 a 12:00.",
+        "title": "Ausencia modificada",
+      },
+    ],
+  ],
+  [
+    "a day off, now vacation",
+    [
+      {
+        "message": "El responsable del salón ha cambiado tu ausencia: antes un día libre el 24/12/2026, ahora vacaciones del 24/12/2026 al 26/12/2026.",
+        "title": "Ausencia modificada",
+      },
+    ],
+  ],
+  [
+    "removed",
+    [
+      {
+        "message": "El responsable del salón ha eliminado tu ausencia (vacaciones del 24/12/2026 al 26/12/2026). Ese tiempo vuelve a estar disponible para citas.",
+        "title": "Ausencia eliminada",
+      },
+    ],
+  ],
+  [
+    "removed",
+    [
+      {
+        "message": "El responsable del salón ha eliminado tu ausencia (una ausencia del 24/12/2026 al 26/12/2026 de 09:00 a 14:00). Ese tiempo vuelve a estar disponible para citas.",
+        "title": "Ausencia eliminada",
+      },
+    ],
+  ],
+]
+`;
+
+exports[`why recording time off is refused time off on top of other time off, or of a request 1`] = `
+[
+  [
+    "approved",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una ausencia aprobada del 24/12/2026 al 26/12/2026 que coincide con estas fechas: cámbiala en lugar de registrar otra.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approved",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una ausencia aprobada del 24/12/2026 al 26/12/2026 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approved, a few hours",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una ausencia aprobada el 24/12/2026 de 10:00 a 12:00 que coincide con estas fechas: cámbiala en lugar de registrar otra.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approved, a few hours",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una ausencia aprobada el 24/12/2026 de 10:00 a 12:00 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approved, nobody's name",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Este profesional ya tiene una ausencia aprobada del 24/12/2026 al 26/12/2026 que coincide con estas fechas: cámbiala en lugar de registrar otra.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "approved, nobody's name",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una ausencia aprobada del 24/12/2026 al 26/12/2026 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una solicitud pendiente del 24/12/2026 al 26/12/2026 que coincide con estas fechas: apruébala o recházala en Solicitudes de ausencia.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una solicitud pendiente del 24/12/2026 al 26/12/2026 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending, one day",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una solicitud pendiente el 24/12/2026 que coincide con estas fechas: apruébala o recházala en Solicitudes de ausencia.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending, one day",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una solicitud pendiente el 24/12/2026 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending, hours over several days",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Ana López ya tiene una solicitud pendiente del 24/12/2026 al 26/12/2026 de 09:00 a 14:00 que coincide con estas fechas: apruébala o recházala en Solicitudes de ausencia.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending, hours over several days",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una solicitud pendiente del 24/12/2026 al 26/12/2026 de 09:00 a 14:00 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending, nobody's name",
+    "the salon records it",
+    {
+      "error": "Conflict",
+      "message": "Este profesional ya tiene una solicitud pendiente del 24/12/2026 al 26/12/2026 que coincide con estas fechas: apruébala o recházala en Solicitudes de ausencia.",
+      "statusCode": 409,
+    },
+  ],
+  [
+    "pending, nobody's name",
+    "the professional asks",
+    {
+      "error": "Conflict",
+      "message": "Ya tienes una solicitud pendiente del 24/12/2026 al 26/12/2026 que coincide con estas fechas.",
+      "statusCode": 409,
+    },
+  ],
+]
+`;
