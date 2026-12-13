@@ -314,7 +314,7 @@ describe("what the wizard writes that stays in the code", () => {
   });
 
   it("the test booking and its client, as stored", async () => {
-    const written: Row[] = [];
+    const written: Array<[string, Row]> = [];
     const keep = (what: string) => (args: Row) => {
       written.push([what, args.data]);
       return { id: `${what}-1`, ...args.data };
