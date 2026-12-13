@@ -1,0 +1,220 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`payment forms, message by message CreatePaymentBodyDto 1`] = `
+[
+  "amount must be an integer number",
+  "amount must not be greater than 100000000",
+  "amount must not be less than 1",
+  "appointmentId must be a UUID",
+  "clientId must be a UUID",
+  "description must be a string",
+  "description must be shorter than or equal to 500 characters",
+  "method must be one of the following values: card, cash, bank_transfer, wallet, gift_card, loyalty_points, bizum",
+  "type must be one of the following values: appointment, deposit, product, service, gift_card, membership, other",
+]
+`;
+
+exports[`payment forms, message by message PaymentFiltersDto 1`] = `
+[
+  "El estado no es válido: pending, paid, failed o refunded.",
+  "La clienta no es válida.",
+  "La fecha no es válida: usa el formato AAAA-MM-DD.",
+  "La forma de pago no es válida.",
+]
+`;
+
+exports[`payment forms, message by message PaymentsListQueryDto 1`] = `
+[
+  "Como máximo se pueden pedir 100 pagos por página.",
+  "El estado no es válido: pending, paid, failed o refunded.",
+  "El orden debe ser asc o desc.",
+  "El tamaño de página debe ser 1 o mayor.",
+  "El tamaño de página debe ser un número entero.",
+  "La clienta no es válida.",
+  "La fecha no es válida: usa el formato AAAA-MM-DD.",
+  "La forma de pago no es válida.",
+  "La página debe ser 1 o mayor.",
+  "La página debe ser un número entero.",
+  "No se puede ordenar por ese campo.",
+]
+`;
+
+exports[`payment forms, message by message RefundLineDto 1`] = `
+[
+  "Las unidades a devolver deben ser al menos 1.",
+  "Las unidades a devolver deben ser un número entero.",
+  "Las unidades a devolver no son válidas.",
+  "Una de las líneas elegidas no es válida.",
+]
+`;
+
+exports[`payment forms, message by message RefundPaymentDto 1`] = `
+[
+  "Demasiadas líneas en una devolución.",
+  "El importe a devolver debe ser mayor que 0.",
+  "El importe a devolver debe ser un número entero de céntimos.",
+  "El importe a devolver no es válido.",
+  "El motivo puede tener como máximo 500 caracteres.",
+  "Indica el motivo de la devolución.",
+  "Las líneas a devolver no son válidas.",
+  "Las unidades a devolver deben ser al menos 1.",
+  "Las unidades a devolver deben ser un número entero.",
+  "Las unidades a devolver no son válidas.",
+  "Una de las líneas elegidas no es válida.",
+  "each value in nested property lines must be either object or array",
+]
+`;
+
+exports[`payment forms, message by message SubscriptionPlanDto 1`] = `
+[
+  "plan must be a string",
+  "plan must be shorter than or equal to 50 characters",
+  "plan must match /^[a-z][a-z0-9_-]*$/ regular expression",
+]
+`;
+
+exports[`payment forms, message by message UpdateLocationCountDto 1`] = `
+[
+  "locationCount must be an integer number",
+  "locationCount must not be greater than 1000",
+  "locationCount must not be less than 1",
+]
+`;
+
+exports[`payment forms, message by message WalletAmountDto 1`] = `
+[
+  "amount must be a number conforming to the specified constraints",
+  "amount must not be greater than 100000000",
+  "amount must not be less than 1",
+  "description must be a string",
+  "description must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`payment forms, message by message WalletDepositDto 1`] = `
+[
+  "Indica cómo paga la recarga: efectivo, tarjeta, Bizum o transferencia.",
+  "amount must be a number conforming to the specified constraints",
+  "amount must not be greater than 100000000",
+  "amount must not be less than 1",
+  "description must be a string",
+  "description must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`payment forms, message by message WalletWithdrawDto 1`] = `
+[
+  "Indica cómo se le devuelve el dinero: efectivo, tarjeta, Bizum o transferencia.",
+  "amount must be a number conforming to the specified constraints",
+  "amount must not be greater than 100000000",
+  "amount must not be less than 1",
+  "description must be a string",
+  "description must be shorter than or equal to 500 characters",
+]
+`;
+
+exports[`why a payment is refused a service's online-payment settings 1`] = `
+[
+  "Indica la señal: un importe fijo o un porcentaje del precio.",
+  "La señal es un importe fijo o un porcentaje, no las dos cosas.",
+  "La señal no puede pasar del 100 % del precio.",
+  "La señal no puede ser mayor que el precio del servicio.",
+  "Para cobrar online, el servicio tiene que costar al menos 0,50 €.",
+  null,
+]
+`;
+
+exports[`why a payment is refused an appointment that cannot be charged 1`] = `
+[
+  {
+    "appointmentId": "a1",
+    "code": "APPOINTMENT_NOT_CHARGEABLE",
+    "message": "Esta cita está cancelada: no se puede cobrar.",
+  },
+  {
+    "appointmentId": "a1",
+    "code": "APPOINTMENT_NOT_CHARGEABLE",
+    "message": "Esta cita está marcada como no presentada: no se puede cobrar.",
+  },
+  {
+    "appointmentId": "a1",
+    "code": "APPOINTMENT_ALREADY_PAID",
+    "message": "Esta cita ya está cobrada.",
+  },
+  undefined,
+]
+`;
+
+exports[`why a payment is refused cash given back with the drawer closed 1`] = `
+{
+  "code": "CASH_SESSION_CLOSED",
+  "message": "La caja está cerrada: ábrela (Abrir caja) para devolver en efectivo, así la devolución cuenta en el arqueo. Las devoluciones con tarjeta, Bizum o a la cartera no la necesitan.",
+}
+`;
+
+exports[`why a payment is refused the dates of the payments list 1`] = `
+[
+  {
+    "createdAt": {
+      "gte": 2027-02-13T23:00:00.000Z,
+    },
+    "tenantId": "t1",
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha no es válida: usa el formato AAAA-MM-DD.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La fecha desde no puede ser posterior a la fecha hasta.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a payment is refused the lines of a refund 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Una de las líneas elegidas no es de esta venta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La línea "Champú" está repetida.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una tarjeta regalo vendida se devuelve desde su propio cobro, no por líneas.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": ""Corte" es una cita: devuelve el cobro de la cita.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Indica cuántas unidades de "Champú" se devuelven.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Indica cuántas unidades de "Champú" se devuelven.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": ""Mascarilla" ya está devuelta entera.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "De "Sérum" solo quedan 2 por devolver.",
+    "statusCode": 400,
+  },
+  1,
+]
+`;
