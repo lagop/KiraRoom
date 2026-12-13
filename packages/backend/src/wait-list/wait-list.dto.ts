@@ -8,6 +8,7 @@ import {
   Matches,
   MaxLength,
 } from "class-validator";
+import { clientText as t } from "../translations/client-texts";
 
 // "expired": closed by the system when its dates passed or it sat untouched
 // too long (WaitListService.expireStale). Not set by hand.
@@ -16,16 +17,16 @@ export type WaitListStatus = (typeof WAIT_LIST_STATUSES)[number];
 
 // The service checks that dates are real days (2026-02-30 is refused) and
 // not in the past; these only check the shape, in Spanish.
-const DATE = { message: "La fecha no es válida (AAAA-MM-DD)" };
+const DATE = { message: t("waitlist.form.dateInvalid") };
 
 export class WaitListCreateDto {
-  @IsUUID("all", { message: "Elige un cliente" })
+  @IsUUID("all", { message: t("waitlist.form.clientRequired") })
   clientId!: string;
 
-  @IsUUID("all", { message: "Elige un servicio" })
+  @IsUUID("all", { message: t("waitlist.form.serviceRequired") })
   serviceId!: string;
 
-  @IsOptional() @IsUUID("all", { message: "Profesional no válido" })
+  @IsOptional() @IsUUID("all", { message: t("waitlist.form.professionalInvalid") })
   professionalId?: string | null;
 
   @IsOptional() @IsDateString({}, DATE)
@@ -34,12 +35,12 @@ export class WaitListCreateDto {
   @IsOptional() @IsDateString({}, DATE)
   latestDate?: string | null;
 
-  @IsOptional() @IsString() @MaxLength(500, { message: "La nota no puede pasar de 500 caracteres" })
+  @IsOptional() @IsString() @MaxLength(500, { message: t("waitlist.form.notesTooLong") })
   notes?: string | null;
 }
 
 export class WaitListUpdateDto {
-  @IsOptional() @IsIn(WAIT_LIST_STATUSES as unknown as string[], { message: "Estado no válido" })
+  @IsOptional() @IsIn(WAIT_LIST_STATUSES as unknown as string[], { message: t("waitlist.form.statusInvalid") })
   status?: WaitListStatus;
 
   @IsOptional() @IsDateString({}, DATE)
@@ -48,7 +49,7 @@ export class WaitListUpdateDto {
   @IsOptional() @IsDateString({}, DATE)
   latestDate?: string | null;
 
-  @IsOptional() @IsString() @MaxLength(500, { message: "La nota no puede pasar de 500 caracteres" })
+  @IsOptional() @IsString() @MaxLength(500, { message: t("waitlist.form.notesTooLong") })
   notes?: string | null;
 }
 
@@ -57,10 +58,10 @@ export class NotifyWaitListDto {
   @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/, DATE)
   date?: string;
 
-  @IsOptional() @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, { message: "La hora no es válida (HH:MM)" })
+  @IsOptional() @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, { message: t("waitlist.form.timeInvalid") })
   time?: string;
 
-  @IsOptional() @IsUUID("all", { message: "Profesional no válido" })
+  @IsOptional() @IsUUID("all", { message: t("waitlist.form.professionalInvalid") })
   professionalId?: string;
 }
 
