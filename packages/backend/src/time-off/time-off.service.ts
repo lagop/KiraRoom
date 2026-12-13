@@ -33,6 +33,7 @@ import {
 import { CreateTimeOffDto, TimeOffQueryDto, UpdateTimeOffDto } from "./dto/time-off.dto";
 import { FeatureFlagService } from "../common/feature-flags/feature-flag.service";
 import { LOCATION_NOT_FOUND } from "../multi-location/professional-locations";
+import { clientText as t } from "../translations/client-texts";
 
 /** Who a block is about, and the location of a closure of one location. */
 const ROW_INCLUDE = {
@@ -209,14 +210,14 @@ export class TimeOffService {
     if (clash.status === "pending") {
       throw new ConflictException(
         opts.own
-          ? `Ya tienes una solicitud pendiente ${period} que coincide con estas fechas.`
-          : `${who} ya tiene una solicitud pendiente ${period} que coincide con estas fechas: apruébala o recházala en Solicitudes de ausencia.`,
+          ? t("timeoff.error.overlapOwnPending", { period })
+          : t("timeoff.error.overlapPending", { who, period }),
       );
     }
     throw new ConflictException(
       opts.own
-        ? `Ya tienes una ausencia aprobada ${period} que coincide con estas fechas.`
-        : `${who} ya tiene una ausencia aprobada ${period} que coincide con estas fechas: cámbiala en lugar de registrar otra.`,
+        ? t("timeoff.error.overlapOwnApproved", { period })
+        : t("timeoff.error.overlapApproved", { who, period }),
     );
   }
 
@@ -226,10 +227,10 @@ export class TimeOffService {
    * ask for the pending requests too (the calendar marks them).
    */
   async list(user: TimeOffUser, query: TimeOffQueryDto) {
-    if (query.to < query.from) throw new BadRequestException("La fecha final no puede ser anterior a la inicial.");
+    if (query.to < query.from) throw new BadRequestException(t("timeoff.error.queryEndBeforeStart"));
     const days = daysInRange(query.from, query.to);
     if (!(days <= MAX_QUERY_DAYS)) {
-      throw new BadRequestException(`Se pueden consultar como máximo ${MAX_QUERY_DAYS} días a la vez.`);
+      throw new BadRequestException(t("timeoff.error.queryTooManyDays", { days: MAX_QUERY_DAYS }));
     }
     const rows = await this.prisma.timeOff.findMany({
       where: {
@@ -306,7 +307,7 @@ export class TimeOffService {
   /** The stored row with an edit applied, checked: the rules, and no overlap with the rest. */
   private async editedInput(user: TimeOffUser, id: string, dto: UpdateTimeOffDto) {
     const existing = await this.prisma.timeOff.findFirst({ where: { id, tenantId: user.tenantId } });
-    if (!existing) throw new NotFoundException("Ausencia no encontrada");
+    if (!existing) throw new NotFoundException(t("timeoff.error.notFound"));
     // A field left out keeps its value; null clears the hours (all day).
     const pick = <K extends keyof UpdateTimeOffDto>(key: K, current: unknown) =>
       dto[key] !== undefined ? dto[key] : current;
@@ -339,15 +340,15 @@ export class TimeOffService {
    */
   async remove(user: TimeOffUser, id: string) {
     const existing = await this.prisma.timeOff.findFirst({ where: { id, tenantId: user.tenantId } });
-    if (!existing) throw new NotFoundException("Ausencia no encontrada");
+    if (!existing) throw new NotFoundException(t("timeoff.error.notFound"));
     if (existing.status === "pending") {
-      throw new ConflictException("Esta solicitud está pendiente: recházala para que quede respuesta.");
+      throw new ConflictException(t("timeoff.error.pendingNotRemovable"));
     }
     // Never a pending request, whatever was read.
     const { count } = await this.prisma.timeOff.deleteMany({
       where: { id, tenantId: user.tenantId, status: { not: "pending" } },
     });
-    if (count === 0) throw new NotFoundException("Ausencia no encontrada");
+    if (count === 0) throw new NotFoundException(t("timeoff.error.notFound"));
     // A rejected request blocked nothing: removing it changes nothing for them.
     if (existing.status !== "rejected") await this.tellRequester(user, existing, "time_off_deleted");
     return { deleted: true };
@@ -460,7 +461,7 @@ export class TimeOffService {
         where: { id: input.professionalId, tenantId: user.tenantId },
         select: { id: true },
       });
-      if (!professional) throw new NotFoundException("Profesional no encontrado en este salón");
+      if (!professional) throw new NotFoundException(t("timeoff.error.professionalNotFound"));
     }
     if (input.locationId) await this.assertLocation(user.tenantId, input.locationId);
     await this.assertNoOverlap(user.tenantId, input);
@@ -470,7 +471,7 @@ export class TimeOffService {
   /** A closure of one location: multi-local, and an open location of this salon. */
   private async assertLocation(tenantId: string, locationId: string) {
     if (this.flags && !(await this.flags.isEnabled(tenantId, "multi_location"))) {
-      throw new ForbiddenException("Los cierres por local son parte del plan Empresa (multi-local).");
+      throw new ForbiddenException(t("timeoff.error.locationClosurePlan"));
     }
     const location = await this.prisma.location.findFirst({
       where: { id: locationId, tenantId, isActive: true },

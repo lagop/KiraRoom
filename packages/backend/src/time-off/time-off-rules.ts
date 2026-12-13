@@ -4,6 +4,7 @@ import {
   minutesOf,
   subtractWindows,
 } from "../appointments/working-hours";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Time off and salon closures, as every check that books a slot reads them:
@@ -168,12 +169,12 @@ export function salonClosedOn(blocks: ReadonlyArray<TimeOffBlock>, day: string):
   return dayBlocks(blocks, day, null).allDay;
 }
 
-const ALL_DAY_REASON: Record<string, (name: string) => string> = {
-  vacation: (name) => `${name} está de vacaciones ese día.`,
-  day_off: (name) => `${name} libra ese día.`,
-};
-
-const noteOf = (block: TimeOffBlock) => (block.note?.trim() ? ` (${block.note.trim()})` : "");
+/** A professional away the whole day, by the kind of time off. */
+function allDayReason(kind: string, name: string): string {
+  if (kind === "vacation") return t("timeoff.reason.vacation", { name });
+  if (kind === "day_off") return t("timeoff.reason.dayOff", { name });
+  return t("timeoff.reason.unavailable", { name });
+}
 
 /**
  * Why `block` stops a booking, in the words the salon reads. A closure names
@@ -184,16 +185,19 @@ const noteOf = (block: TimeOffBlock) => (block.note?.trim() ? ` (${block.note.tr
  */
 export function timeOffReason(block: TimeOffBlock, professionalName: string): string {
   const window = blockWindow(block);
-  const hours = `de ${clockOf(window.startMinutes)} a ${clockOf(window.endMinutes)}`;
+  const from = clockOf(window.startMinutes);
+  const to = clockOf(window.endMinutes);
   if (block.professionalId === null) {
-    return isAllDay(block)
-      ? `El salón está cerrado ese día${noteOf(block)}.`
-      : `El salón está cerrado ${hours} ese día${noteOf(block)}.`;
+    const note = block.note?.trim();
+    if (isAllDay(block)) {
+      return note ? t("timeoff.reason.closedAllDayNote", { note }) : t("timeoff.reason.closedAllDay");
+    }
+    return note
+      ? t("timeoff.reason.closedHoursNote", { from, to, note })
+      : t("timeoff.reason.closedHours", { from, to });
   }
-  if (!isAllDay(block)) return `${professionalName} no está disponible ${hours} ese día.`;
-  return (ALL_DAY_REASON[block.kind] ?? ((name: string) => `${name} no está disponible ese día.`))(
-    professionalName,
-  );
+  if (!isAllDay(block)) return t("timeoff.reason.unavailableHours", { name: professionalName, from, to });
+  return allDayReason(block.kind, professionalName);
 }
 
 /**
@@ -237,32 +241,32 @@ export interface TimeOffInput {
  * constraints say the same.
  */
 export function timeOffInputProblem(input: TimeOffInput): string | null {
-  if (!TIME_OFF_KINDS.includes(input.kind as TimeOffKindName)) return "El tipo de ausencia no es válido.";
+  if (!TIME_OFF_KINDS.includes(input.kind as TimeOffKindName)) return t("timeoff.form.kindInvalid");
   const salonWide = !input.professionalId;
-  if (salonWide && input.kind !== "closure") return "Elige un profesional, o registra un cierre del salón.";
-  if (!salonWide && input.kind === "closure") return "Un cierre es de todo el salón: no lleva profesional.";
-  if (!salonWide && input.locationId) return "Solo un cierre puede ser de un local.";
+  if (salonWide && input.kind !== "closure") return t("timeoff.form.professionalOrClosure");
+  if (!salonWide && input.kind === "closure") return t("timeoff.form.closureNoProfessional");
+  if (!salonWide && input.locationId) return t("timeoff.form.locationClosureOnly");
 
   if (!dateOfDay(input.startDate ?? "") || !dateOfDay(input.endDate ?? "")) {
-    return "Las fechas tienen que ser días válidos (AAAA-MM-DD).";
+    return t("timeoff.form.datesInvalid");
   }
-  if (input.endDate < input.startDate) return "La fecha de fin no puede ser anterior a la de inicio.";
+  if (input.endDate < input.startDate) return t("timeoff.form.endBeforeStart");
   if (daysInRange(input.startDate, input.endDate) > MAX_SPAN_DAYS) {
-    return `Una ausencia puede durar como máximo ${MAX_SPAN_DAYS} días.`;
+    return t("timeoff.form.maxSpan", { days: MAX_SPAN_DAYS });
   }
 
   const hasStart = !!input.startTime;
   const hasEnd = !!input.endTime;
-  if (hasStart !== hasEnd) return "Indica la hora de inicio y la de fin, o marca todo el día.";
+  if (hasStart !== hasEnd) return t("timeoff.form.hoursBoth");
   if (hasStart && hasEnd) {
     if (!TIME_PATTERN.test(input.startTime as string) || !TIME_PATTERN.test(input.endTime as string)) {
-      return "Las horas tienen que ser HH:MM.";
+      return t("timeoff.form.timesInvalid");
     }
     if ((input.endTime as string) <= (input.startTime as string)) {
-      return "La hora de fin tiene que ser posterior a la de inicio.";
+      return t("timeoff.form.endTimeAfterStart");
     }
   }
-  if (input.note != null && String(input.note).length > 200) return "La nota puede tener como máximo 200 caracteres.";
+  if (input.note != null && String(input.note).length > 200) return t("timeoff.form.noteTooLong");
   return null;
 }
 
@@ -272,8 +276,8 @@ export function daysOf(block: TimeOffBlock, limit = MAX_SPAN_DAYS + 1): string[]
   const start = dateOfDay(dayOf(block.startDate));
   const end = dayOf(block.endDate);
   if (!start) return out;
-  for (let t = start.getTime(); out.length < limit; t += 86_400_000) {
-    const day = new Date(t).toISOString().slice(0, 10);
+  for (let at = start.getTime(); out.length < limit; at += 86_400_000) {
+    const day = new Date(at).toISOString().slice(0, 10);
     if (day > end) break;
     out.push(day);
   }
@@ -301,9 +305,14 @@ function spanishDay(value: Date | string): string {
 export function periodLabel(block: TimeOffBlock): string {
   const start = dayOf(block.startDate);
   const end = dayOf(block.endDate);
-  const hours = isAllDay(block) ? "" : ` de ${block.startTime} a ${block.endTime}`;
-  if (start !== end) return `del ${spanishDay(start)} al ${spanishDay(end)}${hours}`;
-  return `el ${spanishDay(start)}${hours}`;
+  const from = String(block.startTime);
+  const to = String(block.endTime);
+  if (start !== end) {
+    const range = { start: spanishDay(start), end: spanishDay(end) };
+    return isAllDay(block) ? t("timeoff.period.range", range) : t("timeoff.period.rangeHours", { ...range, from, to });
+  }
+  const day = spanishDay(start);
+  return isAllDay(block) ? t("timeoff.period.day", { day }) : t("timeoff.period.dayHours", { day, from, to });
 }
 
 /** "vacaciones el 24/12/2026", for the notifications about a request. */

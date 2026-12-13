@@ -1,0 +1,56 @@
+{
+  "form": {
+    "kindInvalid": "El tipo de ausencia no es válido.",
+    "professionalOrClosure": "Elige un profesional, o registra un cierre del salón.",
+    "closureNoProfessional": "Un cierre es de todo el salón: no lleva profesional.",
+    "locationClosureOnly": "Solo un cierre puede ser de un local.",
+    "datesInvalid": "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+    "endBeforeStart": "La fecha de fin no puede ser anterior a la de inicio.",
+    "maxSpan": "Una ausencia puede durar como máximo {days} días.",
+    "hoursBoth": "Indica la hora de inicio y la de fin, o marca todo el día.",
+    "timesInvalid": "Las horas tienen que ser HH:MM.",
+    "endTimeAfterStart": "La hora de fin tiene que ser posterior a la de inicio.",
+    "noteTooLong": "La nota puede tener como máximo 200 caracteres.",
+    "timeOffInvalid": "La ausencia no es válida.",
+    "requestInvalid": "La solicitud no es válida.",
+    "professionalInvalid": "El profesional no es válido.",
+    "locationInvalid": "El local no es válido.",
+    "requestKindInvalid": "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+    "decisionNoteTooLong": "El motivo puede tener como máximo 200 caracteres.",
+    "statusInvalid": "El estado no es válido."
+  },
+  "error": {
+    "overlapOwnPending": "Ya tienes una solicitud pendiente {period} que coincide con estas fechas.",
+    "overlapPending": "{who} ya tiene una solicitud pendiente {period} que coincide con estas fechas: apruébala o recházala en Solicitudes de ausencia.",
+    "overlapOwnApproved": "Ya tienes una ausencia aprobada {period} que coincide con estas fechas.",
+    "overlapApproved": "{who} ya tiene una ausencia aprobada {period} que coincide con estas fechas: cámbiala en lugar de registrar otra.",
+    "queryEndBeforeStart": "La fecha final no puede ser anterior a la inicial.",
+    "queryTooManyDays": "Se pueden consultar como máximo {days} días a la vez.",
+    "notFound": "Ausencia no encontrada",
+    "pendingNotRemovable": "Esta solicitud está pendiente: recházala para que quede respuesta.",
+    "professionalNotFound": "Profesional no encontrado en este salón",
+    "locationClosurePlan": "Los cierres por local son parte del plan Empresa (multi-local).",
+    "requestNotFound": "Solicitud no encontrada",
+    "requestAnsweredAskManager": "Esta solicitud ya está respondida: si necesitas cambiarla, habla con el responsable del salón.",
+    "requestAnswered": "Esta solicitud ya está respondida.",
+    "noProfessionalRecord": "Tu cuenta no está vinculada a ningún profesional del salón.",
+    "requestableKinds": "Puedes pedir vacaciones, un día libre u otra ausencia.",
+    "pastDays": "No puedes pedir una ausencia para días que ya han pasado."
+  },
+  "reason": {
+    "closedAllDay": "El salón está cerrado ese día.",
+    "closedAllDayNote": "El salón está cerrado ese día ({note}).",
+    "closedHours": "El salón está cerrado de {from} a {to} ese día.",
+    "closedHoursNote": "El salón está cerrado de {from} a {to} ese día ({note}).",
+    "vacation": "{name} está de vacaciones ese día.",
+    "dayOff": "{name} libra ese día.",
+    "unavailable": "{name} no está disponible ese día.",
+    "unavailableHours": "{name} no está disponible de {from} a {to} ese día."
+  },
+  "period": {
+    "day": "el {day}",
+    "dayHours": "el {day} de {from} a {to}",
+    "range": "del {start} al {end}",
+    "rangeHours": "del {start} al {end} de {from} a {to}"
+  }
+}

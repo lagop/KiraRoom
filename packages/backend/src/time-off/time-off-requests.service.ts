@@ -34,6 +34,7 @@ import {
   timeOffInputProblem,
 } from "./time-off-rules";
 import { CreateTimeOffRequestDto, DecideTimeOffDto, TimeOffRequestsQueryDto } from "./dto/time-off.dto";
+import { clientText as t } from "../translations/client-texts";
 
 export { MY_TIME_OFF_PAGE, REQUESTS_PAGE };
 
@@ -176,10 +177,8 @@ export class TimeOffRequestsService {
       where: { id, tenantId: user.tenantId, requestedById: user.id },
       select: { status: true },
     });
-    if (!existing) throw new NotFoundException("Solicitud no encontrada");
-    throw new ConflictException(
-      "Esta solicitud ya está respondida: si necesitas cambiarla, habla con el responsable del salón.",
-    );
+    if (!existing) throw new NotFoundException(t("timeoff.error.requestNotFound"));
+    throw new ConflictException(t("timeoff.error.requestAnsweredAskManager"));
   }
 
   /** The salon's requests, the pending ones by default, soonest first. */
@@ -215,8 +214,8 @@ export class TimeOffRequestsService {
    */
   async previewApprove(user: TimeOffUser, id: string) {
     const row = await this.prisma.timeOff.findFirst({ where: { id, tenantId: user.tenantId } });
-    if (!row) throw new NotFoundException("Solicitud no encontrada");
-    if (row.status !== "pending") throw new ConflictException("Esta solicitud ya está respondida.");
+    if (!row) throw new NotFoundException(t("timeoff.error.requestNotFound"));
+    if (row.status !== "pending") throw new ConflictException(t("timeoff.error.requestAnswered"));
     const input = inputOfRow(row);
     await this.timeOff.assertNoOverlap(user.tenantId, input, { excludeId: row.id });
     return { conflicts: await this.timeOff.conflicts(user.tenantId, input) };
@@ -250,8 +249,8 @@ export class TimeOffRequestsService {
       data: { status, decidedById: user.id, decidedAt: new Date(), decisionNote: note?.trim() || null },
     });
     const row = await this.prisma.timeOff.findFirst({ where: { id, tenantId: user.tenantId }, include: PROFESSIONAL });
-    if (!row) throw new NotFoundException("Solicitud no encontrada");
-    if (count === 0) throw new ConflictException("Esta solicitud ya está respondida.");
+    if (!row) throw new NotFoundException(t("timeoff.error.requestNotFound"));
+    if (count === 0) throw new ConflictException(t("timeoff.error.requestAnswered"));
     return row;
   }
 
@@ -265,10 +264,10 @@ export class TimeOffRequestsService {
   ): Promise<{ input: TimeOffInput; professionalName: string }> {
     const own = await this.ownProfessional(user);
     if (!own) {
-      throw new ForbiddenException("Tu cuenta no está vinculada a ningún profesional del salón.");
+      throw new ForbiddenException(t("timeoff.error.noProfessionalRecord"));
     }
     if (!REQUESTABLE_KINDS.includes(dto.kind as TimeOffKindName)) {
-      throw new BadRequestException("Puedes pedir vacaciones, un día libre u otra ausencia.");
+      throw new BadRequestException(t("timeoff.error.requestableKinds"));
     }
     const input: TimeOffInput = {
       // Always the caller's: the body has no say in who it is for.
@@ -285,7 +284,7 @@ export class TimeOffRequestsService {
     // Days already gone are not asked for: nobody can be booked on them. The
     // salon's own day, not the server's.
     if (input.endDate < (await this.timeOff.salonToday(user.tenantId))) {
-      throw new BadRequestException("No puedes pedir una ausencia para días que ya han pasado.");
+      throw new BadRequestException(t("timeoff.error.pastDays"));
     }
     await this.timeOff.assertNoOverlap(user.tenantId, input, { own: true });
     return { input, professionalName: fullName(own) };

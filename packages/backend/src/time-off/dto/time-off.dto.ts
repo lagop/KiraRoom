@@ -21,9 +21,10 @@ import {
   TimeOffStatusName,
   timeOffInputProblem,
 } from "../time-off-rules";
+import { clientText as t } from "../../translations/client-texts";
 
-const DATE_MESSAGE = "Las fechas tienen que ser días válidos (AAAA-MM-DD).";
-const TIME_MESSAGE = "Las horas tienen que ser HH:MM.";
+const DATE_MESSAGE = t("timeoff.form.datesInvalid");
+const TIME_MESSAGE = t("timeoff.form.timesInvalid");
 
 /** "" from an emptied input is "no value", like a missing one. */
 const emptyToNull = Transform(({ value }) => (value === "" ? null : value));
@@ -44,7 +45,7 @@ function IsTimeOffInput(): PropertyDecorator {
         validate: (_value: unknown, args?: ValidationArguments) =>
           timeOffInputProblem(args?.object as any) === null,
         defaultMessage: (args?: ValidationArguments) =>
-          timeOffInputProblem(args?.object as any) ?? "La ausencia no es válida.",
+          timeOffInputProblem(args?.object as any) ?? t("timeoff.form.timeOffInvalid"),
       },
     });
   };
@@ -64,7 +65,7 @@ function IsTimeOffRequest(): PropertyDecorator {
       validator: {
         validate: (_value: unknown, args?: ValidationArguments) => timeOffInputProblem(asOwn(args)) === null,
         defaultMessage: (args?: ValidationArguments) =>
-          timeOffInputProblem(asOwn(args)) ?? "La solicitud no es válida.",
+          timeOffInputProblem(asOwn(args)) ?? t("timeoff.form.requestInvalid"),
       },
     });
   };
@@ -75,18 +76,18 @@ export class CreateTimeOffDto {
   /** Absent: the whole salon is closed (kind closure). */
   @ApiPropertyOptional({ description: "Absent or null: a closure of the whole salon" })
   @IsOptional()
-  @IsUUID(undefined, { message: "El profesional no es válido." })
+  @IsUUID(undefined, { message: t("timeoff.form.professionalInvalid") })
   professionalId?: string | null;
 
   /** A closure of one location only (multi-local); absent or null: every location. */
   @ApiPropertyOptional({ description: "Closures only: one location (multi_location); null for every location" })
   @emptyToNull
   @IsOptional()
-  @IsUUID(undefined, { message: "El local no es válido." })
+  @IsUUID(undefined, { message: t("timeoff.form.locationInvalid") })
   locationId?: string | null;
 
   @ApiProperty({ enum: TIME_OFF_KINDS })
-  @IsIn(TIME_OFF_KINDS as unknown as string[], { message: "El tipo de ausencia no es válido." })
+  @IsIn(TIME_OFF_KINDS as unknown as string[], { message: t("timeoff.form.kindInvalid") })
   kind!: TimeOffKindName;
 
   @ApiProperty({ example: "2026-12-24" })
@@ -115,7 +116,7 @@ export class CreateTimeOffDto {
   @trimmed
   @IsOptional()
   @IsString()
-  @MaxLength(200, { message: "La nota puede tener como máximo 200 caracteres." })
+  @MaxLength(200, { message: t("timeoff.form.noteTooLong") })
   note?: string | null;
 }
 
@@ -128,12 +129,12 @@ export class UpdateTimeOffDto {
   @ApiPropertyOptional({ description: "Closures only: one location (multi_location); null for every location" })
   @emptyToNull
   @IsOptional()
-  @IsUUID(undefined, { message: "El local no es válido." })
+  @IsUUID(undefined, { message: t("timeoff.form.locationInvalid") })
   locationId?: string | null;
 
   @ApiPropertyOptional({ enum: TIME_OFF_KINDS })
   @IsOptional()
-  @IsIn(TIME_OFF_KINDS as unknown as string[], { message: "El tipo de ausencia no es válido." })
+  @IsIn(TIME_OFF_KINDS as unknown as string[], { message: t("timeoff.form.kindInvalid") })
   kind?: TimeOffKindName;
 
   @ApiPropertyOptional()
@@ -162,7 +163,7 @@ export class UpdateTimeOffDto {
   @trimmed
   @IsOptional()
   @IsString()
-  @MaxLength(200, { message: "La nota puede tener como máximo 200 caracteres." })
+  @MaxLength(200, { message: t("timeoff.form.noteTooLong") })
   note?: string | null;
 }
 
@@ -178,7 +179,7 @@ export class TimeOffQueryDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID(undefined, { message: "El profesional no es válido." })
+  @IsUUID(undefined, { message: t("timeoff.form.professionalInvalid") })
   professionalId?: string;
 
   /** Owner and admin only (ignored for staff): pending requests as well. */
@@ -198,7 +199,7 @@ export class TimeOffQueryDto {
 export class CreateTimeOffRequestDto {
   @ApiProperty({ enum: REQUESTABLE_KINDS })
   @IsIn(REQUESTABLE_KINDS as unknown as string[], {
-    message: "Puedes pedir vacaciones, un día libre u otra ausencia. Una baja o un cierre los registra el responsable.",
+    message: t("timeoff.form.requestKindInvalid"),
   })
   kind!: TimeOffKindName;
 
@@ -228,7 +229,7 @@ export class CreateTimeOffRequestDto {
   @trimmed
   @IsOptional()
   @IsString()
-  @MaxLength(200, { message: "La nota puede tener como máximo 200 caracteres." })
+  @MaxLength(200, { message: t("timeoff.form.noteTooLong") })
   note?: string | null;
 }
 
@@ -238,7 +239,7 @@ export class DecideTimeOffDto {
   @trimmed
   @IsOptional()
   @IsString()
-  @MaxLength(200, { message: "El motivo puede tener como máximo 200 caracteres." })
+  @MaxLength(200, { message: t("timeoff.form.decisionNoteTooLong") })
   note?: string | null;
 }
 
@@ -246,6 +247,6 @@ export class DecideTimeOffDto {
 export class TimeOffRequestsQueryDto {
   @ApiPropertyOptional({ enum: TIME_OFF_STATUSES, default: "pending" })
   @IsOptional()
-  @IsIn(TIME_OFF_STATUSES as unknown as string[], { message: "El estado no es válido." })
+  @IsIn(TIME_OFF_STATUSES as unknown as string[], { message: t("timeoff.form.statusInvalid") })
   status?: TimeOffStatusName;
 }
