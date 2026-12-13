@@ -10,6 +10,7 @@ import { AnalyticsService } from "../analytics/analytics.service";
 import { AnalyticsFlagsService } from "../analytics/analytics-flags.service";
 import { LocationScope, requestedLocationScope } from "../analytics/analytics-location";
 import { NotDuringSupport } from "../common/decorators/not-during-support.decorator";
+import { clientText as t } from "../translations/client-texts";
 
 const LOCATION_DESCRIPTION =
   "Empresa: only this location (appointments booked there, or with none and a professional who works there; payments of those appointments). 400 malformed, 403 on other plans, 404 for another salon's location.";
@@ -17,23 +18,23 @@ const LOCATION_DESCRIPTION =
 /** The appointments export's optional range: salon calendar days, both inclusive. */
 export class AppointmentsExportQueryDto {
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "La fecha no es válida: usa el formato AAAA-MM-DD." })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: t("export.form.dateInvalid") })
   dateFrom?: string;
 
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "La fecha no es válida: usa el formato AAAA-MM-DD." })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: t("export.form.dateInvalid") })
   dateTo?: string;
 
   /** Empresa: one location only (analytics-location.ts), checked by requestedLocationScope. */
   @IsOptional()
-  @IsString({ message: "El local no es válido." })
+  @IsString({ message: t("export.form.locationInvalid") })
   locationId?: string;
 }
 
 /** The payments export: the Pagos page's filters and, on Empresa, one location. */
 export class PaymentsExportQueryDto extends PaymentFiltersDto {
   @IsOptional()
-  @IsString({ message: "El local no es válido." })
+  @IsString({ message: t("export.form.locationInvalid") })
   locationId?: string;
 }
 
@@ -70,10 +71,10 @@ export class ExportsController {
       req.user.tenantId,
       locationId,
       {
-        hasLocationFilter: (t) => this.analyticsFlags.hasLocationFilter(t),
-        locationScope: (t, id) => this.analytics.locationScope(t, id),
+        hasLocationFilter: (tenantId) => this.analyticsFlags.hasLocationFilter(tenantId),
+        locationScope: (tenantId, id) => this.analytics.locationScope(tenantId, id),
       },
-      "Exportar por local está disponible en el plan Empresa.",
+      t("export.error.locationPlanOnly"),
     );
   }
 

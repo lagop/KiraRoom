@@ -1,0 +1,17 @@
+{
+  "form": {
+    "apiKeyNoSpaces": "La clave API no puede contener espacios",
+    "fromFormat": "from debe tener el formato AAAA-MM-DD",
+    "toFormat": "to debe tener el formato AAAA-MM-DD"
+  },
+  "error": {
+    "holdedKeyUnknown": "Holded no reconoce esta clave API. Cópiala de nuevo desde Holded > Ajustes > API.",
+    "holdedKeyMissingPermissions": "La clave es válida pero le faltan permisos. Dale lectura de impuestos, lectura y escritura de contactos y de facturas de venta.",
+    "holdedUnreachable": "No hemos podido hablar con Holded ahora mismo. Inténtalo en unos minutos.",
+    "holdedKeyRefused": "Holded rechazó la clave: {detail}",
+    "holdedNotConnected": "Conecta Holded antes de enviar facturas.",
+    "bookDatesInvalid": "Fechas no válidas: usa el formato AAAA-MM-DD.",
+    "bookEndBeforeStart": "La fecha final es anterior a la inicial.",
+    "bookPeriodTooLong": "El periodo máximo es de un año."
+  }
+}

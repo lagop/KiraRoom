@@ -8,6 +8,7 @@ import { AccountingProvider, InvoiceStatus, Prisma } from "@prisma/client";
 import { taxRegimeOf } from "@kira/shared";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { EncryptionService } from "../common/encryption/encryption.service";
+import { clientText as t } from "../translations/client-texts";
 import {
   HoldedAdapter,
   HoldedApiError,
@@ -148,16 +149,14 @@ export class AccountingService {
       if (err instanceof HoldedApiError && err.credentialProblem) {
         throw new BadRequestException(
           err.status === 401
-            ? "Holded no reconoce esta clave API. Cópiala de nuevo desde Holded > Ajustes > API."
-            : "La clave es válida pero le faltan permisos. Dale lectura de impuestos, lectura y escritura de contactos y de facturas de venta.",
+            ? t("accounting.error.holdedKeyUnknown")
+            : t("accounting.error.holdedKeyMissingPermissions"),
         );
       }
       if (err instanceof HoldedApiError && err.transient) {
-        throw new ServiceUnavailableException(
-          "No hemos podido hablar con Holded ahora mismo. Inténtalo en unos minutos.",
-        );
+        throw new ServiceUnavailableException(t("accounting.error.holdedUnreachable"));
       }
-      throw new BadRequestException(`Holded rechazó la clave: ${(err as Error).message}`);
+      throw new BadRequestException(t("accounting.error.holdedKeyRefused", { detail: (err as Error).message }));
     }
 
     const data = {
@@ -509,7 +508,7 @@ export class AccountingService {
   async pushPending(tenantId: string, from?: string) {
     const conn = await this.prisma.accountingConnection.findUnique({ where: { tenantId } });
     if (!conn || conn.provider !== AccountingProvider.holded) {
-      throw new BadRequestException("Conecta Holded antes de enviar facturas.");
+      throw new BadRequestException(t("accounting.error.holdedNotConnected"));
     }
     const where: Prisma.InvoiceWhereInput = {
       tenantId,

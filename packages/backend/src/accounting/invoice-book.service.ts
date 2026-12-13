@@ -4,6 +4,7 @@ import { InvoiceStatus } from "@prisma/client";
 import { TAX_REGIME_LABELS, taxRegimeOf } from "@kira/shared";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { csvNumberCell, csvTextCell } from "../common/csv-cell";
+import { clientText as t } from "../translations/client-texts";
 import { effectiveTaxBreakdown, type BreakdownSourceLine } from "../invoices/invoice-calculator.service";
 
 /**
@@ -234,13 +235,13 @@ export class InvoiceBookService {
     const start = parseDay(from);
     const endDay = parseDay(to);
     if (!start || !endDay) {
-      throw new BadRequestException("Fechas no válidas: usa el formato AAAA-MM-DD.");
+      throw new BadRequestException(t("accounting.error.bookDatesInvalid"));
     }
     if (endDay < start) {
-      throw new BadRequestException("La fecha final es anterior a la inicial.");
+      throw new BadRequestException(t("accounting.error.bookEndBeforeStart"));
     }
     if ((endDay.getTime() - start.getTime()) / 86_400_000 > MAX_RANGE_DAYS) {
-      throw new BadRequestException("El periodo máximo es de un año.");
+      throw new BadRequestException(t("accounting.error.bookPeriodTooLong"));
     }
     const end = new Date(endDay.getTime() + 86_400_000 - 1);
 

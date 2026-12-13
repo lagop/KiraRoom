@@ -1,0 +1,12 @@
+{
+  "error": {
+    "rangeInvalid": "El período no es válido. Usa uno de: {ranges}.",
+    "datesInvalid": "startDate y endDate deben ser fechas reales con formato AAAA-MM-DD, entre los años 2000 y 2100.",
+    "endBeforeStart": "endDate no puede ser anterior a startDate.",
+    "periodOverOneMonth": "El período no puede superar {months} mes ({days} días) en tu plan.",
+    "periodOverMonths": "El período no puede superar {months} meses ({days} días) en tu plan.",
+    "locationInvalid": "El local no es válido.",
+    "locationPlanOnly": "Ver la analítica por local está disponible en el plan Empresa.",
+    "locationNotFound": "Local no encontrado"
+  }
+}

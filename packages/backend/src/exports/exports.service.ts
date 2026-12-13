@@ -8,6 +8,7 @@ import { PaymentFilters, paymentWhere } from "../payments/payments-query";
 import { scheduledDateRange } from "../analytics/analytics-metrics";
 import { LocationScope, appointmentLocationWhere } from "../analytics/analytics-location";
 import { CSV_FORMULA_START } from "../common/csv-cell";
+import { clientText as t } from "../translations/client-texts";
 
 export type ExportEntity =
   | "clients"
@@ -94,10 +95,10 @@ function isDay(value: string): boolean {
 export function appointmentDayFilter(dateFrom?: string, dateTo?: string): { gte?: Date; lt?: Date } | undefined {
   if (!dateFrom && !dateTo) return undefined;
   for (const d of [dateFrom, dateTo]) {
-    if (d && !isDay(d)) throw new BadRequestException("La fecha no es válida: usa el formato AAAA-MM-DD.");
+    if (d && !isDay(d)) throw new BadRequestException(t("export.form.dateInvalid"));
   }
   if (dateFrom && dateTo && dateFrom > dateTo) {
-    throw new BadRequestException("La fecha desde no puede ser posterior a la fecha hasta.");
+    throw new BadRequestException(t("export.error.fromAfterTo"));
   }
   return {
     ...(dateFrom ? { gte: scheduledDateRange({ start: dateFrom, end: dateFrom }).gte } : {}),

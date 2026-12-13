@@ -23,6 +23,9 @@ import esGiftcard from "./locales/giftcard.es.json";
 import esPromotion from "./locales/promotion.es.json";
 import esCommission from "./locales/commission.es.json";
 import esReview from "./locales/review.es.json";
+import esAccounting from "./locales/accounting.es.json";
+import esExport from "./locales/export.es.json";
+import esAnalytics from "./locales/analytics.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -87,6 +90,13 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // and their reports answer with.
   // review.es.json, under `review.`: what reviews answer with (the public
   // review link included) and the reasons a review can be rejected for.
+  // accounting.es.json, under `accounting.`: what connecting Holded, sending
+  // invoices to it and the invoice book answer with. What a sync leaves
+  // written on an invoice is stored and stays in accounting/.
+  // export.es.json, under `export.`: what the exports refuse a date range or
+  // a location with. The files' own headers stay in exports/.
+  // analytics.es.json, under `analytics.`: what Analítica refuses a period or
+  // a location with.
   es: {
     ...esClient,
     owner: esOwner,
@@ -112,6 +122,9 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     promotion: esPromotion,
     commission: esCommission,
     review: esReview,
+    accounting: esAccounting,
+    export: esExport,
+    analytics: esAnalytics,
   },
 };
 

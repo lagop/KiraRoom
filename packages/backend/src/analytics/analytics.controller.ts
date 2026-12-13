@@ -21,8 +21,9 @@ import { FeatureGuard } from "../common/guards/feature.guard";
 import { Feature } from "../common/decorators/feature.decorator";
 import { PeriodWindow, RANGE_KEYS, parseRangeKey, rangePeriod } from "./analytics-metrics";
 import { LocationScope, requestedLocationScope } from "./analytics-location";
+import { clientText as t } from "../translations/client-texts";
 
-const RANGE_MESSAGE = `El período no es válido. Usa uno de: ${RANGE_KEYS.join(", ")}.`;
+const RANGE_MESSAGE = t("analytics.error.rangeInvalid", { ranges: RANGE_KEYS.join(", ") });
 const RANGE_DESCRIPTION = `A named period of the salon calendar (${RANGE_KEYS.join(", ")}), cut to the plan's months. Takes precedence over months.`;
 const LOCATION_DESCRIPTION =
   "Empresa: only this location (appointments booked there, or by its professionals when the booking has none; till services by its professionals). 400 malformed, 403 on other plans, 404 for another salon's location.";
@@ -93,10 +94,10 @@ export class AnalyticsController {
       request.user.tenantId,
       locationId,
       {
-        hasLocationFilter: (t) => this.analyticsFlagsService.hasLocationFilter(t),
-        locationScope: (t, id) => this.analyticsService.locationScope(t, id),
+        hasLocationFilter: (tenantId) => this.analyticsFlagsService.hasLocationFilter(tenantId),
+        locationScope: (tenantId, id) => this.analyticsService.locationScope(tenantId, id),
       },
-      "Ver la analítica por local está disponible en el plan Empresa.",
+      t("analytics.error.locationPlanOnly"),
     );
   }
 
