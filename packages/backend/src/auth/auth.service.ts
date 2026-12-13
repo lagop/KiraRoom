@@ -63,6 +63,7 @@ import {
   supportReasonProblem,
   type SupportSessionClaims,
 } from "./session-token";
+import { clientText as t } from "../translations/client-texts";
 
 /** D4: the chosen web address cannot be used (the form shows the message next to it). */
 export const WEB_ADDRESS_UNAVAILABLE_CODE = "WEB_ADDRESS_UNAVAILABLE";
@@ -156,7 +157,7 @@ export const TENANT_SETTINGS_SELECT = {
  * the settings pages changes the slug (the DTO has no slug), but a caller
  * that skips the DTO gets a 409 for a clash, not a 500.
  */
-export const TENANT_SLUG_TAKEN = "Ya hay otro salón con esa dirección en KiraRoom. Prueba con otra.";
+export const TENANT_SLUG_TAKEN = t("auth.error.slugTaken");
 
 /**
  * How a new token pair relates to the sign-in it continues: a refresh
@@ -210,21 +211,22 @@ function targetIncludes(e: any, column: string): boolean {
 }
 
 /** A sign-in with a wrong password, or with an address that has no account. */
-export const INVALID_CREDENTIALS = "Email o contraseña incorrectos.";
+export const INVALID_CREDENTIALS = t("auth.error.invalidCredentials");
 
 /**
  * Signup with an address that already has an account, maybe as part of
  * another salon's team: the email is unique across KiraRoom (S11).
  */
-export const EMAIL_ALREADY_REGISTERED =
-  "Este email ya tiene una cuenta en KiraRoom (quizá como parte del equipo de otro salón). Inicia sesión o usa otro email para tu salón.";
+export const EMAIL_ALREADY_REGISTERED = t("auth.error.emailAlreadyRegistered");
 
 /** Machine-readable code with EMAIL_ALREADY_REGISTERED, for the form's links. */
 export const EMAIL_ALREADY_REGISTERED_CODE = "EMAIL_ALREADY_REGISTERED";
 
 export function lockedMessage(lockedUntil: Date, now: number = Date.now()): string {
   const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - now) / 60000));
-  return `Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en ${minutes} minuto${minutes === 1 ? "" : "s"}.`;
+  // One sentence for a single minute and one for several: a plural is not the same letter in every language.
+  if (minutes === 1) return t("auth.error.lockedOneMinute", { minutes });
+  return t("auth.error.lockedMinutes", { minutes });
 }
 
 /**
@@ -482,7 +484,7 @@ export class AuthService {
   async acceptCurrentTerms(userId: string, ip: string | null): Promise<{ accepted: true; version: string }> {
     const row = await this.prisma.user.findUnique({ where: { id: userId }, select: { tenantId: true, role: true } });
     if (!row || row.role !== "owner") {
-      throw new ForbiddenException("Solo la dirección del salón puede aceptar los términos.");
+      throw new ForbiddenException(t("auth.error.onlyOwnerAcceptsTerms"));
     }
     const already = await this.prisma.legalAcceptance.count({
       where: { tenantId: row.tenantId, termsVersion: TERMS_VERSION },
@@ -684,15 +686,13 @@ export class AuthService {
         throw new UnauthorizedException(SALON_BLOCKED_MESSAGE);
       }
       if (!user.isActive) {
-        throw new UnauthorizedException("Esta cuenta está desactivada. Pide acceso a quien gestiona el salón.");
+        throw new UnauthorizedException(t("auth.error.accountDisabled"));
       }
       if (accountLocked) {
         throw new UnauthorizedException(lockedMessage(user.lockedUntil!));
       }
       if (addressLocked) {
-        throw new UnauthorizedException(
-          "Demasiados intentos desde esta conexión: vuelve a intentarlo en 30 minutos o entra desde otra red.",
-        );
+        throw new UnauthorizedException(t("auth.error.addressLocked"));
       }
       if (perAddress) await this.limits!.platformOwnerSignedInFrom(user.id, context.ip);
 
@@ -903,10 +903,10 @@ export class AuthService {
     try {
       payload = this.jwtService.verify(challenge ?? "", { audience: TWO_FACTOR_AUDIENCE });
     } catch {
-      throw new UnauthorizedException("Han pasado más de 5 minutos. Vuelve a escribir la contraseña.");
+      throw new UnauthorizedException(t("auth.twoFactor.challengeExpired"));
     }
     if (payload.purpose !== "2fa-login" || !payload.sub) {
-      throw new UnauthorizedException("Vuelve a escribir la contraseña.");
+      throw new UnauthorizedException(t("auth.twoFactor.retypePassword"));
     }
 
     const user = await this.prisma.user.findUnique({
@@ -914,7 +914,7 @@ export class AuthService {
       include: { professional: true },
     });
     if (!user || !user.isActive || !user.twoFactorEnabled) {
-      throw new UnauthorizedException("Vuelve a escribir la contraseña.");
+      throw new UnauthorizedException(t("auth.twoFactor.retypePassword"));
     }
     if (user.lockedUntil && user.lockedUntil > new Date()) {
       throw new UnauthorizedException(lockedMessage(user.lockedUntil));
@@ -927,7 +927,7 @@ export class AuthService {
           ...failedAttemptUpdate(user),
         },
       });
-      throw new UnauthorizedException("El código no es correcto.");
+      throw new UnauthorizedException(t("auth.twoFactor.codeWrong"));
     }
 
     await this.prisma.user.update({
@@ -1074,10 +1074,10 @@ export class AuthService {
       });
       // 400, not 401: the panel treats a 401 as an expired session and signs
       // out, which would punish a typo.
-      throw new BadRequestException("La contraseña actual no es correcta.");
+      throw new BadRequestException(t("auth.error.currentPasswordWrong"));
     }
     if (currentPassword === newPassword) {
-      throw new BadRequestException("La contraseña nueva tiene que ser distinta de la actual.");
+      throw new BadRequestException(t("auth.error.newPasswordSame"));
     }
 
     await this.prisma.user.update({

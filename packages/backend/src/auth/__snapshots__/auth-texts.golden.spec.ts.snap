@@ -1,0 +1,468 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`sign-in and sign-up forms, message by message AcceptTermsDto 1`] = `
+[
+  "Marca la casilla para aceptar los términos actualizados.",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message ChangeOwnPasswordDto 1`] = `
+[
+  "Escribe tu contraseña actual.",
+  "La contraseña nueva debe tener al menos 8 caracteres.",
+  "La contraseña nueva es demasiado larga (máximo 128 caracteres).",
+  "currentPassword must be a string",
+  "currentPassword must be shorter than or equal to 200 characters",
+  "newPassword must be a string",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message ForgotPasswordDto 1`] = `
+[
+  "El email es demasiado largo.",
+  "Escribe un email válido.",
+  "tenantSlug must be a string",
+  "tenantSlug must be shorter than or equal to 120 characters",
+  "turnstileToken must be a string",
+  "turnstileToken must be shorter than or equal to 4096 characters",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message ImpersonateDto 1`] = `
+[
+  "reason must be a string",
+  "reason must be shorter than or equal to 500 characters",
+  "token must be a string",
+  "token must be shorter than or equal to 4000 characters",
+  "token should not be empty",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message LoginDto 1`] = `
+[
+  "El email es demasiado largo.",
+  "Email o contraseña incorrectos.",
+  "Escribe la contraseña.",
+  "Escribe un email válido.",
+  "app must be a boolean value",
+  "tenantSlug must be a string",
+  "turnstileToken must be a string",
+  "turnstileToken must be shorter than or equal to 4096 characters",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message LogoutDto 1`] = `
+[
+  "everywhere must be a boolean value",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message OpeningHoursDto 1`] = `
+[
+  "close must match /^([01]\\d|2[0-3]):[0-5]\\d$/ regular expression",
+  "open must match /^([01]\\d|2[0-3]):[0-5]\\d$/ regular expression",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message RefreshTokenDto 1`] = `
+[
+  "kind must be a string",
+  "kind must be shorter than or equal to 20 characters",
+  "refreshToken must be a string",
+  "refreshToken must be shorter than or equal to 4000 characters",
+  "tenantId must be a UUID",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message RegisterDto 1`] = `
+[
+  "El email es demasiado largo.",
+  "El idioma tiene que ser español o inglés.",
+  "El nombre del salón es demasiado largo (máximo 80 caracteres).",
+  "El nombre es demasiado largo (máximo 80 caracteres).",
+  "El teléfono es demasiado largo (máximo 30 caracteres).",
+  "Escribe el nombre del salón.",
+  "Escribe tu nombre.",
+  "Escribe un email válido.",
+  "Escribe un teléfono de contacto.",
+  "Escribe una contraseña.",
+  "La contraseña debe tener al menos 8 caracteres.",
+  "La contraseña es demasiado larga (máximo 128 caracteres).",
+  "Tienes que aceptar los términos para crear la cuenta.",
+  "role must be a string",
+  "slug must be a string",
+  "slug must be shorter than or equal to 100 characters",
+  "timezone must be a string",
+  "timezone must be shorter than or equal to 64 characters",
+  "turnstileToken must be a string",
+  "turnstileToken must be shorter than or equal to 4096 characters",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message ResetPasswordDto 1`] = `
+[
+  "El enlace no es válido o ha caducado. Pide uno nuevo.",
+  "Escribe una contraseña.",
+  "La contraseña debe tener al menos 8 caracteres.",
+  "La contraseña es demasiado larga (máximo 128 caracteres).",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message TwoFactorCodeDto 1`] = `
+[
+  "code must be a string",
+  "code must be longer than or equal to 6 and shorter than or equal to 20 characters",
+  "code must be longer than or equal to 6 characters",
+  "code must be shorter than or equal to 20 characters",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message TwoFactorDisableDto 1`] = `
+[
+  "code must be a string",
+  "code must be longer than or equal to 6 and shorter than or equal to 20 characters",
+  "code must be longer than or equal to 6 characters",
+  "code must be shorter than or equal to 20 characters",
+  "password must be a string",
+  "password must be shorter than or equal to 200 characters",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message TwoFactorVerifyDto 1`] = `
+[
+  "challenge must be a string",
+  "challenge must be shorter than or equal to 2000 characters",
+  "code must be a string",
+  "code must be longer than or equal to 6 and shorter than or equal to 20 characters",
+  "code must be longer than or equal to 6 characters",
+  "code must be shorter than or equal to 20 characters",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message UpdateTenantDto 1`] = `
+[
+  "Cada tramo del horario necesita día, hora de inicio y hora de fin.",
+  "El horario debe ser una lista de tramos.",
+  "Escribe la dirección completa de tu web, como https://misalon.com",
+  "Facebook: escribe el nombre de tu página o el enlace a ella",
+  "Instagram: escribe tu usuario (@tusalon) o el enlace a tu perfil",
+  "Introduce un correo electrónico válido o déjalo vacío",
+  "Introduce un teléfono válido (al menos 9 cifras)",
+  "La política de cancelación puede tener como mucho 1000 caracteres",
+  "La política de privacidad tiene que ser una dirección https, como https://misalon.com/privacidad",
+  "autoConfirmOnlineBookings must be a boolean value",
+  "bookingSlotMinutes must be an integer number",
+  "bookingSlotMinutes must be one of the following values: 10, 15, 20, 30, 60",
+  "cancellationPolicy must be a string",
+  "city must be a string",
+  "coverImage must be a string",
+  "coverImage must be shorter than or equal to 1500000 characters",
+  "description must be a string",
+  "language must be a string",
+  "language must be one of the following values: es, en",
+  "logo must be a string",
+  "minCancelHours must be an integer number",
+  "minCancelHours must not be greater than 720",
+  "minCancelHours must not be less than 0",
+  "name must be a string",
+  "phone must be a string",
+  "postalCode must be a string",
+  "privacyPolicyUrl must be shorter than or equal to 500 characters",
+  "state must be a string",
+  "street must be a string",
+  "timeOffEmailNotices must be a boolean value",
+  "timezone must be a valid IANA time-zone",
+  "webChatEnabled must be a boolean value",
+  "website must be shorter than or equal to 500 characters",
+  "whatsapp must be a string",
+]
+`;
+
+exports[`the sentences other files answer with a locked account, by the minutes left 1`] = `
+[
+  "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 1 minuto.",
+  "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 1 minuto.",
+  "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 2 minutos.",
+  "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 30 minutos.",
+  "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 1 minuto.",
+]
+`;
+
+exports[`the sentences other files answer with as they are exported 1`] = `
+{
+  "CAPTCHA_MESSAGE": "Confirma que no eres un robot y vuelve a intentarlo.",
+  "DISPOSABLE_EMAIL_MESSAGE": "No admitimos direcciones de email temporales. Usa el email que consultas a diario: ahí te llegarán los avisos del salón.",
+  "EMAIL_ALREADY_REGISTERED": "Este email ya tiene una cuenta en KiraRoom (quizá como parte del equipo de otro salón). Inicia sesión o usa otro email para tu salón.",
+  "EMAIL_NOT_VERIFIED_MESSAGE": "Confirma el email de la cuenta para hacer esto: te enviamos un enlace al crearla. Puedes pedir otro desde el aviso de arriba del panel.",
+  "INVALID_CREDENTIALS": "Email o contraseña incorrectos.",
+  "MEMBER_NOT_FOUND": "No encontramos a esa profesional en tu salón.",
+  "MEMBER_NOT_TEAM": "Solo puedes cerrar desde aquí las sesiones de las profesionales del equipo, no las de la cuenta principal del salón.",
+  "SALON_BLOCKED_MESSAGE": "Ahora mismo no se puede entrar en este salón. Si crees que es un error, escríbenos a info@kiraroom.com.",
+  "SALON_DELETED_MESSAGE": "Este salón se ha dado de baja en KiraRoom y ya no se puede entrar. Si crees que es un error, escríbenos.",
+  "SESSION_NOT_FOUND": "Esa sesión ya no está abierta.",
+  "TENANT_PHONE_INVALID": "Introduce un teléfono válido (al menos 9 cifras)",
+  "TENANT_SLUG_TAKEN": "Ya hay otro salón con esa dirección en KiraRoom. Prueba con otra.",
+  "TOO_MANY_SIGNUPS_MESSAGE": "Se han creado demasiadas cuentas seguidas desde aquí. Espera un rato y vuelve a probar, o escríbenos.",
+  "TOO_MANY_VERIFICATION_EMAILS": "Ya te hemos enviado varios emails de confirmación en la última hora. Revisa también la carpeta de spam y vuelve a probar más tarde.",
+}
+`;
+
+exports[`why a password is not changed from the panel 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La contraseña actual no es correcta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La contraseña nueva tiene que ser distinta de la actual.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 10 minutos.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a password is not changed what the forgotten-password forms answer 1`] = `
+[
+  {
+    "message": "Si hay una cuenta con ese email, te hemos enviado un enlace para restablecer la contraseña.",
+  },
+  {
+    "message": "Contraseña cambiada. Ya puedes iniciar sesión.",
+  },
+  {
+    "error": "Bad Request",
+    "message": "Confirma que no eres un robot y vuelve a intentarlo.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a password is not changed with the emailed link 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "El enlace no es válido o ha caducado. Pide uno nuevo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El enlace no es válido o ha caducado. Pide uno nuevo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La contraseña debe tener al menos 8 caracteres.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La contraseña debe tener al menos 8 caracteres.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a session is not closed one of mine, or a team member's 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Esa sesión ya no está abierta.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "No encontramos a esa profesional en tu salón.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "No encontramos a esa profesional en tu salón.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "No encontramos a esa profesional en tu salón.",
+    "statusCode": 404,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo puedes cerrar desde aquí las sesiones de las profesionales del equipo, no las de la cuenta principal del salón.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Not Found",
+    "message": "Esa sesión ya no está abierta.",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why a sign-in is refused a wrong password and an address with no account read the same 1`] = `
+[
+  {
+    "error": "Unauthorized",
+    "message": "Email o contraseña incorrectos.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Email o contraseña incorrectos.",
+    "statusCode": 401,
+  },
+]
+`;
+
+exports[`why a sign-in is refused the right password on an account that cannot enter 1`] = `
+[
+  {
+    "error": "Unauthorized",
+    "message": "Este salón se ha dado de baja en KiraRoom y ya no se puede entrar. Si crees que es un error, escríbenos.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Ahora mismo no se puede entrar en este salón. Si crees que es un error, escríbenos a info@kiraroom.com.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Esta cuenta está desactivada. Pide acceso a quien gestiona el salón.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 10 minutos.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Demasiados intentos desde esta conexión: vuelve a intentarlo en 30 minutos o entra desde otra red.",
+    "statusCode": 401,
+  },
+]
+`;
+
+exports[`why a sign-in is refused the second step: the code after the password 1`] = `
+[
+  {
+    "error": "Unauthorized",
+    "message": "Han pasado más de 5 minutos. Vuelve a escribir la contraseña.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Vuelve a escribir la contraseña.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Vuelve a escribir la contraseña.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Vuelve a escribir la contraseña.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "Demasiados intentos: la cuenta está bloqueada. Vuelve a intentarlo en 1 minuto.",
+    "statusCode": 401,
+  },
+  {
+    "error": "Unauthorized",
+    "message": "El código no es correcto.",
+    "statusCode": 401,
+  },
+]
+`;
+
+exports[`why a sign-up or a confirmation email is refused the robot check, a throwaway address, too many accounts 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Confirma que no eres un robot y vuelve a intentarlo.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "No admitimos direcciones de email temporales. Usa el email que consultas a diario: ahí te llegarán los avisos del salón.",
+    "statusCode": 400,
+  },
+  "Se han creado demasiadas cuentas seguidas desde aquí. Espera un rato y vuelve a probar, o escríbenos.",
+]
+`;
+
+exports[`why a sign-up or a confirmation email is refused the salon's email is not confirmed yet 1`] = `
+{
+  "code": "EMAIL_NOT_VERIFIED",
+  "message": "Confirma el email de la cuenta para hacer esto: te enviamos un enlace al crearla. Puedes pedir otro desde el aviso de arriba del panel.",
+  "statusCode": 403,
+}
+`;
+
+exports[`why a sign-up or a confirmation email is refused the updated terms, accepted by someone who is not the owner 1`] = `
+{
+  "error": "Forbidden",
+  "message": "Solo la dirección del salón puede aceptar los términos.",
+  "statusCode": 403,
+}
+`;
+
+exports[`why a sign-up or a confirmation email is refused too many confirmation emails in an hour 1`] = `"Ya te hemos enviado varios emails de confirmación en la última hora. Revisa también la carpeta de spam y vuelve a probar más tarde."`;
+
+exports[`why two-step verification answers no turning it off, and new recovery codes 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La contraseña no es correcta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El código no es correcto.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La verificación en dos pasos no está activada.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El código no es correcto.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why two-step verification answers no turning it on 1`] = `
+[
+  {
+    "error": "Conflict",
+    "message": "La verificación en dos pasos ya está activada.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "La verificación en dos pasos ya está activada.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Empieza de nuevo: escanea el código QR.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El código no es correcto. Prueba con el que muestra ahora la app.",
+    "statusCode": 400,
+  },
+]
+`;

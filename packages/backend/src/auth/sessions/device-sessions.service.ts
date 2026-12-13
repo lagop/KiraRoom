@@ -5,6 +5,7 @@ import { AuditLogService } from "../../saas/audit-log.service";
 import { AuthSessionsService, DeviceSession } from "./auth-sessions.service";
 import { sessionRevocations } from "./session-revocations";
 import { forgetPushForSession } from "../../push/push-sessions";
+import { clientText as t } from "../../translations/client-texts";
 
 /** The signed-in panel user, as JwtStrategy puts it on the request. */
 export interface SessionActor {
@@ -23,10 +24,9 @@ export type ListedSession = Omit<DeviceSession, "createdAt" | "lastUsedAt" | "ex
   current: boolean;
 };
 
-export const SESSION_NOT_FOUND = "Esa sesión ya no está abierta.";
-export const MEMBER_NOT_FOUND = "No encontramos a esa profesional en tu salón.";
-export const MEMBER_NOT_TEAM =
-  "Solo puedes cerrar desde aquí las sesiones de las profesionales del equipo, no las de la cuenta principal del salón.";
+export const SESSION_NOT_FOUND = t("auth.session.notOpen");
+export const MEMBER_NOT_FOUND = t("auth.session.memberNotFound");
+export const MEMBER_NOT_TEAM = t("auth.session.memberNotTeam");
 
 function listed(s: DeviceSession, currentSid?: string): ListedSession {
   return {

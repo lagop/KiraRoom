@@ -55,6 +55,7 @@ import { normalizeEmail } from "./email-normalize";
 import { AcceptTermsDto } from "./dto/accept-terms.dto";
 import { NotDuringSupport } from "../common/decorators/not-during-support.decorator";
 import { AllowWithoutTwoFactor } from "./two-factor/saas-owner-two-factor";
+import { clientText as t } from "../translations/client-texts";
 
 /** The caller's address, as Express derives it behind the trusted proxies. */
 function clientIp(req: Request | undefined): string | null {
@@ -67,12 +68,9 @@ function userAgentOf(req: Request | undefined): string | null {
   return typeof ua === "string" ? ua : null;
 }
 
-export const DISPOSABLE_EMAIL_MESSAGE =
-  "No admitimos direcciones de email temporales. Usa el email que consultas a diario: ahí te llegarán los avisos del salón.";
-export const TOO_MANY_SIGNUPS_MESSAGE =
-  "Se han creado demasiadas cuentas seguidas desde aquí. Espera un rato y vuelve a probar, o escríbenos.";
-export const TOO_MANY_VERIFICATION_EMAILS =
-  "Ya te hemos enviado varios emails de confirmación en la última hora. Revisa también la carpeta de spam y vuelve a probar más tarde.";
+export const DISPOSABLE_EMAIL_MESSAGE = t("auth.error.disposableEmail");
+export const TOO_MANY_SIGNUPS_MESSAGE = t("auth.error.tooManySignups");
+export const TOO_MANY_VERIFICATION_EMAILS = t("auth.error.tooManyVerificationEmails");
 
 function captchaRequired(message: string = CAPTCHA_MESSAGE): UnauthorizedException {
   return new UnauthorizedException({ statusCode: 401, message, code: CAPTCHA_REQUIRED_CODE });
@@ -132,7 +130,7 @@ export class AuthController {
       throw new BadRequestException(CAPTCHA_MESSAGE);
     }
     await this.passwordReset.request(dto.email, dto.tenantSlug);
-    return { message: "Si hay una cuenta con ese email, te hemos enviado un enlace para restablecer la contraseña." };
+    return { message: t("auth.done.resetLinkSent") };
   }
 
   @Public()
@@ -142,7 +140,7 @@ export class AuthController {
   @ApiOperation({ summary: "Set a new password with the emailed token" })
   async resetPassword(@Body() dto: ResetPasswordDto) {
     await this.passwordReset.reset(dto.token, dto.password);
-    return { message: "Contraseña cambiada. Ya puedes iniciar sesión." };
+    return { message: t("auth.done.passwordChanged") };
   }
 
   @Public()

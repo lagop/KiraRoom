@@ -6,6 +6,7 @@ import { EmptyStringToUndefined } from "../../common/dto/empty-to-undefined";
 import { PHONE_PATTERN } from "../../common/phone";
 import { IsWorkingHours } from "../../professionals/working-hours-input";
 import { BOOKING_SLOT_MINUTES, type WorkingHoursEntry } from "../../appointments/working-hours";
+import { clientText as t } from "../../translations/client-texts";
 import {
   IsFacebookProfile,
   IsInstagramProfile,
@@ -26,7 +27,7 @@ const BlankToNull = () =>
   Transform(({ value }) => (value === null || (typeof value === "string" && value.trim() === "") ? null : value));
 
 /** The rule the booking form uses for a client's phone (common/phone.ts). */
-export const TENANT_PHONE_INVALID = "Introduce un teléfono válido (al menos 9 cifras)";
+export const TENANT_PHONE_INVALID = t("auth.salonForm.phoneInvalid");
 
 export class OpeningHoursDto {
   @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -40,7 +41,7 @@ export class UpdateTenantDto {
   @ApiPropertyOptional({ description: "Public contact email; blank or null clears it", nullable: true })
   @BlankToNull()
   @IsOptional()
-  @IsEmail({}, { message: "Introduce un correo electrónico válido o déjalo vacío" })
+  @IsEmail({}, { message: t("auth.salonForm.emailInvalid") })
   email?: string | null;
 
   // Informational: the receptionist tells clients; nothing charges a fee or
@@ -60,7 +61,7 @@ export class UpdateTenantDto {
   @IsOptional()
   @IsString()
   @MaxLength(CANCELLATION_POLICY_MAX, {
-    message: `La política de cancelación puede tener como mucho ${CANCELLATION_POLICY_MAX} caracteres`,
+    message: t("auth.salonForm.cancellationPolicyTooLong", { max: CANCELLATION_POLICY_MAX }),
   })
   cancellationPolicy?: string | null;
 
@@ -106,13 +107,13 @@ export class UpdateTenantDto {
   @ApiPropertyOptional({ description: "Instagram: @handle or profile URL; blank clears it", nullable: true })
   @Transform(({ value }) => socialLinkInput(instagramProfileUrl)(value))
   @IsOptional()
-  @IsInstagramProfile({ message: "Instagram: escribe tu usuario (@tusalon) o el enlace a tu perfil" })
+  @IsInstagramProfile({ message: t("auth.salonForm.instagramInvalid") })
   instagram?: string | null;
 
   @ApiPropertyOptional({ description: "Facebook: page name or page URL; blank clears it", nullable: true })
   @Transform(({ value }) => socialLinkInput(facebookProfileUrl)(value))
   @IsOptional()
-  @IsFacebookProfile({ message: "Facebook: escribe el nombre de tu página o el enlace a ella" })
+  @IsFacebookProfile({ message: t("auth.salonForm.facebookInvalid") })
   facebook?: string | null;
 
   @ApiPropertyOptional({ description: "Tenant name" })
@@ -204,7 +205,7 @@ export class UpdateTenantDto {
   @IsOptional()
   @IsUrl(
     { protocols: ["https", "http"], require_protocol: true },
-    { message: "Escribe la dirección completa de tu web, como https://misalon.com" },
+    { message: t("auth.salonForm.websiteInvalid") },
   )
   @MaxLength(500)
   website?: string | null;
@@ -227,7 +228,7 @@ export class UpdateTenantDto {
   @IsOptional()
   @IsUrl(
     { protocols: ["https"], require_protocol: true },
-    { message: "La política de privacidad tiene que ser una dirección https, como https://misalon.com/privacidad" },
+    { message: t("auth.salonForm.privacyPolicyUrlInvalid") },
   )
   @MaxLength(500)
   privacyPolicyUrl?: string | null;
