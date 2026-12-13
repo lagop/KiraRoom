@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { ConsentService } from "../consent/consent.service";
 import { escapeHtml } from "../common/html-escape";
+import { clientText as t } from "../translations/client-texts";
 import { EmailSuppressionService } from "./email-suppression.service";
 
 /**
@@ -165,7 +166,7 @@ export class EmailUnsubscribeService {
 
   private async resolve(token: string) {
     const target = this.parse(token);
-    if (!target) throw new NotFoundException("Enlace de baja no válido");
+    if (!target) throw new NotFoundException(t("emailcampaign.error.unsubscribeLinkInvalid"));
 
     if (target.kind === "r") {
       const recipient = await this.prisma.emailCampaignRecipient.findUnique({
@@ -178,7 +179,7 @@ export class EmailUnsubscribeService {
           campaign: { select: { tenantId: true, tenant: { select: { name: true } } } },
         },
       });
-      if (!recipient) throw new NotFoundException("Enlace de baja no válido");
+      if (!recipient) throw new NotFoundException(t("emailcampaign.error.unsubscribeLinkInvalid"));
       return {
         tenantId: recipient.campaign.tenantId,
         salonName: recipient.campaign.tenant?.name ?? "el salón",
@@ -193,7 +194,7 @@ export class EmailUnsubscribeService {
       where: { id: target.id },
       select: { id: true, email: true, tenantId: true, tenant: { select: { name: true } } },
     });
-    if (!client?.email) throw new NotFoundException("Enlace de baja no válido");
+    if (!client?.email) throw new NotFoundException(t("emailcampaign.error.unsubscribeLinkInvalid"));
     return {
       tenantId: client.tenantId,
       salonName: client.tenant?.name ?? "el salón",

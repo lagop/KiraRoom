@@ -8,6 +8,8 @@ import esSubscription from "./locales/subscription.es.json";
 import esAuth from "./locales/auth.es.json";
 import esWhatsapp from "./locales/whatsapp.es.json";
 import esPos from "./locales/pos.es.json";
+import esEmailcampaign from "./locales/emailcampaign.es.json";
+import esWaitlist from "./locales/waitlist.es.json";
 import esTimeoff from "./locales/timeoff.es.json";
 
 /**
@@ -42,6 +44,10 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // connection and its WhatsApp campaigns when something is refused or stops.
   // pos.es.json, under `pos.`: what the till, the cash drawer and the products
   // answer with.
+  // emailcampaign.es.json, under `emailcampaign.`: what the email campaigns
+  // refuse with, and the reasons saved on a campaign when a send stops.
+  // waitlist.es.json, under `waitlist.`: what the wait list answers with, and
+  // why a notice did not go out.
   // timeoff.es.json, under `timeoff.`: what time off and closures answer with,
   // the reasons a booking is refused because of them included.
   es: {
@@ -54,6 +60,8 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     auth: esAuth,
     whatsapp: esWhatsapp,
     pos: esPos,
+    emailcampaign: esEmailcampaign,
+    waitlist: esWaitlist,
     timeoff: esTimeoff,
   },
 };

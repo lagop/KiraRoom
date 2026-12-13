@@ -1,0 +1,60 @@
+{
+  "form": {
+    "dateInvalid": "La fecha no es válida (AAAA-MM-DD)",
+    "clientRequired": "Elige un cliente",
+    "serviceRequired": "Elige un servicio",
+    "professionalInvalid": "Profesional no válido",
+    "notesTooLong": "La nota no puede pasar de 500 caracteres",
+    "statusInvalid": "Estado no válido",
+    "timeInvalid": "La hora no es válida (HH:MM)"
+  },
+  "label": {
+    "from": "Desde",
+    "until": "Hasta",
+    "slotDate": "Fecha del hueco"
+  },
+  "error": {
+    "dayInvalid": "{label}: la fecha no es válida",
+    "clientNotFound": "Cliente no encontrado",
+    "serviceNotFound": "Servicio no encontrado",
+    "professionalNotFound": "Profesional no encontrado",
+    "useNotify": "Usa \"Avisar\" para avisar al cliente",
+    "expiresAlone": "Una entrada caduca sola; para cerrarla usa \"Descartar\"",
+    "untilPassedReopen": "La fecha \"Hasta\" ya ha pasado: apúntalo de nuevo con otras fechas",
+    "entryClosed": "Esta entrada de la lista de espera ya está cerrada",
+    "expiredWindowPassed": "Esta entrada ha caducado: las fechas que pidió el cliente ya han pasado",
+    "expiredTooOld": "Esta entrada ha caducado: llevaba más de {days} días sin cambios",
+    "slotDatePassed": "La fecha del hueco ya ha pasado",
+    "entryNotFound": "Entrada de la lista de espera no encontrada",
+    "clientBlocked": "Este cliente está bloqueado: no se le envían avisos",
+    "clientRemoved": "Este cliente está dado de baja: no se le envían avisos",
+    "linkInvalid": "Enlace no válido",
+    "fromPassed": "La fecha \"Desde\" ya ha pasado",
+    "untilPassed": "La fecha \"Hasta\" ya ha pasado",
+    "untilBeforeFrom": "La fecha \"Hasta\" no puede ser anterior a \"Desde\"",
+    "duplicate": "Este cliente ya está en la lista de espera para este servicio. Edita esa entrada en lugar de crear otra.",
+    "notInPlan": "La lista de espera no está incluida en tu plan. Está en Pro o con el complemento de recepcionista avanzada."
+  },
+  "reason": {
+    "noEmail": "el cliente no tiene email",
+    "emailOptedOut": "el cliente no quiere recibir emails",
+    "emailNotConfigured": "no hay proveedor de email configurado",
+    "emailProviderFailed": "el proveedor de email no ha podido enviarlo",
+    "noPhone": "el cliente no tiene teléfono",
+    "whatsappOptedOut": "el cliente no quiere recibir WhatsApp",
+    "whatsappNotConnected": "el salón no ha conectado su número de WhatsApp",
+    "whatsappUnavailable": "no disponible",
+    "whatsappTemplatePending": "Meta aún no ha aprobado la plantilla de aviso de WhatsApp",
+    "whatsappRejected": "WhatsApp rechazó el envío (código {code})",
+    "whatsappFailed": "no se ha podido enviar por WhatsApp",
+    "alreadyByWhatsapp": "ya avisado por WhatsApp",
+    "smsOptedOut": "el cliente no quiere recibir SMS",
+    "smsNotConfigured": "no hay proveedor de SMS configurado",
+    "smsProviderFailed": "el proveedor de SMS no ha podido enviarlo"
+  },
+  "summary": {
+    "sentBy": "Avisado por {channel}",
+    "sentByTwo": "Avisado por {first} y {second}",
+    "notSent": "No se ha podido avisar: {reasons}"
+  }
+}
