@@ -1,0 +1,486 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`an unsubscribe link that is not valid a made-up link, a recipient that is gone, a client with no email 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Enlace de baja no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace de baja no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace de baja no válido",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Enlace de baja no válido",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`campaign forms, message by message AddRecipientsDto 1`] = `
+[
+  "clientIds must be an array",
+  "each value in clientIds must be a string",
+]
+`;
+
+exports[`campaign forms, message by message CreateCampaignDto 1`] = `
+[
+  "campaignType must be one of the following values: newsletter, promotion, announcement, reminder, review_request, loyalty, reengagement, custom",
+  "content must be a string",
+  "fromName must be a string",
+  "inactiveDaysThreshold must be a number conforming to the specified constraints",
+  "inactiveDaysThreshold must not be greater than 365",
+  "inactiveDaysThreshold must not be less than 1",
+  "linkedPromotionId must be a UUID",
+  "name must be a string",
+  "previewText must be a string",
+  "replyTo must be an email",
+  "subject must be a string",
+]
+`;
+
+exports[`campaign forms, message by message CreateReengagementCampaignDto 1`] = `
+[
+  "content must be a string",
+  "fromName must be a string",
+  "inactiveDaysThreshold must be a number conforming to the specified constraints",
+  "inactiveDaysThreshold must not be greater than 365",
+  "inactiveDaysThreshold must not be less than 1",
+  "linkedPromotionId must be a UUID",
+  "name must be a string",
+  "previewText must be a string",
+  "replyTo must be an email",
+  "subject must be a string",
+]
+`;
+
+exports[`campaign forms, message by message CreateTemplateDto 1`] = `
+[
+  "campaignType must be one of the following values: newsletter, promotion, announcement, reminder, review_request, loyalty, reengagement, custom",
+  "content must be a string",
+  "isDefault must be a boolean value",
+  "name must be a string",
+  "previewText must be a string",
+  "subject must be a string",
+]
+`;
+
+exports[`campaign forms, message by message ScheduleCampaignDto 1`] = `
+[
+  "scheduledAt must be a valid ISO 8601 date string",
+]
+`;
+
+exports[`campaign forms, message by message SendCampaignDto 1`] = `
+[
+  "campaignType must be one of the following values: newsletter, promotion, announcement, reminder, review_request, loyalty, reengagement, custom",
+  "content must be a string",
+  "fromName must be a string",
+  "name must be a string",
+  "previewText must be a string",
+  "replyTo must be an email",
+  "sendNow must be a boolean value",
+  "subject must be a string",
+]
+`;
+
+exports[`campaign forms, message by message UpdateCampaignDto 1`] = `
+[
+  "campaignType must be one of the following values: newsletter, promotion, announcement, reminder, review_request, loyalty, reengagement, custom",
+  "content must be a string",
+  "fromName must be a string",
+  "name must be a string",
+  "previewText must be a string",
+  "replyTo must be an email",
+  "subject must be a string",
+]
+`;
+
+exports[`why a campaign is refused a campaign or a template that is not there 1`] = `
+[
+  {
+    "error": "Not Found",
+    "message": "Campaña no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Campaña no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Campaña no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Plantilla no encontrada",
+    "statusCode": 404,
+  },
+  {
+    "error": "Not Found",
+    "message": "Plantilla no encontrada",
+    "statusCode": 404,
+  },
+]
+`;
+
+exports[`why a campaign is refused a re-engagement campaign 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La promoción no existe, está desactivada o ya ha terminado.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se activan las campañas de reactivación.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se puede activar una campaña en borrador.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desarchívala antes de activarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se puede desactivar una campaña de reactivación activa.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se puede desactivar una campaña de reactivación activa.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se puede desactivar una campaña de reactivación activa.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused archiving 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "La campaña se está enviando: espera a que termine para archivarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desprográmala antes de archivarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desactiva la campaña antes de archivarla.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused creating and editing 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Las campañas de reactivación se crean con el botón «Reactivación».",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Desprográmala antes de editarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se pueden editar las campañas en borrador.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una campaña de reactivación no puede convertirse en otro tipo, ni al revés.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Una campaña de reactivación no puede convertirse en otro tipo, ni al revés.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused deleting 1`] = `
+[
+  {
+    "error": "Conflict",
+    "message": "La campaña se está enviando: no se puede eliminar.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Una campaña enviada no se puede eliminar: archívala para quitarla de la lista.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Desactiva la campaña antes de eliminarla.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Desprográmala antes de eliminarla.",
+    "statusCode": 409,
+  },
+  {
+    "error": "Conflict",
+    "message": "Esta campaña ya envió emails: archívala en lugar de eliminarla.",
+    "statusCode": 409,
+  },
+]
+`;
+
+exports[`why a campaign is refused its recipients 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Una campaña de reactivación elige sola a quién escribir: no se le añaden destinatarias.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se pueden añadir destinatarias a una campaña que no se ha enviado.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se pueden quitar destinatarias de una campaña que no se ha enviado.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused retrying the failed ones 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Solo se pueden reintentar los envíos fallidos de una campaña ya enviada.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El envío de emails todavía no está configurado en KiraRoom. Escríbenos y lo revisamos.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La campaña se está enviando.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "No hay envíos fallidos que reintentar.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused scheduling and taking off the schedule 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Las campañas de reactivación se envían solas cada día, a quien lleva tiempo sin venir. Actívala en lugar de enviarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se pueden programar las campañas en borrador.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Elige una fecha y hora que no hayan pasado.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Elige una fecha y hora que no hayan pasado.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La campaña no tiene destinatarias pendientes. Añade clientas antes de enviarla o programarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Solo se pueden programar las campañas en borrador.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La campaña no está programada.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Conflict",
+    "message": "La campaña ya ha empezado a enviarse.",
+    "statusCode": 409,
+  },
+]
+`;
+
+exports[`why a campaign is refused sending now 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Las campañas de reactivación se envían solas cada día, a quien lleva tiempo sin venir. Actívala en lugar de enviarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta campaña ya se ha enviado o se está enviando.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El envío de emails todavía no está configurado en KiraRoom. Escríbenos y lo revisamos.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "La campaña no tiene destinatarias pendientes. Añade clientas antes de enviarla o programarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta campaña ya se ha enviado o se está enviando.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign is refused sending to every client 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "Las campañas de reactivación se envían solas cada día, a quien lleva tiempo sin venir. Actívala en lugar de enviarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Esta campaña ya se ha enviado o se está enviando.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El envío de emails todavía no está configurado en KiraRoom. Escríbenos y lo revisamos.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "No hay clientas que puedan recibirla: hace falta email, al menos una visita completada y no haber rechazado las promociones.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "Las campañas de reactivación se envían solas cada día, a quien lleva tiempo sin venir. Actívala en lugar de enviarla.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "El envío de emails todavía no está configurado en KiraRoom. Escríbenos y lo revisamos.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Bad Request",
+    "message": "No hay clientas que puedan recibirla: hace falta email, al menos una visita completada y no haber rechazado las promociones.",
+    "statusCode": 400,
+  },
+]
+`;
+
+exports[`why a campaign stopped, as its card says a recipient on the suppression list 1`] = `
+[
+  {
+    "errorMessage": "Dirección dada de baja: baja voluntaria, rebote permanente o queja de spam",
+    "nextAttemptAt": null,
+    "status": "suppressed",
+  },
+]
+`;
+
+exports[`why a campaign stopped, as its card says it finished without emailing anyone 1`] = `
+[
+  "No se envió a nadie: las destinatarias se habían dado de baja, tenían un rebote o una queja, o ya no cumplían las condiciones.",
+]
+`;
+
+exports[`why a campaign stopped, as its card says its time came and nobody was on the list 1`] = `
+[
+  {
+    "lastError": "Llegó la hora y no tenía destinatarias. Añade clientas y vuelve a programarla.",
+    "scheduledAt": null,
+    "status": "draft",
+  },
+]
+`;
+
+exports[`why a campaign stopped, as its card says the month's emails are used up 1`] = `
+[
+  "En pausa: este mes ya se han enviado los 2.000 emails de marketing de tu plan. Lo que falta sigue pendiente y se enviará solo el 1 de diciembre.",
+  "En pausa: este mes ya se han enviado los 2.000 emails de marketing de tu plan. Lo que falta sigue pendiente y se enviará solo el 1 de diciembre, o antes si compras un bono de emails.",
+  "En pausa: tu plan no incluye emails de marketing este mes. Lo que falta se enviará solo el 1 de enero.",
+  "En pausa: tu plan no incluye emails de marketing este mes. Lo que falta se enviará solo el 1 de enero, o antes si compras un bono de emails.",
+  "En pausa: hasta que pagues tu primera cuota, puedes enviar 200 emails de marketing al mes y ya se han enviado. Lo que falta sigue pendiente y se enviará cuando actives tu suscripción, o solo el 1 de marzo.",
+  "En pausa: hasta que pagues tu primera cuota, puedes enviar 200 emails de marketing al mes y ya se han enviado. Lo que falta sigue pendiente y se enviará cuando actives tu suscripción, o solo el 1 de marzo, o antes si compras un bono de emails.",
+  "En pausa: este mes ya se han enviado los 15.000 emails de marketing de tu plan. Lo que falta sigue pendiente y se enviará solo el 1 de agosto, o antes si compras un bono de emails.",
+]
+`;
+
+exports[`why a campaign stopped, as its card says what the pause writes on the campaign 1`] = `
+[
+  "En pausa: este mes ya se han enviado los 5.000 emails de marketing de tu plan. Lo que falta sigue pendiente y se enviará solo el 1 de diciembre.",
+  "En pausa: este mes ya se han enviado los 5.000 emails de marketing de tu plan. Lo que falta sigue pendiente y se enviará solo el 1 de diciembre, o antes si compras un bono de emails.",
+]
+`;
+
+exports[`why the bono de emails cannot be bought no bono, no payments, no salon, no payment page 1`] = `
+[
+  {
+    "error": "Bad Request",
+    "message": "El bono de emails todavía no está a la venta.",
+    "statusCode": 400,
+  },
+  {
+    "error": "Service Unavailable",
+    "message": "Los pagos no están configurados todavía. Escríbenos y lo revisamos.",
+    "statusCode": 503,
+  },
+  {
+    "error": "Not Found",
+    "message": "Salón no encontrado",
+    "statusCode": 404,
+  },
+  {
+    "error": "Service Unavailable",
+    "message": "Stripe no ha devuelto la página de pago. Inténtalo de nuevo.",
+    "statusCode": 503,
+  },
+]
+`;
