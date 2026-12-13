@@ -20,6 +20,7 @@ import { TimeOffBlock, availableWindows, dayBlocks } from "../time-off/time-off-
 import { appointmentBusyBlocks, freesProfessional, isLiveRow, rowService, toCents } from "../appointments/visit-totals";
 import { loyaltyMoneyCents } from "../invoices/appointment-invoice-pricing";
 import { allocateCents } from "../pos/pos-discounts";
+import { clientText as t } from "../translations/client-texts";
 
 // ---------------------------------------------------------------------------
 // Periods
@@ -293,17 +294,19 @@ export function explicitPeriod(
   const e = parseSalonDay(end);
   if (!s || !e) {
     return {
-      error:
-        "startDate y endDate deben ser fechas reales con formato AAAA-MM-DD, entre los años 2000 y 2100.",
+      error: t("analytics.error.datesInvalid"),
     };
   }
-  if (e < s) return { error: "endDate no puede ser anterior a startDate." };
+  if (e < s) return { error: t("analytics.error.endBeforeStart") };
   const months = Math.max(1, Math.min(12, Math.floor(maxMonths) || 1));
   // 3 months = 92 days, 6 = 183, 12 = 366: never over MAX_PERIOD_DAYS.
   const limit = Math.min(Math.ceil(months * 30.5), MAX_PERIOD_DAYS);
   if (periodLength({ start: s, end: e }) > limit) {
     return {
-      error: `El período no puede superar ${months} ${months === 1 ? "mes" : "meses"} (${limit} días) en tu plan.`,
+      error:
+        months === 1
+          ? t("analytics.error.periodOverOneMonth", { months, days: limit })
+          : t("analytics.error.periodOverMonths", { months, days: limit }),
     };
   }
   return { period: { start: s, end: e } };

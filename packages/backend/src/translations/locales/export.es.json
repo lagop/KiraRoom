@@ -1,0 +1,10 @@
+{
+  "form": {
+    "dateInvalid": "La fecha no es válida: usa el formato AAAA-MM-DD.",
+    "locationInvalid": "El local no es válido."
+  },
+  "error": {
+    "fromAfterTo": "La fecha desde no puede ser posterior a la fecha hasta.",
+    "locationPlanOnly": "Exportar por local está disponible en el plan Empresa."
+  }
+}

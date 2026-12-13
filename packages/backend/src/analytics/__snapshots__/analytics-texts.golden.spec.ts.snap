@@ -1,0 +1,86 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`analytics: what a period is refused with a named range it does not know 1`] = `
+{
+  "overview": {
+    "error": "Bad Request",
+    "message": "El período no es válido. Usa uno de: today, this_week, last_week, this_month, last_month, last_30_days, 3_months, 6_months, 12_months.",
+    "statusCode": 400,
+  },
+  "professionals": {
+    "error": "Bad Request",
+    "message": "El período no es válido. Usa uno de: today, this_week, last_week, this_month, last_month, last_30_days, 3_months, 6_months, 12_months.",
+    "statusCode": 400,
+  },
+}
+`;
+
+exports[`analytics: what a period is refused with explicit dates 1`] = `
+{
+  "endBeforeStart": {
+    "error": "endDate no puede ser anterior a startDate.",
+  },
+  "fine": {
+    "period": {
+      "end": "2026-01-31",
+      "start": "2026-01-01",
+    },
+  },
+  "missing": {
+    "error": "startDate y endDate deben ser fechas reales con formato AAAA-MM-DD, entre los años 2000 y 2100.",
+  },
+  "notDates": {
+    "error": "startDate y endDate deben ser fechas reales con formato AAAA-MM-DD, entre los años 2000 y 2100.",
+  },
+  "outOfYears": {
+    "error": "startDate y endDate deben ser fechas reales con formato AAAA-MM-DD, entre los años 2000 y 2100.",
+  },
+  "overOneMonth": {
+    "error": "El período no puede superar 1 mes (31 días) en tu plan.",
+  },
+  "overSixMonths": {
+    "error": "El período no puede superar 6 meses (183 días) en tu plan.",
+  },
+  "overThreeMonths": {
+    "error": "El período no puede superar 3 meses (92 días) en tu plan.",
+  },
+  "overTwelveMonths": {
+    "error": "El período no puede superar 12 meses (366 días) en tu plan.",
+  },
+}
+`;
+
+exports[`analytics: what the location filter is refused with an id that is not one, a plan without per-location reports, another salon's location 1`] = `
+{
+  "anotherPlan": {
+    "code": "FEATURE_NOT_IN_PLAN",
+    "message": "Ver la analítica por local está disponible en el plan Empresa.",
+    "upgradeUrl": "/dashboard/billing",
+  },
+  "anotherPlanProfessionals": {
+    "code": "FEATURE_NOT_IN_PLAN",
+    "message": "Ver la analítica por local está disponible en el plan Empresa.",
+    "upgradeUrl": "/dashboard/billing",
+  },
+  "malformed": {
+    "error": "Bad Request",
+    "message": "El local no es válido.",
+    "statusCode": 400,
+  },
+  "malformedFromThePanel": {
+    "error": "Bad Request",
+    "message": "El local no es válido.",
+    "statusCode": 400,
+  },
+  "notAString": {
+    "error": "Bad Request",
+    "message": "El local no es válido.",
+    "statusCode": 400,
+  },
+  "notThisSalons": {
+    "error": "Not Found",
+    "message": "Local no encontrado",
+    "statusCode": 404,
+  },
+}
+`;
