@@ -7,6 +7,7 @@ import {
   Max,
   Min,
 } from "class-validator";
+import { clientText as t } from "../../translations/client-texts";
 
 export class UpdateRebookingConfigDto {
   @ApiPropertyOptional()
@@ -16,9 +17,9 @@ export class UpdateRebookingConfigDto {
 
   @ApiPropertyOptional({ minimum: 1, maximum: 7 })
   @IsOptional()
-  @IsInt({ message: "Los días de antelación tienen que ser un número entero, de 1 a 7." })
-  @Min(1, { message: "Los días de antelación van de 1 a 7." })
-  @Max(7, { message: "Los días de antelación van de 1 a 7." })
+  @IsInt({ message: t("rebooking.form.leadDaysInteger") })
+  @Min(1, { message: t("rebooking.form.leadDaysRange") })
+  @Max(7, { message: t("rebooking.form.leadDaysRange") })
   leadDays?: number;
 
   @ApiPropertyOptional({ enum: ["email", "whatsapp", "both"] })
@@ -28,9 +29,9 @@ export class UpdateRebookingConfigDto {
 
   @ApiPropertyOptional({ minimum: 1, maximum: 10 })
   @IsOptional()
-  @IsInt({ message: "El mínimo de visitas tiene que ser un número entero, de 1 a 10." })
-  @Min(1, { message: "El mínimo de visitas va de 1 a 10." })
-  @Max(10, { message: "El mínimo de visitas va de 1 a 10." })
+  @IsInt({ message: t("rebooking.form.minVisitsInteger") })
+  @Min(1, { message: t("rebooking.form.minVisitsRange") })
+  @Max(10, { message: t("rebooking.form.minVisitsRange") })
   minVisits?: number;
 }
 

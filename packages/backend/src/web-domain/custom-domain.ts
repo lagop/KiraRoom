@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Resolver } from "node:dns/promises";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * Pure pieces of the custom-domain flow: normalising what the salon types,
@@ -129,8 +130,8 @@ export async function checkDomainDns(
       ok: false,
       error:
         values.length === 0
-          ? `No encontramos el registro TXT en ${txtName}. Si acabas de crearlo, la propagación puede tardar hasta unas horas.`
-          : `El registro TXT de ${txtName} no tiene el valor esperado (${expected}).`,
+          ? t("webdomain.reason.txtMissing", { record: txtName })
+          : t("webdomain.reason.txtWrongValue", { record: txtName, expected }),
     };
   }
 
@@ -154,10 +155,12 @@ export async function checkDomainDns(
     ok: false,
     error:
       cnames.length > 0
-        ? `${domain} apunta a ${cnames.join(", ")}, no a ${wanted}. Cambia el registro CNAME para que apunte a ${wanted}.`
+        ? t("webdomain.reason.cnameElsewhere", { domain, current: cnames.join(", "), target: wanted })
         : domainIps.length > 0
-          ? `${domain} apunta a ${domainIps.join(", ")}, que no es ${wanted}${targetIps.length ? ` (${targetIps.join(", ")})` : ""}.`
-          : `${domain} todavía no apunta a ningún sitio. Crea el registro CNAME hacia ${wanted}.`,
+          ? targetIps.length
+            ? t("webdomain.reason.addressElsewhereKnownTarget", { domain, addresses: domainIps.join(", "), target: wanted, targetAddresses: targetIps.join(", ") })
+            : t("webdomain.reason.addressElsewhere", { domain, addresses: domainIps.join(", "), target: wanted })
+          : t("webdomain.reason.pointsNowhere", { domain, target: wanted }),
   };
 }
 

@@ -1,5 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { COUNTRY_PACKS, countryPackOf } from "@kira/shared";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * The currency a salon's rows are written in: its country's.
@@ -46,7 +47,7 @@ export async function salonCurrencyById(db: TenantCountryReader, tenantId: strin
  */
 export function salonCurrencyOrRefuse(currency: string, asked: string | null | undefined): string {
   if (asked && asked.trim().toUpperCase() !== currency) {
-    throw new BadRequestException(`La moneda de este salón es ${currency}`);
+    throw new BadRequestException(t("common.error.currencyMismatch", { currency }));
   }
   return currency;
 }

@@ -3,6 +3,7 @@ import type { UserRole } from "@prisma/client";
 import { runUnscoped } from "../common/tenancy/tenant.context";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { AuditLogService } from "../saas/audit-log.service";
+import { clientText as t } from "../translations/client-texts";
 import {
   normalizeWebAddress,
   redirectExpiry,
@@ -18,8 +19,7 @@ export interface WebAddressAvailability {
   message: string | null;
 }
 
-export const WEB_ADDRESS_ALREADY_CHANGED =
-  "La dirección web solo se puede cambiar una vez y ya la cambiaste. Si necesitas otra, escríbenos.";
+export const WEB_ADDRESS_ALREADY_CHANGED = t("webaddress.error.alreadyChanged");
 
 type RedirectLookup = { tenantSlugRedirect?: { findFirst: (args: any) => Promise<unknown> } };
 type SlugLookupClient = RedirectLookup & { tenant: { findUnique: (args: any) => Promise<unknown> } };
@@ -137,9 +137,9 @@ export class WebAddressService {
     input: string,
     now: Date = new Date(),
   ) {
-    if (actor.role !== "owner") throw new ForbiddenException("Solo la dirección del salón puede cambiar su dirección web.");
+    if (actor.role !== "owner") throw new ForbiddenException(t("webaddress.error.ownerOnly"));
     if (actor.impersonatedBy) {
-      throw new ForbiddenException("La dirección web la cambia la dirección del salón, no una sesión de soporte.");
+      throw new ForbiddenException(t("webaddress.error.notDuringSupport"));
     }
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
@@ -148,7 +148,7 @@ export class WebAddressService {
     if (!tenant) throw new NotFoundException("Salon not found");
     if (tenant.slugChangedAt) throw new BadRequestException(WEB_ADDRESS_ALREADY_CHANGED);
     const check = await this.availability(input, tenantId);
-    if (check.slug === tenant.slug) throw new BadRequestException("Esa ya es la dirección de tu salón.");
+    if (check.slug === tenant.slug) throw new BadRequestException(t("webaddress.error.sameAddress"));
     if (!check.available) throw new BadRequestException(check.message);
 
     const expiresAt = redirectExpiry(now);

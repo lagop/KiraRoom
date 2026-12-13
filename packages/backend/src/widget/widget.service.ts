@@ -13,6 +13,7 @@ import { bookingUnavailableReason, isBookingReady } from "../public-site/booking
 import { publicImageUrl } from "../public-site/public-images";
 import { publicProfessionals } from "../public-site/public-professional";
 import { ownPrivacyPolicyUrl } from "../public-site/public-site.service";
+import { clientText as t } from "../translations/client-texts";
 import {
   clientLocations,
   formatLocationAddress,
@@ -217,7 +218,7 @@ export class WidgetService {
     if (!widget || !widget.tenant || widget.tenant.deletedAt) throw new NotFoundException("Widget not found");
     // Past its read-only period the salon's page answers 410, and so does
     // its widget: there is nothing to book and nobody to phone through it.
-    if (publicPageGone(widget.tenant)) throw new GoneException("Este salón ya no reserva en KiraRoom");
+    if (publicPageGone(widget.tenant)) throw new GoneException(t("widget.error.salonGone"));
     const allProfessionals = await this.prisma.professional.findMany({
       where: {
         tenantId: widget.tenantId,

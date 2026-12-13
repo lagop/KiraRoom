@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import * as webpush from "web-push";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { runUnscoped } from "../common/tenancy/tenant.context";
+import { clientText as t } from "../translations/client-texts";
 import { sessionRevocations } from "../auth/sessions/session-revocations";
 import { isTestBooking } from "../onboarding/test-booking";
 import { PushConfig, pushConfigFrom } from "./push-config";
@@ -137,12 +138,12 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
   async subscribe(user: PushUser, input: PushSubscribeInput, sessionId: string | null): Promise<PushPreferences> {
     this.assertUsable(user);
     if (!isAllowedPushEndpoint(input.endpoint)) {
-      throw new BadRequestException("Este navegador no ha dado una dirección de avisos válida.");
+      throw new BadRequestException(t("push.error.badEndpoint"));
     }
     // Tied to this browser's session, so signing out of it stops the notices
     // (on a shared computer, the next person never gets them).
     if (!sessionId) {
-      throw new BadRequestException("No hemos podido reconocer esta sesión. Cierra sesión, vuelve a entrar y activa los avisos.");
+      throw new BadRequestException(t("push.error.sessionUnknown"));
     }
     const owner = await this.prisma.user.findFirst({
       where: { id: user.id, tenantId: user.tenantId, isActive: true },
@@ -396,10 +397,10 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
 
   private assertUsable(user: PushUser): void {
     if (!this.config.enabled) {
-      throw new BadRequestException("Los avisos en el móvil no están disponibles ahora mismo.");
+      throw new BadRequestException(t("push.error.unavailable"));
     }
     // Support (the platform owner inside a salon) never takes a salon's notices.
-    if (user.impersonatedBy) throw new ForbiddenException("No disponible en modo soporte.");
+    if (user.impersonatedBy) throw new ForbiddenException(t("push.error.supportMode"));
   }
 
   /** Known events only, at least one; the whole salon only for owner and admins. */
@@ -408,7 +409,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
       ? PUSH_EVENTS.filter((e) => input.events!.includes(e))
       : [...DEFAULT_PUSH_PREFERENCES.events];
     if (events.length === 0) {
-      throw new BadRequestException("Elige al menos un tipo de aviso, o desactiva los avisos en este dispositivo.");
+      throw new BadRequestException(t("push.error.noEventChosen"));
     }
     return {
       events,

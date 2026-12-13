@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { ALLOW_WHEN_READ_ONLY } from "../decorators/allow-when-read-only.decorator";
+import { clientText as t } from "../../translations/client-texts";
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -28,8 +29,8 @@ export function readOnlyException(status: string): ForbiddenException {
   return new ForbiddenException({
     code: suspended ? "SUBSCRIPTION_SUSPENDED" : "SUBSCRIPTION_CANCELLED",
     message: suspended
-      ? "Tu suscripción está suspendida por falta de pago. Esta acción está disponible solo para planes activos."
-      : "Tu suscripción está cancelada. Esta acción está disponible solo para planes activos.",
+      ? t("common.error.subscriptionSuspended")
+      : t("common.error.subscriptionCancelled"),
     reactivateUrl: "/dashboard/billing",
     upgradeUrl: "/dashboard/billing",
     exportAvailable: true,

@@ -23,6 +23,14 @@ import esGiftcard from "./locales/giftcard.es.json";
 import esPromotion from "./locales/promotion.es.json";
 import esCommission from "./locales/commission.es.json";
 import esReview from "./locales/review.es.json";
+import esCommon from "./locales/common.es.json";
+import esWebdomain from "./locales/webdomain.es.json";
+import esWebaddress from "./locales/webaddress.es.json";
+import esPush from "./locales/push.es.json";
+import esRebooking from "./locales/rebooking.es.json";
+import esSocial from "./locales/social.es.json";
+import esWidget from "./locales/widget.es.json";
+import esPublicsite from "./locales/publicsite.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -87,6 +95,23 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // and their reports answer with.
   // review.es.json, under `review.`: what reviews answer with (the public
   // review link included) and the reasons a review can be rejected for.
+  // common.es.json, under `common.`: what the code every zone shares answers
+  // with (a support session, a read-only salon, a feature not in the plan, a
+  // record with history that cannot be deleted, another currency).
+  // webdomain.es.json, under `webdomain.`: what a salon reads about its own
+  // domain, the reasons a DNS check saves on it included.
+  // webaddress.es.json, under `webaddress.`: why a web address cannot be used
+  // (signup reads those too) and why its once-only change is refused.
+  // push.es.json, under `push.`: what turning on a device's notices is refused
+  // with. What a notice says stays in push/push-message.ts.
+  // rebooking.es.json, under `rebooking.`: what the rebooking settings form
+  // answers with. What a client receives stays in rebooking/.
+  // social.es.json, under `social.`: why the Google and social-network
+  // connections are not available.
+  // widget.es.json, under `widget.`: what the booking widget's forms and the
+  // embedded widget of a salon that is gone answer with.
+  // publicsite.es.json, under `publicsite.`: what a client is told when the
+  // salon is not ready to take online bookings.
   es: {
     ...esClient,
     owner: esOwner,
@@ -112,6 +137,14 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     promotion: esPromotion,
     commission: esCommission,
     review: esReview,
+    common: esCommon,
+    webdomain: esWebdomain,
+    webaddress: esWebaddress,
+    push: esPush,
+    rebooking: esRebooking,
+    social: esSocial,
+    widget: esWidget,
+    publicsite: esPublicsite,
   },
 };
 

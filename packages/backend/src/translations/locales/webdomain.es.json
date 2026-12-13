@@ -1,0 +1,18 @@
+{
+  "error": {
+    "salonNotFound": "Salón no encontrado",
+    "notADomain": "Escribe solo el dominio, por ejemplo reservas.misalon.com (sin https:// ni rutas).",
+    "platformDomain": "Ese dominio es de la plataforma. Usa un dominio tuyo.",
+    "noDomainYet": "Primero indica tu dominio."
+  },
+  "reason": {
+    "txtMissing": "No encontramos el registro TXT en {record}. Si acabas de crearlo, la propagación puede tardar hasta unas horas.",
+    "txtWrongValue": "El registro TXT de {record} no tiene el valor esperado ({expected}).",
+    "cnameElsewhere": "{domain} apunta a {current}, no a {target}. Cambia el registro CNAME para que apunte a {target}.",
+    "addressElsewhere": "{domain} apunta a {addresses}, que no es {target}.",
+    "addressElsewhereKnownTarget": "{domain} apunta a {addresses}, que no es {target} ({targetAddresses}).",
+    "pointsNowhere": "{domain} todavía no apunta a ningún sitio. Crea el registro CNAME hacia {target}.",
+    "takenByAnotherSalon": "Otro salón ha demostrado ser el titular de este dominio.",
+    "checkFailed": "La comprobación DNS falló."
+  }
+}

@@ -1,9 +1,10 @@
 import { ForbiddenException, SetMetadata } from "@nestjs/common";
+import { clientText as t } from "../../translations/client-texts";
 
 export const NOT_DURING_SUPPORT = "notDuringSupport";
 
 /** The refusal's text: the panel shows it as is. */
-export const SUPPORT_MODE_REFUSAL = "No disponible en modo soporte";
+export const SUPPORT_MODE_REFUSAL = t("common.error.supportMode");
 
 /**
  * What a support session (the platform owner inside a salon, audit 8 D1)

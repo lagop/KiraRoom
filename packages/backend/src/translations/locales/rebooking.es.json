@@ -1,0 +1,8 @@
+{
+  "form": {
+    "leadDaysInteger": "Los días de antelación tienen que ser un número entero, de 1 a 7.",
+    "leadDaysRange": "Los días de antelación van de 1 a 7.",
+    "minVisitsInteger": "El mínimo de visitas tiene que ser un número entero, de 1 a 10.",
+    "minVisitsRange": "El mínimo de visitas va de 1 a 10."
+  }
+}

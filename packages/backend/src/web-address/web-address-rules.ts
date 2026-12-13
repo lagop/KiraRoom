@@ -1,5 +1,6 @@
 import { RESERVED_SUBDOMAINS } from "@kira/shared";
 import { containsPlatformWord, slugify } from "../saas/saas.helpers";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * D4 (owner's decision, 2026-11-04): the salon's web address
@@ -16,12 +17,12 @@ const UUID_SHAPED = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export type WebAddressProblem = "format" | "too_short" | "too_long" | "reserved" | "platform_word" | "taken";
 
 export const WEB_ADDRESS_MESSAGES: Record<WebAddressProblem, string> = {
-  format: "Usa solo letras sin acentos, números y guiones, sin espacios. Por ejemplo: peluqueria-lucia.",
-  too_short: `La dirección necesita al menos ${WEB_ADDRESS_MIN} caracteres.`,
-  too_long: `La dirección puede tener como mucho ${WEB_ADDRESS_MAX} caracteres.`,
-  reserved: "Esa dirección no se puede usar. Añade algo más, por ejemplo la ciudad.",
-  platform_word: "La dirección no puede incluir «kiraroom» ni «soporte»: parecería una página de KiraRoom.",
-  taken: "Esa dirección ya la usa otro salón. Prueba con otra, por ejemplo añadiendo la ciudad.",
+  format: t("webaddress.reason.format"),
+  too_short: t("webaddress.reason.tooShort", { min: WEB_ADDRESS_MIN }),
+  too_long: t("webaddress.reason.tooLong", { max: WEB_ADDRESS_MAX }),
+  reserved: t("webaddress.reason.reserved"),
+  platform_word: t("webaddress.reason.platformWord"),
+  taken: t("webaddress.reason.taken"),
 };
 
 /** What the owner typed, as the address would be: trimmed, lower-case. */
