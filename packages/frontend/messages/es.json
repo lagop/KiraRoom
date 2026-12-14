@@ -6520,5 +6520,411 @@
   "confirmDialog": {
     "confirm": "Confirmar",
     "cancel": "Cancelar"
+  },
+  "libTexts": {
+    "locale": "es-ES",
+    "emailCampaigns": {
+      "status": {
+        "draft": "Borrador",
+        "active": "Activa",
+        "scheduled": "Programada",
+        "sending": "Enviando",
+        "sent": "Enviada",
+        "cancelled": "Cancelada",
+        "failed": "Fallida"
+      },
+      "paused": "En pausa",
+      "noneLeft": "No te quedan emails de marketing este mes",
+      "oneLeft": "Te queda 1 email este mes",
+      "manyLeft": "Te quedan {count} emails este mes",
+      "quotaTitle": "Emails de marketing de {month}: {sent} de {cap}",
+      "quotaPack": "Incluye {count} del bono de emails, que no caducan y se usan cuando se acaban los del mes.",
+      "quotaNeverPaid": "Hasta que pagues tu primera cuota, el límite es de {cap} al mes; al activar tu suscripción tendrás los de tu plan.",
+      "quotaResets": "El {day} vuelves a tener {cap}.",
+      "packOffer": "Bono de {count} emails por {price}",
+      "onlyLeft": "Este mes solo te quedan {count}",
+      "orBuyPack": ", o antes si compras un bono de emails",
+      "warning": "{left}: se enviarán los que quepan, la campaña quedará en pausa y el resto se enviará solo el {day}{bono}.",
+      "exclusion": {
+        "no_visit": "Sin visitas",
+        "refused": "No quiere promociones",
+        "suppressed": "Dada de baja o rebote",
+        "no_email": "Sin email",
+        "inactive": "No activa"
+      },
+      "excludedWhy": {
+        "no_visit_one": "no ha venido nunca (sin visitas completadas)",
+        "no_visit_other": "no han venido nunca (sin visitas completadas)",
+        "refused_one": "no quiere recibir promociones",
+        "refused_other": "no quieren recibir promociones",
+        "suppressed_one": "se dio de baja, tuvo un rebote o marcó un email como spam",
+        "suppressed_other": "se dieron de baja, tuvieron un rebote o marcaron un email como spam",
+        "no_email_one": "no tiene email",
+        "no_email_other": "no tienen email",
+        "inactive_one": "no está activa",
+        "inactive_other": "no están activas"
+      },
+      "excludedOne": "1 clienta no puede recibir campañas",
+      "excludedMany": "{count} clientas no pueden recibir campañas",
+      "confirmSendAll": "Se añadirán como destinatarias todas las clientas con email que han venido al menos una vez, aceptan promociones y no se han dado de baja, y se empezará a enviar ahora. Los emails salen poco a poco; el avance se ve en la tarjeta.",
+      "confirmWhoOne": "la destinataria que tiene añadida",
+      "confirmWhoMany": "las {count} destinatarias que tiene añadidas",
+      "confirmSend": "Se empezará a enviar ahora a {who}. Si alguna ya no puede recibirla (se dio de baja o dejó de ser clienta), se salta. Los emails salen poco a poco; el avance se ve en la tarjeta.",
+      "sentSoFar": "Enviados {sent} de {total}. {error}",
+      "sending": "Enviando: {sent} de {total}",
+      "sendingFailed": ", {count} fallidos",
+      "failedOne": "email no se pudo enviar",
+      "failedMany": "emails no se pudieron enviar",
+      "genericError": "Algo ha fallado. Inténtalo de nuevo.",
+      "planBlocked": "Tu plan no incluye esta función. Puedes cambiar de plan en Facturación."
+    },
+    "reviews": {
+      "reasons": {
+        "offensive": "Insultos o contenido ofensivo",
+        "personal_data": "Datos personales",
+        "off_topic": "No habla del servicio",
+        "spam": "Spam o duplicada"
+      },
+      "publicRules": "Solo pueden opinar clientas con una cita completada. Publicamos todas las opiniones, positivas y negativas, salvo las que incumplen estas normas. La media cuenta todas las valoraciones salvo las retiradas por esas normas.",
+      "byWhatsAppOrEmail": "por WhatsApp o por email",
+      "byEmail": "por email",
+      "headlineOn": "Después de cada cita, KiraRoom pide su opinión a la clienta {by}. Tú moderas lo que llega; las aprobadas se ven en tu página de reservas.",
+      "headlineOff": "Activa las peticiones y, después de cada cita, KiraRoom pedirá su opinión a la clienta {by}. Tú moderas lo que llega; las aprobadas se ven en tu página de reservas.",
+      "headlineNoAddOn": "Las opiniones de tus clientas, y cómo se muestran en tu página de reservas. Con el complemento «Reseñas tras la cita», KiraRoom les pide su opinión después de cada cita, por WhatsApp o por email.",
+      "who": "las clientas que pidieron los avisos de sus citas por WhatsApp",
+      "meanwhile": "Mientras, todas las peticiones van por email.",
+      "wa": {
+        "notConnected": "Sin conectar",
+        "notConnectedDetail": "Conecta el WhatsApp de tu salón para pedir la opinión por WhatsApp a {who}. {meanwhile}",
+        "notSubmitted": "Plantilla sin enviar",
+        "notSubmittedDetail": "Para escribir por WhatsApp a {who}, Meta tiene que aprobar el mensaje (una plantilla de servicio, como la del recordatorio). Envíala y Meta la revisará, normalmente en unas horas. {meanwhile}",
+        "pending": "Plantilla en revisión",
+        "pendingDetail": "Meta está revisando la plantilla, normalmente en unas horas. {meanwhile}",
+        "approved": "Activo",
+        "approvedDetail": "Plantilla aprobada por Meta: {who} reciben la petición por WhatsApp; el resto, por email. Si un WhatsApp no se puede entregar, se envía por email.",
+        "rejected": "Plantilla rechazada",
+        "rejectedDetail": "Meta ha rechazado la plantilla, así que no se piden opiniones por WhatsApp. Todas las peticiones van por email.",
+        "paused": "Plantilla en pausa",
+        "disabled": "Plantilla desactivada",
+        "pausedDetail": "Meta ha pausado la plantilla. {meanwhile}",
+        "disabledDetail": "Meta ha desactivado la plantilla. {meanwhile}",
+        "unknown": "Sin datos de Meta",
+        "unknownDetail": "No hemos podido consultar a Meta el estado de la plantilla. Vuelve a mirarlo más tarde; si no está aprobada, las peticiones van por email.",
+        "other": "Plantilla: {status}"
+      },
+      "anonymised": "Clienta anonimizada: solo cuenta su valoración, sin nombre ni comentario.",
+      "declined": "No dio permiso para mostrarla en tu web: su valoración cuenta en la media, sin nombre ni comentario.",
+      "notShown": "No se muestra ni cuenta en la media.",
+      "legacyRejected": "Rechazada antes de que hubiera motivos: sin motivo (anterior). Revísala: apruébala o elige un motivo.",
+      "byName": " por {name}",
+      "automatically": " automáticamente",
+      "approvedLine": "Aprobada{who} el {when}",
+      "rejectedLine": "Rechazada{who} el {when}"
+    },
+    "whatsappCampaign": {
+      "sendingWindow": "Entre las 9:00 y las 21:00 (hora del salón). No se envía en domingo.",
+      "planNotice": "Las campañas de WhatsApp están incluidas en los planes Pro y Empresa. Tu plan actual no las incluye: puedes ver tus campañas anteriores, pero no crear, enviar ni reanudar ninguna.",
+      "rejected": "Rechazada por Meta",
+      "rejectedDetail": "Motivo: {reason}. Cambia el texto y vuelve a enviarla a revisión.",
+      "draft": "Borrador",
+      "inReview": "En revisión de Meta",
+      "inReviewDetail": "Meta suele revisarla en unas horas. Se enviará en cuanto la apruebe.",
+      "inReviewDetailAt": "Meta suele revisarla en unas horas. Se enviará en cuanto la apruebe y llegue la hora programada ({date}).",
+      "scheduled": "Programada",
+      "scheduledDetail": "Se enviará el {date}.",
+      "approved": "Aprobada",
+      "approvedDetail": "Empieza a enviarse en un minuto.",
+      "sending": "Enviando",
+      "sendingDetail": "A {count} clientes.",
+      "paused": "Pausada",
+      "pausedDetail": "Pausada: {error}",
+      "pausedFallback": "Meta ha dejado de aceptar los mensajes de esta campaña.",
+      "noRecipients": "Sin destinatarios",
+      "failedOne": "{failed} de {total} no se pudo enviar.",
+      "failedMany": "{failed} de {total} no se pudieron enviar.",
+      "sentWithErrors": "Enviada con errores",
+      "sent": "Enviada",
+      "notSent": "No enviada",
+      "cancelled": "Cancelada",
+      "reason": {
+        "category": "Meta no la ha aceptado en esa categoría",
+        "abusive": "Meta considera el contenido inapropiado",
+        "format": "el formato del texto no es válido",
+        "scam": "Meta lo ha considerado engañoso",
+        "none": "Meta no ha indicado el motivo"
+      },
+      "body": {
+        "nameTwice": "Usa {{nombre}} una sola vez.",
+        "onlyName": "El único marcador permitido es {{nombre}}.",
+        "nameAtEdge": "El mensaje no puede empezar ni terminar con {{nombre}}.",
+        "tooLong": "Máximo {max} caracteres (llevas {length}).",
+        "blankLines": "Deja como mucho una línea en blanco seguida."
+      },
+      "stats": {
+        "recipients": "{count} destinatarios",
+        "sent": "{count} enviados",
+        "delivered": "{count} entregados",
+        "read": "{count} leídos",
+        "failed": "{count} fallidos",
+        "optedOut": "{count} bajas",
+        "pending": "{count} pendientes"
+      }
+    },
+    "timeOff": {
+      "kinds": {
+        "vacation": "Vacaciones",
+        "day_off": "Día libre",
+        "sick_leave": "Baja",
+        "closure": "Cierre",
+        "other": "Ausencia"
+      },
+      "status": {
+        "approved": "Aprobada",
+        "pending": "Pendiente",
+        "rejected": "Rechazada"
+      },
+      "onlyLocation": "Solo {location}",
+      "aLocation": "un local",
+      "allLocations": "Todos los locales",
+      "approvedOf": "Ausencia de {name} aprobada",
+      "approved": "Ausencia aprobada",
+      "approvedNone": "Ya no se ofrecerán citas en ese tiempo.",
+      "approvedOne": "Recuerda mover o avisar a la cita que coincide.",
+      "approvedMany": "Recuerda mover o avisar a las {count} citas que coinciden.",
+      "months": {
+        "m01": "ene",
+        "m02": "feb",
+        "m03": "mar",
+        "m04": "abr",
+        "m05": "may",
+        "m06": "jun",
+        "m07": "jul",
+        "m08": "ago",
+        "m09": "sept",
+        "m10": "oct",
+        "m11": "nov",
+        "m12": "dic"
+      },
+      "allDay": "Todo el día",
+      "eachDay": "{hours} cada día",
+      "salonClosedNote": "Salón cerrado — {note}",
+      "salonClosed": "Salón cerrado",
+      "form": {
+        "dates": "Elige las fechas.",
+        "endBeforeStart": "La fecha de fin no puede ser anterior a la de inicio.",
+        "tooLong": "Una ausencia puede durar como máximo {max} días.",
+        "times": "Indica la hora de inicio y la de fin.",
+        "endTimeBeforeStart": "La hora de fin tiene que ser posterior a la de inicio.",
+        "noteTooLong": "La nota puede tener como máximo 200 caracteres."
+      },
+      "conflictOneAbsence": "Esta cita coincide con la ausencia",
+      "conflictManyAbsence": "Estas {count} citas coinciden con la ausencia",
+      "conflictOneClosure": "Esta cita coincide con el cierre",
+      "conflictManyClosure": "Estas {count} citas coinciden con el cierre"
+    },
+    "onboardingWizard": {
+      "durationTooShort": "«{name}»: la duración tiene que ser de al menos 5 minutos.",
+      "durationTooLong": "«{name}»: la duración no puede pasar de 24 horas.",
+      "negativePrice": "«{name}»: el precio no puede ser negativo.",
+      "servicesOne": "Se ha creado 1 servicio.",
+      "servicesMany": "Se han creado {count} servicios.",
+      "hoursSaved": "Se ha guardado el horario de apertura.",
+      "testBooked": "Se ha creado la cita de prueba: la verás en la agenda con la etiqueta «Prueba» y se borra sola mañana si no la cobras ni la facturas.",
+      "noStaff": "La cita de prueba no se ha creado: la cuenta aún no tiene ningún profesional activo. Añade uno en Equipo y vuelve aquí.",
+      "noService": "La cita de prueba no se ha creado: el servicio elegido no está entre los servicios activos del salón.",
+      "nothingSaved": "No se ha guardado nada nuevo",
+      "readyTitle": "¡Tu salón está listo para recibir reservas!",
+      "savedTitle": "Configuración guardada",
+      "fillBusiness": "Rellena el nombre, la dirección y el teléfono para continuar.",
+      "postalCode": "El código postal tiene que tener 5 números. Si no lo sabes ahora, déjalo vacío.",
+      "contactEmail": "Escribe un email de contacto válido para el salón, o déjalo vacío."
+    },
+    "loyaltyRewards": {
+      "name": "Ponle un nombre a la recompensa.",
+      "pointsCost": "Los puntos que cuesta deben ser un número entero mayor que 0.",
+      "percent": "El porcentaje de descuento debe estar entre 1 y 100.",
+      "amount": "Indica un importe de descuento mayor que 0 (p. ej. 5,00).",
+      "service": "Elige el servicio que regala la recompensa.",
+      "product": "Elige el producto que regala la recompensa.",
+      "description": "La descripción admite como mucho 1000 caracteres.",
+      "maxRedemptions": "El límite de canjes debe ser un número entero mayor que 0.",
+      "belowUsed": "Ya se ha canjeado {count} veces: el límite no puede ser menor.",
+      "expiry": "La fecha de caducidad no es válida.",
+      "adjust": {
+        "points": "Indica cuántos puntos: un número entero mayor que 0.",
+        "tooMany": "Como mucho 1.000.000 de puntos de una vez.",
+        "reason": "Indica el motivo: queda en su historial.",
+        "reasonTooLong": "El motivo admite como mucho 300 caracteres.",
+        "overBalance": "Solo tiene {balance} puntos: no se le pueden quitar {points}."
+      }
+    },
+    "sharePage": {
+      "message": "Reserva tu cita en {name} en un minuto, a cualquier hora: {url}",
+      "emailSubject": "Reserva tu cita en {name}",
+      "emailBody": "Hola:\n\nYa puedes reservar tu cita en {name} desde el móvil, a cualquier hora:\n{url}\n\n¡Te esperamos!",
+      "formats": {
+        "posterA4": {
+          "title": "Cartel A4",
+          "description": "Para el escaparate o la puerta."
+        },
+        "posterA5": {
+          "title": "Cartel A5",
+          "description": "Para el mostrador o la recepción."
+        },
+        "cards": {
+          "title": "Tarjetas para clientas",
+          "description": "10 por hoja A4, del tamaño de una tarjeta de visita (85 × 55 mm). Para recortar y dar en caja."
+        },
+        "stickers": {
+          "title": "Pegatinas",
+          "description": "12 por hoja A4 (6 × 6 cm). Para el espejo, la caja o los productos."
+        }
+      },
+      "headlineWith": "Reserva tu cita con {name}",
+      "headlineService": "Reserva {service}",
+      "headline": "Reserva tu cita",
+      "codesOwnDomain": "Todos los códigos llevan a tu dominio propio, {where}. Los que imprimas solo funcionarán mientras mantengas ese dominio: si lo cambias o dejas de renovarlo, tendrás que imprimirlos de nuevo.",
+      "codesKiraRoom": "Todos los códigos llevan a {where}. Si más adelante activas un dominio propio, los nuevos usarán esa dirección y los ya impresos seguirán funcionando."
+    },
+    "panelAccess": {
+      "lastLogin": "Entra con {email}. Último acceso: {date}.",
+      "neverLoggedIn": "Entra con {email}. Aún no ha entrado.",
+      "revoked": "Acceso quitado: no puede entrar al panel.",
+      "owner": "Es la cuenta principal del salón.",
+      "none": "Sin acceso al panel: no puede ver ni gestionar sus citas.",
+      "passwordMin": "Al menos {min} caracteres.",
+      "passwordMismatch": "Las dos contraseñas no coinciden.",
+      "instructions1": "Ya puedes entrar al panel de KiraRoom para ver y gestionar tus citas.",
+      "instructions2": "Entra en {loginUrl} con tu email ({email}) y la contraseña que te he dado.",
+      "instructions3": "Te recomiendo activar la verificación en dos pasos en Seguridad, en el menú."
+    },
+    "readOnlyNotice": {
+      "suspendedTitle": "Tu suscripción está suspendida por un pago pendiente.",
+      "readOnlyTitle": "Tu cuenta está en modo solo lectura.",
+      "body": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.",
+      "exportUntil": "Puedes exportarlos hasta el {date}; después se anonimizan.",
+      "askPayment": "Pide a la dirección del salón que actualice el pago.",
+      "askPlan": "Pide a la dirección del salón que elija un plan.",
+      "updatePayment": "Actualizar el pago",
+      "choosePlan": "Elegir un plan"
+    },
+    "onlineBooking": {
+      "refundFailedTitle": "No se pudo devolver el pago online",
+      "refundFailed": "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
+      "refundedTitle": "Pago online devuelto",
+      "refunded": "Se han devuelto {amount} € a la clienta (puede tardar unos días en verse en su tarjeta).",
+      "stateFailed": "La clienta pagó online {what} ({amount}), pero Stripe no pudo devolvérselo. Devuélvelo desde Pagos.",
+      "onDate": " el {date}",
+      "ofAmount": " de {amount}",
+      "stateDone": "Pago online devuelto: {amount}{part} ({what}){when}. Puede tardar unos días en verse en su tarjeta.",
+      "statePending": "Devolución del pago online en curso: {amount} ({what}).",
+      "kindFull": "el servicio completo",
+      "kindDeposit": "la señal"
+    },
+    "weeklySchedule": {
+      "days": {
+        "monday": "Lunes",
+        "tuesday": "Martes",
+        "wednesday": "Miércoles",
+        "thursday": "Jueves",
+        "friday": "Viernes",
+        "saturday": "Sábado",
+        "sunday": "Domingo"
+      },
+      "noShift": "Añade al menos un tramo o marca el día como libre.",
+      "tooManyShifts": "Como máximo {max} tramos por día.",
+      "shiftTimes": "Indica la hora de inicio y la de fin de cada tramo.",
+      "endsBeforeStart": "El tramo que empieza a las {start} termina antes de empezar.",
+      "overlap": "Los tramos {first} y {second} se solapan.",
+      "noWorkingDay": "Marca al menos un día de trabajo. Si ya no trabaja aquí, desactiva al profesional."
+    },
+    "bookingPayment": {
+      "title": "Pago online",
+      "depositNote": "Este servicio pide una señal de {amount} para confirmar tu reserva; el resto lo pagas en el salón. Si ya has venido antes, puede que no haga falta.",
+      "optionalNote": "Puedes pagar ya el servicio completo, o hacerlo en el salón.",
+      "choiceDeposit": "Pagar solo la señal ({amount})",
+      "choiceFull": "Pagar el servicio completo ({amount})",
+      "choiceLater": "Pagar en el salón",
+      "holdNote": "Te guardamos el hueco {minutes} minutos mientras pagas.",
+      "payButton": "Reservar y pagar {amount}",
+      "redirecting": "Te llevamos al pago seguro…",
+      "payFailed": "No se ha podido abrir el pago. Inténtalo de nuevo."
+    },
+    "posDiscounts": {
+      "negative": "El descuento no puede ser negativo.",
+      "percentRange": "Un descuento en porcentaje va de 0 a 100.",
+      "overLine": "El descuento ({discount}) supera el importe de la línea ({base}).",
+      "overTicket": "El descuento ({discount}) supera el importe del ticket ({base}).",
+      "managersOnly": "Solo la propietaria o un encargado pueden aplicar descuentos en caja.",
+      "staffLimit": "Tu límite de descuento es del {max} % por línea. Para descontar más, pide a un encargado que lo aplique."
+    },
+    "posCart": {
+      "choose": "Elige cómo paga la clienta.",
+      "amounts": "Revisa los importes.",
+      "giftCardCode": "Escribe el código de la tarjeta regalo.",
+      "missing": "Faltan {amount} por cobrar.",
+      "exactOnly": "Con tarjeta, Bizum, transferencia o tarjeta regalo se cobra exactamente lo que falta: solo el efectivo puede ser mayor."
+    },
+    "invoiceList": {
+      "reason": "Indica el motivo de la rectificativa.",
+      "reasonTooLong": "El motivo no puede tener más de 500 caracteres.",
+      "lines": "Elige al menos una línea y cuántas unidades se devuelven.",
+      "amount": "Indica el importe a abonar, mayor que cero."
+    },
+    "clientMerge": {
+      "status": {
+        "active": "Activa",
+        "inactive": "Desactivada",
+        "blocked": "Bloqueada"
+      },
+      "rows": {
+        "name": "Nombre",
+        "email": "Email",
+        "phone": "Teléfono",
+        "taxId": "NIF / documento",
+        "status": "Estado",
+        "appointments": "Citas",
+        "since": "Clienta desde"
+      },
+      "same": "Es la misma ficha.",
+      "anonymised": "Una ficha anonimizada (RGPD) no se puede fusionar: sus datos se borraron a petición de la clienta.",
+      "keptInactive": "La ficha que se conserva está desactivada. Conserva la otra (Intercambiar) o actívala antes.",
+      "blockedLost": "La ficha que se eliminaría está bloqueada y la que se conserva no: el bloqueo se perdería. Conserva la bloqueada (Intercambiar) o desbloquéala antes."
+    },
+    "giftCards": {
+      "status": {
+        "active": "Activa",
+        "inactive": "Inactiva",
+        "expired": "Caducada",
+        "spent": "Agotada"
+      },
+      "movement": {
+        "created": "Emitida",
+        "applied": "Canje",
+        "refunded": "Devolución",
+        "expired": "Caducada"
+      },
+      "addOn": "Disponible como complemento.",
+      "includedFrom": "Incluidas desde el plan {plan} ({price} €/mes).",
+      "emailed": "Enviada por email a {email}.",
+      "emailFailed": "No se pudo enviar el email. Comparte el código con la persona que la recibe."
+    },
+    "trialGrace": {
+      "dayAtTime": "{day} a las {time}",
+      "owner": "Tu prueba terminó el {ended}. Elige un plan antes del {deadline} para seguir sin cortes: después tu cuenta pasará a modo lectura y tu página dejará de aceptar reservas.",
+      "choosePlan": "Elegir plan",
+      "admin": "La prueba del salón terminó el {ended}. Hay que elegir un plan antes del {deadline} para seguir sin cortes: después la cuenta pasará a modo lectura y la página dejará de aceptar reservas. Pide a la dirección del salón que elija un plan."
+    },
+    "copilotApproval": {
+      "validUntil": "(válido hasta el {day})",
+      "code": "Código: {code}{until}",
+      "status": {
+        "executed": "Hechas",
+        "approved": "En curso",
+        "rejected": "Canceladas o sin permiso",
+        "expired": "Caducadas",
+        "pending": "Pendientes"
+      }
+    }
   }
 }

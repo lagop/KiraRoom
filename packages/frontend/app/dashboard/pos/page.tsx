@@ -188,15 +188,15 @@ export default function POSPage() {
     for (let i = 0; i < cart.length; i++) {
       const d = cart[i].discount;
       if (d) {
-        const problem = discountProblem(d, ticket.lines[i].grossCents, "la línea");
+        const problem = discountProblem(d, ticket.lines[i].grossCents, "la línea", t);
         if (problem) return `${cart[i].name}: ${problem}`;
       }
     }
     if (orderDiscount) {
-      const problem = discountProblem(orderDiscount, ticket.orderBaseCents, "el ticket");
+      const problem = discountProblem(orderDiscount, ticket.orderBaseCents, "el ticket", t);
       if (problem) return problem;
     }
-    return isAdmin ? null : staffLimitProblem(ticketLines, orderDiscount, maxStaffDiscount);
+    return isAdmin ? null : staffLimitProblem(ticketLines, orderDiscount, maxStaffDiscount, t);
   };
   const issue = discountIssue();
 
@@ -299,7 +299,7 @@ export default function POSPage() {
   const tenders = tendersOfRows(tenderRows, dueCents);
   // Cash needs the drawer open; card, Bizum and the rest do not (lib/cash-session.ts).
   const drawerIssueKey = empty ? null : drawerProblem(tenders, drawerOpen);
-  const tenderIssue = empty ? null : tenderProblem(tenders, dueCents) ?? (drawerIssueKey ? t(drawerIssueKey) : null);
+  const tenderIssue = empty ? null : tenderProblem(tenders, dueCents, t) ?? (drawerIssueKey ? t(drawerIssueKey) : null);
   const invoiceProblem = quoteFresh ? quote!.invoice.problem ?? null : null;
 
   // The sale's id: the same while the same ticket is retried, a new one

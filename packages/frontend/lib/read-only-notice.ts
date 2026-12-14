@@ -3,6 +3,9 @@
  * plan, subscription cancelled or suspended), or null when it says nothing.
  * Pure, so the rule is tested without React: see ReadOnlyBanner.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 export interface ReadOnlyNotice {
   title: string;
   body: string;
@@ -15,13 +18,16 @@ export function canManageBilling(role: string | null | undefined): boolean {
   return role === "owner" || role === "saas_owner";
 }
 
-export function readOnlyNotice(ctx: {
-  confirmed: boolean;
-  subscriptionStatus: string;
-  readOnlyUntil: string | null;
-  /** Defaults to true. Admins and staff are told to ask the owner instead. */
-  canManageBilling?: boolean;
-}): ReadOnlyNotice | null {
+export function readOnlyNotice(
+  ctx: {
+    confirmed: boolean;
+    subscriptionStatus: string;
+    readOnlyUntil: string | null;
+    /** Defaults to true. Admins and staff are told to ask the owner instead. */
+    canManageBilling?: boolean;
+  },
+  t: Translate = es,
+): ReadOnlyNotice | null {
   // Before the server answers, the status is the token's fallback
   // ("cancelled"): a paying salon must never see the notice flash.
   if (!ctx.confirmed) return null;
@@ -30,23 +36,18 @@ export function readOnlyNotice(ctx: {
 
   const suspended = status === "suspended";
   const until = ctx.readOnlyUntil
-    ? new Date(ctx.readOnlyUntil).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
+    ? new Date(ctx.readOnlyUntil).toLocaleDateString(t("libTexts.locale"), { day: "numeric", month: "long", year: "numeric" })
     : null;
 
+  const k = (key: string, params?: Record<string, unknown>) => t(`libTexts.readOnlyNotice.${key}`, params);
   const owner = ctx.canManageBilling ?? true;
   return {
-    title: suspended
-      ? "Tu suscripción está suspendida por un pago pendiente."
-      : "Tu cuenta está en modo solo lectura.",
+    title: suspended ? k("suspendedTitle") : k("readOnlyTitle"),
     body:
-      "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas." +
+      k("body") +
       // The same period as the terms and the emails (audit 7 D7).
-      (until ? ` Puedes exportarlos hasta el ${until}; después se anonimizan.` : "") +
-      (owner
-        ? ""
-        : suspended
-          ? " Pide a la dirección del salón que actualice el pago."
-          : " Pide a la dirección del salón que elija un plan."),
-    cta: owner ? (suspended ? "Actualizar el pago" : "Elegir un plan") : null,
+      (until ? " " + k("exportUntil", { date: until }) : "") +
+      (owner ? "" : " " + (suspended ? k("askPayment") : k("askPlan"))),
+    cta: owner ? (suspended ? k("updatePayment") : k("choosePlan")) : null,
   };
 }

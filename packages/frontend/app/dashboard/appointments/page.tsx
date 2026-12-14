@@ -269,7 +269,7 @@ function AppointmentsPageContent() {
       // Cancel, complete and no-show go to their own routes, which send the
       // notices, tell the wait-list and issue the invoice.
       const result = await sendStatusChange(apiClient, id, newStatus, reason, opts);
-      const refundNotice = onlineRefundNotice(result);
+      const refundNotice = onlineRefundNotice(result, t);
       if (refundNotice) toast(refundNotice);
       setAppointments((prev) =>
         prev.map((apt) =>

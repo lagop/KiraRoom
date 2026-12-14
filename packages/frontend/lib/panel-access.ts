@@ -3,6 +3,9 @@
  * it (backend: AdminProfessionalsService.grantPanelAccess). Pure, tested in
  * panel-access.spec.ts.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 export type PanelAccess =
   | { status: "none" }
   | { status: "owner"; email: string }
@@ -11,36 +14,39 @@ export type PanelAccess =
 /** Same minimum as signing in. */
 export const MIN_PASSWORD = 8;
 
-export function panelAccessText(access: PanelAccess | undefined): string {
+export function panelAccessText(access: PanelAccess | undefined, t: Translate = es): string {
   switch (access?.status) {
     case "active":
       return access.lastLoginAt
-        ? `Entra con ${access.email}. Último acceso: ${new Date(access.lastLoginAt).toLocaleDateString("es-ES", {
-            day: "numeric",
-            month: "short",
-          })}.`
-        : `Entra con ${access.email}. Aún no ha entrado.`;
+        ? t("libTexts.panelAccess.lastLogin", {
+            email: access.email,
+            date: new Date(access.lastLoginAt).toLocaleDateString(t("libTexts.locale"), {
+              day: "numeric",
+              month: "short",
+            }),
+          })
+        : t("libTexts.panelAccess.neverLoggedIn", { email: access.email });
     case "revoked":
-      return "Acceso quitado: no puede entrar al panel.";
+      return t("libTexts.panelAccess.revoked");
     case "owner":
-      return "Es la cuenta principal del salón.";
+      return t("libTexts.panelAccess.owner");
     default:
-      return "Sin acceso al panel: no puede ver ni gestionar sus citas.";
+      return t("libTexts.panelAccess.none");
   }
 }
 
 /** Why the first password cannot be used yet, or null. */
-export function passwordProblem(password: string, confirm: string): string | null {
-  if (password.length < MIN_PASSWORD) return `Al menos ${MIN_PASSWORD} caracteres.`;
-  if (password !== confirm) return "Las dos contraseñas no coinciden.";
+export function passwordProblem(password: string, confirm: string, t: Translate = es): string | null {
+  if (password.length < MIN_PASSWORD) return t("libTexts.panelAccess.passwordMin", { min: MIN_PASSWORD });
+  if (password !== confirm) return t("libTexts.panelAccess.passwordMismatch");
   return null;
 }
 
 /** What the professional is told, so the owner can pass it on. */
-export function accessInstructions(email: string, loginUrl: string): string {
+export function accessInstructions(email: string, loginUrl: string, t: Translate = es): string {
   return [
-    "Ya puedes entrar al panel de KiraRoom para ver y gestionar tus citas.",
-    `Entra en ${loginUrl} con tu email (${email}) y la contraseña que te he dado.`,
-    "Te recomiendo activar la verificación en dos pasos en Seguridad, en el menú.",
+    t("libTexts.panelAccess.instructions1"),
+    t("libTexts.panelAccess.instructions2", { loginUrl, email }),
+    t("libTexts.panelAccess.instructions3"),
   ].join("\n");
 }

@@ -110,7 +110,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
 
   const look = LOOK[state];
   const Icon = look.icon;
-  const lines = state === "done" || state === "failed" ? approvalResultLines(result) : [];
+  const lines = state === "done" || state === "failed" ? approvalResultLines(result, t) : [];
   const title = state === "done" ? actionLabel(t, toolName, "done", result) : t(look.titleKey);
 
   return (

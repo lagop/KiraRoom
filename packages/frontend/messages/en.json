@@ -6520,5 +6520,411 @@
   "confirmDialog": {
     "confirm": "Confirm",
     "cancel": "Cancel"
+  },
+  "libTexts": {
+    "locale": "en-GB",
+    "emailCampaigns": {
+      "status": {
+        "draft": "Draft",
+        "active": "Active",
+        "scheduled": "Scheduled",
+        "sending": "Sending",
+        "sent": "Sent",
+        "cancelled": "Cancelled",
+        "failed": "Failed"
+      },
+      "paused": "Paused",
+      "noneLeft": "You have no marketing emails left this month",
+      "oneLeft": "You have 1 email left this month",
+      "manyLeft": "You have {count} emails left this month",
+      "quotaTitle": "Marketing emails for {month}: {sent} of {cap}",
+      "quotaPack": "Includes {count} from your email pack, which never expire and are used once the month's run out.",
+      "quotaNeverPaid": "Until you pay your first fee, the limit is {cap} a month; once your subscription is active you get your plan's.",
+      "quotaResets": "On {day} you're back to {cap}.",
+      "packOffer": "Pack of {count} emails for {price}",
+      "onlyLeft": "You only have {count} left this month",
+      "orBuyPack": ", or sooner if you buy an email pack",
+      "warning": "{left}: what fits will be sent, the campaign will pause and the rest will go out on its own on {day}{bono}.",
+      "exclusion": {
+        "no_visit": "No visits",
+        "refused": "No promotions",
+        "suppressed": "Unsubscribed or bounced",
+        "no_email": "No email",
+        "inactive": "Inactive"
+      },
+      "excludedWhy": {
+        "no_visit_one": "has never come in (no completed visits)",
+        "no_visit_other": "have never come in (no completed visits)",
+        "refused_one": "doesn't want promotions",
+        "refused_other": "don't want promotions",
+        "suppressed_one": "unsubscribed, bounced or marked an email as spam",
+        "suppressed_other": "unsubscribed, bounced or marked an email as spam",
+        "no_email_one": "has no email",
+        "no_email_other": "have no email",
+        "inactive_one": "is inactive",
+        "inactive_other": "are inactive"
+      },
+      "excludedOne": "1 client can't receive campaigns",
+      "excludedMany": "{count} clients can't receive campaigns",
+      "confirmSendAll": "Every client with an email who has come in at least once, accepts promotions and hasn't unsubscribed will be added as a recipient, and sending starts now. Emails go out a few at a time; you can follow progress on the card.",
+      "confirmWhoOne": "the recipient already added",
+      "confirmWhoMany": "the {count} recipients already added",
+      "confirmSend": "Sending to {who} starts now. Anyone who can no longer receive it (unsubscribed or no longer a client) is skipped. Emails go out a few at a time; you can follow progress on the card.",
+      "sentSoFar": "Sent {sent} of {total}. {error}",
+      "sending": "Sending: {sent} of {total}",
+      "sendingFailed": ", {count} failed",
+      "failedOne": "email could not be sent",
+      "failedMany": "emails could not be sent",
+      "genericError": "Something went wrong. Please try again.",
+      "planBlocked": "Your plan doesn't include this feature. You can change plans in Billing."
+    },
+    "reviews": {
+      "reasons": {
+        "offensive": "Insults or offensive content",
+        "personal_data": "Personal data",
+        "off_topic": "Not about the service",
+        "spam": "Spam or duplicate"
+      },
+      "publicRules": "Only clients with a completed appointment can leave a review. We publish every review, positive and negative, except those that break these rules. The average counts every rating except those removed under these rules.",
+      "byWhatsAppOrEmail": "by WhatsApp or email",
+      "byEmail": "by email",
+      "headlineOn": "After every appointment, KiraRoom asks the client for a review {by}. You moderate what comes in; approved reviews appear on your booking page.",
+      "headlineOff": "Turn on requests and, after every appointment, KiraRoom will ask the client for a review {by}. You moderate what comes in; approved reviews appear on your booking page.",
+      "headlineNoAddOn": "Your clients' reviews, and how they appear on your booking page. With the «Reviews after the appointment» add-on, KiraRoom asks for a review after every appointment, by WhatsApp or email.",
+      "who": "clients who asked for their appointment notices by WhatsApp",
+      "meanwhile": "Until then, every request goes by email.",
+      "wa": {
+        "notConnected": "Not connected",
+        "notConnectedDetail": "Connect your salon's WhatsApp to ask {who} for a review by WhatsApp. {meanwhile}",
+        "notSubmitted": "Template not submitted",
+        "notSubmittedDetail": "To write by WhatsApp to {who}, Meta has to approve the message (a utility template, like the reminder's). Submit it and Meta will review it, usually within a few hours. {meanwhile}",
+        "pending": "Template under review",
+        "pendingDetail": "Meta is reviewing the template, usually within a few hours. {meanwhile}",
+        "approved": "Active",
+        "approvedDetail": "Template approved by Meta: {who} get the request by WhatsApp; everyone else, by email. If a WhatsApp can't be delivered, it goes by email.",
+        "rejected": "Template rejected",
+        "rejectedDetail": "Meta rejected the template, so no reviews are requested by WhatsApp. Every request goes by email.",
+        "paused": "Template paused",
+        "disabled": "Template disabled",
+        "pausedDetail": "Meta has paused the template. {meanwhile}",
+        "disabledDetail": "Meta has disabled the template. {meanwhile}",
+        "unknown": "No data from Meta",
+        "unknownDetail": "We couldn't check the template's status with Meta. Look again later; if it isn't approved, requests go by email.",
+        "other": "Template: {status}"
+      },
+      "anonymised": "Client anonymised: only their rating counts, with no name or comment.",
+      "declined": "They didn't allow it on your website: their rating counts in the average, with no name or comment.",
+      "notShown": "Not shown and not counted in the average.",
+      "legacyRejected": "Rejected before there were reasons: no reason (earlier). Review it: approve it or choose a reason.",
+      "byName": " by {name}",
+      "automatically": " automatically",
+      "approvedLine": "Approved{who} on {when}",
+      "rejectedLine": "Rejected{who} on {when}"
+    },
+    "whatsappCampaign": {
+      "sendingWindow": "Between 9:00 and 21:00 (salon time). Nothing is sent on Sundays.",
+      "planNotice": "WhatsApp campaigns are included in the Pro and Empresa plans. Your current plan doesn't include them: you can see your past campaigns, but not create, send or resume any.",
+      "rejected": "Rejected by Meta",
+      "rejectedDetail": "Reason: {reason}. Change the text and submit it for review again.",
+      "draft": "Draft",
+      "inReview": "In Meta review",
+      "inReviewDetail": "Meta usually reviews it within a few hours. It will be sent as soon as it's approved.",
+      "inReviewDetailAt": "Meta usually reviews it within a few hours. It will be sent as soon as it's approved and the scheduled time ({date}) arrives.",
+      "scheduled": "Scheduled",
+      "scheduledDetail": "It will be sent on {date}.",
+      "approved": "Approved",
+      "approvedDetail": "It starts sending in a minute.",
+      "sending": "Sending",
+      "sendingDetail": "To {count} clients.",
+      "paused": "Paused",
+      "pausedDetail": "Paused: {error}",
+      "pausedFallback": "Meta has stopped accepting this campaign's messages.",
+      "noRecipients": "No recipients",
+      "failedOne": "{failed} of {total} could not be sent.",
+      "failedMany": "{failed} of {total} could not be sent.",
+      "sentWithErrors": "Sent with errors",
+      "sent": "Sent",
+      "notSent": "Not sent",
+      "cancelled": "Cancelled",
+      "reason": {
+        "category": "Meta didn't accept it in that category",
+        "abusive": "Meta considers the content inappropriate",
+        "format": "the text format isn't valid",
+        "scam": "Meta considered it misleading",
+        "none": "Meta gave no reason"
+      },
+      "body": {
+        "nameTwice": "Use {{nombre}} only once.",
+        "onlyName": "The only marker allowed is {{nombre}}.",
+        "nameAtEdge": "The message can't start or end with {{nombre}}.",
+        "tooLong": "{max} characters at most (you have {length}).",
+        "blankLines": "Leave at most one blank line in a row."
+      },
+      "stats": {
+        "recipients": "{count} recipients",
+        "sent": "{count} sent",
+        "delivered": "{count} delivered",
+        "read": "{count} read",
+        "failed": "{count} failed",
+        "optedOut": "{count} opted out",
+        "pending": "{count} pending"
+      }
+    },
+    "timeOff": {
+      "kinds": {
+        "vacation": "Holiday",
+        "day_off": "Day off",
+        "sick_leave": "Sick leave",
+        "closure": "Closure",
+        "other": "Absence"
+      },
+      "status": {
+        "approved": "Approved",
+        "pending": "Pending",
+        "rejected": "Rejected"
+      },
+      "onlyLocation": "Only {location}",
+      "aLocation": "one location",
+      "allLocations": "All locations",
+      "approvedOf": "{name}'s absence approved",
+      "approved": "Absence approved",
+      "approvedNone": "No appointments will be offered in that time any more.",
+      "approvedOne": "Remember to move or notify the appointment that overlaps.",
+      "approvedMany": "Remember to move or notify the {count} appointments that overlap.",
+      "months": {
+        "m01": "Jan",
+        "m02": "Feb",
+        "m03": "Mar",
+        "m04": "Apr",
+        "m05": "May",
+        "m06": "Jun",
+        "m07": "Jul",
+        "m08": "Aug",
+        "m09": "Sep",
+        "m10": "Oct",
+        "m11": "Nov",
+        "m12": "Dec"
+      },
+      "allDay": "All day",
+      "eachDay": "{hours} each day",
+      "salonClosedNote": "Salon closed — {note}",
+      "salonClosed": "Salon closed",
+      "form": {
+        "dates": "Choose the dates.",
+        "endBeforeStart": "The end date can't be before the start date.",
+        "tooLong": "An absence can last {max} days at most.",
+        "times": "Enter the start and end times.",
+        "endTimeBeforeStart": "The end time has to be after the start time.",
+        "noteTooLong": "The note can be 200 characters at most."
+      },
+      "conflictOneAbsence": "This appointment overlaps the absence",
+      "conflictManyAbsence": "These {count} appointments overlap the absence",
+      "conflictOneClosure": "This appointment overlaps the closure",
+      "conflictManyClosure": "These {count} appointments overlap the closure"
+    },
+    "onboardingWizard": {
+      "durationTooShort": "«{name}»: the duration has to be at least 5 minutes.",
+      "durationTooLong": "«{name}»: the duration can't be more than 24 hours.",
+      "negativePrice": "«{name}»: the price can't be negative.",
+      "servicesOne": "1 service was created.",
+      "servicesMany": "{count} services were created.",
+      "hoursSaved": "Your opening hours were saved.",
+      "testBooked": "The test appointment was created: you'll see it in the calendar tagged «Test», and it deletes itself tomorrow unless you charge or invoice it.",
+      "noStaff": "The test appointment wasn't created: the account has no active professional yet. Add one in Team and come back here.",
+      "noService": "The test appointment wasn't created: the chosen service isn't one of the salon's active services.",
+      "nothingSaved": "Nothing new was saved",
+      "readyTitle": "Your salon is ready to take bookings!",
+      "savedTitle": "Settings saved",
+      "fillBusiness": "Fill in the name, address and phone to continue.",
+      "postalCode": "The postcode has to be 5 digits. If you don't know it now, leave it empty.",
+      "contactEmail": "Enter a valid contact email for the salon, or leave it empty."
+    },
+    "loyaltyRewards": {
+      "name": "Give the reward a name.",
+      "pointsCost": "The points it costs must be a whole number above 0.",
+      "percent": "The discount percentage must be between 1 and 100.",
+      "amount": "Enter a discount amount above 0 (e.g. 5.00).",
+      "service": "Choose the service the reward gives away.",
+      "product": "Choose the product the reward gives away.",
+      "description": "The description can be 1000 characters at most.",
+      "maxRedemptions": "The redemption limit must be a whole number above 0.",
+      "belowUsed": "It has already been redeemed {count} times: the limit can't be lower.",
+      "expiry": "The expiry date isn't valid.",
+      "adjust": {
+        "points": "Enter how many points: a whole number above 0.",
+        "tooMany": "1,000,000 points at most in one go.",
+        "reason": "Enter the reason: it stays in their history.",
+        "reasonTooLong": "The reason can be 300 characters at most.",
+        "overBalance": "They only have {balance} points: {points} can't be taken off."
+      }
+    },
+    "sharePage": {
+      "message": "Book your appointment at {name} in a minute, any time: {url}",
+      "emailSubject": "Book your appointment at {name}",
+      "emailBody": "Hello,\n\nYou can now book your appointment at {name} from your phone, any time:\n{url}\n\nSee you soon!",
+      "formats": {
+        "posterA4": {
+          "title": "A4 poster",
+          "description": "For the shop window or the door."
+        },
+        "posterA5": {
+          "title": "A5 poster",
+          "description": "For the counter or reception."
+        },
+        "cards": {
+          "title": "Cards for clients",
+          "description": "10 per A4 sheet, business-card size (85 × 55 mm). Cut them out and hand them over at the till."
+        },
+        "stickers": {
+          "title": "Stickers",
+          "description": "12 per A4 sheet (6 × 6 cm). For the mirror, the till or the products."
+        }
+      },
+      "headlineWith": "Book your appointment with {name}",
+      "headlineService": "Book {service}",
+      "headline": "Book your appointment",
+      "codesOwnDomain": "All codes lead to your own domain, {where}. The ones you print only work while you keep that domain: if you change it or stop renewing it, you'll have to print them again.",
+      "codesKiraRoom": "All codes lead to {where}. If you later switch on your own domain, new codes will use that address and the ones already printed will keep working."
+    },
+    "panelAccess": {
+      "lastLogin": "Signs in with {email}. Last sign-in: {date}.",
+      "neverLoggedIn": "Signs in with {email}. Hasn't signed in yet.",
+      "revoked": "Access removed: can't sign in to the panel.",
+      "owner": "This is the salon's main account.",
+      "none": "No panel access: can't see or manage their appointments.",
+      "passwordMin": "At least {min} characters.",
+      "passwordMismatch": "The two passwords don't match.",
+      "instructions1": "You can now sign in to the KiraRoom panel to see and manage your appointments.",
+      "instructions2": "Go to {loginUrl} with your email ({email}) and the password I gave you.",
+      "instructions3": "I recommend turning on two-step verification in Security, in the menu."
+    },
+    "readOnlyNotice": {
+      "suspendedTitle": "Your subscription is suspended because of a pending payment.",
+      "readOnlyTitle": "Your account is in read-only mode.",
+      "body": "You can view and export your data, but not create or change appointments, clients or services, and your page doesn't accept bookings.",
+      "exportUntil": "You can export it until {date}; after that it is anonymised.",
+      "askPayment": "Ask the salon's management to update the payment.",
+      "askPlan": "Ask the salon's management to choose a plan.",
+      "updatePayment": "Update payment",
+      "choosePlan": "Choose a plan"
+    },
+    "onlineBooking": {
+      "refundFailedTitle": "The online payment couldn't be refunded",
+      "refundFailed": "The appointment was cancelled, but Stripe couldn't refund the client. Refund it by hand from Payments.",
+      "refundedTitle": "Online payment refunded",
+      "refunded": "{amount} € was refunded to the client (it can take a few days to show on their card).",
+      "stateFailed": "The client paid {what} online ({amount}), but Stripe couldn't refund it. Refund it from Payments.",
+      "onDate": " on {date}",
+      "ofAmount": " of {amount}",
+      "stateDone": "Online payment refunded: {amount}{part} ({what}){when}. It can take a few days to show on their card.",
+      "statePending": "Online payment refund in progress: {amount} ({what}).",
+      "kindFull": "the full service",
+      "kindDeposit": "the deposit"
+    },
+    "weeklySchedule": {
+      "days": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      },
+      "noShift": "Add at least one shift or mark the day as off.",
+      "tooManyShifts": "{max} shifts per day at most.",
+      "shiftTimes": "Enter the start and end time of every shift.",
+      "endsBeforeStart": "The shift starting at {start} ends before it starts.",
+      "overlap": "The shifts {first} and {second} overlap.",
+      "noWorkingDay": "Mark at least one working day. If they no longer work here, deactivate the professional."
+    },
+    "bookingPayment": {
+      "title": "Online payment",
+      "depositNote": "This service asks for a deposit of {amount} to confirm your booking; you pay the rest at the salon. If you've been before, you may not need to.",
+      "optionalNote": "You can pay for the full service now, or at the salon.",
+      "choiceDeposit": "Pay just the deposit ({amount})",
+      "choiceFull": "Pay for the full service ({amount})",
+      "choiceLater": "Pay at the salon",
+      "holdNote": "We'll hold the slot for {minutes} minutes while you pay.",
+      "payButton": "Book and pay {amount}",
+      "redirecting": "Taking you to secure payment…",
+      "payFailed": "The payment couldn't be opened. Please try again."
+    },
+    "posDiscounts": {
+      "negative": "The discount can't be negative.",
+      "percentRange": "A percentage discount goes from 0 to 100.",
+      "overLine": "The discount ({discount}) is more than the line's amount ({base}).",
+      "overTicket": "The discount ({discount}) is more than the ticket's amount ({base}).",
+      "managersOnly": "Only the owner or a manager can apply discounts at the till.",
+      "staffLimit": "Your discount limit is {max} % per line. To discount more, ask a manager to apply it."
+    },
+    "posCart": {
+      "choose": "Choose how the client pays.",
+      "amounts": "Check the amounts.",
+      "giftCardCode": "Enter the gift card code.",
+      "missing": "{amount} still to charge.",
+      "exactOnly": "By card, Bizum, bank transfer or gift card you charge exactly what is left: only cash can be more."
+    },
+    "invoiceList": {
+      "reason": "Enter the reason for the corrective invoice.",
+      "reasonTooLong": "The reason can't be longer than 500 characters.",
+      "lines": "Choose at least one line and how many units are returned.",
+      "amount": "Enter the amount to credit, above zero."
+    },
+    "clientMerge": {
+      "status": {
+        "active": "Active",
+        "inactive": "Deactivated",
+        "blocked": "Blocked"
+      },
+      "rows": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "taxId": "Tax ID / document",
+        "status": "Status",
+        "appointments": "Appointments",
+        "since": "Client since"
+      },
+      "same": "It's the same record.",
+      "anonymised": "An anonymised record (GDPR) can't be merged: its data was erased at the client's request.",
+      "keptInactive": "The record being kept is deactivated. Keep the other one (Swap) or activate it first.",
+      "blockedLost": "The record that would be deleted is blocked and the one being kept isn't: the block would be lost. Keep the blocked one (Swap) or unblock it first."
+    },
+    "giftCards": {
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "expired": "Expired",
+        "spent": "Used up"
+      },
+      "movement": {
+        "created": "Issued",
+        "applied": "Redeemed",
+        "refunded": "Refund",
+        "expired": "Expired"
+      },
+      "addOn": "Available as an add-on.",
+      "includedFrom": "Included from the {plan} plan ({price} €/month).",
+      "emailed": "Sent by email to {email}.",
+      "emailFailed": "The email couldn't be sent. Share the code with the person receiving it."
+    },
+    "trialGrace": {
+      "dayAtTime": "{day} at {time}",
+      "owner": "Your trial ended on {ended}. Choose a plan before {deadline} to carry on without interruption: after that your account goes read-only and your page stops taking bookings.",
+      "choosePlan": "Choose a plan",
+      "admin": "The salon's trial ended on {ended}. A plan has to be chosen before {deadline} to carry on without interruption: after that the account goes read-only and the page stops taking bookings. Ask the salon's management to choose a plan."
+    },
+    "copilotApproval": {
+      "validUntil": "(valid until {day})",
+      "code": "Code: {code}{until}",
+      "status": {
+        "executed": "Done",
+        "approved": "In progress",
+        "rejected": "Cancelled or not allowed",
+        "expired": "Expired",
+        "pending": "Pending"
+      }
+    }
   }
 }

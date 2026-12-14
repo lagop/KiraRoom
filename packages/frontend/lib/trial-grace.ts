@@ -10,6 +10,9 @@
  * so lib/trial-grace.spec.ts can run it.
  */
 import { inTrialGrace, trialAccessUntil } from "@kira/shared";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 const FALLBACK_ZONE = "Europe/Madrid";
 
@@ -32,8 +35,9 @@ export interface TrialGraceNotice {
 }
 
 /** "10 de diciembre" on the salon's calendar (Madrid when unknown or invalid). */
-export function salonDayEs(instant: Date, timeZone: string | null | undefined): string {
-  const format = (zone: string) => instant.toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: zone });
+export function salonDayEs(instant: Date, timeZone: string | null | undefined, t: Translate = es): string {
+  const format = (zone: string) =>
+    instant.toLocaleDateString(t("libTexts.locale"), { day: "numeric", month: "long", timeZone: zone });
   try {
     return format(timeZone || FALLBACK_ZONE);
   } catch {
@@ -42,9 +46,12 @@ export function salonDayEs(instant: Date, timeZone: string | null | undefined): 
 }
 
 /** "13 de diciembre a las 15:32" on the salon's calendar (Madrid when unknown or invalid). */
-export function salonDayTimeEs(instant: Date, timeZone: string | null | undefined): string {
+export function salonDayTimeEs(instant: Date, timeZone: string | null | undefined, t: Translate = es): string {
   const format = (zone: string) =>
-    `${salonDayEs(instant, zone)} a las ${instant.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: zone })}`;
+    t("libTexts.trialGrace.dayAtTime", {
+      day: salonDayEs(instant, zone, t),
+      time: instant.toLocaleTimeString(t("libTexts.locale"), { hour: "2-digit", minute: "2-digit", timeZone: zone }),
+    });
   try {
     return format(timeZone || FALLBACK_ZONE);
   } catch {
@@ -60,7 +67,7 @@ function audience(role: string | null | undefined): "owner" | "admin" | null {
 }
 
 /** The banner, or null when the salon is not in the margin (or the viewer is staff). */
-export function trialGraceNotice(input: TrialGraceInput): TrialGraceNotice | null {
+export function trialGraceNotice(input: TrialGraceInput, t: Translate = es): TrialGraceNotice | null {
   const who = audience(input.role);
   if (!who) return null;
   // Before the server answers, the status is the token's fallback: no flash.
@@ -69,21 +76,16 @@ export function trialGraceNotice(input: TrialGraceInput): TrialGraceNotice | nul
   const until = trialAccessUntil(input.trialEnd);
   if (!input.trialEnd || !until) return null;
 
-  const ended = salonDayEs(new Date(input.trialEnd), input.timezone);
-  const deadline = salonDayTimeEs(until, input.timezone);
+  const ended = salonDayEs(new Date(input.trialEnd), input.timezone, t);
+  const deadline = salonDayTimeEs(until, input.timezone, t);
   if (who === "owner") {
     return {
-      text:
-        `Tu prueba terminó el ${ended}. Elige un plan antes del ${deadline} para seguir sin cortes: ` +
-        "después tu cuenta pasará a modo lectura y tu página dejará de aceptar reservas.",
-      cta: "Elegir plan",
+      text: t("libTexts.trialGrace.owner", { ended, deadline }),
+      cta: t("libTexts.trialGrace.choosePlan"),
     };
   }
   return {
-    text:
-      `La prueba del salón terminó el ${ended}. Hay que elegir un plan antes del ${deadline} para seguir sin cortes: ` +
-      "después la cuenta pasará a modo lectura y la página dejará de aceptar reservas. " +
-      "Pide a la dirección del salón que elija un plan.",
+    text: t("libTexts.trialGrace.admin", { ended, deadline }),
     cta: null,
   };
 }

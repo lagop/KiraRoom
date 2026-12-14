@@ -12,6 +12,9 @@
  *     when redeemed); "otro regalo" (voucher) is described in words.
  */
 import type { LoyaltyReward, LoyaltyRewardInput } from "./api";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export type RewardType = LoyaltyRewardInput["type"];
 export type DiscountKind = "percent" | "amount";
@@ -97,12 +100,15 @@ export function centsOf(euros: string): number {
 export function rewardPayload(
   f: RewardForm,
   usedTimes = 0,
+  t: Translate = es,
 ): { ok: true; body: LoyaltyRewardInput } | { ok: false; error: string } {
+  const no = (key: string, params?: Record<string, unknown>) =>
+    ({ ok: false, error: t(`libTexts.loyaltyRewards.${key}`, params) }) as const;
   const name = f.name.trim();
-  if (!name) return { ok: false, error: "Ponle un nombre a la recompensa." };
+  if (!name) return no("name");
   const pointsCost = Number(f.pointsCost);
   if (!Number.isInteger(pointsCost) || pointsCost < 1) {
-    return { ok: false, error: "Los puntos que cuesta deben ser un número entero mayor que 0." };
+    return no("pointsCost");
   }
 
   let discountPercent: number | null = null;
@@ -111,31 +117,31 @@ export function rewardPayload(
     if (f.discountKind === "percent") {
       const p = Number(f.percent);
       if (!Number.isInteger(p) || p < 1 || p > 100) {
-        return { ok: false, error: "El porcentaje de descuento debe estar entre 1 y 100." };
+        return no("percent");
       }
       discountPercent = p;
     } else {
       const c = centsOf(f.euros);
-      if (!(c > 0)) return { ok: false, error: "Indica un importe de descuento mayor que 0 (p. ej. 5,00)." };
+      if (!(c > 0)) return no("amount");
       discountAmount = c;
     }
   }
   if (f.type === "free_service" && !f.freeServiceId) {
-    return { ok: false, error: "Elige el servicio que regala la recompensa." };
+    return no("service");
   }
   if (f.type === "product" && !f.productId) {
-    return { ok: false, error: "Elige el producto que regala la recompensa." };
+    return no("product");
   }
   const description = f.description.trim();
   if (description.length > 1000) {
-    return { ok: false, error: "La descripción admite como mucho 1000 caracteres." };
+    return no("description");
   }
 
   let maxRedemptions: number | null = null;
   if (f.maxRedemptions.trim()) {
     const m = Number(f.maxRedemptions);
-    if (!Number.isInteger(m) || m < 1) return { ok: false, error: "El límite de canjes debe ser un número entero mayor que 0." };
-    if (m < usedTimes) return { ok: false, error: `Ya se ha canjeado ${usedTimes} veces: el límite no puede ser menor.` };
+    if (!Number.isInteger(m) || m < 1) return no("maxRedemptions");
+    if (m < usedTimes) return no("belowUsed", { count: usedTimes });
     maxRedemptions = m;
   }
 
@@ -144,7 +150,7 @@ export function rewardPayload(
     const [y, mo, d] = f.expiresOn.split("-").map(Number);
     // The whole day counts: it expires at its end.
     const end = new Date(y, (mo ?? 1) - 1, d ?? 1, 23, 59, 59, 999);
-    if (Number.isNaN(end.getTime())) return { ok: false, error: "La fecha de caducidad no es válida." };
+    if (Number.isNaN(end.getTime())) return no("expiry");
     expiresAt = end.toISOString();
   }
 
@@ -173,13 +179,16 @@ export function adjustmentOf(
   sign: "add" | "take",
   reason: string,
   balance: number,
+  t: Translate = es,
 ): { ok: true; points: number; reason: string } | { ok: false; error: string } {
+  const no = (key: string, params?: Record<string, unknown>) =>
+    ({ ok: false, error: t(`libTexts.loyaltyRewards.adjust.${key}`, params) }) as const;
   const n = Number(amount.trim());
-  if (!Number.isInteger(n) || n < 1) return { ok: false, error: "Indica cuántos puntos: un número entero mayor que 0." };
-  if (n > 1_000_000) return { ok: false, error: "Como mucho 1.000.000 de puntos de una vez." };
+  if (!Number.isInteger(n) || n < 1) return no("points");
+  if (n > 1_000_000) return no("tooMany");
   const why = reason.trim();
-  if (!why) return { ok: false, error: "Indica el motivo: queda en su historial." };
-  if (why.length > 300) return { ok: false, error: "El motivo admite como mucho 300 caracteres." };
-  if (sign === "take" && n > balance) return { ok: false, error: `Solo tiene ${balance} puntos: no se le pueden quitar ${n}.` };
+  if (!why) return no("reason");
+  if (why.length > 300) return no("reasonTooLong");
+  if (sign === "take" && n > balance) return no("overBalance", { balance, points: n });
   return { ok: true, points: sign === "add" ? n : -n, reason: why };
 }

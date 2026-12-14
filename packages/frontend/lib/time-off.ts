@@ -6,6 +6,9 @@
  * ("HH:MM"), as the server stores them (time-off-rules.ts there): nothing
  * here goes through a Date's time zone.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export type TimeOffKind = "vacation" | "day_off" | "sick_leave" | "closure" | "other";
 
@@ -58,13 +61,15 @@ export interface TimeOffConflict {
   status: string;
 }
 
-export const TIME_OFF_KIND_LABELS: Record<TimeOffKind, string> = {
-  vacation: "Vacaciones",
-  day_off: "Día libre",
-  sick_leave: "Baja",
-  closure: "Cierre",
-  other: "Ausencia",
-};
+const KINDS: TimeOffKind[] = ["vacation", "day_off", "sick_leave", "closure", "other"];
+
+/** The kinds' names in a language (libTexts.timeOff.kinds). */
+export function timeOffKindLabels(t: Translate = es): Record<TimeOffKind, string> {
+  return Object.fromEntries(KINDS.map((k) => [k, t(`libTexts.timeOff.kinds.${k}`)])) as Record<TimeOffKind, string>;
+}
+
+/** In Spanish; timeOffKindLabels(t) for the salon's language. */
+export const TIME_OFF_KIND_LABELS: Record<TimeOffKind, string> = timeOffKindLabels();
 
 /** The kinds a professional's absence may be (a closure is the salon's). */
 export const PERSONAL_KINDS: TimeOffKind[] = ["vacation", "day_off", "sick_leave", "other"];
@@ -75,11 +80,17 @@ export const PERSONAL_KINDS: TimeOffKind[] = ["vacation", "day_off", "sick_leave
  */
 export const REQUESTABLE_KINDS: TimeOffKind[] = ["vacation", "day_off", "other"];
 
-export const TIME_OFF_STATUS_LABELS: Record<TimeOffStatus, string> = {
-  approved: "Aprobada",
-  pending: "Pendiente",
-  rejected: "Rechazada",
-};
+/** The statuses' names in a language (libTexts.timeOff.status). */
+export function timeOffStatusLabels(t: Translate = es): Record<TimeOffStatus, string> {
+  return {
+    approved: t("libTexts.timeOff.status.approved"),
+    pending: t("libTexts.timeOff.status.pending"),
+    rejected: t("libTexts.timeOff.status.rejected"),
+  };
+}
+
+/** In Spanish; timeOffStatusLabels(t) for the salon's language. */
+export const TIME_OFF_STATUS_LABELS: Record<TimeOffStatus, string> = timeOffStatusLabels();
 
 /** The badge colours of each status (Tailwind classes). */
 export const TIME_OFF_STATUS_STYLES: Record<TimeOffStatus, string> = {
@@ -133,9 +144,17 @@ export function requestBody(input: TimeOffInput): Omit<TimeOffInput, "profession
 }
 
 /** Which locations a closure closes, for a salon with several; null otherwise. */
-export function closureWhere(block: Pick<TimeOff, "locationId" | "locationName">, severalLocations: boolean): string | null {
-  if (block.locationId) return `Solo ${block.locationName?.trim() || "un local"}`;
-  return severalLocations ? "Todos los locales" : null;
+export function closureWhere(
+  block: Pick<TimeOff, "locationId" | "locationName">,
+  severalLocations: boolean,
+  t: Translate = es,
+): string | null {
+  if (block.locationId) {
+    return t("libTexts.timeOff.onlyLocation", {
+      location: block.locationName?.trim() || t("libTexts.timeOff.aLocation"),
+    });
+  }
+  return severalLocations ? t("libTexts.timeOff.allLocations") : null;
 }
 
 /**
@@ -156,22 +175,29 @@ export function pendingBadge(count: number): string | null {
 }
 
 /** What the salon reads after approving: what to move, if anything. */
-export function approvedToast(name: string | null | undefined, conflicts: number): { title: string; description: string } {
+export function approvedToast(
+  name: string | null | undefined,
+  conflicts: number,
+  t: Translate = es,
+): { title: string; description: string } {
   const who = name?.trim();
   return {
-    title: who ? `Ausencia de ${who} aprobada` : "Ausencia aprobada",
+    title: who ? t("libTexts.timeOff.approvedOf", { name: who }) : t("libTexts.timeOff.approved"),
     description:
       conflicts === 0
-        ? "Ya no se ofrecerán citas en ese tiempo."
+        ? t("libTexts.timeOff.approvedNone")
         : conflicts === 1
-          ? "Recuerda mover o avisar a la cita que coincide."
-          : `Recuerda mover o avisar a las ${conflicts} citas que coinciden.`,
+          ? t("libTexts.timeOff.approvedOne")
+          : t("libTexts.timeOff.approvedMany", { count: conflicts }),
   };
 }
 
 export const MAX_SPAN_DAYS = 366;
 
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
+/** "ene", "feb"…: the short month names (libTexts.timeOff.months.m01…m12). */
+function month(m: number, t: Translate): string {
+  return t(`libTexts.timeOff.months.m${String(m).padStart(2, "0")}`);
+}
 
 function parts(day: string): [number, number, number] {
   const [y, m, d] = day.slice(0, 10).split("-").map(Number);
@@ -179,9 +205,9 @@ function parts(day: string): [number, number, number] {
 }
 
 /** "24 dic 2026" for a "YYYY-MM-DD" day. */
-export function shortDay(day: string, withYear = true): string {
+export function shortDay(day: string, withYear = true, t: Translate = es): string {
   const [y, m, d] = parts(day);
-  return withYear ? `${d} ${MONTHS[m - 1]} ${y}` : `${d} ${MONTHS[m - 1]}`;
+  return withYear ? `${d} ${month(m, t)} ${y}` : `${d} ${month(m, t)}`;
 }
 
 /** Days from `from` to `to`, both counted. */
@@ -198,31 +224,34 @@ export function addDays(day: string, delta: number): string {
 }
 
 /** "24 dic 2026", "24–26 dic 2026", "30 dic 2026 – 2 ene 2027". */
-export function dateRangeLabel(startDate: string, endDate: string): string {
-  if (startDate === endDate) return shortDay(startDate);
+export function dateRangeLabel(startDate: string, endDate: string, t: Translate = es): string {
+  if (startDate === endDate) return shortDay(startDate, true, t);
   const [y1, m1] = parts(startDate);
   const [y2, m2, d2] = parts(endDate);
-  if (y1 === y2 && m1 === m2) return `${parts(startDate)[2]}–${d2} ${MONTHS[m2 - 1]} ${y2}`;
-  if (y1 === y2) return `${shortDay(startDate, false)} – ${shortDay(endDate)}`;
-  return `${shortDay(startDate)} – ${shortDay(endDate)}`;
+  if (y1 === y2 && m1 === m2) return `${parts(startDate)[2]}–${d2} ${month(m2, t)} ${y2}`;
+  if (y1 === y2) return `${shortDay(startDate, false, t)} – ${shortDay(endDate, true, t)}`;
+  return `${shortDay(startDate, true, t)} – ${shortDay(endDate, true, t)}`;
 }
 
 /** "Todo el día", "10:00–12:00", or "10:00–12:00 cada día" over several days. */
 export function hoursLabel(
   block: Pick<TimeOff, "startTime" | "endTime"> & Partial<Pick<TimeOff, "startDate" | "endDate">>,
+  t: Translate = es,
 ): string {
-  if (!(block.startTime && block.endTime)) return "Todo el día";
+  if (!(block.startTime && block.endTime)) return t("libTexts.timeOff.allDay");
   const hours = `${block.startTime}–${block.endTime}`;
-  return block.startDate && block.endDate && block.startDate !== block.endDate ? `${hours} cada día` : hours;
+  return block.startDate && block.endDate && block.startDate !== block.endDate
+    ? t("libTexts.timeOff.eachDay", { hours })
+    : hours;
 }
 
 /** What the calendar writes on a block: "Vacaciones", "Salón cerrado — Navidad". */
-export function calendarLabel(block: Pick<TimeOff, "professionalId" | "kind" | "note">): string {
+export function calendarLabel(block: Pick<TimeOff, "professionalId" | "kind" | "note">, t: Translate = es): string {
   if (block.professionalId === null) {
     const note = block.note?.trim();
-    return note ? `Salón cerrado — ${note}` : "Salón cerrado";
+    return note ? t("libTexts.timeOff.salonClosedNote", { note }) : t("libTexts.timeOff.salonClosed");
   }
-  return TIME_OFF_KIND_LABELS[block.kind] ?? "Ausencia";
+  return timeOffKindLabels(t)[block.kind] ?? t("libTexts.timeOff.kinds.other");
 }
 
 /** Still ahead or happening on `today`: what the lists show. */
@@ -234,42 +263,47 @@ export function isCurrentOrUpcoming(block: Pick<TimeOff, "endDate">, today: stri
  * Why the form cannot be sent, in Spanish; null when it can. The same rules
  * the server applies (it answers 400 with these words otherwise).
  */
-export function timeOffFormProblem(input: {
-  startDate: string;
-  endDate: string;
-  allDay: boolean;
-  startTime: string;
-  endTime: string;
-  note: string;
-}): string | null {
+export function timeOffFormProblem(
+  input: {
+    startDate: string;
+    endDate: string;
+    allDay: boolean;
+    startTime: string;
+    endTime: string;
+    note: string;
+  },
+  t: Translate = es,
+): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(input.endDate)) {
-    return "Elige las fechas.";
+    return t("libTexts.timeOff.form.dates");
   }
-  if (input.endDate < input.startDate) return "La fecha de fin no puede ser anterior a la de inicio.";
+  if (input.endDate < input.startDate) return t("libTexts.timeOff.form.endBeforeStart");
   if (daysInRange(input.startDate, input.endDate) > MAX_SPAN_DAYS) {
-    return `Una ausencia puede durar como máximo ${MAX_SPAN_DAYS} días.`;
+    return t("libTexts.timeOff.form.tooLong", { max: MAX_SPAN_DAYS });
   }
   if (!input.allDay) {
     if (!/^\d{2}:\d{2}$/.test(input.startTime) || !/^\d{2}:\d{2}$/.test(input.endTime)) {
-      return "Indica la hora de inicio y la de fin.";
+      return t("libTexts.timeOff.form.times");
     }
-    if (input.endTime <= input.startTime) return "La hora de fin tiene que ser posterior a la de inicio.";
+    if (input.endTime <= input.startTime) return t("libTexts.timeOff.form.endTimeBeforeStart");
   }
-  if (input.note.trim().length > 200) return "La nota puede tener como máximo 200 caracteres.";
+  if (input.note.trim().length > 200) return t("libTexts.timeOff.form.noteTooLong");
   return null;
 }
 
 /** "Esta cita coincide…" / "Estas 3 citas coinciden…", for the confirmation. */
-export function conflictTitle(count: number, what: "ausencia" | "cierre"): string {
-  const with_ = what === "cierre" ? "con el cierre" : "con la ausencia";
-  return count === 1 ? `Esta cita coincide ${with_}` : `Estas ${count} citas coinciden ${with_}`;
+export function conflictTitle(count: number, what: "ausencia" | "cierre", t: Translate = es): string {
+  const kind = what === "cierre" ? "Closure" : "Absence";
+  return count === 1
+    ? t(`libTexts.timeOff.conflictOne${kind}`)
+    : t(`libTexts.timeOff.conflictMany${kind}`, { count });
 }
 
 /** One clash as a line: "14 dic 2026 · 10:00 · Lucía Pérez · Corte, Color (Ana Gil)". */
-export function conflictLine(c: TimeOffConflict): string {
+export function conflictLine(c: TimeOffConflict, t: Translate = es): string {
   const services = c.serviceNames.length ? ` · ${c.serviceNames.join(", ")}` : "";
   const who = c.professionalName ? ` (${c.professionalName})` : "";
-  return `${shortDay(c.date)} · ${c.time} · ${c.clientName}${services}${who}`;
+  return `${shortDay(c.date, true, t)} · ${c.time} · ${c.clientName}${services}${who}`;
 }
 
 /** An appointment still booked inside approved time off ahead (GET /time-off/conflicts). */

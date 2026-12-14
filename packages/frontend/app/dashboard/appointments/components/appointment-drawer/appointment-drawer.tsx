@@ -359,7 +359,7 @@ export function AppointmentDrawer({
       // Cancel, complete and no-show go to their own routes, which send the
       // notices, tell the wait-list and issue the invoice.
       const result = await sendStatusChange(apiClient, appointment.id, newStatus, reason, opts);
-      const refundNotice = onlineRefundNotice(result);
+      const refundNotice = onlineRefundNotice(result, t);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev && prev.id === appointment.id ? { ...prev, status: newStatus } : prev));
       // The list behind the drawer showed the old status until reloaded.
@@ -953,7 +953,7 @@ export function AppointmentDrawer({
                 </div>
               )}
               {(() => {
-                const refund = onlineRefundState(appointment);
+                const refund = onlineRefundState(appointment, t("libTexts.locale"), t);
                 if (!refund) return null;
                 const tone =
                   refund.tone === "failed"

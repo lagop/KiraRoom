@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
 import {
   LEGACY_REJECTION_REASON,
-  REJECTION_REASONS,
+  rejectionReasons,
   moderationLine,
   publicVisibilityNote,
   requestsHeadline,
@@ -84,7 +84,7 @@ export default function ReviewsDashboardPage() {
       .catch(() => setSettings(null));
   }, []);
 
-  const reasons = settings?.policy.rejectionReasons?.length ? settings.policy.rejectionReasons : REJECTION_REASONS;
+  const reasons = settings?.policy.rejectionReasons?.length ? settings.policy.rejectionReasons : rejectionReasons(t);
   const graceDays = settings?.policy.moderationGraceDays ?? 7;
 
   async function approve(id: string) {
@@ -125,7 +125,7 @@ export default function ReviewsDashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 truncate">{t("reviews.title")}</h1>
-        <p className="text-gray-500 mt-1">{requestsHeadline(settings)}</p>
+        <p className="text-gray-500 mt-1">{requestsHeadline(settings, t)}</p>
       </div>
 
       {settings && (
@@ -238,8 +238,8 @@ export default function ReviewsDashboardPage() {
           <div className="divide-y">
             {reviews.map((r) => {
               const legacy = r.status === "rejected" && r.moderationReason === LEGACY_REJECTION_REASON;
-              const line = moderationLine(r);
-              const visibility = publicVisibilityNote(r);
+              const line = moderationLine(r, t);
+              const visibility = publicVisibilityNote(r, t);
               return (
                 <div key={r.id} className="py-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
                   {r.status !== "pending" && (
@@ -362,7 +362,7 @@ function SettingsCard({
   const [url, setUrl] = useState(settings.googleWriteReviewUrl ?? "");
   const [saving, setSaving] = useState(false);
   const [submittingTemplate, setSubmittingTemplate] = useState(false);
-  const whatsapp = whatsappChannelView(settings.channels.whatsapp);
+  const whatsapp = whatsappChannelView(settings.channels.whatsapp, t);
 
   async function submitTemplate() {
     setSubmittingTemplate(true);

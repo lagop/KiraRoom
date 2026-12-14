@@ -119,7 +119,7 @@ check("the panel rejects only with a reason", /moderateReview\(rejecting\.id, "r
 check("the panel promises no SMS requests", !/channels\.sms/.test(panel));
 check(
   "the panel shows the WhatsApp channel with the submit button",
-  panel.includes("whatsappChannelView(settings.channels.whatsapp)") && panel.includes("submitReviewWhatsAppTemplate"),
+  panel.includes("whatsappChannelView(settings.channels.whatsapp, t)") && panel.includes("submitReviewWhatsAppTemplate"),
 );
 // The panel reads the sentence from the catalogue (messages/es.json).
 const esCatalogue = JSON.parse(fs.readFileSync(path.join(ROOT, "messages/es.json"), "utf8"));

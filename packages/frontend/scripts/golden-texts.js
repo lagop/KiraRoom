@@ -71,7 +71,10 @@ function skipped(node) {
     if (ts.isCallExpression(p)) {
       const callee = p.expression.getText();
       if (/^(t|console\.\w+|setInterval|setTimeout|require)$/.test(callee)) return true;
-      if (/\.(includes|split|join|get|toLocaleDateString|toLocaleString|replace|test)$/.test(callee)) return true;
+      // Only the call's arguments: the texts of `["…", "…"].join("\n")`
+      // are in the callee and are read.
+      const inArgs = p.arguments.some((a) => a.pos <= node.pos && node.end <= a.end);
+      if (inArgs && /\.(includes|split|join|get|toLocaleDateString|toLocaleString|replace|test)$/.test(callee)) return true;
     }
     if (ts.isBinaryExpression(p) && /^(===|!==)$/.test(p.operatorToken.getText())) return true;
     if (ts.isJsxAttribute(p)) return SKIP_ATTR.test(p.name.getText());

@@ -15,6 +15,9 @@
  */
 
 import { formatMoneyCents } from "@kira/shared";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export type DiscountType = "percentage" | "fixed";
 
@@ -144,11 +147,19 @@ export function describeDiscount(spec: DiscountSpec): string {
  * Why the server would refuse this discount on `baseCents`, in the words
  * the panel shows, or null. `what`: "la línea" or "el ticket".
  */
-export function discountProblem(spec: DiscountSpec, baseCents: number, what: "la línea" | "el ticket"): string | null {
-  if (!Number.isFinite(spec.value) || spec.value < 0) return "El descuento no puede ser negativo.";
-  if (spec.type === "percentage" && spec.value > 100) return "Un descuento en porcentaje va de 0 a 100.";
+export function discountProblem(
+  spec: DiscountSpec,
+  baseCents: number,
+  what: "la línea" | "el ticket",
+  t: Translate = es,
+): string | null {
+  if (!Number.isFinite(spec.value) || spec.value < 0) return t("libTexts.posDiscounts.negative");
+  if (spec.type === "percentage" && spec.value > 100) return t("libTexts.posDiscounts.percentRange");
   if (spec.type === "fixed" && spec.value > baseCents) {
-    return `El descuento (${formatEuros(spec.value)}) supera el importe ${what === "la línea" ? "de la línea" : "del ticket"} (${formatEuros(baseCents)}).`;
+    return t(what === "la línea" ? "libTexts.posDiscounts.overLine" : "libTexts.posDiscounts.overTicket", {
+      discount: formatEuros(spec.value),
+      base: formatEuros(baseCents),
+    });
   }
   return null;
 }
@@ -163,11 +174,12 @@ export function staffLimitProblem(
   lines: DiscountableLine[],
   orderDiscount: DiscountSpec | null | undefined,
   maxPercent: number,
+  t: Translate = es,
 ): string | null {
   const ticket = applyDiscounts(lines, orderDiscount);
   if (ticket.discountCents <= 0) return null;
   const max = Math.max(0, Math.min(100, Math.floor(Number(maxPercent) || 0)));
-  if (max === 0) return "Solo la propietaria o un encargado pueden aplicar descuentos en caja.";
+  if (max === 0) return t("libTexts.posDiscounts.managersOnly");
   const rate = (spec: DiscountSpec | null | undefined, base: number) => {
     if (!isDiscount(spec)) return 0;
     if (spec.type === "percentage") return spec.value / 100;
@@ -178,7 +190,7 @@ export function staffLimitProblem(
     const gross = ticket.lines[i].grossCents;
     if (gross <= 0) continue;
     if (1 - (1 - rate(lines[i].discount, gross)) * (1 - orderRate) > max / 100 + 1e-9) {
-      return `Tu límite de descuento es del ${max} % por línea. Para descontar más, pide a un encargado que lo aplique.`;
+      return t("libTexts.posDiscounts.staffLimit", { max });
     }
   }
   return null;

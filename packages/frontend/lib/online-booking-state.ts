@@ -6,6 +6,9 @@
  * Amounts are cents, as the appointment carries them (`totalAmount`,
  * `amountPaid`, `depositAmount`).
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 /** The appointment fields this reads; any appointment shape with some of them will do. */
 export interface OnlineBookingFields {
@@ -62,22 +65,25 @@ export function paidOnlineCents(appointment: unknown): number {
  * when there was none (or it went back), a warning when Stripe could not return
  * some of it and the salon has to. `result` is the cancel response.
  */
-export function onlineRefundNotice(result: unknown): { title: string; description: string; variant?: "destructive" } | null {
+export function onlineRefundNotice(
+  result: unknown,
+  t: Translate = es,
+): { title: string; description: string; variant?: "destructive" } | null {
   const r = (result as { onlineRefund?: { refundedCents?: number; failed?: number } } | null | undefined)?.onlineRefund;
   if (!r) return null;
   const failed = Number(r.failed ?? 0);
   if (failed > 0) {
     return {
-      title: "No se pudo devolver el pago online",
-      description: "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
+      title: t("libTexts.onlineBooking.refundFailedTitle"),
+      description: t("libTexts.onlineBooking.refundFailed"),
       variant: "destructive",
     };
   }
   const cents = cents0(r.refundedCents);
   if (cents <= 0) return null;
   return {
-    title: "Pago online devuelto",
-    description: `Se han devuelto ${(cents / 100).toFixed(2).replace(".", ",")} € a la clienta (puede tardar unos días en verse en su tarjeta).`,
+    title: t("libTexts.onlineBooking.refundedTitle"),
+    description: t("libTexts.onlineBooking.refunded", { amount: (cents / 100).toFixed(2).replace(".", ",") }),
   };
 }
 const cents0 = (v: unknown): number => {
@@ -93,6 +99,7 @@ const cents0 = (v: unknown): number => {
 export function onlineRefundState(
   appointment: unknown,
   locale = "es-ES",
+  t: Translate = es,
 ): { tone: "done" | "pending" | "failed"; text: string } | null {
   const a = fields(appointment);
   const p = a.onlinePayment;
@@ -100,31 +107,35 @@ export function onlineRefundState(
   const paid = cents0(p.paidCents);
   const refunded = cents0(p.refundedCents);
   const pending = cents0(p.refundPendingCents);
-  const what = onlineKindLabel(appointment);
+  const what = onlineKindLabel(appointment, t);
   const euro = (c: number) => `${(c / 100).toFixed(2).replace(".", ",")} €`;
   if (p.refundFailed && refunded === 0) {
     return {
       tone: "failed",
-      text: `La clienta pagó online ${what} (${euro(paid)}), pero Stripe no pudo devolvérselo. Devuélvelo desde Pagos.`,
+      text: t("libTexts.onlineBooking.stateFailed", { what, amount: euro(paid) }),
     };
   }
   if (refunded > 0) {
     const d = p.refundedAt ? new Date(p.refundedAt) : null;
     const when =
-      d && !Number.isNaN(d.getTime()) ? ` el ${d.toLocaleDateString(locale, { day: "numeric", month: "long" })}` : "";
-    const part = refunded < paid ? ` de ${euro(paid)}` : "";
+      d && !Number.isNaN(d.getTime())
+        ? t("libTexts.onlineBooking.onDate", { date: d.toLocaleDateString(locale, { day: "numeric", month: "long" }) })
+        : "";
+    const part = refunded < paid ? t("libTexts.onlineBooking.ofAmount", { amount: euro(paid) }) : "";
     return {
       tone: "done",
-      text: `Pago online devuelto: ${euro(refunded)}${part} (${what})${when}. Puede tardar unos días en verse en su tarjeta.`,
+      text: t("libTexts.onlineBooking.stateDone", { amount: euro(refunded), part, what, when }),
     };
   }
   if (pending > 0) {
-    return { tone: "pending", text: `Devolución del pago online en curso: ${euro(pending)} (${what}).` };
+    return { tone: "pending", text: t("libTexts.onlineBooking.statePending", { amount: euro(pending), what }) };
   }
   return null;
 }
 
 /** What was paid online: "señal" or "servicio completo", for a sentence. */
-export function onlineKindLabel(appointment: unknown): string {
-  return fields(appointment).onlinePaymentKind === "full" ? "el servicio completo" : "la señal";
+export function onlineKindLabel(appointment: unknown, t: Translate = es): string {
+  return fields(appointment).onlinePaymentKind === "full"
+    ? t("libTexts.onlineBooking.kindFull")
+    : t("libTexts.onlineBooking.kindDeposit");
 }

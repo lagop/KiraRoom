@@ -15,6 +15,7 @@
  *
  * No React and no Next imports, so lib/weekly-schedule.spec.ts can run them.
  */
+import { translatorFor, type Translate } from "./translate";
 
 export type DayKey =
   | "monday"
@@ -25,16 +26,17 @@ export type DayKey =
   | "saturday"
   | "sunday";
 
-/** Monday first: how a salon reads its own week. */
-export const WEEK_DAYS: ReadonlyArray<{ key: DayKey; label: string }> = [
-  { key: "monday", label: "Lunes" },
-  { key: "tuesday", label: "Martes" },
-  { key: "wednesday", label: "Miércoles" },
-  { key: "thursday", label: "Jueves" },
-  { key: "friday", label: "Viernes" },
-  { key: "saturday", label: "Sábado" },
-  { key: "sunday", label: "Domingo" },
-];
+const es = translatorFor("es");
+
+const DAY_KEYS: ReadonlyArray<DayKey> = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+/** Monday first: how a salon reads its own week, in a language (libTexts.weeklySchedule.days). */
+export function weekDays(t: Translate = es): ReadonlyArray<{ key: DayKey; label: string }> {
+  return DAY_KEYS.map((key) => ({ key, label: t(`libTexts.weeklySchedule.days.${key}`) }));
+}
+
+/** In Spanish; weekDays(t) for the salon's language. */
+export const WEEK_DAYS: ReadonlyArray<{ key: DayKey; label: string }> = weekDays();
 
 const WEEKDAYS: ReadonlyArray<DayKey> = ["tuesday", "wednesday", "thursday", "friday"];
 
@@ -146,25 +148,25 @@ export function workingHoursFromSchedule(week: WeeklySchedule): WorkingHoursEntr
 }
 
 /** Why a working day cannot be saved, or null. */
-export function dayProblem(day: DaySchedule): string | null {
+export function dayProblem(day: DaySchedule, t: Translate = es): string | null {
   if (!day.works) return null;
-  if (day.shifts.length === 0) return "Añade al menos un tramo o marca el día como libre.";
+  if (day.shifts.length === 0) return t("libTexts.weeklySchedule.noShift");
   if (day.shifts.length > MAX_SHIFTS_PER_DAY) {
-    return `Como máximo ${MAX_SHIFTS_PER_DAY} tramos por día.`;
+    return t("libTexts.weeklySchedule.tooManyShifts", { max: MAX_SHIFTS_PER_DAY });
   }
   const read: Array<{ start: number; end: number; label: string }> = [];
   for (const s of day.shifts) {
     const start = minutesOf(s.start);
     const end = minutesOf(s.end);
-    if (start === null || end === null) return "Indica la hora de inicio y la de fin de cada tramo.";
-    if (end <= start) return `El tramo que empieza a las ${pad(s.start)} termina antes de empezar.`;
+    if (start === null || end === null) return t("libTexts.weeklySchedule.shiftTimes");
+    if (end <= start) return t("libTexts.weeklySchedule.endsBeforeStart", { start: pad(s.start) });
     read.push({ start, end, label: `${pad(s.start)}–${pad(s.end)}` });
   }
   read.sort((a, b) => a.start - b.start);
   for (let i = 1; i < read.length; i++) {
     // Touching is fine (10:00–14:00 then 14:00–18:00); overlapping is not.
     if (read[i].start < read[i - 1].end) {
-      return `Los tramos ${read[i - 1].label} y ${read[i].label} se solapan.`;
+      return t("libTexts.weeklySchedule.overlap", { first: read[i - 1].label, second: read[i].label });
     }
   }
   return null;
@@ -177,19 +179,22 @@ export function dayProblem(day: DaySchedule): string | null {
  * of what unticking every day means. A professional who no longer works is
  * made inactive instead.
  */
-export function scheduleProblems(week: WeeklySchedule): {
+export function scheduleProblems(
+  week: WeeklySchedule,
+  t: Translate = es,
+): {
   days: Partial<Record<DayKey, string>>;
   week: string | null;
 } {
   const days: Partial<Record<DayKey, string>> = {};
   for (const { key } of WEEK_DAYS) {
-    const problem = dayProblem(week[key]);
+    const problem = dayProblem(week[key], t);
     if (problem) days[key] = problem;
   }
   const working = WEEK_DAYS.some(({ key }) => week[key].works);
   return {
     days,
-    week: working ? null : "Marca al menos un día de trabajo. Si ya no trabaja aquí, desactiva al profesional.",
+    week: working ? null : t("libTexts.weeklySchedule.noWorkingDay"),
   };
 }
 

@@ -244,7 +244,7 @@ export function ConflictActions({
                     checked={selected.includes(c.id)}
                     onChange={() => toggle(c.id)}
                     disabled={busy}
-                    aria-label={t("timeOff.actions.select", { line: conflictLine(c) })}
+                    aria-label={t("timeOff.actions.select", { line: conflictLine(c, t) })}
                     className="mt-1 h-4 w-4 rounded border-gray-300"
                   />
                 )}
@@ -253,7 +253,7 @@ export function ConflictActions({
                     href={agendaLink(c.date, c.id)}
                     className={`underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700 ${done ? "line-through opacity-60" : ""}`}
                   >
-                    {conflictLine(c)}
+                    {conflictLine(c, t)}
                   </Link>
                   {extra?.(c)}
                   {outcome && (

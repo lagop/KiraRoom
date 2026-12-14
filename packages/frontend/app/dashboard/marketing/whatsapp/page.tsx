@@ -17,8 +17,8 @@ import {
   BILLING_HREF,
   CAMPAIGN_FOOTER,
   MAX_BODY_LENGTH,
-  PLAN_NOTICE,
-  SENDING_WINDOW,
+  planNotice,
+  sendingWindow,
   Tone,
   bodyProblem,
   isPlanBlocked,
@@ -157,7 +157,7 @@ export default function WhatsAppCampaignsPage() {
     return () => clearTimeout(handle);
   }, [segment]);
 
-  const problem = form ? bodyProblem(form.body) : null;
+  const problem = form ? bodyProblem(form.body, t) : null;
   const connected = !!connection?.isActive;
   const canCreate = connected && planIncludes !== false;
 
@@ -308,7 +308,7 @@ export default function WhatsAppCampaignsPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t("marketingScreen.whatsapp.title")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-gray-500">{t("marketingScreen.whatsapp.intro")}</p>
-          <p className="mt-1 text-sm font-medium text-gray-700">{SENDING_WINDOW}</p>
+          <p className="mt-1 text-sm font-medium text-gray-700">{sendingWindow(t)}</p>
         </div>
         <button
           type="button"
@@ -324,7 +324,7 @@ export default function WhatsAppCampaignsPage() {
 
       {planIncludes === false && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800" role="status">
-          <p>{PLAN_NOTICE}</p>
+          <p>{planNotice(t)}</p>
           <Link href={BILLING_HREF} className="mt-2 inline-block font-medium underline">
             {t("marketingScreen.whatsapp.see_plans")}
           </Link>
@@ -367,9 +367,9 @@ export default function WhatsAppCampaignsPage() {
       ) : (
         <ul className="space-y-3">
           {campaigns.map((c) => {
-            const label = campaignLabel(c, formatDate);
+            const label = campaignLabel(c, formatDate, t);
             const actions = campaignActions(c, planIncludes !== false);
-            const stats = campaignStats(c);
+            const stats = campaignStats(c, t);
             return (
               <li key={c.id} className="rounded-xl border border-gray-200 bg-white p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -529,7 +529,7 @@ export default function WhatsAppCampaignsPage() {
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
                   />
                   <span className="mt-1 block text-xs text-gray-500">
-                    {t("marketingScreen.whatsapp.when_hint", { window: SENDING_WINDOW })}
+                    {t("marketingScreen.whatsapp.when_hint", { window: sendingWindow(t) })}
                   </span>
                 </label>
               </div>

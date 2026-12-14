@@ -1,0 +1,1832 @@
+[
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 13,
+    "text": "Borrador"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 14,
+    "text": "Activa"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 15,
+    "text": "Programada"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 16,
+    "text": "Enviando"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 17,
+    "text": "Enviada"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 18,
+    "text": "Cancelada"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 19,
+    "text": "Fallida"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 33,
+    "text": "En pausa"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 55,
+    "text": "No te quedan emails de marketing este mes"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 56,
+    "text": "Te queda 1 email este mes"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 56,
+    "text": "Te quedan ¤ emails este mes"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 62,
+    "text": "Emails de marketing de ¤: ¤ de ¤"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 66,
+    "text": "Incluye ¤ del bono de emails, que no caducan y se usan cuando se acaban los del mes."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 71,
+    "text": "Hasta que pagues tu primera cuota, el límite es de ¤ al mes; al activar tu suscripción tendrás los de tu plan."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 74,
+    "text": "El ¤ vuelves a tener ¤."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 81,
+    "text": "es-ES"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 81,
+    "text": "EUR"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 82,
+    "text": "Bono de ¤ emails por ¤"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 91,
+    "text": "No te quedan emails de marketing este mes"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 91,
+    "text": "Este mes solo te quedan ¤"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 92,
+    "text": ", o antes si compras un bono de emails"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 93,
+    "text": "¤: se enviarán los que quepan, la campaña quedará en pausa y el resto se enviará solo el ¤¤."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 165,
+    "text": "Sin visitas"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 166,
+    "text": "No quiere promociones"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 167,
+    "text": "Dada de baja o rebote"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 168,
+    "text": "Sin email"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 169,
+    "text": "No activa"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 173,
+    "text": "no ha venido nunca (sin visitas completadas)"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 173,
+    "text": "no han venido nunca (sin visitas completadas)"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 174,
+    "text": "no quiere recibir promociones"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 174,
+    "text": "no quieren recibir promociones"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 175,
+    "text": "se dio de baja, tuvo un rebote o marcó un email como spam"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 175,
+    "text": "se dieron de baja, tuvieron un rebote o marcaron un email como spam"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 176,
+    "text": "no tiene email"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 176,
+    "text": "no tienen email"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 177,
+    "text": "no está activa"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 177,
+    "text": "no están activas"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 194,
+    "text": "1 clienta no puede recibir campañas"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 194,
+    "text": "¤ clientas no pueden recibir campañas"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 202,
+    "text": "Se añadirán como destinatarias todas las clientas con email que han venido al menos una vez, aceptan promociones y no se han dado de baja, y se empezará a enviar ahora. Los emails salen poco a poco; el avance se ve en la tarjeta."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 202,
+    "text": "Se añadirán como destinatarias todas las clientas con email que han venido al menos una vez, aceptan promociones y no se han dado de baja, y se empezará a enviar ahora."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 202,
+    "text": "Se añadirán como destinatarias todas las clientas con email que han venido al menos una vez,"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 203,
+    "text": "aceptan promociones y no se han dado de baja, y se empezará a enviar ahora."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 204,
+    "text": "Los emails salen poco a poco; el avance se ve en la tarjeta."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 207,
+    "text": "la destinataria que tiene añadida"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 207,
+    "text": "las ¤ destinatarias que tiene añadidas"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 209,
+    "text": "Se empezará a enviar ahora a ¤. Si alguna ya no puede recibirla (se dio de baja o dejó de ser clienta), se salta. Los emails salen poco a poco; el avance se ve en la tarjeta."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 209,
+    "text": "Se empezará a enviar ahora a ¤. Si alguna ya no puede recibirla (se dio de baja o dejó de ser clienta),"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 210,
+    "text": "se salta. Los emails salen poco a poco; el avance se ve en la tarjeta."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 219,
+    "text": "Enviados ¤ de ¤. ¤"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 222,
+    "text": "Enviando: ¤ de ¤¤"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 222,
+    "text": "Enviando: ¤ de ¤"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 222,
+    "text": ", ¤ fallidos"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 226,
+    "text": "email no se pudo enviar"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 226,
+    "text": "emails no se pudieron enviar"
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 239,
+    "text": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  {
+    "file": "lib/email-campaigns.ts",
+    "line": 240,
+    "text": "Tu plan no incluye esta función. Puedes cambiar de plan en Facturación."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 10,
+    "text": "Insultos o contenido ofensivo"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 11,
+    "text": "Datos personales"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 12,
+    "text": "No habla del servicio"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 13,
+    "text": "Spam o duplicada"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 19,
+    "text": "Pueden mostrar mi opinión en su web con mi nombre e inicial"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 28,
+    "text": "Solo pueden opinar clientas con una cita completada. Publicamos todas las opiniones, positivas y negativas, salvo las que incumplen estas normas. La media cuenta todas las valoraciones salvo las retiradas por esas normas."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 35,
+    "text": "por WhatsApp o por email"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 35,
+    "text": "por email"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 48,
+    "text": "Después de cada cita, KiraRoom pide su opinión a la clienta ¤. Tú moderas lo que llega; las aprobadas se ven en tu página de reservas."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 51,
+    "text": "Activa las peticiones y, después de cada cita, KiraRoom pedirá su opinión a la clienta ¤. Tú moderas lo que llega; las aprobadas se ven en tu página de reservas."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 53,
+    "text": "Las opiniones de tus clientas, y cómo se muestran en tu página de reservas. Con el complemento «Reseñas tras la cita», KiraRoom les pide su opinión después de cada cita, por WhatsApp o por email."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 68,
+    "text": "las clientas que pidieron los avisos de sus citas por WhatsApp"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 78,
+    "text": "Mientras, todas las peticiones van por email."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 82,
+    "text": "Sin conectar"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 84,
+    "text": "Conecta el WhatsApp de tu salón para pedir la opinión por WhatsApp a ¤. ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 88,
+    "text": "NOT_SUBMITTED"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 90,
+    "text": "Plantilla sin enviar"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 92,
+    "text": "Para escribir por WhatsApp a ¤, Meta tiene que aprobar el mensaje (una plantilla de servicio, como la del recordatorio). Envíala y Meta la revisará, normalmente en unas horas. ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 96,
+    "text": "PENDING"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 97,
+    "text": "IN_APPEAL"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 99,
+    "text": "Plantilla en revisión"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 101,
+    "text": "Meta está revisando la plantilla, normalmente en unas horas. ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 105,
+    "text": "APPROVED"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 107,
+    "text": "Activo"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 109,
+    "text": "Plantilla aprobada por Meta: ¤ reciben la petición por WhatsApp; el resto, por email. Si un WhatsApp no se puede entregar, se envía por email."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 113,
+    "text": "REJECTED"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 115,
+    "text": "Plantilla rechazada"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 117,
+    "text": "Meta ha rechazado la plantilla, así que no se piden opiniones por WhatsApp. Todas las peticiones van por email."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 121,
+    "text": "PAUSED"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 122,
+    "text": "DISABLED"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 124,
+    "text": "Plantilla en pausa"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 124,
+    "text": "Plantilla desactivada"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 126,
+    "text": "Meta ha ¤ la plantilla. ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 132,
+    "text": "Sin datos de Meta"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 134,
+    "text": "No hemos podido consultar a Meta el estado de la plantilla. Vuelve a mirarlo más tarde; si no está aprobada, las peticiones van por email."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 140,
+    "text": "Plantilla: ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 152,
+    "text": "Clienta anonimizada: solo cuenta su valoración, sin nombre ni comentario."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 154,
+    "text": "No dio permiso para mostrarla en tu web: su valoración cuenta en la media, sin nombre ni comentario."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 156,
+    "text": "No se muestra ni cuenta en la media."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 169,
+    "text": "Rechazada antes de que hubiera motivos: sin motivo (anterior). Revísala: apruébala o elige un motivo."
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 174,
+    "text": "por ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 174,
+    "text": "automáticamente"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 175,
+    "text": "Aprobada¤ el ¤"
+  },
+  {
+    "file": "lib/reviews.ts",
+    "line": 177,
+    "text": "Rechazada¤ el ¤¤"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 11,
+    "text": "Responde BAJA si no quieres más promociones"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 20,
+    "text": "Entre las 9:00 y las 21:00 (hora del salón). No se envía en domingo."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 24,
+    "text": "Las campañas de WhatsApp están incluidas en los planes Pro y Empresa. Tu plan actual no las incluye: puedes ver tus campañas anteriores, pero no crear, enviar ni reanudar ninguna."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 46,
+    "text": "Rechazada por Meta"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 48,
+    "text": "Motivo: ¤. Cambia el texto y vuelve a enviarla a revisión."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 50,
+    "text": "Borrador"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 54,
+    "text": "En revisión de Meta"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 56,
+    "text": "Meta suele revisarla en unas horas. Se enviará en cuanto la apruebe¤"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 56,
+    "text": "Meta suele revisarla en unas horas. Se enviará en cuanto la apruebe"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 57,
+    "text": "y llegue la hora programada (¤)."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 61,
+    "text": "Programada"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 61,
+    "text": "Se enviará el ¤."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 62,
+    "text": "Aprobada"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 62,
+    "text": "Empieza a enviarse en un minuto."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 64,
+    "text": "Enviando"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 64,
+    "text": "A ¤ clientes."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 69,
+    "text": "Pausada"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 71,
+    "text": "Pausada: ¤"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 71,
+    "text": "Meta ha dejado de aceptar los mensajes de esta campaña."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 74,
+    "text": "Sin destinatarios"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 77,
+    "text": "¤ de ¤ no se ¤ enviar."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 78,
+    "text": "Enviada con errores"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 80,
+    "text": "Enviada"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 83,
+    "text": "No enviada"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 85,
+    "text": "Cancelada"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 94,
+    "text": "PROMOTIONAL"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 95,
+    "text": "INCORRECT_CATEGORY"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 96,
+    "text": "Meta no la ha aceptado en esa categoría"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 97,
+    "text": "ABUSIVE_CONTENT"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 98,
+    "text": "Meta considera el contenido inapropiado"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 99,
+    "text": "INVALID_FORMAT"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 100,
+    "text": "el formato del texto no es válido"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 101,
+    "text": "SCAM"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 102,
+    "text": "Meta lo ha considerado engañoso"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 104,
+    "text": "NONE"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 105,
+    "text": "Meta no ha indicado el motivo"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 112,
+    "text": "Ana"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 121,
+    "text": "Usa {{nombre}} una sola vez."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 122,
+    "text": "El único marcador permitido es {{nombre}}."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 124,
+    "text": "El mensaje no puede empezar ni terminar con {{nombre}}."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 126,
+    "text": "Máximo ¤ caracteres (llevas ¤)."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 127,
+    "text": "Deja como mucho una línea en blanco seguida."
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 150,
+    "text": "¤ destinatarios"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 151,
+    "text": "¤ enviados"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 152,
+    "text": "¤ entregados"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 153,
+    "text": "¤ leídos"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 154,
+    "text": "¤ fallidos"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 155,
+    "text": "¤ bajas"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 158,
+    "text": "¤ pendientes"
+  },
+  {
+    "file": "lib/whatsapp-campaign.ts",
+    "line": 164,
+    "text": "Hola ¤,"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 62,
+    "text": "Vacaciones"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 63,
+    "text": "Día libre"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 64,
+    "text": "Baja"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 65,
+    "text": "Cierre"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 66,
+    "text": "Ausencia"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 79,
+    "text": "Aprobada"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 80,
+    "text": "Pendiente"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 81,
+    "text": "Rechazada"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 92,
+    "text": "approved"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 137,
+    "text": "Solo ¤"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 137,
+    "text": "un local"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 138,
+    "text": "Todos los locales"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 162,
+    "text": "Ausencia de ¤ aprobada"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 162,
+    "text": "Ausencia aprobada"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 165,
+    "text": "Ya no se ofrecerán citas en ese tiempo."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 167,
+    "text": "Recuerda mover o avisar a la cita que coincide."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 168,
+    "text": "Recuerda mover o avisar a las ¤ citas que coinciden."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 214,
+    "text": "Todo el día"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 216,
+    "text": "¤ cada día"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 223,
+    "text": "Salón cerrado — ¤"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 223,
+    "text": "Salón cerrado"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 225,
+    "text": "Ausencia"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 246,
+    "text": "Elige las fechas."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 248,
+    "text": "La fecha de fin no puede ser anterior a la de inicio."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 250,
+    "text": "Una ausencia puede durar como máximo ¤ días."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 254,
+    "text": "Indica la hora de inicio y la de fin."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 256,
+    "text": "La hora de fin tiene que ser posterior a la de inicio."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 258,
+    "text": "La nota puede tener como máximo 200 caracteres."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 264,
+    "text": "con el cierre"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 264,
+    "text": "con la ausencia"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 265,
+    "text": "Esta cita coincide ¤"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 265,
+    "text": "Estas ¤ citas coinciden ¤"
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 301,
+    "text": "No podremos atenderte en ese horario."
+  },
+  {
+    "file": "lib/time-off.ts",
+    "line": 346,
+    "text": "/dashboard/appointments?¤"
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 96,
+    "text": "en-CA"
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 106,
+    "text": "«¤»: la duración tiene que ser de al menos 5 minutos."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 108,
+    "text": "«¤»: la duración no puede pasar de 24 horas."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 109,
+    "text": "«¤»: el precio no puede ser negativo."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 124,
+    "text": "Se ha creado 1 servicio."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 125,
+    "text": "Se han creado ¤ servicios."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 126,
+    "text": "Se ha guardado el horario de apertura."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 127,
+    "text": "Se ha creado la cita de prueba: la verás en la agenda con la etiqueta «Prueba» y se borra sola mañana si no la cobras ni la facturas."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 131,
+    "text": "La cita de prueba no se ha creado: la cuenta aún no tiene ningún profesional activo. Añade uno en Equipo y vuelve aquí."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 133,
+    "text": "La cita de prueba no se ha creado: el servicio elegido no está entre los servicios activos del salón."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 139,
+    "text": "No se ha guardado nada nuevo"
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 139,
+    "text": "¡Tu salón está listo para recibir reservas!"
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 139,
+    "text": "Configuración guardada"
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 216,
+    "text": "Rellena el nombre, la dirección y el teléfono para continuar."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 220,
+    "text": "El código postal tiene que tener 5 números. Si no lo sabes ahora, déjalo vacío."
+  },
+  {
+    "file": "lib/onboarding-wizard.ts",
+    "line": 223,
+    "text": "Escribe un email de contacto válido para el salón, o déjalo vacío."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 102,
+    "text": "Ponle un nombre a la recompensa."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 105,
+    "text": "Los puntos que cuesta deben ser un número entero mayor que 0."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 114,
+    "text": "El porcentaje de descuento debe estar entre 1 y 100."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 119,
+    "text": "Indica un importe de descuento mayor que 0 (p. ej. 5,00)."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 124,
+    "text": "Elige el servicio que regala la recompensa."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 127,
+    "text": "Elige el producto que regala la recompensa."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 131,
+    "text": "La descripción admite como mucho 1000 caracteres."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 137,
+    "text": "El límite de canjes debe ser un número entero mayor que 0."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 138,
+    "text": "Ya se ha canjeado ¤ veces: el límite no puede ser menor."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 147,
+    "text": "La fecha de caducidad no es válida."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 178,
+    "text": "Indica cuántos puntos: un número entero mayor que 0."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 179,
+    "text": "Como mucho 1.000.000 de puntos de una vez."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 181,
+    "text": "Indica el motivo: queda en su historial."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 182,
+    "text": "El motivo admite como mucho 300 caracteres."
+  },
+  {
+    "file": "lib/loyalty-rewards.ts",
+    "line": 183,
+    "text": "Solo tiene ¤ puntos: no se le pueden quitar ¤."
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 19,
+    "text": "Reserva tu cita en ¤ en un minuto, a cualquier hora: ¤"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 23,
+    "text": "https://wa.me/?text=¤"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 27,
+    "text": "Reserva tu cita en ¤"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 28,
+    "text": "Hola: Ya puedes reservar tu cita en ¤ desde el móvil, a cualquier hora: ¤ ¡Te esperamos!"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 29,
+    "text": "mailto:?subject=¤&body=¤"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 60,
+    "text": "Cartel A4"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 60,
+    "text": "Para el escaparate o la puerta."
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 61,
+    "text": "Cartel A5"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 61,
+    "text": "Para el mostrador o la recepción."
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 64,
+    "text": "Tarjetas para clientas"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 65,
+    "text": "10 por hoja A4, del tamaño de una tarjeta de visita (85 × 55 mm). Para recortar y dar en caja."
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 70,
+    "text": "Pegatinas"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 71,
+    "text": "12 por hoja A4 (6 × 6 cm). Para el espejo, la caja o los productos."
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 82,
+    "text": "Reserva tu cita con ¤"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 83,
+    "text": "Reserva ¤"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 84,
+    "text": "Reserva tu cita"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 92,
+    "text": "NFD"
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 114,
+    "text": "Todos los códigos llevan a tu dominio propio, ¤. Los que imprimas solo funcionarán mientras mantengas ese dominio: si lo cambias o dejas de renovarlo, tendrás que imprimirlos de nuevo."
+  },
+  {
+    "file": "lib/share-page.ts",
+    "line": 116,
+    "text": "Todos los códigos llevan a ¤. Si más adelante activas un dominio propio, los nuevos usarán esa dirección y los ya impresos seguirán funcionando."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 18,
+    "text": "Entra con ¤. Último acceso: ¤."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 22,
+    "text": "Entra con ¤. Aún no ha entrado."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 24,
+    "text": "Acceso quitado: no puede entrar al panel."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 26,
+    "text": "Es la cuenta principal del salón."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 28,
+    "text": "Sin acceso al panel: no puede ver ni gestionar sus citas."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 34,
+    "text": "Al menos ¤ caracteres."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 35,
+    "text": "Las dos contraseñas no coinciden."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 42,
+    "text": "Ya puedes entrar al panel de KiraRoom para ver y gestionar tus citas."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 43,
+    "text": "Entra en ¤ con tu email (¤) y la contraseña que te he dado."
+  },
+  {
+    "file": "lib/panel-access.ts",
+    "line": 44,
+    "text": "Te recomiendo activar la verificación en dos pasos en Seguridad, en el menú."
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 30,
+    "text": "Lunes"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 31,
+    "text": "Martes"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 32,
+    "text": "Miércoles"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 33,
+    "text": "Jueves"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 34,
+    "text": "Viernes"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 35,
+    "text": "Sábado"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 36,
+    "text": "Domingo"
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 151,
+    "text": "Añade al menos un tramo o marca el día como libre."
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 153,
+    "text": "Como máximo ¤ tramos por día."
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 159,
+    "text": "Indica la hora de inicio y la de fin de cada tramo."
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 160,
+    "text": "El tramo que empieza a las ¤ termina antes de empezar."
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 167,
+    "text": "Los tramos ¤ y ¤ se solapan."
+  },
+  {
+    "file": "lib/weekly-schedule.ts",
+    "line": 192,
+    "text": "Marca al menos un día de trabajo. Si ya no trabaja aquí, desactiva al profesional."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 39,
+    "text": "Tu suscripción está suspendida por un pago pendiente."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 40,
+    "text": "Tu cuenta está en modo solo lectura."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 42,
+    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.¤¤"
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 42,
+    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.¤"
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 42,
+    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 44,
+    "text": "Puedes exportarlos hasta el ¤; después se anonimizan."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 48,
+    "text": "Pide a la dirección del salón que actualice el pago."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 49,
+    "text": "Pide a la dirección del salón que elija un plan."
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 50,
+    "text": "Actualizar el pago"
+  },
+  {
+    "file": "lib/read-only-notice.ts",
+    "line": 50,
+    "text": "Elegir un plan"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 42,
+    "text": "es-ES"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 71,
+    "text": "No se pudo devolver el pago online"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 72,
+    "text": "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos."
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 79,
+    "text": "Pago online devuelto"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 80,
+    "text": "Se han devuelto ¤ € a la clienta (puede tardar unos días en verse en su tarjeta)."
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 95,
+    "text": "es-ES"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 108,
+    "text": "La clienta pagó online ¤ (¤), pero Stripe no pudo devolvérselo. Devuélvelo desde Pagos."
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 114,
+    "text": "el ¤"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 115,
+    "text": "de ¤"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 118,
+    "text": "Pago online devuelto: ¤¤ (¤)¤. Puede tardar unos días en verse en su tarjeta."
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 122,
+    "text": "Devolución del pago online en curso: ¤ (¤)."
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 129,
+    "text": "el servicio completo"
+  },
+  {
+    "file": "lib/online-booking-state.ts",
+    "line": 129,
+    "text": "la señal"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 38,
+    "text": "es-ES"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 38,
+    "text": "EUR"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 133,
+    "text": "Pago online"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 135,
+    "text": "Este servicio pide una señal de ¤ para confirmar tu reserva; el resto lo pagas en el salón. Si ya has venido antes, puede que no haga falta."
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 136,
+    "text": "Puedes pagar ya el servicio completo, o hacerlo en el salón."
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 137,
+    "text": "Pagar solo la señal (¤)"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 138,
+    "text": "Pagar el servicio completo (¤)"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 139,
+    "text": "Pagar en el salón"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 140,
+    "text": "Te guardamos el hueco ¤ minutos mientras pagas."
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 141,
+    "text": "Reservar y pagar ¤"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 142,
+    "text": "Te llevamos al pago seguro…"
+  },
+  {
+    "file": "lib/booking-payment.ts",
+    "line": 143,
+    "text": "No se ha podido abrir el pago. Inténtalo de nuevo."
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 148,
+    "text": "El descuento no puede ser negativo."
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 149,
+    "text": "Un descuento en porcentaje va de 0 a 100."
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 151,
+    "text": "El descuento (¤) supera el importe ¤ (¤)."
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 151,
+    "text": "de la línea"
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 151,
+    "text": "del ticket"
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 170,
+    "text": "Solo la propietaria o un encargado pueden aplicar descuentos en caja."
+  },
+  {
+    "file": "lib/pos-discounts.ts",
+    "line": 181,
+    "text": "Tu límite de descuento es del ¤ % por línea. Para descontar más, pide a un encargado que lo aplique."
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 47,
+    "text": "apt:¤"
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 49,
+    "text": "prod:¤:¤"
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 49,
+    "text": "prod:¤"
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 50,
+    "text": "svc:¤:¤"
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 162,
+    "text": "card"
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 172,
+    "text": "Elige cómo paga la clienta."
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 173,
+    "text": "Revisa los importes."
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 175,
+    "text": "Escribe el código de la tarjeta regalo."
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 178,
+    "text": "Faltan ¤ por cobrar."
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 181,
+    "text": "Con tarjeta, Bizum, transferencia o tarjeta regalo se cobra exactamente lo que falta: solo el efectivo puede ser mayor."
+  },
+  {
+    "file": "lib/pos-cart.ts",
+    "line": 271,
+    "text": "card"
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 73,
+    "text": "en-CA"
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 83,
+    "text": "Europe/Madrid"
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 85,
+    "text": "Europe/Madrid"
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 123,
+    "text": "Indica el motivo de la rectificativa."
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 124,
+    "text": "El motivo no puede tener más de 500 caracteres."
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 128,
+    "text": "Elige al menos una línea y cuántas unidades se devuelven."
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 137,
+    "text": "Indica el importe a abonar, mayor que cero."
+  },
+  {
+    "file": "lib/invoice-list.ts",
+    "line": 143,
+    "text": "Abono"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 34,
+    "text": "Activa"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 35,
+    "text": "Desactivada"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 36,
+    "text": "Bloqueada"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 75,
+    "text": "Nombre"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 76,
+    "text": "Email"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 77,
+    "text": "Teléfono"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 78,
+    "text": "NIF / documento"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 80,
+    "text": "Estado"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 87,
+    "text": "Citas"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 93,
+    "text": "Clienta desde"
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 102,
+    "text": "Es la misma ficha."
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 105,
+    "text": "Una ficha anonimizada (RGPD) no se puede fusionar: sus datos se borraron a petición de la clienta."
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 108,
+    "text": "La ficha que se conserva está desactivada. Conserva la otra (Intercambiar) o actívala antes."
+  },
+  {
+    "file": "lib/client-merge.ts",
+    "line": 111,
+    "text": "La ficha que se eliminaría está bloqueada y la que se conserva no: el bloqueo se perdería. Conserva la bloqueada (Intercambiar) o desbloquéala antes."
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 17,
+    "text": "Activa"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 18,
+    "text": "Inactiva"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 19,
+    "text": "Caducada"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 20,
+    "text": "Agotada"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 24,
+    "text": "Emitida"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 25,
+    "text": "Canje"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 26,
+    "text": "Devolución"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 27,
+    "text": "Caducada"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 82,
+    "text": "es-ES"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 82,
+    "text": "EUR"
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 90,
+    "text": "Disponible como complemento."
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 91,
+    "text": "Incluidas desde el plan ¤ (¤ €/mes)."
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 96,
+    "text": "Enviada por email a ¤."
+  },
+  {
+    "file": "lib/gift-cards.ts",
+    "line": 98,
+    "text": "No se pudo enviar el email. Comparte el código con la persona que la recibe."
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 14,
+    "text": "Europe/Madrid"
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 47,
+    "text": "¤ a las ¤"
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 47,
+    "text": "es-ES"
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 77,
+    "text": "Tu prueba terminó el ¤. Elige un plan antes del ¤ para seguir sin cortes: después tu cuenta pasará a modo lectura y tu página dejará de aceptar reservas."
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 77,
+    "text": "Tu prueba terminó el ¤. Elige un plan antes del ¤ para seguir sin cortes:"
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 78,
+    "text": "después tu cuenta pasará a modo lectura y tu página dejará de aceptar reservas."
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 79,
+    "text": "Elegir plan"
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 84,
+    "text": "La prueba del salón terminó el ¤. Hay que elegir un plan antes del ¤ para seguir sin cortes: después la cuenta pasará a modo lectura y la página dejará de aceptar reservas. Pide a la dirección del salón que elija un plan."
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 84,
+    "text": "La prueba del salón terminó el ¤. Hay que elegir un plan antes del ¤ para seguir sin cortes: después la cuenta pasará a modo lectura y la página dejará de aceptar reservas."
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 84,
+    "text": "La prueba del salón terminó el ¤. Hay que elegir un plan antes del ¤ para seguir sin cortes:"
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 85,
+    "text": "después la cuenta pasará a modo lectura y la página dejará de aceptar reservas."
+  },
+  {
+    "file": "lib/trial-grace.ts",
+    "line": 86,
+    "text": "Pide a la dirección del salón que elija un plan."
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 53,
+    "text": "(válido hasta el ¤)"
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 54,
+    "text": "Código: ¤¤"
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 67,
+    "text": "Hechas"
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 68,
+    "text": "En curso"
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 69,
+    "text": "Canceladas o sin permiso"
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 70,
+    "text": "Caducadas"
+  },
+  {
+    "file": "lib/copilot-approval.ts",
+    "line": 71,
+    "text": "Pendientes"
+  }
+]

@@ -261,7 +261,7 @@ export function RectifyInvoiceDialog({
     amountCents: parseEuros(amount),
     taxRate,
     description: concept,
-  });
+  }, t);
 
   const rectify = useMutation({
     mutationFn: () => {
