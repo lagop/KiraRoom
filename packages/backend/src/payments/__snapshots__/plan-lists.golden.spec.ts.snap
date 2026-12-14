@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what each plan lists, word by word the catalogue the billing page reads 1`] = `
+[
+  {
+    "features": [
+      "Clientas y citas ilimitadas",
+      "Hasta 4 profesionales",
+      "Facturas con IVA o IGIC",
+      "Recepcionista IA en tu web y en WhatsApp: 500 mensajes al mes, unas 70 conversaciones",
+      "Agenda online",
+      "Recordatorios automáticos por WhatsApp y email",
+      "Soporte por email",
+    ],
+    "id": "esencial",
+    "name": "Esencial",
+  },
+  {
+    "features": [
+      "Clientas y citas ilimitadas",
+      "Hasta 10 profesionales",
+      "Email marketing",
+      "Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: 2.000 mensajes al mes, unas 280 conversaciones",
+      "Fidelización, promociones y tarjetas regalo",
+      "Campañas de WhatsApp a las clientas que lo aceptan",
+      "Wallet y comisiones",
+      "Analítica avanzada",
+      "Turnos y horarios",
+      "Soporte prioritario",
+    ],
+    "id": "pro",
+    "name": "Pro",
+  },
+  {
+    "features": [
+      "Multi-local (activable desde 1 local)",
+      "Clientas, profesionales y citas ilimitadas por local",
+      "Informes consolidados",
+      "Panel centralizado",
+      "Account manager",
+      "Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: 3.000 mensajes al mes por local, unas 420 conversaciones",
+      "Todo lo de Pro",
+    ],
+    "id": "empresa",
+    "name": "Empresa",
+  },
+]
+`;
