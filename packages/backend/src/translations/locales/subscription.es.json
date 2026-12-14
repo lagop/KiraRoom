@@ -75,5 +75,29 @@
     "wrongPassword": "La contraseña no es correcta.",
     "codeMissing": "Escribe el código de tu app de verificación.",
     "wrongCode": "El código no es correcto."
+  },
+  "planFeature": {
+    "unlimitedClientsAndAppointments": "Clientas y citas ilimitadas",
+    "upToProfessionals": "Hasta {count} profesionales",
+    "invoices": "Facturas con IVA o IGIC",
+    "onlineAgenda": "Agenda online",
+    "reminders": "Recordatorios automáticos por WhatsApp y email",
+    "emailSupport": "Soporte por email",
+    "emailMarketing": "Email marketing",
+    "loyalty": "Fidelización, promociones y tarjetas regalo",
+    "whatsappCampaigns": "Campañas de WhatsApp a las clientas que lo aceptan",
+    "walletAndCommissions": "Wallet y comisiones",
+    "advancedAnalytics": "Analítica avanzada",
+    "shifts": "Turnos y horarios",
+    "prioritySupport": "Soporte prioritario",
+    "multiLocation": "Multi-local (activable desde 1 local)",
+    "unlimitedPerLocation": "Clientas, profesionales y citas ilimitadas por local",
+    "consolidatedReports": "Informes consolidados",
+    "centralPanel": "Panel centralizado",
+    "accountManager": "Account manager",
+    "everythingInPro": "Todo lo de Pro",
+    "receptionistWebWhatsapp": "Recepcionista IA en tu web y en WhatsApp: {messages} mensajes al mes, unas {conversations} conversaciones",
+    "receptionistAllChannels": "Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: {messages} mensajes al mes, unas {conversations} conversaciones",
+    "receptionistAllChannelsPerLocation": "Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: {messages} mensajes al mes por local, unas {conversations} conversaciones"
   }
 }

@@ -36,11 +36,6 @@ export function invoiceAmount(invoice: { status?: string | null; amount_due: num
   return invoice.status === "open" || invoice.status === "uncollectible" ? invoice.amount_due : invoice.amount_paid;
 }
 
-function aiAllowance(messages: number, perLocation = false): string {
-  const where = perLocation ? ' por local' : '';
-  return `${formatCountEs(messages)} mensajes al mes${where}, unas ${formatCountEs(aiConversationsApprox(messages))} conversaciones`;
-}
-
 // Public plan ids (rev 3). Legacy aliases are accepted and mapped in helpers
 // below so existing tenants + Stripe webhooks keep working.
 export type PlanId =
@@ -296,18 +291,18 @@ export class SubscriptionsService {
       name: 'Esencial',
       price: 4900, // 49 EUR/month
       features: [
-        'Clientas y citas ilimitadas',
-        'Hasta 4 profesionales',
+        t('subscription.planFeature.unlimitedClientsAndAppointments'),
+        t('subscription.planFeature.upToProfessionals', { count: 4 }),
         // What the plan does today, nothing more. Verifactu/TicketBAI were
         // listed here when they did not work. WhatsApp reminders work since
         // #110, from the salon's own number. The multichannel receptionist
         // (Messenger/Instagram/Telegram) is not part of Esencial: it is the
         // Multicanal add-on.
-        'Facturas con IVA o IGIC',
-        `Recepcionista IA en tu web y en WhatsApp: ${aiAllowance(PLAN_AI_CONVERSATIONS.esencial)}`,
-        'Agenda online',
-        'Recordatorios automáticos por WhatsApp y email',
-        'Soporte por email',
+        t('subscription.planFeature.invoices'),
+        t('subscription.planFeature.receptionistWebWhatsapp', { messages: formatCountEs(PLAN_AI_CONVERSATIONS.esencial), conversations: formatCountEs(aiConversationsApprox(PLAN_AI_CONVERSATIONS.esencial)) }),
+        t('subscription.planFeature.onlineAgenda'),
+        t('subscription.planFeature.reminders'),
+        t('subscription.planFeature.emailSupport'),
       ],
       maxClients: null,                  // unlimited (was 150 in rev3)
       maxProfessionals: 4,               // +1 from rev3
@@ -321,19 +316,19 @@ export class SubscriptionsService {
       name: 'Pro',
       price: 7900, // 79 EUR/month
       features: [
-        'Clientas y citas ilimitadas',
-        'Hasta 10 profesionales',
-        'Email marketing',
+        t('subscription.planFeature.unlimitedClientsAndAppointments'),
+        t('subscription.planFeature.upToProfessionals', { count: 10 }),
+        t('subscription.planFeature.emailMarketing'),
         // Messenger, Instagram and Telegram answer since the multichannel
         // receptionist was built (Messenger/Instagram need KiraRoom's Meta app
         // approved by Meta for pages_messaging / instagram_manage_messages).
-        `Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: ${aiAllowance(PLAN_AI_CONVERSATIONS.pro)}`,
-        'Fidelización, promociones y tarjetas regalo',
-        'Campañas de WhatsApp a las clientas que lo aceptan',
-        'Wallet y comisiones',
-        'Analítica avanzada',
-        'Turnos y horarios',
-        'Soporte prioritario',
+        t('subscription.planFeature.receptionistAllChannels', { messages: formatCountEs(PLAN_AI_CONVERSATIONS.pro), conversations: formatCountEs(aiConversationsApprox(PLAN_AI_CONVERSATIONS.pro)) }),
+        t('subscription.planFeature.loyalty'),
+        t('subscription.planFeature.whatsappCampaigns'),
+        t('subscription.planFeature.walletAndCommissions'),
+        t('subscription.planFeature.advancedAnalytics'),
+        t('subscription.planFeature.shifts'),
+        t('subscription.planFeature.prioritySupport'),
       ],
       maxClients: null,                  // unlimited (was 500 in rev3)
       maxProfessionals: 10,
@@ -349,16 +344,16 @@ export class SubscriptionsService {
       price: 14900, // â‚¬149/local/month
       pricePerLocation: 14900,
       features: [
-        'Multi-local (activable desde 1 local)',
-        'Clientas, profesionales y citas ilimitadas por local',
-        'Informes consolidados',
-        'Panel centralizado',
-        'Account manager',
+        t('subscription.planFeature.multiLocation'),
+        t('subscription.planFeature.unlimitedPerLocation'),
+        t('subscription.planFeature.consolidatedReports'),
+        t('subscription.planFeature.centralPanel'),
+        t('subscription.planFeature.accountManager'),
         // Messenger, Instagram and Telegram answer since the multichannel
         // receptionist was built (Messenger/Instagram need KiraRoom's Meta app
         // approved by Meta for pages_messaging / instagram_manage_messages).
-        `Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: ${aiAllowance(PLAN_AI_CONVERSATIONS.empresa, true)}`,
-        'Todo lo de Pro',
+        t('subscription.planFeature.receptionistAllChannelsPerLocation', { messages: formatCountEs(PLAN_AI_CONVERSATIONS.empresa), conversations: formatCountEs(aiConversationsApprox(PLAN_AI_CONVERSATIONS.empresa)) }),
+        t('subscription.planFeature.everythingInPro'),
       ],
       maxClients: null,                  // unlimited
       maxProfessionals: null,
