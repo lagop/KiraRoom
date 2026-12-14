@@ -1,0 +1,1182 @@
+[
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 39,
+    "text": "Todos los clientes que lo han aceptado"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 40,
+    "text": "Sin venir desde hace más de 30 días"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 41,
+    "text": "Sin venir desde hace más de 60 días"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 42,
+    "text": "Sin venir desde hace más de 90 días"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 43,
+    "text": "Sin venir desde hace más de 6 meses"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 111,
+    "text": "No se pudieron cargar las campañas"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 155,
+    "text": "Tu plan no incluye campañas de WhatsApp"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 156,
+    "text": "Están incluidas en los planes Pro y Empresa. Puedes cambiar de plan en Facturación."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 179,
+    "text": "Pon un nombre y escribe el mensaje"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 200,
+    "text": "Enviada a revisión de Meta"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 201,
+    "text": "Se enviará cuando Meta la apruebe, normalmente en unas horas."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 204,
+    "text": "Borrador guardado"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 210,
+    "text": "No se pudo guardar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 226,
+    "text": "Campaña reanudada"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 226,
+    "text": "Sigue enviándose a los clientes que faltaban."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 231,
+    "text": "No se pudo hacer"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 240,
+    "text": "¿Enviar «¤» a revisión de Meta?"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 242,
+    "text": "Cuando Meta la apruebe, se enviará a los clientes que hayan aceptado promociones por WhatsApp, entre las 9:00 y las 21:00 y nunca en domingo."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 242,
+    "text": "Cuando Meta la apruebe, se enviará a los clientes que hayan aceptado promociones por WhatsApp,"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 243,
+    "text": "entre las 9:00 y las 21:00 y nunca en domingo."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 244,
+    "text": "Enviar a revisión"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 245,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 249,
+    "text": "¿Cancelar «¤»?"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 250,
+    "text": "Lo que ya se haya enviado no se puede deshacer."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 251,
+    "text": "Cancelar campaña"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 252,
+    "text": "Mantener campaña"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 256,
+    "text": "¿Reanudar «¤»?"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 258,
+    "text": "Se enviará a los clientes que faltan¤. Comprueba antes que has resuelto el motivo de la pausa; si sigue igual, la campaña volverá a pausarse."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 258,
+    "text": "Se enviará a los clientes que faltan¤."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 259,
+    "text": "Comprueba antes que has resuelto el motivo de la pausa; si sigue igual, la campaña volverá a pausarse."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 260,
+    "text": "Reanudar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 261,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 265,
+    "text": "¿Eliminar «¤»?"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 267,
+    "text": "Eliminar campaña"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 268,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 296,
+    "text": "Campañas de WhatsApp"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 298,
+    "text": "Promociones desde el WhatsApp de tu salón. Meta revisa cada mensaje antes de enviarlo (normalmente unas horas), y solo lo reciben los clientes que han aceptado promociones por WhatsApp."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 310,
+    "text": "Nueva campaña"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 320,
+    "text": "Ver planes en Facturación"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 327,
+    "text": "Para enviar campañas, conecta antes el WhatsApp de tu salón en"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 329,
+    "text": "Ajustes → WhatsApp"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 337,
+    "text": "<>Quién las recibe.</> WhatsApp solo permite promociones a quien ha aceptado recibirlas. Cuando un cliente te dé su consentimiento, anótalo en su ficha; también puede darlo al reservar en tu web, con la casilla opcional «Quiero recibir promociones por WhatsApp». Si responde BAJA, deja de recibirlas."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 343,
+    "text": "<>Coste.</> Meta cobra los mensajes de promoción directamente a la cuenta de WhatsApp Business de tu salón, según su tarifa por país."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 350,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 355,
+    "text": "Aún no has creado ninguna campaña."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 384,
+    "text": "Editar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 394,
+    "text": "Enviar a revisión"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 404,
+    "text": "Reanudar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 414,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 423,
+    "text": "Eliminar ¤"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 440,
+    "text": "Editar campaña"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 440,
+    "text": "Nueva campaña de WhatsApp"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 441,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 448,
+    "text": "Nombre (solo lo ves tú)"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 453,
+    "text": "Mechas de otoño"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 459,
+    "text": "Mensaje"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 467,
+    "text": "Insertar {{nombre}}"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 464,
+    "text": "El mensaje ya lleva {{nombre}}"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 475,
+    "text": "Hola {{nombre}}, este mes tienes un 20 % en mechas. Reserva en nuestra web."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 479,
+    "text": "¤ / ¤ caracteres. {{nombre}} se cambia por el nombre de cada cliente."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 483,
+    "text": "A quién"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 499,
+    "text": "Ahora mismo la recibirían <>¤</> clientes. ¤ más no han aceptado promociones por WhatsApp y ¤ no tienen teléfono."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 504,
+    "text": "Calculando…"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 509,
+    "text": "Cuándo (opcional)"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 517,
+    "text": "Vacío: en cuanto Meta la apruebe. ¤"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 523,
+    "text": "Así lo verá el cliente"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 527,
+    "text": "Tu mensaje…"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 533,
+    "text": "Meta revisa el texto antes de enviarlo. Evita mayúsculas excesivas, enlaces acortados y promesas engañosas; si lo rechaza, verás el motivo y podrás corregirlo."
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 544,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 552,
+    "text": "Guardar borrador"
+  },
+  {
+    "file": "app/dashboard/marketing/whatsapp/page.tsx",
+    "line": 560,
+    "text": "¤Enviar a revisión de Meta"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 96,
+    "text": "Error al cargar las tarjetas regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 97,
+    "text": "Inténtalo de nuevo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 111,
+    "text": "No se pudo abrir la tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 126,
+    "text": "Importe no válido"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 127,
+    "text": "Mínimo 1 €"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 147,
+    "text": "Tarjeta regalo creada · ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 153,
+    "text": "No se pudo crear"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 171,
+    "text": "Tarjeta regalo no encontrada"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 194,
+    "text": "Importe aplicado"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 195,
+    "text": "Saldo restante: ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 199,
+    "text": "No se pudo aplicar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 213,
+    "text": "Válida hasta el ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 213,
+    "text": "Sin fecha de caducidad"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 216,
+    "text": "No se pudo cambiar la fecha"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 232,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 250,
+    "text": "Tarjetas regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 253,
+    "text": "Crea, busca y canjea tarjetas regalo. ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 262,
+    "text": "Canjear"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 269,
+    "text": "Nueva tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 279,
+    "text": "Código"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 280,
+    "text": "Destinatario"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 281,
+    "text": "Saldo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 282,
+    "text": "Inicial"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 283,
+    "text": "Válida hasta"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 284,
+    "text": "Estado"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 285,
+    "text": "Acciones"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 293,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 300,
+    "text": "Aún no has creado tarjetas regalo."
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 314,
+    "text": "Código copiado"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 317,
+    "text": "Copiar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 353,
+    "text": "Ver"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 361,
+    "text": "Desactivar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 374,
+    "text": "tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 374,
+    "text": "tarjetas regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 382,
+    "text": "Página anterior"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 387,
+    "text": "Página ¤ / ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 394,
+    "text": "Página siguiente"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 404,
+    "text": "Nueva tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 406,
+    "text": "Importe (€)"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 407,
+    "text": "Nombre de quien la recibe"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 409,
+    "text": "Email de quien la recibe"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 417,
+    "text": "Enviar la tarjeta por email"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 419,
+    "text": "Mensaje"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 421,
+    "text": "Válida hasta"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 429,
+    "text": "Por defecto, 2 años desde hoy. Puedes cambiarla. La tarjeta funciona todo ese día."
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 437,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 443,
+    "text": "Crear"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 452,
+    "text": "Canjear tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 454,
+    "text": "Código"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 454,
+    "text": "ej. A1B2C3D4E5F6"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 461,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 467,
+    "text": "Buscar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 476,
+    "text": "Aplicar saldo · ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 485,
+    "text": "Saldo disponible: <>¤</>"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 491,
+    "text": "Válida hasta el ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 495,
+    "text": "Importe a aplicar (€)"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 503,
+    "text": "Nota (opcional)"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 513,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 520,
+    "text": "Aplicar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 530,
+    "text": "Tarjeta regalo · ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 530,
+    "text": "Tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 537,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 542,
+    "text": "Estado"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 546,
+    "text": "Saldo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 548,
+    "text": "<>¤</> de ¤"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 550,
+    "text": "Válida hasta"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 551,
+    "text": "Sin caducidad"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 552,
+    "text": "Para"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 561,
+    "text": "Mensaje"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 573,
+    "text": "Cambiar la fecha de caducidad"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 580,
+    "text": "Guardar fecha"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 585,
+    "text": "Movimientos"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 590,
+    "text": "Fecha"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 591,
+    "text": "Tipo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 592,
+    "text": "Importe"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 593,
+    "text": "Saldo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 594,
+    "text": "Quién"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 595,
+    "text": "Nota"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 602,
+    "text": "Sin movimientos."
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 638,
+    "text": "Desactivar"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 649,
+    "text": "¿Desactivar la tarjeta regalo ¤?"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 652,
+    "text": "Ya no se podrá canjear el saldo que le queda (¤)."
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 654,
+    "text": "Desactivar tarjeta regalo"
+  },
+  {
+    "file": "app/dashboard/gift-cards/page.tsx",
+    "line": 716,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 20,
+    "text": "Sin responder"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 21,
+    "text": "Por moderar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 22,
+    "text": "Aprobada"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 23,
+    "text": "Rechazada"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 28,
+    "text": "SMS"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 29,
+    "text": "WhatsApp"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 58,
+    "text": "No se pudieron cargar las reseñas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 81,
+    "text": "Aprobada"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 84,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 96,
+    "text": "Elige el motivo"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 102,
+    "text": "Ocultada"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 102,
+    "text": "Rechazada"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 106,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 115,
+    "text": "Reseñas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 124,
+    "text": "Cómo se publican"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 126,
+    "text": "Tu web dice que se publican todas las opiniones de clientas con una cita completada, positivas y negativas, salvo las que incumplen estas normas. Por eso solo puedes rechazar u ocultar una por uno de estos motivos: ¤. Queda registrado quién lo hizo y cuándo."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 131,
+    "text": "Si no revisas una opinión en ¤ días, se publica sola. La media cuenta todas las valoraciones salvo las rechazadas; las de clientas que no dieron permiso para mostrarlas cuentan sin nombre ni comentario."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 140,
+    "text": "Tienes ¤ ¤ antes de que hubiera motivos. Revísalas: apruébalas o elige el motivo por el que no se publican."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 141,
+    "text": "reseña rechazada"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 141,
+    "text": "reseñas rechazadas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 144,
+    "text": "Ver rechazadas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 153,
+    "text": "Valoración media"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 155,
+    "text": "¤ valoraci¤, sin contar las rechazadas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 155,
+    "text": "ón"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 158,
+    "text": "Peticiones enviadas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 160,
+    "text": "¤% respondidas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 162,
+    "text": "Por moderar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 164,
+    "text": "Abrieron Google"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 166,
+    "text": "Pulsaron el botón; Google no nos dice si publicaron"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 173,
+    "text": "Distribución"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 205,
+    "text": "Todas las estrellas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 217,
+    "text": "Todas las respondidas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 218,
+    "text": "Por moderar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 219,
+    "text": "Aprobadas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 220,
+    "text": "Rechazadas"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 221,
+    "text": "Peticiones sin responder"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 225,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 229,
+    "text": "No hay peticiones pendientes de respuesta."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 230,
+    "text": "Todavía no hay reseñas."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 254,
+    "text": "Clienta"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 260,
+    "text": "· pedida por ¤"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 266,
+    "text": "Sin motivo (anterior)"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 271,
+    "text": "Abrió Google"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 282,
+    "text": "Si no la revisas, se publicará sola a los ¤ días de recibirla."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 293,
+    "text": "Aprobar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 301,
+    "text": "Elegir motivo"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 301,
+    "text": "Ocultar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 301,
+    "text": "Rechazar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 315,
+    "text": "¿Ocultar esta reseña?"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 315,
+    "text": "¿Rechazar esta reseña?"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 319,
+    "text": "Solo puedes hacerlo si incumple las normas que tu web publica. No se mostrará ni contará en la media, y quedará registrado el motivo, quién lo hizo y cuándo."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 323,
+    "text": "Motivo"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 331,
+    "text": "— Elige el motivo —"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 340,
+    "text": "Ocultar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 340,
+    "text": "Rechazar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 369,
+    "text": "Plantilla enviada a Meta"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 369,
+    "text": "Meta suele revisarla en unas horas."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 371,
+    "text": "No se pudo enviar la plantilla"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 382,
+    "text": "Guardado"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 384,
+    "text": "No se pudo guardar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 392,
+    "text": "Configuración"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 397,
+    "text": "Pedir opinión tras la cita"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 399,
+    "text": "Por WhatsApp a las clientas que pidieron los avisos de sus citas por WhatsApp (cuando Meta apruebe tu plantilla) y por email al resto, ¤ horas después de marcar la cita como completada y entre las 9:00 y las 21:00 de tu salón (solo citas de los últimos ¤ días). Como mucho una vez cada ¤ días por clienta, y nunca a quien haya dicho que no o cuyo email haya rebotado o se haya dado de baja."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 414,
+    "text": "Activado"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 414,
+    "text": "Desactivado"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 421,
+    "text": "Las peticiones automáticas forman parte del complemento «Reseñas tras la cita»."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 423,
+    "text": "Ver complementos"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 432,
+    "text": "WhatsApp"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 454,
+    "text": "Enviando…"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 454,
+    "text": "Enviar plantilla a Meta"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 459,
+    "text": "Conectar WhatsApp"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 469,
+    "text": "El envío de emails no está configurado: ahora mismo solo se pide la opinión por WhatsApp, a quien pidió los avisos de sus citas por WhatsApp."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 470,
+    "text": "El envío de emails no está configurado, así que ahora mismo no se enviará nada."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 477,
+    "text": "Tu ficha de Google"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 479,
+    "text": "Tras valorar, la clienta ve un botón para dejar también su reseña en Google, sea cual sea su valoración. Pega aquí el Place ID de tu negocio (búscalo en el «Place ID Finder» de Google) o el enlace «Pedir reseñas» de tu perfil de empresa en Google. Si rellenas los dos, se usa el Place ID."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 487,
+    "text": "Place ID (ChIJ…)"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 493,
+    "text": "https://g.page/r/…/review"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 503,
+    "text": "Guardar"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 512,
+    "text": "Probar el enlace"
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 515,
+    "text": "Sin enlace: no se mostrará el botón de Google."
+  },
+  {
+    "file": "app/dashboard/reviews/page.tsx",
+    "line": 520,
+    "text": "Ver y responder tus reseñas de Google desde aquí no está disponible: necesita que Google apruebe el acceso a su API de Perfil de Empresa. Se responden desde tu perfil de Google."
+  }
+]
