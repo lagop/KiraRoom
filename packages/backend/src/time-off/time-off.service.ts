@@ -498,11 +498,11 @@ export class TimeOffService {
         tenantId: user.tenantId,
         userId: row.requestedById,
         type: NotificationType.SCHEDULE_CHANGE,
-        title: event === "time_off_deleted" ? "Ausencia eliminada" : "Ausencia modificada",
+        title: event === "time_off_deleted" ? t("notice.timeoff.deletedTitle") : t("notice.timeoff.changedTitle"),
         message:
           event === "time_off_deleted"
-            ? `El responsable del salón ha eliminado tu ausencia (${requestSummary(row as TimeOffBlock)}). Ese tiempo vuelve a estar disponible para citas.`
-            : `El responsable del salón ha cambiado tu ausencia: antes ${requestSummary(before as TimeOffBlock)}, ahora ${requestSummary(row as TimeOffBlock)}.`,
+            ? t("notice.timeoff.deleted", { summary: requestSummary(row as TimeOffBlock) })
+            : t("notice.timeoff.changed", { before: requestSummary(before as TimeOffBlock), after: requestSummary(row as TimeOffBlock) }),
         data: { event, timeOffId: row.id, link: MY_TIME_OFF_PAGE },
       });
     } catch (err) {

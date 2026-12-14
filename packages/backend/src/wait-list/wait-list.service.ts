@@ -821,22 +821,28 @@ export class WaitListService {
         select: { id: true },
       }),
     ]);
-    const when = this.slotText(slot);
-    const what = `un hueco de ${service?.name ?? 'este servicio'} (${when})`;
-    const who = waiting === 1 ? 'Hay 1 cliente esperando' : `Hay ${waiting} clientes esperando`;
+    const what = { service: service?.name ?? 'este servicio', slot: this.slotText(slot) };
+    const quiet = { until: QUIET_UNTIL_HOUR, from: QUIET_FROM_HOUR };
+    const one = waiting === 1;
     const message =
       kind === 'night'
-        ? `Se ha liberado ${what} de noche, fuera del horario de avisos automáticos (de ${QUIET_UNTIL_HOUR}:00 a ${QUIET_FROM_HOUR}:00): no se ha avisado a nadie. ${who}; avísales desde Lista de espera.`
+        ? one
+          ? t('notice.waitlist.nightOne', { ...what, ...quiet })
+          : t('notice.waitlist.nightMany', { ...what, ...quiet, count: waiting })
         : kind === 'unreachable'
-          ? `Se ha liberado ${what} y el aviso automático no ha llegado a nadie (sin email ni teléfono, sin canales configurados o sin permiso). ${who}; revisa la Lista de espera.`
-          : `${who} ${what}. Avísales desde Lista de espera.`;
+          ? one
+            ? t('notice.waitlist.unreachableOne', what)
+            : t('notice.waitlist.unreachableMany', { ...what, count: waiting })
+          : one
+            ? t('notice.waitlist.manualOne', what)
+            : t('notice.waitlist.manualMany', { ...what, count: waiting });
     for (const m of managers) {
       await this.notifications
         .create({
           tenantId,
           userId: m.id,
           type: NotificationType.WAITLIST_SLOT_AVAILABLE,
-          title: kind === 'unreachable' ? 'Hueco libre: nadie avisado' : 'Hueco libre con lista de espera',
+          title: kind === 'unreachable' ? t('notice.waitlist.unreachableTitle') : t('notice.waitlist.slotTitle'),
           message,
           data: { serviceId, slot, reason: kind },
         })
