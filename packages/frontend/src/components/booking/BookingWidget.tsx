@@ -10,6 +10,7 @@ import { Calendar, Clock, User, CheckCircle } from "lucide-react";
 import { demoSlots } from "@/lib/demo-booking";
 import { localDateString, parseDateOnly } from "@/lib/public-booking";
 import { useTranslations, useTenantTranslations } from "@/lib/use-translation";
+import { RichText, bold } from "@/components/rich-text";
 
 // Types for the widget
 interface Salon {
@@ -241,7 +242,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
       setBookingComplete(true);
       onBookingComplete(appointment);
     } catch (error) {
-      setError("No se pudo procesar la reserva. Inténtalo de nuevo.");
+      setError(t("bookingDemo.bookingFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -401,7 +402,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
             id="name"
             value={clientData.name || ""}
             onChange={(e) => handleClientInfoChange("name", e.target.value)}
-            placeholder="Tu nombre completo"
+            placeholder={t("bookingDemo.namePlaceholder")}
           />
         </div>
         <div>
@@ -411,7 +412,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
             type="email"
             value={clientData.email || ""}
             onChange={(e) => handleClientInfoChange("email", e.target.value)}
-            placeholder="tu@email.com"
+            placeholder={t("bookingDemo.emailPlaceholder")}
           />
         </div>
         <div>
@@ -426,19 +427,19 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
       </div>
 
       <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-        <h4 className="font-medium mb-2">Resumen de la cita:</h4>
+        <h4 className="font-medium mb-2">{t("bookingDemo.summary")}</h4>
         <div className="space-y-1 text-sm">
           <p>
-            <strong>Servicio:</strong> {selectedService?.name}
+            <strong>{t("bookingDemo.service")}</strong> {selectedService?.name}
           </p>
           <p>
-            <strong>Profesional:</strong>{" "}
+            <strong>{t("bookingDemo.professional")}</strong>{" "}
             {selectedProfessional
               ? getProfessionalName(selectedProfessional)
               : ""}
           </p>
           <p>
-            <strong>Fecha:</strong>{" "}
+            <strong>{t("bookingDemo.date")}</strong>{" "}
             {selectedDate
               ? localDay(selectedDate).toLocaleDateString(
                   language === "es" ? "es-ES" : "en-US",
@@ -446,13 +447,17 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
               : ""}
           </p>
           <p>
-            <strong>Hora:</strong> {selectedTime}
+            <strong>{t("bookingDemo.time")}</strong> {selectedTime}
           </p>
           <p>
-            <strong>Duración:</strong> {selectedService?.duration} minutos
+            <RichText
+              text={t("bookingDemo.duration")}
+              params={{ minutes: selectedService?.duration ?? "" }}
+              marks={bold}
+            />
           </p>
           <p>
-            <strong>Precio:</strong> {selectedService?.price}€
+            <RichText text={t("bookingDemo.price")} params={{ price: selectedService?.price ?? "" }} marks={bold} />
           </p>
         </div>
       </div>
@@ -467,24 +472,23 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
       <div>
         <h3 className="text-lg font-semibold">{t("success")}</h3>
         <p className="text-gray-600" data-test="demo-booking-done">
-          Esto es una demostración: no se ha reservado ninguna cita ni se ha
-          enviado ningún mensaje. Así es como lo verán tus clientas.
+          {t("bookingDemo.doneNote")}
         </p>
       </div>
       <div className="mt-6 p-4 bg-gray-50 rounded-lg text-left">
-        <h4 className="font-medium mb-2">Detalles de la cita:</h4>
+        <h4 className="font-medium mb-2">{t("bookingDemo.details")}</h4>
         <div className="space-y-1 text-sm">
           <p>
-            <strong>Servicio:</strong> {selectedService?.name}
+            <strong>{t("bookingDemo.service")}</strong> {selectedService?.name}
           </p>
           <p>
-            <strong>Profesional:</strong>{" "}
+            <strong>{t("bookingDemo.professional")}</strong>{" "}
             {selectedProfessional
               ? getProfessionalName(selectedProfessional)
               : ""}
           </p>
           <p>
-            <strong>Fecha:</strong>{" "}
+            <strong>{t("bookingDemo.date")}</strong>{" "}
             {selectedDate
               ? localDay(selectedDate).toLocaleDateString(
                   language === "es" ? "es-ES" : "en-US",
@@ -492,15 +496,15 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
               : ""}
           </p>
           <p>
-            <strong>Hora:</strong> {selectedTime}
+            <strong>{t("bookingDemo.time")}</strong> {selectedTime}
           </p>
           <p>
-            <strong>Cliente:</strong> {clientData.name}
+            <strong>{t("bookingDemo.client")}</strong> {clientData.name}
           </p>
         </div>
       </div>
       <Button onClick={resetBooking} className="w-full">
-        Nueva Reserva
+        {t("bookingDemo.newBooking")}
       </Button>
     </div>
   );
@@ -514,7 +518,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
         <p className="text-pink-100">{t("title")}</p>
       </div>
       <p role="note" className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-xs text-amber-800">
-        Demostración: los horarios son de ejemplo y no se reserva nada.
+        {t("bookingDemo.banner")}
       </p>
 
       <Card className="border-0 rounded-none">

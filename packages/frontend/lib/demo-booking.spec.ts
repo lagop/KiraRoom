@@ -6,6 +6,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { demoSlots } from "./demo-booking";
+import es from "../messages/es.json";
 
 let fail = 0;
 function check(label: string, ok: boolean): void {
@@ -23,7 +24,11 @@ check("not a day: nothing", demoSlots("2026-02-30").length === 0 && demoSlots(""
 
 const widget = fs.readFileSync(path.join(__dirname, "..", "src", "components", "booking", "BookingWidget.tsx"), "utf8");
 check("the demo never asks the API for times", !widget.includes("apiClient"));
-check("the demo says nothing is booked", widget.includes("no se ha reservado ninguna cita"));
+// The sentence is in the catalogue (messages/*.json) since the move of the shared pieces.
+check(
+  "the demo says nothing is booked",
+  widget.includes('t("bookingDemo.doneNote")') && es.bookingDemo.doneNote.includes("no se ha reservado ninguna cita"),
+);
 const page = fs.readFileSync(path.join(__dirname, "..", "app", "example-booking", "page.tsx"), "utf8");
 check("the demo page does not claim live availability", !/tiempo real/i.test(page));
 check("the demo page uses the demo widget", page.includes("<BookingWidget"));

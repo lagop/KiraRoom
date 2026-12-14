@@ -274,11 +274,11 @@ function LoginPageContent() {
           </p>
 
           <p className="text-xs text-gray-400 mt-4 space-x-3">
-            <a href="/legal/privacy" className="hover:underline">Privacidad</a>
+            <a href="/legal/privacy" className="hover:underline">{t("login.footerPrivacy")}</a>
             <span>·</span>
-            <a href="/legal/terms" className="hover:underline">Términos</a>
+            <a href="/legal/terms" className="hover:underline">{t("login.footerTerms")}</a>
             <span>·</span>
-            <a href="/legal/aviso-legal" className="hover:underline">Aviso legal</a>
+            <a href="/legal/aviso-legal" className="hover:underline">{t("login.footerLegal")}</a>
           </p>
         </div>
       </div>

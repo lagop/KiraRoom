@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "./Button"
+import { useTranslations } from "@/lib/use-translation"
 
 export interface ConfirmDialogProps {
   open: boolean
@@ -27,14 +28,15 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   loading = false,
   confirmDisabled = false,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const t = useTranslations()
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -78,7 +80,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             disabled={loading}
           >
-            {cancelLabel}
+            {cancelLabel ?? t("confirmDialog.cancel")}
           </Button>
           <Button
             size="sm"
@@ -86,7 +88,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={loading || confirmDisabled}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("confirmDialog.confirm")}
           </Button>
         </div>
       </div>
