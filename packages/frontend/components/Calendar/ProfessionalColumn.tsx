@@ -139,7 +139,7 @@ export const ProfessionalColumn: React.FC<ProfessionalColumnProps> = ({
             <div
               key={`away-${i}`}
               data-test="time-off-pending"
-              title={`${band.label} (sin aprobar: no bloquea la agenda)`}
+              title={t("appointments.calendarView.pendingTimeOff", { label: band.label })}
               className="absolute inset-x-1 pointer-events-none overflow-hidden rounded border border-dashed border-amber-400 bg-amber-50/40"
               style={{
                 top: minutesToTop(band.start, hours.startHour),

@@ -6,15 +6,17 @@ import apiClient, { ClientLoyaltySummary } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { balanceClass, isNegativeBalance } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 
+/** Catalogue keys of the history's movement types. */
 const TYPE_LABEL: Record<string, string> = {
-  earn: "Ganados",
-  welcome: "Bienvenida",
-  redeem: "Canjeados",
-  reversal: "Devueltos",
-  redeem_reversal: "Canje anulado",
-  adjust: "Ajuste",
-  expire: "Caducados",
+  earn: "loyalty.clientCard.types.earn",
+  welcome: "loyalty.clientCard.types.welcome",
+  redeem: "loyalty.clientCard.types.redeem",
+  reversal: "loyalty.clientCard.types.reversal",
+  redeem_reversal: "loyalty.clientCard.types.redeem_reversal",
+  adjust: "loyalty.clientCard.types.adjust",
+  expire: "loyalty.clientCard.types.expire",
 };
 
 /**
@@ -51,13 +53,14 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
     );
   }
   if (!data.program) return null;
+  const pointsClass = `text-lg ${balanceClass(data.member?.currentPoints ?? 0)}`;
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-3">
-      <h2 className="text-base font-semibold text-gray-900">Fidelización</h2>
+      <h2 className="text-base font-semibold text-gray-900">{t("loyalty.clientCard.title")}</h2>
       {!data.member ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-gray-600">No es socio de {data.program.name}.</p>
+          <p className="text-sm text-gray-600">{t("loyalty.clientCard.notMember", { program: data.program.name })}</p>
           <button
             type="button"
             disabled={busy || !data.program.isActive}
@@ -69,7 +72,7 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
               } catch (err) {
                 // It used to fail without a word: the server says why.
                 toast({
-                  title: "No se pudo dar de alta en fidelización",
+                  title: t("loyalty.clientCard.enrollFailed"),
                   description: err instanceof Error ? err.message : undefined,
                   variant: "destructive",
                 });
@@ -80,16 +83,19 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
             className="inline-flex items-center gap-2 rounded-md bg-violet-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
           >
             {busy && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
-            Dar de alta
+            {t("loyalty.clientCard.enroll")}
           </button>
         </div>
       ) : (
         <>
           <p className="text-sm">
             <Star className="mr-1 inline h-4 w-4 text-yellow-500" />
-            <strong className={`text-lg ${balanceClass(data.member.currentPoints)}`}>{data.member.currentPoints}</strong> puntos
+            <RichText
+              text={t("loyalty.clientCard.points", { points: data.member.currentPoints })}
+              marks={{ b: (c) => <strong className={pointsClass}>{c}</strong> }}
+            />
             {data.member.tier && <span className="ml-2 text-gray-500">· {data.member.tier.name}</span>}
-            <span className="ml-2 text-gray-500">· {data.member.lifetimePoints} acumulados</span>
+            <span className="ml-2 text-gray-500">{t("loyalty.clientCard.lifetime", { count: data.member.lifetimePoints })}</span>
           </p>
           {isNegativeBalance(data.member.currentPoints) && (
             <p role="note" className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-700">
@@ -104,8 +110,10 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
           {data.member.tier && <p className="text-xs text-gray-500">{t("loyalty.tiers_never_down")}.</p>}
           {data.rewards.length > 0 && (
             <p className="text-xs text-gray-500">
-              Puede canjear en caja:{" "}
-              {data.rewards.filter((r) => r.redeemable).map((r) => r.name).join(", ") || "nada todavía"}
+              {t("loyalty.clientCard.redeemable", {
+                rewards:
+                  data.rewards.filter((r) => r.redeemable).map((r) => r.name).join(", ") || t("loyalty.clientCard.nothingYet"),
+              })}
             </p>
           )}
           {data.history.length > 0 && (
@@ -113,7 +121,7 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
               {data.history.slice(0, 10).map((h) => (
                 <li key={h.id} className="flex justify-between py-1.5">
                   <span>
-                    {h.type === "expire" ? t("loyalty.history_expire") : TYPE_LABEL[h.type] ?? h.type}
+                    {h.type === "expire" ? t("loyalty.history_expire") : TYPE_LABEL[h.type] ? t(TYPE_LABEL[h.type]) : h.type}
                     {h.description ? ` · ${h.description}` : ""}
                   </span>
                   <span className={h.points >= 0 ? "text-green-700" : "text-red-700"}>

@@ -3,6 +3,7 @@
 import React from "react";
 import { Clock } from "lucide-react";
 import { suggestedSalonTimezone, salonTimezoneLabel, type SalonAddress } from "@kira/shared";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * Said where a salon's address is in the Canary Islands while it is on
@@ -20,6 +21,7 @@ export function CanaryTimezoneHint({
   address: SalonAddress;
   onApply?: (timezone: string) => void;
 }) {
+  const t = useTranslations();
   const suggested = suggestedSalonTimezone(timezone, address);
   if (!suggested) return null;
   return (
@@ -31,9 +33,8 @@ export function CanaryTimezoneHint({
       <Clock className="mt-0.5 h-4 w-4 flex-shrink-0" />
       <div className="space-y-1">
         <p>
-          La dirección del salón está en Canarias, pero el salón usa la hora de la Península: las citas y los
-          recordatorios irían con una hora de diferencia.
-          {onApply ? "" : ` Al guardar, pasará a ${salonTimezoneLabel(suggested)}.`}
+          {t("settings.canaryTimezone.warning")}
+          {onApply ? "" : ` ${t("settings.canaryTimezone.onSave", { zone: salonTimezoneLabel(suggested) })}`}
         </p>
         {onApply && (
           <button
@@ -41,7 +42,7 @@ export function CanaryTimezoneHint({
             onClick={() => onApply(suggested)}
             className="font-medium text-amber-900 underline hover:no-underline"
           >
-            Usar {salonTimezoneLabel(suggested)}
+            {t("settings.canaryTimezone.use", { zone: salonTimezoneLabel(suggested) })}
           </button>
         )}
       </div>

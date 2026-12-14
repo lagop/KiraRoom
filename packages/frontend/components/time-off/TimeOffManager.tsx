@@ -53,7 +53,8 @@ const LISTED_CONFLICTS = 8;
 /** Where the salon answers the requests. */
 const REQUESTS_PAGE = "/dashboard/solicitudes-ausencia";
 
-const errorText = (err: unknown) => (err instanceof Error && err.message ? err.message : "Inténtalo de nuevo.");
+const errorText = (err: unknown, t: (key: string) => string) =>
+  err instanceof Error && err.message ? err.message : t("timeOff.tryAgain");
 
 /**
  * Current and upcoming time off of one professional, or the salon's closures,
@@ -161,8 +162,10 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
 
   const clashesText = (count: number) =>
     count
-      ? `Recuerda mover o avisar a ${count === 1 ? "la cita que coincide" : `las ${count} citas que coinciden`}.`
-      : "Ya no se ofrecerán citas en ese tiempo.";
+      ? count === 1
+        ? t("timeOff.manager.clashesOne")
+        : t("timeOff.manager.clashesMany", { count })
+      : t("timeOff.manager.noClashes");
 
   const save = async (input: TimeOffInput) => {
     setSaving(true);
@@ -170,8 +173,8 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
       if (self) {
         await apiClient.createTimeOffRequest(input);
         toast({
-          title: "Solicitud enviada",
-          description: "Te avisaremos en las notificaciones cuando el responsable la apruebe o la rechace.",
+          title: t("timeOff.manager.requestSent"),
+          description: t("timeOff.manager.requestSentHint"),
         });
       } else if (editing) {
         const { conflicts } = await apiClient.updateTimeOff(editing.id, requestBody(input));
@@ -185,7 +188,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
       } else {
         const { conflicts } = await apiClient.createTimeOff(input);
         toast({
-          title: salon ? "Cierre guardado" : "Ausencia guardada",
+          title: salon ? t("timeOff.manager.closureSaved") : t("timeOff.manager.absenceSaved"),
           description: clashesText(conflicts.length),
         });
       }
@@ -193,7 +196,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
       resetForm();
       await load();
     } catch (err) {
-      toast({ title: self ? "No se ha enviado" : "No se ha guardado", description: errorText(err), variant: "destructive" });
+      toast({ title: self ? t("timeOff.manager.notSent") : t("timeOff.manager.notSaved"), description: errorText(err, t), variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -238,7 +241,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
       }
     } catch (err) {
       setSaving(false);
-      setFormError(errorText(err));
+      setFormError(errorText(err, t));
       return;
     }
     await save(input);
@@ -250,39 +253,45 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
     try {
       if (self) {
         await apiClient.cancelTimeOffRequest(deleting.id);
-        toast({ title: "Solicitud retirada" });
+        toast({ title: t("timeOff.manager.requestWithdrawn") });
       } else {
         await apiClient.deleteTimeOff(deleting.id);
-        toast({ title: salon ? "Cierre eliminado" : "Ausencia eliminada" });
+        toast({ title: salon ? t("timeOff.manager.closureDeleted") : t("timeOff.manager.absenceDeleted") });
       }
       if (editing?.id === deleting.id) resetForm();
       setDeleting(null);
       await load();
     } catch (err) {
-      toast({ title: self ? "No se ha retirado" : "No se ha eliminado", description: errorText(err), variant: "destructive" });
+      toast({ title: self ? t("timeOff.manager.notWithdrawn") : t("timeOff.manager.notDeleted"), description: errorText(err, t), variant: "destructive" });
     } finally {
       setDeletingBusy(false);
     }
   };
 
+  // The word the helpers of lib/time-off expect, and the one read on screen.
   const what = salon ? "cierre" : "ausencia";
+  const whatLabel = salon ? t("timeOff.manager.whatClosure") : t("timeOff.manager.whatAbsence");
 
   return (
     <div className="space-y-5">
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Cargando…
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("timeOff.loading")}
         </div>
       ) : loadError ? (
         <p role="alert" className="text-sm text-red-600">
-          No se han podido cargar.{" "}
+          {t("timeOff.loadFailed")}{" "}
           <button type="button" onClick={() => void load()} className="font-medium underline">
-            Reintentar
+            {t("common.retry")}
           </button>
         </p>
       ) : blocks.length === 0 ? (
         <p className="text-sm text-gray-500">
-          {salon ? "No hay cierres previstos." : self ? "No tienes ausencias previstas ni solicitudes." : "No tiene ausencias previstas."}
+          {salon
+            ? t("timeOff.manager.noClosures")
+            : self
+              ? t("timeOff.manager.noOwnAbsences")
+              : t("timeOff.manager.noAbsences")}
         </p>
       ) : (
         <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200" data-test="time-off-list">
@@ -294,7 +303,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                 <CalendarOff className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    {salon ? b.note?.trim() || "Salón cerrado" : TIME_OFF_KIND_LABELS[b.kind]}
+                    {salon ? b.note?.trim() || t("timeOff.manager.salonClosed") : TIME_OFF_KIND_LABELS[b.kind]}
                     <span className="font-normal text-gray-600"> · {dates}</span>
                     {(self || statusOf(b) === "pending") && (
                       <span
@@ -312,7 +321,9 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                   </p>
                   {self && b.decisionNote && (
                     <p className="text-sm text-gray-600">
-                      {statusOf(b) === "rejected" ? "Motivo" : "Nota del responsable"}: {b.decisionNote}
+                      {statusOf(b) === "rejected"
+                        ? t("timeOff.manager.decisionReason", { note: b.decisionNote })
+                        : t("timeOff.manager.decisionNote", { note: b.decisionNote })}
                     </p>
                   )}
                 </div>
@@ -320,8 +331,8 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                   <button
                     type="button"
                     onClick={() => setDeleting(b)}
-                    aria-label={`Retirar la solicitud del ${dates}`}
-                    title="Retirar la solicitud"
+                    aria-label={t("timeOff.manager.withdrawAria", { dates })}
+                    title={t("timeOff.manager.withdrawTitle")}
                     className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-600"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -342,7 +353,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                       type="button"
                       onClick={() => startEdit(b)}
                       disabled={saving}
-                      aria-label={t("timeOff.editAria", { what, dates })}
+                      aria-label={t("timeOff.editAria", { what: whatLabel, dates })}
                       title={t("timeOff.edit")}
                       className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-indigo-600 disabled:opacity-50"
                     >
@@ -351,7 +362,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                     <button
                       type="button"
                       onClick={() => setDeleting(b)}
-                      aria-label={`Eliminar ${what} del ${dates}`}
+                      aria-label={salon ? t("timeOff.manager.deleteClosureAria", { dates }) : t("timeOff.manager.deleteAbsenceAria", { dates })}
                       className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-600"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -376,15 +387,14 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
               ? t("timeOff.editTitleClosure")
               : t("timeOff.editTitleAbsence")
             : salon
-              ? "Añadir un cierre"
+              ? t("timeOff.manager.addClosureTitle")
               : self
-                ? "Pedir una ausencia"
-                : "Añadir una ausencia"}
+                ? t("timeOff.manager.requestTitle")
+                : t("timeOff.manager.addAbsenceTitle")}
         </p>
         {self && (
           <p className="text-xs text-gray-500">
-            Quedará pendiente hasta que el responsable del salón la apruebe: mientras tanto tu agenda sigue abierta. Si
-            estás de baja, avisa al responsable para que la registre.
+            {t("timeOff.manager.requestHint")}
           </p>
         )}
         {editing?.requested && editing.professionalName && (
@@ -393,7 +403,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
         <div className="grid gap-3 sm:grid-cols-3">
           {!salon && (
             <label className="block text-sm">
-              <span className="mb-1 block text-gray-700">Tipo</span>
+              <span className="mb-1 block text-gray-700">{t("timeOff.manager.kind")}</span>
               <select
                 value={kind}
                 onChange={(e) => setKind(e.target.value as TimeOffKind)}
@@ -410,7 +420,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
           )}
           {byLocation && (
             <label className="block text-sm">
-              <span className="mb-1 block text-gray-700">Local</span>
+              <span className="mb-1 block text-gray-700">{t("timeOff.manager.location")}</span>
               <select
                 value={locationId}
                 onChange={(e) => setLocationId(e.target.value)}
@@ -418,7 +428,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                 data-test="closure-location"
                 className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm"
               >
-                <option value="">Todos los locales</option>
+                <option value="">{t("timeOff.manager.allLocations")}</option>
                 {places.locations.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
@@ -428,7 +438,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
             </label>
           )}
           <label className="block text-sm">
-            <span className="mb-1 block text-gray-700">Desde</span>
+            <span className="mb-1 block text-gray-700">{t("timeOff.manager.from")}</span>
             <input
               type="date"
               value={startDate}
@@ -443,7 +453,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block text-gray-700">Hasta (incluido)</span>
+            <span className="mb-1 block text-gray-700">{t("timeOff.manager.until")}</span>
             <input
               type="date"
               value={endDate}
@@ -464,13 +474,13 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
               disabled={saving}
               className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
             />
-            Todo el día
+            {t("timeOff.manager.allDay")}
           </label>
           {!allDay && (
             <div className="flex items-center gap-2">
               <input
                 type="time"
-                aria-label="Hora de inicio"
+                aria-label={t("timeOff.manager.startTime")}
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
                 disabled={saving}
@@ -479,7 +489,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
               <span className="text-gray-400">–</span>
               <input
                 type="time"
-                aria-label="Hora de fin"
+                aria-label={t("timeOff.manager.endTime")}
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
                 disabled={saving}
@@ -488,6 +498,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
             </div>
           )}
           {!allDay && !singleDay && startDate && (
+            // Left in Spanish: lib/spanish-accents.spec.ts refuses "periodo" in the catalogue.
             <span className="text-xs text-gray-500">Esas horas, cada día del periodo.</span>
           )}
         </div>
@@ -495,16 +506,16 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
         <label className="block text-sm">
           <span className="mb-1 block text-gray-700">
             {salon
-              ? "Motivo (se muestra en la agenda, no a los clientes)"
+              ? t("timeOff.manager.closureNoteLabel")
               : self
-                ? "Nota para el responsable (opcional, no la ven tus compañeros)"
-                : "Nota (solo la ven los responsables)"}
+                ? t("timeOff.manager.requestNoteLabel")
+                : t("timeOff.manager.absenceNoteLabel")}
           </span>
           <input
             type="text"
             value={note}
             maxLength={200}
-            placeholder={salon ? "Navidad, fiesta local, reforma…" : "Opcional"}
+            placeholder={salon ? t("timeOff.manager.closureNotePlaceholder") : t("timeOff.manager.optional")}
             onChange={(e) => setNote(e.target.value)}
             disabled={saving}
             className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm"
@@ -530,7 +541,13 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
             ) : (
               <Plus className="h-4 w-4" aria-hidden="true" />
             )}
-            {editing ? t("timeOff.saveChanges") : salon ? "Añadir cierre" : self ? "Enviar solicitud" : "Añadir ausencia"}
+            {editing
+              ? t("timeOff.saveChanges")
+              : salon
+                ? t("timeOff.manager.addClosure")
+                : self
+                  ? t("timeOff.manager.sendRequest")
+                  : t("timeOff.manager.addAbsence")}
           </button>
           {editing && (
             <button
@@ -557,18 +574,18 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
                 ))}
               </ul>
               {pending.conflicts.length > LISTED_CONFLICTS && (
-                <p>y {pending.conflicts.length - LISTED_CONFLICTS} más.</p>
+                <p>{t("timeOff.upcoming.more", { count: pending.conflicts.length - LISTED_CONFLICTS })}</p>
               )}
               <p>
                 {self
-                  ? "No se cancelan: si el responsable aprueba la ausencia, se encargará de moverlas o avisar a los clientes."
-                  : "No se cancelan: guárdalo igualmente y muévelas o avisa a los clientes, o vuelve atrás."}
+                  ? t("timeOff.manager.requestConflictsHint")
+                  : t("timeOff.manager.saveConflictsHint")}
               </p>
             </div>
           )
         }
-        confirmLabel={self ? "Enviar igualmente" : "Guardar igualmente"}
-        cancelLabel="Cancelar"
+        confirmLabel={self ? t("timeOff.manager.sendAnyway") : t("timeOff.manager.saveAnyway")}
+        cancelLabel={t("common.cancel")}
         loading={saving}
         onCancel={() => setPending(null)}
         onConfirm={() => pending && void save(pending.input)}
@@ -576,11 +593,17 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
 
       <ConfirmDialog
         open={!!deleting}
-        title={salon ? "¿Eliminar este cierre?" : self ? "¿Retirar esta solicitud?" : "¿Eliminar esta ausencia?"}
+        title={
+          salon
+            ? t("timeOff.manager.deleteClosureTitle")
+            : self
+              ? t("timeOff.manager.withdrawRequestTitle")
+              : t("timeOff.manager.deleteAbsenceTitle")
+        }
         description={
           deleting
             ? `${dateRangeLabel(deleting.startDate, deleting.endDate)} · ${hoursLabel(deleting)}.${
-                self ? " El responsable ya no la verá." : " Se volverán a ofrecer citas en ese tiempo."
+                self ? ` ${t("timeOff.manager.withdrawnHint")}` : ` ${t("timeOff.manager.deletedHint")}`
               }${
                 !self && deleting.requested && deleting.professionalName
                   ? ` ${t("timeOff.deleteWillNotify", { name: deleting.professionalName })}`
@@ -588,7 +611,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
               }`
             : undefined
         }
-        confirmLabel={self ? "Retirar" : "Eliminar"}
+        confirmLabel={self ? t("timeOff.manager.withdraw") : t("common.delete")}
         destructive
         loading={deletingBusy}
         onCancel={() => setDeleting(null)}

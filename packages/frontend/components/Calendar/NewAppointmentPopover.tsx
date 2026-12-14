@@ -428,14 +428,13 @@ export const NewAppointmentPopover: React.FC<NewAppointmentPopoverProps> = ({
       <div className="pointer-events-auto">
         <ConfirmDialog
           open={outsideHoursReason !== null}
-          title="¿Crear la cita fuera de horario?"
+          title={t("appointments.calendarView.outsideHours.title")}
           description={
             <>
-              {outsideHoursReason} Puedes crearla igualmente, por ejemplo para una
-              clienta sin cita o una visita que apuntas después.
+              {outsideHoursReason} {t("appointments.calendarView.outsideHours.hint")}
             </>
           }
-          confirmLabel="Crear igualmente"
+          confirmLabel={t("appointments.calendarView.outsideHours.confirm")}
           loading={loading}
           onCancel={() => setOutsideHoursReason(null)}
           onConfirm={() => handleSubmit(true)}

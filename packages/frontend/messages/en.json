@@ -424,6 +424,49 @@
       "skipped": "Skipped",
       "notReflected": "Not reflected in Holded",
       "other": "—"
+    },
+    "taxModels": {
+      "generateFailed": "It could not be generated",
+      "year": "Year",
+      "quarter": "Quarter",
+      "generate": "Generate draft",
+      "deadline": "Filing deadline: {date}.",
+      "boxes": "Boxes",
+      "rate": "Rate",
+      "base": "Tax base",
+      "quota": "Tax due",
+      "beforeFiling": "Before filing it, your tax adviser has to complete:",
+      "m303": {
+        "title": "Form 303 (VAT), quarterly",
+        "intro": "A draft with the boxes of the Tax Agency's form, worked out from the invoices issued in KiraRoom. KiraRoom doesn't file it: give it to your tax adviser or copy it into Pre303, on the AEAT website.",
+        "noInvoices": "No invoices with VAT were issued this quarter.",
+        "inputTax": "The input VAT of your purchases and imports (boxes 28 to 45): KiraRoom doesn't have your supplier invoices, so the draft leaves it at 0 and the result comes out higher than it really is.",
+        "compensate": "The amounts to offset from previous quarters (boxes 110, 78 and 87).",
+        "unbilled": "The sales you haven't invoiced in KiraRoom.",
+        "zeroRate": "{amount} invoiced at 0 %: if they are zero-rated they go in box 150; if they are exempt, they don't go in the output VAT boxes. KiraRoom can't know which is your case.",
+        "simplified": "The draft is for the general scheme. If you are taxed under the simplified scheme (módulos), page 2 of the 303 is different and your tax adviser has to prepare it."
+      },
+      "m420": {
+        "title": "Form 420 (IGIC), quarterly",
+        "intro": "A draft with the boxes of the Canary Islands Tax Agency's form, worked out from the invoices issued in KiraRoom. KiraRoom doesn't file it: give it to your tax adviser or copy it into the ATC's software.",
+        "noInvoices": "No invoices were issued this quarter.",
+        "inputTax": "The input IGIC of your purchases and imports (boxes 26 to 40): KiraRoom doesn't have your supplier invoices, so the draft leaves it at 0 and the result comes out higher than it really is.",
+        "compensate": "The amounts to offset from previous quarters (box 43).",
+        "unbilled": "The sales you haven't invoiced in KiraRoom and, if there were any, the corrections of previous quarters (boxes 21 and 22)."
+      },
+      "loading": "Loading",
+      "m130": {
+        "loadFailed": "The income could not be read",
+        "title": "Income for your form 130",
+        "intro": "What you have invoiced in KiraRoom, without VAT or IGIC and minus the corrective invoices: the tax base of each quarter and the total since 1 January, which is what form 130 asks for.",
+        "invoiced": "Invoiced",
+        "rectified": "Corrective invoices",
+        "income": "Quarter's income",
+        "cumulative": "Year to date",
+        "deadline": "Deadline for Q{quarter} {year}: {date}.",
+        "gestorNote": "The expenses and the final calculation of form 130 are done by your tax adviser.",
+        "onlyKiraRoom": "It only counts what was invoiced in KiraRoom: if you charge anything outside it, tell them too."
+      }
     }
   },
   "onboarding": {
@@ -590,6 +633,29 @@
       "time": "Time (salon's, {timezone})",
       "seeCalendar": "See the calendar",
       "create": "Create test appointment"
+    },
+    "hub": {
+      "services": "Services",
+      "servicesDesc": "Add services, change prices and durations, or group them by category.",
+      "team": "Team",
+      "teamDesc": "Professionals, their schedules and the services they do.",
+      "hours": "Salon hours and bookings",
+      "hoursDesc": "Opening hours, cancellation notice and how bookings are confirmed.",
+      "legal": "Legal and invoicing details",
+      "legalDesc": "Company name and tax ID for invoices and the legal notice.",
+      "import": "Import clients, services or appointments",
+      "importDesc": "From your previous software's export (CSV or Excel).",
+      "share": "Share your page",
+      "shareDesc": "Your booking link, the QR code and the code for your website.",
+      "title": "More settings",
+      "intro": "The salon basics are set up when you start. Here is a test booking to see how the calendar works, and the way to everything else.",
+      "testBooking": "Test booking",
+      "whereToChange": "Where to change each thing"
+    },
+    "contactEmail": {
+      "title": "The salon's contact email is missing",
+      "text": "It appears on your website and in the legal notice, so your clients can write to you. Bookings keep working in the meantime.",
+      "link": "Add it in Settings"
     }
   },
   "rebooking": {
@@ -945,7 +1011,12 @@
     },
     "test_mode_title": "Payments in test mode: nothing is charged",
     "test_mode_blocked": "For now you cannot contract or change the plan, or buy add-ons or packs. We will let you know when payments are live.",
-    "test_mode_internal": "This is an internal salon: you can try payments with Stripe's test cards."
+    "test_mode_internal": "This is an internal salon: you can try payments with Stripe's test cards.",
+    "ownerOnly": {
+      "title": "Billing",
+      "text": "The KiraRoom plan, add-ons and card can only be changed by the salon's main account, the one that signed it up. Ask that person to go to Billing if you want to change plan or add something.",
+      "back": "Back to the dashboard"
+    }
   },
   "plans": {
     "esencial": "Esencial",
@@ -1981,7 +2052,28 @@
     "my_agenda_today": "Your schedule today",
     "agenda_by_professional": "Today by professional",
     "no_professional": "No professional",
-    "free_today": "Free today"
+    "free_today": "Free today",
+    "bugReport": {
+      "required": "The subject and the description are required.",
+      "sendFailed": "The report could not be sent. Try again in a few minutes.",
+      "thanks": "Thanks for the report!",
+      "ackTo": "We'll send an acknowledgement to <b>{email}</b>.",
+      "sentToTeam": "The report has been sent to the technical team.",
+      "trackingId": "Tracking ID: <b>{id}</b>",
+      "trackingHint": "(mention this code if you write to us again)",
+      "title": "Report a bug",
+      "intro": "Tell us what happened. We'll capture the URL and the app version automatically and send you an acknowledgement with a tracking ID.",
+      "subject": "Subject",
+      "subjectPlaceholder": "E.g. The Save button does nothing in Appointments",
+      "descriptionPlaceholder": "What were you doing? What did you expect? What happened instead?",
+      "ackToAccount": "We'll send the acknowledgement to <b>{email}</b>, your account's email.",
+      "send": "Send report"
+    },
+    "taxIdBadge": {
+      "title": "Issuer tax ID (NIF): {taxId}",
+      "label": "NIF:"
+    },
+    "bookingQrAria": "QR code for {url}"
   },
   "appointments": {
     "title": "Appointments",
@@ -2211,7 +2303,35 @@
       "keepAppointment": "Keep appointment",
       "awayAllDay": "{label} (all day)",
       "awayHours": "{label} {from}–{to}",
-      "awayPending": "Pending · {text}"
+      "awayPending": "Pending · {text}",
+      "drag": {
+        "staffOwnColumn": "You can only move your appointments within your own calendar.",
+        "moveFailed": "The appointment could not be moved. Try again.",
+        "otherService": "another service",
+        "twoPlaces": "It can't be done: the client would be in {service} at the same time.",
+        "wait": "The client will wait {minutes} min between {before} and {after}.",
+        "aService": "one service",
+        "theNext": "the next one",
+        "noWait": "The client won't wait any longer than before."
+      },
+      "closedWithNote": "Salon closed — {note}. No appointments are offered online or by the receptionist.",
+      "closed": "Salon closed. No appointments are offered online or by the receptionist.",
+      "closedWeekday": "The salon doesn't open on this day according to its hours. No appointments are offered online or by the receptionist.",
+      "moveDialog": {
+        "title": "Move the appointment {when}",
+        "question": "This visit has several services. What do you want to move?",
+        "wholeVisit": "The whole visit",
+        "wholeVisitHint": "All the services move by the same amount, in the same order. The client doesn't wait any longer than before.",
+        "onlyNamed": "Only {name}'s {service}",
+        "onlyService": "Only {name}'s service",
+        "move": "Move"
+      },
+      "outsideHours": {
+        "title": "Create the appointment outside opening hours?",
+        "hint": "You can create it anyway, for example for a walk-in client or a visit you note down afterwards.",
+        "confirm": "Create anyway"
+      },
+      "pendingTimeOff": "{label} (not approved: it doesn't block the calendar)"
     },
     "quantity": "Quantity",
     "actions": "Actions",
@@ -2269,7 +2389,17 @@
     },
     "focus_pending": "Appointments to confirm, from today on",
     "focus_unpaid": "Appointments not charged, up to today",
-    "focus_clear": "Clear filter"
+    "focus_clear": "Clear filter",
+    "onlinePayment": {
+      "paidOnline": "This appointment has {amount} paid online.",
+      "keep": "You keep it: nothing is refunded to the client.",
+      "refund": "When you cancel it, it is refunded to the client automatically.",
+      "keepLabel": "Don't refund the payment (late cancellation)",
+      "awaiting": "Waiting for the client's online payment. It confirms itself when she pays; if she doesn't, the slot is released.",
+      "awaitingHeld": "Waiting for the client's online payment (slot held until {time}). It confirms itself when she pays; if she doesn't, the slot is released.",
+      "paidByClient": "The client paid online {kind}: {amount}. Only the rest is charged at the till."
+    },
+    "serviceOption": "{name} - {price} ({minutes} min)"
   },
   "settings": {
     "title": "Settings",
@@ -2580,7 +2710,19 @@
       "conversations": "What your clients have said to the receptionist is in <a>Conversations</a>.",
       "security": "Two-step verification for your account is in <a>Security</a>."
     },
-    "tabEmpty": "This tab has no settings."
+    "tabEmpty": "This tab has no settings.",
+    "canaryTimezone": {
+      "warning": "The salon's address is in the Canary Islands, but the salon uses mainland Spain time: appointments and reminders would be one hour off.",
+      "onSave": "When you save, it will switch to {zone}.",
+      "use": "Use {zone}"
+    },
+    "salonHours": {
+      "ownHours": "The salon's own hours",
+      "ownHoursHint": "Nobody can book outside them, even if a professional is on shift. On days with no hours the salon is closed.",
+      "noHours": "No salon hours",
+      "noHoursHint": "Each professional's schedule is used, with no limit at salon level.",
+      "respected": "Online bookings, the virtual receptionist and your public page respect these hours. From the calendar you can still give an appointment outside them: we'll ask you to confirm it."
+    }
   },
   "clients": {
     "title": "Clients",
@@ -2831,6 +2973,97 @@
       "stepperUpload": "Upload",
       "stepperReview": "Review",
       "stepperDone": "Done"
+    },
+    "gdpr": {
+      "downloaded": "Data downloaded",
+      "downloadedHint": "Give the file to the client through a secure channel.",
+      "downloadFailed": "Her data could not be downloaded",
+      "anonymized": "Data anonymised",
+      "anonymizedHint": "The record no longer identifies her. Her appointments and invoices are kept.",
+      "anonymizeFailed": "Her data could not be anonymised",
+      "title": "Data protection (GDPR)",
+      "alreadyAnonymized": "Her personal data is already anonymised.",
+      "intro": "If the client asks for a copy of her data or for it to be erased, do it from here. You have one month to answer her.",
+      "download": "Download her data (GDPR)",
+      "anonymize": "Anonymise her data",
+      "confirmTitle": "Anonymise the data of {firstName} {lastName}?",
+      "erased": "<b>Erased:</b> her name, email, phone, tax ID, date of birth, photo, allergies and medical conditions, notes and tags; the answers and signature of her consents and her promotion preferences; the conversations with the receptionist, the wait list, the reminders and notices, and her access to the online account. She won't receive any more messages from the salon.",
+      "kept": "<b>Kept:</b> her appointments, payments and invoices, with no data in the record that identifies her. Issued invoices are not changed: the law requires keeping them as they were issued, with her name and tax ID.",
+      "cannotUndo": "It can't be undone. If she asked for a copy of her data, download it first.",
+      "confirm": "Anonymise"
+    },
+    "merge": {
+      "tryAgain": "Try again.",
+      "searchFailed": "The search failed",
+      "merged": "Records merged",
+      "notMerged": "They weren't merged",
+      "title": "Duplicate records",
+      "intro": "If this client has another record (for example, one from online booking and one from the till), join them into one with all her history.",
+      "open": "Merge with another client",
+      "dialogIntro": "For when the same person has two records. Everything in the record that is deleted (appointments, payments, sales, invoices, balance, points, consents…) moves to the one that is kept, and any data it lacks is filled in from the other.",
+      "searchLabel": "Find the other record",
+      "searchPlaceholder": "Name, email or phone",
+      "searching": "Searching…",
+      "noResults": "No other client matches that.",
+      "noContact": "No email or phone",
+      "appointments": "{count} appointments",
+      "statusBlocked": "blocked",
+      "statusInactive": "deactivated",
+      "kept": "Kept",
+      "removed": "Deleted",
+      "result": "Result",
+      "chooseOther": "Choose another",
+      "swap": "Swap",
+      "mergeEllipsis": "Merge…",
+      "confirmTitle": "Merge the two records?",
+      "confirmText": "All the history of “{removed}” will move to “{kept}” and the record of “{removed}” will be deleted. It can't be undone.",
+      "confirm": "Merge"
+    },
+    "marketing": {
+      "origin": {
+        "booking": ", when booking on the salon's website",
+        "widget": ", when booking with the widget",
+        "salon": ", recorded by the salon"
+      },
+      "accepts": "Accepts (since {date}{origin})",
+      "refuses": "Doesn't want them (since {date}{origin})",
+      "undecidedEmail": "Not stated: as a customer she may receive them until she says no",
+      "undecidedWhatsapp": "Not stated: she doesn't receive promotions by WhatsApp",
+      "recordedEmailRefusal": "Recorded: doesn't want promotions by email",
+      "saveFailed": "It could not be saved",
+      "recordedWhatsappAccept": "Recorded: accepts promotions by WhatsApp",
+      "recordedWhatsappRefusal": "Recorded: doesn't want promotions by WhatsApp",
+      "title": "Promotions",
+      "byEmail": "By email",
+      "recordRefusal": "Record that she doesn't want them",
+      "byWhatsapp": "By WhatsApp",
+      "recordAccept": "Record that she accepts",
+      "recordNoLonger": "Record that she no longer wants them",
+      "whatsappConfirm": "The client told me they want to receive the salon's promotions by WhatsApp and know they can unsubscribe by replying BAJA. It will be recorded under my name."
+    },
+    "marketingRefusal": {
+      "label": "Doesn't want to receive the salon's promotions or news by email",
+      "notice": "Tell her when you take her details: if you don't tick the box, the salon may email her promotions for services similar to the ones she books, and she can unsubscribe in every email."
+    },
+    "notices": {
+      "noEmail": "No email in her record",
+      "noPhone": "No phone in her record",
+      "smsOff": "Sending SMS is not switched on",
+      "connectWhatsapp": "Connect the salon's WhatsApp in Settings",
+      "turnedOn": "Appointment notices by {name}: on",
+      "turnedOff": "Appointment notices by {name}: off",
+      "saveFailed": "It could not be saved",
+      "title": "Notices of her appointments",
+      "intro": "Confirmation, changes and reminders. The client has no account on the website: if she asks you to change how she gets them, do it here.",
+      "on": "On",
+      "off": "Off",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "asked": "She asked for it{origin}",
+      "askedOn": "She asked for it on {date}{origin}",
+      "stopped": "She stopped wanting it{origin}",
+      "stoppedOn": "She stopped wanting it on {date}{origin}",
+      "whatsappConfirm": "The client asked for it: she wants to receive her appointment notices by WhatsApp. It will be recorded under my name."
     }
   },
   "pagos": {
@@ -3026,7 +3259,26 @@
       "confirmNewPassword": "Confirm new password"
     },
     "scheduleProblems": "Check the schedule: some time slots can't be saved.",
-    "weeklySchedule": "Weekly schedule"
+    "weeklySchedule": "Weekly schedule",
+    "weeklyEditor": {
+      "professional": {
+        "hint": "Tick the days they work. If they stop for lunch, add a second shift.",
+        "on": "{day}: working",
+        "off": "{day}: off",
+        "offLabel": "Off"
+      },
+      "salon": {
+        "hint": "Tick the days the salon opens. If it closes at midday, add a second shift.",
+        "on": "{day}: open",
+        "off": "{day}: closed",
+        "offLabel": "Closed"
+      },
+      "copyMonday": "Copy Monday to Tuesday–Friday",
+      "addShift": "Add shift",
+      "shiftStart": "{day}, shift {n}: start",
+      "shiftEnd": "{day}, shift {n}: end",
+      "removeShift": "Remove shift {n} on {day}"
+    }
   },
   "services": {
     "addNew": "Add New Service",
@@ -3219,7 +3471,10 @@
     "calendar_feeds": "Calendars",
     "online_payments": "Online payments",
     "my_commissions": "My commissions",
-    "conversations": "Conversations"
+    "conversations": "Conversations",
+    "pendingCount": "{label}: {count} pending",
+    "help": "Help",
+    "bugReport": "Report bug"
   },
   "Failed to add points": "Failed to add points",
   "Failed to create professional": {
@@ -3863,6 +4118,25 @@
       "reason_help": "It stays in their history.",
       "add_points": "Add points",
       "take_points": "Take away points"
+    },
+    "clientCard": {
+      "types": {
+        "earn": "Earned",
+        "welcome": "Welcome",
+        "redeem": "Redeemed",
+        "reversal": "Returned",
+        "redeem_reversal": "Redemption cancelled",
+        "adjust": "Adjustment",
+        "expire": "Expired"
+      },
+      "title": "Loyalty",
+      "notMember": "Not a member of {program}.",
+      "enrollFailed": "Could not sign up for loyalty",
+      "enroll": "Sign up",
+      "points": "<b>{points}</b> points",
+      "lifetime": "· {count} earned in total",
+      "redeemable": "Can redeem at the till: {rewards}",
+      "nothingYet": "nothing yet"
     }
   },
   "payments": {
@@ -4437,7 +4711,16 @@
     "archived_toast": "Promotion archived",
     "archived_toast_description": "It had already been used at the till: it is kept with its uses and its code no longer works.",
     "deleted_toast": "Promotion deleted",
-    "delete_used_note": "If it was already used at the till, it is archived instead of deleted: its uses and invoices keep pointing to it."
+    "delete_used_note": "If it was already used at the till, it is archived instead of deleted: its uses and invoices keep pointing to it.",
+    "feedback": {
+      "loadFailed": "The promotions could not be loaded",
+      "saved": "Promotion saved",
+      "created": "Promotion created",
+      "saveFailed": "The promotion could not be saved",
+      "deleteFailed": "The promotion could not be deleted",
+      "deactivateFailed": "The promotion could not be deactivated",
+      "activateFailed": "The promotion could not be activated"
+    }
   },
   "quantity": "Quantity",
   "login": {
@@ -5180,6 +5463,90 @@
       "failed": "Could not be done: {error}",
       "back": "Back",
       "approveHelp": "They are not cancelled on their own: pass or cancel them here, approve and do it later, or go back."
+    },
+    "mine": {
+      "intro": "Ask for holidays, a day off or a few hours. The salon manager approves or rejects it, and we let you know in your notifications. Until it is approved, your calendar stays open for new appointments."
+    },
+    "tryAgain": "Try again.",
+    "loading": "Loading…",
+    "loadFailed": "They could not be loaded.",
+    "requests": {
+      "professionalFallback": "Professional",
+      "cannotApprove": "It can't be approved",
+      "notApproved": "It wasn't approved",
+      "rejected": "Request rejected",
+      "notRejected": "It wasn't rejected",
+      "intro": "What your team has asked for. A request doesn't block the calendar until you approve it; when you approve it we show you the appointments that overlap, which are not cancelled: move them or let the clients know.",
+      "pending": "Pending",
+      "nonePending": "No pending requests.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "answered": "Answered",
+      "answeredHint": "An approved absence is changed or deleted in Professionals, with each professional's “Schedule and time off” button.",
+      "approveTitle": "Approve {name}'s time off?",
+      "noConflicts": "It doesn't overlap any appointment. From now on no appointments will be offered in that time.",
+      "approveAnyway": "Approve anyway",
+      "rejectTitle": "Reject {name}'s time off?",
+      "reasonLabel": "Reason (optional, they'll see it in their notifications)",
+      "reasonPlaceholder": "High season, someone else is already away those days…"
+    },
+    "manager": {
+      "clashesOne": "Remember to move the overlapping appointment or let the client know.",
+      "clashesMany": "Remember to move the {count} overlapping appointments or let the clients know.",
+      "noClashes": "No appointments will be offered in that time any more.",
+      "requestSent": "Request sent",
+      "requestSentHint": "We'll let you know in your notifications when the manager approves or rejects it.",
+      "closureSaved": "Closure saved",
+      "absenceSaved": "Time off saved",
+      "notSent": "It wasn't sent",
+      "notSaved": "It wasn't saved",
+      "requestWithdrawn": "Request withdrawn",
+      "closureDeleted": "Closure deleted",
+      "absenceDeleted": "Time off deleted",
+      "notWithdrawn": "It wasn't withdrawn",
+      "notDeleted": "It wasn't deleted",
+      "whatClosure": "closure",
+      "whatAbsence": "time off",
+      "noClosures": "No closures planned.",
+      "noOwnAbsences": "You have no time off planned and no requests.",
+      "noAbsences": "No time off planned.",
+      "salonClosed": "Salon closed",
+      "decisionReason": "Reason: {note}",
+      "decisionNote": "Manager's note: {note}",
+      "withdrawAria": "Withdraw the request for {dates}",
+      "withdrawTitle": "Withdraw the request",
+      "deleteClosureAria": "Delete the closure on {dates}",
+      "deleteAbsenceAria": "Delete the time off on {dates}",
+      "addClosureTitle": "Add a closure",
+      "requestTitle": "Ask for time off",
+      "addAbsenceTitle": "Add time off",
+      "requestHint": "It stays pending until the salon manager approves it: meanwhile your calendar stays open. If you are on sick leave, tell the manager so they can record it.",
+      "kind": "Type",
+      "location": "Location",
+      "allLocations": "All locations",
+      "from": "From",
+      "until": "Until (inclusive)",
+      "allDay": "All day",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "closureNoteLabel": "Reason (shown in the calendar, not to clients)",
+      "requestNoteLabel": "Note for the manager (optional, your colleagues don't see it)",
+      "absenceNoteLabel": "Note (only managers see it)",
+      "closureNotePlaceholder": "Christmas, local holiday, refurbishment…",
+      "optional": "Optional",
+      "addClosure": "Add closure",
+      "sendRequest": "Send request",
+      "addAbsence": "Add time off",
+      "requestConflictsHint": "They are not cancelled: if the manager approves the time off, they will move them or let the clients know.",
+      "saveConflictsHint": "They are not cancelled: save it anyway and move them or let the clients know, or go back.",
+      "sendAnyway": "Send anyway",
+      "saveAnyway": "Save anyway",
+      "deleteClosureTitle": "Delete this closure?",
+      "withdrawRequestTitle": "Withdraw this request?",
+      "deleteAbsenceTitle": "Delete this time off?",
+      "withdrawnHint": "The manager won't see it any more.",
+      "deletedHint": "Appointments will be offered in that time again.",
+      "withdraw": "Withdraw"
     }
   },
   "publicChat": {

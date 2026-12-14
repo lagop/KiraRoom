@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { qrSvg } from "@/lib/share-download";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * A QR code drawn in the browser from the address. Used by "Comparte tu
  * página" and by the onboarding wizard's completion card.
  */
 export function BookingQr({ url, className }: { url: string; className?: string }) {
+  const t = useTranslations();
   const [svg, setSvg] = useState("");
   useEffect(() => {
     let alive = true;
@@ -17,5 +19,5 @@ export function BookingQr({ url, className }: { url: string; className?: string 
     };
   }, [url]);
   // The SVG comes from the qrcode library, not from user input.
-  return <div className={className} aria-label={`Código QR de ${url}`} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div className={className} aria-label={t("dashboard.bookingQrAria", { url })} dangerouslySetInnerHTML={{ __html: svg }} />;
 }

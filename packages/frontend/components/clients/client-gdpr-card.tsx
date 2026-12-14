@@ -6,6 +6,8 @@ import { Download, Loader2, ShieldCheck, UserX } from "lucide-react";
 import apiClient from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText, bold } from "@/components/rich-text";
 
 /** The name the server gives an anonymised client (client-anonymize.ts). */
 const ANONYMIZED = { firstName: "Clienta", lastName: "anonimizada" };
@@ -39,6 +41,7 @@ export function ClientGdprCard({
   phone?: string | null;
 }) {
   const { toast } = useToast();
+  const t = useTranslations();
   const qc = useQueryClient();
   const [downloading, setDownloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -59,9 +62,9 @@ export function ClientGdprCard({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast({ title: "Datos descargados", description: "Entrégale el archivo a la clienta por un medio seguro." });
+      toast({ title: t("clients.gdpr.downloaded"), description: t("clients.gdpr.downloadedHint") });
     } catch (err: any) {
-      toast({ title: "No se pudieron descargar sus datos", description: err?.message, variant: "destructive" });
+      toast({ title: t("clients.gdpr.downloadFailed"), description: err?.message, variant: "destructive" });
     } finally {
       setDownloading(false);
     }
@@ -72,12 +75,12 @@ export function ClientGdprCard({
     try {
       await apiClient.anonymizeClient(clientId);
       setConfirming(false);
-      toast({ title: "Datos anonimizados", description: "La ficha ya no la identifica. Sus citas y facturas se conservan." });
+      toast({ title: t("clients.gdpr.anonymized"), description: t("clients.gdpr.anonymizedHint") });
       qc.invalidateQueries({ queryKey: ["clients"] });
       qc.invalidateQueries({ queryKey: ["rebooking"] });
     } catch (err: any) {
       setConfirming(false);
-      toast({ title: "No se pudieron anonimizar sus datos", description: err?.message, variant: "destructive" });
+      toast({ title: t("clients.gdpr.anonymizeFailed"), description: err?.message, variant: "destructive" });
     } finally {
       setAnonymizing(false);
     }
@@ -86,12 +89,12 @@ export function ClientGdprCard({
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-        <ShieldCheck className="h-4 w-4 text-purple-600" /> Protección de datos (RGPD)
+        <ShieldCheck className="h-4 w-4 text-purple-600" /> {t("clients.gdpr.title")}
       </h2>
       <p className="mt-2 text-sm text-gray-600">
         {anonymized
-          ? "Sus datos personales ya están anonimizados."
-          : "Si la clienta pide una copia de sus datos o que se borren, hazlo desde aquí. Tienes un mes para responderle."}
+          ? t("clients.gdpr.alreadyAnonymized")
+          : t("clients.gdpr.intro")}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button
@@ -101,7 +104,7 @@ export function ClientGdprCard({
           className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
           {downloading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
-          Descargar sus datos (RGPD)
+          {t("clients.gdpr.download")}
         </button>
         {!anonymized && (
           <button
@@ -111,32 +114,26 @@ export function ClientGdprCard({
             className="inline-flex items-center gap-2 rounded-md border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
           >
             <UserX className="h-3 w-3" />
-            Anonimizar sus datos
+            {t("clients.gdpr.anonymize")}
           </button>
         )}
       </div>
 
       <ConfirmDialog
         open={confirming}
-        title={`¿Anonimizar los datos de ${firstName} ${lastName}?`}
+        title={t("clients.gdpr.confirmTitle", { firstName, lastName })}
         description={
           <div className="space-y-2">
             <p>
-              <strong>Se borran</strong> su nombre, email, teléfono, NIF, fecha de nacimiento, foto,
-              alergias y condiciones médicas, notas y etiquetas; las respuestas y la firma de sus
-              consentimientos y sus preferencias de promociones; las conversaciones con la
-              recepcionista, la lista de espera, los recordatorios y avisos, y su acceso a la cuenta
-              online. No volverá a recibir ningún mensaje del salón.
+              <RichText text={t("clients.gdpr.erased")} marks={bold} />
             </p>
             <p>
-              <strong>Se conservan</strong> sus citas, pagos y facturas, sin datos que la identifiquen
-              en la ficha. Las facturas emitidas no se modifican: la ley obliga a guardarlas tal como
-              se emitieron, con su nombre y NIF.
+              <RichText text={t("clients.gdpr.kept")} marks={bold} />
             </p>
-            <p>No se puede deshacer. Si te ha pedido una copia de sus datos, descárgala antes.</p>
+            <p>{t("clients.gdpr.cannotUndo")}</p>
           </div>
         }
-        confirmLabel="Anonimizar"
+        confirmLabel={t("clients.gdpr.confirm")}
         destructive
         loading={anonymizing}
         onCancel={() => setConfirming(false)}

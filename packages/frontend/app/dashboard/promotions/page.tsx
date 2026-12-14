@@ -98,7 +98,7 @@ export default function PromotionsPage() {
         .catch(() => setStats({}));
     } catch (error) {
       if (isPlanBlocked(error)) setPlanBlocked(true);
-      else toastError("No se pudieron cargar las promociones", error);
+      else toastError(t("promotions.feedback.loadFailed"), error);
     } finally {
       setLoading(false);
     }
@@ -139,9 +139,9 @@ export default function PromotionsPage() {
       await loadPromotions();
       setShowForm(false);
       setEditingPromotion(null);
-      toast({ title: editing ? "Promoción guardada" : "Promoción creada" });
+      toast({ title: editing ? t("promotions.feedback.saved") : t("promotions.feedback.created") });
     } catch (error) {
-      toastError("No se pudo guardar la promoción", error);
+      toastError(t("promotions.feedback.saveFailed"), error);
     } finally {
       setSaving(false);
     }
@@ -161,7 +161,7 @@ export default function PromotionsPage() {
       );
     } catch (error) {
       // 409 when an active campaign uses it: the server says which one.
-      toastError("No se pudo eliminar la promoción", error);
+      toastError(t("promotions.feedback.deleteFailed"), error);
     } finally {
       setDeleting(false);
       setPendingDelete(null);
@@ -177,8 +177,8 @@ export default function PromotionsPage() {
     } catch (error) {
       toastError(
         promotion.isActive
-          ? "No se pudo desactivar la promoción"
-          : "No se pudo activar la promoción",
+          ? t("promotions.feedback.deactivateFailed")
+          : t("promotions.feedback.activateFailed"),
         error,
       );
     }

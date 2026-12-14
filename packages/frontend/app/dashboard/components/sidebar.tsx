@@ -94,10 +94,11 @@ const ICONS: Record<string, LucideIcon> = {
 
 /** A count next to a link: requests waiting for an answer. */
 function CountBadge({ value, label }: { value: string; label: string }) {
+  const t = useTranslations();
   return (
     <span
       className="ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-violet-950"
-      aria-label={`${label}: ${value} pendientes`}
+      aria-label={t("nav.pendingCount", { label, count: value })}
     >
       {value}
     </span>
@@ -356,18 +357,18 @@ export function DashboardSidebar({
           className={`${ROW} ${effectiveCollapsed ? "justify-center py-2" : "py-1.5 px-3"} ${
             pathname === "/dashboard/ayuda" || pathname?.startsWith("/dashboard/ayuda/") ? ACTIVE : IDLE
           }`}
-          title={effectiveCollapsed ? "Ayuda" : undefined}
+          title={effectiveCollapsed ? t("nav.help") : undefined}
         >
           <LifeBuoy className={`w-4 h-4 ${effectiveCollapsed ? "" : "mr-3"}`} />
-          {!effectiveCollapsed && <span suppressHydrationWarning>Ayuda</span>}
+          {!effectiveCollapsed && <span suppressHydrationWarning>{t("nav.help")}</span>}
         </Link>
         <button
           onClick={() => setShowBugReport(true)}
           className={`${ROW} mt-0.5 ${effectiveCollapsed ? "justify-center py-2" : "py-1.5 px-3"} ${IDLE}`}
-          title={effectiveCollapsed ? "Reportar un bug" : undefined}
+          title={effectiveCollapsed ? t("dashboard.bugReport.title") : undefined}
         >
           <Bug className={`w-4 h-4 ${effectiveCollapsed ? "" : "mr-3"}`} />
-          {!effectiveCollapsed && <span suppressHydrationWarning>Reportar bug</span>}
+          {!effectiveCollapsed && <span suppressHydrationWarning>{t("nav.bugReport")}</span>}
         </button>
         <button
           onClick={handleLogout}
