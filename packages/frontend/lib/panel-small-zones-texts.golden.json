@@ -1,0 +1,1187 @@
+[
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 31,
+    "text": "Ayuda"
+  },
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 36,
+    "text": "Ese artículo no existe o ha cambiado de nombre. Búscalo en"
+  },
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 36,
+    "text": "Ayuda"
+  },
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 40,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 49,
+    "text": "¿No resuelve tu duda? Pregúntaselo al asistente o envía el caso al equipo de KiraRoom."
+  },
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 54,
+    "text": "Preguntar"
+  },
+  {
+    "file": "app/dashboard/ayuda/[slug]/page.tsx",
+    "line": 60,
+    "text": "Relacionados"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 36,
+    "text": "No se han podido cargar los artículos de ayuda. Recarga la página."
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 68,
+    "text": "Ayuda"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 70,
+    "text": "Cómo se hace cada cosa en KiraRoom, paso a paso. Busca tu duda, pregunta al asistente o escríbenos."
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 77,
+    "text": "Buscar en la ayuda"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 84,
+    "text": "Busca en la ayuda: recordatorios, cierre de caja, factura rectificativa…"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 91,
+    "text": "Resultados"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 94,
+    "text": "Ningún artículo coincide. Prueba con otras palabras o pregunta al asistente."
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 126,
+    "text": "¿Algo no funciona?"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 128,
+    "text": "Cuéntanoslo con el formulario de errores: llega directamente al equipo de KiraRoom. También puedes escribir a"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 130,
+    "text": "info@kiraroom.com"
+  },
+  {
+    "file": "app/dashboard/ayuda/page.tsx",
+    "line": 140,
+    "text": "Reportar un error"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 23,
+    "text": "¿Cómo activo los recordatorios de cita?"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 24,
+    "text": "¿Cómo hago el cierre de caja?"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 25,
+    "text": "¿Cómo comparto mi página de reservas?"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 47,
+    "text": "No se ha podido enviar. Prueba otra vez en un momento."
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 56,
+    "text": "Enviado al equipo de KiraRoom. Te llegará un correo con el número de seguimiento y te responderemos por correo."
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 64,
+    "text": "Caso para el equipo de KiraRoom · ¤"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 66,
+    "text": "Revísalo y cámbialo si quieres. No se envía hasta que pulses el botón."
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 68,
+    "text": "Asunto"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 77,
+    "text": "Qué pasa"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 93,
+    "text": "¤Enviar al equipo de KiraRoom"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 96,
+    "text": "Se envía con esta conversación para que no tengas que repetirla."
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 154,
+    "text": "No he podido responder. Prueba otra vez en un momento."
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 168,
+    "text": "¤-title"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 174,
+    "text": "Pregunta al asistente"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 177,
+    "text": "Responde con los artículos de ayuda a cualquier hora. Si no lo resuelve, te prepara el caso para el equipo de KiraRoom."
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 186,
+    "text": "Nueva conversación"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 224,
+    "text": "Buscando en la ayuda…"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 234,
+    "text": "Tu pregunta"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 241,
+    "text": "Escribe tu duda, por ejemplo: ¿cómo cambio el horario del salón?"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 250,
+    "text": "Preguntar"
+  },
+  {
+    "file": "app/dashboard/ayuda/support-chat.tsx",
+    "line": 254,
+    "text": "Es una IA: puede equivocarse. Para cobros, facturas o algo que falla, te propondrá enviar el caso a una persona."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 39,
+    "text": "rounded-xl border border-gray-200 bg-white p-5"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 41,
+    "text": "inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 59,
+    "text": "No se ha podido cargar la dirección de tu página. Recarga para intentarlo de nuevo."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 104,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 120,
+    "text": "Copia la dirección:"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 150,
+    "text": "/imprimir/qr?¤"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 156,
+    "text": "Comparte tu página"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 158,
+    "text": "Tu página de reservas, su código QR y material listo para imprimir o compartir. Tus clientas reservan desde el móvil a cualquier hora."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 165,
+    "text": "Tu página de reservas"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 176,
+    "text": "Copiada"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 176,
+    "text": "Copiar"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 179,
+    "text": "Abrir"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 191,
+    "text": "Enviar por WhatsApp"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 194,
+    "text": "Enviar por email"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 198,
+    "text": "Compartir…"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 203,
+    "text": "Pon este enlace en tu perfil de Instagram, en tu ficha de Google y en tu estado de WhatsApp."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 213,
+    "text": "Hacer una reserva de prueba"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 218,
+    "text": "Hacer una reserva de prueba"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 233,
+    "text": "Código QR"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 234,
+    "text": "Abre tu página al escanearlo con la cámara del móvil."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 242,
+    "text": "Descargar PNG"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 248,
+    "text": "Descargar SVG"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 250,
+    "text": "El SVG es para imprenta: se amplía sin perder calidad."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 257,
+    "text": "Imagen para redes"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 258,
+    "text": "Para tu estado de WhatsApp, Instagram o una publicación."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 262,
+    "text": "Imagen para redes de ¤"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 274,
+    "text": "Descargar imagen"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 278,
+    "text": "Compartir imagen"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 288,
+    "text": "Para imprimir"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 290,
+    "text": "Se abre una página lista para imprimir. Desde ahí también puedes guardarla en PDF y llevarla a la imprenta."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 307,
+    "text": "QR de cada profesional y de cada servicio"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 309,
+    "text": "Abren tu página con la profesional o el servicio ya elegidos. Para el puesto de cada profesional o junto a un servicio destacado."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 314,
+    "text": "Profesionales"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 315,
+    "text": "Servicios"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 338,
+    "text": "PNG"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 341,
+    "text": "Cartel"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 344,
+    "text": "Pegatinas"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 360,
+    "text": "Inserta la reserva en tu web"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 362,
+    "text": "Si tienes web propia, pega en ella el widget de reservas y tus clientas reservarán sin salir de tu web."
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 365,
+    "text": "Crear el código para tu web"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 375,
+    "text": "¿Quieres usar tu dominio?"
+  },
+  {
+    "file": "app/dashboard/compartir/page.tsx",
+    "line": 377,
+    "text": "Configúralo aquí"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 64,
+    "text": "No se pudo completar la acción. Inténtalo de nuevo."
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 93,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 101,
+    "text": "¤Aprobar"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 132,
+    "text": "Ocultar detalle técnico"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 132,
+    "text": "Ver detalle técnico"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 147,
+    "text": "Haciéndolo…"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 148,
+    "text": "Hecho"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 149,
+    "text": "No se pudo hacer la acción."
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 151,
+    "text": "No se hizo: no tienes permiso para esta acción."
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 155,
+    "text": "Cancelada. No se ha hecho nada."
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 157,
+    "text": "Caducada: no se aprobó a tiempo y no se ha hecho nada."
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 166,
+    "text": "Pendiente: enviar WhatsApp"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 166,
+    "text": "WhatsApp enviado"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 168,
+    "text": "Pendiente: mover cita"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 168,
+    "text": "Cita movida"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 170,
+    "text": "Pendiente: crear cita"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 170,
+    "text": "Cita creada"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 172,
+    "text": "Pendiente: cancelar cita"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 172,
+    "text": "Cita cancelada"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 174,
+    "text": "Pendiente: avisar a la lista de espera"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 178,
+    "text": "Nadie a quien avisar en la lista de espera"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 179,
+    "text": "Aviso a la lista de espera enviado"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 181,
+    "text": "Pendiente: marcar que no vino"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 181,
+    "text": "Marcada como no presentada"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 183,
+    "text": "Pendiente: crear cupón"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 183,
+    "text": "Cupón creado"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 185,
+    "text": "Acción pendiente"
+  },
+  {
+    "file": "app/dashboard/copilot/approval-chip.tsx",
+    "line": 185,
+    "text": "Hecho"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 57,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 80,
+    "text": "Preparando tu briefing…"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 97,
+    "text": "Cerrar briefing"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 106,
+    "text": "Briefing — ¤"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 112,
+    "text": "No hay citas hoy. Buen momento para ponerse al día con el inventario o llamar a las clientas en riesgo."
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 119,
+    "text": "Agenda"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 125,
+    "text": "Por confirmar"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 143,
+    "text": "Huecos"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 150,
+    "text": "Stock bajo"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 162,
+    "text": "En riesgo"
+  },
+  {
+    "file": "app/dashboard/copilot/briefing-card.tsx",
+    "line": 225,
+    "text": "¤ ¤ — el mayor, ¤¤–¤ (¤ min)"
+  },
+  {
+    "file": "app/dashboard/copilot/copilot-panel.tsx",
+    "line": 65,
+    "text": "staff"
+  },
+  {
+    "file": "app/dashboard/copilot/copilot-panel.tsx",
+    "line": 79,
+    "text": "Kira"
+  },
+  {
+    "file": "app/dashboard/copilot/copilot-panel.tsx",
+    "line": 333,
+    "text": "Conversación"
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 43,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 54,
+    "text": "Gracias por tu feedback."
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 58,
+    "text": "Anotado, lo revisaremos."
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 70,
+    "text": "Respuesta útil"
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 85,
+    "text": "Respuesta no útil"
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 95,
+    "text": "¿Qué esperaba? (opcional, max 500)"
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 104,
+    "text": "Enviar"
+  },
+  {
+    "file": "app/dashboard/copilot/feedback-bar.tsx",
+    "line": 112,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/copilot/mobile-copilot-shell.tsx",
+    "line": 80,
+    "text": ".kira-cookie-reopen{display:none!important}"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 45,
+    "text": "No se han podido cargar las estadísticas. Inténtalo de nuevo."
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 61,
+    "text": "Uso del Copiloto"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 64,
+    "text": "Datos de ¤."
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 64,
+    "text": "Datos del mes en curso."
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 72,
+    "text": "Actualizar"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 79,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 93,
+    "text": "Has llegado al límite de gasto mensual de la IA del panel."
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 94,
+    "text": "Lo comparten el Copiloto y el asistente de Ayuda. Vuelven a funcionar el día 1 del próximo mes."
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 101,
+    "text": "Preguntas hoy"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 108,
+    "text": "Preguntas este mes"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 109,
+    "text": "Respuestas este mes"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 110,
+    "text": "Acciones hechas"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 114,
+    "text": "Acciones propuestas este mes"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 119,
+    "text": "Conversaciones con más mensajes"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 125,
+    "text": "Persona del equipo"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 130,
+    "text": "¤ mensajes"
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 135,
+    "text": "Sin actividad este mes."
+  },
+  {
+    "file": "app/dashboard/copilot/usage/page.tsx",
+    "line": 163,
+    "text": "El Copiloto no ha propuesto ninguna acción este mes."
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 78,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 150,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 171,
+    "text": "Has alcanzado el límite mensual del copiloto."
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 175,
+    "text": "La conversación aún no está lista. Inténtalo en un momento."
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 181,
+    "text": "tmp-¤"
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 228,
+    "text": "Error sending"
+  },
+  {
+    "file": "app/dashboard/copilot/use-copilot-conversation.ts",
+    "line": 270,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 119,
+    "text": "No se han podido cargar los pagos."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 159,
+    "text": "No se ha podido exportar"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 205,
+    "text": "Exportando…"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 205,
+    "text": "Exportar CSV"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 214,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 214,
+    "text": "Actualizar"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 227,
+    "text": "Cobrado, descontadas las devoluciones"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 282,
+    "text": "Tu suscripción a KiraRoom →"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 373,
+    "text": "Clienta"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 374,
+    "text": "Concepto"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 385,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 430,
+    "text": "−¤ devuelto"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 440,
+    "text": "Pagado · devuelto en parte"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 450,
+    "text": "Reembolsar"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 634,
+    "text": "Escribe un importe en euros mayor que 0, por ejemplo 20 o 12,50."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 638,
+    "text": "El saldo es ¤: no se puede retirar más."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 655,
+    "text": "Ingreso registrado"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 655,
+    "text": "Retirada registrada"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 658,
+    "text": "¤ ingresados en la cartera (¤)."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 659,
+    "text": "¤ retirados de la cartera (¤)."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 669,
+    "text": "No se pudo registrar la retirada."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 688,
+    "text": "Buscar por nombre, email o teléfono"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 690,
+    "text": "Buscar clienta"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 694,
+    "text": "Buscando…"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 696,
+    "text": "Ninguna clienta coincide con la búsqueda."
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 724,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 771,
+    "text": "Últimos movimientos"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 776,
+    "text": "Ingreso"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 776,
+    "text": "Cobro"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 795,
+    "text": "Retirar de la cartera"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 795,
+    "text": "Ingresar en la cartera"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 799,
+    "text": "¤ · saldo ¤"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 851,
+    "text": "Nota (opcional)"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 867,
+    "text": "Retirar"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 867,
+    "text": "Ingresar"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "line": 868,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 135,
+    "text": "full"
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 206,
+    "text": "Revisa el horario: hay tramos que no se pueden guardar."
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 437,
+    "text": "Deja de aparecer para reservar y, si entra al panel, se le quita el acceso. Sus citas pendientes no se cancelan: reasígnalas. Si vuelve, tendrás que darle acceso otra vez."
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 516,
+    "text": "Horario semanal"
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 518,
+    "text": "Las reservas online y la recepcionista solo ofrecen huecos dentro de estos tramos."
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 525,
+    "text": "Este profesional no tiene horario registrado, así que se le puede reservar a cualquier hora en que el salón abre."
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 533,
+    "text": "Definir horario"
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 574,
+    "text": "Ausencias"
+  },
+  {
+    "file": "app/dashboard/professionals/[id]/edit/page.tsx",
+    "line": 576,
+    "text": "Vacaciones, días libres, bajas o unas horas sueltas. En ese tiempo no se ofrecen citas online ni por la recepcionista; las citas que ya tenga no se cancelan."
+  },
+  {
+    "file": "app/dashboard/professionals/new/components/professional-form.tsx",
+    "line": 89,
+    "text": "Revisa el horario: hay tramos que no se pueden guardar."
+  },
+  {
+    "file": "app/dashboard/professionals/new/components/professional-form.tsx",
+    "line": 117,
+    "text": "No se ha podido crear el profesional. Inténtalo de nuevo."
+  },
+  {
+    "file": "app/dashboard/professionals/new/components/professional-form.tsx",
+    "line": 211,
+    "text": "https://example.com/avatar.jpg"
+  },
+  {
+    "file": "app/dashboard/professionals/new/components/professional-form.tsx",
+    "line": 282,
+    "text": "Horario semanal"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 162,
+    "text": "No se ha podido cargar el equipo."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 256,
+    "text": "No se ha podido guardar. Revisa los datos e inténtalo de nuevo."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 343,
+    "text": "No se ha podido activar"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 343,
+    "text": "No se ha podido desactivar"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 345,
+    "text": "Inténtalo de nuevo en unos segundos."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 399,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 400,
+    "text": "Las contraseñas nuevas no coinciden"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 412,
+    "text": "Contraseña actualizada"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 414,
+    "text": "La contraseña del profesional ha sido cambiada exitosamente"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 425,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 429,
+    "text": "No se pudo cambiar la contraseña"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 554,
+    "text": "Horario y ausencias"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 698,
+    "text": "Preview"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 858,
+    "text": "Al desactivarlo deja de aparecer para reservar y, si entra al panel, se le quita el acceso. Sus citas pendientes no se cancelan: reasígnalas. Si vuelve, tendrás que darle acceso otra vez."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 865,
+    "text": "Con el email nuevo también cambia el email con el que entra al panel."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 886,
+    "text": "¿Eliminar a ¤ ¤?"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 890,
+    "text": "Si tiene citas en su historial no se borra: se desactiva para conservar ese historial y deja de aparecer para reservar."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 894,
+    "text": "Si entra al panel, pierde el acceso y se cierran sus sesiones. Si vuelve a trabajar contigo, tendrás que darle acceso de nuevo."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 899,
+    "text": "Eliminar"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 908,
+    "text": "¿Desactivar a ¤ ¤?"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 913,
+    "text": "Dejará de aparecer para reservar online y en la recepcionista."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 916,
+    "text": "Comprobando sus citas pendientes…"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 918,
+    "text": "No tiene citas pendientes."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 919,
+    "text": "Tiene ¤ ¤ de hoy en adelante. No se cancelan ni se mueven solas: reasígnalas a otra persona del equipo."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 920,
+    "text": "cita pendiente"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 920,
+    "text": "citas pendientes"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 924,
+    "text": "Si entra al panel, pierde el acceso y se cierran sus sesiones. Al reactivarlo tendrás que darle acceso de nuevo."
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 929,
+    "text": "Desactivar"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 953,
+    "text": "Nueva contraseña"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 972,
+    "text": "Confirmar nueva contraseña"
+  },
+  {
+    "file": "app/dashboard/professionals/page.tsx",
+    "line": 995,
+    "text": "Cancelar"
+  }
+]
