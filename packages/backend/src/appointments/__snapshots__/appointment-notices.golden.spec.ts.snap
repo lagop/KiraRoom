@@ -1,0 +1,297 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`the in-app notices of an appointment, word by word cancelled, with and without a reason: bare 1`] = `
+[
+  {
+    "message": "La cita de Cliente con Profesional el jueves, 31 de diciembre de 2026 ha sido cancelada.",
+    "title": "Cita Cancelada",
+    "to": "owner",
+    "type": "appointment_cancelled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word cancelled, with and without a reason: no reason 1`] = `
+[
+  {
+    "message": "Tu cita para Corte y peinado el jueves, 5 de marzo de 2026 ha sido cancelada.",
+    "title": "Cita Cancelada",
+    "to": "client",
+    "type": "appointment_cancelled",
+  },
+  {
+    "message": "La cita con Lucía Pérez el jueves, 5 de marzo de 2026 ha sido cancelada.",
+    "title": "Cita Cancelada",
+    "to": "professional",
+    "type": "appointment_cancelled",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 ha sido cancelada.",
+    "title": "Cita Cancelada",
+    "to": "owner",
+    "type": "appointment_cancelled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word cancelled, with and without a reason: no service, odd reason 1`] = `
+[
+  {
+    "message": "Tu cita para Servicio el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: Motivo {raro} $1",
+    "title": "Cita Cancelada",
+    "to": "client",
+    "type": "appointment_cancelled",
+  },
+  {
+    "message": "La cita con Lucía Pérez el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: Motivo {raro} $1",
+    "title": "Cita Cancelada",
+    "to": "professional",
+    "type": "appointment_cancelled",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: Motivo {raro} $1",
+    "title": "Cita Cancelada",
+    "to": "owner",
+    "type": "appointment_cancelled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word cancelled, with and without a reason: with a reason 1`] = `
+[
+  {
+    "message": "Tu cita para Corte y peinado el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: La profesional está de baja",
+    "title": "Cita Cancelada",
+    "to": "client",
+    "type": "appointment_cancelled",
+  },
+  {
+    "message": "La cita con Lucía Pérez el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: La profesional está de baja",
+    "title": "Cita Cancelada",
+    "to": "professional",
+    "type": "appointment_cancelled",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: La profesional está de baja",
+    "title": "Cita Cancelada",
+    "to": "owner",
+    "type": "appointment_cancelled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word completed: bare 1`] = `
+[
+  {
+    "message": "La cita de   con   ha sido completada.",
+    "title": "Cita Completada",
+    "to": "owner",
+    "type": "appointment_completed",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word completed: full 1`] = `
+[
+  {
+    "message": "Tu cita para Corte y peinado ha sido completada. ¡Gracias por tu visita!",
+    "title": "Cita Completada",
+    "to": "client",
+    "type": "appointment_completed",
+  },
+  {
+    "message": "La cita con Lucía Pérez ha sido marcada como completada.",
+    "title": "Cita Completada",
+    "to": "professional",
+    "type": "appointment_completed",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil ha sido completada.",
+    "title": "Cita Completada",
+    "to": "owner",
+    "type": "appointment_completed",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word completed: no service 1`] = `
+[
+  {
+    "message": "Tu cita para servicio ha sido completada. ¡Gracias por tu visita!",
+    "title": "Cita Completada",
+    "to": "client",
+    "type": "appointment_completed",
+  },
+  {
+    "message": "La cita con Lucía Pérez ha sido marcada como completada.",
+    "title": "Cita Completada",
+    "to": "professional",
+    "type": "appointment_completed",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil ha sido completada.",
+    "title": "Cita Completada",
+    "to": "owner",
+    "type": "appointment_completed",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word confirmed: bare 1`] = `
+[
+  {
+    "message": "La cita de Cliente con Profesional el jueves, 31 de diciembre de 2026 a las 09:00 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "owner",
+    "type": "appointment_confirmed",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word confirmed: full 1`] = `
+[
+  {
+    "message": "Tu cita para Corte y peinado el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "client",
+    "type": "appointment_confirmed",
+  },
+  {
+    "message": "La cita con Lucía Pérez para Corte y peinado el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "professional",
+    "type": "appointment_confirmed",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "owner",
+    "type": "appointment_confirmed",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word confirmed: no service 1`] = `
+[
+  {
+    "message": "Tu cita para Servicio el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "client",
+    "type": "appointment_confirmed",
+  },
+  {
+    "message": "La cita con Lucía Pérez para Servicio el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "professional",
+    "type": "appointment_confirmed",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "title": "Cita Confirmada",
+    "to": "owner",
+    "type": "appointment_confirmed",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word moved to another day or time: bare 1`] = `
+[
+  {
+    "message": "La cita de Cliente con Profesional ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 31 de diciembre de 2026 a las 09:00.",
+    "title": "Cita Reprogramada",
+    "to": "owner",
+    "type": "appointment_rescheduled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word moved to another day or time: full 1`] = `
+[
+  {
+    "message": "Tu cita para Corte y peinado ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cita Reprogramada",
+    "to": "client",
+    "type": "appointment_rescheduled",
+  },
+  {
+    "message": "La cita con Lucía Pérez ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cita Reprogramada",
+    "to": "professional",
+    "type": "appointment_rescheduled",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cita Reprogramada",
+    "to": "owner",
+    "type": "appointment_rescheduled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word moved to another day or time: no service 1`] = `
+[
+  {
+    "message": "Tu cita para Servicio ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cita Reprogramada",
+    "to": "client",
+    "type": "appointment_rescheduled",
+  },
+  {
+    "message": "La cita con Lucía Pérez ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cita Reprogramada",
+    "to": "professional",
+    "type": "appointment_rescheduled",
+  },
+  {
+    "message": "La cita de Lucía Pérez con Marta Gil ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cita Reprogramada",
+    "to": "owner",
+    "type": "appointment_rescheduled",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word no-show: bare 1`] = `
+[
+  {
+    "message": "Cliente no se presentó a la cita con Profesional el jueves, 31 de diciembre de 2026 a las 09:00.",
+    "title": "Cliente No Presentado",
+    "to": "owner",
+    "type": "appointment_no_show",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word no-show: full 1`] = `
+[
+  {
+    "message": "Lucía Pérez no se presentó a la cita de Corte y peinado el jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cliente No Presentado",
+    "to": "professional",
+    "type": "appointment_no_show",
+  },
+  {
+    "message": "Lucía Pérez no se presentó a la cita con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cliente No Presentado",
+    "to": "owner",
+    "type": "appointment_no_show",
+  },
+]
+`;
+
+exports[`the in-app notices of an appointment, word by word no-show: no service 1`] = `
+[
+  {
+    "message": "Lucía Pérez no se presentó a la cita de Servicio el jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cliente No Presentado",
+    "to": "professional",
+    "type": "appointment_no_show",
+  },
+  {
+    "message": "Lucía Pérez no se presentó a la cita con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30.",
+    "title": "Cliente No Presentado",
+    "to": "owner",
+    "type": "appointment_no_show",
+  },
+]
+`;
