@@ -281,11 +281,11 @@ export default function EmailCampaignsPage() {
   /** The send is queued: the emails go out little by little. */
   const toastQueued = (result: SendEmailCampaignResult) => {
     toast({
-      title: "Campaña en marcha",
+      title: t("email_campaigns.screen.queued_title"),
       description:
         result.queued === 1
-          ? "1 email en cola. El avance se ve en la tarjeta."
-          : `${result.queued} emails en cola. Salen poco a poco; el avance se ve en la tarjeta.`,
+          ? t("email_campaigns.screen.queued_one")
+          : t("email_campaigns.screen.queued_other", { count: result.queued }),
     });
   };
 
@@ -318,7 +318,7 @@ export default function EmailCampaignsPage() {
       if (isPlanBlocked(error)) {
         setPlanBlocked(true);
       } else {
-        toastError("No se pudieron cargar las campañas", error);
+        toastError(t("email_campaigns.screen.load_failed"), error);
       }
     } finally {
       setLoading(false);
@@ -347,7 +347,7 @@ export default function EmailCampaignsPage() {
       setFormData(EMPTY_FORM);
       fetchCampaigns();
     } catch (error) {
-      toastError("No se pudo guardar la campaña", error);
+      toastError(t("email_campaigns.screen.save_failed"), error);
     }
   };
 
@@ -369,11 +369,11 @@ export default function EmailCampaignsPage() {
       setScheduleDate("");
       setScheduleTime("");
       toast({
-        title: "Campaña programada",
+        title: t("email_campaigns.screen.scheduled_toast"),
         description: formatSalonDateTime(scheduledAt, timeZone),
       });
     } catch (error) {
-      toastError("No se pudo programar la campaña", error);
+      toastError(t("email_campaigns.screen.schedule_failed"), error);
     }
   };
 
@@ -387,7 +387,7 @@ export default function EmailCampaignsPage() {
       setPromotions(promotionsData.filter((p: Promotion) => p.isActive));
     } catch (error) {
       setPromotions([]);
-      toastError("No se pudieron cargar las promociones", error);
+      toastError(t("email_campaigns.screen.promotions_failed"), error);
     } finally {
       setLoadingPromotions(false);
     }
@@ -419,7 +419,7 @@ export default function EmailCampaignsPage() {
       setReengagementData(EMPTY_REENGAGEMENT);
       fetchCampaigns();
     } catch (error) {
-      toastError("No se pudo crear la campaña", error);
+      toastError(t("email_campaigns.screen.create_failed"), error);
     }
   };
 
@@ -451,7 +451,7 @@ export default function EmailCampaignsPage() {
       setClients([]);
       setAudience(EMPTY_AUDIENCE);
       setExistingRecipients([]);
-      toastError("No se pudieron cargar las clientas", error);
+      toastError(t("email_campaigns.screen.clients_failed"), error);
     } finally {
       setLoadingClients(false);
     }
@@ -536,7 +536,7 @@ export default function EmailCampaignsPage() {
         setClients(allClients.filter(withEmail));
       }
     } catch (error) {
-      toastError("No se pudieron aplicar los filtros", error);
+      toastError(t("email_campaigns.screen.filters_failed"), error);
     } finally {
       setLoadingClients(false);
     }
@@ -590,8 +590,8 @@ export default function EmailCampaignsPage() {
       // If no changes, just close the modal
       if (newClientIds.length === 0 && removedClientIds.length === 0) {
         toast({
-          title: "Sin cambios",
-          description: "No has cambiado las destinatarias",
+          title: t("email_campaigns.screen.no_changes_title"),
+          description: t("email_campaigns.screen.no_changes_body"),
           variant: "default",
         });
         closeRecipientsModal();
@@ -623,27 +623,27 @@ export default function EmailCampaignsPage() {
 
       const messages = [];
       if (newClientIds.length > 0)
-        messages.push(added === 1 ? "1 añadida" : `${added} añadidas`);
+        messages.push(added === 1 ? t("email_campaigns.screen.added_one") : t("email_campaigns.screen.added_other", { count: added }));
       if (excluded > 0)
         messages.push(
           excluded === 1
-            ? "1 no puede recibir campañas y no se ha añadido"
-            : `${excluded} no pueden recibir campañas y no se han añadido`,
+            ? t("email_campaigns.screen.excluded_one")
+            : t("email_campaigns.screen.excluded_other", { count: excluded }),
         );
       if (removedClientIds.length > 0)
         messages.push(
           removedClientIds.length === 1
-            ? "1 quitada"
-            : `${removedClientIds.length} quitadas`,
+            ? t("email_campaigns.screen.removed_one")
+            : t("email_campaigns.screen.removed_other", { count: removedClientIds.length }),
         );
 
       toast({
-        title: "Destinatarias actualizadas",
+        title: t("email_campaigns.screen.recipients_updated"),
         description: messages.join(", ") + ".",
         variant: "default",
       });
     } catch (error) {
-      toastError("No se pudieron actualizar las destinatarias", error);
+      toastError(t("email_campaigns.screen.recipients_failed"), error);
     }
   };
 
@@ -654,46 +654,46 @@ export default function EmailCampaignsPage() {
   > = {
     delete: {
       run: (id) => apiClient.deleteEmailCampaign(id),
-      failed: "No se pudo eliminar la campaña",
-      done: "Campaña eliminada",
+      failed: t("email_campaigns.screen.delete_failed"),
+      done: t("email_campaigns.screen.deleted"),
     },
     send: {
       run: async (id) => toastQueued(await apiClient.sendEmailCampaignNow(id)),
-      failed: "No se pudo enviar la campaña",
+      failed: t("email_campaigns.screen.send_failed"),
     },
     sendAll: {
       // The server adds every client who can receive it, then sends.
       run: async (id) => toastQueued(await apiClient.sendEmailCampaignToAll(id)),
-      failed: "No se pudo enviar la campaña",
+      failed: t("email_campaigns.screen.send_failed"),
     },
     activate: {
       run: (id) => apiClient.activateEmailCampaign(id),
-      failed: "No se pudo activar la campaña",
-      done: "Campaña activada",
+      failed: t("email_campaigns.screen.activate_failed"),
+      done: t("email_campaigns.screen.activated"),
     },
     deactivate: {
       run: (id) => apiClient.deactivateEmailCampaign(id),
-      failed: "No se pudo desactivar la campaña",
-      done: "Campaña desactivada",
+      failed: t("email_campaigns.screen.deactivate_failed"),
+      done: t("email_campaigns.screen.deactivated"),
     },
     unschedule: {
       run: (id) => apiClient.unscheduleEmailCampaign(id),
-      failed: "No se pudo desprogramar la campaña",
-      done: "La campaña vuelve a borrador",
+      failed: t("email_campaigns.screen.unschedule_failed"),
+      done: t("email_campaigns.screen.unscheduled"),
     },
     archive: {
       run: (id) => apiClient.archiveEmailCampaign(id),
-      failed: "No se pudo archivar la campaña",
-      done: "Campaña archivada",
+      failed: t("email_campaigns.screen.archive_failed"),
+      done: t("email_campaigns.screen.archived"),
     },
     unarchive: {
       run: (id) => apiClient.unarchiveEmailCampaign(id),
-      failed: "No se pudo desarchivar la campaña",
-      done: "Campaña desarchivada",
+      failed: t("email_campaigns.screen.unarchive_failed"),
+      done: t("email_campaigns.screen.unarchived"),
     },
     retryFailed: {
       run: async (id) => toastQueued(await apiClient.retryFailedEmailCampaign(id)),
-      failed: "No se pudieron reintentar los envíos",
+      failed: t("email_campaigns.screen.retry_failed_error"),
     },
   };
 
@@ -803,23 +803,20 @@ export default function EmailCampaignsPage() {
 
       {!planBlocked && tracking && !tracking.sendingConfigured && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          El envío de emails no está activado en el servidor: las campañas no
-          se pueden enviar todavía.
+          {t("email_campaigns.screen.sending_off")}
         </div>
       )}
       {!planBlocked && trackingOff && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Los clics y los rebotes aún no se registran: falta conectar el aviso
-          de entregas del proveedor de email. Hasta entonces solo se cuentan
-          los emails enviados.
+          {t("email_campaigns.screen.tracking_off")}
         </div>
       )}
       {!planBlocked && tracking && tracking.suppressedAddresses > 0 && (
         <p className="text-sm text-gray-600">
           {tracking.suppressedAddresses === 1
-            ? "1 dirección ya no recibe tus campañas"
-            : `${tracking.suppressedAddresses} direcciones ya no reciben tus campañas`}{" "}
-          (se dieron de baja, rebote permanente o la marcaron como spam).
+            ? t("email_campaigns.screen.suppressed_one")
+            : t("email_campaigns.screen.suppressed_other", { count: tracking.suppressedAddresses })}{" "}
+          {t("email_campaigns.screen.suppressed_why")}
         </p>
       )}
 
@@ -1272,7 +1269,7 @@ export default function EmailCampaignsPage() {
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -1307,7 +1304,7 @@ export default function EmailCampaignsPage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Fecha
+                  {t("email_campaigns.screen.schedule_date")}
                 </label>
                 <input
                   type="date"
@@ -1321,7 +1318,7 @@ export default function EmailCampaignsPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Hora
+                  {t("email_campaigns.screen.schedule_time")}
                 </label>
                 <input
                   type="time"
@@ -1333,17 +1330,17 @@ export default function EmailCampaignsPage() {
               </div>
 
               <p className="text-sm text-gray-500">
-                La campaña empezará a enviarse sola en esa fecha y hora.{" "}
+                {t("email_campaigns.screen.schedule_auto")}{" "}
                 {t("email_campaigns.schedule_hint", { timezone: timeZone })}
                 {scheduleDate && scheduleTime && (
                   <>
                     {" "}
-                    Se enviará el{" "}
-                    {formatSalonDateTime(
-                      scheduledInstantIso(scheduleDate, scheduleTime, timeZone),
-                      timeZone,
-                    )}
-                    .
+                    {t("email_campaigns.screen.schedule_will_send", {
+                      date: formatSalonDateTime(
+                        scheduledInstantIso(scheduleDate, scheduleTime, timeZone),
+                        timeZone,
+                      ),
+                    })}
                   </>
                 )}
               </p>
@@ -1365,14 +1362,14 @@ export default function EmailCampaignsPage() {
                 onClick={() => setShowScheduleModal(false)}
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                Cancelar
+                {t("common.cancel")}
               </button>
               <button
                 type="button"
                 onClick={handleSchedule}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                Programar
+                {t("email_campaigns.screen.schedule")}
               </button>
             </div>
           </div>
@@ -1385,11 +1382,9 @@ export default function EmailCampaignsPage() {
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-xl font-bold">Destinatarias</h2>
+                <h2 className="text-xl font-bold">{t("email_campaigns.screen.recipients_title")}</h2>
                 <p className="text-sm text-gray-500">
-                  Elige las clientas que recibirán la campaña. Solo pueden
-                  recibirla las que han venido al menos una vez y aceptan
-                  promociones.
+                  {t("email_campaigns.screen.recipients_intro")}
                 </p>
                 {exclusionSummary(audience.excluded) && (
                   <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
@@ -1412,7 +1407,7 @@ export default function EmailCampaignsPage() {
                 className="flex items-center text-sm text-purple-600 hover:text-purple-700 mb-2"
               >
                 <Users className="w-4 h-4 mr-1" />
-                {showFilters ? "Ocultar filtros" : "Mostrar filtros"}
+                {showFilters ? t("email_campaigns.screen.hide_filters") : t("email_campaigns.screen.show_filters")}
               </button>
 
               {showFilters && (
@@ -1420,7 +1415,7 @@ export default function EmailCampaignsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Género
+                        {t("email_campaigns.screen.gender")}
                       </label>
                       <select
                         value={filters.gender}
@@ -1429,10 +1424,10 @@ export default function EmailCampaignsPage() {
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                       >
-                        <option value="">Todos</option>
-                        <option value="male">Masculino</option>
-                        <option value="female">Femenino</option>
-                        <option value="other">Otro</option>
+                        <option value="">{t("email_campaigns.screen.gender_all")}</option>
+                        <option value="male">{t("email_campaigns.screen.gender_male")}</option>
+                        <option value="female">{t("email_campaigns.screen.gender_female")}</option>
+                        <option value="other">{t("email_campaigns.screen.gender_other")}</option>
                       </select>
                     </div>
                     {/* No "nivel de lealtad" filter: clients.loyaltyTier is
@@ -1442,7 +1437,7 @@ export default function EmailCampaignsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Edad mínima
+                        {t("email_campaigns.screen.min_age")}
                       </label>
                       <input
                         type="number"
@@ -1458,7 +1453,7 @@ export default function EmailCampaignsPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Edad máxima
+                        {t("email_campaigns.screen.max_age")}
                       </label>
                       <input
                         type="number"
@@ -1475,7 +1470,7 @@ export default function EmailCampaignsPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Etiquetas (separadas por coma)
+                      {t("email_campaigns.screen.tags")}
                     </label>
                     <input
                       type="text"
@@ -1483,7 +1478,7 @@ export default function EmailCampaignsPage() {
                       onChange={(e) =>
                         setFilters({ ...filters, tags: e.target.value })
                       }
-                      placeholder="vip, nuevo, frecuente"
+                      placeholder={t("email_campaigns.screen.tags_placeholder")}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                     />
                   </div>
@@ -1491,7 +1486,7 @@ export default function EmailCampaignsPage() {
                     onClick={applyFilters}
                     className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
                   >
-                    Aplicar filtros
+                    {t("email_campaigns.screen.apply_filters")}
                   </button>
                 </div>
               )}
@@ -1510,13 +1505,15 @@ export default function EmailCampaignsPage() {
                   >
                     <Check className="w-4 h-4 mr-1" />
                     {allSelectableSelected
-                      ? "Quitar todas"
-                      : "Seleccionar todas"}
+                      ? t("email_campaigns.screen.deselect_all")
+                      : t("email_campaigns.screen.select_all")}
                   </button>
                   <div className="text-sm text-gray-500 space-y-1">
                     <div>
-                      {selectedClients.length} de {selectableClients.length}{" "}
-                      seleccionadas
+                      {t("email_campaigns.screen.selected_count", {
+                        selected: selectedClients.length,
+                        total: selectableClients.length,
+                      })}
                     </div>
                     {quota && (
                       <div
@@ -1540,10 +1537,10 @@ export default function EmailCampaignsPage() {
                         ).length;
 
                         const parts = [];
-                        parts.push(`${existingRecipients.length} ya añadidas`);
-                        if (newCount > 0) parts.push(`${newCount} nuevas`);
+                        parts.push(t("email_campaigns.screen.already_added_count", { count: existingRecipients.length }));
+                        if (newCount > 0) parts.push(t("email_campaigns.screen.new_count", { count: newCount }));
                         if (removedCount > 0)
-                          parts.push(`${removedCount} se quitarán`);
+                          parts.push(t("email_campaigns.screen.will_remove_count", { count: removedCount }));
 
                         return parts.join(" • ");
                       })()}
@@ -1601,7 +1598,7 @@ export default function EmailCampaignsPage() {
                                   )}
                                   {isAlreadyRecipient && (
                                     <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
-                                      Ya añadida
+                                      {t("email_campaigns.screen.already_added")}
                                     </span>
                                   )}
                                 </div>
@@ -1622,14 +1619,14 @@ export default function EmailCampaignsPage() {
                 onClick={closeRecipientsModal}
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                Cancelar
+                {t("common.cancel")}
               </button>
               <button
                 type="button"
                 onClick={handleUpdateRecipients}
                 className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
               >
-                Guardar destinatarias
+                {t("email_campaigns.screen.save_recipients")}
                 {(() => {
                   const existingClientIds = existingRecipients.map(
                     (r: any) => r.clientId,
@@ -1642,13 +1639,13 @@ export default function EmailCampaignsPage() {
                   ).length;
 
                   if (newCount === 0 && removedCount === 0) {
-                    return " (sin cambios)";
+                    return ` ${t("email_campaigns.screen.no_changes_suffix")}`;
                   }
 
                   const changes = [];
-                  if (newCount > 0) changes.push(`+${newCount} nuevas`);
+                  if (newCount > 0) changes.push(t("email_campaigns.screen.new_suffix", { count: newCount }));
                   if (removedCount > 0)
-                    changes.push(`-${removedCount} quitadas`);
+                    changes.push(t("email_campaigns.screen.removed_suffix", { count: removedCount }));
 
                   return ` (${changes.join(", ")})`;
                 })()}
@@ -1665,11 +1662,10 @@ export default function EmailCampaignsPage() {
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">
-                  Campaña de reactivación
+                  {t("email_campaigns.screen.reengagement_title")}
                 </h2>
                 <p className="text-sm text-gray-500">
-                  Escribe sola a las clientas que vinieron alguna vez y llevan
-                  tiempo sin volver
+                  {t("email_campaigns.screen.reengagement_intro")}
                 </p>
               </div>
               <button
@@ -1689,7 +1685,7 @@ export default function EmailCampaignsPage() {
             >
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nombre de la campaña *
+                  {t("email_campaigns.screen.reengagement_name")}
                 </label>
                 <input
                   type="text"
@@ -1700,7 +1696,7 @@ export default function EmailCampaignsPage() {
                       name: e.target.value,
                     })
                   }
-                  placeholder="Ej: Volvemos a verte"
+                  placeholder={t("email_campaigns.screen.reengagement_name_placeholder")}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   required
                 />
@@ -1709,7 +1705,7 @@ export default function EmailCampaignsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Días de inactividad *
+                    {t("email_campaigns.screen.inactive_days")}
                   </label>
                   <select
                     value={reengagementData.inactiveDaysThreshold}
@@ -1721,21 +1717,22 @@ export default function EmailCampaignsPage() {
                     }
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   >
-                    <option value={15}>15 días</option>
-                    <option value={30}>30 días</option>
-                    <option value={45}>45 días</option>
-                    <option value={60}>60 días</option>
-                    <option value={90}>90 días</option>
+                    {[15, 30, 45, 60, 90].map((days) => (
+                      <option key={days} value={days}>
+                        {t("email_campaigns.screen.days_option", { days })}
+                      </option>
+                    ))}
                   </select>
                   <p className="text-xs text-gray-500 mt-1">
-                    Clientas que vinieron alguna vez y no han vuelto en{" "}
-                    {reengagementData.inactiveDaysThreshold} días
+                    {t("email_campaigns.screen.inactive_help", {
+                      days: reengagementData.inactiveDaysThreshold,
+                    })}
                   </p>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Promoción (opcional)
+                    {t("email_campaigns.screen.promotion_optional")}
                   </label>
                   {loadingPromotions ? (
                     <div className="flex items-center justify-center py-2">
@@ -1752,7 +1749,7 @@ export default function EmailCampaignsPage() {
                       }
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                     >
-                      <option value="">Sin promoción</option>
+                      <option value="">{t("email_campaigns.screen.no_promotion")}</option>
                       {promotions.map((promo: Promotion) => (
                         <option key={promo.id} value={promo.id}>
                           {promo.name} ({promo.code}) -{" "}
@@ -1766,7 +1763,7 @@ export default function EmailCampaignsPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Asunto del email *
+                  {t("email_campaigns.screen.reengagement_subject")}
                 </label>
                 <input
                   type="text"
@@ -1777,14 +1774,12 @@ export default function EmailCampaignsPage() {
                       subject: e.target.value,
                     })
                   }
-                  placeholder="¡Te extrañamos! {{discountCode}}"
+                  placeholder={t("email_campaigns.screen.reengagement_subject_placeholder")}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   required
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  {
-                    "Puedes usar {{clientName}}, {{salonName}}, {{discountCode}} y {{discountValue}}. Si la promoción deja de valer, el código y el descuento se quitan del email."
-                  }
+                  {t("email_campaigns.screen.reengagement_variables")}
                 </p>
               </div>
 
@@ -1801,14 +1796,14 @@ export default function EmailCampaignsPage() {
                       previewText: e.target.value,
                     })
                   }
-                  placeholder="Texto que aparece en la bandeja de entrada..."
+                  placeholder={t("email_campaigns.screen.preview_placeholder")}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Contenido HTML *
+                  {t("email_campaigns.screen.reengagement_content")}
                 </label>
                 <textarea
                   value={reengagementData.content}
@@ -1818,7 +1813,7 @@ export default function EmailCampaignsPage() {
                       content: e.target.value,
                     })
                   }
-                  placeholder="<h1>¡Hola {{clientName}}!</h1><p>Hace tiempo que no nos visitas...</p>"
+                  placeholder={t("email_campaigns.screen.content_placeholder")}
                   rows={8}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 font-mono text-sm"
                   required
@@ -1840,7 +1835,7 @@ export default function EmailCampaignsPage() {
                         replyTo: e.target.value,
                       })
                     }
-                    placeholder={tenant.data?.email || "info@tupeluqueria.com"}
+                    placeholder={tenant.data?.email || t("email_campaigns.screen.reply_to_placeholder")}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                   <p className="mt-1 text-xs text-gray-500">
@@ -1856,7 +1851,7 @@ export default function EmailCampaignsPage() {
                   onClick={() => setShowReengagementModal(false)}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"

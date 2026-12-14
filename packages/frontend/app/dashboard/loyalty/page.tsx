@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Gift, Users, Star, Plus, Trash2, Award, Search, Loader2, Pencil } from "lucide-react";
 import apiClient, {
   ApiError,
@@ -12,6 +12,7 @@ import apiClient, {
   LoyaltyTier,
 } from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RichText, bold } from "@/components/rich-text";
 import { useToast } from "@/components/ui/use-toast";
 import { EMPTY_REWARD_FORM, RewardForm, adjustmentOf, rewardFormOf, rewardPayload } from "@/lib/loyalty-rewards";
 import { balanceClass, expiryMonths, expiryOptions, expiryRuleText, isNegativeBalance } from "@/lib/loyalty-points";
@@ -27,8 +28,10 @@ import { useTranslations } from "@/lib/use-translation";
  * adjustments remain for corrections and are recorded with a reason.
  */
 
+// The name is filled in from the catalogue (loyalty.screen.default_name)
+// when the salon has no programme yet.
 const DEFAULTS: LoyaltyProgramSettings = {
-  name: "Programa de fidelización",
+  name: "",
   description: "",
   isActive: true,
   earnMode: "per_euro",
@@ -42,25 +45,36 @@ const DEFAULTS: LoyaltyProgramSettings = {
   showPointsInReviewEmail: true,
 };
 
+// The catalogue key of each reward type's name.
 const REWARD_TYPES: Record<LoyaltyRewardInput["type"], string> = {
-  discount: "Descuento en el ticket",
-  free_service: "Servicio gratis",
-  product: "Producto de regalo",
-  voucher: "Otro regalo",
+  discount: "loyalty.screen.reward_type.discount",
+  free_service: "loyalty.screen.reward_type.free_service",
+  product: "loyalty.screen.reward_type.product",
+  voucher: "loyalty.screen.reward_type.voucher",
 };
+
+type Translate = (key: string, params?: Record<string, any>) => string;
+
+/** useTranslations() gives a new t on every render: callbacks that must not change read it from here. */
+function useLatestT(): Translate {
+  const t = useTranslations();
+  const ref = useRef(t);
+  ref.current = t;
+  return useCallback((key: string, params?: Record<string, any>) => ref.current(key, params), []);
+}
 
 const euros = (cents: number) =>
   new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
 
-function errorText(err: unknown): string {
+function errorText(err: unknown, t: Translate): string {
   if (err instanceof ApiError && err.status === 403 && /plan|loyalty/i.test(err.message)) {
-    return "La fidelización no está incluida en tu plan actual. Puedes activarla desde Facturación.";
+    return t("loyalty.screen.plan_error");
   }
-  return err instanceof Error && err.message ? err.message : "Algo ha fallado. Inténtalo de nuevo.";
+  return err instanceof Error && err.message ? err.message : t("loyalty.screen.generic_error");
 }
 
 export default function LoyaltyPage() {
-  const t = useTranslations();
+  const t = useLatestT();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [program, setProgram] = useState<LoyaltyProgram | null>(null);
@@ -89,14 +103,16 @@ export default function LoyaltyPage() {
           pointsExpirationDays: program.pointsExpirationDays ?? null,
           showPointsInReviewEmail: program.showPointsInReviewEmail ?? true,
         });
+      } else {
+        setForm((f) => (f.name ? f : { ...f, name: t("loyalty.screen.default_name") }));
       }
       setError(null);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -112,7 +128,7 @@ export default function LoyaltyPage() {
       setTimeout(() => setSaved(false), 2500);
       setError(null);
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setSaving(false);
     }
@@ -129,20 +145,16 @@ export default function LoyaltyPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 truncate">Fidelización</h1>
-        <p className="text-gray-600">
-          Los puntos se suman solos cuando una cita se completa y se cobra, o con cada venta en
-          caja. Si se devuelve el pago o se cancela la cita, se restan. Se canjean en caja como
-          descuento.
-        </p>
+        <h1 className="text-2xl font-bold text-gray-900 truncate">{t("loyalty.title")}</h1>
+        <p className="text-gray-600">{t("loyalty.screen.intro")}</p>
       </div>
 
       {error && (
         <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
-          {error.includes("Facturación") && (
+          {error === t("loyalty.screen.plan_error") && (
             <a href="/dashboard/billing" className="ml-2 underline">
-              Ir a Facturación
+              {t("loyalty.screen.go_to_billing")}
             </a>
           )}
         </div>
@@ -152,8 +164,8 @@ export default function LoyaltyPage() {
         <nav className="-mb-px flex flex-wrap gap-x-8">
           {(
             [
-              ["programme", "Programa y recompensas", Gift],
-              ["members", `Socios${program ? ` (${program._count?.members ?? 0})` : ""}`, Users],
+              ["programme", t("loyalty.screen.tab_programme"), Gift],
+              ["members", `${t("loyalty.screen.tab_members")}${program ? ` (${program._count?.members ?? 0})` : ""}`, Users],
             ] as const
           ).map(([key, label, Icon]) => (
             <button
@@ -178,7 +190,7 @@ export default function LoyaltyPage() {
           <form onSubmit={save} className="bg-white rounded-lg shadow p-6 space-y-5">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-lg font-semibold text-gray-900">
-                {program ? "Tu programa" : "Crea tu programa"}
+                {program ? t("loyalty.screen.your_programme") : t("loyalty.screen.create_your_programme")}
               </h2>
               <label className="inline-flex items-center gap-2 text-sm">
                 <input
@@ -186,13 +198,13 @@ export default function LoyaltyPage() {
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                 />
-                Activo
+                {t("loyalty.screen.active")}
               </label>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-gray-700">Nombre</span>
+                <span className="font-medium text-gray-700">{t("loyalty.screen.name")}</span>
                 <input
                   required
                   maxLength={120}
@@ -202,7 +214,7 @@ export default function LoyaltyPage() {
                 />
               </label>
               <label className="block text-sm">
-                <span className="font-medium text-gray-700">Descripción para tus clientes</span>
+                <span className="font-medium text-gray-700">{t("loyalty.screen.description_label")}</span>
                 <input
                   maxLength={1000}
                   value={form.description ?? ""}
@@ -213,7 +225,7 @@ export default function LoyaltyPage() {
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-gray-700">Cómo se ganan los puntos</legend>
+              <legend className="text-sm font-medium text-gray-700">{t("loyalty.screen.earn_how")}</legend>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="inline-flex items-center gap-2 text-sm">
                   <input
@@ -230,7 +242,7 @@ export default function LoyaltyPage() {
                     onChange={(e) => setForm({ ...form, pointsPerEuro: Number(e.target.value) || 0 })}
                     className="w-20 px-2 py-1 border border-gray-300 rounded-md"
                   />
-                  puntos por cada euro pagado
+                  {t("loyalty.screen.per_euro")}
                 </label>
                 <label className="inline-flex items-center gap-2 text-sm">
                   <input
@@ -247,14 +259,14 @@ export default function LoyaltyPage() {
                     onChange={(e) => setForm({ ...form, pointsPerVisit: Number(e.target.value) || 0 })}
                     className="w-20 px-2 py-1 border border-gray-300 rounded-md"
                   />
-                  puntos por visita pagada (tipo tarjeta de sellos)
+                  {t("loyalty.screen.per_visit")}
                 </label>
               </div>
             </fieldset>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-gray-700">Puntos de bienvenida</span>
+                <span className="font-medium text-gray-700">{t("loyalty.screen.welcome_points")}</span>
                 <input
                   type="number"
                   min={0}
@@ -264,7 +276,7 @@ export default function LoyaltyPage() {
                 />
               </label>
               <label className="block text-sm">
-                <span className="font-medium text-gray-700">Saldo mínimo para canjear</span>
+                <span className="font-medium text-gray-700">{t("loyalty.screen.min_balance")}</span>
                 <input
                   type="number"
                   min={0}
@@ -276,7 +288,7 @@ export default function LoyaltyPage() {
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-gray-700">Alta de socios</legend>
+              <legend className="text-sm font-medium text-gray-700">{t("loyalty.screen.enrolment")}</legend>
               <label className="flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -285,11 +297,8 @@ export default function LoyaltyPage() {
                   onChange={(e) => setForm({ ...form, autoEnroll: e.target.checked })}
                 />
                 <span>
-                  Dar de alta automáticamente a cada cliente en su primera visita pagada.
-                  <span className="block text-gray-500">
-                    Si lo desactivas, solo suman puntos los clientes que des de alta tú (desde su
-                    ficha o desde Socios).
-                  </span>
+                  {t("loyalty.screen.auto_enroll")}
+                  <span className="block text-gray-500">{t("loyalty.screen.auto_enroll_help")}</span>
                 </span>
               </label>
               {/* No "se apunten ellos": clients have no account on the salon's
@@ -352,9 +361,9 @@ export default function LoyaltyPage() {
                 disabled={saving}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md disabled:opacity-50"
               >
-                {saving ? "Guardando…" : program ? "Guardar cambios" : "Crear programa"}
+                {saving ? t("loyalty.saving") : program ? t("loyalty.screen.save_changes") : t("loyalty.screen.create_programme")}
               </button>
-              {saved && <span className="text-sm text-green-700">Guardado</span>}
+              {saved && <span className="text-sm text-green-700">{t("loyalty.screen.saved")}</span>}
             </div>
           </form>
 
@@ -377,6 +386,7 @@ function RewardsSection({
   onChange: () => void;
   onError: (e: string | null) => void;
 }) {
+  const t = useTranslations();
   const { toast } = useToast();
   const [services, setServices] = useState<Array<{ id: string; name: string }>>([]);
   const [products, setProducts] = useState<Array<{ id: string; name: string }>>([]);
@@ -412,10 +422,10 @@ function RewardsSection({
     setDeleting(true);
     try {
       const out = await apiClient.deleteLoyaltyReward(pendingDelete.id);
-      toast({ title: out.deactivated ? "Recompensa desactivada: ya se había canjeado" : "Recompensa borrada" });
+      toast({ title: out.deactivated ? t("loyalty.screen.reward_deactivated") : t("loyalty.screen.reward_deleted") });
       onChange();
     } catch (err) {
-      onError(errorText(err));
+      onError(errorText(err, t));
     } finally {
       setDeleting(false);
       setPendingDelete(null);
@@ -423,23 +433,25 @@ function RewardsSection({
   };
 
   const describe = (r: LoyaltyReward) => {
-    let what: string = REWARD_TYPES[r.type];
+    let what: string = t(REWARD_TYPES[r.type]);
     if (r.type === "discount") {
-      if (r.discountPercent) what = `${r.discountPercent} % de descuento`;
-      else if (r.discountAmount) what = `${euros(r.discountAmount)} de descuento`;
-      else what = "Descuento";
+      if (r.discountPercent) what = t("loyalty.screen.discount_percent_off", { percent: r.discountPercent });
+      else if (r.discountAmount) what = t("loyalty.screen.discount_amount_off", { amount: euros(r.discountAmount) });
+      else what = t("loyalty.screen.discount");
     } else if (r.type === "free_service") {
-      what = `Gratis: ${serviceName.get(r.freeServiceId ?? "") ?? "servicio"}`;
+      what = t("loyalty.screen.free_service", { service: serviceName.get(r.freeServiceId ?? "") ?? t("loyalty.screen.service_fallback") });
     } else if (r.type === "product" && r.productId) {
-      what = `Regalo: ${productName.get(r.productId) ?? "producto"}`;
+      what = t("loyalty.screen.gift", { gift: productName.get(r.productId) ?? t("loyalty.screen.product_fallback") });
     } else if (r.type === "voucher" && r.description) {
-      what = `Regalo: ${r.description}`;
+      what = t("loyalty.screen.gift", { gift: r.description });
     }
     const used = r.maxRedemptions
-      ? `canjeada ${r.currentRedemptions ?? 0} de ${r.maxRedemptions} veces`
-      : `canjeada ${r.currentRedemptions ?? 0} veces`;
-    const until = r.expiresAt ? ` · hasta el ${new Date(r.expiresAt).toLocaleDateString("es-ES")}` : "";
-    return `${what} · ${r.pointsCost} puntos · ${used}${until}`;
+      ? t("loyalty.screen.redeemed_of", { used: r.currentRedemptions ?? 0, max: r.maxRedemptions })
+      : t("loyalty.screen.redeemed", { used: r.currentRedemptions ?? 0 });
+    const until = r.expiresAt
+      ? t("loyalty.screen.valid_until_suffix", { date: new Date(r.expiresAt).toLocaleDateString("es-ES") })
+      : "";
+    return t("loyalty.screen.reward_summary", { what, points: r.pointsCost, used, until });
   };
 
   const create = async (e: React.FormEvent) => {
@@ -455,10 +467,10 @@ function RewardsSection({
       setAdding(false);
       setDraft(EMPTY_REWARD_FORM);
       onError(null);
-      toast({ title: "Recompensa creada" });
+      toast({ title: t("loyalty.screen.reward_created") });
       onChange();
     } catch (err) {
-      onError(errorText(err));
+      onError(errorText(err, t));
     } finally {
       setCreating(false);
     }
@@ -482,10 +494,10 @@ function RewardsSection({
     try {
       await apiClient.updateLoyaltyReward(editing.id, payload.body);
       setEditing(null);
-      toast({ title: "Recompensa guardada" });
+      toast({ title: t("loyalty.screen.reward_saved") });
       onChange();
     } catch (err) {
-      setEditError(errorText(err));
+      setEditError(errorText(err, t));
     } finally {
       setSavingEdit(false);
     }
@@ -494,39 +506,36 @@ function RewardsSection({
   return (
     <section className="bg-white rounded-lg shadow p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-gray-900">Recompensas</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t("loyalty.screen.rewards")}</h2>
         <button
           onClick={() => setAdding((v) => !v)}
           className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
         >
-          <Plus className="w-4 h-4" /> Nueva recompensa
+          <Plus className="w-4 h-4" /> {t("loyalty.screen.new_reward")}
         </button>
       </div>
-      <p className="text-sm text-gray-500">
-        Se canjean en Caja: al elegir al cliente aparecen las que puede pagar con sus puntos, y el
-        descuento sale del ticket.
-      </p>
+      <p className="text-sm text-gray-500">{t("loyalty.screen.rewards_help")}</p>
 
       {adding && (
         <form onSubmit={create} className="rounded-md border border-gray-200 p-4">
           <RewardFields form={draft} onChange={setDraft} services={services} products={products} />
           <div className="mt-3 flex justify-end gap-2">
             <button type="button" onClick={() => setAdding(false)} className="px-3 py-1.5 border rounded-md text-sm">
-              Cancelar
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={creating}
               className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm disabled:opacity-50"
             >
-              {creating ? "Añadiendo…" : "Añadir"}
+              {creating ? t("loyalty.screen.adding") : t("loyalty.screen.add")}
             </button>
           </div>
         </form>
       )}
 
       {program.rewards.length === 0 ? (
-        <p className="text-sm text-gray-500">Aún no hay recompensas.</p>
+        <p className="text-sm text-gray-500">{t("loyalty.screen.no_rewards")}</p>
       ) : (
         <ul className="divide-y divide-gray-100">
           {program.rewards.map((r) => (
@@ -541,10 +550,10 @@ function RewardsSection({
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => openEdit(r)}
-                  aria-label={`Editar ${r.name}`}
+                  aria-label={t("loyalty.screen.edit_named", { name: r.name })}
                   className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
                 >
-                  <Pencil className="w-4 h-4" /> Editar
+                  <Pencil className="w-4 h-4" /> {t("loyalty.screen.edit")}
                 </button>
                 <button
                   onClick={async () => {
@@ -552,15 +561,15 @@ function RewardsSection({
                       await apiClient.updateLoyaltyReward(r.id, { isActive: !r.isActive });
                       onChange();
                     } catch (err) {
-                      onError(errorText(err));
+                      onError(errorText(err, t));
                     }
                   }}
                   className="text-sm text-gray-600 hover:text-gray-900"
                 >
-                  {r.isActive ? "Desactivar" : "Activar"}
+                  {r.isActive ? t("loyalty.screen.deactivate") : t("loyalty.screen.activate")}
                 </button>
                 <button
-                  aria-label="Borrar recompensa"
+                  aria-label={t("loyalty.screen.delete_reward")}
                   onClick={() => setPendingDelete(r)}
                   className="text-red-600 hover:text-red-800"
                 >
@@ -573,7 +582,7 @@ function RewardsSection({
       )}
 
       {editing && (
-        <Modal title={`Editar «${editing.name}»`} onClose={() => !savingEdit && setEditing(null)}>
+        <Modal title={t("loyalty.screen.edit_reward_title", { name: editing.name })} onClose={() => !savingEdit && setEditing(null)}>
           <form onSubmit={saveEdit} className="space-y-3">
             <RewardFields form={editForm} onChange={setEditForm} services={services} products={products} showActive />
             {editError && (
@@ -588,14 +597,14 @@ function RewardsSection({
                 disabled={savingEdit}
                 className="px-3 py-1.5 border rounded-md text-sm"
               >
-                Cancelar
+                {t("common.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
                 className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm disabled:opacity-50"
               >
-                {savingEdit ? "Guardando…" : "Guardar"}
+                {savingEdit ? t("loyalty.saving") : t("loyalty.save")}
               </button>
             </div>
           </form>
@@ -604,9 +613,9 @@ function RewardsSection({
 
       <ConfirmDialog
         open={!!pendingDelete}
-        title={`¿Borrar la recompensa «${pendingDelete?.name ?? ""}»?`}
-        description="Si algún cliente ya la ha canjeado, solo se desactiva."
-        confirmLabel="Borrar recompensa"
+        title={t("loyalty.screen.delete_reward_title", { name: pendingDelete?.name ?? "" })}
+        description={t("loyalty.screen.delete_reward_body")}
+        confirmLabel={t("loyalty.screen.delete_reward")}
         destructive
         loading={deleting}
         onCancel={() => setPendingDelete(null)}
@@ -635,32 +644,32 @@ function RewardFields({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="block text-sm sm:col-span-2">
-        <span className="font-medium text-gray-700">Nombre</span>
+        <span className="font-medium text-gray-700">{t("loyalty.screen.name")}</span>
         <input
           required
           maxLength={120}
-          placeholder="p. ej. 10 % en tu próxima visita"
+          placeholder={t("loyalty.screen.reward_name_placeholder")}
           value={form.name}
           onChange={(e) => set({ name: e.target.value })}
           className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
         />
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-gray-700">Tipo</span>
+        <span className="font-medium text-gray-700">{t("loyalty.type")}</span>
         <select
           value={form.type}
           onChange={(e) => set({ type: e.target.value as RewardForm["type"] })}
           className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
         >
-          {Object.entries(REWARD_TYPES).map(([k, v]) => (
+          {Object.entries(REWARD_TYPES).map(([k, key]) => (
             <option key={k} value={k}>
-              {v}
+              {t(key)}
             </option>
           ))}
         </select>
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-gray-700">Cuesta (puntos)</span>
+        <span className="font-medium text-gray-700">{t("loyalty.screen.cost")}</span>
         <input
           type="number"
           min={1}
@@ -673,7 +682,7 @@ function RewardFields({
 
       {form.type === "discount" && (
         <fieldset className="space-y-2 text-sm sm:col-span-2">
-          <legend className="font-medium text-gray-700">Descuento: un porcentaje o un importe fijo</legend>
+          <legend className="font-medium text-gray-700">{t("loyalty.screen.discount_kind")}</legend>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <label className="inline-flex items-center gap-2">
               <input
@@ -686,7 +695,7 @@ function RewardFields({
                 type="number"
                 min={1}
                 max={100}
-                aria-label="Porcentaje de descuento"
+                aria-label={t("loyalty.screen.discount_percent")}
                 value={form.percent}
                 disabled={form.discountKind !== "percent"}
                 onChange={(e) => set({ percent: e.target.value })}
@@ -704,7 +713,7 @@ function RewardFields({
               <input
                 inputMode="decimal"
                 placeholder="5,00"
-                aria-label="Importe del descuento en euros"
+                aria-label={t("loyalty.screen.discount_amount")}
                 value={form.euros}
                 disabled={form.discountKind !== "amount"}
                 onChange={(e) => set({ euros: e.target.value })}
@@ -722,7 +731,7 @@ function RewardFields({
           onChange={(e) => set({ freeServiceId: e.target.value })}
           className="px-3 py-2 border border-gray-300 rounded-md text-sm sm:col-span-2"
         >
-          <option value="">Elige el servicio que regala</option>
+          <option value="">{t("loyalty.screen.choose_service")}</option>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -764,31 +773,31 @@ function RewardFields({
       )}
 
       <label className="block text-sm">
-        <span className="font-medium text-gray-700">Límite de canjes (opcional)</span>
+        <span className="font-medium text-gray-700">{t("loyalty.screen.max_redemptions")}</span>
         <input
           type="number"
           min={1}
-          placeholder="Sin límite"
+          placeholder={t("loyalty.screen.no_limit")}
           value={form.maxRedemptions}
           onChange={(e) => set({ maxRedemptions: e.target.value })}
           className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
         />
-        <span className="mt-1 block text-xs text-gray-500">Entre todos los clientes.</span>
+        <span className="mt-1 block text-xs text-gray-500">{t("loyalty.screen.max_redemptions_help")}</span>
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-gray-700">Válida hasta (opcional)</span>
+        <span className="font-medium text-gray-700">{t("loyalty.screen.valid_until")}</span>
         <input
           type="date"
           value={form.expiresOn}
           onChange={(e) => set({ expiresOn: e.target.value })}
           className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
         />
-        <span className="mt-1 block text-xs text-gray-500">Incluido ese día. Vacío: no caduca.</span>
+        <span className="mt-1 block text-xs text-gray-500">{t("loyalty.screen.valid_until_help")}</span>
       </label>
       {showActive && (
         <label className="inline-flex items-center gap-2 text-sm sm:col-span-2">
           <input type="checkbox" checked={form.isActive} onChange={(e) => set({ isActive: e.target.checked })} />
-          Activa (se puede canjear en Caja)
+          {t("loyalty.screen.active_redeemable")}
         </label>
       )}
     </div>
@@ -797,6 +806,7 @@ function RewardFields({
 
 /** A dialog in the panel's style (as in Tarjetas regalo): Escape or a click outside closes it. */
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const t = useTranslations();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -815,7 +825,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       >
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold text-gray-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="text-gray-500 hover:text-gray-800">
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="text-gray-500 hover:text-gray-800">
             ✕
           </button>
         </div>
@@ -856,9 +866,9 @@ function TiersSection({
     if (!editing) return;
     const min = Number(edit.minPoints);
     const mult = Number(edit.multiplier.replace(",", "."));
-    if (!edit.name.trim()) return setEditError("Ponle un nombre al nivel.");
-    if (!Number.isInteger(min) || min < 0) return setEditError("Los puntos deben ser un número entero desde 0.");
-    if (!(mult >= 1 && mult <= 10)) return setEditError("El multiplicador va de 1 a 10.");
+    if (!edit.name.trim()) return setEditError(t("loyalty.screen.tier_name_required"));
+    if (!Number.isInteger(min) || min < 0) return setEditError(t("loyalty.screen.tier_points_integer"));
+    if (!(mult >= 1 && mult <= 10)) return setEditError(t("loyalty.screen.tier_multiplier_range"));
     setSavingEdit(true);
     try {
       await apiClient.updateLoyaltyTier(editing.id, { name: edit.name.trim(), minPoints: min, pointsMultiplier: mult });
@@ -866,7 +876,7 @@ function TiersSection({
       toast({ title: t("loyalty.tier_saved") });
       onChange();
     } catch (err) {
-      setEditError(errorText(err));
+      setEditError(errorText(err, t));
     } finally {
       setSavingEdit(false);
     }
@@ -880,14 +890,14 @@ function TiersSection({
       onError(null);
       onChange();
     } catch (err) {
-      onError(errorText(err));
+      onError(errorText(err, t));
     }
   };
 
   return (
     <section className="bg-white rounded-lg shadow p-6 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-gray-900">Niveles (opcional)</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t("loyalty.screen.tiers_title")}</h2>
         <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">
           {t("loyalty.tiers_never_down")}
         </span>
@@ -898,7 +908,11 @@ function TiersSection({
           {program.tiers.map((tier) => (
             <li key={tier.id} className="flex items-center justify-between gap-3 py-2 text-sm">
               <span>
-                <strong>{tier.name}</strong> · desde {tier.minPoints} puntos acumulados · ×{tier.pointsMultiplier}
+                <RichText
+                  text={t("loyalty.screen.tier_row")}
+                  params={{ name: tier.name, points: tier.minPoints, multiplier: tier.pointsMultiplier }}
+                  marks={bold}
+                />
               </span>
               <span className="flex items-center gap-3">
                 <button
@@ -906,16 +920,16 @@ function TiersSection({
                   onClick={() => openEdit(tier)}
                   className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800"
                 >
-                  <Pencil className="w-4 h-4" /> Editar
+                  <Pencil className="w-4 h-4" /> {t("loyalty.screen.edit")}
                 </button>
                 <button
-                  aria-label="Borrar nivel"
+                  aria-label={t("loyalty.screen.delete_tier")}
                   onClick={async () => {
                     try {
                       await apiClient.deleteLoyaltyTier(tier.id);
                       onChange();
                     } catch (err) {
-                      onError(errorText(err));
+                      onError(errorText(err, t));
                     }
                   }}
                   className="text-red-600 hover:text-red-800"
@@ -972,7 +986,7 @@ function TiersSection({
             )}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setEditing(null)} disabled={savingEdit} className="px-3 py-1.5 border rounded-md">
-                Cancelar
+                {t("common.cancel")}
               </button>
               <button
                 type="submit"
@@ -988,12 +1002,12 @@ function TiersSection({
       <form onSubmit={add} className="flex flex-wrap items-center gap-2 text-sm">
         <input
           required
-          placeholder="Nombre (p. ej. Oro)"
+          placeholder={t("loyalty.screen.tier_name_placeholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="px-3 py-1.5 border border-gray-300 rounded-md"
         />
-        desde
+        {t("loyalty.screen.tier_from")}
         <input
           type="number"
           min={0}
@@ -1001,7 +1015,7 @@ function TiersSection({
           onChange={(e) => setMinPoints(Number(e.target.value) || 0)}
           className="w-24 px-2 py-1.5 border border-gray-300 rounded-md"
         />
-        puntos, ×
+        {t("loyalty.screen.tier_points_times")}
         <input
           type="number"
           min={1}
@@ -1012,7 +1026,7 @@ function TiersSection({
           className="w-20 px-2 py-1.5 border border-gray-300 rounded-md"
         />
         <button type="submit" className="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">
-          Añadir nivel
+          {t("loyalty.screen.add_tier")}
         </button>
       </form>
     </section>
@@ -1020,7 +1034,7 @@ function TiersSection({
 }
 
 function MembersSection({ onError }: { onError: (e: string | null) => void }) {
-  const t = useTranslations();
+  const t = useLatestT();
   const [members, setMembers] = useState<LoyaltyMemberRow[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1033,12 +1047,12 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
         setLoading(true);
         setMembers(await apiClient.getLoyaltyMembers(q));
       } catch (err) {
-        onError(errorText(err));
+        onError(errorText(err, t));
       } finally {
         setLoading(false);
       }
     },
-    [onError],
+    [onError, t],
   );
 
   useEffect(() => {
@@ -1066,7 +1080,7 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
       onError(null);
       load(search);
     } catch (err) {
-      onError(errorText(err));
+      onError(errorText(err, t));
     }
   };
 
@@ -1076,11 +1090,11 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-lg shadow p-4 space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Dar de alta a un cliente</label>
+        <label className="block text-sm font-medium text-gray-700">{t("loyalty.screen.enroll_title")}</label>
         <input
           value={clientQuery}
           onChange={(e) => setClientQuery(e.target.value)}
-          placeholder="Busca por nombre o email"
+          placeholder={t("loyalty.screen.enroll_placeholder")}
           className="w-full max-w-md px-3 py-2 border border-gray-300 rounded-md"
         />
         {candidates.length > 0 && (
@@ -1092,7 +1106,7 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
                   {c.email && <span className="text-gray-500"> · {c.email}</span>}
                 </span>
                 <button onClick={() => enroll(c.id)} className="text-blue-600 hover:text-blue-800">
-                  Dar de alta
+                  {t("loyalty.screen.enroll")}
                 </button>
               </li>
             ))}
@@ -1107,23 +1121,23 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && load(search)}
-            placeholder="Buscar socio y pulsa Intro"
+            placeholder={t("loyalty.screen.search_members")}
             className="flex-1 outline-none text-sm"
           />
           {loading && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
         </div>
         {members.length === 0 ? (
-          <p className="p-8 text-center text-sm text-gray-500">Aún no hay socios.</p>
+          <p className="p-8 text-center text-sm text-gray-500">{t("loyalty.screen.no_members")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-[720px] w-full divide-y divide-gray-200 text-sm">
               <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
-                  <th className="px-4 py-3 text-left">Cliente</th>
-                  <th className="px-4 py-3 text-left">Puntos</th>
-                  <th className="px-4 py-3 text-left">Acumulados</th>
-                  <th className="px-4 py-3 text-left">Gastado</th>
-                  <th className="px-4 py-3 text-left">Alta</th>
+                  <th className="px-4 py-3 text-left">{t("loyalty.screen.col_client")}</th>
+                  <th className="px-4 py-3 text-left">{t("loyalty.screen.col_points")}</th>
+                  <th className="px-4 py-3 text-left">{t("loyalty.screen.col_lifetime")}</th>
+                  <th className="px-4 py-3 text-left">{t("loyalty.screen.col_spent")}</th>
+                  <th className="px-4 py-3 text-left">{t("loyalty.screen.col_joined")}</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -1155,14 +1169,15 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
                       {new Date(m.joinedAt).toLocaleDateString("es-ES")}
                       {m.enrolledVia && (
                         <span className="block text-xs">
-                          {{ auto: "automática", portal: "desde su área", staff: "en el salón" }[m.enrolledVia] ??
-                            m.enrolledVia}
+                          {["auto", "portal", "staff"].includes(m.enrolledVia)
+                            ? t(`loyalty.screen.enrolled_via.${m.enrolledVia}`)
+                            : m.enrolledVia}
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button onClick={() => setAdjusting(m)} className="text-blue-600 hover:text-blue-800">
-                        Ajustar
+                        {t("loyalty.screen.adjust")}
                       </button>
                     </td>
                   </tr>
@@ -1197,6 +1212,7 @@ function AdjustPointsDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const t = useTranslations();
   const { toast } = useToast();
   const [amount, setAmount] = useState("");
   const [sign, setSign] = useState<"add" | "take">("add");
@@ -1215,35 +1231,39 @@ function AdjustPointsDialog({
     setSaving(true);
     try {
       await apiClient.adjustLoyaltyPoints(member.id, out.points, out.reason);
-      toast({ title: out.points > 0 ? `Sumados ${out.points} puntos a ${name}` : `Restados ${-out.points} puntos a ${name}` });
+      toast({
+        title:
+          out.points > 0
+            ? t("loyalty.screen.points_added", { points: out.points, name })
+            : t("loyalty.screen.points_taken", { points: -out.points, name }),
+      });
       onDone();
     } catch (err) {
-      setError(errorText(err));
+      setError(errorText(err, t));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Modal title={`Ajustar puntos de ${name}`} onClose={() => !saving && onClose()}>
+    <Modal title={t("loyalty.screen.adjust_title", { name })} onClose={() => !saving && onClose()}>
       <form onSubmit={submit} className="space-y-4 text-sm">
         <p className="text-gray-600">
-          Tiene <strong>{member.currentPoints}</strong> puntos. Los ajustes son para corregir: los puntos de
-          las visitas y las ventas se suman solos.
+          <RichText text={t("loyalty.screen.adjust_intro")} params={{ points: member.currentPoints }} marks={bold} />
         </p>
         <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
-          <legend className="sr-only">Sumar o restar</legend>
+          <legend className="sr-only">{t("loyalty.screen.add_or_take")}</legend>
           <label className="inline-flex items-center gap-2">
             <input type="radio" name="adjustSign" checked={sign === "add"} onChange={() => setSign("add")} />
-            Sumar
+            {t("loyalty.screen.add_option")}
           </label>
           <label className="inline-flex items-center gap-2">
             <input type="radio" name="adjustSign" checked={sign === "take"} onChange={() => setSign("take")} />
-            Restar
+            {t("loyalty.screen.take_option")}
           </label>
         </fieldset>
         <label className="block">
-          <span className="font-medium text-gray-700">Puntos</span>
+          <span className="font-medium text-gray-700">{t("loyalty.points")}</span>
           <input
             type="number"
             min={1}
@@ -1255,16 +1275,16 @@ function AdjustPointsDialog({
           />
         </label>
         <label className="block">
-          <span className="font-medium text-gray-700">Motivo</span>
+          <span className="font-medium text-gray-700">{t("loyalty.screen.reason")}</span>
           <input
             required
             maxLength={300}
-            placeholder="p. ej. Puntos de una visita cobrada fuera del sistema"
+            placeholder={t("loyalty.screen.reason_placeholder")}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
           />
-          <span className="mt-1 block text-xs text-gray-500">Queda en su historial.</span>
+          <span className="mt-1 block text-xs text-gray-500">{t("loyalty.screen.reason_help")}</span>
         </label>
         {error && (
           <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-2 text-red-700">
@@ -1273,14 +1293,14 @@ function AdjustPointsDialog({
         )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={saving} className="px-3 py-1.5 border rounded-md">
-            Cancelar
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={saving}
             className="px-3 py-1.5 bg-blue-600 text-white rounded-md disabled:opacity-50"
           >
-            {saving ? "Guardando…" : sign === "add" ? "Sumar puntos" : "Restar puntos"}
+            {saving ? t("loyalty.saving") : sign === "add" ? t("loyalty.screen.add_points") : t("loyalty.screen.take_points")}
           </button>
         </div>
       </form>
