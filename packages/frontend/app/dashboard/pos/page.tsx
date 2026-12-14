@@ -11,7 +11,7 @@ import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
 import { PAYMENT_STATUS_LABELS, methodLabel, refundableCents, statusLabel } from "@/lib/payments-format";
 import AppointmentSelector from "./components/appointment-selector";
 import DiscountEditor from "./components/discount-editor";
-import TenderPanel from "./components/tender-panel";
+import TenderPanel, { TENDER_LABEL_KEYS } from "./components/tender-panel";
 import SaleReceipt from "./components/sale-receipt";
 import GiftCardSaleDialog from "./components/gift-card-sale-dialog";
 import CashDrawer from "./components/cash-drawer";
@@ -20,7 +20,6 @@ import { balanceClass, isNegativeBalance } from "@/lib/loyalty-points";
 import { IssuerDataBanner } from "@/components/invoices/issuer-data-banner";
 import { applyDiscounts, discountProblem, staffLimitProblem, type DiscountSpec } from "@/lib/pos-discounts";
 import {
-  TENDER_LABELS,
   addLine,
   euros as formatEuros,
   giftCardsForServer,
@@ -212,7 +211,7 @@ export default function POSPage() {
     professionalsToChoose: isAdmin ? professionals.length : 0,
   });
   const professionalIssue = unassignedLine
-    ? `Elige quién hizo «${unassignedLine.name}»: no tienes ficha de profesional y su comisión no sería de nadie.`
+    ? t("pos.till.choose_professional", { name: unassignedLine.name })
     : null;
   const discountReasons = [
     ...new Set([...cart.map((i) => i.discount?.reason), orderDiscount?.reason].filter((r): r is string => !!r)),
@@ -285,7 +284,7 @@ export default function POSPage() {
           if (!alive) return;
           setQuote(null);
           setQuoteKey("");
-          setQuoteError(e instanceof Error ? e.message : "No se pudo calcular el total.");
+          setQuoteError(e instanceof Error ? e.message : t("pos.till.quote_failed"));
         });
     }, 250);
     return () => {
@@ -314,7 +313,7 @@ export default function POSPage() {
   const saveStaffLimit = async () => {
     const value = Number(staffLimitInput);
     if (!Number.isInteger(value) || value < 0 || value > 100) {
-      toast({ title: "Límite no válido", description: "Escribe un porcentaje entero de 0 a 100.", variant: "destructive" });
+      toast({ title: t("pos.till.limit_invalid"), description: t("pos.till.limit_invalid_desc"), variant: "destructive" });
       return;
     }
     setSavingSettings(true);
@@ -323,15 +322,15 @@ export default function POSPage() {
       setMaxStaffDiscount(saved.maxStaffDiscountPercent);
       setStaffLimitInput(String(saved.maxStaffDiscountPercent));
       toast({
-        title: "Límite de descuento guardado",
+        title: t("pos.till.limit_saved"),
         description:
           saved.maxStaffDiscountPercent === 0
-            ? "Solo la dirección del salón y los administradores pueden aplicar descuentos."
-            : `El personal puede descontar hasta un ${saved.maxStaffDiscountPercent} % por línea.`,
+            ? t("pos.till.limit_saved_none")
+            : t("pos.till.limit_saved_desc", { percent: saved.maxStaffDiscountPercent }),
       });
       setShowDiscountSettings(false);
     } catch (error: any) {
-      toast({ title: "No se pudo guardar el límite", description: error?.message, variant: "destructive" });
+      toast({ title: t("pos.till.limit_save_failed"), description: error?.message, variant: "destructive" });
     } finally {
       setSavingSettings(false);
     }
@@ -486,7 +485,7 @@ export default function POSPage() {
   const addProduct = (product: PosSaleProduct) => {
     const inCart = cart.find((l) => l.productId === product.id)?.quantity ?? 0;
     if (product.trackInventory && inCart >= product.quantity) {
-      toast({ title: "Sin stock", description: `No quedan más unidades de ${product.name}.`, variant: "destructive" });
+      toast({ title: t("pos.till.out_of_stock"), description: t("pos.till.no_more_units", { name: product.name }), variant: "destructive" });
       return;
     }
     setCart((c) =>
@@ -516,7 +515,7 @@ export default function POSPage() {
     if (empty) return;
     const problem = issue ?? professionalIssue ?? quoteError ?? invoiceProblem ?? tenderIssue;
     if (problem) {
-      toast({ title: "Revisa el ticket", description: problem, variant: "destructive" });
+      toast({ title: t("pos.till.check_ticket"), description: problem, variant: "destructive" });
       return;
     }
     if (ticket.discountCents > 0) {
@@ -537,13 +536,13 @@ export default function POSPage() {
       const pts = result?.loyalty;
       const summary =
         `${formatEuros(result.total)}` +
-        (result.change ? ` · Cambio ${formatEuros(result.change)}` : "") +
-        (result.discount?.total ? ` · Descuento ${formatEuros(result.discount.total)}` : "") +
+        (result.change ? ` ${t("pos.till.summary_change", { amount: formatEuros(result.change) })}` : "") +
+        (result.discount?.total ? ` ${t("pos.till.summary_discount", { amount: formatEuros(result.discount.total) })}` : "") +
         (result.promotion ? ` · ${t("pos.promo_line", { code: result.promotion.code })} −${formatEuros(result.promotion.discount)}` : "") +
-        (pts?.pointsSpent ? ` · Canjeados ${pts.pointsSpent} puntos` : "") +
-        (pts?.pointsEarned ? ` · +${pts.pointsEarned} puntos` : "") +
-        (pts?.gift ? ` · Entrega: ${pts.gift}` : "") +
-        (result.giftCards?.some((g) => g.emailSent) ? " · Tarjeta regalo enviada por email" : "");
+        (pts?.pointsSpent ? ` ${t("pos.till.summary_points_spent", { points: pts.pointsSpent })}` : "") +
+        (pts?.pointsEarned ? ` ${t("pos.till.summary_points_earned", { points: pts.pointsEarned })}` : "") +
+        (pts?.gift ? ` ${t("pos.till.summary_gift", { gift: pts.gift })}` : "") +
+        (result.giftCards?.some((g) => g.emailSent) ? ` ${t("pos.till.summary_gift_card_emailed")}` : "");
       // A loyalty reward a visit's issued invoice could not take: the owner
       // credits it by hand (also flagged on the payment, in Pagos). One toast
       // at a time, so the sale's summary goes with the warning.
@@ -573,7 +572,7 @@ export default function POSPage() {
       // The same ticket sent again keeps its sale id: recorded once.
       toast({
         title: t("pos.checkout_failed"),
-        description: error?.message || "Inténtalo de nuevo: si ya se cobró, no se cobrará dos veces.",
+        description: error?.message || t("pos.till.checkout_retry"),
         variant: "destructive",
       });
       // The drawer may have been closed from another till meanwhile.
@@ -594,7 +593,7 @@ export default function POSPage() {
     if (mustChooseProfessional && !quickSale.professionalId) {
       toast({
         title: t("pos.quick_sale_failed"),
-        description: `Elige quién hizo «${quickSale.service.name}»: no tienes ficha de profesional y su comisión no sería de nadie.`,
+        description: t("pos.till.choose_professional", { name: quickSale.service.name }),
         variant: "destructive",
       });
       return;
@@ -618,7 +617,7 @@ export default function POSPage() {
       toast({
         title: quickSkipped ? t("pos.invoice_skipped_title") : t("pos.quick_sale_completed"),
         description:
-          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total)} (${TENDER_LABELS[quickSale.method]})` +
+          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total)} (${t(TENDER_LABEL_KEYS[quickSale.method])})` +
           (quickSkipped ? `. ${quickSkipped}` : ""),
         ...(quickSkipped ? { variant: "destructive" as const } : {}),
       });
@@ -655,7 +654,7 @@ export default function POSPage() {
           kind: "appointment",
           serviceId: a.service?.id,
           appointmentId: a.id,
-          name: `${a.service?.name ?? "Cita"} (${a.client.firstName} ${a.client.lastName})`,
+          name: `${a.service?.name ?? t("pos.till.appointment_fallback")} (${a.client.firstName} ${a.client.lastName})`,
           // What is still owed, tax included (a deposit already counts).
           unitCents: a.amountDue ?? a.chargeTotal ?? a.totalAmount,
         });
@@ -664,7 +663,9 @@ export default function POSPage() {
     });
     const due = appointments.reduce((sum: number, a: any) => sum + (a.amountDue ?? a.chargeTotal ?? a.totalAmount), 0);
     toast({
-      title: `${appointments.length} ${appointments.length === 1 ? "cita" : "citas"} en el ticket`,
+      title: t(appointments.length === 1 ? "pos.till.appointments_added_one" : "pos.till.appointments_added_other", {
+        count: appointments.length,
+      }),
       description: `${appointments.map((a: any) => `${a.client.firstName} ${a.client.lastName}`).join(", ")} — ${formatEuros(due)}`,
     });
   };
@@ -695,7 +696,7 @@ export default function POSPage() {
               aria-expanded={showDiscountSettings}
               className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
             >
-              Descuentos del personal
+              {t("pos.till.staff_discounts")}
             </button>
           )}
           {/* Gift cards are Pro and up; the backend refuses them on Esencial too. */}
@@ -705,7 +706,7 @@ export default function POSPage() {
               onClick={() => setShowGiftCardSale(true)}
               className="px-4 py-2 rounded-lg border border-purple-300 bg-white text-purple-700 hover:bg-purple-50"
             >
-              Vender tarjeta regalo
+              {t("pos.till.sell_gift_card")}
             </button>
           )}
           <button
@@ -723,14 +724,11 @@ export default function POSPage() {
 
       {isAdmin && showDiscountSettings && (
         <div className="bg-white p-4 rounded-lg shadow max-w-xl">
-          <h2 className="text-lg font-semibold mb-1">Descuentos del personal</h2>
-          <p className="text-sm text-gray-500 mb-3">
-            La dirección del salón y los administradores pueden descontar siempre. El personal, como mucho este porcentaje en cada
-            línea (sumando el descuento de la línea y el del ticket). Con 0, el personal no puede aplicar descuentos.
-          </p>
+          <h2 className="text-lg font-semibold mb-1">{t("pos.till.staff_discounts")}</h2>
+          <p className="text-sm text-gray-500 mb-3">{t("pos.till.staff_discounts_help")}</p>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="pos-staff-discount-limit" className="text-sm text-gray-700">
-              Máximo por línea
+              {t("pos.till.max_per_line")}
             </label>
             <input
               id="pos-staff-discount-limit"
@@ -749,7 +747,7 @@ export default function POSPage() {
               disabled={savingSettings}
               className="ml-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300"
             >
-              {savingSettings ? "Guardando…" : "Guardar"}
+              {savingSettings ? t("pos.till.saving") : t("pos.till.save")}
             </button>
           </div>
         </div>
@@ -765,7 +763,7 @@ export default function POSPage() {
           {summary.ownSalesOnly && <p className="mb-2 text-sm text-gray-600">{t("pos.own_sales_only")}</p>}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div className="bg-white p-4 rounded-lg shadow">
-              <div className="text-sm text-gray-500">{summary.ownSalesOnly ? "Tus ventas de hoy" : t("pos.today_sales")}</div>
+              <div className="text-sm text-gray-500">{summary.ownSalesOnly ? t("pos.till.your_sales_today") : t("pos.today_sales")}</div>
               <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalSales)}</div>
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
@@ -859,7 +857,11 @@ export default function POSPage() {
                           <div className="font-medium text-sm truncate">{product.name}</div>
                           <div className="text-lg font-bold text-green-600">{formatEuros(product.chargeCents)}</div>
                           <div className={`text-xs ${out ? "text-red-600" : "text-gray-500"}`}>
-                            {product.trackInventory ? (out ? "Sin stock" : `${product.quantity} en stock`) : "Sin control de stock"}
+                            {product.trackInventory
+                              ? out
+                                ? t("pos.till.out_of_stock")
+                                : t("pos.till.in_stock", { count: product.quantity })
+                              : t("pos.till.no_stock_tracking")}
                           </div>
                         </button>
                       );
@@ -867,7 +869,8 @@ export default function POSPage() {
                   </div>
                   {products.length === 0 && (
                     <div className="text-center py-8 text-gray-500">
-                      No hay productos a la venta.{isAdmin ? " Añádelos en Caja y ventas › Productos." : ""}
+                      {t("pos.till.no_products")}
+                      {isAdmin ? ` ${t("pos.till.no_products_admin_hint")}` : ""}
                     </div>
                   )}
                 </>
@@ -950,11 +953,11 @@ export default function POSPage() {
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-sm break-words">
                           {item.name}
-                          {item.kind === "appointment" && <span className="ml-1 text-xs text-purple-700">(cita)</span>}
+                          {item.kind === "appointment" && <span className="ml-1 text-xs text-purple-700">{t("pos.till.appointment_tag")}</span>}
                         </div>
                         <div className="text-xs text-gray-500">
                           {formatEuros(item.unitCents)} × {item.quantity}
-                          {item.kind === "appointment" && " · pendiente de cobro"}
+                          {item.kind === "appointment" && ` ${t("pos.till.pending_charge")}`}
                           {line && line.netCents !== line.grossCents && (
                             <span className="ml-1 text-gray-700">
                               = <span className="line-through">{formatEuros(line.grossCents)}</span> <strong>{formatEuros(line.netCents)}</strong>
@@ -963,21 +966,21 @@ export default function POSPage() {
                         </div>
                         {item.kind === "service" && isAdmin && professionals.length > 0 && (
                           <select
-                            aria-label={`Quién hizo ${item.name}`}
+                            aria-label={t("pos.till.who_did", { name: item.name })}
                             value={item.professionalId ?? ""}
                             onChange={(e) => setCart((c) => setProfessional(c, item.key, e.target.value || undefined))}
                             className="mt-1 w-full rounded border px-1 py-0.5 text-xs"
                           >
                             {mustChooseProfessional ? (
                               <option value="" disabled>
-                                Elige quién lo hizo
+                                {t("pos.till.choose_who_did")}
                               </option>
                             ) : (
-                              <option value="">Lo hizo: quien cobra</option>
+                              <option value="">{t("pos.till.did_it_cashier")}</option>
                             )}
                             {professionals.map((p) => (
                               <option key={p.id} value={p.id}>
-                                Lo hizo: {p.firstName} {p.lastName}
+                                {t("pos.till.did_it")} {p.firstName} {p.lastName}
                               </option>
                             ))}
                           </select>
@@ -985,15 +988,15 @@ export default function POSPage() {
                         {/* A product earns its seller a commission ("Comisión de productos"). */}
                         {item.kind === "product" && isAdmin && professionals.length > 0 && (
                           <select
-                            aria-label={`Quién vendió ${item.name}`}
+                            aria-label={t("pos.till.who_sold", { name: item.name })}
                             value={item.professionalId ?? ""}
                             onChange={(e) => setCart((c) => setProfessional(c, item.key, e.target.value || undefined))}
                             className="mt-1 w-full rounded border px-1 py-0.5 text-xs"
                           >
-                            <option value="">Lo vendió: quien cobra</option>
+                            <option value="">{t("pos.till.sold_by_cashier")}</option>
                             {professionals.map((p) => (
                               <option key={p.id} value={p.id}>
-                                Lo vendió: {p.firstName} {p.lastName}
+                                {t("pos.till.sold_by")} {p.firstName} {p.lastName}
                               </option>
                             ))}
                           </select>
@@ -1014,7 +1017,7 @@ export default function POSPage() {
                           <>
                             <button
                               type="button"
-                              aria-label={`Una unidad menos de ${item.name}`}
+                              aria-label={t("pos.till.one_less", { name: item.name })}
                               onClick={() => setCart((c) => setQuantity(c, item.key, item.quantity - 1))}
                               className="w-6 h-6 rounded bg-gray-200 text-gray-600"
                             >
@@ -1023,7 +1026,7 @@ export default function POSPage() {
                             <span className="w-5 text-center">{item.quantity}</span>
                             <button
                               type="button"
-                              aria-label={`Una unidad más de ${item.name}`}
+                              aria-label={t("pos.till.one_more", { name: item.name })}
                               disabled={item.stock != null && item.quantity >= item.stock}
                               onClick={() => setCart((c) => setQuantity(c, item.key, item.quantity + 1))}
                               className="w-6 h-6 rounded bg-gray-200 text-gray-600 disabled:opacity-40"
@@ -1034,7 +1037,7 @@ export default function POSPage() {
                         )}
                         <button
                           type="button"
-                          aria-label={`Quitar ${item.name}`}
+                          aria-label={t("pos.till.remove_line", { name: item.name })}
                           onClick={() => setCart((c) => removeLine(c, item.key))}
                           className="text-red-600 text-sm ml-1"
                         >
@@ -1047,16 +1050,16 @@ export default function POSPage() {
                 {giftCards.map((card) => (
                   <div key={card.key} className="flex items-start justify-between gap-2 border-b pb-2">
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium text-sm">Tarjeta regalo</div>
+                      <div className="font-medium text-sm">{t("pos.till.gift_card")}</div>
                       <div className="text-xs text-gray-500">
-                        {formatEuros(card.amountCents)} · sin IVA
-                        {card.recipientName ? ` · para ${card.recipientName}` : ""}
-                        {card.recipientEmail ? ` · se envía a ${card.recipientEmail}` : ""}
+                        {formatEuros(card.amountCents)} {t("pos.till.no_vat")}
+                        {card.recipientName ? ` ${t("pos.till.gift_for", { name: card.recipientName })}` : ""}
+                        {card.recipientEmail ? ` ${t("pos.till.gift_sent_to", { email: card.recipientEmail })}` : ""}
                       </div>
                     </div>
                     <button
                       type="button"
-                      aria-label="Quitar la tarjeta regalo"
+                      aria-label={t("pos.till.remove_gift_card")}
                       onClick={() => setGiftCards((g) => g.filter((x) => x.key !== card.key))}
                       className="text-red-600 text-sm"
                     >
@@ -1071,7 +1074,7 @@ export default function POSPage() {
               {loyalty?.member && (
                 <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2 text-sm">
                   <div className="mb-1">
-                    Puntos: <strong className={balanceClass(loyalty.member.currentPoints)}>{loyalty.member.currentPoints}</strong>
+                    {t("pos.till.points_label")} <strong className={balanceClass(loyalty.member.currentPoints)}>{loyalty.member.currentPoints}</strong>
                   </div>
                   {isNegativeBalance(loyalty.member.currentPoints) && (
                     <div role="note" className="mb-1 text-xs text-red-700">
@@ -1081,17 +1084,17 @@ export default function POSPage() {
                   )}
                   {loyalty.rewards.some((r) => r.redeemable) ? (
                     <select value={rewardId} onChange={(e) => setRewardId(e.target.value)} className="w-full rounded border px-2 py-1">
-                      <option value="">No canjear puntos</option>
+                      <option value="">{t("pos.till.no_redeem")}</option>
                       {loyalty.rewards
                         .filter((r) => r.redeemable)
                         .map((r) => (
                           <option key={r.id} value={r.id}>
-                            {r.name} ({r.pointsCost} puntos)
+                            {t("pos.till.reward_option", { name: r.name, points: r.pointsCost })}
                           </option>
                         ))}
                     </select>
                   ) : (
-                    <div className="text-xs text-gray-600">Aún no le llega para ninguna recompensa.</div>
+                    <div className="text-xs text-gray-600">{t("pos.till.no_reward_yet")}</div>
                   )}
                 </div>
               )}
@@ -1107,7 +1110,7 @@ export default function POSPage() {
                     onChange={setOrderDiscount}
                     disabled={processing}
                   />
-                  {!isAdmin && <div className="mt-1 text-xs text-gray-500">Puedes descontar hasta un {maxStaffDiscount} % por línea.</div>}
+                  {!isAdmin && <div className="mt-1 text-xs text-gray-500">{t("pos.till.staff_limit_hint", { percent: maxStaffDiscount })}</div>}
                 </div>
               )}
 
@@ -1163,13 +1166,13 @@ export default function POSPage() {
               <div className="border-t pt-4">
                 {(ticket.discountCents > 0 || (quoteFresh && !!quote!.promotion)) && (
                   <div className="flex justify-between text-sm text-gray-600">
-                    <span>Subtotal</span>
+                    <span>{t("pos.till.subtotal")}</span>
                     <span>{formatEuros(ticket.subtotalCents + giftCardsCents)}</span>
                   </div>
                 )}
                 {ticket.discountCents > 0 && (
                   <div className="flex justify-between text-sm text-rose-700">
-                    <span>Descuentos</span>
+                    <span>{t("pos.till.discounts")}</span>
                     <span>−{formatEuros(ticket.discountCents)}</span>
                   </div>
                 )}
@@ -1181,7 +1184,7 @@ export default function POSPage() {
                 )}
                 {quoteFresh && quote!.loyalty && (
                   <div className="flex justify-between text-sm text-amber-700">
-                    <span>Descuento por puntos ({quote!.loyalty.rewardName})</span>
+                    <span>{t("pos.till.points_discount", { reward: quote!.loyalty.rewardName })}</span>
                     <span>−{formatEuros(quote!.loyalty.discount)}</span>
                   </div>
                 )}
@@ -1195,7 +1198,7 @@ export default function POSPage() {
                     <span>{formatEuros(quote!.tax.cents)}</span>
                   </div>
                 )}
-                {!empty && !quoteFresh && !quoteError && !issue && <div className="text-xs text-gray-400">Calculando el total…</div>}
+                {!empty && !quoteFresh && !quoteError && !issue && <div className="text-xs text-gray-400">{t("pos.till.calculating")}</div>}
                 {(issue || professionalIssue || quoteError || invoiceProblem) && (
                   <div role="alert" className="mt-2 rounded border border-red-200 bg-red-50 p-2 text-xs text-red-700">
                     {issue ?? professionalIssue ?? quoteError ?? invoiceProblem}
@@ -1229,7 +1232,7 @@ export default function POSPage() {
                   ? t("pos.processing")
                   : empty
                     ? t("pos.cart_empty")
-                    : `Cobrar ${formatEuros(dueCents)}`}
+                    : t("pos.till.charge_amount", { amount: formatEuros(dueCents) })}
               </button>
             </div>
           </div>
@@ -1316,7 +1319,7 @@ export default function POSPage() {
                 <option value="wallet">
                   {t("payments.payment_methods.wallet")}
                 </option>
-                <option value="gift_card">Tarjeta regalo</option>
+                <option value="gift_card">{t("pos.till.gift_card")}</option>
               </select>
             </div>
 
@@ -1622,7 +1625,7 @@ export default function POSPage() {
                         }`}
                       >
                         {payment.status === "paid" && (payment.refundedAmount ?? 0) > 0
-                          ? "Pagado · devuelto en parte"
+                          ? t("pos.till.paid_partly_refunded")
                           : statusLabel(payment.status)}
                       </span>
                     </td>
@@ -1633,7 +1636,7 @@ export default function POSPage() {
                             onClick={() => setPendingVoid(payment)}
                             className="text-red-600 hover:text-red-800 text-sm"
                           >
-                            Devolver
+                            {t("pos.till.refund")}
                           </button>
                         )}
                       </td>
@@ -1732,16 +1735,22 @@ export default function POSPage() {
 
       <ConfirmDialog
         open={confirmingDiscount}
-        title={`¿Cobrar ${formatEuros(dueCents)} con un descuento de ${formatEuros(ticket.discountCents)}?`}
+        title={t("pos.till.confirm_discount_title", {
+          total: formatEuros(dueCents),
+          discount: formatEuros(ticket.discountCents),
+        })}
         description={
           <>
-            Subtotal {formatEuros(ticket.subtotalCents + giftCardsCents)}, descuento {formatEuros(ticket.discountCents)}.
-            {discountReasons.length > 0 && <> Motivo: {discountReasons.join(" · ")}.</>} El descuento queda registrado a tu
-            nombre.
+            {t("pos.till.confirm_discount_amounts", {
+              subtotal: formatEuros(ticket.subtotalCents + giftCardsCents),
+              discount: formatEuros(ticket.discountCents),
+            })}
+            {discountReasons.length > 0 && <> {t("pos.till.confirm_discount_reason", { reasons: discountReasons.join(" · ") })}</>}{" "}
+            {t("pos.till.confirm_discount_recorded")}
           </>
         }
-        confirmLabel="Cobrar con descuento"
-        cancelLabel="Volver"
+        confirmLabel={t("pos.till.charge_with_discount")}
+        cancelLabel={t("pos.till.back")}
         loading={processing}
         onCancel={() => setConfirmingDiscount(false)}
         onConfirm={() => {
@@ -1752,16 +1761,18 @@ export default function POSPage() {
 
       <ConfirmDialog
         open={!!quickSale}
-        title={quickSale ? `¿Venta rápida de ${formatEuros(quickSale.service.chargeCents)}?` : ""}
+        title={quickSale ? t("pos.till.quick_sale_title", { amount: formatEuros(quickSale.service.chargeCents) }) : ""}
         description={
           quickSale ? (
             <div className="space-y-2">
               <p>
-                {quickSale.service.name} · {selectedClient ? `${selectedClient.firstName} ${selectedClient.lastName}` : t("pos.walk_in")}
-                . El ticket que estás preparando no cambia.
+                {t("pos.till.quick_sale_body", {
+                  service: quickSale.service.name,
+                  client: selectedClient ? `${selectedClient.firstName} ${selectedClient.lastName}` : t("pos.walk_in"),
+                })}
               </p>
               <label className="flex items-center gap-2 text-sm">
-                Forma de pago
+                {t("pos.till.payment_method")}
                 <select
                   value={quickSale.method}
                   onChange={(e) => setQuickSale({ ...quickSale, method: e.target.value as TenderMethod })}
@@ -1769,22 +1780,22 @@ export default function POSPage() {
                 >
                   {QUICK_METHODS.map((m) => (
                     <option key={m} value={m}>
-                      {TENDER_LABELS[m]}
+                      {t(TENDER_LABEL_KEYS[m])}
                     </option>
                   ))}
                 </select>
               </label>
               {mustChooseProfessional && (
                 <label className="flex items-center gap-2 text-sm">
-                  Lo hizo
+                  {t("pos.till.did_it_label")}
                   <select
-                    aria-label={`Quién hizo ${quickSale.service.name}`}
+                    aria-label={t("pos.till.who_did", { name: quickSale.service.name })}
                     value={quickSale.professionalId ?? ""}
                     onChange={(e) => setQuickSale({ ...quickSale, professionalId: e.target.value || undefined })}
                     className="rounded border px-2 py-1"
                   >
                     <option value="" disabled>
-                      Elige quién lo hizo
+                      {t("pos.till.choose_who_did")}
                     </option>
                     {professionals.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1797,8 +1808,8 @@ export default function POSPage() {
             </div>
           ) : null
         }
-        confirmLabel="Cobrar"
-        cancelLabel="Cancelar"
+        confirmLabel={t("pos.till.charge")}
+        cancelLabel={t("pos.till.cancel")}
         loading={processing}
         onCancel={() => setQuickSale(null)}
         onConfirm={() => void processQuickSale()}

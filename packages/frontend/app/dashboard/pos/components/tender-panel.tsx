@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import apiClient from "@/lib/api";
+import { useTranslations } from "@/lib/use-translation";
 import {
-  TENDER_LABELS,
   addTenderRow,
   changeCents,
   euros,
@@ -16,6 +16,16 @@ import {
 } from "@/lib/pos-cart";
 
 const METHODS: TenderMethod[] = ["cash", "card", "bizum", "bank_transfer", "gift_card"];
+
+/** The catalogue key of each payment method's name (the till's buttons and lists). */
+export const TENDER_LABEL_KEYS: Record<TenderMethod, string> = {
+  cash: "pos.tender.method_cash",
+  card: "pos.tender.method_card",
+  bizum: "pos.tender.method_bizum",
+  bank_transfer: "pos.tender.method_bank_transfer",
+  gift_card: "pos.tender.method_gift_card",
+  wallet: "pos.tender.method_wallet",
+};
 
 interface TenderPanelProps {
   /** What is due, money cents (the server's quote). */
@@ -33,11 +43,12 @@ interface TenderPanelProps {
  * its code; its balance can be checked first.
  */
 export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, disabled }: TenderPanelProps) {
+  const t = useTranslations();
   const [checking, setChecking] = useState<number | null>(null);
   const [cardError, setCardError] = useState<string | null>(null);
   const methods = canUseWallet ? [...METHODS, "wallet" as TenderMethod] : METHODS;
   const tenders = tendersOfRows(rows, dueCents);
-  const valid = tenders.every((t) => t.amount >= 0);
+  const valid = tenders.every((tender) => tender.amount >= 0);
   const change = valid ? changeCents(tenders, dueCents) : 0;
   const missing = valid ? remainingCents(tenders, dueCents) : 0;
   const single = rows.length === 1;
@@ -56,18 +67,18 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
       const card = await apiClient.lookupGiftCard(code);
       const balance = Number(card?.currentBalance ?? 0);
       if (card?.status && card.status !== "active") {
-        setCardError("Esta tarjeta regalo no se puede usar (caducada, agotada o desactivada).");
+        setCardError(t("pos.tender.card_unusable"));
         setRow(index, { balanceCents: balance });
         return;
       }
-      const others = tendersOfRows(rows, dueCents).reduce((s, t, i) => (i === index ? s : s + Math.max(0, t.amount)), 0);
+      const others = tendersOfRows(rows, dueCents).reduce((s, tender, i) => (i === index ? s : s + Math.max(0, tender.amount)), 0);
       const take = Math.max(0, Math.min(balance, dueCents - others));
       const next = rows.map((r, i) => (i === index ? { ...r, balanceCents: balance, amountText: eurosInput(take) } : r));
       // What the card does not cover goes to another method.
       if (take < dueCents - others && next.length === 1) onChange(addTenderRow(next, dueCents));
       else onChange(refillRows(next, dueCents, index));
     } catch (err) {
-      setCardError(err instanceof Error ? err.message : "No se encontró la tarjeta regalo.");
+      setCardError(err instanceof Error ? err.message : t("pos.tender.card_not_found"));
     } finally {
       setChecking(null);
     }
@@ -75,9 +86,9 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
 
   return (
     <div className="space-y-3">
-      <div className="text-sm font-medium text-gray-700">Forma de pago</div>
+      <div className="text-sm font-medium text-gray-700">{t("pos.tender.method_label")}</div>
       {single && (
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Forma de pago">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("pos.tender.method_label")}>
           {methods.map((m) => (
             <button
               key={m}
@@ -89,7 +100,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
                 rows[0].method === m ? "bg-blue-600 text-white ring-2 ring-blue-300" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              {TENDER_LABELS[m]}
+              {t(TENDER_LABEL_KEYS[m])}
             </button>
           ))}
         </div>
@@ -100,7 +111,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
           {!single && (
             <div className="flex items-center gap-2">
               <select
-                aria-label="Forma de pago"
+                aria-label={t("pos.tender.method_label")}
                 value={row.method}
                 disabled={disabled}
                 onChange={(e) => setRow(index, { method: e.target.value as TenderMethod, giftCardCode: undefined, balanceCents: undefined })}
@@ -108,12 +119,12 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
               >
                 {methods.map((m) => (
                   <option key={m} value={m}>
-                    {TENDER_LABELS[m]}
+                    {t(TENDER_LABEL_KEYS[m])}
                   </option>
                 ))}
               </select>
               <input
-                aria-label={`Importe en ${TENDER_LABELS[row.method]}`}
+                aria-label={t("pos.tender.amount_in", { method: t(TENDER_LABEL_KEYS[row.method]) })}
                 inputMode="decimal"
                 value={row.amountText}
                 disabled={disabled}
@@ -123,7 +134,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
               <span className="text-sm text-gray-500">€</span>
               <button
                 type="button"
-                aria-label="Quitar esta forma de pago"
+                aria-label={t("pos.tender.remove_row")}
                 disabled={disabled}
                 onClick={() => {
                   const next = rows.filter((_, i) => i !== index);
@@ -139,7 +150,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
           {single && row.method === "cash" && (
             <div className="mt-2 flex items-center gap-2">
               <label htmlFor="pos-cash-given" className="text-sm text-gray-700">
-                Entregado
+                {t("pos.tender.cash_given")}
               </label>
               <input
                 id="pos-cash-given"
@@ -157,8 +168,8 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
           {row.method === "gift_card" && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input
-                aria-label="Código de la tarjeta regalo"
-                placeholder="Código de la tarjeta"
+                aria-label={t("pos.tender.card_code_aria")}
+                placeholder={t("pos.tender.card_code_placeholder")}
                 value={row.giftCardCode ?? ""}
                 disabled={disabled}
                 onChange={(e) => setRow(index, { giftCardCode: e.target.value, balanceCents: undefined })}
@@ -170,10 +181,10 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
                 onClick={() => void checkBalance(index)}
                 className="rounded border px-2 py-1 text-sm text-blue-700 hover:bg-blue-50 disabled:opacity-50"
               >
-                {checking === index ? "Consultando…" : "Ver saldo"}
+                {checking === index ? t("pos.tender.checking") : t("pos.tender.check_balance")}
               </button>
               {typeof row.balanceCents === "number" && (
-                <span className="text-xs text-gray-600">Saldo: {euros(row.balanceCents)}</span>
+                <span className="text-xs text-gray-600">{t("pos.tender.balance")} {euros(row.balanceCents)}</span>
               )}
             </div>
           )}
@@ -192,11 +203,11 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
           onClick={() => onChange(addTenderRow(rows, dueCents))}
           className="text-blue-700 hover:underline disabled:opacity-50"
         >
-          + Otra forma de pago
+          {t("pos.tender.add_method")}
         </button>
-        {valid && missing > 0 && <span className="font-semibold text-amber-700">Falta: {euros(missing)}</span>}
+        {valid && missing > 0 && <span className="font-semibold text-amber-700">{t("pos.tender.missing")} {euros(missing)}</span>}
         {valid && missing === 0 && change > 0 && (
-          <span className="text-base font-bold text-green-700">Cambio: {euros(change)}</span>
+          <span className="text-base font-bold text-green-700">{t("pos.tender.change")} {euros(change)}</span>
         )}
       </div>
     </div>

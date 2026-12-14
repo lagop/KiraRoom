@@ -128,14 +128,8 @@ export function giftCardsForServer(cards: GiftCardSale[]) {
 
 export type TenderMethod = "cash" | "card" | "bizum" | "bank_transfer" | "gift_card" | "wallet";
 
-export const TENDER_LABELS: Record<TenderMethod, string> = {
-  cash: "Efectivo",
-  card: "Tarjeta",
-  bizum: "Bizum",
-  bank_transfer: "Transferencia",
-  gift_card: "Tarjeta regalo",
-  wallet: "Cartera",
-};
+// The methods' names are in the catalogue (pos.tender.method_*), read by
+// the till through TENDER_LABEL_KEYS in app/dashboard/pos/components/tender-panel.tsx.
 
 export interface Tender {
   method: TenderMethod;
