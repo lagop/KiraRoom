@@ -32,7 +32,7 @@ import {
 } from "@/lib/share-page";
 import { downloadQrPng, downloadQrSvg, saveBlob, socialImage } from "@/lib/share-download";
 import { BookingQr as Qr } from "@/components/share/BookingQr";
-import { TEST_BOOKING_EXPLAINER, TestBookingForm } from "../_components/onboarding/TestBookingForm";
+import { TestBookingExplainer, TestBookingForm } from "../_components/onboarding/TestBookingForm";
 
 type Named = { id: string; label: string };
 
@@ -211,7 +211,9 @@ export default function SharePage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Hacer una reserva de prueba</h2>
-              <p className="mt-1 text-sm text-gray-600">{TEST_BOOKING_EXPLAINER}</p>
+              <p className="mt-1 text-sm text-gray-600">
+                <TestBookingExplainer />
+              </p>
             </div>
             {!testOpen && (
               <button type="button" className={`${btn} shrink-0`} onClick={() => setTestOpen(true)}>

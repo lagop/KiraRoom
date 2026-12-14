@@ -6,7 +6,8 @@ import apiClient from "@/lib/api";
 import { BookingQr } from "@/components/share/BookingQr";
 import { qrTargetUrl, shareFileName, whatsappShareUrl, type ShareInfo } from "@/lib/share-page";
 import { downloadQrPng } from "@/lib/share-download";
-import { TEST_BOOKING_EXPLAINER, TestBookingForm } from "./TestBookingForm";
+import { useTranslations } from "@/lib/use-translation";
+import { TestBookingExplainer, TestBookingForm } from "./TestBookingForm";
 
 const btn =
   "inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50";
@@ -20,6 +21,7 @@ const primary =
  * Copying, WhatsApp and the QR record `booking_link_shared` like Compartir.
  */
 export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
+  const t = useTranslations();
   const [info, setInfo] = useState<ShareInfo | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -46,7 +48,7 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
     } catch {
       // No clipboard (an old browser or an embedded view): show it to copy by hand.
       try {
-        window.prompt("Copia la dirección:", info.url);
+        window.prompt(t("onboarding.completion.copyPrompt"), info.url);
       } catch {
         /* nothing else to do: the link is on screen */
       }
@@ -72,11 +74,10 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
           </span>
           <div>
             <h1 id="onboarding-done-title" className="text-2xl font-bold text-gray-900">
-              ¡Tu salón ya puede recibir reservas!
+              {t("onboarding.completion.title")}
             </h1>
             <p className="mt-1 text-sm text-gray-600">
-              Este es tu enlace de reservas. Compártelo con tus clientas y podrán pedir cita desde el móvil, a
-              cualquier hora.
+              {t("onboarding.completion.intro")}
             </p>
           </div>
         </div>
@@ -84,11 +85,11 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
         <section className="mt-6 rounded-xl border border-gray-200 p-4">
           {loadError ? (
             <p className="text-sm text-red-700">
-              No hemos podido cargar tu enlace. Lo tienes siempre en «Comparte tu página».
+              {t("onboarding.completion.linkError")}
             </p>
           ) : !info ? (
             <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Loader2 className="h-4 w-4 animate-spin text-violet-600" /> Cargando tu enlace…
+              <Loader2 className="h-4 w-4 animate-spin text-violet-600" /> {t("onboarding.completion.loadingLink")}
             </div>
           ) : (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -101,19 +102,19 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
                   <input
                     readOnly
                     value={info.url}
-                    aria-label="Tu enlace de reservas"
+                    aria-label={t("onboarding.completion.linkLabel")}
                     className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800"
                     onFocus={(e) => e.currentTarget.select()}
                   />
-                  <a href={info.url} target="_blank" rel="noreferrer" className={btn} title="Abrir tu página">
+                  <a href={info.url} target="_blank" rel="noreferrer" className={btn} title={t("onboarding.completion.openPage")}>
                     <ExternalLink className="h-4 w-4" />
-                    <span className="sr-only">Abrir tu página</span>
+                    <span className="sr-only">{t("onboarding.completion.openPage")}</span>
                   </a>
                 </div>
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <button type="button" onClick={copy} className={btn}>
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    {copied ? "Copiado" : "Copiar enlace"}
+                    {copied ? t("onboarding.completion.copied") : t("onboarding.completion.copyLink")}
                   </button>
                   <a
                     href={whatsappShareUrl(info.name, info.url)}
@@ -122,7 +123,7 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
                     onClick={() => shared("link_share")}
                     className={btn}
                   >
-                    <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
+                    <MessageCircle className="h-4 w-4" /> {t("onboarding.completion.whatsapp")}
                   </a>
                   <button
                     type="button"
@@ -132,7 +133,7 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
                       void downloadQrPng(qrTargetUrl(info.url), shareFileName(info.slug, "qr", "png"));
                     }}
                   >
-                    <Download className="h-4 w-4" /> Descargar QR
+                    <Download className="h-4 w-4" /> {t("onboarding.completion.downloadQr")}
                   </button>
                 </div>
               </div>
@@ -144,18 +145,20 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
           {testOpen ? (
             <>
               <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-                <UserPlus className="h-4 w-4 text-violet-600" /> Reserva de prueba
+                <UserPlus className="h-4 w-4 text-violet-600" /> {t("onboarding.completion.testTitle")}
               </h2>
-              <p className="mt-1 mb-3 text-xs text-gray-500">{TEST_BOOKING_EXPLAINER}</p>
+              <p className="mt-1 mb-3 text-xs text-gray-500">
+                <TestBookingExplainer />
+              </p>
               <TestBookingForm showExplainer={false} />
             </>
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-600">
-                ¿Quieres ver cómo llega una cita? Haz una de prueba: no avisa a nadie y se borra sola.
+                {t("onboarding.completion.testPrompt")}
               </p>
               <button type="button" className={`${btn} shrink-0`} onClick={() => setTestOpen(true)}>
-                <UserPlus className="h-4 w-4" /> Hacer una reserva de prueba
+                <UserPlus className="h-4 w-4" /> {t("onboarding.completion.testButton")}
               </button>
             </div>
           )}
@@ -163,10 +166,10 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
 
         <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-gray-500">
-            Tu enlace, el QR y carteles para imprimir están siempre en «Comparte tu página».
+            {t("onboarding.completion.shareHint")}
           </p>
           <button type="button" onClick={onClose} className={primary} autoFocus>
-            Ir al panel
+            {t("onboarding.completion.goToPanel")}
           </button>
         </div>
       </div>
