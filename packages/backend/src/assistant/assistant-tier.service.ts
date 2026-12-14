@@ -4,6 +4,7 @@ import { PrismaService } from '../common/prisma/prisma.service';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { estimateCostUsd, type TokenCounts } from '../virtual-receptionist/providers/anthropic-models';
 import { hasTrialAccess } from '@kira/shared';
+import { clientText as t } from '../translations/client-texts';
 
 /**
  * P2A-staff-copilot: tier-gating + cost-protection + soft-launch flag.
@@ -46,7 +47,7 @@ export const COPILOT_MONTHLY_COST_CAP_USD = 5;
 
 /** What a salon is told once the shared monthly AI budget is spent. */
 export const PANEL_AI_MONTHLY_CAP_MESSAGE =
-  'Este mes el salón ya ha usado toda la IA del panel, que comparten el copiloto y el asistente de Ayuda. Vuelve a estar disponible el día 1. Si lo necesitas antes, escríbenos a info@kiraroom.com.';
+  t('copilot.limit.monthlyBudgetSpent');
 
 /** YYYY-MM-DD in UTC: the day the copilot counters belong to. */
 export function copilotUsageDay(now: Date = new Date()): string {
@@ -89,7 +90,7 @@ export class AssistantTierService {
     if (tier === 'free') {
       throw new ForbiddenException({
         code: 'COPILOT_NOT_IN_PLAN',
-        message: 'El copiloto está disponible en el plan Pro o superior.',
+        message: t('copilot.error.notInPlan'),
         upgradeUrl: '/dashboard/billing?source=copilot',
       });
     }
@@ -150,11 +151,11 @@ export class AssistantTierService {
 
   /** Questions per day for this salon: fewer while it is in its free trial or its margin after it (D4). */
   async dailyQuestionCap(tenantId: string): Promise<number> {
-    const t = await this.prisma.tenant.findUnique({
+    const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { subscriptionStatus: true, trialEnd: true },
     });
-    const inTrial = hasTrialAccess(t?.subscriptionStatus, t?.trialEnd);
+    const inTrial = hasTrialAccess(tenant?.subscriptionStatus, tenant?.trialEnd);
     return inTrial ? COPILOT_TRIAL_DAILY_QUESTIONS : COPILOT_DAILY_QUESTIONS;
   }
 
@@ -210,7 +211,7 @@ export class AssistantTierService {
       return {
         ok: false,
         reason: 'daily',
-        message: `Hoy el salón ya ha hecho las ${cap} preguntas diarias del copiloto. Vuelve a estar disponible mañana.`,
+        message: t('copilot.limit.dailyQuestionsSpent', { cap }),
       };
     }
     return { ok: true };

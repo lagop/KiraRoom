@@ -1,0 +1,15 @@
+{
+  "limit": {
+    "tooManyQuestions": "Has hecho muchas preguntas seguidas. Espera un poco, o busca tu duda en los artículos de ayuda."
+  },
+  "error": {
+    "lastQuestionNotYours": "La última pregunta tiene que ser tuya.",
+    "caseEmpty": "Escribe un asunto y qué pasa.",
+    "articleNotFound": "Ese artículo no existe.",
+    "pageInvalid": "La pantalla enviada no es válida."
+  },
+  "reply": {
+    "failed": "Ahora mismo no puedo responder: el servicio de IA ha fallado. Prueba otra vez en un momento, o busca tu duda en los artículos de ayuda.",
+    "declined": "No puedo ayudarte con eso. Si es una duda sobre KiraRoom, prueba a preguntarla de otra forma."
+  }
+}

@@ -24,6 +24,7 @@ import { safeTimeZone } from '../gift-cards/gift-card-expiry';
 import { timeOffBetween } from '../time-off/time-off-query';
 import { briefingGaps, salonNowMinutes } from './briefing-gaps';
 import { clientScopeWhere } from '../clients/clients.service';
+import { clientText as t } from '../translations/client-texts';
 
 /**
  * The Copilot's usage is counted on its own (copilot_usage_days, through
@@ -260,7 +261,7 @@ export class AssistantService {
       return this.replyWithoutModel(
         user,
         dto,
-        'Vas muy rápido: espera un minuto antes de la siguiente pregunta.',
+        t('copilot.limit.tooFast'),
         false,
       );
     }
@@ -325,14 +326,14 @@ export class AssistantService {
     ]);
     const roleWrite = new Set(this.writeToolsForRole(this.normaliseRole(user.role)));
     const allowedRead = tierRead;
-    const allowedWriteSet = new Set(tierWrite.filter((t) => roleWrite.has(t)));
+    const allowedWriteSet = new Set(tierWrite.filter((name) => roleWrite.has(name)));
 
     // 4. Build context: salon's name + user's role + today's briefing. The
     // actions the prompt lists are the ones this plan AND role allow: a Pro
     // salon was told it had all six, and the model offered them.
     const ctx = await this.buildPromptContext(user, [...allowedWriteSet]);
-    const tierFilteredTools = (COPILOT_TOOLS as readonly any[]).filter((t) => {
-      const name = (t as any).name as string;
+    const tierFilteredTools = (COPILOT_TOOLS as readonly any[]).filter((tool) => {
+      const name = (tool as any).name as string;
       if (WRITE_TOOLS.has(name)) return allowedWriteSet.has(name);
       return allowedRead.includes(name);
     });
@@ -360,7 +361,7 @@ export class AssistantService {
         return {
           kind: 'tier_blocked',
           toolName: name,
-          message: 'Tu plan actual no incluye acciones de escritura en el copiloto. Están en el plan Empresa.',
+          message: t('copilot.error.writeNotInPlan'),
           upgradeUrl: '/dashboard/billing?source=copilot',
         };
       }
@@ -489,8 +490,8 @@ export class AssistantService {
           conversationId: conversation.id,
           role: 'assistant',
           content: timedOut
-            ? 'He tardado demasiado en responder y lo he dejado. Prueba otra vez o haz una pregunta más concreta.'
-            : 'Ahora mismo no puedo responder: el servicio de IA ha fallado. Prueba otra vez en un momento.',
+            ? t('copilot.reply.timedOut')
+            : t('copilot.reply.failed'),
         },
       });
       await this.prisma.assistantConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } });
@@ -543,10 +544,10 @@ export class AssistantService {
       conversation: toPublicConversation(conversation),
       message: toPublicMessage(assistantMessage),
       pendingApprovals,
-      toolsExecuted: toolsExecuted.map((t) => ({
-        name: t.name,
-        input: t.input,
-        result: t.result,
+      toolsExecuted: toolsExecuted.map((tool) => ({
+        name: tool.name,
+        input: tool.input,
+        result: tool.result,
       })),
     };
   }
@@ -560,7 +561,7 @@ export class AssistantService {
 
   /** True while this person has asked fewer than COPILOT_QUESTIONS_PER_MINUTE in the last minute. */
   private withinUserRate(userId: string, now = Date.now()): boolean {
-    const recent = (this.recentQuestions.get(userId) ?? []).filter((t) => now - t < 60_000);
+    const recent = (this.recentQuestions.get(userId) ?? []).filter((at) => now - at < 60_000);
     if (recent.length >= COPILOT_QUESTIONS_PER_MINUTE) {
       this.recentQuestions.set(userId, recent);
       return false;
@@ -569,7 +570,7 @@ export class AssistantService {
     this.recentQuestions.set(userId, recent);
     if (this.recentQuestions.size > 5_000) {
       for (const [id, times] of this.recentQuestions) {
-        if (times.every((t) => now - t >= 60_000)) this.recentQuestions.delete(id);
+        if (times.every((at) => now - at >= 60_000)) this.recentQuestions.delete(id);
       }
     }
     return true;
@@ -634,7 +635,7 @@ export class AssistantService {
       role,
       professionalFirstName: userRow?.firstName,
       todayBriefingSummary: briefing,
-      availableWriteTools: this.writeToolsForRole(role).filter((t) => allowed.has(t)),
+      availableWriteTools: this.writeToolsForRole(role).filter((name) => allowed.has(name)),
       language: 'es',
     };
   }
@@ -662,9 +663,9 @@ export class AssistantService {
     // Booking and cancelling go through the agenda's routes, which only the
     // salon's owner, admins and professionals use (AppointmentsController).
     const agenda = new Set(['create_appointment', 'cancel_appointment']);
-    if (role === 'saas_owner') return all.filter((t) => !agenda.has(t));
+    if (role === 'saas_owner') return all.filter((name) => !agenda.has(name));
     if (['manager', 'receptionist'].includes(role)) {
-      return all.filter((t) => t !== 'create_coupon' && !agenda.has(t));
+      return all.filter((name) => name !== 'create_coupon' && !agenda.has(name));
     }
     if (role === 'staff') {
       return ['send_message', 'reschedule_appointment', 'create_appointment', 'cancel_appointment'];
@@ -1021,7 +1022,7 @@ function toPublicMessage(
 
 /** What the Copilot says when the model declines a request (B14). */
 export const COPILOT_REFUSAL_REPLY =
-  'No puedo ayudarte con esa petición. Si es algo del salón, prueba a preguntarlo de otra forma.';
+  t('copilot.reply.declined');
 
 /**
  * A resolved action, told to the model on the next turn: what it was, what
