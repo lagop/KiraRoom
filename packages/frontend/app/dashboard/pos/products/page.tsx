@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { apiClient } from '@/lib/api'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { toast } from '@/components/ui/use-toast'
+import { useTranslations } from '@/lib/use-translation'
 
 /**
  * The products the till sells and their stock (owner and managers). Prices
@@ -33,9 +34,9 @@ interface ProductCategory {
 const euros = (value: number | string | null | undefined) =>
   Number(value ?? 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : 'Inténtalo de nuevo.')
-
 export default function ProductsPage() {
+  const t = useTranslations()
+  const errorText = (error: unknown) => (error instanceof Error ? error.message : t('pos.product_list.retry'))
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<ProductCategory[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,7 +64,7 @@ export default function ProductsPage() {
       setProducts(productsData)
       setCategories(categoriesData)
     } catch (error) {
-      toast({ title: 'No se pudieron cargar los productos', description: errorText(error), variant: 'destructive' })
+      toast({ title: t('pos.product_list.load_failed'), description: errorText(error), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -79,7 +80,7 @@ export default function ProductsPage() {
       })
       setProducts(data)
     } catch (error) {
-      toast({ title: 'No se pudo buscar', description: errorText(error), variant: 'destructive' })
+      toast({ title: t('pos.product_list.search_failed'), description: errorText(error), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -109,16 +110,16 @@ export default function ProductsPage() {
     try {
       if (editingProduct) {
         await apiClient.updateProduct(editingProduct.id, productData)
-        toast({ title: 'Producto guardado' })
+        toast({ title: t('pos.product_list.saved') })
       } else {
         await apiClient.createProduct(productData)
-        toast({ title: 'Producto creado' })
+        toast({ title: t('pos.product_list.created') })
       }
       setShowModal(false)
       setEditingProduct(null)
       loadData()
     } catch (error) {
-      toast({ title: 'No se pudo guardar el producto', description: errorText(error), variant: 'destructive' })
+      toast({ title: t('pos.product_list.save_failed'), description: errorText(error), variant: 'destructive' })
     } finally {
       setSaving(false)
     }
@@ -132,14 +133,14 @@ export default function ProductsPage() {
       toast(
         result?.deactivated
           ? {
-              title: 'Producto desactivado',
-              description: 'Tiene ventas o movimientos de stock: se ha retirado de la caja y su historial se conserva.',
+              title: t('pos.product_list.deactivated'),
+              description: t('pos.product_list.deactivated_desc'),
             }
-          : { title: 'Producto eliminado' },
+          : { title: t('pos.product_list.deleted') },
       )
       loadData()
     } catch (error) {
-      toast({ title: 'No se pudo eliminar el producto', description: errorText(error), variant: 'destructive' })
+      toast({ title: t('pos.product_list.delete_failed'), description: errorText(error), variant: 'destructive' })
     } finally {
       setDeleting(false)
       setPendingDelete(null)
@@ -154,7 +155,7 @@ export default function ProductsPage() {
   return (
     <div className="p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-6">
-        <h1 className="text-2xl font-bold">Productos y stock</h1>
+        <h1 className="text-2xl font-bold">{t('pos.product_list.title')}</h1>
         <button
           onClick={() => {
             setEditingProduct(null)
@@ -162,7 +163,7 @@ export default function ProductsPage() {
           }}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
         >
-          Añadir producto
+          {t('pos.product_list.add')}
         </button>
       </div>
 
@@ -171,7 +172,7 @@ export default function ProductsPage() {
         <div className="flex flex-wrap gap-4">
           <input
             type="text"
-            placeholder="Buscar productos…"
+            placeholder={t('pos.product_list.search_placeholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="border rounded-lg px-4 py-2 flex-1 min-w-[200px]"
@@ -181,7 +182,7 @@ export default function ProductsPage() {
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="border rounded-lg px-4 py-2"
           >
-            <option value="">Todas las categorías</option>
+            <option value="">{t('pos.product_list.all_categories')}</option>
             {categories.map(cat => (
               <option key={cat.id} value={cat.name}>{cat.name}</option>
             ))}
@@ -193,13 +194,13 @@ export default function ProductsPage() {
               onChange={(e) => setShowLowStock(e.target.checked)}
               className="rounded"
             />
-            Solo con poco stock
+            {t('pos.product_list.low_stock_only')}
           </label>
           <button
             onClick={handleSearch}
             className="bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-900"
           >
-            Buscar
+            {t('pos.product_list.search')}
           </button>
         </div>
       </div>
@@ -209,26 +210,26 @@ export default function ProductsPage() {
         <table className="w-full min-w-[640px]">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Producto</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Referencia</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Categoría</th>
-              <th className="px-4 py-3 text-right text-sm font-semibold">Precio</th>
-              <th className="px-4 py-3 text-right text-sm font-semibold">Stock</th>
-              <th className="px-4 py-3 text-center text-sm font-semibold">Estado</th>
-              <th className="px-4 py-3 text-center text-sm font-semibold">Acciones</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold">{t('pos.product_list.product')}</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold">{t('pos.product_list.sku')}</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold">{t('pos.product_list.category')}</th>
+              <th className="px-4 py-3 text-right text-sm font-semibold">{t('pos.product_list.price')}</th>
+              <th className="px-4 py-3 text-right text-sm font-semibold">{t('pos.product_list.stock')}</th>
+              <th className="px-4 py-3 text-center text-sm font-semibold">{t('pos.product_list.status')}</th>
+              <th className="px-4 py-3 text-center text-sm font-semibold">{t('pos.product_list.actions')}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                  Cargando…
+                  {t('pos.product_list.loading')}
                 </td>
               </tr>
             ) : filteredProducts.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                  No hay productos
+                  {t('pos.product_list.empty')}
                 </td>
               </tr>
             ) : (
@@ -254,7 +255,7 @@ export default function ProductsPage() {
                     <span className={`px-2 py-1 rounded-full text-xs ${
                       product.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
                     }`}>
-                      {product.isActive ? 'A la venta' : 'Desactivado'}
+                      {product.isActive ? t('pos.product_list.on_sale') : t('pos.product_list.inactive')}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-center whitespace-nowrap">
@@ -265,13 +266,13 @@ export default function ProductsPage() {
                       }}
                       className="text-blue-600 hover:text-blue-800 mr-3"
                     >
-                      Editar
+                      {t('pos.product_list.edit')}
                     </button>
                     <button
                       onClick={() => setPendingDelete(product)}
                       className="text-red-600 hover:text-red-800"
                     >
-                      Eliminar
+                      {t('pos.product_list.delete')}
                     </button>
                   </td>
                 </tr>
@@ -286,12 +287,12 @@ export default function ProductsPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
             <h2 className="text-xl font-bold mb-4">
-              {editingProduct ? 'Editar producto' : 'Añadir producto'}
+              {editingProduct ? t('pos.product_list.edit_title') : t('pos.product_list.add')}
             </h2>
             <form onSubmit={handleSave}>
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="product-name" className="block text-sm font-medium mb-1">Nombre *</label>
+                  <label htmlFor="product-name" className="block text-sm font-medium mb-1">{t('pos.product_list.name_label')}</label>
                   <input
                     id="product-name"
                     name="name"
@@ -301,7 +302,7 @@ export default function ProductsPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="product-description" className="block text-sm font-medium mb-1">Descripción</label>
+                  <label htmlFor="product-description" className="block text-sm font-medium mb-1">{t('pos.product_list.description_label')}</label>
                   <textarea
                     id="product-description"
                     name="description"
@@ -312,7 +313,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="product-sku" className="block text-sm font-medium mb-1">Referencia</label>
+                    <label htmlFor="product-sku" className="block text-sm font-medium mb-1">{t('pos.product_list.sku')}</label>
                     <input
                       id="product-sku"
                       name="sku"
@@ -321,7 +322,7 @@ export default function ProductsPage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="product-category" className="block text-sm font-medium mb-1">Categoría</label>
+                    <label htmlFor="product-category" className="block text-sm font-medium mb-1">{t('pos.product_list.category')}</label>
                     <input
                       id="product-category"
                       name="category"
@@ -338,7 +339,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="product-price" className="block text-sm font-medium mb-1">Precio (€) *</label>
+                    <label htmlFor="product-price" className="block text-sm font-medium mb-1">{t('pos.product_list.price_label')}</label>
                     <input
                       id="product-price"
                       name="price"
@@ -349,10 +350,10 @@ export default function ProductsPage() {
                       defaultValue={editingProduct ? Number(editingProduct.price) : ''}
                       className="w-full border rounded-lg px-3 py-2"
                     />
-                    <p className="mt-1 text-xs text-gray-500">Como los precios de tus servicios (con o sin IVA, según tu ajuste).</p>
+                    <p className="mt-1 text-xs text-gray-500">{t('pos.product_list.price_hint')}</p>
                   </div>
                   <div>
-                    <label htmlFor="product-cost" className="block text-sm font-medium mb-1">Precio de coste (€)</label>
+                    <label htmlFor="product-cost" className="block text-sm font-medium mb-1">{t('pos.product_list.cost_label')}</label>
                     <input
                       id="product-cost"
                       name="costPrice"
@@ -366,7 +367,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="product-quantity" className="block text-sm font-medium mb-1">Unidades en stock *</label>
+                    <label htmlFor="product-quantity" className="block text-sm font-medium mb-1">{t('pos.product_list.quantity_label')}</label>
                     <input
                       id="product-quantity"
                       name="quantity"
@@ -378,7 +379,7 @@ export default function ProductsPage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="product-low" className="block text-sm font-medium mb-1">Aviso de poco stock</label>
+                    <label htmlFor="product-low" className="block text-sm font-medium mb-1">{t('pos.product_list.low_stock_label')}</label>
                     <input
                       id="product-low"
                       name="lowStockAlert"
@@ -392,7 +393,7 @@ export default function ProductsPage() {
                 {editingProduct && (
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="isActive" defaultChecked={editingProduct.isActive} className="h-4 w-4" />
-                    A la venta en la caja
+                    {t('pos.product_list.on_sale_label')}
                   </label>
                 )}
               </div>
@@ -405,14 +406,14 @@ export default function ProductsPage() {
                   }}
                   className="px-4 py-2 border rounded-lg hover:bg-gray-50"
                 >
-                  Cancelar
+                  {t('pos.product_list.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-300"
                 >
-                  {saving ? 'Guardando…' : editingProduct ? 'Guardar' : 'Crear'}
+                  {saving ? t('pos.product_list.saving') : editingProduct ? t('pos.product_list.save') : t('pos.product_list.create')}
                 </button>
               </div>
             </form>
@@ -422,9 +423,9 @@ export default function ProductsPage() {
 
       <ConfirmDialog
         open={!!pendingDelete}
-        title={`¿Eliminar el producto «${pendingDelete?.name ?? ''}»?`}
-        description="Si ya se ha vendido o tiene movimientos de stock, se desactiva en lugar de borrarse: deja de salir en la caja y su historial se conserva."
-        confirmLabel="Eliminar producto"
+        title={t('pos.product_list.confirm_delete_title', { name: pendingDelete?.name ?? '' })}
+        description={t('pos.product_list.confirm_delete_desc')}
+        confirmLabel={t('pos.product_list.confirm_delete')}
         destructive
         loading={deleting}
         onCancel={() => setPendingDelete(null)}

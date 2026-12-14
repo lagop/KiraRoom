@@ -1,0 +1,1067 @@
+[
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 50,
+  "text": "Descuento en la línea"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 50,
+  "text": "Descuento en el ticket"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 58,
+  "text": "Dto."
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 62,
+  "text": "Cambiar"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 65,
+  "text": "Quitar"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 70,
+  "text": "+ Descuento"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 81,
+  "text": "Tipo de descuento"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 101,
+  "text": "Porcentaje de descuento"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 101,
+  "text": "Importe del descuento en euros"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 113,
+  "text": "Motivo (opcional)"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 114,
+  "text": "Motivo del descuento"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 120,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/pos/components/discount-editor.tsx",
+  "line": 131,
+  "text": "Aplicar"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 29,
+  "text": "Escribe un importe en euros (por ejemplo 50 o 25,50)."
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 31,
+  "text": "El importe va de 1 € a 10.000 €."
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 33,
+  "text": "El email no es válido."
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 48,
+  "text": "Vender tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 51,
+  "text": "Se cobra con el resto del ticket. No lleva IVA: se aplica cuando se gaste en un servicio o producto."
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 56,
+  "text": "Importe (€) *"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 63,
+  "text": "Para (nombre)"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 69,
+  "text": "Email de quien la recibe"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 72,
+  "text": "Con email, se le envía la tarjeta al cobrar."
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 77,
+  "text": "Mensaje"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 84,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
+  "line": 87,
+  "text": "Añadir al ticket"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 38,
+  "text": "No se pudo cargar el ticket."
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 67,
+  "text": "Enviado a ¤."
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 67,
+  "text": "No se pudo enviar."
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 69,
+  "text": "No se pudo enviar."
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 88,
+  "text": "Cargando el ticket…"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 93,
+  "text": "QR tributario:"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 96,
+  "text": "VERI*FACTU"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 102,
+  "text": "NIF"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 104,
+  "text": "Tel."
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 110,
+  "text": "Factura"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 110,
+  "text": "Factura simplificada"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 113,
+  "text": "Ticket de venta"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 122,
+  "text": "· NIF ¤"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 136,
+  "text": "Descuento −"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 137,
+  "text": "Sin IVA (tarjeta regalo)"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 143,
+  "text": "Descuento promoción"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 149,
+  "text": "Descuento por puntos"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 154,
+  "text": "TOTAL"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 160,
+  "text": "% sobre"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 176,
+  "text": "Entregado"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 180,
+  "text": "Cambio"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 190,
+  "text": "Tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 199,
+  "text": "Puntos ganados: +"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 201,
+  "text": "Saldo de puntos:"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 206,
+  "text": "Gracias por tu visita"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 221,
+  "text": "Email al que enviar la factura"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 222,
+  "text": "Email de la clienta"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 233,
+  "text": "Enviando…"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 233,
+  "text": "Enviar por email"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 240,
+  "text": "Cerrar"
+ },
+ {
+  "file": "app/dashboard/pos/components/sale-receipt.tsx",
+  "line": 248,
+  "text": "Imprimir"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 59,
+  "text": "Esta tarjeta regalo no se puede usar (caducada, agotada o desactivada)."
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 70,
+  "text": "No se encontró la tarjeta regalo."
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 78,
+  "text": "Forma de pago"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 80,
+  "text": "Forma de pago"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 103,
+  "text": "Forma de pago"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 116,
+  "text": "Importe en ¤"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 126,
+  "text": "Quitar esta forma de pago"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 142,
+  "text": "Entregado"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 160,
+  "text": "Código de la tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 161,
+  "text": "Código de la tarjeta"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 173,
+  "text": "Consultando…"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 173,
+  "text": "Ver saldo"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 176,
+  "text": "Saldo:"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 195,
+  "text": "+ Otra forma de pago"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 197,
+  "text": "Falta:"
+ },
+ {
+  "file": "app/dashboard/pos/components/tender-panel.tsx",
+  "line": 199,
+  "text": "Cambio:"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 192,
+  "text": "la línea"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 197,
+  "text": "el ticket"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 215,
+  "text": "Elige quién hizo «¤»: no tienes ficha de profesional y su comisión no sería de nadie."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 288,
+  "text": "No se pudo calcular el total."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 317,
+  "text": "Límite no válido"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 317,
+  "text": "Escribe un porcentaje entero de 0 a 100."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 326,
+  "text": "Límite de descuento guardado"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 329,
+  "text": "Solo la dirección del salón y los administradores pueden aplicar descuentos."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 330,
+  "text": "El personal puede descontar hasta un ¤ % por línea."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 334,
+  "text": "No se pudo guardar el límite"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 489,
+  "text": "Sin stock"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 489,
+  "text": "No quedan más unidades de ¤."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 519,
+  "text": "Revisa el ticket"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 540,
+  "text": "· Cambio ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 541,
+  "text": "· Descuento ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 543,
+  "text": "· Canjeados ¤ puntos"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 544,
+  "text": "· +¤ puntos"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 545,
+  "text": "· Entrega: ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 546,
+  "text": "· Tarjeta regalo enviada por email"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 576,
+  "text": "Inténtalo de nuevo: si ya se cobró, no se cobrará dos veces."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 597,
+  "text": "Elige quién hizo «¤»: no tienes ficha de profesional y su comisión no sería de nadie."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 658,
+  "text": "Cita"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 667,
+  "text": "¤ ¤ en el ticket"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 698,
+  "text": "Descuentos del personal"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 708,
+  "text": "Vender tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 726,
+  "text": "Descuentos del personal"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 728,
+  "text": "La dirección del salón y los administradores pueden descontar siempre. El personal, como mucho este porcentaje en cada línea (sumando el descuento de la línea y el del ticket). Con 0, el personal no puede aplicar descuentos."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 733,
+  "text": "Máximo por línea"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 752,
+  "text": "Guardando…"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 752,
+  "text": "Guardar"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 768,
+  "text": "Tus ventas de hoy"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 788,
+  "text": "Bizum"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 829,
+  "text": "min"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 862,
+  "text": "Sin stock"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 862,
+  "text": "¤ en stock"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 862,
+  "text": "Sin control de stock"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 870,
+  "text": "No hay productos a la venta."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 870,
+  "text": "Añádelos en Caja y ventas › Productos."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 953,
+  "text": "(cita)"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 957,
+  "text": "· pendiente de cobro"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 966,
+  "text": "Quién hizo ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 973,
+  "text": "Elige quién lo hizo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 976,
+  "text": "Lo hizo: quien cobra"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 980,
+  "text": "Lo hizo:"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 988,
+  "text": "Quién vendió ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 993,
+  "text": "Lo vendió: quien cobra"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 996,
+  "text": "Lo vendió:"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1006,
+  "text": "la línea"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1017,
+  "text": "Una unidad menos de ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1026,
+  "text": "Una unidad más de ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1037,
+  "text": "Quitar ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1050,
+  "text": "Tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1052,
+  "text": "· sin IVA"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1053,
+  "text": "· para ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1054,
+  "text": "· se envía a ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1059,
+  "text": "Quitar la tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1074,
+  "text": "Puntos:"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1084,
+  "text": "No canjear puntos"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1089,
+  "text": "puntos)"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1094,
+  "text": "Aún no le llega para ninguna recompensa."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1106,
+  "text": "el ticket"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1110,
+  "text": "Puedes descontar hasta un"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1110,
+  "text": "% por línea."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1166,
+  "text": "Subtotal"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1172,
+  "text": "Descuentos"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1184,
+  "text": "Descuento por puntos ("
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1198,
+  "text": "Calculando el total…"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1232,
+  "text": "Cobrar ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1315,
+  "text": "Bizum"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1319,
+  "text": "Tarjeta regalo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1625,
+  "text": "Pagado · devuelto en parte"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1636,
+  "text": "Devolver"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1735,
+  "text": "¿Cobrar ¤ con un descuento de ¤?"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1738,
+  "text": "Subtotal"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1738,
+  "text": ", descuento"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1739,
+  "text": "Motivo:"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1739,
+  "text": "El descuento queda registrado a tu nombre."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1743,
+  "text": "Cobrar con descuento"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1744,
+  "text": "Volver"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1755,
+  "text": "¿Venta rápida de ¤?"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1761,
+  "text": ". El ticket que estás preparando no cambia."
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1764,
+  "text": "Forma de pago"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1779,
+  "text": "Lo hizo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1781,
+  "text": "Quién hizo ¤"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1787,
+  "text": "Elige quién lo hizo"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1800,
+  "text": "Cobrar"
+ },
+ {
+  "file": "app/dashboard/pos/page.tsx",
+  "line": 1801,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 36,
+  "text": "Inténtalo de nuevo."
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 66,
+  "text": "No se pudieron cargar los productos"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 82,
+  "text": "No se pudo buscar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 112,
+  "text": "Producto guardado"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 115,
+  "text": "Producto creado"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 121,
+  "text": "No se pudo guardar el producto"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 135,
+  "text": "Producto desactivado"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 136,
+  "text": "Tiene ventas o movimientos de stock: se ha retirado de la caja y su historial se conserva."
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 138,
+  "text": "Producto eliminado"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 142,
+  "text": "No se pudo eliminar el producto"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 157,
+  "text": "Productos y stock"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 165,
+  "text": "Añadir producto"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 174,
+  "text": "Buscar productos…"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 184,
+  "text": "Todas las categorías"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 196,
+  "text": "Solo con poco stock"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 202,
+  "text": "Buscar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 212,
+  "text": "Producto"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 213,
+  "text": "Referencia"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 214,
+  "text": "Categoría"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 215,
+  "text": "Precio"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 216,
+  "text": "Stock"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 217,
+  "text": "Estado"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 218,
+  "text": "Acciones"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 225,
+  "text": "Cargando…"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 231,
+  "text": "No hay productos"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 257,
+  "text": "A la venta"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 257,
+  "text": "Desactivado"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 268,
+  "text": "Editar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 274,
+  "text": "Eliminar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 289,
+  "text": "Editar producto"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 289,
+  "text": "Añadir producto"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 294,
+  "text": "Nombre *"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 304,
+  "text": "Descripción"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 315,
+  "text": "Referencia"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 324,
+  "text": "Categoría"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 341,
+  "text": "Precio (€) *"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 352,
+  "text": "Como los precios de tus servicios (con o sin IVA, según tu ajuste)."
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 355,
+  "text": "Precio de coste (€)"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 369,
+  "text": "Unidades en stock *"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 381,
+  "text": "Aviso de poco stock"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 395,
+  "text": "A la venta en la caja"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 408,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 415,
+  "text": "Guardando…"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 415,
+  "text": "Guardar"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 415,
+  "text": "Crear"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 425,
+  "text": "¿Eliminar el producto «¤»?"
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 426,
+  "text": "Si ya se ha vendido o tiene movimientos de stock, se desactiva en lugar de borrarse: deja de salir en la caja y su historial se conserva."
+ },
+ {
+  "file": "app/dashboard/pos/products/page.tsx",
+  "line": 427,
+  "text": "Eliminar producto"
+ },
+ {
+  "file": "lib/pos-cart.ts",
+  "line": 132,
+  "text": "Efectivo"
+ },
+ {
+  "file": "lib/pos-cart.ts",
+  "line": 133,
+  "text": "Tarjeta"
+ },
+ {
+  "file": "lib/pos-cart.ts",
+  "line": 134,
+  "text": "Bizum"
+ },
+ {
+  "file": "lib/pos-cart.ts",
+  "line": 135,
+  "text": "Transferencia"
+ },
+ {
+  "file": "lib/pos-cart.ts",
+  "line": 136,
+  "text": "Tarjeta regalo"
+ },
+ {
+  "file": "lib/pos-cart.ts",
+  "line": 137,
+  "text": "Cartera"
+ }
+]
