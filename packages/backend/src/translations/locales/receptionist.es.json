@@ -1,0 +1,48 @@
+{
+  "reply": {
+    "notRegistered": "Todavía no he podido registrar tu cita, así que aún no está reservada. ¿Me confirmas el servicio, el día y la hora para intentarlo de nuevo?",
+    "notPrepared": "No he podido preparar la reserva con esos datos, así que todavía no está hecha. ¿Me confirmas el servicio, el día y la hora que prefieres?",
+    "callSalon": "Puedes llamar al salón al {phone}.",
+    "unavailable": "Ahora mismo no puedo atenderte por aquí.",
+    "notReady": "Hola, el salón todavía está preparando sus reservas online.",
+    "notReadyCall": "Hola, el salón todavía está preparando sus reservas online. Puedes llamar al {phone}.",
+    "technicalError": "Ahora mismo no puedo responder.",
+    "technicalErrorRetry": "Ahora mismo no puedo responder. Inténtalo de nuevo en unos minutos.",
+    "unavailableGreeted": "Hola {name}, ahora mismo no puedo atenderte por aquí.",
+    "channelApologyCall": "Ahora mismo no puedo responderte. Si es urgente, llama al salón al {phone}.",
+    "channelApology": "Ahora mismo no puedo responderte. Vuelve a escribirme en unos minutos, por favor.",
+    "dailyLimit": "Has llegado al máximo de mensajes de hoy con el asistente. Puedes reservar desde esta página o llamar al salón.",
+    "declined": "Ahora mismo no puedo responder a eso por aquí.",
+    "empty": "Lo siento, no he podido generar una respuesta. ¿Puedes reformular tu pregunta?"
+  },
+  "booking": {
+    "withProfessional": "con {professional}",
+    "onDay": "el {day}",
+    "atTime": "a las {time}",
+    "sentEmail": "Te hemos enviado la confirmación por email.",
+    "sentSms": "Te hemos enviado la confirmación por SMS.",
+    "confirmed": "Tu cita está confirmada.",
+    "confirmedDetails": "Tu cita está confirmada: {details}.",
+    "pending": "Tu cita queda reservada, pendiente de que {salon} la confirme.",
+    "pendingDetails": "Tu cita queda reservada, pendiente de que {salon} la confirme: {details}."
+  },
+  "error": {
+    "chatUnavailable": "El chat de este salón no está disponible.",
+    "salonNotFound": "Salón no encontrado",
+    "conversationNotFound": "Conversación no encontrada"
+  },
+  "channel": {
+    "pageTaken": "Esta página de Facebook ya está conectada a otro salón de KiraRoom.",
+    "botTaken": "Este bot ya está conectado a otro salón de KiraRoom.",
+    "instagramTaken": "La cuenta de Instagram de esta página ya está conectada a otro salón de KiraRoom: hemos conectado solo Messenger.",
+    "metaNotSetUp": "Messenger e Instagram todavía no están disponibles: falta configurar la app de Meta de KiraRoom.",
+    "selectionExpired": "La selección ha caducado. Vuelve a conectar con Facebook.",
+    "pageNotOffered": "Esa página no está entre las que autorizaste.",
+    "pagePermissionUnreadable": "No se pudo leer el permiso de esa página. Vuelve a conectar con Facebook.",
+    "metaSubscribeRefused": "Meta no permitió recibir los mensajes de esta página: {reason}",
+    "telegramTokenFormat": "El token no tiene el formato que da @BotFather (números:letras).",
+    "telegramNotSetUp": "Telegram todavía no está disponible: falta configurar la dirección pública del servidor (API_BASE_URL).",
+    "telegramTokenUnknown": "Telegram no reconoce este token. Cópialo de nuevo desde @BotFather.",
+    "telegramRefused": "Telegram no aceptó la conexión: {reason}"
+  }
+}

@@ -2,6 +2,7 @@ import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { createHmac } from "crypto";
 import { PrismaService } from "../../common/prisma/prisma.service";
 import { issueVisitorToken, legacyVisitorUuid, readVisitorToken, visitorKey } from "./visitor-token";
+import { clientText as t } from "../../translations/client-texts";
 
 /**
  * Messages a day one person can send to a salon's receptionist from its
@@ -38,9 +39,7 @@ export class ChatDailyLimitException extends HttpException {
         statusCode: HttpStatus.TOO_MANY_REQUESTS,
         code: "chat_daily_limit",
         limit,
-        message:
-          "Has llegado al máximo de mensajes de hoy con el asistente. " +
-          "Puedes reservar desde esta página o llamar al salón.",
+        message: t("receptionist.reply.dailyLimit"),
       },
       HttpStatus.TOO_MANY_REQUESTS,
     );
@@ -99,7 +98,7 @@ export class PublicChatAccessService {
     this.sweep(now);
     const key = createHmac("sha256", this.secret()).update(`chat-ip|${tenantId}|${ip}`).digest("base64url");
     const since = now - DAY_MS;
-    const times = (this.byAddress.get(key) ?? []).filter((t) => t > since);
+    const times = (this.byAddress.get(key) ?? []).filter((at) => at > since);
     if (times.length >= PUBLIC_CHAT_IP_DAILY_MESSAGES) {
       this.byAddress.set(key, times);
       throw new ChatDailyLimitException(PUBLIC_CHAT_IP_DAILY_MESSAGES);
@@ -113,7 +112,7 @@ export class PublicChatAccessService {
     this.lastSweep = now;
     const since = now - DAY_MS;
     for (const [key, times] of this.byAddress) {
-      if (!times.some((t) => t > since)) this.byAddress.delete(key);
+      if (!times.some((at) => at > since)) this.byAddress.delete(key);
     }
   }
 }

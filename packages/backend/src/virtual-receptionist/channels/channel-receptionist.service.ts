@@ -8,6 +8,7 @@ import { VirtualReceptionistService } from '../virtual-receptionist.service';
 import { ChannelRegistry } from './channel.registry';
 import { ChannelCredentialsService } from './channel-credentials.service';
 import { TelegramBotClient } from './telegram-bot.client';
+import { clientText as t } from '../../translations/client-texts';
 
 export type ChatAppChannel = 'facebook' | 'instagram' | 'telegram';
 
@@ -164,7 +165,7 @@ export class ChannelReceptionistService {
   private async apology(tenantId: string): Promise<string> {
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { phone: true } });
     return tenant?.phone
-      ? `Ahora mismo no puedo responderte. Si es urgente, llama al salón al ${tenant.phone}.`
-      : 'Ahora mismo no puedo responderte. Vuelve a escribirme en unos minutos, por favor.';
+      ? t('receptionist.reply.channelApologyCall', { phone: tenant.phone })
+      : t('receptionist.reply.channelApology');
   }
 }

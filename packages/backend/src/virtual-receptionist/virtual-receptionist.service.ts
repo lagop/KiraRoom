@@ -23,6 +23,7 @@ import { salonBookingReady } from '../public-site/booking-availability';
 import { logId } from './log-id';
 import { asksForPerson, AttentionReason, ReceptionistInboxService } from './inbox/receptionist-inbox.service';
 import { AI_USAGE_SELECT, aiUsageThisMonth } from '../common/ai-usage/ai-monthly-usage';
+import { clientText as t } from '../translations/client-texts';
 
 /** What the fixed replies need to know about the salon. */
 interface SalonContact {
@@ -376,9 +377,7 @@ export class VirtualReceptionistService {
         if (falseClaim(generationResult.text)) {
           generationResult = {
             ...generationResult,
-            text:
-              'Todavía no he podido registrar tu cita, así que aún no está reservada. ' +
-              '¿Me confirmas el servicio, el día y la hora para intentarlo de nuevo?',
+            text: t('receptionist.reply.notRegistered'),
           };
         }
       }
@@ -400,9 +399,7 @@ export class VirtualReceptionistService {
         } else {
           generationResult = {
             ...retried,
-            text:
-              'No he podido preparar la reserva con esos datos, así que todavía no está hecha. ' +
-              '¿Me confirmas el servicio, el día y la hora que prefieres?',
+            text: t('receptionist.reply.notPrepared'),
           };
         }
       }
@@ -565,17 +562,17 @@ export class VirtualReceptionistService {
   /** The salon's name, phone and plan state, for the fixed replies. */
   private async salonContact(tenantId: string): Promise<SalonContact | null> {
     try {
-      const t = await this.prisma.tenant.findUnique({
+      const tenant = await this.prisma.tenant.findUnique({
         where: { id: tenantId },
         select: { name: true, phone: true, language: true, subscriptionStatus: true, blockedAt: true },
       });
-      if (!t) return null;
+      if (!tenant) return null;
       return {
-        name: t.name,
-        phone: t.phone?.trim() || null,
-        language: t.language === 'en' ? 'en' : 'es',
-        subscriptionStatus: (t.subscriptionStatus as string | null) ?? null,
-        blocked: !!t.blockedAt,
+        name: tenant.name,
+        phone: tenant.phone?.trim() || null,
+        language: tenant.language === 'en' ? 'en' : 'es',
+        subscriptionStatus: (tenant.subscriptionStatus as string | null) ?? null,
+        blocked: !!tenant.blockedAt,
       };
     } catch (err) {
       this.logger.warn(`Salon details not loaded for ${tenantId}: ${(err as Error).message}`);
@@ -588,12 +585,12 @@ export class VirtualReceptionistService {
     if (!salon?.phone) return '';
     return salon.language === 'en'
       ? ` You can call the salon on ${salon.phone}.`
-      : ` Puedes llamar al salón al ${salon.phone}.`;
+      : ` ${t('receptionist.reply.callSalon', { phone: salon.phone })}`;
   }
 
   /** A salon whose subscription is not active. */
   private unavailableText(salon: SalonContact | null): string {
-    const base = salon?.language === 'en' ? 'I cannot help you here right now.' : 'Ahora mismo no puedo atenderte por aquí.';
+    const base = salon?.language === 'en' ? 'I cannot help you here right now.' : t('receptionist.reply.unavailable');
     return base + this.callSalonSentence(salon);
   }
 
@@ -616,9 +613,9 @@ export class VirtualReceptionistService {
     if (salon?.language === 'en') {
       return 'Hi, the salon is still getting its online booking ready.' + (salon.phone ? ` You can call ${salon.phone}.` : '');
     }
-    return (
-      'Hola, el salón todavía está preparando sus reservas online.' + (salon?.phone ? ` Puedes llamar al ${salon.phone}.` : '')
-    );
+    return salon?.phone
+      ? t('receptionist.reply.notReadyCall', { phone: salon.phone })
+      : t('receptionist.reply.notReady');
   }
 
   /** The model failed. No "contáctanos directamente" without saying how. */
@@ -626,7 +623,7 @@ export class VirtualReceptionistService {
     const en = salon?.language === 'en';
     const call = this.callSalonSentence(salon);
     if (en) return `I cannot reply right now.${call || ' Please try again in a few minutes.'}`;
-    return `Ahora mismo no puedo responder.${call || ' Inténtalo de nuevo en unos minutos.'}`;
+    return call ? t('receptionist.reply.technicalError') + call : t('receptionist.reply.technicalErrorRetry');
   }
 
   /**
@@ -650,18 +647,21 @@ export class VirtualReceptionistService {
       const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at);
       day = `${weekday} ${dayMonth}`;
     }
-    const what = [service, professional ? (en ? `with ${professional}` : `con ${professional}`) : '']
+    const what = [service, professional ? (en ? `with ${professional}` : t('receptionist.booking.withProfessional', { professional })) : '']
       .filter(Boolean)
       .join(' ');
-    const when = [day ? (en ? `on ${day}` : `el ${day}`) : '', time ? (en ? `at ${time}` : `a las ${time}`) : '']
+    const when = [
+      day ? (en ? `on ${day}` : t('receptionist.booking.onDay', { day })) : '',
+      time ? (en ? `at ${time}` : t('receptionist.booking.atTime', { time })) : '',
+    ]
       .filter(Boolean)
       .join(' ');
     const where = location ? ` (${location})` : '';
     const sent =
       result.confirmationEmailSent === true
-        ? en ? ' We have sent you the confirmation by email.' : ' Te hemos enviado la confirmación por email.'
+        ? en ? ' We have sent you the confirmation by email.' : ` ${t('receptionist.booking.sentEmail')}`
         : result.confirmationSmsSent === true
-          ? en ? ' We have sent you the confirmation by SMS.' : ' Te hemos enviado la confirmación por SMS.'
+          ? en ? ' We have sent you the confirmation by SMS.' : ` ${t('receptionist.booking.sentSms')}`
           : '';
     const details = [what, when].filter(Boolean).join(', ');
     const said = details ? `: ${details}${where}` : '';
@@ -669,11 +669,19 @@ export class VirtualReceptionistService {
     // Pending until the salon confirms it (autoConfirmOnlineBookings off):
     // "reservada, pendiente de que {salón} la confirme", never "confirmada".
     if (result.confirmed === true) {
-      return en ? `Your appointment is confirmed${said}.${sent}` : `Tu cita está confirmada${said}.${sent}`;
+      if (en) return `Your appointment is confirmed${said}.${sent}`;
+      return (
+        (details
+          ? t('receptionist.booking.confirmedDetails', { details: `${details}${where}` })
+          : t('receptionist.booking.confirmed')) + sent
+      );
     }
-    return en
-      ? `Your appointment is booked, pending confirmation by ${salonName}${said}.${sent}`
-      : `Tu cita queda reservada, pendiente de que ${salonName} la confirme${said}.${sent}`;
+    if (en) return `Your appointment is booked, pending confirmation by ${salonName}${said}.${sent}`;
+    return (
+      (details
+        ? t('receptionist.booking.pendingDetails', { salon: salonName, details: `${details}${where}` })
+        : t('receptionist.booking.pending', { salon: salonName })) + sent
+    );
   }
 
   /** For a complaint: empathy, and the salon's phone instead of a promise. */
@@ -741,20 +749,20 @@ export class VirtualReceptionistService {
 
   /** Current month's AI conversation count for the tenant. */
   async getCurrentAiCount(tenantId: string): Promise<number> {
-    const t = await this.prisma.tenant.findUnique({
+    const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: AI_USAGE_SELECT,
     });
-    return aiUsageThisMonth(t);
+    return aiUsageThisMonth(tenant);
   }
 
   /** Next monthly reset timestamp for the AI cap. Null = no cap (unlimited). */
   async getAiResetAt(tenantId: string): Promise<string | null> {
-    const t = await this.prisma.tenant.findUnique({
+    const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { aiConversationsResetAt: true },
     });
-    return t?.aiConversationsResetAt?.toISOString() ?? null;
+    return tenant?.aiConversationsResetAt?.toISOString() ?? null;
   }
 
   /**
@@ -784,16 +792,13 @@ export class VirtualReceptionistService {
     salon: SalonContact | null,
   ): Promise<MessageResponseDto> {
     const clientName = dto.metadata && dto.metadata.clientName;
-    const greeting = clientName
-      ? `Hola ${clientName.split(' ')[0]}, `
-      : '';
     // Said to the salon's client, who has no plan and no limit: the salon
     // is told about the cap separately (AiConversationCounterService). No
     // "le paso tu mensaje al equipo": nothing passes it on.
     const text =
-      greeting +
-      (greeting ? 'ahora mismo no puedo atenderte por aquí.' : 'Ahora mismo no puedo atenderte por aquí.') +
-      this.callSalonSentence(salon);
+      (clientName
+        ? t('receptionist.reply.unavailableGreeted', { name: clientName.split(' ')[0] })
+        : t('receptionist.reply.unavailable')) + this.callSalonSentence(salon);
     await this.conversationService.addMessage(conversation.id, {
       role: 'assistant',
       content: text,

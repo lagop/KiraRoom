@@ -10,6 +10,7 @@ import {
   withCacheBreakpoints,
 } from './anthropic-request';
 import { CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from './anthropic-models';
+import { clientText as t } from '../../translations/client-texts';
 
 @Injectable()
 export class AnthropicProvider {
@@ -278,7 +279,7 @@ export class AnthropicProvider {
           id: response.id,
           // No "le paso tu mensaje al equipo": nothing passes it on. The
           // receptionist adds the salon's phone (VirtualReceptionistService).
-          text: 'Ahora mismo no puedo responder a eso por aquí.',
+          text: t('receptionist.reply.declined'),
           usage: usage.totals(),
           model: config.model,
           provider: LLMProvider.ANTHROPIC,
@@ -301,7 +302,7 @@ export class AnthropicProvider {
         id: response.id,
         text:
           completion ||
-          'Lo siento, no he podido generar una respuesta. ¿Puedes reformular tu pregunta?',
+          t('receptionist.reply.empty'),
         usage: usage.totals(),
         model: config.model,
         provider: LLMProvider.ANTHROPIC,

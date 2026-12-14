@@ -5,6 +5,7 @@ import { NotificationsService } from '../../notifications/notifications.service'
 import { EmailService } from '../../notifications/services/email.service';
 import { AuditLogService } from '../../saas/audit-log.service';
 import { escapeHtml } from '../../common/html-escape';
+import { clientText as t } from '../../translations/client-texts';
 
 /**
  * The receptionist's conversations in the panel (Conversaciones): read-only,
@@ -54,11 +55,6 @@ export function asksForPerson(message: string): boolean {
 
 const panelUrl = (path: string) =>
   `${String(process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '')}${path}`;
-
-const REASON_TEXT: Record<AttentionReason, string> = {
-  client_asked_person: 'ha pedido hablar con alguien del salón',
-  assistant_could_not_answer: 'tiene una pregunta que el asistente no ha sabido responder',
-};
 
 const CHANNEL_TEXT: Record<string, string> = {
   web: 'el chat de tu web',
@@ -174,7 +170,7 @@ export class ReceptionistInboxService {
         },
       },
     });
-    if (!row) throw new NotFoundException('Conversación no encontrada');
+    if (!row) throw new NotFoundException(t('receptionist.error.conversationNotFound'));
     return {
       id: row.id,
       channel: row.channel,
@@ -257,8 +253,15 @@ export class ReceptionistInboxService {
     ]);
     const who = conversation ? displayName(conversation as any) : '';
     const channel = CHANNEL_TEXT[String(conversation?.channel)] ?? 'el asistente';
-    const title = reason === 'client_asked_person' ? 'Una clienta quiere hablar con el salón' : 'El asistente no ha sabido responder';
-    const message = `${who || 'Alguien'} ${REASON_TEXT[reason]} en ${channel}. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones.`;
+    const title =
+      reason === 'client_asked_person'
+        ? t('notice.receptionist.askedPersonTitle')
+        : t('notice.receptionist.couldNotAnswerTitle');
+    const told = { who: who || 'Alguien', channel };
+    const message =
+      reason === 'client_asked_person'
+        ? t('notice.receptionist.askedPerson', told)
+        : t('notice.receptionist.couldNotAnswer', told);
     const link = `${INBOX_PAGE}?c=${conversationId}`;
 
     for (const m of managers) {
@@ -292,7 +295,7 @@ export class ReceptionistInboxService {
 
   private async mustExist(tenantId: string, id: string) {
     const row = await this.prisma.chatConversation.findFirst({ where: { id, tenantId }, select: { id: true } });
-    if (!row) throw new NotFoundException('Conversación no encontrada');
+    if (!row) throw new NotFoundException(t('receptionist.error.conversationNotFound'));
   }
 
   private async audit(action: string, actor: InboxActor, conversationId: string) {
