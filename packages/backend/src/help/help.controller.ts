@@ -11,6 +11,7 @@ import { searchHelp } from './help-search';
 import { helpForPage } from './help-for-page';
 import { SupportAssistantService } from './support-assistant.service';
 import { SupportCaseDto, SupportChatDto, parsePageContext } from './help.dto';
+import { clientText as t } from '../translations/client-texts';
 
 interface AuthedRequest {
   user: { id: string; tenantId: string; role: string; email?: string | null };
@@ -50,7 +51,7 @@ export class HelpController {
   @ApiOperation({ summary: 'One help article, with its body' })
   article(@Param('slug') slug: string) {
     const a = helpArticle(slug);
-    if (!a) throw new NotFoundException('Ese artículo no existe.');
+    if (!a) throw new NotFoundException(t('help.error.articleNotFound'));
     const related = HELP_ARTICLES.filter((o) => o.category === a.category && o.slug !== a.slug).slice(0, 4).map(listed);
     return { ...listed(a), keywords: a.keywords, body: a.body, related };
   }

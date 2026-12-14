@@ -11,6 +11,7 @@ import { HELP_ARTICLES } from './help-articles';
 import { searchHelp } from './help-search';
 import { inTrialGrace, withPageContext, type PageContext } from '@kira/shared';
 import { SUPPORT_TOOLS, buildSupportSystemPrompt } from './support-assistant-prompt';
+import { clientText as t } from '../translations/client-texts';
 
 export interface SupportUser {
   id: string;
@@ -60,7 +61,7 @@ const CATEGORY_NAMES: Record<SupportCaseCategory, string> = {
 const TIMEOUT_MS = 45_000;
 
 const FAILED_REPLY =
-  'Ahora mismo no puedo responder: el servicio de IA ha fallado. Prueba otra vez en un momento, o busca tu duda en los artículos de ayuda.';
+  t('help.reply.failed');
 
 function clip(text: unknown, max: number): string {
   const s = typeof text === 'string' ? text.trim() : '';
@@ -129,11 +130,11 @@ export class SupportAssistantService {
     const recent = messages.slice(-SUPPORT_HISTORY_MESSAGES);
     const question = recent[recent.length - 1];
     if (!question || question.role !== 'user') {
-      throw new HttpException('La última pregunta tiene que ser tuya.', HttpStatus.BAD_REQUEST);
+      throw new HttpException(t('help.error.lastQuestionNotYours'), HttpStatus.BAD_REQUEST);
     }
     if (!(await this.withinLimits(user))) {
       return {
-        reply: 'Has hecho muchas preguntas seguidas. Espera un poco, o busca tu duda en los artículos de ayuda.',
+        reply: t('help.limit.tooManyQuestions'),
         articles: [],
         supportCase: null,
       };
@@ -199,7 +200,7 @@ export class SupportAssistantService {
       ]);
       await this.tiers.recordCost(user.tenantId, generation.model, generation.usage as TokenCounts | undefined);
       const reply = (generation as { finishReason?: string }).finishReason === 'refusal'
-        ? 'No puedo ayudarte con eso. Si es una duda sobre KiraRoom, prueba a preguntarla de otra forma.'
+        ? t('help.reply.declined')
         : generation.text?.trim() || FAILED_REPLY;
       return {
         reply,
@@ -227,7 +228,7 @@ export class SupportAssistantService {
     input: SupportCaseProposal & { messages?: SupportChatMessage[]; currentUrl?: string },
   ): Promise<string> {
     const proposal = supportCaseFrom(input);
-    if (!proposal) throw new HttpException('Escribe un asunto y qué pasa.', HttpStatus.BAD_REQUEST);
+    if (!proposal) throw new HttpException(t('help.error.caseEmpty'), HttpStatus.BAD_REQUEST);
     const transcript = (input.messages ?? [])
       .slice(-SUPPORT_HISTORY_MESSAGES)
       .map((m) => ({ role: m.role === 'assistant' ? 'asistente' : 'salón', text: clip(m.content, 1200) }));

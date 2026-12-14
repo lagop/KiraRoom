@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { PageContextSchema, type PageContext } from '@kira/shared';
+import { clientText as t } from '../translations/client-texts';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -40,7 +41,7 @@ export class SupportChatDto {
 export function parsePageContext(input: unknown): PageContext | undefined {
   if (input === undefined || input === null) return undefined;
   const parsed = PageContextSchema.safeParse(input);
-  if (!parsed.success) throw new BadRequestException('La pantalla enviada no es válida.');
+  if (!parsed.success) throw new BadRequestException(t('help.error.pageInvalid'));
   return parsed.data;
 }
 

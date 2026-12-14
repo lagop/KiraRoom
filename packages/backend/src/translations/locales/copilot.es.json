@@ -1,0 +1,16 @@
+{
+  "limit": {
+    "monthlyBudgetSpent": "Este mes el salón ya ha usado toda la IA del panel, que comparten el copiloto y el asistente de Ayuda. Vuelve a estar disponible el día 1. Si lo necesitas antes, escríbenos a info@kiraroom.com.",
+    "dailyQuestionsSpent": "Hoy el salón ya ha hecho las {cap} preguntas diarias del copiloto. Vuelve a estar disponible mañana.",
+    "tooFast": "Vas muy rápido: espera un minuto antes de la siguiente pregunta."
+  },
+  "error": {
+    "notInPlan": "El copiloto está disponible en el plan Pro o superior.",
+    "writeNotInPlan": "Tu plan actual no incluye acciones de escritura en el copiloto. Están en el plan Empresa."
+  },
+  "reply": {
+    "timedOut": "He tardado demasiado en responder y lo he dejado. Prueba otra vez o haz una pregunta más concreta.",
+    "failed": "Ahora mismo no puedo responder: el servicio de IA ha fallado. Prueba otra vez en un momento.",
+    "declined": "No puedo ayudarte con esa petición. Si es algo del salón, prueba a preguntarlo de otra forma."
+  }
+}

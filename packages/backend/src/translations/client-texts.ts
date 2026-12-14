@@ -35,6 +35,8 @@ import esSocial from "./locales/social.es.json";
 import esWidget from "./locales/widget.es.json";
 import esPublicsite from "./locales/publicsite.es.json";
 import esNotice from "./locales/notice.es.json";
+import esCopilot from "./locales/copilot.es.json";
+import esHelp from "./locales/help.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -126,6 +128,11 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // notice.es.json, under `notice.`: what the bell of the panel says, the
   // in-app notices themselves (their titles and their texts). These are
   // saved on the notice as written, in the language of the day it was sent.
+  // copilot.es.json, under `copilot.`: what the copilot answers with when no
+  // model wrote the answer (a limit, the plan, a failure). Its prompt and
+  // its tools stay in assistant/.
+  // help.es.json, under `help.`: the same for the Ayuda assistant and the
+  // help pages. The articles themselves stay in help/articles/.
   es: {
     ...esClient,
     owner: esOwner,
@@ -163,6 +170,8 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     widget: esWidget,
     publicsite: esPublicsite,
     notice: esNotice,
+    copilot: esCopilot,
+    help: esHelp,
   },
 };
 
