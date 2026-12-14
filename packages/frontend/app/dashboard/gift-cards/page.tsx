@@ -17,6 +17,8 @@ import apiClient from "@/lib/api";
 import { PlanGate } from "@/components/billing/PlanGate";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RichText, bold } from "@/components/rich-text";
+import { useTranslations } from "@/lib/use-translation";
 import {
   GIFT_CARD_MOVEMENT_LABEL,
   GIFT_CARD_STATUS_LABEL,
@@ -65,6 +67,7 @@ const errorText = (err: any) => err?.response?.data?.message ?? err?.message;
 
 export default function GiftCardsPage() {
   const { toast } = useToast();
+  const t = useTranslations();
   // The card about to be deactivated, confirmed in the panel's dialog.
   const [pendingDeactivate, setPendingDeactivate] = useState<GiftCardRow | null>(null);
   const [deactivating, setDeactivating] = useState(false);
@@ -93,8 +96,8 @@ export default function GiftCardsPage() {
       setTotal(data.total || 0);
     } catch (err: any) {
       toast({
-        title: "Error al cargar las tarjetas regalo",
-        description: errorText(err) ?? "Inténtalo de nuevo",
+        title: t("giftCards.load_error"),
+        description: errorText(err) ?? t("giftCards.try_again"),
         variant: "destructive",
       });
     } finally {
@@ -108,7 +111,7 @@ export default function GiftCardsPage() {
       setDetail(await apiClient.getGiftCard(id));
     } catch (err: any) {
       toast({
-        title: "No se pudo abrir la tarjeta regalo",
+        title: t("giftCards.open_error"),
         description: errorText(err),
         variant: "destructive",
       });
@@ -123,8 +126,8 @@ export default function GiftCardsPage() {
     const euros = parseFloat(form.get("initialAmount") as string);
     if (Number.isNaN(euros) || euros < 1) {
       toast({
-        title: "Importe no válido",
-        description: "Mínimo 1 €",
+        title: t("giftCards.invalid_amount"),
+        description: t("giftCards.min_amount"),
         variant: "destructive",
       });
       return;
@@ -144,13 +147,13 @@ export default function GiftCardsPage() {
       setCreateEmail("");
       await loadList();
       toast({
-        title: `Tarjeta regalo creada · ${created?.code ?? ""}`,
+        title: t("giftCards.created", { code: created?.code ?? "" }),
         description: createdEmailNote(created?.emailSent, recipientEmail),
         variant: created?.emailSent === false ? "destructive" : undefined,
       });
     } catch (err: any) {
       toast({
-        title: "No se pudo crear",
+        title: t("giftCards.create_error"),
         description: errorText(err),
         variant: "destructive",
       });
@@ -168,7 +171,7 @@ export default function GiftCardsPage() {
       setShowRedeem(true);
     } catch (err: any) {
       toast({
-        title: "Tarjeta regalo no encontrada",
+        title: t("giftCards.not_found"),
         description: errorText(err),
         variant: "destructive",
       });
@@ -191,12 +194,12 @@ export default function GiftCardsPage() {
       setSelected(null);
       await loadList();
       toast({
-        title: "Importe aplicado",
-        description: `Saldo restante: ${formatCents(after?.currentBalance ?? 0)}`,
+        title: t("giftCards.applied"),
+        description: t("giftCards.remaining_balance", { amount: formatCents(after?.currentBalance ?? 0) }),
       });
     } catch (err: any) {
       toast({
-        title: "No se pudo aplicar",
+        title: t("giftCards.apply_error"),
         description: errorText(err),
         variant: "destructive",
       });
@@ -210,10 +213,10 @@ export default function GiftCardsPage() {
     try {
       await apiClient.updateGiftCard(detail.id, { expiresAt: day });
       await Promise.all([openDetail(detail.id), loadList()]);
-      toast({ title: day ? `Válida hasta el ${formatDay(day)}` : "Sin fecha de caducidad" });
+      toast({ title: day ? t("giftCards.valid_until_day", { date: formatDay(day) }) : t("giftCards.no_expiry_date") });
     } catch (err: any) {
       toast({
-        title: "No se pudo cambiar la fecha",
+        title: t("giftCards.expiry_error"),
         description: errorText(err),
         variant: "destructive",
       });
@@ -229,7 +232,7 @@ export default function GiftCardsPage() {
       if (detail?.id === pendingDeactivate.id) await openDetail(detail.id);
     } catch (err: any) {
       toast({
-        title: "Error",
+        title: t("common.error"),
         description: errorText(err),
         variant: "destructive",
       });
@@ -247,10 +250,10 @@ export default function GiftCardsPage() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Gift className="w-6 h-6" /> Tarjetas regalo
+              <Gift className="w-6 h-6" /> {t("giftCards.title")}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Crea, busca y canjea tarjetas regalo. {giftCardsPlanNote()}
+              {t("giftCards.intro", { planNote: giftCardsPlanNote() })}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -259,14 +262,14 @@ export default function GiftCardsPage() {
               onClick={() => setShowRedeem(true)}
               className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-md border border-violet-300 hover:bg-violet-50"
             >
-              <Search className="w-4 h-4" /> Canjear
+              <Search className="w-4 h-4" /> {t("giftCards.redeem")}
             </button>
             <button
               type="button"
               onClick={() => setShowCreate(true)}
               className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-md bg-violet-700 text-white hover:bg-violet-800"
             >
-              <Plus className="w-4 h-4" /> Nueva tarjeta regalo
+              <Plus className="w-4 h-4" /> {t("giftCards.new_card")}
             </button>
           </div>
         </header>
@@ -276,13 +279,13 @@ export default function GiftCardsPage() {
             <table className="w-full min-w-[720px] text-sm">
               <thead className="border-b bg-gray-50 text-left">
                 <tr>
-                  <th className="px-3 py-2">Código</th>
-                  <th className="px-3 py-2">Destinatario</th>
-                  <th className="px-3 py-2 text-right">Saldo</th>
-                  <th className="px-3 py-2 text-right">Inicial</th>
-                  <th className="px-3 py-2">Válida hasta</th>
-                  <th className="px-3 py-2">Estado</th>
-                  <th className="px-3 py-2 text-right">Acciones</th>
+                  <th className="px-3 py-2">{t("giftCards.col_code")}</th>
+                  <th className="px-3 py-2">{t("giftCards.col_recipient")}</th>
+                  <th className="px-3 py-2 text-right">{t("giftCards.col_balance")}</th>
+                  <th className="px-3 py-2 text-right">{t("giftCards.col_initial")}</th>
+                  <th className="px-3 py-2">{t("giftCards.valid_until")}</th>
+                  <th className="px-3 py-2">{t("common.status")}</th>
+                  <th className="px-3 py-2 text-right">{t("giftCards.col_actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -290,14 +293,14 @@ export default function GiftCardsPage() {
                   <tr>
                     <td colSpan={7} className="px-3 py-8 text-center">
                       <Loader2 className="w-5 h-5 animate-spin inline mr-2" />
-                      Cargando…
+                      {t("giftCards.loading")}
                     </td>
                   </tr>
                 )}
                 {!loading && items.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
-                      Aún no has creado tarjetas regalo.
+                      {t("giftCards.empty")}
                     </td>
                   </tr>
                 )}
@@ -311,10 +314,10 @@ export default function GiftCardsPage() {
                             type="button"
                             onClick={() => {
                               navigator.clipboard.writeText(gc.code);
-                              toast({ title: "Código copiado" });
+                              toast({ title: t("giftCards.code_copied") });
                             }}
                             className="inline-flex items-center gap-1 hover:underline"
-                            title="Copiar"
+                            title={t("giftCards.copy")}
                           >
                             <Copy className="w-3 h-3" /> {gc.code}
                           </button>
@@ -350,7 +353,7 @@ export default function GiftCardsPage() {
                               onClick={() => openDetail(gc.id)}
                               className="inline-flex items-center gap-1 text-xs text-violet-700 hover:underline"
                             >
-                              <Eye className="w-3 h-3" /> Ver
+                              <Eye className="w-3 h-3" /> {t("giftCards.view")}
                             </button>
                             {canDeactivate(status) && (
                               <button
@@ -358,7 +361,7 @@ export default function GiftCardsPage() {
                                 onClick={() => setPendingDeactivate(gc)}
                                 className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"
                               >
-                                <Power className="w-3 h-3" /> Desactivar
+                                <Power className="w-3 h-3" /> {t("giftCards.deactivate")}
                               </button>
                             )}
                           </div>
@@ -371,7 +374,7 @@ export default function GiftCardsPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs text-muted-foreground border-t">
             <span>
-              {total} {total === 1 ? "tarjeta regalo" : "tarjetas regalo"}
+              {t(total === 1 ? "giftCards.count_one" : "giftCards.count_other", { count: total })}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -379,19 +382,19 @@ export default function GiftCardsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="px-2 py-1 rounded border disabled:opacity-50"
-                aria-label="Página anterior"
+                aria-label={t("giftCards.previous_page")}
               >
                 ←
               </button>
               <span>
-                Página {page} / {totalPages}
+                {t("giftCards.page_of", { page, totalPages })}
               </span>
               <button
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 className="px-2 py-1 rounded border disabled:opacity-50"
-                aria-label="Página siguiente"
+                aria-label={t("giftCards.next_page")}
               >
                 →
               </button>
@@ -401,12 +404,12 @@ export default function GiftCardsPage() {
 
         {/* Create modal */}
         {showCreate && (
-          <Modal title="Nueva tarjeta regalo" onClose={() => setShowCreate(false)}>
+          <Modal title={t("giftCards.new_card")} onClose={() => setShowCreate(false)}>
             <form onSubmit={handleCreate} className="space-y-3">
-              <Field label="Importe (€)" name="initialAmount" type="number" min="1" max="10000" step="0.01" required />
-              <Field label="Nombre de quien la recibe" name="recipientName" maxLength={120} />
+              <Field label={t("giftCards.amount_label")} name="initialAmount" type="number" min="1" max="10000" step="0.01" required />
+              <Field label={t("giftCards.recipient_name_label")} name="recipientName" maxLength={120} />
               <Field
-                label="Email de quien la recibe"
+                label={t("giftCards.recipient_email_label")}
                 name="recipientEmail"
                 type="email"
                 value={createEmail}
@@ -414,11 +417,11 @@ export default function GiftCardsPage() {
               />
               <label className={`flex items-center gap-2 text-sm ${createEmail.trim() ? "" : "opacity-50"}`}>
                 <input type="checkbox" name="sendEmail" defaultChecked disabled={!createEmail.trim()} />
-                Enviar la tarjeta por email
+                {t("giftCards.send_by_email")}
               </label>
-              <Field label="Mensaje" name="message" textarea maxLength={500} />
+              <Field label={t("giftCards.message")} name="message" textarea maxLength={500} />
               <Field
-                label="Válida hasta"
+                label={t("giftCards.valid_until")}
                 name="expiresAt"
                 type="date"
                 min={todayDay()}
@@ -426,7 +429,7 @@ export default function GiftCardsPage() {
                 required
               />
               <p className="text-xs text-muted-foreground -mt-2">
-                Por defecto, 2 años desde hoy. Puedes cambiarla. La tarjeta funciona todo ese día.
+                {t("giftCards.expiry_hint")}
               </p>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -434,13 +437,13 @@ export default function GiftCardsPage() {
                   onClick={() => setShowCreate(false)}
                   className="px-3 py-2 text-sm rounded border"
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-3 py-2 text-sm rounded bg-violet-700 text-white hover:bg-violet-800"
                 >
-                  Crear
+                  {t("common.create")}
                 </button>
               </div>
             </form>
@@ -449,22 +452,22 @@ export default function GiftCardsPage() {
 
         {/* Redeem / lookup modal */}
         {showRedeem && !selected && (
-          <Modal title="Canjear tarjeta regalo" onClose={() => setShowRedeem(false)}>
+          <Modal title={t("giftCards.redeem_title")} onClose={() => setShowRedeem(false)}>
             <form onSubmit={handleLookup} className="space-y-3">
-              <Field label="Código" name="code" required placeholder="ej. A1B2C3D4E5F6" />
+              <Field label={t("giftCards.col_code")} name="code" required placeholder={t("giftCards.code_placeholder")} />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowRedeem(false)}
                   className="px-3 py-2 text-sm rounded border"
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-3 py-2 text-sm rounded bg-violet-700 text-white hover:bg-violet-800"
                 >
-                  Buscar
+                  {t("common.search")}
                 </button>
               </div>
             </form>
@@ -473,7 +476,7 @@ export default function GiftCardsPage() {
 
         {showRedeem && selected && (
           <Modal
-            title={`Aplicar saldo · ${selected.code}`}
+            title={t("giftCards.apply_title", { code: selected.code })}
             onClose={() => {
               setShowRedeem(false);
               setSelected(null);
@@ -482,17 +485,20 @@ export default function GiftCardsPage() {
             <form onSubmit={confirmRedeem} className="space-y-3">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
-                  Saldo disponible: <strong>{formatCents(selected.currentBalance)}</strong>
+                  <RichText
+                    text={t("giftCards.available_balance", { amount: formatCents(selected.currentBalance) })}
+                    marks={bold}
+                  />
                 </span>
                 <StatusBadge status={giftCardStatusOf(selected)} />
               </div>
               {selected.expiresOn && (
                 <p className="text-xs text-muted-foreground">
-                  Válida hasta el {formatDay(selected.expiresOn)}
+                  {t("giftCards.valid_until_day", { date: formatDay(selected.expiresOn) })}
                 </p>
               )}
               <Field
-                label="Importe a aplicar (€)"
+                label={t("giftCards.apply_amount_label")}
                 name="amount"
                 type="number"
                 min="0.01"
@@ -500,7 +506,7 @@ export default function GiftCardsPage() {
                 step="0.01"
                 required
               />
-              <Field label="Nota (opcional)" name="note" maxLength={500} />
+              <Field label={t("giftCards.note_optional")} name="note" maxLength={500} />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -510,14 +516,14 @@ export default function GiftCardsPage() {
                   }}
                   className="px-3 py-2 text-sm rounded border"
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={giftCardStatusOf(selected) !== "active"}
                   className="px-3 py-2 text-sm rounded bg-violet-700 text-white hover:bg-violet-800 disabled:opacity-50"
                 >
-                  Aplicar
+                  {t("giftCards.apply")}
                 </button>
               </div>
             </form>
@@ -527,29 +533,35 @@ export default function GiftCardsPage() {
         {/* Detail: the card and its movements */}
         {(detail || detailLoading) && (
           <Modal
-            title={detail ? `Tarjeta regalo · ${detail.code}` : "Tarjeta regalo"}
+            title={detail ? t("giftCards.detail_title", { code: detail.code }) : t("giftCards.detail_title_loading")}
             onClose={() => setDetail(null)}
             wide
           >
             {!detail ? (
               <div className="py-8 text-center">
                 <Loader2 className="w-5 h-5 animate-spin inline mr-2" />
-                Cargando…
+                {t("giftCards.loading")}
               </div>
             ) : (
               <div className="space-y-4">
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                  <dt className="text-muted-foreground">Estado</dt>
+                  <dt className="text-muted-foreground">{t("common.status")}</dt>
                   <dd>
                     <StatusBadge status={giftCardStatusOf(detail)} />
                   </dd>
-                  <dt className="text-muted-foreground">Saldo</dt>
+                  <dt className="text-muted-foreground">{t("giftCards.col_balance")}</dt>
                   <dd>
-                    <strong>{formatCents(detail.currentBalance)}</strong> de {formatCents(detail.initialAmount)}
+                    <RichText
+                      text={t("giftCards.balance_of", {
+                        amount: formatCents(detail.currentBalance),
+                        initial: formatCents(detail.initialAmount),
+                      })}
+                      marks={bold}
+                    />
                   </dd>
-                  <dt className="text-muted-foreground">Válida hasta</dt>
-                  <dd>{detail.expiresOn ? formatDay(detail.expiresOn) : "Sin caducidad"}</dd>
-                  <dt className="text-muted-foreground">Para</dt>
+                  <dt className="text-muted-foreground">{t("giftCards.valid_until")}</dt>
+                  <dd>{detail.expiresOn ? formatDay(detail.expiresOn) : t("giftCards.no_expiry")}</dd>
+                  <dt className="text-muted-foreground">{t("giftCards.for")}</dt>
                   <dd className="break-words">
                     {detail.recipientName || "—"}
                     {detail.recipientEmail && (
@@ -558,7 +570,7 @@ export default function GiftCardsPage() {
                   </dd>
                   {detail.message && (
                     <>
-                      <dt className="text-muted-foreground">Mensaje</dt>
+                      <dt className="text-muted-foreground">{t("giftCards.message")}</dt>
                       <dd className="whitespace-pre-line break-words">{detail.message}</dd>
                     </>
                   )}
@@ -570,57 +582,57 @@ export default function GiftCardsPage() {
                   className="flex flex-wrap items-end gap-2"
                 >
                   <Field
-                    label="Cambiar la fecha de caducidad"
+                    label={t("giftCards.change_expiry")}
                     name="expiresAt"
                     type="date"
                     min={todayDay()}
                     defaultValue={detail.expiresOn ?? ""}
                   />
                   <button type="submit" className="px-3 py-1.5 text-sm rounded border hover:bg-gray-50">
-                    Guardar fecha
+                    {t("giftCards.save_date")}
                   </button>
                 </form>
 
                 <div>
-                  <h3 className="font-medium text-sm mb-2">Movimientos</h3>
+                  <h3 className="font-medium text-sm mb-2">{t("giftCards.movements")}</h3>
                   <div className="overflow-x-auto rounded border">
                     <table className="w-full min-w-[560px] text-sm">
                       <thead className="bg-gray-50 text-left border-b">
                         <tr>
-                          <th className="px-3 py-2">Fecha</th>
-                          <th className="px-3 py-2">Tipo</th>
-                          <th className="px-3 py-2 text-right">Importe</th>
-                          <th className="px-3 py-2 text-right">Saldo</th>
-                          <th className="px-3 py-2">Quién</th>
-                          <th className="px-3 py-2">Nota</th>
+                          <th className="px-3 py-2">{t("common.date")}</th>
+                          <th className="px-3 py-2">{t("giftCards.col_type")}</th>
+                          <th className="px-3 py-2 text-right">{t("common.amount")}</th>
+                          <th className="px-3 py-2 text-right">{t("giftCards.col_balance")}</th>
+                          <th className="px-3 py-2">{t("giftCards.col_who")}</th>
+                          <th className="px-3 py-2">{t("giftCards.col_note")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {detail.transactions.length === 0 && (
                           <tr>
                             <td colSpan={6} className="px-3 py-4 text-center text-muted-foreground">
-                              Sin movimientos.
+                              {t("giftCards.no_movements")}
                             </td>
                           </tr>
                         )}
-                        {detail.transactions.map((t) => (
-                          <tr key={t.id} className="border-b last:border-b-0">
+                        {detail.transactions.map((tx) => (
+                          <tr key={tx.id} className="border-b last:border-b-0">
                             <td className="px-3 py-2 whitespace-nowrap text-xs">
-                              {new Date(t.createdAt).toLocaleString("es-ES", {
+                              {new Date(tx.createdAt).toLocaleString("es-ES", {
                                 dateStyle: "short",
                                 timeStyle: "short",
                               })}
                             </td>
-                            <td className="px-3 py-2">{GIFT_CARD_MOVEMENT_LABEL[t.type] ?? t.type}</td>
+                            <td className="px-3 py-2">{GIFT_CARD_MOVEMENT_LABEL[tx.type] ?? tx.type}</td>
                             <td className="px-3 py-2 text-right whitespace-nowrap">
-                              {t.type === "applied" ? "−" : "+"}
-                              {formatCents(t.amount)}
+                              {tx.type === "applied" ? "−" : "+"}
+                              {formatCents(tx.amount)}
                             </td>
                             <td className="px-3 py-2 text-right whitespace-nowrap">
-                              {t.balanceAfter === null ? "—" : formatCents(t.balanceAfter)}
+                              {tx.balanceAfter === null ? "—" : formatCents(tx.balanceAfter)}
                             </td>
-                            <td className="px-3 py-2">{t.createdByName ?? "—"}</td>
-                            <td className="px-3 py-2 text-xs text-muted-foreground break-words">{t.note ?? ""}</td>
+                            <td className="px-3 py-2">{tx.createdByName ?? "—"}</td>
+                            <td className="px-3 py-2 text-xs text-muted-foreground break-words">{tx.note ?? ""}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -635,7 +647,7 @@ export default function GiftCardsPage() {
                       onClick={() => setPendingDeactivate(detail)}
                       className="inline-flex items-center gap-1 text-sm text-red-600 hover:underline"
                     >
-                      <Power className="w-4 h-4" /> Desactivar
+                      <Power className="w-4 h-4" /> {t("giftCards.deactivate")}
                     </button>
                   </div>
                 )}
@@ -646,12 +658,12 @@ export default function GiftCardsPage() {
 
         <ConfirmDialog
           open={!!pendingDeactivate}
-          title={`¿Desactivar la tarjeta regalo ${pendingDeactivate?.code ?? ""}?`}
+          title={t("giftCards.deactivate_title", { code: pendingDeactivate?.code ?? "" })}
           description={
             pendingDeactivate &&
-            `Ya no se podrá canjear el saldo que le queda (${formatCents(pendingDeactivate.currentBalance)}).`
+            t("giftCards.deactivate_description", { amount: formatCents(pendingDeactivate.currentBalance) })
           }
-          confirmLabel="Desactivar tarjeta regalo"
+          confirmLabel={t("giftCards.deactivate_cta")}
           destructive
           loading={deactivating}
           onCancel={() => setPendingDeactivate(null)}
@@ -696,6 +708,7 @@ function Modal({
   children: React.ReactNode;
   wide?: boolean;
 }) {
+  const t = useTranslations();
   return (
     <div
       className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
@@ -713,7 +726,7 @@ function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t("common.close")}
             className="text-muted-foreground hover:text-foreground"
           >
             ✕

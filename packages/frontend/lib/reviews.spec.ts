@@ -121,7 +121,13 @@ check(
   "the panel shows the WhatsApp channel with the submit button",
   panel.includes("whatsappChannelView(settings.channels.whatsapp)") && panel.includes("submitReviewWhatsAppTemplate"),
 );
-check("the panel says the Place ID wins", panel.includes("se usa el Place ID"));
+// The panel reads the sentence from the catalogue (messages/es.json).
+const esCatalogue = JSON.parse(fs.readFileSync(path.join(ROOT, "messages/es.json"), "utf8"));
+check(
+  "the panel says the Place ID wins",
+  panel.includes('t("reviews.google_description")') &&
+    String(esCatalogue.reviews?.google_description).includes("se usa el Place ID"),
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
