@@ -83,8 +83,8 @@ export const ProfessionalColumn: React.FC<ProfessionalColumnProps> = ({
   // Time off and salon closures, labelled. Shaded like the time outside a shift,
   // and as click-through: the server decides (an owner may confirm a walk-in).
   const away = useMemo(
-    () => timeOffBands(localDay(date), professional.id, timeOff ?? [], hours),
-    [date, professional.id, timeOff, hours],
+    () => timeOffBands(localDay(date), professional.id, timeOff ?? [], hours, t),
+    [date, professional.id, timeOff, hours, t],
   );
 
   const { setNodeRef } = useDroppable({

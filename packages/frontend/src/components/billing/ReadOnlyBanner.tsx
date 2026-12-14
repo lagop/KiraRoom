@@ -23,7 +23,7 @@ export function ReadOnlyBanner() {
   // cannot use.
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => setRole(getCurrentUser()?.role ?? null), []);
-  const notice = readOnlyNotice({ ...ctx, canManageBilling: canManageBilling(role) });
+  const notice = readOnlyNotice({ ...ctx, canManageBilling: canManageBilling(role) }, t);
   if (role === undefined || !notice) return null;
 
   return (

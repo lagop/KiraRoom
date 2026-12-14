@@ -50,7 +50,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
 
   const status = access?.status ?? "none";
   if (status === "owner") {
-    return <p className="text-xs text-gray-500 mt-3">{panelAccessText(access)}</p>;
+    return <p className="text-xs text-gray-500 mt-3">{panelAccessText(access, t)}</p>;
   }
 
   const close = () => {
@@ -61,7 +61,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
   };
 
   const grant = async () => {
-    const problem = passwordProblem(password, confirm);
+    const problem = passwordProblem(password, confirm, t);
     if (problem) {
       setError(problem);
       return;
@@ -71,7 +71,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
     try {
       const out = await apiClient.grantProfessionalAccess(professionalId, password);
       const loginUrl = typeof window !== "undefined" ? `${window.location.origin}/login` : "/login";
-      setInstructions(accessInstructions(out.email, loginUrl));
+      setInstructions(accessInstructions(out.email, loginUrl, t));
       setAccess({ status: "active", email: out.email, lastLoginAt: access?.status === "active" ? access.lastLoginAt : null });
       close();
       onChanged?.();
@@ -100,7 +100,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
   return (
     <div className="mt-3 pt-3 border-t border-gray-100 text-sm">
       <p className="font-medium text-gray-700">{t("panelAccess.title")}</p>
-      <p className="text-xs text-gray-500">{panelAccessText(access)}</p>
+      <p className="text-xs text-gray-500">{panelAccessText(access, t)}</p>
       {status === "active" && <MemberSessions professionalId={professionalId} name={name} />}
 
       {instructions && (

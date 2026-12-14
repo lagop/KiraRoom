@@ -10,6 +10,7 @@
  */
 import { isFeatureEnabledForPlan, normalizePlan, type FeatureKey, type PlanId } from "../src/lib/plans";
 import type { SubscriptionContext } from "./api";
+import { translatorFor, type Translate } from "./translate";
 import { inTrialGrace, trialAccessUntil } from "@kira/shared";
 
 export interface PlanContextView {
@@ -79,7 +80,12 @@ export function featureEnabled(
  * feature it lacks is an Empresa one: "Disponible durante tu prueba Pro"
  * said the opposite of the truth (B13).
  */
-export function upgradeHeadline(requiredPlanLabel: string, inTrial: boolean, requiredPlan: PlanId): string {
-  if (inTrial && requiredPlan === "pro") return "Disponible durante tu prueba Pro";
-  return `Disponible en el plan ${requiredPlanLabel}`;
+export function upgradeHeadline(
+  requiredPlanLabel: string,
+  inTrial: boolean,
+  requiredPlan: PlanId,
+  t: Translate = translatorFor("es"),
+): string {
+  if (inTrial && requiredPlan === "pro") return t("planContext.trialHeadline");
+  return t("planContext.planHeadline", { plan: requiredPlanLabel });
 }

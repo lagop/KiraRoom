@@ -110,13 +110,9 @@ for (const { text } of sources) {
   for (const m of text.matchAll(new RegExp(`["']((?:${GROUPS.join("|")})\\.[\\w.]+)["']`, "g"))) used.add(m[1]);
 }
 check("the screens ask for sentences", used.size > 300, true);
-// Asked for by ServiceTimeline before this move and never in the catalogue
-// (the screen shows the key): not a text of this move, left for a fix.
-const KNOWN_MISSING = ["appointments.service_timeline", "appointments.drag_to_reorder_click_to_edit"];
-const asked = [...used].filter((k) => !KNOWN_MISSING.includes(k));
+const asked = [...used];
 check("every sentence a screen asks for is in the Spanish catalogue", asked.filter((k) => !(k in esAll)), []);
 check("every sentence a screen asks for is in the English catalogue", asked.filter((k) => !(k in enAll)), []);
-check("the known missing keys are still missing", KNOWN_MISSING.filter((k) => k in esAll), []);
 check("English has the same moved sentences", Object.keys(enMoved).sort(), Object.keys(esMoved).sort());
 check("every moved sentence is used by a screen", moved.filter((k) => !used.has(k)), []);
 

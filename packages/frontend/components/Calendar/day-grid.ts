@@ -11,7 +11,10 @@
  * midnight it stands for, and moved with calendar arithmetic.
  */
 import { addDays, format } from "date-fns";
-import { TIME_OFF_KIND_LABELS, calendarLabel, statusOf, type TimeOff } from "../../lib/time-off";
+import { calendarLabel, statusOf, timeOffKindLabels, type TimeOff } from "../../lib/time-off";
+import { translatorFor, type Translate } from "../../lib/translate";
+
+const es = translatorFor("es");
 import { salonWindowsOn } from "../../lib/salon-hours";
 
 /** 15 minutes of grid. */
@@ -240,6 +243,7 @@ export function timeOffBands(
   professionalId: string,
   blocks: ReadonlyArray<CalendarTimeOff>,
   range: HoursRange,
+  t: Translate = es,
 ): TimeOffBand[] {
   const top = range.startHour * 60;
   const bottom = range.endHour * 60;
@@ -256,10 +260,10 @@ export function timeOffBands(
     const end = Math.min(bottom, to);
     if (end <= start) continue;
     if (status === "pending") {
-      bands.push({ start, end, label: `Pendiente · ${TIME_OFF_KIND_LABELS[b.kind] ?? "Ausencia"}`, salon: false, pending: true });
+      bands.push({ start, end, label: t("calendarTimeOff.pending", { kind: timeOffKindLabels(t)[b.kind] ?? t("calendarTimeOff.absence") }), salon: false, pending: true });
       continue;
     }
-    bands.push({ start, end, label: calendarLabel(b), salon: b.professionalId === null });
+    bands.push({ start, end, label: calendarLabel(b, t), salon: b.professionalId === null });
   }
   // The salon's first, so its label is the one on top when they overlap;
   // pending requests last, under what does block.
@@ -302,6 +306,7 @@ export function agendaAbsences(
   day: string,
   professionalId: string,
   blocks: ReadonlyArray<CalendarTimeOff>,
+  t: Translate = es,
 ): AgendaAbsence[] {
   return blocks
     .filter((b) => statusOf(b) !== "rejected" && b.startDate <= day && day <= b.endDate)
@@ -310,7 +315,7 @@ export function agendaAbsences(
       const pending = statusOf(b) === "pending";
       const hours = !!b.startTime && !!b.endTime;
       return {
-        label: pending ? (TIME_OFF_KIND_LABELS[b.kind] ?? "Ausencia") : calendarLabel(b),
+        label: pending ? (timeOffKindLabels(t)[b.kind] ?? t("calendarTimeOff.absence")) : calendarLabel(b, t),
         startTime: hours ? (b.startTime as string) : null,
         endTime: hours ? (b.endTime as string) : null,
         pending,

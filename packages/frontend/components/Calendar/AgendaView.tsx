@@ -151,7 +151,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     ? t("appointments.calendarView.dayOff")
                     : countText(items.filter((a) => holdsSlot(a.status)).length)}
                 </p>
-                {agendaAbsences(day, pro.id, timeOff ?? []).map((a, i) => {
+                {agendaAbsences(day, pro.id, timeOff ?? [], t).map((a, i) => {
                   const text = a.startTime
                     ? t("appointments.calendarView.awayHours", { label: a.label, from: a.startTime, to: a.endTime })
                     : t("appointments.calendarView.awayAllDay", { label: a.label });
