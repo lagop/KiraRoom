@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, Bug } from "lucide-react";
 import apiClient from "@/lib/api";
 import { HelpArticleSummary, HelpIndex, plansLabel } from "@/lib/help";
 import { SupportChat } from "./support-chat";
 import { BugReportModal } from "../components/bug-report-modal";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 
 function ArticleLink({ a }: { a: HelpArticleSummary }) {
   const plans = plansLabel(a.plans);
@@ -23,6 +25,10 @@ function ArticleLink({ a }: { a: HelpArticleSummary }) {
 
 /** Ayuda: the help articles by topic, their search and the support assistant. */
 export default function HelpPage() {
+  const t = useTranslations();
+  // useTranslations() gives a new t on every render: the load below reads it from here.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [index, setIndex] = useState<HelpIndex | null>(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
@@ -33,7 +39,7 @@ export default function HelpPage() {
     apiClient
       .getHelpArticles()
       .then(setIndex)
-      .catch(() => setError("No se han podido cargar los artículos de ayuda. Recarga la página."));
+      .catch(() => setError(tRef.current("helpCenter.loadError")));
   }, []);
 
   useEffect(() => {
@@ -65,33 +71,33 @@ export default function HelpPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Ayuda</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t("helpCenter.title")}</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Cómo se hace cada cosa en KiraRoom, paso a paso. Busca tu duda, pregunta al asistente o escríbenos.
+          {t("helpCenter.intro")}
         </p>
       </div>
 
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <label htmlFor="help-search" className="sr-only">
-          Buscar en la ayuda
+          {t("helpCenter.searchLabel")}
         </label>
         <input
           id="help-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Busca en la ayuda: recordatorios, cierre de caja, factura rectificativa…"
+          placeholder={t("helpCenter.searchPlaceholder")}
           className="w-full rounded-xl border border-gray-300 py-3 pl-10 pr-3 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
         />
       </div>
 
       {results && (
         <section className="rounded-xl border border-gray-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-gray-900">Resultados</h2>
+          <h2 className="text-sm font-semibold text-gray-900">{t("helpCenter.results")}</h2>
           {results.length === 0 ? (
             <p className="mt-2 text-sm text-gray-600">
-              Ningún artículo coincide. Prueba con otras palabras o pregunta al asistente.
+              {t("helpCenter.noResults")}
             </p>
           ) : (
             <ul className="mt-2 space-y-1">
@@ -123,13 +129,19 @@ export default function HelpPage() {
 
       <section className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">¿Algo no funciona?</h2>
+          <h2 className="text-base font-semibold text-gray-900">{t("helpCenter.bugTitle")}</h2>
           <p className="text-sm text-gray-600">
-            Cuéntanoslo con el formulario de errores: llega directamente al equipo de KiraRoom. También puedes escribir a{" "}
-            <a href="mailto:info@kiraroom.com" className="font-medium text-violet-700 underline">
-              info@kiraroom.com
-            </a>
-            .
+            <RichText
+              text={t("helpCenter.bugText")}
+              params={{ email: "info@kiraroom.com" }}
+              marks={{
+                a: (c) => (
+                  <a href="mailto:info@kiraroom.com" className="font-medium text-violet-700 underline">
+                    {c}
+                  </a>
+                ),
+              }}
+            />
           </p>
         </div>
         <button
@@ -137,7 +149,7 @@ export default function HelpPage() {
           onClick={() => setShowBugReport(true)}
           className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
-          <Bug className="h-4 w-4" /> Reportar un error
+          <Bug className="h-4 w-4" /> {t("helpCenter.bugButton")}
         </button>
       </section>
       <BugReportModal open={showBugReport} onClose={() => setShowBugReport(false)} />

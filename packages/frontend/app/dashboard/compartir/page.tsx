@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Copy,
@@ -33,6 +33,8 @@ import {
 import { downloadQrPng, downloadQrSvg, saveBlob, socialImage } from "@/lib/share-download";
 import { BookingQr as Qr } from "@/components/share/BookingQr";
 import { TestBookingExplainer, TestBookingForm } from "../_components/onboarding/TestBookingForm";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 
 type Named = { id: string; label: string };
 
@@ -42,6 +44,10 @@ const btn =
 const primary = "inline-flex items-center gap-2 rounded-lg bg-violet-700 px-3 py-2 text-sm font-medium text-white hover:bg-violet-800";
 
 export default function SharePage() {
+  const t = useTranslations();
+  // useTranslations() gives a new t on every render: the load below reads it from here.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [info, setInfo] = useState<ShareInfo | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -56,7 +62,7 @@ export default function SharePage() {
     apiClient
       .getShareInfo()
       .then(setInfo)
-      .catch(() => setError("No se ha podido cargar la dirección de tu página. Recarga para intentarlo de nuevo."));
+      .catch(() => setError(tRef.current("sharePage.loadError")));
     apiClient
       .getProfessionals()
       .then((list: any[]) =>
@@ -101,7 +107,7 @@ export default function SharePage() {
   const message = useMemo(() => (info ? shareMessage(info.name, info.url) : ""), [info]);
 
   if (error) return <p className="text-sm text-red-700">{error}</p>;
-  if (!info) return <p className="text-sm text-gray-500">Cargando…</p>;
+  if (!info) return <p className="text-sm text-gray-500">{t("sharePage.loading")}</p>;
 
   // The link or the QR taken from here: the checklist's "Publica tu widget
   // o QR" is done (it only counted website widgets, which a salon without
@@ -117,7 +123,7 @@ export default function SharePage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copia la dirección:", info.url);
+      window.prompt(t("sharePage.copyPrompt"), info.url);
     }
   };
 
@@ -153,16 +159,15 @@ export default function SharePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Comparte tu página</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t("sharePage.title")}</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Tu página de reservas, su código QR y material listo para imprimir o compartir. Tus clientas reservan
-          desde el móvil a cualquier hora.
+          {t("sharePage.intro")}
         </p>
       </div>
 
       {/* 1. The link */}
       <section className={card}>
-        <h2 className="text-base font-semibold text-gray-900">Tu página de reservas</h2>
+        <h2 className="text-base font-semibold text-gray-900">{t("sharePage.linkTitle")}</h2>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <input
             readOnly
@@ -173,10 +178,10 @@ export default function SharePage() {
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={copy} className={primary}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copied ? "Copiada" : "Copiar"}
+              {copied ? t("sharePage.copied") : t("sharePage.copy")}
             </button>
             <a href={info.url} target="_blank" rel="noreferrer" className={btn}>
-              <ExternalLink className="h-4 w-4" /> Abrir
+              <ExternalLink className="h-4 w-4" /> {t("sharePage.open")}
             </a>
           </div>
         </div>
@@ -188,19 +193,19 @@ export default function SharePage() {
             onClick={() => shared("link_share")}
             className={btn}
           >
-            <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
+            <MessageCircle className="h-4 w-4" /> {t("sharePage.sendWhatsapp")}
           </a>
           <a href={emailShareUrl(info.name, info.url)} className={btn}>
-            <Mail className="h-4 w-4" /> Enviar por email
+            <Mail className="h-4 w-4" /> {t("sharePage.sendEmail")}
           </a>
           {canShare && (
             <button type="button" onClick={nativeShare} className={btn}>
-              <Share2 className="h-4 w-4" /> Compartir…
+              <Share2 className="h-4 w-4" /> {t("sharePage.share")}
             </button>
           )}
         </div>
         <p className="mt-3 text-xs text-gray-500">
-          Pon este enlace en tu perfil de Instagram, en tu ficha de Google y en tu estado de WhatsApp.
+          {t("sharePage.linkTip")}
         </p>
       </section>
 
@@ -210,14 +215,14 @@ export default function SharePage() {
         <section className={card}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">Hacer una reserva de prueba</h2>
+              <h2 className="text-base font-semibold text-gray-900">{t("sharePage.testBooking")}</h2>
               <p className="mt-1 text-sm text-gray-600">
                 <TestBookingExplainer />
               </p>
             </div>
             {!testOpen && (
               <button type="button" className={`${btn} shrink-0`} onClick={() => setTestOpen(true)}>
-                <UserPlus className="h-4 w-4" /> Hacer una reserva de prueba
+                <UserPlus className="h-4 w-4" /> {t("sharePage.testBooking")}
               </button>
             )}
           </div>
@@ -232,8 +237,8 @@ export default function SharePage() {
       <div className="grid gap-6 md:grid-cols-2">
         {/* 2. The QR code */}
         <section className={card}>
-          <h2 className="text-base font-semibold text-gray-900">Código QR</h2>
-          <p className="mt-1 text-sm text-gray-600">Abre tu página al escanearlo con la cámara del móvil.</p>
+          <h2 className="text-base font-semibold text-gray-900">{t("sharePage.qrTitle")}</h2>
+          <p className="mt-1 text-sm text-gray-600">{t("sharePage.qrHint")}</p>
           <div className="mt-4 flex items-center gap-4">
             <Qr url={qrTargetUrl(info.url)} className="h-36 w-36 shrink-0 [&>svg]:h-full [&>svg]:w-full" />
             <div className="flex flex-col gap-2">
@@ -241,27 +246,27 @@ export default function SharePage() {
                 shared("qr_download");
                 downloadQrPng(qrTargetUrl(info.url), shareFileName(info.slug, "qr", "png"));
               }}>
-                <Download className="h-4 w-4" /> Descargar PNG
+                <Download className="h-4 w-4" /> {t("sharePage.downloadPng")}
               </button>
               <button type="button" className={btn} onClick={() => {
                 shared("qr_download");
                 downloadQrSvg(qrTargetUrl(info.url), shareFileName(info.slug, "qr", "svg"));
               }}>
-                <Download className="h-4 w-4" /> Descargar SVG
+                <Download className="h-4 w-4" /> {t("sharePage.downloadSvg")}
               </button>
-              <p className="text-xs text-gray-500">El SVG es para imprenta: se amplía sin perder calidad.</p>
+              <p className="text-xs text-gray-500">{t("sharePage.svgHint")}</p>
             </div>
           </div>
         </section>
 
         {/* 4. Image for social media */}
         <section className={card}>
-          <h2 className="text-base font-semibold text-gray-900">Imagen para redes</h2>
-          <p className="mt-1 text-sm text-gray-600">Para tu estado de WhatsApp, Instagram o una publicación.</p>
+          <h2 className="text-base font-semibold text-gray-900">{t("sharePage.socialTitle")}</h2>
+          <p className="mt-1 text-sm text-gray-600">{t("sharePage.socialHint")}</p>
           <div className="mt-4 flex items-center gap-4">
             {social ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={social.href} alt={`Imagen para redes de ${info.name}`} className="h-36 w-36 shrink-0 rounded-lg border border-gray-200" />
+              <img src={social.href} alt={t("sharePage.socialAlt", { name: info.name })} className="h-36 w-36 shrink-0 rounded-lg border border-gray-200" />
             ) : (
               <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-400">
                 <ImageIcon className="h-6 w-6" />
@@ -273,11 +278,11 @@ export default function SharePage() {
                 shared("link_share");
                 saveBlob(social.blob, shareFileName(info.slug, "redes", "png"));
               }}>
-                <Download className="h-4 w-4" /> Descargar imagen
+                <Download className="h-4 w-4" /> {t("sharePage.downloadImage")}
               </button>
               {canShare && (
                 <button type="button" className={btn} disabled={!social} onClick={shareSocial}>
-                  <Share2 className="h-4 w-4" /> Compartir imagen
+                  <Share2 className="h-4 w-4" /> {t("sharePage.shareImage")}
                 </button>
               )}
             </div>
@@ -287,9 +292,9 @@ export default function SharePage() {
 
       {/* 3. Printables */}
       <section className={card}>
-        <h2 className="text-base font-semibold text-gray-900">Para imprimir</h2>
+        <h2 className="text-base font-semibold text-gray-900">{t("sharePage.printTitle")}</h2>
         <p className="mt-1 text-sm text-gray-600">
-          Se abre una página lista para imprimir. Desde ahí también puedes guardarla en PDF y llevarla a la imprenta.
+          {t("sharePage.printHint")}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PRINT_FORMATS.map((f) => (
@@ -306,19 +311,18 @@ export default function SharePage() {
       {/* 5. Per professional and per service */}
       {(professionals.length > 0 || services.length > 0) && (
         <section className={card}>
-          <h2 className="text-base font-semibold text-gray-900">QR de cada profesional y de cada servicio</h2>
+          <h2 className="text-base font-semibold text-gray-900">{t("sharePage.perItemTitle")}</h2>
           <p className="mt-1 text-sm text-gray-600">
-            Abren tu página con la profesional o el servicio ya elegidos. Para el puesto de cada profesional o junto a un
-            servicio destacado.
+            {t("sharePage.perItemHint")}
           </p>
           <div className="mt-4 grid gap-6 md:grid-cols-2">
             {[
-              { title: "Profesionales", items: professionals, key: "professionalId" as const, print: "profesional" as const },
-              { title: "Servicios", items: services, key: "serviceId" as const, print: "servicio" as const },
+              { title: t("sharePage.professionals"), items: professionals, key: "professionalId" as const, print: "profesional" as const },
+              { title: t("sharePage.services"), items: services, key: "serviceId" as const, print: "servicio" as const },
             ]
               .filter((g) => g.items.length > 0)
               .map((g) => (
-                <div key={g.title}>
+                <div key={g.key}>
                   <h3 className="text-sm font-semibold text-gray-700">{g.title}</h3>
                   <ul className="mt-2 divide-y divide-gray-100">
                     {g.items.map((it) => {
@@ -340,10 +344,10 @@ export default function SharePage() {
                               PNG
                             </button>
                             <a className="text-violet-700 hover:underline" href={printHref("cartel-a5", { [g.print]: it.id })} onClick={() => shared("qr_download")} target="_blank" rel="noreferrer">
-                              Cartel
+                              {t("sharePage.poster")}
                             </a>
                             <a className="text-violet-700 hover:underline" href={printHref("pegatinas", { [g.print]: it.id })} onClick={() => shared("qr_download")} target="_blank" rel="noreferrer">
-                              Pegatinas
+                              {t("sharePage.stickers")}
                             </a>
                           </span>
                         </li>
@@ -359,12 +363,12 @@ export default function SharePage() {
       {/* 6. The widget for the salon's own website (owner and admin only). */}
       {manager && (
         <section className={card}>
-          <h2 className="text-base font-semibold text-gray-900">Inserta la reserva en tu web</h2>
+          <h2 className="text-base font-semibold text-gray-900">{t("sharePage.widgetTitle")}</h2>
           <p className="mt-1 text-sm text-gray-600">
-            Si tienes web propia, pega en ella el widget de reservas y tus clientas reservarán sin salir de tu web.
+            {t("sharePage.widgetHint")}
           </p>
           <Link href="/dashboard/settings/widget" className={`${btn} mt-3`}>
-            <Code className="h-4 w-4" /> Crear el código para tu web
+            <Code className="h-4 w-4" /> {t("sharePage.widgetButton")}
           </Link>
         </section>
       )}
@@ -374,11 +378,16 @@ export default function SharePage() {
         {manager && !info.ownDomain && (
           <>
             {" "}
-            ¿Quieres usar tu dominio?{" "}
-            <Link href="/dashboard/settings/domain" className="text-violet-700 hover:underline">
-              Configúralo aquí
-            </Link>
-            .
+            <RichText
+              text={t("sharePage.ownDomain")}
+              marks={{
+                a: (c) => (
+                  <Link href="/dashboard/settings/domain" className="text-violet-700 hover:underline">
+                    {c}
+                  </Link>
+                ),
+              }}
+            />
           </>
         )}
       </p>

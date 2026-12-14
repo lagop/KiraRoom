@@ -164,7 +164,7 @@ export function CopilotPanel({
             >
               {conversations.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {conversationLabel(c)}
+                  {conversationLabel(c, t)}
                 </option>
               ))}
             </select>
@@ -326,11 +326,11 @@ export function CopilotPanel({
 }
 
 /** A conversation in the history: its title, or when it was last used. */
-function conversationLabel(c: AssistantConversation): string {
+function conversationLabel(c: AssistantConversation, t: (key: string) => string): string {
   if (c.title) return c.title;
   const d = new Date(c.updatedAt);
   return Number.isNaN(d.getTime())
-    ? "Conversación"
+    ? t("copilot.conversationFallback")
     : d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
