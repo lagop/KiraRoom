@@ -15,8 +15,9 @@
  *   - pendingConfirmations: only roles that book/manage
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import apiClient, { DailyBriefing } from "@/lib/api";
+import { useTranslations } from "@/lib/use-translation";
 import {
   Calendar,
   AlertTriangle,
@@ -37,6 +38,10 @@ function todayKey(): string {
 }
 
 export function BriefingCard({ onDismiss }: BriefingCardProps) {
+  const t = useTranslations();
+  // useTranslations() gives a new t on every render: the load below reads it from here.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [briefing, setBriefing] = useState<DailyBriefing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +59,7 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
         const data = await apiClient.getAssistantDailyBriefing();
         if (!cancelled) setBriefing(data);
       } catch (err) {
-        if (!cancelled) setError((err as Error)?.message ?? "Error");
+        if (!cancelled) setError((err as Error)?.message ?? tRef.current("common.error"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -77,7 +82,7 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
     return (
       <div className="bg-white border border-purple-200 rounded-xl p-4 flex items-center gap-3 text-sm text-gray-500">
         <Loader2 className="w-4 h-4 animate-spin" />
-        <span>Preparando tu briefing…</span>
+        <span>{t("copilot.briefing.loading")}</span>
       </div>
     );
   }
@@ -94,7 +99,7 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
     <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-200 rounded-xl p-4 shadow-sm relative">
       <button
         onClick={dismiss}
-        title="Cerrar briefing"
+        title={t("copilot.briefing.close")}
         className="absolute top-2 right-2 p-1 text-gray-400 hover:text-gray-700 rounded"
       >
         <X className="w-3.5 h-3.5" />
@@ -103,26 +108,28 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
       <div className="flex items-center gap-2 mb-2">
         <Calendar className="w-4 h-4 text-purple-600" />
         <h3 className="text-sm font-semibold text-gray-900">
-          Briefing — {formatDate(briefing.date)}
+          {t("copilot.briefing.title", { date: formatDate(briefing.date) })}
         </h3>
       </div>
 
       {isEmpty ? (
         <p className="text-sm text-gray-600 leading-relaxed">
-          No hay citas hoy. Buen momento para ponerse al día con el inventario
-          o llamar a las clientas en riesgo.
+          {t("copilot.briefing.empty")}
         </p>
       ) : (
         <div className="space-y-2.5 text-sm">
           <SummaryLine
             icon={<Calendar className="w-3.5 h-3.5 text-purple-600" />}
-            label="Agenda"
-            value={`${briefing.appointments.confirmed} confirmadas, ${briefing.appointments.pending} pendientes`}
+            label={t("copilot.briefing.agenda")}
+            value={t("copilot.briefing.agendaValue", {
+              confirmed: briefing.appointments.confirmed,
+              pending: briefing.appointments.pending,
+            })}
           />
           {briefing.pendingConfirmations.total > 0 && (
             <SummaryLine
               icon={<AlertTriangle className="w-3.5 h-3.5 text-amber-600" />}
-              label="Por confirmar"
+              label={t("copilot.briefing.toConfirm")}
               value={briefing.pendingConfirmations.items
                 .slice(0, 3)
                 .map(
@@ -140,14 +147,14 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
           {briefing.gaps.total > 0 && (
             <SummaryLine
               icon={<Clock className="w-3.5 h-3.5 text-blue-600" />}
-              label="Huecos"
-              value={biggestGapText(briefing.gaps.items, briefing.gaps.total)}
+              label={t("copilot.briefing.gaps")}
+              value={biggestGapText(t, briefing.gaps.items, briefing.gaps.total)}
             />
           )}
           {briefing.lowStock.total > 0 && (
             <SummaryLine
               icon={<Package className="w-3.5 h-3.5 text-red-600" />}
-              label="Stock bajo"
+              label={t("copilot.briefing.lowStock")}
               value={briefing.lowStock.items.map((i) => i.name).join(", ")}
               trailing={
                 briefing.lowStock.total > briefing.lowStock.items.length
@@ -159,7 +166,7 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
           {briefing.clientsAtRisk.total > 0 && (
             <SummaryLine
               icon={<UserX className="w-3.5 h-3.5 text-orange-600" />}
-              label="En riesgo"
+              label={t("copilot.briefing.atRisk")}
               value={briefing.clientsAtRisk.items
                 .map((c) => `${c.firstName}${c.daysSinceLastVisit != null ? ` (${c.daysSinceLastVisit}d)` : ""}`)
                 .join(", ")}
@@ -217,10 +224,17 @@ function formatDate(iso: string): string {
 
 /** "3 huecos — el mayor, Lucía 10:00–12:00 (120 min)": per professional now (briefing-gaps.ts). */
 function biggestGapText(
+  t: (key: string, params?: Record<string, unknown>) => string,
   items: Array<{ start: string; end: string; minutes: number; professionalFirstName?: string }>,
   total: number,
 ): string {
   const biggest = items.reduce((a, b) => (b.minutes > a.minutes ? b : a), items[0]);
   const who = biggest.professionalFirstName ? `${biggest.professionalFirstName} ` : "";
-  return `${total} ${total === 1 ? "hueco" : "huecos"} — el mayor, ${who}${biggest.start}–${biggest.end} (${biggest.minutes} min)`;
+  return t(total === 1 ? "copilot.briefing.gapsOne" : "copilot.briefing.gapsMany", {
+    count: total,
+    who,
+    start: biggest.start,
+    end: biggest.end,
+    minutes: biggest.minutes,
+  });
 }

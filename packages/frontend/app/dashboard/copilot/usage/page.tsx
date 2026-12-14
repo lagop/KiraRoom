@@ -19,18 +19,15 @@ import { useEffect, useState } from "react";
 import apiClient, { AssistantUsage } from "@/lib/api";
 import { Loader2, Activity, AlertTriangle, Check, X, Clock } from "lucide-react";
 import { APPROVAL_STATUS_LABEL, type ApprovalStatus } from "@/lib/copilot-approval";
+import { useTranslations } from "@/lib/use-translation";
 
-const MONTHS = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
-];
-
-function monthLabel(yyyyMm: string): string {
+function monthLabel(yyyyMm: string, t: (key: string) => string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(yyyyMm);
-  return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : yyyyMm;
+  return m ? `${t(`copilot.usage.months.m${m[2]}`)} ${m[1]}` : yyyyMm;
 }
 
 export default function CopilotUsagePage() {
+  const t = useTranslations();
   const [data, setData] = useState<AssistantUsage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,7 +39,7 @@ export default function CopilotUsagePage() {
       const u = await apiClient.getAssistantUsage();
       setData(u);
     } catch {
-      setError("No se han podido cargar las estadísticas. Inténtalo de nuevo.");
+      setError(t("copilot.usage.loadError"));
     } finally {
       setLoading(false);
     }
@@ -58,10 +55,12 @@ export default function CopilotUsagePage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Activity className="w-6 h-6 text-purple-600" aria-hidden="true" />
-            Uso del Copiloto
+            {t("copilot.usage.title")}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            {data ? `Datos de ${monthLabel(data.month)}.` : "Datos del mes en curso."}
+            {data
+              ? t("copilot.usage.dataFor", { month: monthLabel(data.month, t) })
+              : t("copilot.usage.dataCurrent")}
           </p>
         </div>
         <button
@@ -69,14 +68,14 @@ export default function CopilotUsagePage() {
           onClick={reload}
           className="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-md hover:bg-gray-50"
         >
-          Actualizar
+          {t("copilot.usage.refresh")}
         </button>
       </header>
 
       {loading && !data && (
         <div className="flex items-center gap-2 text-gray-500">
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-          Cargando…
+          {t("copilot.usage.loading")}
         </div>
       )}
       {error && (
@@ -90,49 +89,49 @@ export default function CopilotUsagePage() {
             <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-lg p-3 flex items-start gap-2 text-sm">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
               <div>
-                <div className="font-medium">Has llegado al límite de gasto mensual de la IA del panel.</div>
-                <div>Lo comparten el Copiloto y el asistente de Ayuda. Vuelven a funcionar el día 1 del próximo mes.</div>
+                <div className="font-medium">{t("copilot.usage.capTitle")}</div>
+                <div>{t("copilot.usage.capBody")}</div>
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <StatCard
-              label="Preguntas hoy"
+              label={t("copilot.usage.questionsToday")}
               value={
                 data.dailyQuestionCap != null
-                  ? `${data.questionsToday ?? 0} de ${data.dailyQuestionCap}`
+                  ? t("copilot.usage.questionsOfCap", { count: data.questionsToday ?? 0, cap: data.dailyQuestionCap })
                   : data.questionsToday ?? 0
               }
             />
-            <StatCard label="Preguntas este mes" value={data.messages?.user ?? 0} />
-            <StatCard label="Respuestas este mes" value={data.messages?.assistant ?? 0} />
-            <StatCard label="Acciones hechas" value={data.actionsTotal ?? 0} />
+            <StatCard label={t("copilot.usage.questionsMonth")} value={data.messages?.user ?? 0} />
+            <StatCard label={t("copilot.usage.answersMonth")} value={data.messages?.assistant ?? 0} />
+            <StatCard label={t("copilot.usage.actionsDone")} value={data.actionsTotal ?? 0} />
           </div>
 
           <section className="bg-white border border-gray-200 rounded-xl p-5">
-            <h2 className="text-sm font-semibold text-gray-900 mb-3">Acciones propuestas este mes</h2>
-            <ApprovalRateBar breakdown={data.approvalBreakdown ?? {}} />
+            <h2 className="text-sm font-semibold text-gray-900 mb-3">{t("copilot.usage.actionsProposed")}</h2>
+            <ApprovalRateBar breakdown={data.approvalBreakdown ?? {}} t={t} />
           </section>
 
           <section className="bg-white border border-gray-200 rounded-xl p-5">
-            <h2 className="text-sm font-semibold text-gray-900 mb-3">Conversaciones con más mensajes</h2>
+            <h2 className="text-sm font-semibold text-gray-900 mb-3">{t("copilot.usage.topConversations")}</h2>
             {data.topConversations?.length ? (
               <ul className="divide-y divide-gray-100">
                 {data.topConversations.map((c) => (
                   <li key={c.conversationId} className="py-2 flex items-center justify-between gap-3 text-sm">
                     <div className="min-w-0">
-                      <div className="text-gray-900 truncate">{c.userName || "Persona del equipo"}</div>
+                      <div className="text-gray-900 truncate">{c.userName || t("copilot.usage.teamMember")}</div>
                       <div className="text-xs text-gray-500 truncate">
-                        {[c.title, c.lastAt ? `último uso ${lastUse(c.lastAt)}` : null].filter(Boolean).join(" · ")}
+                        {[c.title, c.lastAt ? t("copilot.usage.lastUse", { date: lastUse(c.lastAt) }) : null].filter(Boolean).join(" · ")}
                       </div>
                     </div>
-                    <span className="text-gray-900 font-medium shrink-0">{c.messages} mensajes</span>
+                    <span className="text-gray-900 font-medium shrink-0">{t("copilot.usage.messages", { count: c.messages })}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-gray-500">Sin actividad este mes.</p>
+              <p className="text-sm text-gray-500">{t("copilot.usage.noActivity")}</p>
             )}
           </section>
         </>
@@ -157,10 +156,16 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
   );
 }
 
-function ApprovalRateBar({ breakdown }: { breakdown: Record<string, number> }) {
+function ApprovalRateBar({
+  breakdown,
+  t,
+}: {
+  breakdown: Record<string, number>;
+  t: (key: string) => string;
+}) {
   const total = Object.values(breakdown).reduce((s, v) => s + v, 0);
   if (total === 0) {
-    return <p className="text-sm text-gray-500">El Copiloto no ha propuesto ninguna acción este mes.</p>;
+    return <p className="text-sm text-gray-500">{t("copilot.usage.noActions")}</p>;
   }
   const segments: Array<{ key: ApprovalStatus; count: number; color: string; icon: typeof Check }> = [
     { key: "executed", count: breakdown.executed ?? 0, color: "bg-green-500", icon: Check },

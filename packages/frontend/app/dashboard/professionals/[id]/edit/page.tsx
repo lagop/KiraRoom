@@ -203,7 +203,7 @@ function EditProfessionalForm() {
       return;
     }
     if (scheduleTouched && schedule && hasProblems(schedule)) {
-      setScheduleError('Revisa el horario: hay tramos que no se pueden guardar.');
+      setScheduleError(t('professionals.scheduleProblems'));
       return;
     }
 
@@ -434,8 +434,7 @@ function EditProfessionalForm() {
               </select>
               {wasActive && formData.status !== 'active' && (
                 <p className="mt-1 text-xs text-amber-700">
-                  Deja de aparecer para reservar y, si entra al panel, se le quita el acceso. Sus citas
-                  pendientes no se cancelan: reasígnalas. Si vuelve, tendrás que darle acceso otra vez.
+                  {t('professionals.editPage.deactivateNote')}
                 </p>
               )}
             </div>
@@ -513,24 +512,23 @@ function EditProfessionalForm() {
 
         {/* Weekly schedule */}
         <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Horario semanal</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">{t('professionals.weeklySchedule')}</h2>
           <p className="text-sm text-gray-500 mb-4">
-            Las reservas online y la recepcionista solo ofrecen huecos dentro de estos tramos.
+            {t('professionals.editPage.scheduleHint')}
           </p>
           {schedule ? (
             <WeeklyScheduleEditor value={schedule} onChange={editSchedule} disabled={isSaving} />
           ) : (
             <div className="rounded-lg border border-dashed border-gray-300 p-4">
               <p className="text-sm text-gray-700">
-                Este profesional no tiene horario registrado, así que se le puede reservar a cualquier hora en que
-                el salón abre.
+                {t('professionals.editPage.noSchedule')}
               </p>
               <button
                 type="button"
                 onClick={() => editSchedule(defaultSchedule())}
                 className="mt-3 inline-flex items-center px-4 py-2 border border-indigo-600 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors"
               >
-                Definir horario
+                {t('professionals.editPage.defineSchedule')}
               </button>
             </div>
           )}
@@ -571,10 +569,9 @@ function EditProfessionalForm() {
 
       {/* Outside the form: each absence is saved on its own, not with "Guardar cambios". */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">Ausencias</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">{t('professionals.editPage.timeOff')}</h2>
         <p className="text-sm text-gray-500 mb-4">
-          Vacaciones, días libres, bajas o unas horas sueltas. En ese tiempo no se ofrecen citas online ni por la
-          recepcionista; las citas que ya tenga no se cancelan.
+          {t('professionals.editPage.timeOffHint')}
         </p>
         <TimeOffManager professionalId={professionalId} />
       </div>

@@ -15,12 +15,14 @@
 import { useState } from "react";
 import { ThumbsUp, ThumbsDown, Loader2, MessageSquare, X } from "lucide-react";
 import apiClient from "@/lib/api";
+import { useTranslations } from "@/lib/use-translation";
 
 export interface FeedbackBarProps {
   messageId: string;
 }
 
 export function FeedbackBar({ messageId }: FeedbackBarProps) {
+  const t = useTranslations();
   const [rating, setRating] = useState<0 | 1 | -1>(0);
   const [submitting, setSubmitting] = useState(false);
   const [comment, setComment] = useState("");
@@ -40,7 +42,7 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
       setRating(next);
       setSubmitted(true);
     } catch (err) {
-      setError((err as Error)?.message ?? "Error");
+      setError((err as Error)?.message ?? t("common.error"));
     } finally {
       setSubmitting(false);
     }
@@ -51,11 +53,11 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
       <div className="flex items-center gap-2 text-[11px] text-gray-400 mt-1">
         {rating === 1 ? (
           <>
-            <ThumbsUp className="w-3 h-3 text-green-600 fill-green-600" /> Gracias por tu feedback.
+            <ThumbsUp className="w-3 h-3 text-green-600 fill-green-600" /> {t("copilot.feedback.thanks")}
           </>
         ) : (
           <>
-            <ThumbsDown className="w-3 h-3 text-red-600 fill-red-600" /> Anotado, lo revisaremos.
+            <ThumbsDown className="w-3 h-3 text-red-600 fill-red-600" /> {t("copilot.feedback.noted")}
           </>
         )}
       </div>
@@ -67,7 +69,7 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
       <button
         disabled={submitting}
         onClick={() => submit(1)}
-        title="Respuesta útil"
+        title={t("copilot.feedback.useful")}
         className="p-1 hover:bg-green-50 rounded disabled:opacity-50"
       >
         {submitting && rating === 0 ? (
@@ -82,7 +84,7 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
           setRating(-1);
           setShowComment(true);
         }}
-        title="Respuesta no útil"
+        title={t("copilot.feedback.notUseful")}
         className="p-1 hover:bg-red-50 rounded disabled:opacity-50"
       >
         <ThumbsDown className="w-3 h-3" />
@@ -92,7 +94,7 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
           <input
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="¿Qué esperaba? (opcional, max 500)"
+            placeholder={t("copilot.feedback.placeholder")}
             maxLength={500}
             className="flex-1 text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-red-400"
           />
@@ -101,7 +103,7 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
             disabled={submitting}
             className="text-[11px] font-medium text-white bg-red-600 hover:bg-red-700 rounded px-2 py-1 disabled:opacity-50"
           >
-            {submitting ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Enviar'}
+            {submitting ? <Loader2 className="w-3 h-3 animate-spin" /> : t("copilot.feedback.send")}
           </button>
           <button
             onClick={() => {
@@ -109,7 +111,7 @@ export function FeedbackBar({ messageId }: FeedbackBarProps) {
               setComment("");
             }}
             className="p-1 text-gray-400 hover:text-gray-700"
-            title="Cancelar"
+            title={t("copilot.feedback.cancel")}
           >
             <X className="w-3 h-3" />
           </button>
