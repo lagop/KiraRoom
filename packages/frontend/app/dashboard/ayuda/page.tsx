@@ -11,7 +11,8 @@ import { useTranslations } from "@/lib/use-translation";
 import { RichText } from "@/components/rich-text";
 
 function ArticleLink({ a }: { a: HelpArticleSummary }) {
-  const plans = plansLabel(a.plans);
+  const t = useTranslations();
+  const plans = plansLabel(a.plans, t);
   return (
     <li>
       <Link href={`/dashboard/ayuda/${a.slug}`} className="group block rounded-lg px-2 py-1.5 hover:bg-gray-50">

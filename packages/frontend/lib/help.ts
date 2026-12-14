@@ -2,6 +2,9 @@
  * Ayuda: the help articles and the support assistant, as the API returns
  * them (packages/backend/src/help). Pure helpers, tested in help.spec.ts.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export type HelpPlan = "esencial" | "pro" | "empresa";
 
@@ -53,16 +56,19 @@ export interface SupportAssistantReply {
 const PLAN_NAMES: Record<HelpPlan, string> = { esencial: "Esencial", pro: "Pro", empresa: "Empresa" };
 
 /** "Plan Pro y Empresa", or null when every plan has it. */
-export function plansLabel(plans: HelpPlan[] | null | undefined): string | null {
+export function plansLabel(plans: HelpPlan[] | null | undefined, t: Translate = es): string | null {
   if (!plans || plans.length === 0 || plans.length === 3) return null;
   const names = plans.map((p) => PLAN_NAMES[p]);
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
-  return `${names.length === 1 ? "Plan" : "Planes"} ${list}`;
+  const list =
+    names.length === 1
+      ? names[0]
+      : t("libLeftovers.help.listAnd", { first: names.slice(0, -1).join(", "), last: names[names.length - 1] });
+  return names.length === 1 ? t("libLeftovers.help.onePlan", { list }) : t("libLeftovers.help.plans", { list });
 }
 
-export function audienceLabel(audience: HelpArticleSummary["audience"]): string | null {
-  if (audience === "owner") return "Solo quien dirige el salón";
-  if (audience === "managers") return "Dirección y administración del salón";
+export function audienceLabel(audience: HelpArticleSummary["audience"], t: Translate = es): string | null {
+  if (audience === "owner") return t("libLeftovers.help.audience.owner");
+  if (audience === "managers") return t("libLeftovers.help.audience.managers");
   return null;
 }
 
@@ -84,11 +90,14 @@ export function supportHistory(messages: SupportChatMessage[], max = 12): Suppor
   return messages.slice(-max).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
 }
 
-export const SUPPORT_CATEGORY_NAMES: Record<SupportCaseCategory, string> = {
-  error: "Algo falla",
-  cobros: "Cobros de KiraRoom",
-  facturas: "Facturas y Verifactu",
-  cuenta: "Cuenta y accesos",
-  datos: "Datos",
-  otro: "Otro",
-};
+const SUPPORT_CATEGORIES: SupportCaseCategory[] = ["error", "cobros", "facturas", "cuenta", "datos", "otro"];
+
+/** The support case categories by name, in the salon's language. */
+export function supportCategoryNames(t: Translate = es): Record<SupportCaseCategory, string> {
+  return Object.fromEntries(
+    SUPPORT_CATEGORIES.map((c) => [c, t(`libLeftovers.help.category.${c}`)]),
+  ) as Record<SupportCaseCategory, string>;
+}
+
+/** In Spanish (kept for callers that have no translator). */
+export const SUPPORT_CATEGORY_NAMES = supportCategoryNames();

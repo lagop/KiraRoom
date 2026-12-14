@@ -328,9 +328,9 @@ export default function LoyaltyPage() {
                 ))}
               </select>
               <p className="text-sm text-gray-500">{t("loyalty.expiry_help")}</p>
-              {expiryRuleText(form.pointsExpirationDays) && (
+              {expiryRuleText(form.pointsExpirationDays, t) && (
                 <p className="text-sm text-gray-700">
-                  {t("loyalty.expiry_rule_shown", { rule: expiryRuleText(form.pointsExpirationDays) })}
+                  {t("loyalty.expiry_rule_shown", { rule: expiryRuleText(form.pointsExpirationDays, t) })}
                 </p>
               )}
               {program?.pointsExpiryStartsAt && new Date(program.pointsExpiryStartsAt).getTime() > Date.now() && (

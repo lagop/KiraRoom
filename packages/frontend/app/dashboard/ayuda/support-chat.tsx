@@ -5,7 +5,7 @@ import { Loader2, Send, LifeBuoy, CheckCircle2 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
 import {
-  SUPPORT_CATEGORY_NAMES,
+  supportCategoryNames,
   SupportCaseProposal,
   SupportChatMessage,
   supportHistory,
@@ -59,7 +59,7 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
   return (
     <div className="mt-2 space-y-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm">
       <p className="font-medium text-violet-900">
-        {t("helpCenter.chat.caseTitle", { category: SUPPORT_CATEGORY_NAMES[proposal.category] })}
+        {t("helpCenter.chat.caseTitle", { category: supportCategoryNames(t)[proposal.category] })}
       </p>
       <p className="text-xs text-violet-800">{t("helpCenter.chat.caseReview")}</p>
       <label className="block">

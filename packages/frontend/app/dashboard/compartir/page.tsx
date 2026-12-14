@@ -93,7 +93,7 @@ export default function SharePage() {
   useEffect(() => {
     if (!info) return;
     let href = "";
-    socialImage({ name: info.name, url: info.url })
+    socialImage({ name: info.name, url: info.url }, tRef.current)
       .then((blob) => {
         href = URL.createObjectURL(blob);
         setSocial({ blob, href });

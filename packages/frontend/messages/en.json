@@ -6938,5 +6938,58 @@
   "calendarTimeOff": {
     "pending": "Pending · {kind}",
     "absence": "Absence"
+  },
+  "libLeftovers": {
+    "salonSeo": {
+      "titleWithCity": "{name} in {city} · Book online",
+      "title": "{name} · Book online",
+      "descriptionWithCity": "Book your appointment online at {name}, {city}.",
+      "description": "Book your appointment online at {name}.",
+      "servicesList": "Services: {list}.",
+      "servicesCatalogue": "Services",
+      "hoursJoin": " and ",
+      "days": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      }
+    },
+    "loyaltyPoints": {
+      "oneMonth": "1 month",
+      "months": "{n} months",
+      "oneDay": "1 day",
+      "days": "{n} days",
+      "rule": "Your points expire after {period} without a visit"
+    },
+    "help": {
+      "listAnd": "{first} and {last}",
+      "onePlan": "{list} plan",
+      "plans": "{list} plans",
+      "audience": {
+        "owner": "Only the person who runs the salon",
+        "managers": "Salon management and administration"
+      },
+      "category": {
+        "error": "Something is not working",
+        "cobros": "KiraRoom billing",
+        "facturas": "Invoices and Verifactu",
+        "cuenta": "Account and access",
+        "datos": "Data",
+        "otro": "Other"
+      }
+    },
+    "shareDownload": {
+      "headline": "Book your appointment",
+      "scan": "Scan with your phone camera · Book 24/7",
+      "imageFailed": "The image could not be created"
+    },
+    "importErrors": {
+      "row": "Row",
+      "errors": "Errors"
+    }
   }
 }

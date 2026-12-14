@@ -2,6 +2,10 @@
  * The rows an import left out, as a CSV the salon can fix and upload again:
  * the file's own columns, then "Fila" and "Errores".
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
+
 export type ImportRowErrorLike = {
   row: number;
   fields: Array<{ col: string; msg: string }>;
@@ -23,14 +27,14 @@ export function csvCell(value: unknown): string {
   return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-export function errorRowsCsv(errors: ImportRowErrorLike[]): string {
+export function errorRowsCsv(errors: ImportRowErrorLike[], t: Translate = es): string {
   const columns: string[] = [];
   for (const e of errors) {
     for (const key of Object.keys(e.data ?? {})) {
       if (!columns.includes(key)) columns.push(key);
     }
   }
-  const header = [...columns, "Fila", "Errores"];
+  const header = [...columns, t("libLeftovers.importErrors.row"), t("libLeftovers.importErrors.errors")];
   const lines = [header.map(csvCell).join(",")];
   for (const e of [...errors].sort((a, b) => a.row - b.row)) {
     const data = e.data ?? {};

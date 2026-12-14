@@ -7,6 +7,9 @@
  */
 import QRCode from "qrcode";
 import { displayUrl } from "./share-page";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 const QR_OPTIONS = { errorCorrectionLevel: "M" as const, margin: 1 };
 
@@ -51,7 +54,10 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: string, st
  * A 1080 × 1080 image for WhatsApp status, Instagram or a post: the salon's
  * name, "Reserva tu cita", the QR code and the address.
  */
-export async function socialImage(opts: { name: string; url: string; headline?: string }): Promise<Blob> {
+export async function socialImage(
+  opts: { name: string; url: string; headline?: string },
+  t: Translate = es,
+): Promise<Blob> {
   const S = 1080;
   const canvas = document.createElement("canvas");
   canvas.width = S;
@@ -68,7 +74,7 @@ export async function socialImage(opts: { name: string; url: string; headline?: 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
-  const headline = opts.headline ?? "Reserva tu cita";
+  const headline = opts.headline ?? t("libLeftovers.shareDownload.headline");
   fitFont(ctx, headline, "800", 88, 40, S - 160);
   ctx.fillText(headline, S / 2, 165);
 
@@ -94,11 +100,12 @@ export async function socialImage(opts: { name: string; url: string; headline?: 
   ctx.fillText(shown, S / 2, 940);
 
   ctx.fillStyle = "#ddd6fe";
-  fitFont(ctx, "Escanea con la cámara del móvil · Reserva 24 h", "500", 32, 20, S - 120);
-  ctx.fillText("Escanea con la cámara del móvil · Reserva 24 h", S / 2, 1000);
+  const scan = t("libLeftovers.shareDownload.scan");
+  fitFont(ctx, scan, "500", 32, 20, S - 120);
+  ctx.fillText(scan, S / 2, 1000);
 
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("No se pudo crear la imagen"))), "image/png"),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t("libLeftovers.shareDownload.imageFailed")))), "image/png"),
   );
 }
 

@@ -2,14 +2,16 @@
 
 import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
 import { HelpArticleFull, audienceLabel, helpSections, plansLabel } from "@/lib/help";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * A help article's title, who has it and its sections: the article page
  * (/dashboard/ayuda/[slug]) and the «?» panel of the header draw it alike.
  */
 export function HelpArticleContent({ article, compact = false }: { article: HelpArticleFull; compact?: boolean }) {
-  const plans = plansLabel(article.plans);
-  const audience = audienceLabel(article.audience);
+  const t = useTranslations();
+  const plans = plansLabel(article.plans, t);
+  const audience = audienceLabel(article.audience, t);
   const Title = compact ? "h3" : "h1";
   const Section = compact ? "h4" : "h2";
   return (

@@ -6938,5 +6938,58 @@
   "calendarTimeOff": {
     "pending": "Pendiente · {kind}",
     "absence": "Ausencia"
+  },
+  "libLeftovers": {
+    "salonSeo": {
+      "titleWithCity": "{name} en {city} · Reserva cita online",
+      "title": "{name} · Reserva cita online",
+      "descriptionWithCity": "Reserva tu cita online en {name}, {city}.",
+      "description": "Reserva tu cita online en {name}.",
+      "servicesList": "Servicios: {list}.",
+      "servicesCatalogue": "Servicios",
+      "hoursJoin": " y ",
+      "days": {
+        "monday": "Lunes",
+        "tuesday": "Martes",
+        "wednesday": "Miércoles",
+        "thursday": "Jueves",
+        "friday": "Viernes",
+        "saturday": "Sábado",
+        "sunday": "Domingo"
+      }
+    },
+    "loyaltyPoints": {
+      "oneMonth": "1 mes",
+      "months": "{n} meses",
+      "oneDay": "1 día",
+      "days": "{n} días",
+      "rule": "Tus puntos caducan si pasan {period} sin visitas"
+    },
+    "help": {
+      "listAnd": "{first} y {last}",
+      "onePlan": "Plan {list}",
+      "plans": "Planes {list}",
+      "audience": {
+        "owner": "Solo quien dirige el salón",
+        "managers": "Dirección y administración del salón"
+      },
+      "category": {
+        "error": "Algo falla",
+        "cobros": "Cobros de KiraRoom",
+        "facturas": "Facturas y Verifactu",
+        "cuenta": "Cuenta y accesos",
+        "datos": "Datos",
+        "otro": "Otro"
+      }
+    },
+    "shareDownload": {
+      "headline": "Reserva tu cita",
+      "scan": "Escanea con la cámara del móvil · Reserva 24 h",
+      "imageFailed": "No se pudo crear la imagen"
+    },
+    "importErrors": {
+      "row": "Fila",
+      "errors": "Errores"
+    }
   }
 }

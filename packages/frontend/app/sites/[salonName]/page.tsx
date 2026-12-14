@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { publicPageText as t } from "@/lib/translate";
+import { publicPageText as t, salonLanguage, translatorFor } from "@/lib/translate";
 import { notFound } from "next/navigation";
 import { fetchPublicReviews, fetchPublicSalonPage } from "@/lib/public-site-server";
 import {
@@ -36,9 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await fetchPublicSalonPage(params.salonName);
   if (!page) return { title: t("publicPages.common.salonNotFound"), robots: { index: false } };
 
+  // The salon's language, as its page speaks it (salon-booking-page.tsx).
+  const language = salonLanguage(page.language);
+  const salonT = translatorFor(language);
   const url = canonicalUrl(page);
-  const title = metaTitle(page);
-  const description = metaDescription(page);
+  const title = metaTitle(page, salonT);
+  const description = metaDescription(page, salonT);
   const image = shareImage(page);
   const logo = publicImageSrc(page.logoUrl);
 
@@ -58,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       siteName: page.name,
-      locale: "es_ES",
+      locale: language === "en" ? "en_GB" : "es_ES",
       ...(image ? { images: [{ url: image, alt: page.name }] } : {}),
     },
     twitter: {
@@ -74,7 +77,7 @@ export default async function SalonPage({ params }: Props) {
   const page = await fetchPublicSalonPage(params.salonName);
   if (!page) notFound();
 
-  const jsonLd = serializeJsonLd(salonJsonLd(page, canonicalUrl(page)));
+  const jsonLd = serializeJsonLd(salonJsonLd(page, canonicalUrl(page), undefined, translatorFor(page.language)));
   const reviews = await fetchPublicReviews(page.id);
 
   return (
