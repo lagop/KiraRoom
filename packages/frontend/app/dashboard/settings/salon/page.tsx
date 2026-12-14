@@ -357,6 +357,7 @@ function LogoUploadField({
   onChange: (v: string) => void;
   label: string;
 }) {
+  const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -365,12 +366,12 @@ function LogoUploadField({
     setError(null);
     setHint(null);
     if (!LOGO_ACCEPT.split(",").includes(file.type)) {
-      setError("Formato no soportado. Usa PNG, JPG, WebP o SVG.");
+      setError(t("settings.salon.logoFormat"));
       return;
     }
     if (file.size > LOGO_MAX_BYTES) {
       const kb = Math.round(file.size / 1024);
-      setError(`La imagen pesa ${kb} KB. El máximo es 500 KB.`);
+      setError(t("settings.salon.logoTooBig", { kb }));
       return;
     }
     const reader = new FileReader();
@@ -382,18 +383,18 @@ function LogoUploadField({
         img.onload = () => {
           if (img.width !== img.height) {
             setHint(
-              `Tu imagen mide ${img.width}×${img.height} px. Se ve mejor si es cuadrada (${LOGO_RECOMMENDED_PX}×${LOGO_RECOMMENDED_PX}).`,
+              t("settings.salon.logoNotSquare", { width: img.width, height: img.height, size: LOGO_RECOMMENDED_PX }),
             );
           } else if (img.width < LOGO_RECOMMENDED_PX / 2) {
             setHint(
-              `Tu imagen mide ${img.width}×${img.height} px. Se verá borrosa. Recomendado: ${LOGO_RECOMMENDED_PX}×${LOGO_RECOMMENDED_PX}.`,
+              t("settings.salon.logoTooSmall", { width: img.width, height: img.height, size: LOGO_RECOMMENDED_PX }),
             );
           }
         };
         img.src = dataUrl;
       }
     };
-    reader.onerror = () => setError("No se pudo leer el archivo.");
+    reader.onerror = () => setError(t("settings.salon.fileUnreadable"));
     reader.readAsDataURL(file);
   }
 
@@ -408,12 +409,12 @@ function LogoUploadField({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={value}
-              alt="Logo"
+              alt={t("settings.salon.logo")}
               className="h-full w-full object-cover"
             />
           ) : (
             <span className="text-xs text-gray-400 text-center px-1">
-              Sin logo
+              {t("settings.salon.noLogo")}
             </span>
           )}
         </div>
@@ -424,7 +425,7 @@ function LogoUploadField({
             className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             <Upload className="h-4 w-4" />
-            {value ? "Cambiar imagen" : "Subir imagen"}
+            {value ? t("settings.salon.changeImage") : t("settings.salon.uploadImage")}
           </button>
           <input
             ref={inputRef}
@@ -438,8 +439,7 @@ function LogoUploadField({
             className="hidden"
           />
           <p className="mt-1 text-xs text-gray-500">
-            Recomendado: {LOGO_RECOMMENDED_PX}×{LOGO_RECOMMENDED_PX} px,
-            cuadrado, ≤ 500 KB. PNG, JPG, WebP o SVG.
+            {t("settings.salon.logoHint", { size: LOGO_RECOMMENDED_PX })}
           </p>
           {hint && <p className="mt-1 text-xs text-amber-700">{hint}</p>}
           {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
@@ -462,23 +462,24 @@ function CoverUploadField({
   hint: string;
   removeLabel: string;
 }) {
+  const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   function handleFile(file: File) {
     setError(null);
     if (!COVER_ACCEPT.split(",").includes(file.type)) {
-      setError("Formato no soportado. Usa PNG, JPG o WebP.");
+      setError(t("settings.salon.coverFormat"));
       return;
     }
     if (file.size > COVER_MAX_BYTES) {
       const kb = Math.round(file.size / 1024);
-      setError(`La imagen pesa ${kb} KB. El máximo es 1 MB.`);
+      setError(t("settings.salon.coverTooBig", { kb }));
       return;
     }
     const reader = new FileReader();
     reader.onload = () => onChange(String(reader.result || ""));
-    reader.onerror = () => setError("No se pudo leer el archivo.");
+    reader.onerror = () => setError(t("settings.salon.fileUnreadable"));
     reader.readAsDataURL(file);
   }
 
@@ -490,7 +491,7 @@ function CoverUploadField({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt={label} className="h-full w-full object-cover" />
         ) : (
-          <span className="text-xs text-gray-400">Sin imagen de portada</span>
+          <span className="text-xs text-gray-400">{t("settings.salon.noCover")}</span>
         )}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -500,7 +501,7 @@ function CoverUploadField({
           className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           <Upload className="h-4 w-4" />
-          {value ? "Cambiar imagen" : "Subir imagen"}
+          {value ? t("settings.salon.changeImage") : t("settings.salon.uploadImage")}
         </button>
         {value && (
           <button

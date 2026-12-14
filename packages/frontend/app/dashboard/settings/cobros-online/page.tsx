@@ -245,34 +245,37 @@ function CobrosOnlineContent() {
 
       {summary.data && (
         <div data-test="online-summary" className="bg-white border border-gray-200 rounded-xl p-6 space-y-3">
-          <h2 className="font-semibold text-gray-900">Últimos {summary.data.days} días</h2>
+          <h2 className="font-semibold text-gray-900">{t("onlinePayments.summary_title", { days: summary.data.days })}</h2>
           {summary.data.payments === 0 ? (
-            <p className="text-sm text-gray-600">Todavía no has recibido pagos online.</p>
+            <p className="text-sm text-gray-600">{t("onlinePayments.summary_none")}</p>
           ) : (
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-gray-500">Pagos recibidos</dt>
+                <dt className="text-gray-500">{t("onlinePayments.summary_received")}</dt>
                 <dd className="font-semibold text-gray-900">{summary.data.payments} · {euros(summary.data.collectedCents)}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Devuelto</dt>
+                <dt className="text-gray-500">{t("onlinePayments.summary_refunded")}</dt>
                 <dd className="font-semibold text-gray-900">{euros(summary.data.refundedCents)}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Te quedas</dt>
+                <dt className="text-gray-500">{t("onlinePayments.summary_kept")}</dt>
                 <dd className="font-semibold text-gray-900">{euros(summary.data.keptCents)}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Disputas</dt>
+                <dt className="text-gray-500">{t("onlinePayments.summary_disputes")}</dt>
                 <dd className="font-semibold text-gray-900">
                   {summary.data.disputes.open + summary.data.disputes.won + summary.data.disputes.lost === 0
-                    ? "Ninguna"
-                    : `${summary.data.disputes.open} abiertas · ${summary.data.disputes.lost} perdidas`}
+                    ? t("onlinePayments.summary_disputes_none")
+                    : t("onlinePayments.summary_disputes_count", {
+                        open: summary.data.disputes.open,
+                        lost: summary.data.disputes.lost,
+                      })}
                 </dd>
               </div>
             </dl>
           )}
-          <p className="text-xs text-gray-500">Importes antes de las comisiones de Stripe. El detalle de cada cobro está en Pagos.</p>
+          <p className="text-xs text-gray-500">{t("onlinePayments.summary_note")}</p>
         </div>
       )}
 

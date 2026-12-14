@@ -5,7 +5,11 @@ import { CheckCircle2, Clock, Copy, ExternalLink, Globe, Loader2, AlertTriangle 
 import apiClient, { type WebDomainStatus } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RichText } from "@/components/rich-text";
+import { useTranslations } from "@/lib/use-translation";
 import { WebAddressSection } from "./web-address-section";
+
+const code = { code: (content: string) => <span className="font-mono">{content}</span> };
 
 /**
  * The salon's public page and its own domain.
@@ -19,6 +23,7 @@ import { WebAddressSection } from "./web-address-section";
  * of pretending.
  */
 export default function DomainSettingsPage() {
+  const t = useTranslations();
   const { toast } = useToast();
   const [status, setStatus] = useState<WebDomainStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +40,7 @@ export default function DomainSettingsPage() {
     apiClient
       .getWebDomain()
       .then(setStatus)
-      .catch((err) => setError(err instanceof Error ? err.message : "Error"));
+      .catch((err) => setError(err instanceof Error ? err.message : t("common.error")));
   }, []);
 
   const run = async (kind: "save" | "verify" | "remove", call: () => Promise<WebDomainStatus>) => {
@@ -47,22 +52,22 @@ export default function DomainSettingsPage() {
       if (kind === "save") setEditing(false);
       if (kind === "verify") {
         toast({
-          title: next.domain?.verified ? "Dominio verificado" : "Todavía no está bien",
+          title: next.domain?.verified ? t("settings.domain.verifiedToast") : t("settings.domain.notYetToast"),
           description: next.domain?.verified
             ? undefined
-            : next.domain?.lastCheckError ?? "Revisa los registros DNS.",
+            : next.domain?.lastCheckError ?? t("settings.domain.checkRecords"),
           variant: next.domain?.verified ? undefined : "destructive",
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
+      setError(err instanceof Error ? err.message : t("common.error"));
     } finally {
       setBusy(null);
     }
   };
 
   const copy = (text: string) =>
-    navigator.clipboard.writeText(text).then(() => toast({ title: "Copiado" }));
+    navigator.clipboard.writeText(text).then(() => toast({ title: t("settings.domain.copied") }));
 
   const domain = status?.domain ?? null;
   const showForm = !domain || editing;
@@ -71,11 +76,9 @@ export default function DomainSettingsPage() {
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Globe className="w-6 h-6 text-purple-600" /> Tu web y dominio
+          <Globe className="w-6 h-6 text-purple-600" /> {t("settings.domain.title")}
         </h1>
-        <p className="text-gray-500 mt-1">
-          La página pública de tu salón, donde tus clientes reservan, y el dominio en el que se ve.
-        </p>
+        <p className="text-gray-500 mt-1">{t("settings.domain.intro")}</p>
       </div>
 
       {error && (
@@ -84,19 +87,15 @@ export default function DomainSettingsPage() {
 
       {!status && !error && (
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Loader2 className="w-4 h-4 animate-spin" /> Cargando…
+          <Loader2 className="w-4 h-4 animate-spin" /> {t("settings.domain.loading")}
         </div>
       )}
 
       {status && (
         <>
           <section className="bg-white rounded-xl border border-gray-200 p-6">
-            <h2 className="font-semibold mb-1">Tu página pública</h2>
-            <p className="text-sm text-gray-500 mb-3">
-              Los buscadores pueden leerla: nombre, descripción, servicios con precios, dirección, horario y
-              equipo, y aparece en el mapa del sitio (sitemap). Salir en Google depende de Google y puede
-              tardar semanas. Cuanto más completos estén los datos del salón, mejor.
-            </p>
+            <h2 className="font-semibold mb-1">{t("settings.domain.publicTitle")}</h2>
+            <p className="text-sm text-gray-500 mb-3">{t("settings.domain.publicIntro")}</p>
             <div className="flex items-center gap-2">
               <input
                 readOnly
@@ -106,7 +105,7 @@ export default function DomainSettingsPage() {
               <button
                 onClick={() => copy(status.publicUrl)}
                 className="bg-gray-100 hover:bg-gray-200 p-2 rounded"
-                aria-label="Copiar enlace"
+                aria-label={t("settings.domain.copyLink")}
               >
                 <Copy className="w-4 h-4" />
               </button>
@@ -115,14 +114,14 @@ export default function DomainSettingsPage() {
                 target="_blank"
                 rel="noreferrer"
                 className="bg-gray-100 hover:bg-gray-200 p-2 rounded"
-                aria-label="Abrir página"
+                aria-label={t("settings.domain.openPage")}
               >
                 <ExternalLink className="w-4 h-4" />
               </a>
             </div>
             {status.subdomain && !status.subdomain.active && (
               <p className="text-xs text-gray-500 mt-2">
-                Muy pronto tendrás también una dirección más corta, sin coste:{" "}
+                {t("settings.domain.shortAddressSoon")}{" "}
                 <span className="font-mono">{status.subdomain.host}</span>
               </p>
             )}
@@ -133,21 +132,14 @@ export default function DomainSettingsPage() {
 
           <section className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
             <div>
-              <h2 className="font-semibold mb-1">Tu propio dominio</h2>
-              <p className="text-sm text-gray-500">
-                Si ya tienes un dominio (por ejemplo misalon.com), puedes mostrar tu página en él. No vendemos
-                dominios: necesitas uno tuyo y acceso a su configuración DNS, en la empresa donde lo compraste.
-              </p>
+              <h2 className="font-semibold mb-1">{t("settings.domain.ownTitle")}</h2>
+              <p className="text-sm text-gray-500">{t("settings.domain.ownIntro")}</p>
             </div>
 
             {!status.servingEnabled && (
               <div className="flex gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>
-                  Puedes conectar y verificar tu dominio ya, pero tu página todavía no se mostrará en él: falta
-                  que activemos los certificados de seguridad (HTTPS) para dominios de salones. Mientras tanto,
-                  tu página sigue funcionando en la dirección de arriba.
-                </span>
+                <span>{t("settings.domain.servingOff")}</span>
               </div>
             )}
 
@@ -160,23 +152,20 @@ export default function DomainSettingsPage() {
 
                 {domain.lastCheckError && (
                   <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
-                    {domain.verified ? "La última comprobación falló: " : ""}
+                    {domain.verified ? `${t("settings.domain.lastCheckFailed")} ` : ""}
                     {domain.lastCheckError}
                   </div>
                 )}
 
                 <div>
-                  <p className="text-sm text-gray-700 mb-2">
-                    Crea estos dos registros en el DNS de tu dominio y pulsa «Comprobar ahora». Los cambios de
-                    DNS pueden tardar desde minutos hasta unas horas en verse.
-                  </p>
+                  <p className="text-sm text-gray-700 mb-2">{t("settings.domain.recordsIntro")}</p>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead className="text-left text-xs uppercase text-gray-500">
                         <tr>
-                          <th className="py-1 pr-3">Tipo</th>
-                          <th className="py-1 pr-3">Nombre</th>
-                          <th className="py-1 pr-3">Valor</th>
+                          <th className="py-1 pr-3">{t("settings.domain.colType")}</th>
+                          <th className="py-1 pr-3">{t("settings.domain.colName")}</th>
+                          <th className="py-1 pr-3">{t("settings.domain.colValue")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -195,13 +184,15 @@ export default function DomainSettingsPage() {
                     </table>
                   </div>
                   <p className="text-xs text-gray-500 mt-2">
-                    El TXT demuestra que el dominio es tuyo. Si tu proveedor pide el nombre sin el dominio, escribe
-                    solo la primera parte (por ejemplo <span className="font-mono">_kiraroom</span>).
+                    <RichText text={t("settings.domain.txtHelp")} params={{ example: "_kiraroom" }} marks={code} />
                     {domain.targetIps.length > 0 && (
                       <>
-                        {" "}Si usas el dominio sin «www» (misalon.com) y tu proveedor no permite CNAME ahí, crea en su
-                        lugar un registro A hacia{" "}
-                        <span className="font-mono">{domain.targetIps.join(", ")}</span>.
+                        {" "}
+                        <RichText
+                          text={t("settings.domain.aRecordHelp")}
+                          params={{ ips: domain.targetIps.join(", ") }}
+                          marks={code}
+                        />
                       </>
                     )}
                   </p>
@@ -209,7 +200,7 @@ export default function DomainSettingsPage() {
 
                 {domain.lastCheckedAt && (
                   <p className="text-xs text-gray-400">
-                    Última comprobación: {new Date(domain.lastCheckedAt).toLocaleString("es-ES")}
+                    {t("settings.domain.lastCheck")} {new Date(domain.lastCheckedAt).toLocaleString("es-ES")}
                   </p>
                 )}
 
@@ -220,7 +211,7 @@ export default function DomainSettingsPage() {
                     className="inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
                   >
                     {busy === "verify" && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Comprobar ahora
+                    {t("settings.domain.checkNow")}
                   </button>
                   <button
                     onClick={() => {
@@ -230,14 +221,14 @@ export default function DomainSettingsPage() {
                     disabled={busy !== null}
                     className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                   >
-                    Cambiar dominio
+                    {t("settings.domain.changeDomain")}
                   </button>
                   <button
                     onClick={() => setConfirmRemove(true)}
                     disabled={busy !== null}
                     className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
                   >
-                    Desconectar
+                    {t("settings.domain.disconnect")}
                   </button>
                 </div>
               </div>
@@ -256,14 +247,14 @@ export default function DomainSettingsPage() {
                 className="space-y-2"
               >
                 <label htmlFor="domain" className="block text-sm font-medium text-gray-700">
-                  Dominio
+                  {t("settings.domain.domainLabel")}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <input
                     id="domain"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="reservas.misalon.com"
+                    placeholder={t("settings.domain.placeholder")}
                     autoComplete="off"
                     className="flex-1 min-w-[220px] rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
                   />
@@ -273,7 +264,7 @@ export default function DomainSettingsPage() {
                     className="inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
                   >
                     {busy === "save" && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Guardar
+                    {t("common.save")}
                   </button>
                   {editing && (
                     <button
@@ -281,14 +272,12 @@ export default function DomainSettingsPage() {
                       onClick={() => setEditing(false)}
                       className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
                     >
-                      Cancelar
+                      {t("common.cancel")}
                     </button>
                   )}
                 </div>
                 <p className="text-xs text-gray-500">
-                  Recomendado: un subdominio como <span className="font-mono">reservas.misalon.com</span> o{" "}
-                  <span className="font-mono">www.misalon.com</span>. Si cambias de dominio tendrás que volver a
-                  crear los registros.
+                  <RichText text={t("settings.domain.recommended")} marks={code} />
                 </p>
               </form>
             )}
@@ -298,13 +287,16 @@ export default function DomainSettingsPage() {
 
       <ConfirmDialog
         open={confirmChange && !!domain}
-        title={`¿Cambiar ${domain?.name ?? ""} por ${input.trim()}?`}
+        title={t("settings.domain.changeConfirmTitle", { old: domain?.name ?? "", next: input.trim() })}
         description={
           domain?.verified
-            ? `${domain.name} dejará de estar verificado ahora mismo y tu página dejará de verse en él. En el nuevo dominio no se verá hasta que crees sus registros DNS y se compruebe. Tu página seguirá en ${status?.publicUrl ?? "su dirección de KiraRoom"}.`
-            : `Tendrás que crear los registros DNS del nuevo dominio. Tu página seguirá en ${status?.publicUrl ?? "su dirección de KiraRoom"}.`
+            ? t("settings.domain.changeConfirmVerified", {
+                old: domain.name,
+                url: status?.publicUrl ?? t("settings.domain.kiraroomAddress"),
+              })
+            : t("settings.domain.changeConfirmBody", { url: status?.publicUrl ?? t("settings.domain.kiraroomAddress") })
         }
-        confirmLabel="Cambiar dominio"
+        confirmLabel={t("settings.domain.changeDomain")}
         destructive={!!domain?.verified}
         loading={busy === "save"}
         onCancel={() => setConfirmChange(false)}
@@ -316,9 +308,9 @@ export default function DomainSettingsPage() {
 
       <ConfirmDialog
         open={confirmRemove && !!domain}
-        title={`¿Desconectar ${domain?.name ?? ""}?`}
-        description={status ? `Tu página seguirá en ${status.publicUrl}.` : undefined}
-        confirmLabel="Desconectar dominio"
+        title={t("settings.domain.disconnectConfirmTitle", { domain: domain?.name ?? "" })}
+        description={status ? t("settings.domain.disconnectConfirmBody", { url: status.publicUrl }) : undefined}
+        confirmLabel={t("settings.domain.disconnectDomain")}
         destructive
         loading={busy === "remove"}
         onCancel={() => setConfirmRemove(false)}
@@ -332,29 +324,31 @@ export default function DomainSettingsPage() {
 }
 
 function DomainBadge({ status }: { status: WebDomainStatus }) {
+  const t = useTranslations();
   const d = status.domain!;
   if (d.active) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-        <CheckCircle2 className="w-3.5 h-3.5" /> Activo
+        <CheckCircle2 className="w-3.5 h-3.5" /> {t("settings.domain.badgeActive")}
       </span>
     );
   }
   if (d.verified) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-700">
-        <CheckCircle2 className="w-3.5 h-3.5" /> Verificado; activo cuando se configure el certificado
+        <CheckCircle2 className="w-3.5 h-3.5" /> {t("settings.domain.badgeVerified")}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">
-      <Clock className="w-3.5 h-3.5" /> Pendiente de verificar
+      <Clock className="w-3.5 h-3.5" /> {t("settings.domain.badgePending")}
     </span>
   );
 }
 
 function CopyValue({ value, onCopy }: { value: string; onCopy: (v: string) => void }) {
+  const t = useTranslations();
   return (
     <span className="inline-flex items-center gap-1">
       <span className="font-mono break-all">{value}</span>
@@ -362,7 +356,7 @@ function CopyValue({ value, onCopy }: { value: string; onCopy: (v: string) => vo
         type="button"
         onClick={() => onCopy(value)}
         className="p-1 rounded hover:bg-gray-100 shrink-0"
-        aria-label={`Copiar ${value}`}
+        aria-label={t("settings.domain.copyValue", { value })}
       >
         <Copy className="w-3.5 h-3.5" />
       </button>

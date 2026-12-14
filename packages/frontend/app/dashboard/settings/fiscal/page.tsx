@@ -34,14 +34,14 @@ import {
 } from "@kira/shared";
 
 /** The .p12 / .pfx file as base64, without the data: prefix. */
-function fileToBase64(file: File): Promise<string> {
+function fileToBase64(file: File, unreadable: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result ?? "");
       resolve(result.slice(result.indexOf(",") + 1));
     };
-    reader.onerror = () => reject(reader.error ?? new Error("No se pudo leer el archivo"));
+    reader.onerror = () => reject(reader.error ?? new Error(unreadable));
     reader.readAsDataURL(file);
   });
 }
@@ -118,7 +118,7 @@ export default function FiscalSettingsPage() {
       return apiClient.uploadFiscalCertificate({
         alias: certAlias.trim() || certFile.name.replace(/\.(p12|pfx)$/i, ""),
         provider: "p12",
-        pkcs12Base64: await fileToBase64(certFile),
+        pkcs12Base64: await fileToBase64(certFile, t("invoices.fiscalSettings.certFileUnreadable")),
         passphrase: certPassword,
         certificateType: certSeal ? "seal" : "personal",
       });

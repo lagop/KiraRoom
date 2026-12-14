@@ -22,6 +22,7 @@ import {
   tenantUpdateFrom,
 } from "@/lib/general-settings";
 import Link from "next/link";
+import { RichText } from "@/components/rich-text";
 
 /**
  * The fields of each tab. Every one is saved on the tenant
@@ -36,77 +37,73 @@ const defaultSettingsData = {
   general: [
     {
       id: "businessName",
-      label: "Nombre del salón/negocio",
+      labelKey: "settings.fields.businessName.label",
       type: "text",
-      description:
-        "El nombre que se muestra en el dashboard y en la interfaz de usuario",
+      descriptionKey: "settings.fields.businessName.description",
     },
     {
       id: "address",
-      label: "Dirección del salón",
+      labelKey: "settings.fields.address.label",
       type: "text",
-      description: "Ubicación visible en el perfil y en la página de contacto",
+      descriptionKey: "settings.fields.address.description",
     },
     {
       id: "contactPhone",
-      label: "Teléfono",
+      labelKey: "settings.fields.contactPhone.label",
       type: "text",
-      description: "Número de contacto principal",
+      descriptionKey: "settings.fields.contactPhone.description",
     },
     {
       id: "contactEmail",
-      label: "Correo electrónico",
+      labelKey: "settings.fields.contactEmail.label",
       type: "email",
-      description: "Correo electrónico de contacto",
+      descriptionKey: "settings.fields.contactEmail.description",
     },
     {
       id: "instagram",
       label: "Instagram",
       type: "text",
-      placeholder: "@tusalon",
-      description:
-        "Tu usuario (@tusalon) o el enlace a tu perfil. Aparece en tu página de reservas.",
+      placeholderKey: "settings.fields.instagram.placeholder",
+      descriptionKey: "settings.fields.instagram.description",
     },
     {
       id: "facebook",
       label: "Facebook",
       type: "text",
-      placeholder: "tusalon",
-      description:
-        "El nombre de tu página o su enlace. Aparece en tu página de reservas.",
+      placeholderKey: "settings.fields.facebook.placeholder",
+      descriptionKey: "settings.fields.facebook.description",
     },
     {
       // The salon's own week, with shifts (components/settings/SalonHoursField).
       // It replaced a single opening/closing pair for every day and a
       // "working days" list that was never saved.
       id: "salonHours",
-      label: "Horario del salón",
+      labelKey: "settings.fields.salonHours.label",
       type: "salon-hours",
-      description:
-        "Los días y horas en que abre el salón. Si cierra a mediodía, añade un segundo tramo.",
+      descriptionKey: "settings.fields.salonHours.description",
     },
   ],
   preferences: [
     {
       id: "language",
-      label: "Idioma",
+      labelKey: "settings.fields.language.label",
       type: "select",
+      // Each language in its own words: not translated.
       options: [
         { id: "es", label: "Español" },
         { id: "en", label: "English" },
       ],
-      description: "Idioma principal de la interfaz",
+      descriptionKey: "settings.fields.language.description",
     },
     {
       // There was no control for this at all. The screen read tenant.timezone
       // and sent it when it changed, but nothing could change it, so a salon
       // stayed on Europe/Madrid for good -- an hour off in the Canaries.
       id: "timezone",
-      label: "Zona horaria",
+      labelKey: "settings.fields.timezone.label",
       type: "select",
       options: SALON_TIMEZONES.map((tz) => ({ id: tz.value, label: tz.label })),
-      description:
-        "Decide la hora de las citas y de los recordatorios que se envían",
+      descriptionKey: "settings.fields.timezone.description",
     },
     // No Moneda, Formato de fecha or Formato de hora: euros, DD/MM/YYYY and
     // 24 h everywhere, and changing them did nothing in the panel.
@@ -116,54 +113,50 @@ const defaultSettingsData = {
       // The step of the slot grid (backend getAvailableSlots), for every
       // place that offers free times.
       id: "bookingSlotMinutes",
-      label: "Intervalo de horas al reservar",
+      labelKey: "settings.fields.bookingSlotMinutes.label",
       type: "select",
-      options: BOOKING_SLOT_OPTIONS.map((m) => ({
-        id: String(m),
-        label: m === 60 ? "Cada hora" : `Cada ${m} minutos`,
-      })),
-      description:
-        "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda",
+      options: BOOKING_SLOT_OPTIONS.map((m) =>
+        m === 60
+          ? { id: String(m), labelKey: "settings.fields.bookingSlotMinutes.everyHour" }
+          : { id: String(m), labelKey: "settings.fields.bookingSlotMinutes.everyMinutes", params: { minutes: m } },
+      ),
+      descriptionKey: "settings.fields.bookingSlotMinutes.description",
     },
     {
       // Informational: clients cancel by telling the salon and nothing
       // charges a fee. It said "sin cargo", as if a fee applied after it.
       id: "minCancelHours",
-      label: "Aviso para cancelar (informativo)",
+      labelKey: "settings.fields.minCancelHours.label",
       type: "select",
       options: [
-        { id: "0", label: "Sin política" },
-        { id: "2", label: "2 horas" },
-        { id: "6", label: "6 horas" },
-        { id: "12", label: "12 horas" },
-        { id: "24", label: "24 horas" },
-        { id: "48", label: "48 horas" },
+        { id: "0", labelKey: "settings.fields.minCancelHours.noPolicy" },
+        ...[2, 6, 12, 24, 48].map((hours) => ({
+          id: String(hours),
+          labelKey: "settings.fields.minCancelHours.hours",
+          params: { hours },
+        })),
       ],
-      description:
-        "Con cuánta antelación pides que te avisen. La recepcionista virtual lo explica a tus clientes; KiraRoom no cobra nada ni impide cancelar.",
+      descriptionKey: "settings.fields.minCancelHours.description",
     },
     {
       id: "cancellationPolicyText",
-      label: "Política de cancelación (informativa)",
+      labelKey: "settings.fields.cancellationPolicyText.label",
       type: "textarea",
       maxLength: 1000,
-      placeholder: "Por ejemplo: si no puedes venir, avísanos por WhatsApp con un día de antelación.",
-      description:
-        "Se muestra en tu página de reservas y la recepcionista virtual la explica. No se cobra nada automáticamente.",
+      placeholderKey: "settings.fields.cancellationPolicyText.placeholder",
+      descriptionKey: "settings.fields.cancellationPolicyText.description",
     },
     {
       id: "autoConfirmOnlineBookings",
-      label: "Confirmar automáticamente las reservas online",
+      labelKey: "settings.fields.autoConfirmOnlineBookings.label",
       type: "switch",
-      description:
-        "Las citas que piden tus clientes por la web, el widget o la recepcionista virtual entran ya confirmadas. Desactivado, entran como pendientes hasta que las confirmes.",
+      descriptionKey: "settings.fields.autoConfirmOnlineBookings.description",
     },
     {
       id: "timeOffEmailNotices",
-      label: "Avisar por email de las solicitudes de ausencia",
+      labelKey: "settings.fields.timeOffEmailNotices.label",
       type: "switch",
-      description:
-        "Cada solicitud nueva llega por email a la dirección del salón y a los administradores, y cada respuesta al profesional que la pidió. Desactivado, solo se avisa en las notificaciones del panel.",
+      descriptionKey: "settings.fields.timeOffEmailNotices.description",
     },
   ],
   receptionist: [
@@ -171,59 +164,34 @@ const defaultSettingsData = {
       // Off: the page shows no chat and the public endpoint refuses it.
       // WhatsApp, Instagram and the rest have their own switches (Canales).
       id: "webChatEnabled",
-      label: "Chat en mi web",
+      labelKey: "settings.fields.webChatEnabled.label",
       type: "switch",
-      description:
-        "El chat con la recepcionista virtual en tu página de reservas. Desactivado, no se muestra y nadie puede escribir por él. Las conversaciones se leen en Conversaciones.",
+      descriptionKey: "settings.fields.webChatEnabled.description",
     },
   ],
   users: [
     {
       id: "allowProfessionalCrossBooking",
-      label: "Permitir que profesionales creen citas para otros",
+      labelKey: "settings.fields.allowProfessionalCrossBooking.label",
       type: "switch",
-      description:
-        "Los profesionales pueden crear citas para cualquier profesional activo. Si está desactivado, solo pueden crear citas para sí mismos.",
+      descriptionKey: "settings.fields.allowProfessionalCrossBooking.description",
       adminOnly: true, // Custom flag to show only to owner/admin
     },
   ],
 };
 
-/** Settings that live on their own page, linked from the tab they used to sit on. */
-const TAB_LINKS: Record<string, Array<{ text: string; href: string; label: string }>> = {
-  general: [
-    {
-      text: "El logo, la descripción y la dirección completa del salón se editan en",
-      href: "/dashboard/settings/salon",
-      label: "Datos del salón",
-    },
-  ],
-  services: [
-    {
-      text: "Los mensajes de confirmación y recordatorio de cita los envía KiraRoom; los de WhatsApp, con sus plantillas aprobadas por Meta, se gestionan en",
-      href: "/dashboard/settings/whatsapp",
-      label: "WhatsApp Business",
-    },
-  ],
+/**
+ * Settings that live on their own page, linked from the tab they used to sit
+ * on. Each is one sentence of the catalogue; its <a> part is the link.
+ */
+const TAB_LINKS: Record<string, Array<{ textKey: string; href: string }>> = {
+  general: [{ textKey: "settings.tabLinks.salon", href: "/dashboard/settings/salon" }],
+  services: [{ textKey: "settings.tabLinks.whatsapp", href: "/dashboard/settings/whatsapp" }],
   receptionist: [
-    {
-      text: "WhatsApp, Instagram, Facebook y Telegram se conectan en",
-      href: "/dashboard/settings/channels",
-      label: "Canales",
-    },
-    {
-      text: "Lo que han hablado tus clientas con la recepcionista está en",
-      href: "/dashboard/conversaciones",
-      label: "Conversaciones",
-    },
+    { textKey: "settings.tabLinks.channels", href: "/dashboard/settings/channels" },
+    { textKey: "settings.tabLinks.conversations", href: "/dashboard/conversaciones" },
   ],
-  users: [
-    {
-      text: "La verificación en dos pasos de tu cuenta está en",
-      href: "/dashboard/settings/seguridad",
-      label: "Seguridad",
-    },
-  ],
+  users: [{ textKey: "settings.tabLinks.security", href: "/dashboard/settings/seguridad" }],
 };
 
 /** An empty value of the right shape, for fields with nothing to show yet. */
@@ -299,7 +267,7 @@ export default function SettingsPage() {
         // Say so, rather than logging out: this sent the browser to /login on
         // any error, including a 500. The API client already handles 401.
         console.error("Error loading tenant settings:", error);
-        setLoadError(error instanceof Error ? error.message : "Error");
+        setLoadError(error instanceof Error ? error.message : t("common.error"));
       }
     };
 
@@ -353,7 +321,7 @@ export default function SettingsPage() {
     } catch (error) {
       // It used to fail silently, the button simply returning to "save".
       console.error("Error updating settings:", error);
-      setSaveError(error instanceof Error ? error.message : "Error");
+      setSaveError(error instanceof Error ? error.message : t("common.error"));
     } finally {
       setLoading(false);
     }
@@ -376,7 +344,7 @@ export default function SettingsPage() {
           <input
             type={field.type}
             value={settings[field.id]}
-            placeholder={field.placeholder}
+            placeholder={field.placeholderKey ? t(field.placeholderKey) : undefined}
             onChange={(e) => handleFieldChange(field.id, e.target.value)}
             disabled={locked}
             className={className}
@@ -387,7 +355,7 @@ export default function SettingsPage() {
         return (
           <textarea
             value={settings[field.id]}
-            placeholder={field.placeholder}
+            placeholder={field.placeholderKey ? t(field.placeholderKey) : undefined}
             maxLength={field.maxLength}
             rows={3}
             onChange={(e) => handleFieldChange(field.id, e.target.value)}
@@ -411,7 +379,7 @@ export default function SettingsPage() {
               )}
             {field.options.map((option: any) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {option.labelKey ? t(option.labelKey, option.params) : option.label}
               </option>
             ))}
           </select>
@@ -529,10 +497,10 @@ export default function SettingsPage() {
                     className={`space-y-2 ${field.type === "salon-hours" || field.type === "textarea" ? "sm:col-span-2" : ""}`}
                   >
                     <label className="block text-sm font-medium text-gray-700">
-                      {field.label}
+                      {field.labelKey ? t(field.labelKey) : field.label}
                     </label>
-                    {field.description && (
-                      <p className="text-xs text-gray-500">{field.description}</p>
+                    {field.descriptionKey && (
+                      <p className="text-xs text-gray-500">{t(field.descriptionKey)}</p>
                     )}
                     {renderInput(field)}
                     {field.id === "timezone" && canAccessAdminSettings && (
@@ -550,19 +518,22 @@ export default function SettingsPage() {
                   key={link.href}
                   className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600"
                 >
-                  {link.text}{" "}
-                  <Link href={link.href} className="font-medium text-purple-600 hover:text-purple-700">
-                    {link.label}
-                  </Link>
-                  .
+                  <RichText
+                    text={t(link.textKey)}
+                    marks={{
+                      a: (content) => (
+                        <Link href={link.href} className="font-medium text-purple-600 hover:text-purple-700">
+                          {content}
+                        </Link>
+                      ),
+                    }}
+                  />
                 </p>
               ))}
             </>
           ) : (
             <div className="text-center py-8">
-              <p className="text-gray-500">
-                Esta pestaña no tiene ajustes.
-              </p>
+              <p className="text-gray-500">{t("settings.tabEmpty")}</p>
             </div>
           )}
 
@@ -571,7 +542,7 @@ export default function SettingsPage() {
               onClick={handleCancel}
               className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              Cancelar
+              {t("common.cancel")}
             </button>
             <button
               onClick={handleSubmit}
