@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import apiClient from '@/lib/api';
+import { useTranslations } from '@/lib/use-translation';
 
 // Types matching our backend structure
 interface Service {
@@ -91,6 +92,12 @@ const initialState: BookingState = {
 };
 
 export const useBooking = (): UseBookingReturn => {
+  // useTranslations() gives a new t on every render: the callbacks below read
+  // it through a ref, so they keep their identity.
+  const translate = useTranslations();
+  const translateRef = useRef(translate);
+  translateRef.current = translate;
+  const t = useCallback((key: string) => translateRef.current(key), []);
   const [state, setState] = useState<BookingState>(initialState);
 
   const selectService = useCallback((service: Service) => {
@@ -157,18 +164,18 @@ export const useBooking = (): UseBookingReturn => {
 
     } catch (error) {
       console.error('Error fetching available slots:', error);
-      throw new Error('No se pudieron obtener los horarios disponibles');
+      throw new Error(t('useBooking.slotsFailed'));
     }
-  }, []);
+  }, [t]);
 
   const createBooking = useCallback(async (tenantId: string): Promise<Appointment | null> => {
     if (!state.selectedService || !state.selectedProfessional || !state.selectedDate || !state.selectedTime) {
-      setState(prev => ({ ...prev, error: 'Faltan datos para crear la reserva' }));
+      setState(prev => ({ ...prev, error: t('useBooking.missingData') }));
       return null;
     }
 
     if (!state.clientData.firstName || !state.clientData.lastName || !state.clientData.email || !state.clientData.phone) {
-      setState(prev => ({ ...prev, error: 'Información del cliente incompleta' }));
+      setState(prev => ({ ...prev, error: t('useBooking.clientIncomplete') }));
       return null;
     }
 
@@ -202,11 +209,11 @@ export const useBooking = (): UseBookingReturn => {
       setState(prev => ({ 
         ...prev, 
         isLoading: false, 
-        error: 'Error al crear la reserva. Inténtalo de nuevo.' 
+        error: t('useBooking.createFailed') 
       }));
       return null;
     }
-  }, [state]);
+  }, [state, t]);
 
   return {
     ...state,

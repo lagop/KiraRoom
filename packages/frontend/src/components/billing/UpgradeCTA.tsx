@@ -14,6 +14,8 @@ import {
   PLAN_PRICE_EUR,
   PlanId,
 } from "../../lib/plans";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 
 interface UpgradeCTAProps {
   feature: FeatureKey;
@@ -46,6 +48,7 @@ export function UpgradeCTA({
   href = "/dashboard/billing",
   readOnly = null,
 }: UpgradeCTAProps) {
+  const t = useTranslations();
   if (PARKED_FEATURE_KEYS.has(feature)) {
     return null;
   }
@@ -71,20 +74,24 @@ export function UpgradeCTA({
         <Lock className="h-5 w-5" />
       </div>
       <h3 className="text-base font-semibold text-gray-900">
-        {humanizeFeature(feature)}
+        {humanizeFeature(feature, t)}
       </h3>
       <p className="mt-1 text-sm text-gray-600">{headline}.</p>
       <p className="mt-1 text-xs text-gray-500">
-        Desde <span className="font-semibold">{price} €/mes</span>{" "}
+        <RichText
+          text={t("upgradeCta.fromPrice")}
+          params={{ price }}
+          marks={{ b: (c) => <span className="font-semibold">{c}</span> }}
+        />{" "}
         {/* Empresa is priced per location and works from one. */}
-        {requiredPlan === "empresa" && "por local"}
+        {requiredPlan === "empresa" && t("upgradeCta.perLocation")}
       </p>
       <Link
         href={href}
         className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet-700"
       >
         <Sparkles className="h-4 w-4" />
-        {plan === "esencial" ? "Mejorar plan" : "Gestionar plan"}
+        {plan === "esencial" ? t("upgradeCta.upgrade") : t("upgradeCta.manage")}
       </Link>
     </div>
   );
@@ -100,6 +107,7 @@ function ReadOnlyFeatureNotice({
   status: string;
   readOnlyUntil: string | null;
 }) {
+  const t = useTranslations();
   // Read after mount (localStorage): only the owner can choose a plan.
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => setRole(getCurrentUser()?.role ?? null), []);
@@ -115,7 +123,7 @@ function ReadOnlyFeatureNotice({
       <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-700">
         <Lock className="h-5 w-5" />
       </div>
-      <h3 className="text-base font-semibold text-gray-900">{humanizeFeature(feature)}</h3>
+      <h3 className="text-base font-semibold text-gray-900">{humanizeFeature(feature, t)}</h3>
       <p className="mt-1 text-sm font-medium text-red-900">{notice.title}</p>
       <p className="mt-1 text-sm text-gray-600">{notice.body}</p>
       {notice.cta && (
@@ -135,36 +143,36 @@ function isPlanAtLeast(current: PlanId, required: PlanId): boolean {
   return order.indexOf(current) >= order.indexOf(required);
 }
 
-function humanizeFeature(feature: FeatureKey): string {
+function humanizeFeature(feature: FeatureKey, t: (key: string) => string): string {
   const map: Record<FeatureKey, string> = {
-    whatsapp_notifications: "Recordatorios WhatsApp",
-    sms_notifications: "Recordatorios SMS",
-    email_marketing: "Email marketing",
-    whatsapp_marketing: "Campañas de WhatsApp",
-    virtual_receptionist: "Recepcionista IA (Kira)",
+    whatsapp_notifications: "upgradeCta.features.whatsapp_notifications",
+    sms_notifications: "upgradeCta.features.sms_notifications",
+    email_marketing: "upgradeCta.features.email_marketing",
+    whatsapp_marketing: "upgradeCta.features.whatsapp_marketing",
+    virtual_receptionist: "upgradeCta.features.virtual_receptionist",
     // These five existed in the backend matrix and were missing here, so the
     // CTA had no label for them. Surfaced by unifying FeatureKey in
     // @kira/shared -- exactly the drift that unification is for.
-    virtual_receptionist_advanced: "Recepcionista IA avanzada",
-    multichannel: "Messenger, Instagram y Telegram",
-    google_reviews_auto: "Peticiones de reseña tras la cita",
-    copilot_read: "Kira Copilot para el equipo",
-    copilot_write: "Kira Copilot con acciones",
-    loyalty: "Programa de fidelidad",
-    promotions: "Códigos promocionales en caja",
-    gift_cards: "Tarjetas regalo",
-    wallet: "Wallet de clientas",
-    commissions: "Comisiones del equipo",
-    multi_location: "Multi-local",
-    agenda_shifts: "Turnos y horarios",
-    consolidated_reports: "Informes consolidados",
-    advanced_analytics: "Analítica avanzada",
+    virtual_receptionist_advanced: "upgradeCta.features.virtual_receptionist_advanced",
+    multichannel: "upgradeCta.features.multichannel",
+    google_reviews_auto: "upgradeCta.features.google_reviews_auto",
+    copilot_read: "upgradeCta.features.copilot_read",
+    copilot_write: "upgradeCta.features.copilot_write",
+    loyalty: "upgradeCta.features.loyalty",
+    promotions: "upgradeCta.features.promotions",
+    gift_cards: "upgradeCta.features.gift_cards",
+    wallet: "upgradeCta.features.wallet",
+    commissions: "upgradeCta.features.commissions",
+    multi_location: "upgradeCta.features.multi_location",
+    agenda_shifts: "upgradeCta.features.agenda_shifts",
+    consolidated_reports: "upgradeCta.features.consolidated_reports",
+    advanced_analytics: "upgradeCta.features.advanced_analytics",
     // Parked features are never surfaced via this CTA, but the map is kept
     // typed-exhaustive so the key list locks in sync with `FeatureKey`.
-    api_access: "API",
-    white_label: "White-label",
-    custom_branding: "Branding",
-    web_domain: "Web con dominio propio",
+    api_access: "upgradeCta.features.api_access",
+    white_label: "upgradeCta.features.white_label",
+    custom_branding: "upgradeCta.features.custom_branding",
+    web_domain: "upgradeCta.features.web_domain",
   };
-  return map[feature] ?? feature;
+  return map[feature] ? t(map[feature]) : feature;
 }

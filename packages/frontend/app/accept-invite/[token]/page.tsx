@@ -15,6 +15,8 @@ import {
 import apiClient from "@/lib/api";
 import { SALON_TIMEZONES, DEFAULT_SALON_TIMEZONE } from "@kira/shared";
 import { authStorage } from "@/lib/auth-storage";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 
 type InviteContext = {
   email: string;
@@ -25,6 +27,7 @@ type InviteContext = {
 };
 
 export default function AcceptInvitePage() {
+  const t = useTranslations();
   const router = useRouter();
   const params = useParams<{ token: string }>();
   const token = params?.token ?? "";
@@ -70,19 +73,20 @@ export default function AcceptInvitePage() {
       .catch((e) => {
         const msg =
           e?.response?.data?.message ||
-          "Esta invitación no es válida, ha caducado o ya se ha utilizado.";
+          t("acceptInvite.invalidInvite");
         setLoadError(typeof msg === "string" ? msg : JSON.stringify(msg));
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t is new on every render; the invite is read once per token.
   }, [token]);
 
   function nextFrom1() {
     if (password.length < 8) {
-      setSubmitError("La contraseña debe tener al menos 8 caracteres.");
+      setSubmitError(t("acceptInvite.passwordTooShort"));
       return;
     }
     if (password !== confirmPassword) {
-      setSubmitError("Las contraseñas no coinciden.");
+      setSubmitError(t("acceptInvite.passwordsDiffer"));
       return;
     }
     setSubmitError(null);
@@ -91,7 +95,7 @@ export default function AcceptInvitePage() {
 
   function nextFrom2() {
     if (!street.trim() || !city.trim() || !postalCode.trim()) {
-      setSubmitError("Calle, ciudad y código postal son obligatorios.");
+      setSubmitError(t("acceptInvite.addressRequired"));
       return;
     }
     setSubmitError(null);
@@ -100,7 +104,7 @@ export default function AcceptInvitePage() {
 
   async function submit() {
     if (!acceptTerms) {
-      setSubmitError("Acepta los términos para crear tu cuenta.");
+      setSubmitError(t("acceptInvite.acceptTerms"));
       return;
     }
     setSubmitError(null);
@@ -131,7 +135,7 @@ export default function AcceptInvitePage() {
       const msg =
         e?.response?.data?.message ||
         e?.message ||
-        "No se pudo completar la invitación.";
+        t("acceptInvite.failed");
       setSubmitError(typeof msg === "string" ? msg : JSON.stringify(msg));
     } finally {
       setSubmitting(false);
@@ -142,7 +146,7 @@ export default function AcceptInvitePage() {
     return (
       <Centered>
         <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-        <p className="mt-3 text-slate-600">Validando invitación…</p>
+        <p className="mt-3 text-slate-600">{t("acceptInvite.validating")}</p>
       </Centered>
     );
   }
@@ -151,7 +155,7 @@ export default function AcceptInvitePage() {
     return (
       <Centered>
         <AlertCircle className="w-10 h-10 text-red-500" />
-        <h1 className="text-xl font-semibold mt-3">Invitación no válida</h1>
+        <h1 className="text-xl font-semibold mt-3">{t("acceptInvite.invalidTitle")}</h1>
         <p className="text-sm text-slate-600 mt-2 max-w-md text-center">
           {loadError}
         </p>
@@ -159,7 +163,7 @@ export default function AcceptInvitePage() {
           href="/login"
           className="mt-6 px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-md"
         >
-          Ir al inicio de sesión
+          {t("acceptInvite.goToLogin")}
         </Link>
       </Centered>
     );
@@ -180,13 +184,13 @@ export default function AcceptInvitePage() {
           <div className="inline-flex items-center justify-center w-12 h-12 bg-indigo-600 rounded-xl mb-3">
             <Building2 className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold">Configura tu salón</h1>
+          <h1 className="text-2xl font-bold">{t("acceptInvite.title")}</h1>
           <p className="text-sm text-slate-600 mt-1">
             {invite.tenantName} · {invite.email}
           </p>
           <p className="text-xs text-slate-500 mt-1 inline-flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            Caduca en {daysLeft} día(s)
+            {t("acceptInvite.expiresIn", { days: daysLeft })}
           </p>
         </header>
 
@@ -194,30 +198,29 @@ export default function AcceptInvitePage() {
 
         <div className="mt-6 bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
           {step === 1 && (
-            <Section icon={<Lock className="w-5 h-5" />} title="Crea tu contraseña">
+            <Section icon={<Lock className="w-5 h-5" />} title={t("acceptInvite.passwordStep")}>
               <p className="text-sm text-slate-600 mb-4">
-                Mínimo 8 caracteres. Usa algo que recuerdes pero que
-                otra persona no pueda adivinar.
+                {t("acceptInvite.passwordHint")}
               </p>
-              <Field label="Nombre">
+              <Field label={t("acceptInvite.firstName")}>
                 <input
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   maxLength={80}
                   className={inputCls}
-                  placeholder="María"
+                  placeholder={t("acceptInvite.firstNamePlaceholder")}
                 />
               </Field>
-              <Field label="Apellidos">
+              <Field label={t("acceptInvite.lastName")}>
                 <input
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   maxLength={80}
                   className={inputCls}
-                  placeholder="García"
+                  placeholder={t("acceptInvite.lastNamePlaceholder")}
                 />
               </Field>
-              <Field label="Contraseña">
+              <Field label={t("acceptInvite.password")}>
                 <input
                   type="password"
                   value={password}
@@ -227,7 +230,7 @@ export default function AcceptInvitePage() {
                   autoComplete="new-password"
                 />
               </Field>
-              <Field label="Repite la contraseña">
+              <Field label={t("acceptInvite.repeatPassword")}>
                 <input
                   type="password"
                   value={confirmPassword}
@@ -241,45 +244,45 @@ export default function AcceptInvitePage() {
               <Nav>
                 <span />
                 <button type="button" onClick={nextFrom1} className={primaryBtn}>
-                  Continuar
+                  {t("acceptInvite.continue")}
                 </button>
               </Nav>
             </Section>
           )}
 
           {step === 2 && (
-            <Section icon={<MapPin className="w-5 h-5" />} title="Dirección del salón">
-              <Field label="Calle y número">
+            <Section icon={<MapPin className="w-5 h-5" />} title={t("acceptInvite.addressStep")}>
+              <Field label={t("acceptInvite.street")}>
                 <input
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
                   maxLength={200}
                   className={inputCls}
-                  placeholder="Calle Gran Vía 28"
+                  placeholder={t("acceptInvite.streetPlaceholder")}
                 />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Ciudad">
+                <Field label={t("acceptInvite.city")}>
                   <input
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     maxLength={80}
                     className={inputCls}
-                    placeholder="Madrid"
+                    placeholder={t("acceptInvite.cityPlaceholder")}
                   />
                 </Field>
-                <Field label="Provincia (opcional)">
+                <Field label={t("acceptInvite.province")}>
                   <input
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     maxLength={80}
                     className={inputCls}
-                    placeholder="Madrid"
+                    placeholder={t("acceptInvite.provincePlaceholder")}
                   />
                 </Field>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Código postal">
+                <Field label={t("acceptInvite.postalCode")}>
                   <input
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
@@ -288,7 +291,7 @@ export default function AcceptInvitePage() {
                     placeholder="28013"
                   />
                 </Field>
-                <Field label="País (ISO)">
+                <Field label={t("acceptInvite.country")}>
                   <input
                     value={country}
                     onChange={(e) => setCountry(e.target.value.toUpperCase())}
@@ -298,7 +301,7 @@ export default function AcceptInvitePage() {
                   />
                 </Field>
               </div>
-              <Field label="Teléfono del salón (opcional)">
+              <Field label={t("acceptInvite.phone")}>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -309,22 +312,21 @@ export default function AcceptInvitePage() {
               {submitError && <ErrorMsg>{submitError}</ErrorMsg>}
               <Nav>
                 <button type="button" onClick={() => setStep(1)} className={ghostBtn}>
-                  Atrás
+                  {t("acceptInvite.back")}
                 </button>
                 <button type="button" onClick={nextFrom2} className={primaryBtn}>
-                  Continuar
+                  {t("acceptInvite.continue")}
                 </button>
               </Nav>
             </Section>
           )}
 
           {step === 3 && (
-            <Section icon={<Clock className="w-5 h-5" />} title="Zona horaria">
+            <Section icon={<Clock className="w-5 h-5" />} title={t("acceptInvite.timezone")}>
               <p className="text-sm text-slate-600 mb-4">
-                Usamos tu zona horaria para mostrar correctamente las
-                citas, los recordatorios y los informes fiscales.
+                {t("acceptInvite.timezoneHint")}
               </p>
-              <Field label="Zona horaria">
+              <Field label={t("acceptInvite.timezone")}>
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
@@ -345,21 +347,27 @@ export default function AcceptInvitePage() {
                   className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <span>
-                  Acepto los{" "}
-                  <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">
-                    Términos del servicio
-                  </a>{" "}
-                  (incluido el encargo del tratamiento, art. 28 RGPD) y la{" "}
-                  <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">
-                    Política de privacidad
-                  </a>
-                  .
+                  <RichText
+                    text={t("acceptInvite.terms")}
+                    marks={{
+                      terms: (c) => (
+                        <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">
+                          {c}
+                        </a>
+                      ),
+                      privacy: (c) => (
+                        <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">
+                          {c}
+                        </a>
+                      ),
+                    }}
+                  />
                 </span>
               </label>
               {submitError && <ErrorMsg>{submitError}</ErrorMsg>}
               <Nav>
                 <button type="button" onClick={() => setStep(2)} className={ghostBtn}>
-                  Atrás
+                  {t("acceptInvite.back")}
                 </button>
                 <button
                   type="button"
@@ -370,7 +378,7 @@ export default function AcceptInvitePage() {
                   {submitting ? (
                     <Loader2 className="w-4 h-4 animate-spin inline" />
                   ) : (
-                    "Crear mi cuenta"
+                    t("acceptInvite.create")
                   )}
                 </button>
               </Nav>
@@ -382,9 +390,9 @@ export default function AcceptInvitePage() {
               <div className="inline-flex items-center justify-center w-12 h-12 bg-emerald-100 rounded-full mb-3">
                 <Check className="w-6 h-6 text-emerald-600" />
               </div>
-              <h2 className="text-xl font-bold mb-2">¡Listo!</h2>
+              <h2 className="text-xl font-bold mb-2">{t("acceptInvite.done")}</h2>
               <p className="text-sm text-slate-600">
-                Te llevamos a tu panel para configurar el salón…
+                {t("acceptInvite.redirecting")}
               </p>
             </div>
           )}
@@ -410,7 +418,8 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 function Stepper({ step }: { step: number }) {
-  const labels = ["Contraseña", "Dirección", "Zona horaria"];
+  const t = useTranslations();
+  const labels = [t("acceptInvite.stepPassword"), t("acceptInvite.stepAddress"), t("acceptInvite.timezone")];
   return (
     <ol className="flex items-center justify-between gap-2">
       {labels.map((label, i) => {

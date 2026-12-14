@@ -2,6 +2,7 @@
 
 import BookingWidget from '@/components/booking/BookingWidget';
 import { useToast } from '@/components/ui/use-toast';
+import { useTranslations } from '@/lib/use-translation';
 
 // Invented data: this page is the landing page's booking demo. The widget
 // shows example times and books nothing (lib/demo-booking.ts).
@@ -15,11 +16,11 @@ const mockSalon = {
   isActive: true,
 };
 
-const mockServices = [
+const mockServices = (t: (key: string) => string) => [
   {
     id: 'service-1',
-    name: 'Corte de Cabello',
-    description: 'Corte profesional de cabello',
+    name: t('bookingDemo.example.haircut'),
+    description: t('bookingDemo.example.haircutDescription'),
     duration: 60,
     price: 35,
     currency: 'EUR',
@@ -28,8 +29,8 @@ const mockServices = [
   },
   {
     id: 'service-2',
-    name: 'Manicura',
-    description: 'Manicura completa',
+    name: t('bookingDemo.example.manicure'),
+    description: t('bookingDemo.example.manicureDescription'),
     duration: 45,
     price: 25,
     currency: 'EUR',
@@ -38,8 +39,8 @@ const mockServices = [
   },
   {
     id: 'service-3',
-    name: 'Facial',
-    description: 'Tratamiento facial',
+    name: t('bookingDemo.example.facial'),
+    description: t('bookingDemo.example.facialDescription'),
     duration: 90,
     price: 65,
     currency: 'EUR',
@@ -48,13 +49,13 @@ const mockServices = [
   },
 ];
 
-const mockProfessionals = [
+const mockProfessionals = (t: (key: string) => string) => [
   {
     id: 'professional-1',
     firstName: 'María',
     lastName: 'García',
     email: 'maria@kira-room.com',
-    specialties: ['cortes', 'color'],
+    specialties: [t('bookingDemo.example.cuts'), t('bookingDemo.example.colour')],
     isActive: true,
   },
   {
@@ -62,7 +63,7 @@ const mockProfessionals = [
     firstName: 'Ana',
     lastName: 'López',
     email: 'ana@kira-room.com',
-    specialties: ['manicura', 'pedicura'],
+    specialties: [t('bookingDemo.example.manicureSpecialty'), t('bookingDemo.example.pedicure')],
     isActive: true,
   },
   {
@@ -70,15 +71,16 @@ const mockProfessionals = [
     firstName: 'Carmen',
     lastName: 'Rodríguez',
     email: 'carmen@kira-room.com',
-    specialties: ['facial', 'masajes'],
+    specialties: [t('bookingDemo.example.facialSpecialty'), t('bookingDemo.example.massages')],
     isActive: true,
   },
 ];
 
 export default function ExampleBookingPage() {
+  const t = useTranslations();
   const { toast } = useToast();
   const handleBookingComplete = () => {
-    toast({ title: 'Reserva de demostración', description: 'No se ha reservado ninguna cita.' });
+    toast({ title: t('bookingDemo.example.toastTitle'), description: t('bookingDemo.example.toastBody') });
   };
 
   return (
@@ -90,14 +92,14 @@ export default function ExampleBookingPage() {
             <span className="text-2xl">💄</span>
           </div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent mb-4">
-            Reserva en Kira Room
+            {t('bookingDemo.example.title')}
           </h1>
           <p className="text-lg text-gray-700 max-w-2xl mx-auto">
-            Experimenta la elegancia y comodidad de nuestro sistema de reservas online
+            {t('bookingDemo.example.subtitle')}
           </p>
           <div className="mt-6 inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm text-purple-700 rounded-full text-sm font-medium shadow-md border border-purple-200">
             <span className="mr-2">✨</span>
-            Demostración: horarios de ejemplo, no se reserva nada
+            {t('bookingDemo.example.badge')}
           </div>
         </div>
 
@@ -106,8 +108,8 @@ export default function ExampleBookingPage() {
           <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/20 p-8 max-w-4xl w-full">
             <BookingWidget
               salon={mockSalon}
-              services={mockServices}
-              professionals={mockProfessionals}
+              services={mockServices(t)}
+              professionals={mockProfessionals(t)}
               onBookingComplete={handleBookingComplete}
               language="es"
             />
@@ -121,38 +123,37 @@ export default function ExampleBookingPage() {
               <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center mr-3">
                 <span className="text-white text-sm font-bold">?</span>
               </div>
-              <h3 className="text-xl font-semibold text-gray-800">Cómo hacer tu reserva</h3>
+              <h3 className="text-xl font-semibold text-gray-800">{t('bookingDemo.example.howTo')}</h3>
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-3">
                 <div className="flex items-start">
                   <div className="w-6 h-6 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center text-xs font-bold mr-3 mt-0.5">1</div>
-                  <span className="text-gray-700">Selecciona tu servicio preferido</span>
+                  <span className="text-gray-700">{t('bookingDemo.example.step1')}</span>
                 </div>
                 <div className="flex items-start">
                   <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-xs font-bold mr-3 mt-0.5">2</div>
-                  <span className="text-gray-700">Elige a tu profesional</span>
+                  <span className="text-gray-700">{t('bookingDemo.example.step2')}</span>
                 </div>
                 <div className="flex items-start">
                   <div className="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xs font-bold mr-3 mt-0.5">3</div>
-                  <span className="text-gray-700">Selecciona fecha y hora disponible</span>
+                  <span className="text-gray-700">{t('bookingDemo.example.step3')}</span>
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="flex items-start">
                   <div className="w-6 h-6 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center text-xs font-bold mr-3 mt-0.5">4</div>
-                  <span className="text-gray-700">Completa tus datos personales</span>
+                  <span className="text-gray-700">{t('bookingDemo.example.step4')}</span>
                 </div>
                 <div className="flex items-start">
                   <div className="w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-xs font-bold mr-3 mt-0.5">5</div>
-                  <span className="text-gray-700">Confirma tu reserva</span>
+                  <span className="text-gray-700">{t('bookingDemo.example.step5')}</span>
                 </div>
               </div>
             </div>
             <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
               <p className="text-sm text-gray-600 text-center">
-                <span className="font-medium">💡 Nota:</span> Esta demostración usa servicios, profesionales y horarios de
-                ejemplo y no reserva nada. En la página de tu salón, las horas libres salen de tu agenda real.
+                <span className="font-medium">{t('bookingDemo.example.noteLabel')}</span> {t('bookingDemo.example.note')}
               </p>
             </div>
           </div>

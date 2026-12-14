@@ -4,6 +4,7 @@ import { useState } from "react";
 import { KeyRound } from "lucide-react";
 import apiClient from "@/lib/api";
 import { MIN_PASSWORD, passwordProblem } from "@/lib/panel-access";
+import { useTranslations } from "@/lib/use-translation";
 
 const input =
   "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500";
@@ -16,6 +17,7 @@ const primary = "px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-7
  * stays signed in.
  */
 export function ChangePasswordForm() {
+  const t = useTranslations();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -27,7 +29,7 @@ export function ChangePasswordForm() {
     e.preventDefault();
     setDone(false);
     if (!current) {
-      setError("Escribe tu contraseña actual.");
+      setError(t("changePassword.currentMissing"));
       return;
     }
     const problem = passwordProblem(next, confirm);
@@ -36,7 +38,7 @@ export function ChangePasswordForm() {
       return;
     }
     if (next === current) {
-      setError("La contraseña nueva tiene que ser distinta de la actual.");
+      setError(t("changePassword.sameAsCurrent"));
       return;
     }
     setBusy(true);
@@ -48,7 +50,7 @@ export function ChangePasswordForm() {
       setConfirm("");
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : "No se ha podido cambiar la contraseña.");
+      setError(err instanceof Error && err.message ? err.message : t("changePassword.failed"));
     } finally {
       setBusy(false);
     }
@@ -59,10 +61,9 @@ export function ChangePasswordForm() {
       <div className="flex items-start gap-3">
         <KeyRound className="w-6 h-6 text-gray-400 shrink-0" aria-hidden />
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Cambiar contraseña</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("changePassword.title")}</h2>
           <p className="text-sm text-gray-600">
-            Si te la dio otra persona al darte acceso, cámbiala por una que solo sepas tú. Se cerrará la sesión en
-            tus otros dispositivos; en este sigues dentro.
+            {t("changePassword.intro")}
           </p>
         </div>
       </div>
@@ -72,8 +73,8 @@ export function ChangePasswordForm() {
           className={input}
           type="password"
           autoComplete="current-password"
-          placeholder="Contraseña actual"
-          aria-label="Contraseña actual"
+          placeholder={t("changePassword.current")}
+          aria-label={t("changePassword.current")}
           value={current}
           onChange={(e) => setCurrent(e.target.value)}
         />
@@ -82,8 +83,8 @@ export function ChangePasswordForm() {
             className={input}
             type="password"
             autoComplete="new-password"
-            placeholder={`Contraseña nueva (mínimo ${MIN_PASSWORD})`}
-            aria-label="Contraseña nueva"
+            placeholder={t("changePassword.newPlaceholder", { min: MIN_PASSWORD })}
+            aria-label={t("changePassword.new")}
             value={next}
             onChange={(e) => setNext(e.target.value)}
           />
@@ -91,8 +92,8 @@ export function ChangePasswordForm() {
             className={input}
             type="password"
             autoComplete="new-password"
-            placeholder="Repite la contraseña nueva"
-            aria-label="Repite la contraseña nueva"
+            placeholder={t("changePassword.repeat")}
+            aria-label={t("changePassword.repeat")}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
           />
@@ -104,11 +105,11 @@ export function ChangePasswordForm() {
         )}
         {done && (
           <p role="status" className="text-sm text-green-700">
-            Contraseña cambiada. Tus otros dispositivos tendrán que volver a entrar.
+            {t("changePassword.done")}
           </p>
         )}
         <button type="submit" className={primary} disabled={busy}>
-          {busy ? "Guardando…" : "Cambiar contraseña"}
+          {busy ? t("changePassword.saving") : t("changePassword.title")}
         </button>
       </form>
     </section>

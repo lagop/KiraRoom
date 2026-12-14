@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import apiClient from "@/lib/api";
 import { ShareInfo, PRINT_FORMATS, PrintFormat, displayUrl, isPrintFormat, printHeadline, qrTargetUrl } from "@/lib/share-page";
 import { qrSvg } from "@/lib/share-download";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * Printables for the salon page, from "Comparte tu página": a poster (A4 or
@@ -28,6 +29,7 @@ function Svg({ svg, size }: { svg: string; size: string }) {
 }
 
 function PrintQr() {
+  const t = useTranslations();
   const params = useSearchParams();
   const rawFormat = params?.get("formato") ?? "cartel-a4";
   const format: PrintFormat = isPrintFormat(rawFormat) ? rawFormat : "cartel-a4";
@@ -43,7 +45,7 @@ function PrintQr() {
     apiClient
       .getShareInfo()
       .then(setInfo)
-      .catch(() => setError("Inicia sesión en el panel de tu salón y vuelve a abrir esta página."));
+      .catch(() => setError(t("printQr.signIn")));
     if (professionalId) {
       apiClient
         .getProfessionals()
@@ -62,6 +64,7 @@ function PrintQr() {
         })
         .catch(() => undefined);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t is new on every render; read once per filter.
   }, [professionalId, serviceId]);
 
   const target = info
@@ -72,7 +75,7 @@ function PrintQr() {
   }, [target]);
 
   if (error) return <p style={{ padding: 24, fontFamily: "system-ui" }}>{error}</p>;
-  if (!info || !svg) return <p style={{ padding: 24, fontFamily: "system-ui" }}>Preparando…</p>;
+  if (!info || !svg) return <p style={{ padding: 24, fontFamily: "system-ui" }}>{t("printQr.preparing")}</p>;
 
   const headline = printHeadline(label);
   const url = displayUrl(info.url);
@@ -97,14 +100,14 @@ function PrintQr() {
       <div className="no-print" style={{ maxWidth: 820, margin: "16px auto 0", padding: "12px 16px", background: "#fff", borderRadius: 12, fontFamily: "system-ui", display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <strong style={{ fontSize: 15 }}>{meta.title}</strong>
         <span style={{ fontSize: 13, color: "#4b5563", flex: 1 }}>
-          En la ventana de impresión elige papel {pageSize}, escala 100 % y sin márgenes. Para la imprenta, guarda como PDF.
+          {t("printQr.howToPrint", { size: pageSize })}
         </span>
         <button
           type="button"
           onClick={() => window.print()}
           style={{ background: "#6d28d9", color: "#fff", border: 0, borderRadius: 8, padding: "8px 14px", fontWeight: 600, cursor: "pointer" }}
         >
-          Imprimir o guardar en PDF
+          {t("printQr.print")}
         </button>
       </div>
 
@@ -118,6 +121,7 @@ function PrintQr() {
 }
 
 function Poster(p: { a5: boolean; name: string; logo: string | null; headline: string; url: string; svg: string }) {
+  const t = useTranslations();
   const k = p.a5 ? 0.7 : 1; // A5 is A4 scaled by ~0.7
   const mm = (n: number) => `${(n * k).toFixed(1)}mm`;
   return (
@@ -134,13 +138,13 @@ function Poster(p: { a5: boolean; name: string; logo: string | null; headline: s
       </div>
       <div>
         <div style={{ fontSize: `${44 * k}pt`, fontWeight: 800, lineHeight: 1.05 }}>{p.headline}</div>
-        <div style={{ fontSize: `${17 * k}pt`, marginTop: mm(5), color: "#4b5563" }}>Desde el móvil, en un minuto, a cualquier hora</div>
+        <div style={{ fontSize: `${17 * k}pt`, marginTop: mm(5), color: "#4b5563" }}>{t("printQr.anyTime")}</div>
       </div>
       <div style={{ border: `${(1.2 * k).toFixed(1)}mm solid #6d28d9`, borderRadius: mm(8), padding: mm(6) }}>
         <Svg svg={p.svg} size={mm(110)} />
       </div>
       <div>
-        <div style={{ fontSize: `${15 * k}pt`, color: "#4b5563" }}>Escanea con la cámara del móvil o entra en</div>
+        <div style={{ fontSize: `${15 * k}pt`, color: "#4b5563" }}>{t("printQr.scan")}</div>
         <div style={{ fontSize: `${19 * k}pt`, fontWeight: 700, marginTop: mm(2), wordBreak: "break-all" }}>{p.url}</div>
       </div>
     </div>
@@ -148,6 +152,7 @@ function Poster(p: { a5: boolean; name: string; logo: string | null; headline: s
 }
 
 function Cards(p: { name: string; headline: string; url: string; svg: string }) {
+  const t = useTranslations();
   return (
     <div
       className="sheet"
@@ -158,7 +163,7 @@ function Cards(p: { name: string; headline: string; url: string; svg: string }) 
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: "11pt", fontWeight: 700, color: "#5b21b6", lineHeight: 1.15 }}>{p.name}</div>
             <div style={{ fontSize: "10pt", fontWeight: 700, marginTop: "2mm", lineHeight: 1.15 }}>{p.headline}</div>
-            <div style={{ fontSize: "7.5pt", color: "#4b5563", marginTop: "1.5mm" }}>Online, 24 h</div>
+            <div style={{ fontSize: "7.5pt", color: "#4b5563", marginTop: "1.5mm" }}>{t("printQr.online")}</div>
             <div style={{ fontSize: "7pt", fontWeight: 600, marginTop: "2.5mm", wordBreak: "break-all" }}>{p.url}</div>
           </div>
           <Svg svg={p.svg} size="36mm" />

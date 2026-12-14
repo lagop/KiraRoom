@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 
 /**
  * Cookie consent banner for KiraRoom.
@@ -79,6 +81,7 @@ function persist(consent: Consent): void {
 type BannerMode = "loading" | "hidden" | "first-visit" | "configure";
 
 export default function CookieBanner() {
+  const t = useTranslations();
   // Start as "loading" so the first paint is a no-op. This avoids a
   // visible flicker of the floating pill on first-visit (where the
   // pill would otherwise briefly appear before useEffect flips the
@@ -160,8 +163,8 @@ export default function CookieBanner() {
           onClick={() => setMode("configure")}
           // The phone Copilot hides it: it covered the send button there.
           className="kira-cookie-reopen"
-          aria-label="Configurar cookies"
-          title="Configurar cookies"
+          aria-label={t("cookieBanner.configure")}
+          title={t("cookieBanner.configure")}
           style={{
             position: "fixed",
             bottom: 16,
@@ -229,12 +232,13 @@ function Dialog(props: {
     onSave,
     onClose,
   } = props;
+  const t = useTranslations();
 
   return (
     <div
       role="dialog"
       aria-live="polite"
-      aria-label="Consentimiento de cookies"
+      aria-label={t("cookieBanner.dialog")}
       style={{
         position: "fixed",
         bottom: 0,
@@ -257,12 +261,12 @@ function Dialog(props: {
           }}
         >
           <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>
-            Usamos cookies
+            {t("cookieBanner.title")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t("cookieBanner.close")}
             style={{
               background: "transparent",
               border: "none",
@@ -275,20 +279,20 @@ function Dialog(props: {
           </button>
         </div>
         <p style={{ fontSize: 13, color: "#475569", marginBottom: 12 }}>
-          Utilizamos cookies propias y de terceros para asegurar el
-          correcto funcionamiento del sitio y, con tu consentimiento,
-          para medir el tráfico y mostrar contenido relevante. Puedes
-          aceptar todas las cookies, rechazar las no esenciales o
-          configurar tus preferencias por categoría, conforme al{" "}
-          <strong>Art. 22.2 de la LSSI</strong> y al RGPD. Más
-          información en nuestra{" "}
-          <a
-            href="/legal/privacy"
-            style={{ textDecoration: "underline" }}
-          >
-            política de privacidad
-          </a>
-          .
+          <RichText
+            text={t("cookieBanner.body")}
+            marks={{
+              b: (c) => <strong>{c}</strong>,
+              a: (c) => (
+                <a
+                  href="/legal/privacy"
+                  style={{ textDecoration: "underline" }}
+                >
+                  {c}
+                </a>
+              ),
+            }}
+          />
         </p>
         <div
           style={{
@@ -299,8 +303,8 @@ function Dialog(props: {
           }}
         >
           <label style={{ fontSize: 13 }}>
-            <input type="checkbox" checked disabled /> <strong>Necesarias</strong>{" "}
-            (sesión, autenticación, CSRF)
+            <input type="checkbox" checked disabled />{" "}
+            <RichText text={t("cookieBanner.necessary")} marks={{ b: (c) => <strong>{c}</strong> }} />
           </label>
           <label style={{ fontSize: 13 }}>
             <input
@@ -308,7 +312,7 @@ function Dialog(props: {
               checked={prefs}
               onChange={(e) => setPrefs(e.target.checked)}
             />{" "}
-            Preferencias (idioma, tema)
+            {t("cookieBanner.preferences")}
           </label>
           <label style={{ fontSize: 13 }}>
             <input
@@ -316,7 +320,7 @@ function Dialog(props: {
               checked={analytics}
               onChange={(e) => setAnalytics(e.target.checked)}
             />{" "}
-            Analítica (páginas vistas, errores)
+            {t("cookieBanner.analytics")}
           </label>
           <label style={{ fontSize: 13 }}>
             <input
@@ -324,7 +328,7 @@ function Dialog(props: {
               checked={marketing}
               onChange={(e) => setMarketing(e.target.checked)}
             />{" "}
-            Marketing (píxeles de adquisición)
+            {t("cookieBanner.marketing")}
           </label>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -339,7 +343,7 @@ function Dialog(props: {
               cursor: "pointer",
             }}
           >
-            Guardar preferencias
+            {t("cookieBanner.save")}
           </button>
           <button
             type="button"
@@ -353,7 +357,7 @@ function Dialog(props: {
               cursor: "pointer",
             }}
           >
-            Aceptar todo
+            {t("cookieBanner.acceptAll")}
           </button>
           <button
             type="button"
@@ -366,7 +370,7 @@ function Dialog(props: {
               cursor: "pointer",
             }}
           >
-            Rechazar no esenciales
+            {t("cookieBanner.reject")}
           </button>
         </div>
       </div>
