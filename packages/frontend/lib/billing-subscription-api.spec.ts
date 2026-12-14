@@ -125,7 +125,9 @@ async function run() {
   check("only the owner loads billing", /if \(isOwner\(role\)\) load\(\)/.test(page));
   check(
     "anyone else is told who can change the plan",
-    /role !== undefined && !isOwner\(role\)/.test(page) && /cuenta principal del\s+salón/.test(page),
+    /role !== undefined && !isOwner\(role\)/.test(page) &&
+      page.includes('t("billing.ownerOnly.text")') &&
+      /cuenta principal del\s+salón/.test(get(es, "ownerOnly.text")),
   );
   check("the plan change asks the plan check before Stripe", /getPlanCheck\(/.test(page));
 
