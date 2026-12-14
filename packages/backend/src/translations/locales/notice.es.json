@@ -72,5 +72,11 @@
     "capTitle": "Tu recepcionista IA ha llegado a su límite",
     "monthCap": "Has usado los {limit} mensajes de IA de este mes. Hasta que empiece el mes que viene, la recepcionista pasa las conversaciones a tu equipo. Puedes añadir 1.000 mensajes más por 19 €/mes en Facturación.",
     "dayCap": "Hoy se han usado {limit} mensajes de IA, el máximo de un día. Hasta mañana la recepcionista pasa las conversaciones a tu equipo. Si no reconoces tanto uso, revisa las conversaciones."
+  },
+  "receptionist": {
+    "askedPersonTitle": "Una clienta quiere hablar con el salón",
+    "couldNotAnswerTitle": "El asistente no ha sabido responder",
+    "askedPerson": "{who} ha pedido hablar con alguien del salón en {channel}. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones.",
+    "couldNotAnswer": "{who} tiene una pregunta que el asistente no ha sabido responder en {channel}. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones."
   }
 }

@@ -37,6 +37,7 @@ import esPublicsite from "./locales/publicsite.es.json";
 import esNotice from "./locales/notice.es.json";
 import esCopilot from "./locales/copilot.es.json";
 import esHelp from "./locales/help.es.json";
+import esReceptionist from "./locales/receptionist.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -133,6 +134,10 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // its tools stay in assistant/.
   // help.es.json, under `help.`: the same for the Ayuda assistant and the
   // help pages. The articles themselves stay in help/articles/.
+  // receptionist.es.json, under `receptionist.`: what the virtual receptionist
+  // says to a salon's client when no model wrote the reply, and why connecting
+  // a channel is refused. Its prompts stay in virtual-receptionist/prompts/;
+  // the English replies of a salon set to English stay in the code for now.
   es: {
     ...esClient,
     owner: esOwner,
@@ -172,6 +177,7 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     notice: esNotice,
     copilot: esCopilot,
     help: esHelp,
+    receptionist: esReceptionist,
   },
 };
 

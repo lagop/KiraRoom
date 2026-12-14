@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { ChatConversation, ChatMessage, IntentHistoryItem, ClientProfile, Tenant } from '@prisma/client';
+import { clientText as t } from '../../translations/client-texts';
 
 /** The web chat starts over after this long without a message (audit D19). */
 export const WEB_CHAT_SESSION_MINUTES = 30;
@@ -27,7 +28,7 @@ export class ConversationMemoryRepository {
         : await this.prisma.tenant.findFirst({ where: { slug: value.toLowerCase() }, select: { id: true } });
       if (tenant) return tenant.id;
     }
-    throw new NotFoundException("Salón no encontrado");
+    throw new NotFoundException(t("receptionist.error.salonNotFound"));
   }
 
   /**

@@ -21,6 +21,7 @@ import {
 import { FeatureGuard } from '../common/guards/feature.guard';
 import { Feature } from '../common/decorators/feature.decorator';
 import { SaasOwner } from "../saas/decorators/saas-owner.decorator";
+import { clientText as t } from '../translations/client-texts';
 
 @ApiTags('virtual-receptionist')
 @ApiBearerAuth()
@@ -132,7 +133,7 @@ export class VirtualReceptionistController {
     // and a page loaded before the change, or a script, is refused here.
     const salon = await this.prisma.tenant.findUnique({ where: { id: body.salonId }, select: { webChatEnabled: true } });
     if (salon && salon.webChatEnabled === false) {
-      throw new ForbiddenException('El chat de este salón no está disponible.');
+      throw new ForbiddenException(t('receptionist.error.chatUnavailable'));
     }
     const identity = this.publicChat.identify(body);
     // The address the rate limiter counts (ThrottlerBehindProxyGuard).

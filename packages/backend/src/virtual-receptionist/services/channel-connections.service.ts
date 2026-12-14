@@ -6,6 +6,7 @@ import { RedisService } from '../../common/cache/redis.service';
 import { ChannelCredentialsService } from '../channels/channel-credentials.service';
 import { ManagedPage, MetaGraphClient } from '../channels/meta-graph.client';
 import { TelegramBotClient } from '../channels/telegram-bot.client';
+import { clientText as t } from '../../translations/client-texts';
 
 const STATE_TTL_MS = 15 * 60 * 1000;
 const PENDING_TTL_MS = 30 * 60 * 1000;
@@ -28,11 +29,11 @@ export type MetaLoginOutcome =
   | 'session'
   | 'error';
 
-export const PAGE_TAKEN = 'Esta página de Facebook ya está conectada a otro salón de KiraRoom.';
-export const BOT_TAKEN = 'Este bot ya está conectado a otro salón de KiraRoom.';
+export const PAGE_TAKEN = t('receptionist.channel.pageTaken');
+export const BOT_TAKEN = t('receptionist.channel.botTaken');
 /** Not shown as an error: the Page is connected, its Instagram is not. */
 export const INSTAGRAM_TAKEN =
-  'La cuenta de Instagram de esta página ya está conectada a otro salón de KiraRoom: hemos conectado solo Messenger.';
+  t('receptionist.channel.instagramTaken');
 
 /** A failed Page connection, with the outcome the login callback reports. */
 export class MetaConnectError extends HttpException {
@@ -146,7 +147,7 @@ export class ChannelConnectionsService {
     const redirect = this.metaRedirectUri();
     if (!this.graph.isConfigured() || !redirect) {
       throw new BadRequestException(
-        'Messenger e Instagram todavía no están disponibles: falta configurar la app de Meta de KiraRoom.',
+        t('receptionist.channel.metaNotSetUp'),
       );
     }
     const nonce = randomBytes(32).toString('base64url');
@@ -251,12 +252,12 @@ export class ChannelConnectionsService {
   async selectPage(tenantId: string, pageId: string) {
     const pending = (await this.credentials.read(tenantId)).metaPending;
     if (!pending || new Date(pending.expiresAt).getTime() < Date.now()) {
-      throw new BadRequestException('La selección ha caducado. Vuelve a conectar con Facebook.');
+      throw new BadRequestException(t('receptionist.channel.selectionExpired'));
     }
     const page = (pending.pages ?? []).find((p: any) => p.id === pageId);
-    if (!page) throw new BadRequestException('Esa página no está entre las que autorizaste.');
+    if (!page) throw new BadRequestException(t('receptionist.channel.pageNotOffered'));
     const token = this.credentials.decrypt(page.tokenEnc);
-    if (!token) throw new BadRequestException('No se pudo leer el permiso de esa página. Vuelve a conectar con Facebook.');
+    if (!token) throw new BadRequestException(t('receptionist.channel.pagePermissionUnreadable'));
     const { instagramTaken } = await this.connectPage(tenantId, {
       id: page.id,
       name: page.name,
@@ -321,7 +322,7 @@ export class ChannelConnectionsService {
       await undoIg?.();
       await undoPage();
       throw new MetaConnectError(
-        `Meta no permitió recibir los mensajes de esta página: ${sub.error?.message ?? 'error desconocido'}`,
+        t('receptionist.channel.metaSubscribeRefused', { reason: sub.error?.message ?? 'error desconocido' }),
         'subscribe_failed',
         HttpStatus.BAD_REQUEST,
       );
@@ -361,17 +362,17 @@ export class ChannelConnectionsService {
   async connectTelegram(tenantId: string, botToken: string) {
     const token = (botToken ?? '').trim();
     if (!BOT_TOKEN.test(token)) {
-      throw new BadRequestException('El token no tiene el formato que da @BotFather (números:letras).');
+      throw new BadRequestException(t('receptionist.channel.telegramTokenFormat'));
     }
     const base = this.apiBase();
     if (!base) {
       throw new BadRequestException(
-        'Telegram todavía no está disponible: falta configurar la dirección pública del servidor (API_BASE_URL).',
+        t('receptionist.channel.telegramNotSetUp'),
       );
     }
     const me = await this.bot.getMe(token);
     if (!me.ok || !me.result?.is_bot) {
-      throw new BadRequestException('Telegram no reconoce este token. Cópialo de nuevo desde @BotFather.');
+      throw new BadRequestException(t('receptionist.channel.telegramTokenUnknown'));
     }
     const botId = String(me.result.id);
     // Claimed before its webhook is pointed here: a bot another salon holds
@@ -382,7 +383,7 @@ export class ChannelConnectionsService {
     const hook = await this.bot.setWebhook(token, `${base}/api/v1/channels/webhooks/telegram/${tenantId}`, secret);
     if (!hook.ok) {
       await undo();
-      throw new BadRequestException(`Telegram no aceptó la conexión: ${hook.description ?? 'error desconocido'}`);
+      throw new BadRequestException(t('receptionist.channel.telegramRefused', { reason: hook.description ?? 'error desconocido' }));
     }
     await this.credentials.update(tenantId, (mc) => {
       const channels = new Set<string>(mc.enabledChannels ?? ['web']);
