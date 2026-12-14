@@ -11,6 +11,8 @@ import apiClient, {
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmailVerificationRequired } from "@/components/auth/email-verification-required";
+import { RichText } from "@/components/rich-text";
+import { useTranslations } from "@/lib/use-translation";
 import {
   BILLING_HREF,
   CAMPAIGN_FOOTER,
@@ -36,11 +38,11 @@ const TONES: Record<Tone, string> = {
 };
 
 const SEGMENTS = [
-  { value: "", label: "Todos los clientes que lo han aceptado" },
-  { value: "30", label: "Sin venir desde hace más de 30 días" },
-  { value: "60", label: "Sin venir desde hace más de 60 días" },
-  { value: "90", label: "Sin venir desde hace más de 90 días" },
-  { value: "180", label: "Sin venir desde hace más de 6 meses" },
+  { value: "", labelKey: "marketingScreen.whatsapp.segment_all" },
+  { value: "30", labelKey: "marketingScreen.whatsapp.segment_30" },
+  { value: "60", labelKey: "marketingScreen.whatsapp.segment_60" },
+  { value: "90", labelKey: "marketingScreen.whatsapp.segment_90" },
+  { value: "180", labelKey: "marketingScreen.whatsapp.segment_180" },
 ];
 
 type CampaignAction = "submit" | "cancel" | "remove" | "resume";
@@ -54,6 +56,18 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = { id: null, name: "", body: "", segment: "", scheduledAt: "" };
+
+type Translate = (key: string, params?: Record<string, any>) => string;
+
+/** useTranslations() gives a new t on every render: callbacks that must not change read it from here. */
+function useLatestT(): Translate {
+  const t = useTranslations();
+  const ref = useRef(t);
+  ref.current = t;
+  return useCallback((key: string, params?: Record<string, any>) => ref.current(key, params), []);
+}
+
+const strongDark = { b: (c: string) => <strong className="text-gray-900">{c}</strong> };
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" });
@@ -78,6 +92,7 @@ function toLocalInput(iso: string | null) {
  */
 export default function WhatsAppCampaignsPage() {
   const { toast } = useToast();
+  const t = useLatestT();
   const [connection, setConnection] = useState<WhatsAppConnection | null | undefined>(undefined);
   const [campaigns, setCampaigns] = useState<WhatsAppCampaign[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,11 +123,11 @@ export default function WhatsAppCampaignsPage() {
         setCampaigns([]);
         return;
       }
-      toast({ title: "No se pudieron cargar las campañas", description: err?.message, variant: "destructive" });
+      toast({ title: t("marketingScreen.whatsapp.load_error"), description: err?.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [toast, t]);
 
   useEffect(() => {
     load();
@@ -152,8 +167,8 @@ export default function WhatsAppCampaignsPage() {
     setPlanIncludes(false);
     setForm(null);
     toast({
-      title: "Tu plan no incluye campañas de WhatsApp",
-      description: "Están incluidas en los planes Pro y Empresa. Puedes cambiar de plan en Facturación.",
+      title: t("marketingScreen.whatsapp.plan_error_title"),
+      description: t("marketingScreen.whatsapp.plan_error_description"),
       variant: "destructive",
     });
     return true;
@@ -176,7 +191,7 @@ export default function WhatsAppCampaignsPage() {
   async function save(andSubmit: boolean) {
     if (!form) return;
     if (!form.name.trim() || !form.body.trim()) {
-      toast({ title: "Pon un nombre y escribe el mensaje", variant: "destructive" });
+      toast({ title: t("marketingScreen.whatsapp.name_and_body_required"), variant: "destructive" });
       return;
     }
     if (problem) {
@@ -197,17 +212,17 @@ export default function WhatsAppCampaignsPage() {
       if (andSubmit) {
         await apiClient.submitWhatsAppCampaign(saved.id);
         toast({
-          title: "Enviada a revisión de Meta",
-          description: "Se enviará cuando Meta la apruebe, normalmente en unas horas.",
+          title: t("marketingScreen.whatsapp.submitted_title"),
+          description: t("marketingScreen.whatsapp.submitted_description"),
         });
       } else {
-        toast({ title: "Borrador guardado" });
+        toast({ title: t("marketingScreen.whatsapp.draft_saved") });
       }
       setForm(null);
       await load();
     } catch (err: any) {
       if (planError(err)) return;
-      toast({ title: "No se pudo guardar", description: err?.message, variant: "destructive" });
+      toast({ title: t("marketingScreen.whatsapp.save_error"), description: err?.message, variant: "destructive" });
     } finally {
       setBusy(null);
     }
@@ -223,12 +238,12 @@ export default function WhatsAppCampaignsPage() {
       if (action === "remove") await apiClient.deleteWhatsAppCampaign(c.id);
       if (action === "resume") {
         await apiClient.resumeWhatsAppCampaign(c.id);
-        toast({ title: "Campaña reanudada", description: "Sigue enviándose a los clientes que faltaban." });
+        toast({ title: t("marketingScreen.whatsapp.resumed_title"), description: t("marketingScreen.whatsapp.resumed_description") });
       }
       await load();
     } catch (err: any) {
       if (planError(err)) return;
-      toast({ title: "No se pudo hacer", description: err?.message, variant: "destructive" });
+      toast({ title: t("marketingScreen.whatsapp.action_error"), description: err?.message, variant: "destructive" });
     } finally {
       setBusy(null);
       setPendingAct(null);
@@ -237,35 +252,33 @@ export default function WhatsAppCampaignsPage() {
 
   const confirmCopy = pendingAct && {
     submit: {
-      title: `¿Enviar «${pendingAct.campaign.name}» a revisión de Meta?`,
-      description:
-        "Cuando Meta la apruebe, se enviará a los clientes que hayan aceptado promociones por WhatsApp, " +
-        "entre las 9:00 y las 21:00 y nunca en domingo.",
-      confirmLabel: "Enviar a revisión",
-      cancelLabel: "Cancelar",
+      title: t("marketingScreen.whatsapp.confirm_submit_title", { name: pendingAct.campaign.name }),
+      description: t("marketingScreen.whatsapp.confirm_submit_description"),
+      confirmLabel: t("marketingScreen.whatsapp.send_to_review"),
+      cancelLabel: t("common.cancel"),
       destructive: false,
     },
     cancel: {
-      title: `¿Cancelar «${pendingAct.campaign.name}»?`,
-      description: "Lo que ya se haya enviado no se puede deshacer.",
-      confirmLabel: "Cancelar campaña",
-      cancelLabel: "Mantener campaña",
+      title: t("marketingScreen.whatsapp.confirm_cancel_title", { name: pendingAct.campaign.name }),
+      description: t("marketingScreen.whatsapp.confirm_cancel_description"),
+      confirmLabel: t("marketingScreen.whatsapp.confirm_cancel_cta"),
+      cancelLabel: t("marketingScreen.whatsapp.confirm_cancel_keep"),
       destructive: true,
     },
     resume: {
-      title: `¿Reanudar «${pendingAct.campaign.name}»?`,
-      description:
-        `Se enviará a los clientes que faltan${pendingAct.campaign.pending ? ` (${pendingAct.campaign.pending})` : ""}. ` +
-        "Comprueba antes que has resuelto el motivo de la pausa; si sigue igual, la campaña volverá a pausarse.",
-      confirmLabel: "Reanudar",
-      cancelLabel: "Cancelar",
+      title: t("marketingScreen.whatsapp.confirm_resume_title", { name: pendingAct.campaign.name }),
+      description: t("marketingScreen.whatsapp.confirm_resume_description", {
+        pending: pendingAct.campaign.pending ? ` (${pendingAct.campaign.pending})` : "",
+      }),
+      confirmLabel: t("marketingScreen.whatsapp.resume"),
+      cancelLabel: t("common.cancel"),
       destructive: false,
     },
     remove: {
-      title: `¿Eliminar «${pendingAct.campaign.name}»?`,
+      title: t("marketingScreen.whatsapp.confirm_remove_title", { name: pendingAct.campaign.name }),
       description: undefined,
-      confirmLabel: "Eliminar campaña",
-      cancelLabel: "Cancelar",
+      confirmLabel: t("marketingScreen.whatsapp.confirm_remove_cta"),
+      cancelLabel: t("common.cancel"),
       destructive: true,
     },
   }[pendingAct.action];
@@ -293,12 +306,8 @@ export default function WhatsAppCampaignsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Campañas de WhatsApp</h1>
-          <p className="mt-1 max-w-2xl text-sm text-gray-500">
-            Promociones desde el WhatsApp de tu salón. Meta revisa cada mensaje antes de enviarlo
-            (normalmente unas horas), y solo lo reciben los clientes que han aceptado promociones por
-            WhatsApp.
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">{t("marketingScreen.whatsapp.title")}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-gray-500">{t("marketingScreen.whatsapp.intro")}</p>
           <p className="mt-1 text-sm font-medium text-gray-700">{SENDING_WINDOW}</p>
         </div>
         <button
@@ -307,7 +316,7 @@ export default function WhatsAppCampaignsPage() {
           disabled={!canCreate}
           className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
         >
-          <Plus className="h-4 w-4" /> Nueva campaña
+          <Plus className="h-4 w-4" /> {t("marketingScreen.whatsapp.new_campaign")}
         </button>
       </div>
 
@@ -317,42 +326,43 @@ export default function WhatsAppCampaignsPage() {
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800" role="status">
           <p>{PLAN_NOTICE}</p>
           <Link href={BILLING_HREF} className="mt-2 inline-block font-medium underline">
-            Ver planes en Facturación
+            {t("marketingScreen.whatsapp.see_plans")}
           </Link>
         </div>
       )}
 
       {connection === null && planIncludes !== false && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Para enviar campañas, conecta antes el WhatsApp de tu salón en{" "}
-          <Link href="/dashboard/settings/whatsapp" className="font-medium underline">
-            Ajustes → WhatsApp
-          </Link>
-          .
+          <RichText
+            text={t("marketingScreen.whatsapp.connect_first")}
+            marks={{
+              link: (c) => (
+                <Link href="/dashboard/settings/whatsapp" className="font-medium underline">
+                  {c}
+                </Link>
+              ),
+            }}
+          />
         </div>
       )}
 
       <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
         <p>
-          <strong className="text-gray-900">Quién las recibe.</strong> WhatsApp solo permite promociones a
-          quien ha aceptado recibirlas. Cuando un cliente te dé su consentimiento, anótalo en su ficha;
-          también puede darlo al reservar en tu web, con la casilla opcional «Quiero recibir promociones
-          por WhatsApp». Si responde BAJA, deja de recibirlas.
+          <RichText text={t("marketingScreen.whatsapp.who_gets_it")} marks={strongDark} />
         </p>
         <p className="mt-2">
-          <strong className="text-gray-900">Coste.</strong> Meta cobra los mensajes de promoción
-          directamente a la cuenta de WhatsApp Business de tu salón, según su tarifa por país.
+          <RichText text={t("marketingScreen.whatsapp.cost")} marks={strongDark} />
         </p>
       </div>
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Loader2 className="h-4 w-4 animate-spin" /> Cargando…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("marketingScreen.whatsapp.loading")}
         </div>
       ) : campaigns.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">
           <MessageCircle className="mx-auto mb-2 h-8 w-8 text-gray-300" />
-          Aún no has creado ninguna campaña.
+          {t("marketingScreen.whatsapp.empty")}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -381,7 +391,7 @@ export default function WhatsAppCampaignsPage() {
                         onClick={() => openEdit(c)}
                         className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                       >
-                        <Pencil className="h-3 w-3" /> Editar
+                        <Pencil className="h-3 w-3" /> {t("common.edit")}
                       </button>
                     )}
                     {actions.submit && (
@@ -391,7 +401,7 @@ export default function WhatsAppCampaignsPage() {
                         onClick={() => setPendingAct({ campaign: c, action: "submit" })}
                         className="inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
                       >
-                        <Send className="h-3 w-3" /> Enviar a revisión
+                        <Send className="h-3 w-3" /> {t("marketingScreen.whatsapp.send_to_review")}
                       </button>
                     )}
                     {actions.resume && (
@@ -401,7 +411,7 @@ export default function WhatsAppCampaignsPage() {
                         onClick={() => setPendingAct({ campaign: c, action: "resume" })}
                         className="inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
                       >
-                        <Play className="h-3 w-3" /> Reanudar
+                        <Play className="h-3 w-3" /> {t("marketingScreen.whatsapp.resume")}
                       </button>
                     )}
                     {actions.cancel && (
@@ -411,7 +421,7 @@ export default function WhatsAppCampaignsPage() {
                         onClick={() => setPendingAct({ campaign: c, action: "cancel" })}
                         className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
                       >
-                        <Ban className="h-3 w-3" /> Cancelar
+                        <Ban className="h-3 w-3" /> {t("common.cancel")}
                       </button>
                     )}
                     {actions.remove && (
@@ -420,7 +430,7 @@ export default function WhatsAppCampaignsPage() {
                         disabled={busy === c.id}
                         onClick={() => setPendingAct({ campaign: c, action: "remove" })}
                         className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                        aria-label={`Eliminar ${c.name}`}
+                        aria-label={t("marketingScreen.whatsapp.remove_aria", { name: c.name })}
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -437,34 +447,34 @@ export default function WhatsAppCampaignsPage() {
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4">
           <div className="my-8 w-full max-w-3xl rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-              <h2 className="text-lg font-semibold">{form.id ? "Editar campaña" : "Nueva campaña de WhatsApp"}</h2>
-              <button type="button" onClick={() => setForm(null)} aria-label="Cerrar">
+              <h2 className="text-lg font-semibold">{form.id ? t("marketingScreen.whatsapp.form_title_edit") : t("marketingScreen.whatsapp.form_title_new")}</h2>
+              <button type="button" onClick={() => setForm(null)} aria-label={t("common.close")}>
                 <X className="h-5 w-5 text-gray-500" />
               </button>
             </div>
             <div className="grid gap-6 p-6 md:grid-cols-2">
               <div className="space-y-4">
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-gray-700">Nombre (solo lo ves tú)</span>
+                  <span className="mb-1 block text-sm font-medium text-gray-700">{t("marketingScreen.whatsapp.name_label")}</span>
                   <input
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     maxLength={120}
-                    placeholder="Mechas de otoño"
+                    placeholder={t("marketingScreen.whatsapp.name_placeholder")}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
                   />
                 </label>
                 <label className="block">
                   <span className="mb-1 flex items-center justify-between text-sm font-medium text-gray-700">
-                    Mensaje
+                    {t("marketingScreen.whatsapp.body_label")}
                     <button
                       type="button"
                       onClick={insertNameAtCursor}
                       disabled={hasName}
-                      title={hasName ? "El mensaje ya lleva {{nombre}}" : undefined}
+                      title={hasName ? t("marketingScreen.whatsapp.name_already_in") : undefined}
                       className="text-xs font-normal text-green-700 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
                     >
-                      Insertar {"{{nombre}}"}
+                      {t("marketingScreen.whatsapp.insert_name")}
                     </button>
                   </span>
                   <textarea
@@ -472,15 +482,15 @@ export default function WhatsAppCampaignsPage() {
                     value={form.body}
                     onChange={(e) => setForm({ ...form, body: e.target.value })}
                     rows={7}
-                    placeholder={"Hola {{nombre}}, este mes tienes un 20 % en mechas. Reserva en nuestra web."}
+                    placeholder={t("marketingScreen.whatsapp.body_placeholder")}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
                   />
                   <span className={`mt-1 block text-xs ${problem ? "text-red-600" : "text-gray-500"}`}>
-                    {problem ?? `${form.body.trim().length} / ${MAX_BODY_LENGTH} caracteres. {{nombre}} se cambia por el nombre de cada cliente.`}
+                    {problem ?? t("marketingScreen.whatsapp.char_count", { count: form.body.trim().length, max: MAX_BODY_LENGTH })}
                   </span>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-gray-700">A quién</span>
+                  <span className="mb-1 block text-sm font-medium text-gray-700">{t("marketingScreen.whatsapp.audience_label")}</span>
                   <select
                     value={form.segment}
                     onChange={(e) => setForm({ ...form, segment: e.target.value })}
@@ -488,7 +498,7 @@ export default function WhatsAppCampaignsPage() {
                   >
                     {SEGMENTS.map((s) => (
                       <option key={s.value} value={s.value}>
-                        {s.label}
+                        {t(s.labelKey)}
                       </option>
                     ))}
                   </select>
@@ -496,17 +506,22 @@ export default function WhatsAppCampaignsPage() {
                     <Users className="mt-0.5 h-3 w-3 shrink-0" />
                     {audience ? (
                       <span>
-                        Ahora mismo la recibirían <strong className="text-gray-800">{audience.eligible}</strong>{" "}
-                        clientes. {audience.withoutConsent} más no han aceptado promociones por WhatsApp y{" "}
-                        {audience.withoutPhone} no tienen teléfono.
+                        <RichText
+                          text={t("marketingScreen.whatsapp.audience_now", {
+                            eligible: audience.eligible,
+                            withoutConsent: audience.withoutConsent,
+                            withoutPhone: audience.withoutPhone,
+                          })}
+                          marks={{ b: (c) => <strong className="text-gray-800">{c}</strong> }}
+                        />
                       </span>
                     ) : (
-                      <span>Calculando…</span>
+                      <span>{t("marketingScreen.whatsapp.calculating")}</span>
                     )}
                   </span>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-gray-700">Cuándo (opcional)</span>
+                  <span className="mb-1 block text-sm font-medium text-gray-700">{t("marketingScreen.whatsapp.when_label")}</span>
                   <input
                     type="datetime-local"
                     value={form.scheduledAt}
@@ -514,24 +529,23 @@ export default function WhatsAppCampaignsPage() {
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
                   />
                   <span className="mt-1 block text-xs text-gray-500">
-                    Vacío: en cuanto Meta la apruebe. {SENDING_WINDOW}
+                    {t("marketingScreen.whatsapp.when_hint", { window: SENDING_WINDOW })}
                   </span>
                 </label>
               </div>
 
               <div>
-                <span className="mb-1 block text-sm font-medium text-gray-700">Así lo verá el cliente</span>
+                <span className="mb-1 block text-sm font-medium text-gray-700">{t("marketingScreen.whatsapp.preview_label")}</span>
                 <div className="rounded-xl bg-[#e5ddd5] p-4">
                   <div className="max-w-[90%] rounded-lg rounded-tl-none bg-white px-3 py-2 text-sm shadow-sm">
                     <p className="whitespace-pre-line break-words text-gray-900">
-                      {preview || <span className="text-gray-400">Tu mensaje…</span>}
+                      {preview || <span className="text-gray-400">{t("marketingScreen.whatsapp.preview_empty")}</span>}
                     </p>
                     <p className="mt-2 text-xs text-gray-500">{CAMPAIGN_FOOTER}</p>
                   </div>
                 </div>
                 <p className="mt-3 text-xs text-gray-500">
-                  Meta revisa el texto antes de enviarlo. Evita mayúsculas excesivas, enlaces acortados y
-                  promesas engañosas; si lo rechaza, verás el motivo y podrás corregirlo.
+                  {t("marketingScreen.whatsapp.meta_review_hint")}
                 </p>
               </div>
             </div>
@@ -541,7 +555,7 @@ export default function WhatsAppCampaignsPage() {
                 onClick={() => setForm(null)}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50"
               >
-                Cerrar
+                {t("common.close")}
               </button>
               <button
                 type="button"
@@ -549,7 +563,7 @@ export default function WhatsAppCampaignsPage() {
                 onClick={() => save(false)}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
               >
-                Guardar borrador
+                {t("marketingScreen.whatsapp.save_draft")}
               </button>
               <button
                 type="button"
@@ -558,7 +572,7 @@ export default function WhatsAppCampaignsPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
               >
                 {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                Enviar a revisión de Meta
+                {t("marketingScreen.whatsapp.submit_to_meta")}
               </button>
             </div>
           </div>
