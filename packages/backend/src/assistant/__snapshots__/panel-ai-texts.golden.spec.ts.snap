@@ -1,0 +1,57 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`the fixed answers of the panel's assistants, word by word the Ayuda assistant: a case with nothing written 1`] = `"Escribe un asunto y qué pasa."`;
+
+exports[`the fixed answers of the panel's assistants, word by word the Ayuda assistant: a screen that is not one 1`] = `
+{
+  "error": "Bad Request",
+  "message": "La pantalla enviada no es válida.",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed answers of the panel's assistants, word by word the Ayuda assistant: no question 1`] = `"La última pregunta tiene que ser tuya."`;
+
+exports[`the fixed answers of the panel's assistants, word by word the Ayuda assistant: no such article 1`] = `
+{
+  "error": "Not Found",
+  "message": "Ese artículo no existe.",
+  "statusCode": 404,
+}
+`;
+
+exports[`the fixed answers of the panel's assistants, word by word the Ayuda assistant: the last message is not hers 1`] = `"La última pregunta tiene que ser tuya."`;
+
+exports[`the fixed answers of the panel's assistants, word by word the Ayuda assistant: too many questions in a row 1`] = `
+{
+  "articles": [],
+  "reply": "Has hecho muchas preguntas seguidas. Espera un poco, o busca tu duda en los artículos de ayuda.",
+  "supportCase": null,
+}
+`;
+
+exports[`the fixed answers of the panel's assistants, word by word the copilot: not in the plan 1`] = `
+{
+  "code": "COPILOT_NOT_IN_PLAN",
+  "message": "El copiloto está disponible en el plan Pro o superior.",
+  "upgradeUrl": "/dashboard/billing?source=copilot",
+}
+`;
+
+exports[`the fixed answers of the panel's assistants, word by word the copilot: the day's questions are spent 1`] = `
+{
+  "message": "Hoy el salón ya ha hecho las 30 preguntas diarias del copiloto. Vuelve a estar disponible mañana.",
+  "ok": false,
+  "reason": "daily",
+}
+`;
+
+exports[`the fixed answers of the panel's assistants, word by word the copilot: the model declined 1`] = `"No puedo ayudarte con esa petición. Si es algo del salón, prueba a preguntarlo de otra forma."`;
+
+exports[`the fixed answers of the panel's assistants, word by word the copilot: the month's AI is spent 1`] = `"Este mes el salón ya ha usado toda la IA del panel, que comparten el copiloto y el asistente de Ayuda. Vuelve a estar disponible el día 1. Si lo necesitas antes, escríbenos a info@kiraroom.com."`;
+
+exports[`the fixed answers of the panel's assistants, word by word the copilot: too many questions in a minute 1`] = `
+[
+  "Vas muy rápido: espera un minuto antes de la siguiente pregunta.",
+]
+`;
