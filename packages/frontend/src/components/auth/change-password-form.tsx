@@ -32,7 +32,7 @@ export function ChangePasswordForm() {
       setError(t("changePassword.currentMissing"));
       return;
     }
-    const problem = passwordProblem(next, confirm);
+    const problem = passwordProblem(next, confirm, t);
     if (problem) {
       setError(problem);
       return;

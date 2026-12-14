@@ -66,7 +66,7 @@ export function UpgradeCTA({
   }
 
   // In the trial (Pro) what is missing is an Empresa feature (B13).
-  const headline = upgradeHeadline(PLAN_LABELS[requiredPlan], inTrial, requiredPlan);
+  const headline = upgradeHeadline(PLAN_LABELS[requiredPlan], inTrial, requiredPlan, t);
 
   return (
     <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/60 p-6 text-center">
@@ -116,7 +116,7 @@ function ReadOnlyFeatureNotice({
     subscriptionStatus: status,
     readOnlyUntil,
     canManageBilling: canManageBilling(role),
-  });
+  }, t);
   if (!notice) return null;
   return (
     <div className="rounded-lg border border-dashed border-red-200 bg-red-50/60 p-6 text-center">

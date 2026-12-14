@@ -101,39 +101,14 @@ for (const { text } of sources) {
   // The keys a screen keeps in a list or picks with a condition.
   for (const m of text.matchAll(groupKey)) used.add(m[1]);
 }
-/**
- * The demo booking widget (src/components/booking/BookingWidget.tsx) asked
- * for these keys before this move, and none of them is in the catalogue: the
- * demo shows the key itself. Left as it was (fixing it would change what
- * the demo shows); listed so a new missing key still fails.
- */
-const MISSING_BEFORE = [
-  "booking.select_service",
-  "booking.select_professional",
-  "booking.select_date",
-  "booking.select_time",
-  "forms.field_required",
-  "selectService",
-  "selectProfessional",
-  "selectDate",
-  "selectTime",
-  "noSlots",
-  "clientInfo",
-  "email",
-  "phone",
-  "success",
-  "title",
-  "back",
-  "loading",
-  "book",
-  "next",
-];
+// The demo booking widget used to ask for keys that were never in the
+// catalogue; it now reads the public booking page's sentences, so every
+// key a screen asks for must exist.
 const missingEs = [...used].filter((k) => !(k in esAll));
 const missingEn = [...used].filter((k) => !(k in enAll));
 check("the screens ask for sentences", used.size > 250, true);
-check("every sentence a screen asks for is in the Spanish catalogue", missingEs.filter((k) => !MISSING_BEFORE.includes(k)), []);
-check("every sentence a screen asks for is in the English catalogue", missingEn.filter((k) => !MISSING_BEFORE.includes(k)), []);
-check("the keys missing before are still the only ones", MISSING_BEFORE.filter((k) => !missingEs.includes(k)), []);
+check("every sentence a screen asks for is in the Spanish catalogue", missingEs, []);
+check("every sentence a screen asks for is in the English catalogue", missingEn, []);
 check("English has the same sentences", Object.keys(enTexts).sort(), Object.keys(esTexts).sort());
 check("every moved sentence is used by a screen", Object.keys(esTexts).filter((k) => !used.has(k)), []);
 

@@ -80,7 +80,7 @@ export function ClientMergeDialog({
   const self: MergeSide = client;
   const kept: MergeSide | null = other ? (keepThis ? self : other) : null;
   const removed: MergeSide | null = other ? (keepThis ? other : self) : null;
-  const refusal = kept && removed ? mergeRefusal(kept, removed) : null;
+  const refusal = kept && removed ? mergeRefusal(kept, removed, t) : null;
 
   async function merge() {
     if (!kept || !removed) return;
@@ -214,7 +214,7 @@ export function ClientMergeDialog({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
-                        {mergePreviewRows(kept, removed).map((row) => (
+                        {mergePreviewRows(kept, removed, t).map((row) => (
                           <tr key={row.label} className="align-top">
                             <th scope="row" className="py-2 pr-3 text-left font-normal text-gray-500">
                               {row.label}

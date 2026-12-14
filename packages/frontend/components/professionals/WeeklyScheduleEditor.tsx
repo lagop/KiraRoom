@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useTranslations } from "@/lib/use-translation";
 import {
   MAX_SHIFTS_PER_DAY,
-  WEEK_DAYS,
+  weekDays,
   addShift,
   copyMondayToWeekdays,
   removeShift,
@@ -64,7 +64,7 @@ export function WeeklyScheduleEditor({
   compact = false,
 }: WeeklyScheduleEditorProps) {
   const t = useTranslations();
-  const problems = scheduleProblems(value);
+  const problems = scheduleProblems(value, t);
   const copy = COPY[variant];
   const wholeWeekProblem = problems.week && weekProblem !== undefined ? weekProblem : problems.week;
 
@@ -86,7 +86,7 @@ export function WeeklyScheduleEditor({
       </div>
 
       <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
-        {WEEK_DAYS.map(({ key, label }) => {
+        {weekDays(t).map(({ key, label }) => {
           const day = value[key];
           const problem = problems.days[key];
           const switchId = variant === "salon" ? `salon-open-${key}` : `works-${key}`;

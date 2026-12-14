@@ -6,6 +6,7 @@ import { AlertTriangle } from "lucide-react";
 import { useTenantContext } from "../../hooks/useFeatureAccess";
 import { getCurrentUser } from "@/lib/utils";
 import { trialGraceNotice } from "@/lib/trial-grace";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * Across the dashboard, Facturación included, during the margin after the
@@ -16,6 +17,7 @@ import { trialGraceNotice } from "@/lib/trial-grace";
  */
 export function TrialGraceBanner() {
   const ctx = useTenantContext();
+  const t = useTranslations();
   // Read after mount (localStorage).
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => setRole(getCurrentUser()?.role ?? null), []);
@@ -27,7 +29,7 @@ export function TrialGraceBanner() {
     subscribed: ctx.subscribed,
     timezone: ctx.timezone,
     now: new Date(),
-  });
+  }, t);
   if (!notice) return null;
 
   return (

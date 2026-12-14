@@ -181,15 +181,15 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
   const getValidationErrorMessage = (stepName: string): string => {
     switch (stepName) {
       case "service":
-        return t("booking.select_service");
+        return t("bookingPublic.select_service");
       case "professional":
-        return t("booking.select_professional");
+        return t("bookingPublic.step_2");
       case "datetime":
-        if (!selectedDate) return t("booking.select_date");
-        if (!selectedTime) return t("booking.select_time");
+        if (!selectedDate) return t("bookingPublic.step_3");
+        if (!selectedTime) return t("bookingPublic.select_time");
         break;
       case "client":
-        return t("forms.field_required");
+        return t("common.required");
       default:
         return "";
     }
@@ -265,7 +265,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
 
   const renderServiceStep = () => (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">{t("selectService")}</h3>
+      <h3 className="text-lg font-semibold">{t("bookingPublic.step_1")}</h3>
       <div className="grid gap-3">
         {services.map((service) => (
           <Card
@@ -301,7 +301,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
   const renderProfessionalStep = () => (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">
-        {t("selectProfessional")}
+        {t("bookingPublic.step_2")}
       </h3>
       <div className="grid gap-3">
         {professionals.map((professional) => (
@@ -335,7 +335,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-semibold mb-4">
-          {t("selectDate")}
+          {t("bookingPublic.step_3")}
         </h3>
         <div className="grid grid-cols-3 gap-2">
           {getAvailableDates()
@@ -367,7 +367,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
       {selectedDate && (
         <div>
           <h3 className="text-lg font-semibold mb-4">
-            {t("selectTime")}
+            {t("bookingPublic.select_time")}
           </h3>
           {availableSlots.length > 0 ? (
             <div className="grid grid-cols-4 gap-2">
@@ -384,7 +384,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
             </div>
           ) : (
             <p className="text-gray-500 text-center py-4">
-              {t("noSlots")}
+              {t("bookingPublic.no_slots")}
             </p>
           )}
         </div>
@@ -394,10 +394,10 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
 
   const renderClientStep = () => (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">{t("clientInfo")}</h3>
+      <h3 className="text-lg font-semibold">{t("bookingPublic.personal_info")}</h3>
       <div className="space-y-4">
         <div>
-          <div className="text-sm font-medium mb-1">{t.name}</div>
+          <div className="text-sm font-medium mb-1">{t("bookingPublic.full_name")}</div>
           <Input
             id="name"
             value={clientData.name || ""}
@@ -406,7 +406,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
           />
         </div>
         <div>
-          <div className="text-sm font-medium mb-1">{t("email")}</div>
+          <div className="text-sm font-medium mb-1">{t("bookingPublic.email")}</div>
           <Input
             id="email"
             type="email"
@@ -416,7 +416,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
           />
         </div>
         <div>
-          <div className="text-sm font-medium mb-1">{t("phone")}</div>
+          <div className="text-sm font-medium mb-1">{t("bookingPublic.phone")}</div>
           <Input
             id="phone"
             value={clientData.phone || ""}
@@ -470,7 +470,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
         <CheckCircle className="w-8 h-8 text-green-600" />
       </div>
       <div>
-        <h3 className="text-lg font-semibold">{t("success")}</h3>
+        <h3 className="text-lg font-semibold">{t("bookingPublic.booking_confirmed")}</h3>
         <p className="text-gray-600" data-test="demo-booking-done">
           {t("bookingDemo.doneNote")}
         </p>
@@ -515,7 +515,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
     >
       <div className="bg-gradient-to-r from-pink-500 to-purple-600 text-white p-6">
         <h2 className="text-xl font-bold">{salon.name}</h2>
-        <p className="text-pink-100">{t("title")}</p>
+        <p className="text-pink-100">{t("bookingPublic.title")}</p>
       </div>
       <p role="note" className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-xs text-amber-800">
         {t("bookingDemo.banner")}
@@ -603,7 +603,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
                   }}
                   disabled={step === "service"}
                 >
-                  {t("back")}
+                  {t("common.back")}
                 </Button>
 
                 <Button
@@ -611,10 +611,10 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
                   disabled={isLoading || !validateStep(step)}
                 >
                   {isLoading
-                    ? t("loading")
+                    ? t("common.loading")
                     : step === "client"
-                      ? t("book")
-                      : t("next")}
+                      ? t("bookingPublic.confirm_booking")
+                      : t("common.next")}
                 </Button>
               </div>
             </>

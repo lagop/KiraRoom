@@ -30,7 +30,8 @@
  *
  * Also absent, because they are correct as they stand: `salones` (the plural
  * of salón drops the accent, the stress moves), and `solo` (the RAE has not
- * required the accent since 2010).
+ * required the accent since 2010). Nor `estas` (the demonstrative, "estas
+ * citas") or `periodo` (the RAE accepts both periodo and período).
  */
 
 import * as fs from 'fs';
@@ -109,7 +110,7 @@ const ALWAYS_ACCENTED = [
   'terminos', 'politica', 'politicas', 'regimen',
   'electronico', 'electronica',
   'salon', 'peluqueria', 'peluquerias',
-  'codigo', 'codigos', 'metodo', 'metodos', 'periodo',
+  'codigo', 'codigos', 'metodo', 'metodos',
   'minimo', 'minima', 'maximo', 'maxima',
   'unico', 'unica', 'unicos', 'unicas',
   'proximo', 'proxima', 'ultimo', 'ultima', 'ultimos', 'ultimas',
@@ -143,7 +144,7 @@ console.log('\n=== The list itself stays honest ===');
 
 // Words that exist both ways must NOT be in the list, or a correct string
 // would start failing this spec.
-const AMBIGUOUS = ['esta', 'estas', 'mas', 'si', 'tu', 'el', 'solo', 'publico',
+const AMBIGUOUS = ['esta', 'estas', 'periodo', 'mas', 'si', 'tu', 'el', 'solo', 'publico',
   'publica', 'numero', 'continua', 'aun', 'salones', 'mi', 'se', 'de'];
 check(
   'no ambiguous word is policed',

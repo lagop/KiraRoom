@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import apiClient from "@/lib/api";
-import { ShareInfo, PRINT_FORMATS, PrintFormat, displayUrl, isPrintFormat, printHeadline, qrTargetUrl } from "@/lib/share-page";
+import { ShareInfo, printFormats, PrintFormat, displayUrl, isPrintFormat, printHeadline, qrTargetUrl } from "@/lib/share-page";
 import { qrSvg } from "@/lib/share-download";
 import { useTranslations } from "@/lib/use-translation";
 
@@ -77,9 +77,9 @@ function PrintQr() {
   if (error) return <p style={{ padding: 24, fontFamily: "system-ui" }}>{error}</p>;
   if (!info || !svg) return <p style={{ padding: 24, fontFamily: "system-ui" }}>{t("printQr.preparing")}</p>;
 
-  const headline = printHeadline(label);
+  const headline = printHeadline(label, t);
   const url = displayUrl(info.url);
-  const meta = PRINT_FORMATS.find((f) => f.id === format)!;
+  const meta = printFormats(t).find((f) => f.id === format)!;
   const pageSize = format === "cartel-a5" ? "A5" : "A4";
 
   return (

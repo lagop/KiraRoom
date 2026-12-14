@@ -240,11 +240,11 @@ export function ServiceTimeline({
         <div className="flex items-center space-x-4 mt-4 text-xs">
           <div className="flex items-center">
             <div className="w-3 h-3 bg-purple-100 border border-purple-300 rounded mr-1" />
-            <span>Serial</span>
+            <span>{t("appointments.serial")}</span>
           </div>
           <div className="flex items-center">
             <div className="w-3 h-3 bg-blue-100 border border-blue-300 rounded mr-1" />
-            <span>Parallel</span>
+            <span>{t("appointments.parallel")}</span>
           </div>
         </div>
       </div>
@@ -278,7 +278,7 @@ export function ServiceTimeline({
                 </span>
                 {service.isParallel && (
                   <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
-                    Parallel
+                    {t("appointments.parallel")}
                   </span>
                 )}
               </div>
@@ -304,13 +304,13 @@ export function ServiceTimeline({
                     onClick={() => handleTimeSave(service)}
                     className="px-2 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-700"
                   >
-                    Save
+                    {t("common.save")}
                   </button>
                   <button
                     onClick={() => setEditingTimeId(null)}
                     className="px-2 py-1 bg-gray-200 text-gray-700 text-xs rounded hover:bg-gray-300"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 </div>
               ) : (
@@ -339,7 +339,7 @@ export function ServiceTimeline({
                     : "bg-purple-100 text-purple-700 hover:bg-purple-200"
                 }`}
               >
-                {service.isParallel ? "Parallel" : "Serial"}
+                {service.isParallel ? t("appointments.parallel") : t("appointments.serial")}
               </button>
             )}
           </div>

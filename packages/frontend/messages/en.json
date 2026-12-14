@@ -2408,7 +2408,10 @@
       "awaitingHeld": "Waiting for the client's online payment (slot held until {time}). It confirms itself when she pays; if she doesn't, the slot is released.",
       "paidByClient": "The client paid online {kind}: {amount}. Only the rest is charged at the till."
     },
-    "serviceOption": "{name} - {price} ({minutes} min)"
+    "serviceOption": "{name} - {price} ({minutes} min)",
+    "service_timeline": "Order of services",
+    "drag_to_reorder_click_to_edit": "Drag to reorder; click a time to change it.",
+    "serial": "One after another"
   },
   "settings": {
     "title": "Settings",
@@ -5558,7 +5561,8 @@
       "deleteAbsenceTitle": "Delete this time off?",
       "withdrawnHint": "The manager won't see it any more.",
       "deletedHint": "Appointments will be offered in that time again.",
-      "withdraw": "Withdraw"
+      "withdraw": "Withdraw",
+      "eachDayHours": "Those hours, on each day of the period."
     }
   },
   "publicChat": {
@@ -6926,5 +6930,13 @@
         "pending": "Pending"
       }
     }
+  },
+  "planContext": {
+    "trialHeadline": "Available during your Pro trial",
+    "planHeadline": "Available on the {plan} plan"
+  },
+  "calendarTimeOff": {
+    "pending": "Pending · {kind}",
+    "absence": "Absence"
   }
 }

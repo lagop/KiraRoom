@@ -2408,7 +2408,10 @@
       "awaitingHeld": "Esperando el pago online de la clienta (hueco guardado hasta las {time}). Se confirma sola al pagar; si no paga, el hueco se libera.",
       "paidByClient": "La clienta pagó online {kind}: {amount}. En Caja solo se cobra lo que falta."
     },
-    "serviceOption": "{name} - {price} ({minutes} min)"
+    "serviceOption": "{name} - {price} ({minutes} min)",
+    "service_timeline": "Orden de los servicios",
+    "drag_to_reorder_click_to_edit": "Arrastra para cambiar el orden; pulsa la hora para cambiarla.",
+    "serial": "Uno tras otro"
   },
   "settings": {
     "title": "Ajustes",
@@ -5558,7 +5561,8 @@
       "deleteAbsenceTitle": "¿Eliminar esta ausencia?",
       "withdrawnHint": "El responsable ya no la verá.",
       "deletedHint": "Se volverán a ofrecer citas en ese tiempo.",
-      "withdraw": "Retirar"
+      "withdraw": "Retirar",
+      "eachDayHours": "Esas horas, cada día del periodo."
     }
   },
   "publicChat": {
@@ -6926,5 +6930,13 @@
         "pending": "Pendientes"
       }
     }
+  },
+  "planContext": {
+    "trialHeadline": "Disponible durante tu prueba Pro",
+    "planHeadline": "Disponible en el plan {plan}"
+  },
+  "calendarTimeOff": {
+    "pending": "Pendiente · {kind}",
+    "absence": "Ausencia"
   }
 }

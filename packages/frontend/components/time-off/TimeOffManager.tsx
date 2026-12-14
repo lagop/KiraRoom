@@ -498,8 +498,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
             </div>
           )}
           {!allDay && !singleDay && startDate && (
-            // Left in Spanish: lib/spanish-accents.spec.ts refuses "periodo" in the catalogue.
-            <span className="text-xs text-gray-500">Esas horas, cada día del periodo.</span>
+            <span className="text-xs text-gray-500">{t("timeOff.manager.eachDayHours")}</span>
           )}
         </div>
 
