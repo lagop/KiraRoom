@@ -159,7 +159,7 @@ function ProfessionalsPageContent() {
       // a salon with two staff members nobody had hired.
       console.error("fetchProfessionals error:", err);
       setProfessionals([]);
-      setError(err instanceof Error ? err.message : "No se ha podido cargar el equipo.");
+      setError(err instanceof Error ? err.message : t("professionals.list.loadError"));
     } finally {
       setLoading(false);
     }
@@ -253,7 +253,7 @@ function ProfessionalsPageContent() {
       setFormError(
         err instanceof Error && err.message
           ? err.message
-          : "No se ha podido guardar. Revisa los datos e inténtalo de nuevo.",
+          : t("professionals.list.saveError"),
       );
     } finally {
       setSaving(false);
@@ -340,9 +340,9 @@ function ProfessionalsPageContent() {
     } catch (err) {
       // The real reason, e.g. the plan's limit of active professionals.
       toast({
-        title: isActive ? "No se ha podido activar" : "No se ha podido desactivar",
+        title: isActive ? t("professionals.list.activateError") : t("professionals.list.deactivateError"),
         description:
-          err instanceof Error && err.message ? err.message : "Inténtalo de nuevo en unos segundos.",
+          err instanceof Error && err.message ? err.message : t("professionals.list.tryAgainShortly"),
         variant: "destructive",
       });
     } finally {
@@ -396,8 +396,8 @@ function ProfessionalsPageContent() {
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       toast({
-        title: "Error",
-        description: "Las contraseñas nuevas no coinciden",
+        title: t("common.error"),
+        description: t("professionals.list.passwordsDontMatch"),
         variant: "destructive",
       });
       return;
@@ -409,9 +409,8 @@ function ProfessionalsPageContent() {
       });
 
       toast({
-        title: "Contraseña actualizada",
-        description:
-          "La contraseña del profesional ha sido cambiada exitosamente",
+        title: t("professionals.list.passwordUpdated"),
+        description: t("professionals.list.passwordUpdatedText"),
       });
 
       setShowPasswordDialog(false);
@@ -422,11 +421,8 @@ function ProfessionalsPageContent() {
     } catch (err) {
       console.error("Error changing password:", err);
       toast({
-        title: "Error",
-        description:
-          err instanceof Error
-            ? err.message
-            : "No se pudo cambiar la contraseña",
+        title: t("common.error"),
+        description: err instanceof Error ? err.message : t("professionals.list.passwordError"),
         variant: "destructive",
       });
     }
@@ -551,7 +547,7 @@ function ProfessionalsPageContent() {
                       className="inline-flex h-10 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
                     >
                       <CalendarClock className="w-4 h-4" />
-                      Horario y ausencias
+                      {t("professionals.list.scheduleLink")}
                     </Link>
                   </div>
                   <PanelAccessBlock
@@ -695,7 +691,7 @@ function ProfessionalsPageContent() {
                   <div className="mt-2">
                     <img
                       src={formData.profileImage}
-                      alt="Preview"
+                      alt={t("professionals.list.imagePreview")}
                       className="w-20 h-20 object-cover rounded-lg"
                     />
                     <button
@@ -855,14 +851,13 @@ function ProfessionalsPageContent() {
               </div>
               {editingProfessional?.isActive && !formData.isActive && (
                 <p className="text-xs text-amber-700 -mt-2">
-                  Al desactivarlo deja de aparecer para reservar y, si entra al panel, se le quita el acceso.
-                  Sus citas pendientes no se cancelan: reasígnalas. Si vuelve, tendrás que darle acceso otra vez.
+                  {t("professionals.list.deactivateNote")}
                 </p>
               )}
               {editingProfessional?.panelAccess?.status === "active" &&
                 formData.email.trim().toLowerCase() !== (editingProfessional.email ?? "").trim().toLowerCase() && (
                   <p className="text-xs text-amber-700 -mt-2">
-                    Con el email nuevo también cambia el email con el que entra al panel.
+                    {t("professionals.list.emailChangeNote")}
                   </p>
                 )}
 
@@ -883,20 +878,17 @@ function ProfessionalsPageContent() {
 
       <ConfirmDialog
         open={!!confirmDelete}
-        title={`¿Eliminar a ${confirmDelete?.firstName ?? ""} ${confirmDelete?.lastName ?? ""}?`}
+        title={t("professionals.list.deleteTitle", {
+          firstName: confirmDelete?.firstName ?? "",
+          lastName: confirmDelete?.lastName ?? "",
+        })}
         description={
           <div className="space-y-2">
-            <p>
-              Si tiene citas en su historial no se borra: se desactiva para conservar ese historial y deja
-              de aparecer para reservar.
-            </p>
-            <p>
-              Si entra al panel, pierde el acceso y se cierran sus sesiones. Si vuelve a trabajar contigo,
-              tendrás que darle acceso de nuevo.
-            </p>
+            <p>{t("professionals.list.deleteHistory")}</p>
+            <p>{t("professionals.list.deleteAccess")}</p>
           </div>
         }
-        confirmLabel="Eliminar"
+        confirmLabel={t("professionals.list.deleteConfirm")}
         destructive
         loading={busy}
         onCancel={() => setConfirmDelete(null)}
@@ -905,28 +897,29 @@ function ProfessionalsPageContent() {
 
       <ConfirmDialog
         open={!!confirmDeactivate}
-        title={`¿Desactivar a ${confirmDeactivate?.professional.firstName ?? ""} ${
-          confirmDeactivate?.professional.lastName ?? ""
-        }?`}
+        title={t("professionals.list.deactivateTitle", {
+          firstName: confirmDeactivate?.professional.firstName ?? "",
+          lastName: confirmDeactivate?.professional.lastName ?? "",
+        })}
         description={
           <div className="space-y-2">
-            <p>Dejará de aparecer para reservar online y en la recepcionista.</p>
+            <p>{t("professionals.list.deactivateBooking")}</p>
             <p>
               {confirmDeactivate?.upcoming == null
-                ? "Comprobando sus citas pendientes…"
+                ? t("professionals.list.checkingUpcoming")
                 : confirmDeactivate.upcoming === 0
-                  ? "No tiene citas pendientes."
-                  : `Tiene ${confirmDeactivate.upcoming} ${
-                      confirmDeactivate.upcoming === 1 ? "cita pendiente" : "citas pendientes"
-                    } de hoy en adelante. No se cancelan ni se mueven solas: reasígnalas a otra persona del equipo.`}
+                  ? t("professionals.list.noUpcoming")
+                  : t(
+                      confirmDeactivate.upcoming === 1
+                        ? "professionals.list.upcomingOne"
+                        : "professionals.list.upcomingMany",
+                      { count: confirmDeactivate.upcoming },
+                    )}
             </p>
-            <p>
-              Si entra al panel, pierde el acceso y se cierran sus sesiones. Al reactivarlo tendrás que
-              darle acceso de nuevo.
-            </p>
+            <p>{t("professionals.list.deactivateAccess")}</p>
           </div>
         }
-        confirmLabel="Desactivar"
+        confirmLabel={t("professionals.list.deactivateConfirm")}
         destructive
         loading={busy}
         onCancel={() => setConfirmDeactivate(null)}
@@ -950,7 +943,7 @@ function ProfessionalsPageContent() {
             <form onSubmit={handlePasswordChange} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nueva contraseña
+                  {t("professionals.list.newPassword")}
                 </label>
                 <Input
                   type="password"
@@ -969,7 +962,7 @@ function ProfessionalsPageContent() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Confirmar nueva contraseña
+                  {t("professionals.list.confirmNewPassword")}
                 </label>
                 <Input
                   type="password"
@@ -992,7 +985,7 @@ function ProfessionalsPageContent() {
                   variant="outline"
                   onClick={() => setShowPasswordDialog(false)}
                 >
-                  Cancelar
+                  {t("professionals.cancel")}
                 </Button>
                 <Button type="submit">{t("professionals.change_password")}</Button>
               </div>

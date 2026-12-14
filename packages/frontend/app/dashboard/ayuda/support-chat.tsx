@@ -11,6 +11,7 @@ import {
   supportHistory,
 } from "@/lib/help";
 import type { PageContext } from "@kira/shared";
+import { useTranslations } from "@/lib/use-translation";
 
 /** The conversation survives going to an article and back (this tab only). */
 const STORAGE_KEY = "kira-support-chat-v1";
@@ -19,17 +20,14 @@ interface Turn extends SupportChatMessage {
   supportCase?: SupportCaseProposal | null;
 }
 
-const SUGGESTIONS = [
-  "¿Cómo activo los recordatorios de cita?",
-  "¿Cómo hago el cierre de caja?",
-  "¿Cómo comparto mi página de reservas?",
-];
+const SUGGESTIONS = ["helpCenter.chat.suggestion1", "helpCenter.chat.suggestion2", "helpCenter.chat.suggestion3"];
 
 function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messages: SupportChatMessage[] }) {
   const [subject, setSubject] = useState(proposal.subject);
   const [summary, setSummary] = useState(proposal.summary);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
+  const t = useTranslations();
 
   const send = async () => {
     setState("sending");
@@ -44,7 +42,7 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
       });
       setState("sent");
     } catch (err) {
-      setError((err as Error)?.message || "No se ha podido enviar. Prueba otra vez en un momento.");
+      setError((err as Error)?.message || t("helpCenter.chat.sendError"));
       setState("idle");
     }
   };
@@ -53,7 +51,7 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
     return (
       <div className="mt-2 flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Enviado al equipo de KiraRoom. Te llegará un correo con el número de seguimiento y te responderemos por correo.</span>
+        <span>{t("helpCenter.chat.sent")}</span>
       </div>
     );
   }
@@ -61,11 +59,11 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
   return (
     <div className="mt-2 space-y-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm">
       <p className="font-medium text-violet-900">
-        Caso para el equipo de KiraRoom · {SUPPORT_CATEGORY_NAMES[proposal.category]}
+        {t("helpCenter.chat.caseTitle", { category: SUPPORT_CATEGORY_NAMES[proposal.category] })}
       </p>
-      <p className="text-xs text-violet-800">Revísalo y cámbialo si quieres. No se envía hasta que pulses el botón.</p>
+      <p className="text-xs text-violet-800">{t("helpCenter.chat.caseReview")}</p>
       <label className="block">
-        <span className="text-xs font-medium text-gray-700">Asunto</span>
+        <span className="text-xs font-medium text-gray-700">{t("helpCenter.chat.subject")}</span>
         <input
           value={subject}
           maxLength={120}
@@ -74,7 +72,7 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
         />
       </label>
       <label className="block">
-        <span className="text-xs font-medium text-gray-700">Qué pasa</span>
+        <span className="text-xs font-medium text-gray-700">{t("helpCenter.chat.whatHappens")}</span>
         <textarea
           value={summary}
           maxLength={1500}
@@ -91,9 +89,9 @@ function CaseCard({ proposal, messages }: { proposal: SupportCaseProposal; messa
         className="inline-flex items-center gap-2 rounded-lg bg-violet-700 px-3 py-2 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50"
       >
         {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <LifeBuoy className="h-4 w-4" />}
-        Enviar al equipo de KiraRoom
+        {t("helpCenter.chat.sendCase")}
       </button>
-      <p className="text-xs text-gray-500">Se envía con esta conversación para que no tengas que repetirla.</p>
+      <p className="text-xs text-gray-500">{t("helpCenter.chat.sendCaseNote")}</p>
     </div>
   );
 }
@@ -112,6 +110,7 @@ interface SupportChatProps {
  */
 export function SupportChat({ pageContext = null, compact = false }: SupportChatProps = {}) {
   const inputId = useId();
+  const t = useTranslations();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -151,7 +150,7 @@ export function SupportChat({ pageContext = null, compact = false }: SupportChat
       const res = await apiClient.askSupportAssistant(supportHistory(next), pageContext);
       setTurns([...next, { role: "assistant", content: res.reply, supportCase: res.supportCase }]);
     } catch (err) {
-      setError((err as Error)?.message || "No he podido responder. Prueba otra vez en un momento.");
+      setError((err as Error)?.message || t("helpCenter.chat.answerError"));
     } finally {
       setBusy(false);
     }
@@ -171,10 +170,10 @@ export function SupportChat({ pageContext = null, compact = false }: SupportChat
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id={`${inputId}-title`} className={compact ? "text-base font-semibold text-gray-900" : "text-lg font-semibold text-gray-900"}>
-            Pregunta al asistente
+            {t("helpCenter.chat.title")}
           </h2>
           <p className={compact ? "mt-0.5 text-xs text-gray-600" : "mt-0.5 text-sm text-gray-600"}>
-            Responde con los artículos de ayuda a cualquier hora. Si no lo resuelve, te prepara el caso para el equipo de KiraRoom.
+            {t("helpCenter.chat.intro")}
           </p>
         </div>
         {turns.length > 0 && (
@@ -183,7 +182,7 @@ export function SupportChat({ pageContext = null, compact = false }: SupportChat
             onClick={() => setTurns([])}
             className="shrink-0 text-xs font-medium text-gray-500 hover:text-gray-800"
           >
-            Nueva conversación
+            {t("helpCenter.chat.newConversation")}
           </button>
         )}
       </div>
@@ -195,33 +194,33 @@ export function SupportChat({ pageContext = null, compact = false }: SupportChat
               <button
                 key={s}
                 type="button"
-                onClick={() => void ask(s)}
+                onClick={() => void ask(t(s))}
                 className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
               >
-                {s}
+                {t(s)}
               </button>
             ))}
           </div>
         )}
-        {turns.map((t, i) =>
-          t.role === "user" ? (
+        {turns.map((turn, i) =>
+          turn.role === "user" ? (
             <div key={i} className="flex justify-end">
               <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-violet-700 px-3 py-2 text-sm text-white">
-                {t.content}
+                {turn.content}
               </div>
             </div>
           ) : (
             <div key={i} className="max-w-[92%]">
               <div className="rounded-2xl rounded-bl-sm bg-gray-100 px-3 py-2 text-gray-900">
-                <ChatMarkdownText links text={t.content} />
+                <ChatMarkdownText links text={turn.content} />
               </div>
-              {t.supportCase && <CaseCard proposal={t.supportCase} messages={turns.slice(0, i + 1)} />}
+              {turn.supportCase && <CaseCard proposal={turn.supportCase} messages={turns.slice(0, i + 1)} />}
             </div>
           ),
         )}
         {busy && (
           <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Loader2 className="h-4 w-4 animate-spin" /> Buscando en la ayuda…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("helpCenter.chat.searching")}
           </div>
         )}
         <div ref={endRef} />
@@ -231,14 +230,14 @@ export function SupportChat({ pageContext = null, compact = false }: SupportChat
 
       <form onSubmit={onSubmit} className="mt-4 flex gap-2">
         <label htmlFor={inputId} className="sr-only">
-          Tu pregunta
+          {t("helpCenter.chat.inputLabel")}
         </label>
         <input
           id={inputId}
           value={input}
           maxLength={2000}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Escribe tu duda, por ejemplo: ¿cómo cambio el horario del salón?"
+          placeholder={t("helpCenter.chat.placeholder")}
           className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
         />
         <button
@@ -247,11 +246,11 @@ export function SupportChat({ pageContext = null, compact = false }: SupportChat
           className="inline-flex items-center gap-2 rounded-lg bg-violet-700 px-3 py-2 text-sm font-medium text-white hover:bg-violet-800 disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
-          <span className="hidden sm:inline">Preguntar</span>
+          <span className="hidden sm:inline">{t("helpCenter.chat.ask")}</span>
         </button>
       </form>
       <p className="mt-2 text-xs text-gray-500">
-        Es una IA: puede equivocarse. Para cobros, facturas o algo que falla, te propondrá enviar el caso a una persona.
+        {t("helpCenter.chat.aiNote")}
       </p>
     </section>
   );
