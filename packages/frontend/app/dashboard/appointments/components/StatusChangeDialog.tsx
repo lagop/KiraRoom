@@ -72,10 +72,10 @@ export function StatusChangeDialog({
             {paidOnlineCents > 0 && (
               <div data-test="cancel-online-payment" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 <p>
-                  Esta cita tiene {euros(paidOnlineCents)} pagados online.{" "}
+                  {t("appointments.onlinePayment.paidOnline", { amount: euros(paidOnlineCents) })}{" "}
                   {keepPayment
-                    ? "Te los quedas: no se devuelve nada a la clienta."
-                    : "Al cancelarla se le devuelven automáticamente a la clienta."}
+                    ? t("appointments.onlinePayment.keep")
+                    : t("appointments.onlinePayment.refund")}
                 </p>
                 <label className="mt-2 flex items-start gap-2">
                   <input
@@ -84,7 +84,7 @@ export function StatusChangeDialog({
                     checked={keepPayment}
                     onChange={(e) => setKeepPayment(e.target.checked)}
                   />
-                  <span>No devolver el pago (cancelación tardía)</span>
+                  <span>{t("appointments.onlinePayment.keepLabel")}</span>
                 </label>
               </div>
             )}

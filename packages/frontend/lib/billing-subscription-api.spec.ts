@@ -112,7 +112,9 @@ async function run() {
   check("the plan change copy says it is the final price", /precio final, sin impuestos añadidos/.test(get(es, "switchDescription")), get(es, "switchDescription"));
   check("the upgrade card says 79 €/mes, not €79/mes", (() => {
     const cta = fs.readFileSync(path.join(__dirname, "../src/components/billing/UpgradeCTA.tsx"), "utf8");
-    return cta.includes("{price} €/mes") && !cta.includes("€{price}");
+    // The sentence is in the catalogue (messages/*.json) since the move of the shared pieces.
+    const sentence: string = (es as any).upgradeCta.fromPrice;
+    return cta.includes('t("upgradeCta.fromPrice")') && sentence.includes("{price} €/mes") && !sentence.includes("€{price}");
   })());
   check("the cancel dialog says it ends with the paid period", /hasta el final del período/.test(get(es, "cancel.description")), get(es, "cancel.description"));
   check("the SMS bundles texts are gone", get(es, "bundles") === undefined && get(en, "bundles") === undefined);
@@ -125,7 +127,9 @@ async function run() {
   check("only the owner loads billing", /if \(isOwner\(role\)\) load\(\)/.test(page));
   check(
     "anyone else is told who can change the plan",
-    /role !== undefined && !isOwner\(role\)/.test(page) && /cuenta principal del\s+salón/.test(page),
+    /role !== undefined && !isOwner\(role\)/.test(page) &&
+      page.includes('t("billing.ownerOnly.text")') &&
+      /cuenta principal del\s+salón/.test(get(es, "ownerOnly.text")),
   );
   check("the plan change asks the plan check before Stripe", /getPlanCheck\(/.test(page));
 

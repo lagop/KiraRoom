@@ -271,7 +271,7 @@ export const Calendar: React.FC<{
         await fetchData();
         onAppointmentUpdated?.();
       } catch (error) {
-        toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error), variant: "destructive" });
+        toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error, t), variant: "destructive" });
       } finally {
         setIsUpdating(false);
       }
@@ -296,7 +296,7 @@ export const Calendar: React.FC<{
         newProfessionalId: droppedOnProfessional(over as any, moving.professionalId),
         minutesDelta: minutesFromDrag(delta.y),
         isStaff: getCurrentUser()?.role === "staff",
-      });
+      }, t);
       if (plan.kind === "none") return;
       if (plan.kind === "refuse") {
         toast({ title: t("appointments.calendarView.notMoved"), description: plan.message, variant: "destructive" });
@@ -323,7 +323,7 @@ export const Calendar: React.FC<{
           return;
         }
         const minutesDelta = Math.round((plan.start.getTime() - new Date(moving.start).getTime()) / 60_000);
-        setPendingVisitMove({ moving, plan, effect: serviceOnlyEffect(visit, moving.id, minutesDelta) });
+        setPendingVisitMove({ moving, plan, effect: serviceOnlyEffect(visit, moving.id, minutesDelta, t) });
         return;
       }
 
@@ -357,7 +357,7 @@ export const Calendar: React.FC<{
         onAppointmentUpdated?.();
       } catch (error) {
         setAppointments((prev) => prev.map((a) => (a.id === moving.id ? original : a)));
-        toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error), variant: "destructive" });
+        toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error, t), variant: "destructive" });
       } finally {
         setIsUpdating(false);
       }
@@ -408,8 +408,9 @@ export const Calendar: React.FC<{
               data-test="salon-closed"
               className="px-4 py-2 text-sm bg-amber-50 text-amber-900 border-b border-amber-200"
             >
-              {closure.note?.trim() ? `Salón cerrado — ${closure.note.trim()}` : "Salón cerrado"}. No se ofrecen citas
-              online ni por la recepcionista.
+              {closure.note?.trim()
+                ? t("appointments.calendarView.closedWithNote", { note: closure.note.trim() })
+                : t("appointments.calendarView.closed")}
             </div>
           )}
           {!loading && !error && !closure && closedWeekday && (
@@ -418,7 +419,7 @@ export const Calendar: React.FC<{
               data-test="salon-closed-weekday"
               className="px-4 py-2 text-sm bg-amber-50 text-amber-900 border-b border-amber-200"
             >
-              El salón no abre este día según su horario. No se ofrecen citas online ni por la recepcionista.
+              {t("appointments.calendarView.closedWeekday")}
             </div>
           )}
           {loading ? (

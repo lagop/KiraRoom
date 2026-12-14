@@ -424,6 +424,49 @@
       "skipped": "Omitido",
       "notReflected": "No reflejado en Holded",
       "other": "—"
+    },
+    "taxModels": {
+      "generateFailed": "No se pudo generar",
+      "year": "Año",
+      "quarter": "Trimestre",
+      "generate": "Generar borrador",
+      "deadline": "Plazo de presentación: {date}.",
+      "boxes": "Casillas",
+      "rate": "Tipo",
+      "base": "Base imponible",
+      "quota": "Cuota",
+      "beforeFiling": "Antes de presentarlo, tu gestoría tiene que completar:",
+      "m303": {
+        "title": "Modelo 303 (IVA) trimestral",
+        "intro": "Borrador con las casillas del modelo de la Agencia Tributaria, calculado con las facturas emitidas en KiraRoom. KiraRoom no lo presenta: pásalo a tu gestoría o cópialo en Pre303, en la sede de la AEAT.",
+        "noInvoices": "No hay facturas con IVA emitidas en este trimestre.",
+        "inputTax": "El IVA soportado de tus compras e importaciones (casillas 28 a 45): KiraRoom no tiene tus facturas de proveedores, así que el borrador lo deja en 0 y el resultado sale más alto de lo real.",
+        "compensate": "Las cuotas a compensar de trimestres anteriores (casillas 110, 78 y 87).",
+        "unbilled": "Las ventas que no hayas facturado en KiraRoom.",
+        "zeroRate": "{amount} facturados al 0 %: si son operaciones a tipo cero van en la casilla 150; si están exentas, no van en las casillas de IVA devengado. KiraRoom no puede saber cuál es tu caso.",
+        "simplified": "El borrador es de régimen general. Si tributas en régimen simplificado (módulos), la página 2 del 303 es distinta y la tiene que preparar tu gestoría."
+      },
+      "m420": {
+        "title": "Modelo 420 (IGIC) trimestral",
+        "intro": "Borrador con las casillas del modelo de la Agencia Tributaria Canaria, calculado con las facturas emitidas en KiraRoom. KiraRoom no lo presenta: pásalo a tu gestoría o cópialo en el programa de la ATC.",
+        "noInvoices": "No hay facturas emitidas en este trimestre.",
+        "inputTax": "El IGIC soportado de tus compras e importaciones (casillas 26 a 40): KiraRoom no tiene tus facturas de proveedores, así que el borrador lo deja en 0 y el resultado sale más alto de lo real.",
+        "compensate": "Las cuotas a compensar de trimestres anteriores (casilla 43).",
+        "unbilled": "Las ventas que no hayas facturado en KiraRoom y, si las hubo, las rectificaciones de trimestres anteriores (casillas 21 y 22)."
+      },
+      "loading": "Cargando",
+      "m130": {
+        "loadFailed": "No se han podido leer los ingresos",
+        "title": "Ingresos para tu modelo 130",
+        "intro": "Lo que has facturado en KiraRoom, sin IVA ni IGIC y restando las facturas rectificativas: la base imponible de cada trimestre y la acumulada desde el 1 de enero, que es lo que pide el modelo 130.",
+        "invoiced": "Facturado",
+        "rectified": "Rectificativas",
+        "income": "Ingresos del trimestre",
+        "cumulative": "Acumulado del año",
+        "deadline": "Plazo del trimestre {quarter}T de {year}: {date}.",
+        "gestorNote": "Los gastos y el cálculo final del modelo 130 los hace tu gestor.",
+        "onlyKiraRoom": "Solo cuenta lo facturado en KiraRoom: si cobras algo fuera, díselo también."
+      }
     }
   },
   "onboarding": {
@@ -590,6 +633,29 @@
       "time": "Hora (del salón, {timezone})",
       "seeCalendar": "Ver la agenda",
       "create": "Crear cita de prueba"
+    },
+    "hub": {
+      "services": "Servicios",
+      "servicesDesc": "Añade, cambia precios y duraciones, o agrupa por categorías.",
+      "team": "Equipo",
+      "teamDesc": "Profesionales, sus horarios y los servicios que hacen.",
+      "hours": "Horario del salón y reservas",
+      "hoursDesc": "Horario de apertura, antelación para cancelar y cómo se confirman las reservas.",
+      "legal": "Datos legales y de facturación",
+      "legalDesc": "Razón social y NIF para las facturas y el aviso legal.",
+      "import": "Importar clientas, servicios o citas",
+      "importDesc": "Desde la exportación de tu programa anterior (CSV o Excel).",
+      "share": "Comparte tu página",
+      "shareDesc": "Tu enlace de reservas, el QR y el código para tu web.",
+      "title": "Más ajustes",
+      "intro": "Lo básico del salón ya se configura al empezar. Aquí tienes una cita de prueba para ver cómo funciona la agenda, y el camino a todo lo demás.",
+      "testBooking": "Cita de prueba",
+      "whereToChange": "Dónde cambiar cada cosa"
+    },
+    "contactEmail": {
+      "title": "Falta el email de contacto del salón",
+      "text": "Aparece en tu web y en el aviso legal, para que tus clientas puedan escribirte. Las reservas siguen funcionando mientras tanto.",
+      "link": "Añadirlo en Ajustes"
     }
   },
   "rebooking": {
@@ -945,7 +1011,12 @@
     },
     "test_mode_title": "Pagos en modo de pruebas: no se cobra nada",
     "test_mode_blocked": "Por ahora no se puede contratar ni cambiar el plan, ni comprar complementos o bonos. Te avisaremos cuando los pagos estén activos.",
-    "test_mode_internal": "Este es un salón interno: puedes probar los pagos con las tarjetas de prueba de Stripe."
+    "test_mode_internal": "Este es un salón interno: puedes probar los pagos con las tarjetas de prueba de Stripe.",
+    "ownerOnly": {
+      "title": "Facturación",
+      "text": "El plan, los complementos y la tarjeta de KiraRoom solo los cambia la cuenta principal del salón, la que lo dio de alta. Pídele a esa persona que entre en Facturación si queréis cambiar de plan o añadir algo.",
+      "back": "Volver al panel"
+    }
   },
   "plans": {
     "esencial": "Esencial",
@@ -958,7 +1029,16 @@
     "today": "Hoy es el último día de prueba del plan {plan}.",
     "body": "Elige un plan para seguir usándolo todo sin cortes.",
     "cta": "Elegir plan",
-    "dismiss": "Ocultar hasta mañana"
+    "dismiss": "Ocultar hasta mañana",
+    "pro": {
+      "keepData": "Elige un plan para no perder nada y mantén tus datos sin cambios.",
+      "urgentKeepData": "Quedan menos de 2 días – elige un plan y mantén tus datos sin cambios.",
+      "daysLeftOne": "Te quedan {days} día de prueba Pro.",
+      "daysLeftMany": "Te quedan {days} días de prueba Pro.",
+      "ended": "Tu prueba Pro ha terminado.",
+      "manage": "Gestionar plan →",
+      "close": "Cerrar"
+    }
   },
   "trialChip": {
     "days": "Prueba: quedan {days} días",
@@ -1981,7 +2061,28 @@
     "my_agenda_today": "Tu agenda de hoy",
     "agenda_by_professional": "Agenda de hoy por profesional",
     "no_professional": "Sin profesional",
-    "free_today": "Libre hoy"
+    "free_today": "Libre hoy",
+    "bugReport": {
+      "required": "El asunto y la descripción son obligatorios.",
+      "sendFailed": "No se pudo enviar el reporte. Inténtalo de nuevo en unos minutos.",
+      "thanks": "¡Gracias por el reporte!",
+      "ackTo": "Te llegará un acuse a <b>{email}</b>.",
+      "sentToTeam": "El reporte se ha enviado al equipo técnico.",
+      "trackingId": "Identificador de seguimiento: <b>{id}</b>",
+      "trackingHint": "(referencia este código si vuelves a escribirnos)",
+      "title": "Reportar un bug",
+      "intro": "Cuéntanos qué ha pasado. Capturaremos la URL y la versión de la app automáticamente y te enviaremos un acuse con un identificador de seguimiento.",
+      "subject": "Asunto",
+      "subjectPlaceholder": "Ej. El botón Guardar no hace nada en Citas",
+      "descriptionPlaceholder": "¿Qué estabas haciendo? ¿Qué esperabas? ¿Qué ha pasado en su lugar?",
+      "ackToAccount": "Te enviaremos el acuse a <b>{email}</b>, el email de tu cuenta.",
+      "send": "Enviar reporte"
+    },
+    "taxIdBadge": {
+      "title": "NIF del emisor: {taxId}",
+      "label": "NIF:"
+    },
+    "bookingQrAria": "Código QR de {url}"
   },
   "appointments": {
     "title": "Citas",
@@ -2211,7 +2312,35 @@
       "keepAppointment": "Mantener cita",
       "awayAllDay": "{label} (todo el día)",
       "awayHours": "{label} {from}–{to}",
-      "awayPending": "Pendiente · {text}"
+      "awayPending": "Pendiente · {text}",
+      "drag": {
+        "staffOwnColumn": "Solo puedes mover tus citas dentro de tu agenda.",
+        "moveFailed": "No se ha podido mover la cita. Inténtalo de nuevo.",
+        "otherService": "otro servicio",
+        "twoPlaces": "No se puede: la clienta estaría a la vez en {service}.",
+        "wait": "La clienta esperará {minutes} min entre {before} y {after}.",
+        "aService": "un servicio",
+        "theNext": "el siguiente",
+        "noWait": "La clienta no esperará más que antes."
+      },
+      "closedWithNote": "Salón cerrado — {note}. No se ofrecen citas online ni por la recepcionista.",
+      "closed": "Salón cerrado. No se ofrecen citas online ni por la recepcionista.",
+      "closedWeekday": "El salón no abre este día según su horario. No se ofrecen citas online ni por la recepcionista.",
+      "moveDialog": {
+        "title": "Mover la cita {when}",
+        "question": "Esta visita tiene varios servicios. ¿Qué quieres mover?",
+        "wholeVisit": "Toda la visita",
+        "wholeVisitHint": "Todos los servicios se mueven lo mismo, en el mismo orden. La clienta no espera más que antes.",
+        "onlyNamed": "Solo el {service} de {name}",
+        "onlyService": "Solo el servicio de {name}",
+        "move": "Mover"
+      },
+      "outsideHours": {
+        "title": "¿Crear la cita fuera de horario?",
+        "hint": "Puedes crearla igualmente, por ejemplo para una clienta sin cita o una visita que apuntas después.",
+        "confirm": "Crear igualmente"
+      },
+      "pendingTimeOff": "{label} (sin aprobar: no bloquea la agenda)"
     },
     "quantity": "Cantidad",
     "actions": "Acciones",
@@ -2269,7 +2398,17 @@
     },
     "focus_pending": "Citas por confirmar, de hoy en adelante",
     "focus_unpaid": "Citas sin cobrar, hasta hoy",
-    "focus_clear": "Quitar filtro"
+    "focus_clear": "Quitar filtro",
+    "onlinePayment": {
+      "paidOnline": "Esta cita tiene {amount} pagados online.",
+      "keep": "Te los quedas: no se devuelve nada a la clienta.",
+      "refund": "Al cancelarla se le devuelven automáticamente a la clienta.",
+      "keepLabel": "No devolver el pago (cancelación tardía)",
+      "awaiting": "Esperando el pago online de la clienta. Se confirma sola al pagar; si no paga, el hueco se libera.",
+      "awaitingHeld": "Esperando el pago online de la clienta (hueco guardado hasta las {time}). Se confirma sola al pagar; si no paga, el hueco se libera.",
+      "paidByClient": "La clienta pagó online {kind}: {amount}. En Caja solo se cobra lo que falta."
+    },
+    "serviceOption": "{name} - {price} ({minutes} min)"
   },
   "settings": {
     "title": "Ajustes",
@@ -2580,7 +2719,19 @@
       "conversations": "Lo que han hablado tus clientas con la recepcionista está en <a>Conversaciones</a>.",
       "security": "La verificación en dos pasos de tu cuenta está en <a>Seguridad</a>."
     },
-    "tabEmpty": "Esta pestaña no tiene ajustes."
+    "tabEmpty": "Esta pestaña no tiene ajustes.",
+    "canaryTimezone": {
+      "warning": "La dirección del salón está en Canarias, pero el salón usa la hora de la Península: las citas y los recordatorios irían con una hora de diferencia.",
+      "onSave": "Al guardar, pasará a {zone}.",
+      "use": "Usar {zone}"
+    },
+    "salonHours": {
+      "ownHours": "Horario propio del salón",
+      "ownHoursHint": "Nadie puede reservar fuera de él, aunque un profesional tenga turno. Los días sin horario el salón está cerrado.",
+      "noHours": "Sin horario del salón",
+      "noHoursHint": "Se usa el horario de cada profesional, sin límite a nivel de salón.",
+      "respected": "Las reservas online, la recepcionista virtual y tu página pública respetan este horario. Desde el calendario puedes seguir dando una cita fuera de él: te pediremos confirmarlo."
+    }
   },
   "clients": {
     "title": "Clientas",
@@ -2831,6 +2982,97 @@
       "stepperUpload": "Subir",
       "stepperReview": "Revisar",
       "stepperDone": "Listo"
+    },
+    "gdpr": {
+      "downloaded": "Datos descargados",
+      "downloadedHint": "Entrégale el archivo a la clienta por un medio seguro.",
+      "downloadFailed": "No se pudieron descargar sus datos",
+      "anonymized": "Datos anonimizados",
+      "anonymizedHint": "La ficha ya no la identifica. Sus citas y facturas se conservan.",
+      "anonymizeFailed": "No se pudieron anonimizar sus datos",
+      "title": "Protección de datos (RGPD)",
+      "alreadyAnonymized": "Sus datos personales ya están anonimizados.",
+      "intro": "Si la clienta pide una copia de sus datos o que se borren, hazlo desde aquí. Tienes un mes para responderle.",
+      "download": "Descargar sus datos (RGPD)",
+      "anonymize": "Anonimizar sus datos",
+      "confirmTitle": "¿Anonimizar los datos de {firstName} {lastName}?",
+      "erased": "<b>Se borran</b> su nombre, email, teléfono, NIF, fecha de nacimiento, foto, alergias y condiciones médicas, notas y etiquetas; las respuestas y la firma de sus consentimientos y sus preferencias de promociones; las conversaciones con la recepcionista, la lista de espera, los recordatorios y avisos, y su acceso a la cuenta online. No volverá a recibir ningún mensaje del salón.",
+      "kept": "<b>Se conservan</b> sus citas, pagos y facturas, sin datos que la identifiquen en la ficha. Las facturas emitidas no se modifican: la ley obliga a guardarlas tal como se emitieron, con su nombre y NIF.",
+      "cannotUndo": "No se puede deshacer. Si te ha pedido una copia de sus datos, descárgala antes.",
+      "confirm": "Anonimizar"
+    },
+    "merge": {
+      "tryAgain": "Inténtalo de nuevo.",
+      "searchFailed": "No se ha podido buscar",
+      "merged": "Fichas fusionadas",
+      "notMerged": "No se han fusionado",
+      "title": "Fichas duplicadas",
+      "intro": "Si esta clienta tiene otra ficha (por ejemplo, una de la reserva online y otra de caja), únelas en una sola con todo su historial.",
+      "open": "Fusionar con otra clienta",
+      "dialogIntro": "Para cuando la misma persona tiene dos fichas. Todo lo de la ficha que se elimina (citas, pagos, ventas, facturas, saldo, puntos, consentimientos…) pasa a la que se conserva, y los datos que le falten se completan con los de la otra.",
+      "searchLabel": "Busca la otra ficha",
+      "searchPlaceholder": "Nombre, email o teléfono",
+      "searching": "Buscando…",
+      "noResults": "No hay otra clienta con esos datos.",
+      "noContact": "Sin email ni teléfono",
+      "appointments": "{count} citas",
+      "statusBlocked": "bloqueada",
+      "statusInactive": "desactivada",
+      "kept": "Se conserva",
+      "removed": "Se elimina",
+      "result": "Resultado",
+      "chooseOther": "Elegir otra",
+      "swap": "Intercambiar",
+      "mergeEllipsis": "Fusionar…",
+      "confirmTitle": "¿Fusionar las dos fichas?",
+      "confirmText": "Todo el historial de «{removed}» pasará a «{kept}» y la ficha de «{removed}» se eliminará. No se puede deshacer.",
+      "confirm": "Fusionar"
+    },
+    "marketing": {
+      "origin": {
+        "booking": ", al reservar en la web del salón",
+        "widget": ", al reservar con el widget",
+        "salon": ", anotado por el salón"
+      },
+      "accepts": "Acepta (desde el {date}{origin})",
+      "refuses": "No quiere (desde el {date}{origin})",
+      "undecidedEmail": "No lo ha indicado: puede recibirlas como cliente hasta que diga que no",
+      "undecidedWhatsapp": "No lo ha indicado: no recibe promociones por WhatsApp",
+      "recordedEmailRefusal": "Anotado: no quiere promociones por email",
+      "saveFailed": "No se pudo guardar",
+      "recordedWhatsappAccept": "Anotado: acepta promociones por WhatsApp",
+      "recordedWhatsappRefusal": "Anotado: no quiere promociones por WhatsApp",
+      "title": "Promociones",
+      "byEmail": "Por email",
+      "recordRefusal": "Anotar que no quiere",
+      "byWhatsapp": "Por WhatsApp",
+      "recordAccept": "Anotar que acepta",
+      "recordNoLonger": "Anotar que ya no quiere",
+      "whatsappConfirm": "El cliente me ha dicho que quiere recibir promociones del salón por WhatsApp y sabe que puede darse de baja respondiendo BAJA. Quedará anotado con mi nombre."
+    },
+    "marketingRefusal": {
+      "label": "No quiere recibir promociones ni novedades del salón por email",
+      "notice": "Díselo al tomar sus datos: si no marcas la casilla, el salón puede enviarle por email promociones de servicios parecidos a los que contrata, y podrá darse de baja en cada email."
+    },
+    "notices": {
+      "noEmail": "Sin email en su ficha",
+      "noPhone": "Sin teléfono en su ficha",
+      "smsOff": "El envío de SMS no está activado",
+      "connectWhatsapp": "Conecta el WhatsApp del salón en Ajustes",
+      "turnedOn": "Avisos de citas por {name}: activados",
+      "turnedOff": "Avisos de citas por {name}: desactivados",
+      "saveFailed": "No se pudo guardar",
+      "title": "Avisos de sus citas",
+      "intro": "Confirmación, cambios y recordatorios. La clienta no tiene cuenta en la web: si te pide cambiar cómo los recibe, hazlo aquí.",
+      "on": "Activados",
+      "off": "Desactivados",
+      "turnOff": "Desactivar",
+      "turnOn": "Activar",
+      "asked": "Lo pidió{origin}",
+      "askedOn": "Lo pidió el {date}{origin}",
+      "stopped": "Dejó de quererlo{origin}",
+      "stoppedOn": "Dejó de quererlo el {date}{origin}",
+      "whatsappConfirm": "La clienta lo ha pedido: quiere recibir los avisos de sus citas por WhatsApp. Quedará anotado con mi nombre."
     }
   },
   "pagos": {
@@ -3026,7 +3268,26 @@
       "confirmNewPassword": "Confirmar nueva contraseña"
     },
     "scheduleProblems": "Revisa el horario: hay tramos que no se pueden guardar.",
-    "weeklySchedule": "Horario semanal"
+    "weeklySchedule": "Horario semanal",
+    "weeklyEditor": {
+      "professional": {
+        "hint": "Marca los días que trabaja. Si para a comer, añade un segundo tramo.",
+        "on": "{day}: trabaja",
+        "off": "{day}: libre",
+        "offLabel": "Libre"
+      },
+      "salon": {
+        "hint": "Marca los días que abre el salón. Si cierra a mediodía, añade un segundo tramo.",
+        "on": "{day}: abierto",
+        "off": "{day}: cerrado",
+        "offLabel": "Cerrado"
+      },
+      "copyMonday": "Copiar el lunes de martes a viernes",
+      "addShift": "Añadir tramo",
+      "shiftStart": "{day}, tramo {n}: inicio",
+      "shiftEnd": "{day}, tramo {n}: fin",
+      "removeShift": "Quitar el tramo {n} del {day}"
+    }
   },
   "services": {
     "addNew": "Añadir nuevo servicio",
@@ -3219,7 +3480,10 @@
     "calendar_feeds": "Calendarios",
     "online_payments": "Cobros online",
     "my_commissions": "Mis comisiones",
-    "conversations": "Conversaciones"
+    "conversations": "Conversaciones",
+    "pendingCount": "{label}: {count} pendientes",
+    "help": "Ayuda",
+    "bugReport": "Reportar bug"
   },
   "Failed to add points": "Failed to add points",
   "Failed to create professional": {
@@ -3863,6 +4127,25 @@
       "reason_help": "Queda en su historial.",
       "add_points": "Sumar puntos",
       "take_points": "Restar puntos"
+    },
+    "clientCard": {
+      "types": {
+        "earn": "Ganados",
+        "welcome": "Bienvenida",
+        "redeem": "Canjeados",
+        "reversal": "Devueltos",
+        "redeem_reversal": "Canje anulado",
+        "adjust": "Ajuste",
+        "expire": "Caducados"
+      },
+      "title": "Fidelización",
+      "notMember": "No es socio de {program}.",
+      "enrollFailed": "No se pudo dar de alta en fidelización",
+      "enroll": "Dar de alta",
+      "points": "<b>{points}</b> puntos",
+      "lifetime": "· {count} acumulados",
+      "redeemable": "Puede canjear en caja: {rewards}",
+      "nothingYet": "nada todavía"
     }
   },
   "payments": {
@@ -4437,7 +4720,16 @@
     "archived_toast": "Promoción archivada",
     "archived_toast_description": "Ya se había usado en caja: se guarda con sus usos y su código no vuelve a valer.",
     "deleted_toast": "Promoción eliminada",
-    "delete_used_note": "Si ya se usó en caja, se archiva en vez de borrarse: sus usos y facturas siguen apuntando a ella."
+    "delete_used_note": "Si ya se usó en caja, se archiva en vez de borrarse: sus usos y facturas siguen apuntando a ella.",
+    "feedback": {
+      "loadFailed": "No se pudieron cargar las promociones",
+      "saved": "Promoción guardada",
+      "created": "Promoción creada",
+      "saveFailed": "No se pudo guardar la promoción",
+      "deleteFailed": "No se pudo eliminar la promoción",
+      "deactivateFailed": "No se pudo desactivar la promoción",
+      "activateFailed": "No se pudo activar la promoción"
+    }
   },
   "quantity": "Cantidad",
   "login": {
@@ -4487,7 +4779,10 @@
     "failed": "No se pudo iniciar sesión",
     "invalid_credentials": "Email o contraseña incorrectos",
     "server_error": "Error del servidor. Inténtalo de nuevo más tarde.",
-    "support_ended": "La sesión de soporte ha terminado: dura como máximo 2 horas y se cierra si cierras tus sesiones de la consola. Vuelve a abrir el salón desde la consola si lo necesitas."
+    "support_ended": "La sesión de soporte ha terminado: dura como máximo 2 horas y se cierra si cierras tus sesiones de la consola. Vuelve a abrir el salón desde la consola si lo necesitas.",
+    "footerPrivacy": "Privacidad",
+    "footerTerms": "Términos",
+    "footerLegal": "Aviso legal"
   },
   "bookingPublic": {
     "title": "Reservar cita",
@@ -5180,6 +5475,90 @@
       "failed": "No se ha podido: {error}",
       "back": "Volver",
       "approveHelp": "No se cancelan solas: pásalas o cancélalas aquí, apruébala y hazlo luego, o vuelve atrás."
+    },
+    "mine": {
+      "intro": "Pide vacaciones, un día libre o unas horas. El responsable del salón la aprueba o la rechaza, y te avisamos en las notificaciones. Hasta que se apruebe, tu agenda sigue abierta para nuevas citas."
+    },
+    "tryAgain": "Inténtalo de nuevo.",
+    "loading": "Cargando…",
+    "loadFailed": "No se han podido cargar.",
+    "requests": {
+      "professionalFallback": "Profesional",
+      "cannotApprove": "No se puede aprobar",
+      "notApproved": "No se ha aprobado",
+      "rejected": "Solicitud rechazada",
+      "notRejected": "No se ha rechazado",
+      "intro": "Lo que tu equipo ha pedido. Una solicitud no bloquea la agenda hasta que la apruebas; al aprobarla te mostramos las citas que coinciden, que no se cancelan: muévelas o avisa a los clientes.",
+      "pending": "Pendientes",
+      "nonePending": "No hay solicitudes pendientes.",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "answered": "Respondidas",
+      "answeredHint": "Una ausencia aprobada se cambia o se elimina en Profesionales, con el botón «Horario y ausencias» de cada profesional.",
+      "approveTitle": "¿Aprobar la ausencia de {name}?",
+      "noConflicts": "No coincide con ninguna cita. Desde ahora no se ofrecerán citas en ese tiempo.",
+      "approveAnyway": "Aprobar igualmente",
+      "rejectTitle": "¿Rechazar la ausencia de {name}?",
+      "reasonLabel": "Motivo (opcional, lo verá en sus notificaciones)",
+      "reasonPlaceholder": "Temporada alta, ya hay otra persona fuera esos días…"
+    },
+    "manager": {
+      "clashesOne": "Recuerda mover o avisar a la cita que coincide.",
+      "clashesMany": "Recuerda mover o avisar a las {count} citas que coinciden.",
+      "noClashes": "Ya no se ofrecerán citas en ese tiempo.",
+      "requestSent": "Solicitud enviada",
+      "requestSentHint": "Te avisaremos en las notificaciones cuando el responsable la apruebe o la rechace.",
+      "closureSaved": "Cierre guardado",
+      "absenceSaved": "Ausencia guardada",
+      "notSent": "No se ha enviado",
+      "notSaved": "No se ha guardado",
+      "requestWithdrawn": "Solicitud retirada",
+      "closureDeleted": "Cierre eliminado",
+      "absenceDeleted": "Ausencia eliminada",
+      "notWithdrawn": "No se ha retirado",
+      "notDeleted": "No se ha eliminado",
+      "whatClosure": "cierre",
+      "whatAbsence": "ausencia",
+      "noClosures": "No hay cierres previstos.",
+      "noOwnAbsences": "No tienes ausencias previstas ni solicitudes.",
+      "noAbsences": "No tiene ausencias previstas.",
+      "salonClosed": "Salón cerrado",
+      "decisionReason": "Motivo: {note}",
+      "decisionNote": "Nota del responsable: {note}",
+      "withdrawAria": "Retirar la solicitud del {dates}",
+      "withdrawTitle": "Retirar la solicitud",
+      "deleteClosureAria": "Eliminar cierre del {dates}",
+      "deleteAbsenceAria": "Eliminar ausencia del {dates}",
+      "addClosureTitle": "Añadir un cierre",
+      "requestTitle": "Pedir una ausencia",
+      "addAbsenceTitle": "Añadir una ausencia",
+      "requestHint": "Quedará pendiente hasta que el responsable del salón la apruebe: mientras tanto tu agenda sigue abierta. Si estás de baja, avisa al responsable para que la registre.",
+      "kind": "Tipo",
+      "location": "Local",
+      "allLocations": "Todos los locales",
+      "from": "Desde",
+      "until": "Hasta (incluido)",
+      "allDay": "Todo el día",
+      "startTime": "Hora de inicio",
+      "endTime": "Hora de fin",
+      "closureNoteLabel": "Motivo (se muestra en la agenda, no a los clientes)",
+      "requestNoteLabel": "Nota para el responsable (opcional, no la ven tus compañeros)",
+      "absenceNoteLabel": "Nota (solo la ven los responsables)",
+      "closureNotePlaceholder": "Navidad, fiesta local, reforma…",
+      "optional": "Opcional",
+      "addClosure": "Añadir cierre",
+      "sendRequest": "Enviar solicitud",
+      "addAbsence": "Añadir ausencia",
+      "requestConflictsHint": "No se cancelan: si el responsable aprueba la ausencia, se encargará de moverlas o avisar a los clientes.",
+      "saveConflictsHint": "No se cancelan: guárdalo igualmente y muévelas o avisa a los clientes, o vuelve atrás.",
+      "sendAnyway": "Enviar igualmente",
+      "saveAnyway": "Guardar igualmente",
+      "deleteClosureTitle": "¿Eliminar este cierre?",
+      "withdrawRequestTitle": "¿Retirar esta solicitud?",
+      "deleteAbsenceTitle": "¿Eliminar esta ausencia?",
+      "withdrawnHint": "El responsable ya no la verá.",
+      "deletedHint": "Se volverán a ofrecer citas en ese tiempo.",
+      "withdraw": "Retirar"
     }
   },
   "publicChat": {
@@ -5830,6 +6209,317 @@
     "test_link": "Probar el enlace",
     "no_link": "Sin enlace: no se mostrará el botón de Google.",
     "google_api_unavailable": "Ver y responder tus reseñas de Google desde aquí no está disponible: necesita que Google apruebe el acceso a su API de Perfil de Empresa. Se responden desde tu perfil de Google."
+  },
+  "twoFactor": {
+    "loadError": "No se ha podido cargar.",
+    "genericError": "Algo ha fallado. Inténtalo de nuevo.",
+    "loading": "Cargando…",
+    "title": "Verificación en dos pasos",
+    "enabledStatus": "Activada. Al entrar se te pide la contraseña y un código de tu app de autenticación. Te quedan {count} códigos de recuperación.",
+    "disabledStatus": "Desactivada. Actívala para que, aunque alguien conozca tu contraseña, no pueda entrar sin tu móvil.",
+    "enable": "Activar",
+    "newCodes": "Nuevos códigos de recuperación",
+    "disable": "Desactivar",
+    "scanStep1": "Abre una app de autenticación en tu móvil (Google Authenticator, Microsoft Authenticator, Authy…).",
+    "scanStep2": "Añade una cuenta escaneando este código QR.",
+    "scanStep3": "Escribe el código de 6 cifras que te muestra para KiraRoom.",
+    "signOutOthers": "Al activarla se cerrará la sesión en tus otros dispositivos; en este sigues dentro.",
+    "qrAlt": "Código QR para la app de autenticación",
+    "cantScan": "¿No puedes escanearlo? Escribe esta clave en la app:",
+    "appCode": "Código de la app",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "saveCodes": "<b>Guarda estos códigos de recuperación</b> en un sitio seguro. Si pierdes el móvil, cada uno te deja entrar una vez. No se volverán a mostrar.",
+    "copied": "Copiados",
+    "copy": "Copiar",
+    "download": "Descargar",
+    "saved": "Ya los he guardado",
+    "passwordPlaceholder": "Tu contraseña",
+    "passwordAria": "Contraseña",
+    "codePlaceholder": "Código de la app o de recuperación",
+    "code": "Código",
+    "generate": "Generar códigos nuevos",
+    "oldCodesStop": "Los códigos anteriores dejarán de servir.",
+    "step": {
+      "checkError": "No se ha podido comprobar el código.",
+      "recoveryHint": "Escribe uno de tus códigos de recuperación. Cada uno sirve una sola vez.",
+      "appHint": "Abre tu app de autenticación y escribe el código de 6 cifras de KiraRoom.",
+      "recoveryLabel": "Código de recuperación",
+      "checking": "Comprobando…",
+      "signIn": "Entrar",
+      "useApp": "Usar el código de la app",
+      "useRecovery": "No tengo el móvil: usar un código de recuperación",
+      "back": "Volver"
+    }
+  },
+  "changePassword": {
+    "currentMissing": "Escribe tu contraseña actual.",
+    "sameAsCurrent": "La contraseña nueva tiene que ser distinta de la actual.",
+    "failed": "No se ha podido cambiar la contraseña.",
+    "title": "Cambiar contraseña",
+    "intro": "Si te la dio otra persona al darte acceso, cámbiala por una que solo sepas tú. Se cerrará la sesión en tus otros dispositivos; en este sigues dentro.",
+    "current": "Contraseña actual",
+    "newPlaceholder": "Contraseña nueva (mínimo {min})",
+    "new": "Contraseña nueva",
+    "repeat": "Repite la contraseña nueva",
+    "done": "Contraseña cambiada. Tus otros dispositivos tendrán que volver a entrar.",
+    "saving": "Guardando…"
+  },
+  "deleteSalon": {
+    "exports": {
+      "clients": "Clientas",
+      "appointments": "Citas",
+      "payments": "Pagos",
+      "services": "Servicios",
+      "professionals": "Equipo",
+      "giftCards": "Tarjetas regalo"
+    },
+    "downloadFailed": "No se ha podido descargar el archivo",
+    "passwordMissing": "Escribe tu contraseña.",
+    "codeMissing": "Escribe el código de tu app de verificación.",
+    "requested": "Hemos recibido tu petición",
+    "requestedBody": "Tu salón queda en solo lectura.",
+    "requestFailed": "No se ha podido pedir el borrado.",
+    "cancelled": "Borrado anulado",
+    "cancelledBody": "Tu salón sigue en KiraRoom.",
+    "cancelFailed": "No se ha podido anular el borrado",
+    "title": "Borrar mi salón",
+    "intro": "Tu salón queda en solo lectura: tienes 30 días para exportar tus datos y, 30 días después, se anonimizan los datos personales del salón, del equipo y de las clientas. Te avisamos por email 7 días antes. Las facturas emitidas se conservan, como exige la ley. No se te cobra nada más.",
+    "exportFirst": "Antes, descarga tus datos",
+    "exportButton": "{label} (CSV)",
+    "pending": "Has pedido borrar tu salón. Puedes exportar tus datos hasta el {exportUntil}; después se anonimizan, el {anonymizeOn}.",
+    "cancel": "Anular el borrado",
+    "password": "Tu contraseña",
+    "code": "Código de tu app de verificación",
+    "confirmTitle": "¿Borrar tu salón?",
+    "confirmBody": "Tu salón pasa a solo lectura ahora mismo. Tendrás 30 días para exportar tus datos y 30 días después se anonimizan. Mientras tanto puedes anular el borrado.",
+    "confirmLabel": "Sí, borrar mi salón",
+    "cancelTitle": "¿Anular el borrado?",
+    "cancelBody": "Tu salón vuelve a estar como antes. Si tenías una suscripción, se renovará como siempre."
+  },
+  "panelAccess": {
+    "grantFailed": "No se ha podido dar acceso.",
+    "revokeFailed": "No se ha podido quitar el acceso.",
+    "title": "Acceso al panel",
+    "ready": "Acceso listo. Pásale esto junto con la contraseña:",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "signsInWith": "Entrará con <b>{email}</b>. Elige una contraseña para dársela.",
+    "cardEmail": "el email de su ficha",
+    "passwordPlaceholder": "Contraseña (mínimo {min})",
+    "password": "Contraseña",
+    "repeat": "Repite la contraseña",
+    "grant": "Dar acceso",
+    "savePassword": "Guardar contraseña",
+    "cancel": "Cancelar",
+    "needsEmail": "Pon un email en la ficha primero",
+    "newPassword": "Nueva contraseña",
+    "restore": "Devolver acceso",
+    "grantPanel": "Dar acceso al panel",
+    "revoke": "Quitar acceso",
+    "revokeTitle": "¿Quitar el acceso al panel a {name}?",
+    "revokeBody": "Se cierran sus sesiones y no podrá entrar hasta que se lo vuelvas a dar. El enlace de su calendario (si se suscribió a sus citas desde Google, Apple u Outlook) también deja de funcionar: si vuelve, dale el nuevo enlace de Ajustes > Calendarios."
+  },
+  "upgradeCta": {
+    "fromPrice": "Desde <b>{price} €/mes</b>",
+    "perLocation": "por local",
+    "upgrade": "Mejorar plan",
+    "manage": "Gestionar plan",
+    "features": {
+      "whatsapp_notifications": "Recordatorios WhatsApp",
+      "sms_notifications": "Recordatorios SMS",
+      "email_marketing": "Email marketing",
+      "whatsapp_marketing": "Campañas de WhatsApp",
+      "virtual_receptionist": "Recepcionista IA (Kira)",
+      "virtual_receptionist_advanced": "Recepcionista IA avanzada",
+      "multichannel": "Messenger, Instagram y Telegram",
+      "google_reviews_auto": "Peticiones de reseña tras la cita",
+      "copilot_read": "Kira Copilot para el equipo",
+      "copilot_write": "Kira Copilot con acciones",
+      "loyalty": "Programa de fidelidad",
+      "promotions": "Códigos promocionales en caja",
+      "gift_cards": "Tarjetas regalo",
+      "wallet": "Wallet de clientas",
+      "commissions": "Comisiones del equipo",
+      "multi_location": "Multi-local",
+      "agenda_shifts": "Turnos y horarios",
+      "consolidated_reports": "Informes consolidados",
+      "advanced_analytics": "Analítica avanzada",
+      "api_access": "API",
+      "white_label": "White-label",
+      "custom_branding": "Branding",
+      "web_domain": "Web con dominio propio"
+    }
+  },
+  "bookingAlerts": {
+    "on": "Recibirás estos avisos por email",
+    "off": "Ya no recibirás estos avisos",
+    "saveFailed": "No se ha podido guardar",
+    "title": "Tus avisos por email",
+    "label": "Avisarme cuando una clienta reserve online (web, widget o recepcionista virtual) o anule ella misma su cita. Solo para ti: cada persona del equipo lo decide en su cuenta."
+  },
+  "readOnlyBanner": {
+    "hintTopic": "modo solo lectura",
+    "hint": "En cuanto se confirma el pago del plan, el salón vuelve a funcionar como antes, con todos sus datos."
+  },
+  "useBooking": {
+    "slotsFailed": "No se pudieron obtener los horarios disponibles",
+    "missingData": "Faltan datos para crear la reserva",
+    "clientIncomplete": "Información del cliente incompleta",
+    "createFailed": "Error al crear la reserva. Inténtalo de nuevo."
+  },
+  "refundDialog": {
+    "amountInvalid": "Escribe un importe en euros mayor que 0, por ejemplo 12,50.",
+    "maxAmount": "Como máximo puedes devolver {amount}.",
+    "maxForLines": "Por las líneas elegidas puedes devolver como máximo {amount}.",
+    "reasonMissing": "Indica el motivo de la devolución.",
+    "refunded": "Cobro devuelto",
+    "recorded": "Devolución registrada",
+    "refundedAmount": "{amount} devueltos.",
+    "refundedToWallet": "{amount} devueltos a la cartera de la clienta.",
+    "restockedOne": "1 producto vuelve al stock.",
+    "restockedMany": "{count} productos vuelven al stock.",
+    "failed": "No se ha podido registrar la devolución.",
+    "title": "Devolver un cobro de {amount}",
+    "summary": "{method}. Puedes devolver hasta <b>{amount}</b>{refunded}. El dinero se devuelve en el salón{wallet}.",
+    "alreadyRefunded": " (ya se devolvieron {amount})",
+    "backToWallet": ": vuelve a la cartera de la clienta",
+    "linesLoading": "Cargando las líneas de la venta…",
+    "linesLegend": "Qué devuelve (opcional)",
+    "lineDetail": "{kind} · quedan {left} de {quantity} · {amount}",
+    "product": "Producto",
+    "service": "Servicio",
+    "unitsAria": "Unidades de {line} a devolver",
+    "pickedValue": "Los productos elegidos vuelven al stock. Valen {amount}.",
+    "noLines": "Sin elegir líneas, la devolución es solo de importe y el stock no cambia.",
+    "amountLabel": "Importe a devolver (€)",
+    "amountAria": "Importe a devolver en euros",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Por ejemplo: cobro duplicado, error de importe",
+    "confirm": "Devolver",
+    "cancel": "Cancelar",
+    "rectifyTitle": "Emite la factura rectificativa",
+    "rectifyVisit": "Esta cita tiene la factura <b>{number}</b> emitida. La devolución no la modifica: emite una factura rectificativa por el importe devuelto desde Facturas.",
+    "rectifySale": "Esta venta tiene la factura <b>{number}</b> emitida. La devolución no la modifica: emite una factura rectificativa por el importe devuelto desde Facturas.",
+    "goToInvoices": "Ir a Facturas",
+    "later": "Más tarde"
+  },
+  "bookingDemo": {
+    "bookingFailed": "No se pudo procesar la reserva. Inténtalo de nuevo.",
+    "namePlaceholder": "Tu nombre completo",
+    "emailPlaceholder": "tu@email.com",
+    "summary": "Resumen de la cita:",
+    "service": "Servicio:",
+    "professional": "Profesional:",
+    "date": "Fecha:",
+    "time": "Hora:",
+    "duration": "<b>Duración:</b> {minutes} minutos",
+    "price": "<b>Precio:</b> {price}€",
+    "doneNote": "Esto es una demostración: no se ha reservado ninguna cita ni se ha enviado ningún mensaje. Así es como lo verán tus clientas.",
+    "details": "Detalles de la cita:",
+    "client": "Cliente:",
+    "newBooking": "Nueva Reserva",
+    "banner": "Demostración: los horarios son de ejemplo y no se reserva nada.",
+    "example": {
+      "haircut": "Corte de Cabello",
+      "haircutDescription": "Corte profesional de cabello",
+      "manicure": "Manicura",
+      "manicureDescription": "Manicura completa",
+      "facial": "Facial",
+      "facialDescription": "Tratamiento facial",
+      "cuts": "cortes",
+      "colour": "color",
+      "manicureSpecialty": "manicura",
+      "pedicure": "pedicura",
+      "facialSpecialty": "facial",
+      "massages": "masajes",
+      "toastTitle": "Reserva de demostración",
+      "toastBody": "No se ha reservado ninguna cita.",
+      "title": "Reserva en Kira Room",
+      "subtitle": "Experimenta la elegancia y comodidad de nuestro sistema de reservas online",
+      "badge": "Demostración: horarios de ejemplo, no se reserva nada",
+      "howTo": "Cómo hacer tu reserva",
+      "step1": "Selecciona tu servicio preferido",
+      "step2": "Elige a tu profesional",
+      "step3": "Selecciona fecha y hora disponible",
+      "step4": "Completa tus datos personales",
+      "step5": "Confirma tu reserva",
+      "noteLabel": "💡 Nota:",
+      "note": "Esta demostración usa servicios, profesionales y horarios de ejemplo y no reserva nada. En la página de tu salón, las horas libres salen de tu agenda real."
+    }
+  },
+  "acceptInvite": {
+    "invalidInvite": "Esta invitación no es válida, ha caducado o ya se ha utilizado.",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "passwordsDiffer": "Las contraseñas no coinciden.",
+    "addressRequired": "Calle, ciudad y código postal son obligatorios.",
+    "acceptTerms": "Acepta los términos para crear tu cuenta.",
+    "failed": "No se pudo completar la invitación.",
+    "validating": "Validando invitación…",
+    "invalidTitle": "Invitación no válida",
+    "goToLogin": "Ir al inicio de sesión",
+    "title": "Configura tu salón",
+    "expiresIn": "Caduca en {days} día(s)",
+    "passwordStep": "Crea tu contraseña",
+    "passwordHint": "Mínimo 8 caracteres. Usa algo que recuerdes pero que otra persona no pueda adivinar.",
+    "firstName": "Nombre",
+    "firstNamePlaceholder": "María",
+    "lastName": "Apellidos",
+    "lastNamePlaceholder": "García",
+    "password": "Contraseña",
+    "repeatPassword": "Repite la contraseña",
+    "continue": "Continuar",
+    "addressStep": "Dirección del salón",
+    "street": "Calle y número",
+    "streetPlaceholder": "Calle Gran Vía 28",
+    "city": "Ciudad",
+    "cityPlaceholder": "Madrid",
+    "province": "Provincia (opcional)",
+    "provincePlaceholder": "Madrid",
+    "postalCode": "Código postal",
+    "country": "País (ISO)",
+    "phone": "Teléfono del salón (opcional)",
+    "back": "Atrás",
+    "timezone": "Zona horaria",
+    "timezoneHint": "Usamos tu zona horaria para mostrar correctamente las citas, los recordatorios y los informes fiscales.",
+    "terms": "Acepto los <terms>Términos del servicio</terms> (incluido el encargo del tratamiento, art. 28 RGPD) y la <privacy>Política de privacidad</privacy>.",
+    "create": "Crear mi cuenta",
+    "done": "¡Listo!",
+    "redirecting": "Te llevamos a tu panel para configurar el salón…",
+    "stepPassword": "Contraseña",
+    "stepAddress": "Dirección"
+  },
+  "cookieBanner": {
+    "configure": "Configurar cookies",
+    "dialog": "Consentimiento de cookies",
+    "title": "Usamos cookies",
+    "close": "Cerrar",
+    "body": "Utilizamos cookies propias y de terceros para asegurar el correcto funcionamiento del sitio y, con tu consentimiento, para medir el tráfico y mostrar contenido relevante. Puedes aceptar todas las cookies, rechazar las no esenciales o configurar tus preferencias por categoría, conforme al <b>Art. 22.2 de la LSSI</b> y al RGPD. Más información en nuestra <a>política de privacidad</a>.",
+    "necessary": "<b>Necesarias</b> (sesión, autenticación, CSRF)",
+    "preferences": "Preferencias (idioma, tema)",
+    "analytics": "Analítica (páginas vistas, errores)",
+    "marketing": "Marketing (píxeles de adquisición)",
+    "save": "Guardar preferencias",
+    "acceptAll": "Aceptar todo",
+    "reject": "Rechazar no esenciales"
+  },
+  "rootMeta": {
+    "title": "KiraRoom · Gestión de salones de belleza",
+    "description": "Programa para salones de belleza: agenda y reservas online, clientas, caja y facturación.",
+    "keywords": "salón de belleza, reservas online, agenda, programa para peluquerías, gestión de salones"
+  },
+  "printQr": {
+    "signIn": "Inicia sesión en el panel de tu salón y vuelve a abrir esta página.",
+    "preparing": "Preparando…",
+    "howToPrint": "En la ventana de impresión elige papel {size}, escala 100 % y sin márgenes. Para la imprenta, guarda como PDF.",
+    "print": "Imprimir o guardar en PDF",
+    "anyTime": "Desde el móvil, en un minuto, a cualquier hora",
+    "scan": "Escanea con la cámara del móvil o entra en",
+    "online": "Online, 24 h"
+  },
+  "confirmDialog": {
+    "confirm": "Confirmar",
+    "cancel": "Cancelar"
   },
   "libTexts": {
     "locale": "es-ES",

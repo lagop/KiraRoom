@@ -3,6 +3,11 @@
  * this user may put it there, and what to say when the server refuses.
  * Pure, so it is tested without the browser (drag-move.spec.ts).
  */
+import { translatorFor, type TextParams } from "../../lib/translate";
+
+/** The panel's translator; Spanish when none is given (the spec). */
+type Translate = (key: string, params?: TextParams) => string;
+const spanish = translatorFor("es");
 
 /** Height of a 15-minute row in the time grid (TimeGrid: 96px per hour). */
 export const PX_PER_QUARTER = 24;
@@ -53,11 +58,11 @@ export function planMove(input: {
   minutesDelta: number;
   /** A professional moves their own appointments within their own column. */
   isStaff: boolean;
-}): MovePlan {
+}, t: Translate = spanish): MovePlan {
   const changedColumn = input.newProfessionalId !== input.professionalId;
   if (!changedColumn && input.minutesDelta === 0) return { kind: "none" };
   if (changedColumn && input.isStaff) {
-    return { kind: "refuse", message: "Solo puedes mover tus citas dentro de tu agenda." };
+    return { kind: "refuse", message: t("appointments.calendarView.drag.staffOwnColumn") };
   }
   const start = new Date(new Date(input.start).getTime() + input.minutesDelta * 60_000);
   const end = new Date(new Date(input.end).getTime() + input.minutesDelta * 60_000);
@@ -65,10 +70,10 @@ export function planMove(input: {
 }
 
 /** What the salon reads when a move fails: the server's reason when it gave one. */
-export function moveErrorText(error: unknown): string {
+export function moveErrorText(error: unknown, t: Translate = spanish): string {
   const message = error instanceof Error ? error.message : "";
   if (message && !/^API Error|Failed to fetch|NetworkError/i.test(message)) return message;
-  return "No se ha podido mover la cita. Inténtalo de nuevo.";
+  return t("appointments.calendarView.drag.moveFailed");
 }
 
 /** One service block of a multi-service visit, as the calendar holds it. */
@@ -90,7 +95,12 @@ export type ServiceOnlyEffect =
  * the owner confirms: she would wait between two services (and how long), or
  * be in two at once (refused). Parallel services may overlap by design.
  */
-export function serviceOnlyEffect(blocks: VisitBlock[], draggedId: string, minutesDelta: number): ServiceOnlyEffect {
+export function serviceOnlyEffect(
+  blocks: VisitBlock[],
+  draggedId: string,
+  minutesDelta: number,
+  t: Translate = spanish,
+): ServiceOnlyEffect {
   const shift = (iso: string) => new Date(new Date(iso).getTime() + minutesDelta * 60_000).getTime();
   const after = blocks.map((b) =>
     b.id === draggedId ? { ...b, s: shift(b.start), e: shift(b.end) } : { ...b, s: new Date(b.start).getTime(), e: new Date(b.end).getTime() },
@@ -98,7 +108,7 @@ export function serviceOnlyEffect(blocks: VisitBlock[], draggedId: string, minut
   const moved = after.find((b) => b.id === draggedId)!;
   if (!moved.isParallel) {
     const clash = after.find((b) => b.id !== draggedId && !b.isParallel && b.s < moved.e && moved.s < b.e);
-    if (clash) return { kind: "two-places", with: clash.serviceName ?? "otro servicio" };
+    if (clash) return { kind: "two-places", with: clash.serviceName ?? t("appointments.calendarView.drag.otherService") };
   }
   const gaps = (list: typeof after) => {
     const serial = list.filter((b) => !b.isParallel).sort((x, y) => x.s - y.s);
@@ -116,13 +126,17 @@ export function serviceOnlyEffect(blocks: VisitBlock[], draggedId: string, minut
 }
 
 /** The sentence under "Mover solo este servicio". */
-export function serviceOnlyText(effect: ServiceOnlyEffect): string {
+export function serviceOnlyText(effect: ServiceOnlyEffect, t: Translate = spanish): string {
   switch (effect.kind) {
     case "two-places":
-      return `No se puede: la clienta estaría a la vez en ${effect.with}.`;
+      return t("appointments.calendarView.drag.twoPlaces", { service: effect.with });
     case "wait":
-      return `La clienta esperará ${effect.minutes} min entre ${effect.before || "un servicio"} y ${effect.after || "el siguiente"}.`;
+      return t("appointments.calendarView.drag.wait", {
+        minutes: effect.minutes,
+        before: effect.before || t("appointments.calendarView.drag.aService"),
+        after: effect.after || t("appointments.calendarView.drag.theNext"),
+      });
     default:
-      return "La clienta no esperará más que antes.";
+      return t("appointments.calendarView.drag.noWait");
   }
 }

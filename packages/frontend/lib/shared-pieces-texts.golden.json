@@ -1,0 +1,1817 @@
+[
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 51,
+    "text": "ES"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 73,
+    "text": "Esta invitación no es válida, ha caducado o ya se ha utilizado."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 81,
+    "text": "La contraseña debe tener al menos 8 caracteres."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 85,
+    "text": "Las contraseñas no coinciden."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 94,
+    "text": "Calle, ciudad y código postal son obligatorios."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 103,
+    "text": "Acepta los términos para crear tu cuenta."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 134,
+    "text": "No se pudo completar la invitación."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 145,
+    "text": "Validando invitación…"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 154,
+    "text": "Invitación no válida"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 162,
+    "text": "Ir al inicio de sesión"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 183,
+    "text": "Configura tu salón"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 189,
+    "text": "Caduca en ¤ día(s)"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 197,
+    "text": "Crea tu contraseña"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 199,
+    "text": "Mínimo 8 caracteres. Usa algo que recuerdes pero que otra persona no pueda adivinar."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 202,
+    "text": "Nombre"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 208,
+    "text": "María"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 211,
+    "text": "Apellidos"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 217,
+    "text": "García"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 220,
+    "text": "Contraseña"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 230,
+    "text": "Repite la contraseña"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 244,
+    "text": "Continuar"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 251,
+    "text": "Dirección del salón"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 252,
+    "text": "Calle y número"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 258,
+    "text": "Calle Gran Vía 28"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 262,
+    "text": "Ciudad"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 268,
+    "text": "Madrid"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 271,
+    "text": "Provincia (opcional)"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 277,
+    "text": "Madrid"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 282,
+    "text": "Código postal"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 291,
+    "text": "País (ISO)"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 297,
+    "text": "ES"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 301,
+    "text": "Teléfono del salón (opcional)"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 312,
+    "text": "Atrás"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 315,
+    "text": "Continuar"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 322,
+    "text": "Zona horaria"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 324,
+    "text": "Usamos tu zona horaria para mostrar correctamente las citas, los recordatorios y los informes fiscales."
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 327,
+    "text": "Zona horaria"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 348,
+    "text": "Acepto los"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 352,
+    "text": "(incluido el encargo del tratamiento, art. 28 RGPD) y la"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 350,
+    "text": "Términos del servicio"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 354,
+    "text": "Política de privacidad"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 362,
+    "text": "Atrás"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 373,
+    "text": "Crear mi cuenta"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 385,
+    "text": "¡Listo!"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 387,
+    "text": "Te llevamos a tu panel para configurar el salón…"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 398,
+    "text": "w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 402,
+    "text": "px-4 py-2 text-sm border border-slate-300 rounded-md hover:bg-slate-50"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 413,
+    "text": "Contraseña"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 413,
+    "text": "Dirección"
+  },
+  {
+    "file": "app/accept-invite/[token]/page.tsx",
+    "line": 413,
+    "text": "Zona horaria"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 163,
+    "text": "Configurar cookies"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 164,
+    "text": "Configurar cookies"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 237,
+    "text": "Consentimiento de cookies"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 260,
+    "text": "Usamos cookies"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 265,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 278,
+    "text": "Utilizamos cookies propias y de terceros para asegurar el correcto funcionamiento del sitio y, con tu consentimiento, para medir el tráfico y mostrar contenido relevante. Puedes aceptar todas las cookies, rechazar las no esenciales o configurar tus preferencias por categoría, conforme al <>Art. 22.2 de la LSSI</> y al RGPD. Más información en nuestra"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 289,
+    "text": "política de privacidad"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 302,
+    "text": "<>Necesarias</> (sesión, autenticación, CSRF)"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 311,
+    "text": "Preferencias (idioma, tema)"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 319,
+    "text": "Analítica (páginas vistas, errores)"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 327,
+    "text": "Marketing (píxeles de adquisición)"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 342,
+    "text": "Guardar preferencias"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 356,
+    "text": "Aceptar todo"
+  },
+  {
+    "file": "app/components/cookie-banner.tsx",
+    "line": 369,
+    "text": "Rechazar no esenciales"
+  },
+  {
+    "file": "app/components/root-landing.tsx",
+    "line": 38,
+    "text": "¤/payments/subscription/plans"
+  },
+  {
+    "file": "app/components/root-landing.tsx",
+    "line": 38,
+    "text": "http://localhost:3001/api/v1"
+  },
+  {
+    "file": "app/components/root-landing.tsx",
+    "line": 40,
+    "text": "plans: ¤"
+  },
+  {
+    "file": "app/components/root-landing.tsx",
+    "line": 60,
+    "text": "KiraRoom"
+  },
+  {
+    "file": "app/components/root-landing.tsx",
+    "line": 223,
+    "text": "&copy; ¤ KiraRoom. ¤"
+  },
+  {
+    "file": "app/components/root-landing.tsx",
+    "line": 225,
+    "text": "Legal"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 10,
+    "text": "Kira Room"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 11,
+    "text": "Beauty and wellness salon"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 12,
+    "text": "123 Main St, Madrid"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 21,
+    "text": "Corte de Cabello"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 22,
+    "text": "Corte profesional de cabello"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 25,
+    "text": "EUR"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 31,
+    "text": "Manicura"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 32,
+    "text": "Manicura completa"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 35,
+    "text": "EUR"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 41,
+    "text": "Facial"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 42,
+    "text": "Tratamiento facial"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 45,
+    "text": "EUR"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 54,
+    "text": "María"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 55,
+    "text": "García"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 62,
+    "text": "Ana"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 63,
+    "text": "López"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 70,
+    "text": "Carmen"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 71,
+    "text": "Rodríguez"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 81,
+    "text": "Reserva de demostración"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 81,
+    "text": "No se ha reservado ninguna cita."
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 93,
+    "text": "Reserva en Kira Room"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 96,
+    "text": "Experimenta la elegancia y comodidad de nuestro sistema de reservas online"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 100,
+    "text": "Demostración: horarios de ejemplo, no se reserva nada"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 124,
+    "text": "Cómo hacer tu reserva"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 130,
+    "text": "Selecciona tu servicio preferido"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 134,
+    "text": "Elige a tu profesional"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 138,
+    "text": "Selecciona fecha y hora disponible"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 144,
+    "text": "Completa tus datos personales"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 148,
+    "text": "Confirma tu reserva"
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 154,
+    "text": "Esta demostración usa servicios, profesionales y horarios de ejemplo y no reserva nada. En la página de tu salón, las horas libres salen de tu agenda real."
+  },
+  {
+    "file": "app/example-booking/page.tsx",
+    "line": 154,
+    "text": "💡 Nota:"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 32,
+    "text": "cartel-a4"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 46,
+    "text": "Inicia sesión en el panel de tu salón y vuelve a abrir esta página."
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 75,
+    "text": "Preparando…"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 84,
+    "text": "@page { size: ¤ portrait; margin: 0; } html, body { background: #f3f4f6; } @media print { html, body { background: #fff; } .no-print { display: none !important; } .sheet { box-shadow: none !important; margin: 0 !important; } } .sheet { background: #fff; margin: 16px auto; box-shadow: 0 2px 12px rgba(0,0,0,.12); overflow: hidden; font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; color: #1f1235; -webkit-print-color-adjust: exact; print-color-adjust: exact; }"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 100,
+    "text": "En la ventana de impresión elige papel ¤, escala 100 % y sin márgenes. Para la imprenta, guarda como PDF."
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 107,
+    "text": "Imprimir o guardar en PDF"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 122,
+    "text": "¤mm"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 137,
+    "text": "Desde el móvil, en un minuto, a cualquier hora"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 143,
+    "text": "Escanea con la cámara del móvil o entra en"
+  },
+  {
+    "file": "app/imprimir/qr/page.tsx",
+    "line": 161,
+    "text": "Online, 24 h"
+  },
+  {
+    "file": "app/layout.tsx",
+    "line": 12,
+    "text": "KiraRoom · Gestión de salones de belleza"
+  },
+  {
+    "file": "app/layout.tsx",
+    "line": 13,
+    "text": "Programa para salones de belleza: agenda y reservas online, clientas, caja y facturación."
+  },
+  {
+    "file": "app/layout.tsx",
+    "line": 14,
+    "text": "salón de belleza, reservas online, agenda, programa para peluquerías, gestión de salones"
+  },
+  {
+    "file": "app/login/page.tsx",
+    "line": 277,
+    "text": "Privacidad"
+  },
+  {
+    "file": "app/login/page.tsx",
+    "line": 279,
+    "text": "Términos"
+  },
+  {
+    "file": "app/login/page.tsx",
+    "line": 281,
+    "text": "Aviso legal"
+  },
+  {
+    "file": "app/robots.ts",
+    "line": 34,
+    "text": "¤/sitemap.xml"
+  },
+  {
+    "file": "src/components/auth/booking-alerts-settings.tsx",
+    "line": 40,
+    "text": "Recibirás estos avisos por email"
+  },
+  {
+    "file": "src/components/auth/booking-alerts-settings.tsx",
+    "line": 40,
+    "text": "Ya no recibirás estos avisos"
+  },
+  {
+    "file": "src/components/auth/booking-alerts-settings.tsx",
+    "line": 43,
+    "text": "No se ha podido guardar"
+  },
+  {
+    "file": "src/components/auth/booking-alerts-settings.tsx",
+    "line": 57,
+    "text": "Tus avisos por email"
+  },
+  {
+    "file": "src/components/auth/booking-alerts-settings.tsx",
+    "line": 67,
+    "text": "Avisarme cuando una clienta reserve online (web, widget o recepcionista virtual) o anule ella misma su cita. Solo para ti: cada persona del equipo lo decide en su cuenta."
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 9,
+    "text": "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 30,
+    "text": "Escribe tu contraseña actual."
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 39,
+    "text": "La contraseña nueva tiene que ser distinta de la actual."
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 51,
+    "text": "No se ha podido cambiar la contraseña."
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 62,
+    "text": "Cambiar contraseña"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 64,
+    "text": "Si te la dio otra persona al darte acceso, cámbiala por una que solo sepas tú. Se cerrará la sesión en tus otros dispositivos; en este sigues dentro."
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 75,
+    "text": "Contraseña actual"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 76,
+    "text": "Contraseña actual"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 85,
+    "text": "Contraseña nueva (mínimo ¤)"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 86,
+    "text": "Contraseña nueva"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 94,
+    "text": "Repite la contraseña nueva"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 95,
+    "text": "Repite la contraseña nueva"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 107,
+    "text": "Contraseña cambiada. Tus otros dispositivos tendrán que volver a entrar."
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 111,
+    "text": "Guardando…"
+  },
+  {
+    "file": "src/components/auth/change-password-form.tsx",
+    "line": 111,
+    "text": "Cambiar contraseña"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 11,
+    "text": "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 13,
+    "text": "inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 17,
+    "text": "Clientas"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 18,
+    "text": "Citas"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 19,
+    "text": "Pagos"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 20,
+    "text": "Servicios"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 21,
+    "text": "Equipo"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 22,
+    "text": "Tarjetas regalo"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 76,
+    "text": "No se ha podido descargar el archivo"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 88,
+    "text": "Escribe tu contraseña."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 92,
+    "text": "Escribe el código de tu app de verificación."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 107,
+    "text": "Hemos recibido tu petición"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 107,
+    "text": "Tu salón queda en solo lectura."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 110,
+    "text": "No se ha podido pedir el borrado."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 121,
+    "text": "Borrado anulado"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 121,
+    "text": "Tu salón sigue en KiraRoom."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 125,
+    "text": "No se ha podido anular el borrado"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 139,
+    "text": "Borrar mi salón"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 141,
+    "text": "Tu salón queda en solo lectura: tienes 30 días para exportar tus datos y, 30 días después, se anonimizan los datos personales del salón, del equipo y de las clientas. Te avisamos por email 7 días antes. Las facturas emitidas se conservan, como exige la ley. No se te cobra nada más."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 149,
+    "text": "Antes, descarga tus datos"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 153,
+    "text": "¤¤ (CSV)"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 163,
+    "text": "Has pedido borrar tu salón. Puedes exportar tus datos hasta el ¤; después se anonimizan, el ¤."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 167,
+    "text": "Anular el borrado"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 176,
+    "text": "Tu contraseña"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 177,
+    "text": "Tu contraseña"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 186,
+    "text": "Código de tu app de verificación"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 187,
+    "text": "Código de tu app de verificación"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 198,
+    "text": "Borrar mi salón"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 205,
+    "text": "¿Borrar tu salón?"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 206,
+    "text": "Tu salón pasa a solo lectura ahora mismo. Tendrás 30 días para exportar tus datos y 30 días después se anonimizan. Mientras tanto puedes anular el borrado."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 207,
+    "text": "Sí, borrar mi salón"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 215,
+    "text": "¿Anular el borrado?"
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 216,
+    "text": "Tu salón vuelve a estar como antes. Si tenías una suscripción, se renovará como siempre."
+  },
+  {
+    "file": "src/components/auth/delete-salon-settings.tsx",
+    "line": 217,
+    "text": "Anular el borrado"
+  },
+  {
+    "file": "src/components/auth/push-notices-settings.tsx",
+    "line": 28,
+    "text": "mt-1 h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+  },
+  {
+    "file": "src/components/auth/turnstile-widget.tsx",
+    "line": 41,
+    "text": "turnstile script"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 17,
+    "text": "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 19,
+    "text": "px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 39,
+    "text": "No se ha podido cargar."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 59,
+    "text": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 106,
+    "text": "Cargando…¤"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 121,
+    "text": "Verificación en dos pasos"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 124,
+    "text": "Activada. Al entrar se te pide la contraseña y un código de tu app de autenticación. Te quedan ¤ códigos de recuperación."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 125,
+    "text": "Desactivada. Actívala para que, aunque alguien conozca tu contraseña, no pueda entrar sin tu móvil."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 138,
+    "text": "Activar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 145,
+    "text": "Nuevos códigos de recuperación"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 148,
+    "text": "Desactivar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 156,
+    "text": "Abre una app de autenticación en tu móvil (Google Authenticator, Microsoft Authenticator, Authy…)."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 157,
+    "text": "Añade una cuenta escaneando este código QR."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 158,
+    "text": "Escribe el código de 6 cifras que te muestra para KiraRoom."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 161,
+    "text": "Al activarla se cerrará la sesión en tus otros dispositivos; en este sigues dentro."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 163,
+    "text": "Código QR para la app de autenticación"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 165,
+    "text": "¿No puedes escanearlo? Escribe esta clave en la app:"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 176,
+    "text": "Código de la app"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 179,
+    "text": "Confirmar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 183,
+    "text": "Cancelar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 191,
+    "text": "<>Guarda estos códigos de recuperación</> en un sitio seguro. Si pierdes el móvil, cada uno te deja entrar una vez. No se volverán a mostrar."
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 208,
+    "text": "Copiados"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 208,
+    "text": "Copiar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 212,
+    "text": "Descargar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 215,
+    "text": "Ya los he guardado"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 228,
+    "text": "Tu contraseña"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 231,
+    "text": "Contraseña"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 237,
+    "text": "Código de la app o de recuperación"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 241,
+    "text": "Código"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 249,
+    "text": "Desactivar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 249,
+    "text": "Generar códigos nuevos"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 252,
+    "text": "Cancelar"
+  },
+  {
+    "file": "src/components/auth/two-factor-settings.tsx",
+    "line": 256,
+    "text": "Los códigos anteriores dejarán de servir."
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 34,
+    "text": "No se ha podido comprobar el código."
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 49,
+    "text": "Verificación en dos pasos"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 54,
+    "text": "Escribe uno de tus códigos de recuperación. Cada uno sirve una sola vez."
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 55,
+    "text": "Abre tu app de autenticación y escribe el código de 6 cifras de KiraRoom."
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 60,
+    "text": "Código de recuperación"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 60,
+    "text": "Código"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 72,
+    "text": "xxxx-xxxx"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 88,
+    "text": "Comprobando…"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 88,
+    "text": "Entrar"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 101,
+    "text": "Usar el código de la app"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 101,
+    "text": "No tengo el móvil: usar un código de recuperación"
+  },
+  {
+    "file": "src/components/auth/two-factor-step.tsx",
+    "line": 104,
+    "text": "Volver"
+  },
+  {
+    "file": "src/components/billing/ReadOnlyBanner.tsx",
+    "line": 13,
+    "text": "En cuanto se confirma el pago del plan, el salón vuelve a funcionar como antes, con todos sus datos."
+  },
+  {
+    "file": "src/components/billing/ReadOnlyBanner.tsx",
+    "line": 41,
+    "text": "modo solo lectura"
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 32,
+    "text": "Elige un plan para no perder nada"
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 37,
+    "text": "Quedan menos de 2 días – elige un plan"
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 50,
+    "text": "Te quedan ¤ ¤ de prueba Pro."
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 51,
+    "text": "día"
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 51,
+    "text": "días"
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 53,
+    "text": "Tu prueba Pro ha terminado."
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 55,
+    "text": "¤ y mantén tus datos sin cambios."
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 60,
+    "text": "Gestionar plan →"
+  },
+  {
+    "file": "src/components/billing/TrialBanner.tsx",
+    "line": 66,
+    "text": "Cerrar"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 78,
+    "text": "Desde"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 78,
+    "text": "¤ €/mes"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 80,
+    "text": "por local"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 87,
+    "text": "Mejorar plan"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 87,
+    "text": "Gestionar plan"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 140,
+    "text": "Recordatorios WhatsApp"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 141,
+    "text": "Recordatorios SMS"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 142,
+    "text": "Email marketing"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 143,
+    "text": "Campañas de WhatsApp"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 144,
+    "text": "Recepcionista IA (Kira)"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 148,
+    "text": "Recepcionista IA avanzada"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 149,
+    "text": "Messenger, Instagram y Telegram"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 150,
+    "text": "Peticiones de reseña tras la cita"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 151,
+    "text": "Kira Copilot para el equipo"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 152,
+    "text": "Kira Copilot con acciones"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 153,
+    "text": "Programa de fidelidad"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 154,
+    "text": "Códigos promocionales en caja"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 155,
+    "text": "Tarjetas regalo"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 156,
+    "text": "Wallet de clientas"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 157,
+    "text": "Comisiones del equipo"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 158,
+    "text": "Multi-local"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 159,
+    "text": "Turnos y horarios"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 160,
+    "text": "Informes consolidados"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 161,
+    "text": "Analítica avanzada"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 164,
+    "text": "API"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 165,
+    "text": "White-label"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 166,
+    "text": "Branding"
+  },
+  {
+    "file": "src/components/billing/UpgradeCTA.tsx",
+    "line": 167,
+    "text": "Web con dominio propio"
+  },
+  {
+    "file": "src/components/billing/UsageMeters.tsx",
+    "line": 61,
+    "text": "esencial"
+  },
+  {
+    "file": "src/components/billing/UsageMeters.tsx",
+    "line": 64,
+    "text": "cancelled"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 226,
+    "text": "apt-¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 228,
+    "text": "client-¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 244,
+    "text": "No se pudo procesar la reserva. Inténtalo de nuevo."
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 283,
+    "text": "¤ min"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 404,
+    "text": "Tu nombre completo"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 414,
+    "text": "tu@email.com"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 429,
+    "text": "Resumen de la cita:"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 432,
+    "text": "<>Servicio:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 435,
+    "text": "<>Profesional:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 441,
+    "text": "<>Fecha:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 449,
+    "text": "<>Hora:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 452,
+    "text": "<>Duración:</> ¤ minutos"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 455,
+    "text": "<>Precio:</> ¤€"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 470,
+    "text": "Esto es una demostración: no se ha reservado ninguna cita ni se ha enviado ningún mensaje. Así es como lo verán tus clientas."
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 475,
+    "text": "Detalles de la cita:"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 478,
+    "text": "<>Servicio:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 481,
+    "text": "<>Profesional:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 487,
+    "text": "<>Fecha:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 495,
+    "text": "<>Hora:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 498,
+    "text": "<>Cliente:</> ¤"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 503,
+    "text": "Nueva Reserva"
+  },
+  {
+    "file": "src/components/booking/BookingWidget.tsx",
+    "line": 517,
+    "text": "Demostración: los horarios son de ejemplo y no se reserva nada."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 110,
+    "text": "Escribe un importe en euros mayor que 0, por ejemplo 12,50."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 114,
+    "text": "Como máximo puedes devolver ¤."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 119,
+    "text": "Por las líneas elegidas puedes devolver como máximo ¤."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 123,
+    "text": "Indica el motivo de la devolución."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 137,
+    "text": "Cobro devuelto"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 137,
+    "text": "Devolución registrada"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 139,
+    "text": "¤ devueltos¤.¤"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 139,
+    "text": "¤ devueltos¤."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 139,
+    "text": "a la cartera de la clienta"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 140,
+    "text": "¤ al stock."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 140,
+    "text": "1 producto vuelve"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 140,
+    "text": "¤ productos vuelven"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 149,
+    "text": "No se ha podido registrar la devolución."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 161,
+    "text": "Devolver un cobro de ¤"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 166,
+    "text": "¤¤. Puedes devolver hasta <>¤</>¤. El dinero se devuelve en el salón¤."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 168,
+    "text": "(ya se devolvieron ¤)"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 169,
+    "text": ": vuelve a la cartera de la clienta"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 171,
+    "text": "Cargando las líneas de la venta…"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 174,
+    "text": "Qué devuelve (opcional)"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 181,
+    "text": "¤ · quedan ¤ de ¤ · ¤"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 181,
+    "text": "Producto"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 181,
+    "text": "Servicio"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 193,
+    "text": "Unidades de ¤ a devolver"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 200,
+    "text": "Los productos elegidos vuelven al stock. Valen ¤."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 201,
+    "text": "Sin elegir líneas, la devolución es solo de importe y el stock no cambia."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 206,
+    "text": "Importe a devolver (€)"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 213,
+    "text": "Importe a devolver en euros"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 217,
+    "text": "Motivo"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 223,
+    "text": "Por ejemplo: cobro duplicado, error de importe"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 235,
+    "text": "Devolver"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 236,
+    "text": "Cancelar"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 244,
+    "text": "Emite la factura rectificativa"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 248,
+    "text": "¤ tiene la factura <>¤</> emitida. La devolución no la modifica: emite una factura rectificativa por el importe devuelto desde Facturas."
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 248,
+    "text": "Esta cita"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 248,
+    "text": "Esta venta"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 253,
+    "text": "Ir a Facturas"
+  },
+  {
+    "file": "src/components/payments/RefundPaymentDialog.tsx",
+    "line": 254,
+    "text": "Más tarde"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 26,
+    "text": "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 48,
+    "text": "none"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 70,
+    "text": "¤/login"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 76,
+    "text": "No se ha podido dar acceso."
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 90,
+    "text": "No se ha podido quitar el acceso."
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 99,
+    "text": "Acceso al panel"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 105,
+    "text": "Acceso listo. Pásale esto junto con la contraseña:"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 115,
+    "text": "Copiado"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 115,
+    "text": "Copiar"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 123,
+    "text": "Entrará con <>¤</>. Elige una contraseña para dársela."
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 123,
+    "text": "el email de su ficha"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 129,
+    "text": "Contraseña (mínimo ¤)"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 132,
+    "text": "Contraseña"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 138,
+    "text": "Repite la contraseña"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 141,
+    "text": "Repite la contraseña"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 155,
+    "text": "Dar acceso"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 155,
+    "text": "Guardar contraseña"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 158,
+    "text": "Cancelar"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 169,
+    "text": "Pon un email en la ficha primero"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 172,
+    "text": "Nueva contraseña"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 172,
+    "text": "Devolver acceso"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 172,
+    "text": "Dar acceso al panel"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 181,
+    "text": "Quitar acceso"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 194,
+    "text": "¿Quitar el acceso al panel a ¤?"
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 195,
+    "text": "Se cierran sus sesiones y no podrá entrar hasta que se lo vuelvas a dar. El enlace de su calendario (si se suscribió a sus citas desde Google, Apple u Outlook) también deja de funcionar: si vuelve, dale el nuevo enlace de Ajustes > Calendarios."
+  },
+  {
+    "file": "src/components/team/panel-access.tsx",
+    "line": 196,
+    "text": "Quitar acceso"
+  },
+  {
+    "file": "src/components/ui/Button.tsx",
+    "line": 15,
+    "text": "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+  },
+  {
+    "file": "src/components/ui/Button.tsx",
+    "line": 53,
+    "text": "Button"
+  },
+  {
+    "file": "src/components/ui/Card.tsx",
+    "line": 19,
+    "text": "Card"
+  },
+  {
+    "file": "src/components/ui/Card.tsx",
+    "line": 32,
+    "text": "CardHeader"
+  },
+  {
+    "file": "src/components/ui/Card.tsx",
+    "line": 48,
+    "text": "CardTitle"
+  },
+  {
+    "file": "src/components/ui/Card.tsx",
+    "line": 61,
+    "text": "CardDescription"
+  },
+  {
+    "file": "src/components/ui/Card.tsx",
+    "line": 70,
+    "text": "CardContent"
+  },
+  {
+    "file": "src/components/ui/Card.tsx",
+    "line": 83,
+    "text": "CardFooter"
+  },
+  {
+    "file": "src/components/ui/ConfirmDialog.tsx",
+    "line": 30,
+    "text": "Confirmar"
+  },
+  {
+    "file": "src/components/ui/ConfirmDialog.tsx",
+    "line": 31,
+    "text": "Cancelar"
+  },
+  {
+    "file": "src/components/ui/Input.tsx",
+    "line": 30,
+    "text": "Input"
+  },
+  {
+    "file": "src/components/virtual-receptionist/chat-widget.tsx",
+    "line": 44,
+    "text": "visitor-¤"
+  },
+  {
+    "file": "src/hooks/useBooking.ts",
+    "line": 160,
+    "text": "No se pudieron obtener los horarios disponibles"
+  },
+  {
+    "file": "src/hooks/useBooking.ts",
+    "line": 166,
+    "text": "Faltan datos para crear la reserva"
+  },
+  {
+    "file": "src/hooks/useBooking.ts",
+    "line": 171,
+    "text": "Información del cliente incompleta"
+  },
+  {
+    "file": "src/hooks/useBooking.ts",
+    "line": 205,
+    "text": "Error al crear la reserva. Inténtalo de nuevo."
+  },
+  {
+    "file": "src/hooks/useFeatureAccess.ts",
+    "line": 103,
+    "text": "cancelled"
+  },
+  {
+    "file": "src/hooks/useSocket.ts",
+    "line": 45,
+    "text": "http://localhost:3001"
+  }
+]

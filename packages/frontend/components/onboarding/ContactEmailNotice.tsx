@@ -7,6 +7,7 @@ import { Mail } from "lucide-react";
 import apiClient from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * D15: the salon's contact email is missing. It is shown on the salon's web
@@ -15,6 +16,7 @@ import { isManager } from "@/lib/dashboard-nav";
  * until it is set: it cannot be closed, and it blocks nothing.
  */
 export function ContactEmailNotice({ className = "" }: { className?: string }) {
+  const t = useTranslations();
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     setRole(getCurrentUser()?.role ?? null);
@@ -38,13 +40,12 @@ export function ContactEmailNotice({ className = "" }: { className?: string }) {
     >
       <Mail className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
       <div className="space-y-1">
-        <p className="font-medium">Falta el email de contacto del salón</p>
+        <p className="font-medium">{t("onboarding.contactEmail.title")}</p>
         <p>
-          Aparece en tu web y en el aviso legal, para que tus clientas puedan escribirte. Las reservas siguen
-          funcionando mientras tanto.
+          {t("onboarding.contactEmail.text")}
         </p>
         <Link href="/dashboard/settings" className="font-medium underline hover:no-underline">
-          Añadirlo en Ajustes
+          {t("onboarding.contactEmail.link")}
         </Link>
       </div>
     </div>

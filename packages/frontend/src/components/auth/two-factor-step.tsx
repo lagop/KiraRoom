@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import apiClient from "@/lib/api";
+import { useTranslations } from "@/lib/use-translation";
 
 interface TwoFactorStepProps {
   challenge: string;
@@ -19,6 +20,7 @@ interface TwoFactorStepProps {
  * the 6-digit code from the authenticator app, or a recovery code.
  */
 export function TwoFactorStep({ challenge, onSignedIn, onCancel, accent = "purple" }: TwoFactorStepProps) {
+  const t = useTranslations();
   const [code, setCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +33,7 @@ export function TwoFactorStep({ challenge, onSignedIn, onCancel, accent = "purpl
     try {
       onSignedIn(await apiClient.verifyTwoFactor(challenge, code));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se ha podido comprobar el código.");
+      setError(err instanceof Error ? err.message : t("twoFactor.step.checkError"));
       setCode("");
     } finally {
       setLoading(false);
@@ -46,18 +48,18 @@ export function TwoFactorStep({ challenge, onSignedIn, onCancel, accent = "purpl
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-green-600" aria-hidden />
         <h2 id="two-factor-title" className="text-lg font-semibold text-gray-900">
-          Verificación en dos pasos
+          {t("twoFactor.title")}
         </h2>
       </div>
       <p className="text-sm text-gray-600">
         {useRecovery
-          ? "Escribe uno de tus códigos de recuperación. Cada uno sirve una sola vez."
-          : "Abre tu app de autenticación y escribe el código de 6 cifras de KiraRoom."}
+          ? t("twoFactor.step.recoveryHint")
+          : t("twoFactor.step.appHint")}
       </p>
 
       <div>
         <label htmlFor="two-factor-code" className="block text-sm font-medium text-gray-700 mb-1">
-          {useRecovery ? "Código de recuperación" : "Código"}
+          {useRecovery ? t("twoFactor.step.recoveryLabel") : t("twoFactor.code")}
         </label>
         <input
           id="two-factor-code"
@@ -85,7 +87,7 @@ export function TwoFactorStep({ challenge, onSignedIn, onCancel, accent = "purpl
         disabled={loading || code.trim().length < 6}
         className={`w-full py-2 px-4 text-white rounded-lg font-medium disabled:opacity-50 ${button}`}
       >
-        {loading ? "Comprobando…" : "Entrar"}
+        {loading ? t("twoFactor.step.checking") : t("twoFactor.step.signIn")}
       </button>
 
       <div className="flex justify-between text-sm">
@@ -98,10 +100,10 @@ export function TwoFactorStep({ challenge, onSignedIn, onCancel, accent = "purpl
             setError("");
           }}
         >
-          {useRecovery ? "Usar el código de la app" : "No tengo el móvil: usar un código de recuperación"}
+          {useRecovery ? t("twoFactor.step.useApp") : t("twoFactor.step.useRecovery")}
         </button>
         <button type="button" className="text-gray-600 hover:underline" onClick={onCancel}>
-          Volver
+          {t("twoFactor.step.back")}
         </button>
       </div>
     </form>

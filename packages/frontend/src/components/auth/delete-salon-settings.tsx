@@ -6,6 +6,7 @@ import apiClient, { SalonDeletionStatus, SalonExportKind } from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
+import { useTranslations } from "@/lib/use-translation";
 
 const input =
   "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500";
@@ -14,12 +15,12 @@ const secondary =
 const danger = "px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50";
 
 const EXPORTS: Array<{ kind: SalonExportKind; label: string }> = [
-  { kind: "clients", label: "Clientas" },
-  { kind: "appointments", label: "Citas" },
-  { kind: "payments", label: "Pagos" },
-  { kind: "services", label: "Servicios" },
-  { kind: "professionals", label: "Equipo" },
-  { kind: "gift-cards", label: "Tarjetas regalo" },
+  { kind: "clients", label: "deleteSalon.exports.clients" },
+  { kind: "appointments", label: "deleteSalon.exports.appointments" },
+  { kind: "payments", label: "deleteSalon.exports.payments" },
+  { kind: "services", label: "deleteSalon.exports.services" },
+  { kind: "professionals", label: "deleteSalon.exports.professionals" },
+  { kind: "gift-cards", label: "deleteSalon.exports.giftCards" },
 ];
 
 const longDate = (iso: string | null) =>
@@ -43,6 +44,7 @@ function saveFile(blob: Blob, filename: string) {
  * is charged. While it is pending the owner can cancel it.
  */
 export function DeleteSalonSettings() {
+  const t = useTranslations();
   const { toast } = useToast();
   const [isOwner, setIsOwner] = useState(false);
   const [status, setStatus] = useState<SalonDeletionStatus | null>(null);
@@ -73,7 +75,7 @@ export function DeleteSalonSettings() {
       saveFile(blob, filename);
     } catch (err) {
       toast({
-        title: "No se ha podido descargar el archivo",
+        title: t("deleteSalon.downloadFailed"),
         description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
@@ -85,11 +87,11 @@ export function DeleteSalonSettings() {
   const askToConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) {
-      setError("Escribe tu contraseña.");
+      setError(t("deleteSalon.passwordMissing"));
       return;
     }
     if (status.twoFactorRequired && !code.trim()) {
-      setError("Escribe el código de tu app de verificación.");
+      setError(t("deleteSalon.codeMissing"));
       return;
     }
     setError("");
@@ -104,10 +106,10 @@ export function DeleteSalonSettings() {
       setPassword("");
       setCode("");
       setConfirming(null);
-      toast({ title: "Hemos recibido tu petición", description: "Tu salón queda en solo lectura." });
+      toast({ title: t("deleteSalon.requested"), description: t("deleteSalon.requestedBody") });
     } catch (err) {
       setConfirming(null);
-      setError(err instanceof Error && err.message ? err.message : "No se ha podido pedir el borrado.");
+      setError(err instanceof Error && err.message ? err.message : t("deleteSalon.requestFailed"));
     } finally {
       setBusy(false);
     }
@@ -118,11 +120,11 @@ export function DeleteSalonSettings() {
     try {
       setStatus(await apiClient.cancelSalonDeletion());
       setConfirming(null);
-      toast({ title: "Borrado anulado", description: "Tu salón sigue en KiraRoom." });
+      toast({ title: t("deleteSalon.cancelled"), description: t("deleteSalon.cancelledBody") });
     } catch (err) {
       setConfirming(null);
       toast({
-        title: "No se ha podido anular el borrado",
+        title: t("deleteSalon.cancelFailed"),
         description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
@@ -136,22 +138,20 @@ export function DeleteSalonSettings() {
       <div className="flex items-start gap-3">
         <Trash2 className="w-6 h-6 text-red-500 shrink-0" aria-hidden />
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Borrar mi salón</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("deleteSalon.title")}</h2>
           <p className="text-sm text-gray-600">
-            Tu salón queda en solo lectura: tienes 30 días para exportar tus datos y, 30 días después, se anonimizan
-            los datos personales del salón, del equipo y de las clientas. Te avisamos por email 7 días antes. Las
-            facturas emitidas se conservan, como exige la ley. No se te cobra nada más.
+            {t("deleteSalon.intro")}
           </p>
         </div>
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-medium text-gray-900">Antes, descarga tus datos</p>
+        <p className="text-sm font-medium text-gray-900">{t("deleteSalon.exportFirst")}</p>
         <div className="flex flex-wrap gap-2">
           {EXPORTS.map(({ kind, label }) => (
             <button key={kind} type="button" className={secondary} disabled={downloading !== null} onClick={() => download(kind)}>
               {downloading === kind ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <Download className="w-4 h-4" aria-hidden />}
-              {label} (CSV)
+              {t("deleteSalon.exportButton", { label: t(label) })}
             </button>
           ))}
         </div>
@@ -160,11 +160,10 @@ export function DeleteSalonSettings() {
       {status.pending ? (
         <div className="rounded-lg bg-red-50 border border-red-200 p-4 space-y-3">
           <p className="text-sm text-red-800">
-            Has pedido borrar tu salón. Puedes exportar tus datos hasta el {longDate(status.exportUntil)}; después se
-            anonimizan, el {longDate(status.anonymizeOn)}.
+            {t("deleteSalon.pending", { exportUntil: longDate(status.exportUntil), anonymizeOn: longDate(status.anonymizeOn) })}
           </p>
           <button type="button" className={secondary} disabled={busy} onClick={() => setConfirming("cancel")}>
-            Anular el borrado
+            {t("deleteSalon.cancel")}
           </button>
         </div>
       ) : (
@@ -173,8 +172,8 @@ export function DeleteSalonSettings() {
             className={input}
             type="password"
             autoComplete="current-password"
-            placeholder="Tu contraseña"
-            aria-label="Tu contraseña"
+            placeholder={t("deleteSalon.password")}
+            aria-label={t("deleteSalon.password")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -183,8 +182,8 @@ export function DeleteSalonSettings() {
               className={input}
               inputMode="numeric"
               autoComplete="one-time-code"
-              placeholder="Código de tu app de verificación"
-              aria-label="Código de tu app de verificación"
+              placeholder={t("deleteSalon.code")}
+              aria-label={t("deleteSalon.code")}
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
@@ -195,16 +194,16 @@ export function DeleteSalonSettings() {
             </p>
           )}
           <button type="submit" className={danger} disabled={busy}>
-            Borrar mi salón
+            {t("deleteSalon.title")}
           </button>
         </form>
       )}
 
       <ConfirmDialog
         open={confirming === "request"}
-        title="¿Borrar tu salón?"
-        description="Tu salón pasa a solo lectura ahora mismo. Tendrás 30 días para exportar tus datos y 30 días después se anonimizan. Mientras tanto puedes anular el borrado."
-        confirmLabel="Sí, borrar mi salón"
+        title={t("deleteSalon.confirmTitle")}
+        description={t("deleteSalon.confirmBody")}
+        confirmLabel={t("deleteSalon.confirmLabel")}
         destructive
         loading={busy}
         onCancel={() => setConfirming(null)}
@@ -212,9 +211,9 @@ export function DeleteSalonSettings() {
       />
       <ConfirmDialog
         open={confirming === "cancel"}
-        title="¿Anular el borrado?"
-        description="Tu salón vuelve a estar como antes. Si tenías una suscripción, se renovará como siempre."
-        confirmLabel="Anular el borrado"
+        title={t("deleteSalon.cancelTitle")}
+        description={t("deleteSalon.cancelBody")}
+        confirmLabel={t("deleteSalon.cancel")}
         loading={busy}
         onCancel={() => setConfirming(null)}
         onConfirm={cancelDeletion}

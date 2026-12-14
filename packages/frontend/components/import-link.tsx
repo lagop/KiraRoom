@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import { getCurrentUser } from "@/lib/utils";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * "Importar" next to "Nuevo cliente" / "Nuevo servicio" / "Nueva cita". The import screen
@@ -16,6 +17,7 @@ const HREF = {
 };
 
 export function ImportLink({ kind }: { kind: keyof typeof HREF }) {
+  const t = useTranslations();
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
     const role = getCurrentUser()?.role;
@@ -28,7 +30,7 @@ export function ImportLink({ kind }: { kind: keyof typeof HREF }) {
       className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
     >
       <Upload className="h-4 w-4" />
-      Importar
+      {t("common.import")}
     </a>
   );
 }

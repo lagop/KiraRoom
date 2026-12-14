@@ -13,6 +13,8 @@ import {
   refundableCents,
   type RefundableSaleLine,
 } from "@/lib/payments-format";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText, bold } from "@/components/rich-text";
 
 type RefundablePayment = Pick<Payment, "id" | "amount" | "status" | "method" | "refundedAmount" | "client"> &
   Partial<Pick<Payment, "metadata" | "appointmentId" | "type">>;
@@ -49,6 +51,7 @@ export interface RefundPaymentDialogProps {
  * issued.
  */
 export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaymentDialogProps) {
+  const t = useTranslations();
   const router = useRouter();
   const { toast } = useToast();
   const [amount, setAmount] = React.useState("");
@@ -107,20 +110,20 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
     if (!payment) return;
     const cents = parseEurosToCents(amount);
     if (cents === null) {
-      setError("Escribe un importe en euros mayor que 0, por ejemplo 12,50.");
+      setError(t("refundDialog.amountInvalid"));
       return;
     }
     if (cents > left) {
-      setError(`Como máximo puedes devolver ${formatEuros(left)}.`);
+      setError(t("refundDialog.maxAmount", { amount: formatEuros(left) }));
       return;
     }
     const withLines = picked.lines.length > 0;
     if (withLines && cents > pickedMax) {
-      setError(`Por las líneas elegidas puedes devolver como máximo ${formatEuros(pickedMax)}.`);
+      setError(t("refundDialog.maxForLines", { amount: formatEuros(pickedMax) }));
       return;
     }
     if (!reason.trim()) {
-      setError("Indica el motivo de la devolución.");
+      setError(t("refundDialog.reasonMissing"));
       return;
     }
     setSaving(true);
@@ -134,10 +137,14 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
       });
       const restocked = (result.restocked ?? []).reduce((s, r) => s + r.quantity, 0);
       toast({
-        title: cents === left ? "Cobro devuelto" : "Devolución registrada",
+        title: cents === left ? t("refundDialog.refunded") : t("refundDialog.recorded"),
         description:
-          `${formatEuros(cents)} devueltos${payment.method === "wallet" ? " a la cartera de la clienta" : ""}.` +
-          (restocked ? ` ${restocked === 1 ? "1 producto vuelve" : `${restocked} productos vuelven`} al stock.` : ""),
+          t(payment.method === "wallet" ? "refundDialog.refundedToWallet" : "refundDialog.refundedAmount", {
+            amount: formatEuros(cents),
+          }) +
+          (restocked
+            ? ` ${restocked === 1 ? t("refundDialog.restockedOne") : t("refundDialog.restockedMany", { count: restocked })}`
+            : ""),
       });
       onRefunded?.(result);
       onClose();
@@ -146,7 +153,7 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
         setInvoice(result.invoice);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se ha podido registrar la devolución.");
+      setError(err instanceof Error ? err.message : t("refundDialog.failed"));
     } finally {
       setSaving(false);
     }
@@ -158,28 +165,40 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
     <>
       <ConfirmDialog
         open={!!payment}
-        title={payment ? `Devolver un cobro de ${formatEuros(payment.amount)}` : ""}
+        title={payment ? t("refundDialog.title", { amount: formatEuros(payment.amount) }) : ""}
         description={
           payment && (
             <div className="space-y-3">
               <p>
-                {methodLabel(payment.method)}
-                {client ? ` · ${client}` : ""}. Puedes devolver hasta <strong>{formatEuros(left)}</strong>
-                {payment.refundedAmount ? ` (ya se devolvieron ${formatEuros(payment.refundedAmount)})` : ""}. El dinero
-                se devuelve en el salón{payment.method === "wallet" ? ": vuelve a la cartera de la clienta" : ""}.
+                <RichText
+                  text={t("refundDialog.summary")}
+                  params={{
+                    method: `${methodLabel(payment.method)}${client ? ` · ${client}` : ""}`,
+                    amount: formatEuros(left),
+                    refunded: payment.refundedAmount
+                      ? t("refundDialog.alreadyRefunded", { amount: formatEuros(payment.refundedAmount) })
+                      : "",
+                    wallet: payment.method === "wallet" ? t("refundDialog.backToWallet") : "",
+                  }}
+                  marks={bold}
+                />
               </p>
-              {linesLoading && <p className="text-xs text-gray-500">Cargando las líneas de la venta…</p>}
+              {linesLoading && <p className="text-xs text-gray-500">{t("refundDialog.linesLoading")}</p>}
               {lines.length > 0 && (
                 <fieldset className="space-y-2 rounded-md border border-gray-200 p-3">
-                  <legend className="px-1 text-xs font-medium text-gray-700">Qué devuelve (opcional)</legend>
+                  <legend className="px-1 text-xs font-medium text-gray-700">{t("refundDialog.linesLegend")}</legend>
                   <ul className="space-y-2">
                     {lines.map((line) => (
                       <li key={line.id} className="flex items-center justify-between gap-3 text-sm">
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{line.description}</span>
                           <span className="block text-xs text-gray-500">
-                            {line.kind === "product" ? "Producto" : "Servicio"} · quedan {line.refundableQuantity} de{" "}
-                            {line.quantity} · {formatEuros(line.refundableCents)}
+                            {t("refundDialog.lineDetail", {
+                              kind: line.kind === "product" ? t("refundDialog.product") : t("refundDialog.service"),
+                              left: line.refundableQuantity,
+                              quantity: line.quantity,
+                              amount: formatEuros(line.refundableCents),
+                            })}
                           </span>
                         </span>
                         <input
@@ -190,37 +209,37 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
                           value={picks[line.id] ?? 0}
                           onChange={(e) => pick(line, Math.floor(Number(e.target.value) || 0))}
                           className="w-16 rounded-md border border-gray-300 px-2 py-1 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          aria-label={`Unidades de ${line.description} a devolver`}
+                          aria-label={t("refundDialog.unitsAria", { line: line.description })}
                         />
                       </li>
                     ))}
                   </ul>
                   <p className="text-xs text-gray-500">
                     {picked.lines.length
-                      ? `Los productos elegidos vuelven al stock. Valen ${formatEuros(picked.valueCents)}.`
-                      : "Sin elegir líneas, la devolución es solo de importe y el stock no cambia."}
+                      ? t("refundDialog.pickedValue", { amount: formatEuros(picked.valueCents) })
+                      : t("refundDialog.noLines")}
                   </p>
                 </fieldset>
               )}
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-gray-700">Importe a devolver (€)</span>
+                <span className="mb-1 block text-xs font-medium text-gray-700">{t("refundDialog.amountLabel")}</span>
                 <input
                   type="text"
                   inputMode="decimal"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  aria-label="Importe a devolver en euros"
+                  aria-label={t("refundDialog.amountAria")}
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-gray-700">Motivo</span>
+                <span className="mb-1 block text-xs font-medium text-gray-700">{t("refundDialog.reason")}</span>
                 <textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   maxLength={500}
                   rows={2}
-                  placeholder="Por ejemplo: cobro duplicado, error de importe"
+                  placeholder={t("refundDialog.reasonPlaceholder")}
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </label>
@@ -232,8 +251,8 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
             </div>
           )
         }
-        confirmLabel="Devolver"
-        cancelLabel="Cancelar"
+        confirmLabel={t("refundDialog.confirm")}
+        cancelLabel={t("refundDialog.cancel")}
         destructive
         loading={saving}
         onCancel={onClose}
@@ -241,17 +260,18 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
       />
       <ConfirmDialog
         open={!!invoice}
-        title="Emite la factura rectificativa"
+        title={t("refundDialog.rectifyTitle")}
         description={
           invoice ? (
-            <>
-              {invoiceOfVisit ? "Esta cita" : "Esta venta"} tiene la factura <strong>{invoice.number}</strong> emitida. La devolución no la modifica: emite una
-              factura rectificativa por el importe devuelto desde Facturas.
-            </>
+            <RichText
+              text={t(invoiceOfVisit ? "refundDialog.rectifyVisit" : "refundDialog.rectifySale")}
+              params={{ number: invoice.number }}
+              marks={bold}
+            />
           ) : undefined
         }
-        confirmLabel="Ir a Facturas"
-        cancelLabel="Más tarde"
+        confirmLabel={t("refundDialog.goToInvoices")}
+        cancelLabel={t("refundDialog.later")}
         onCancel={() => setInvoice(null)}
         onConfirm={() => {
           setInvoice(null);

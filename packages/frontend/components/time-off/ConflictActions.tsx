@@ -14,7 +14,8 @@ import {
   type TimeOffConflict,
 } from "@/lib/time-off";
 
-const errorText = (err: unknown) => (err instanceof Error && err.message ? err.message : "Inténtalo de nuevo.");
+const errorText = (err: unknown, t: (key: string) => string) =>
+  err instanceof Error && err.message ? err.message : t("timeOff.tryAgain");
 
 /** What became of an appointment here. */
 type Outcome = { ok: true; text: string } | { ok: false; text: string };
@@ -72,7 +73,7 @@ export function ConflictActions({
             : undefined;
       setOpen({ kind: "pass", ids, loading: false, free, note, pick: free[0]?.id ?? "" });
     } catch (err) {
-      setOpen({ kind: "pass", ids, loading: false, free: [], note: errorText(err), pick: "" });
+      setOpen({ kind: "pass", ids, loading: false, free: [], note: errorText(err, t), pick: "" });
     }
   };
 
@@ -84,7 +85,7 @@ export function ConflictActions({
       try {
         next[id] = { ok: true, text: await act(id) };
       } catch (err) {
-        next[id] = { ok: false, text: t("timeOff.actions.failed", { error: errorText(err) }) };
+        next[id] = { ok: false, text: t("timeOff.actions.failed", { error: errorText(err, t) }) };
       }
     }
     setOutcomes((o) => ({ ...o, ...next }));

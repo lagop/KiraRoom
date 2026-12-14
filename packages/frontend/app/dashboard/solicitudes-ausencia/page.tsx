@@ -32,9 +32,10 @@ const RECENT_ANSWERS = 10;
 /** How many appointments inside approved time off the card lists before "y N más". */
 const LISTED_UPCOMING = 15;
 
-const errorText = (err: unknown) => (err instanceof Error && err.message ? err.message : "Inténtalo de nuevo.");
+const errorText = (err: unknown, t: Translate) => (err instanceof Error && err.message ? err.message : t("timeOff.tryAgain"));
 
-const who = (b: Pick<TimeOff, "professionalName">) => b.professionalName?.trim() || "Profesional";
+const who = (b: Pick<TimeOff, "professionalName">, t: Translate) =>
+  b.professionalName?.trim() || t("timeOff.requests.professionalFallback");
 
 type Translate = (key: string, params?: Record<string, any>) => string;
 
@@ -48,7 +49,7 @@ function reasonOf(c: UpcomingTimeOffConflict, t: Translate): string {
   }
   return t("timeOff.upcoming.absenceReason", {
     kind: timeOffKindLabels(t)[c.timeOff.kind] ?? "Ausencia",
-    name: who(c.timeOff),
+    name: who(c.timeOff, t),
     dates,
   });
 }
@@ -133,7 +134,7 @@ export default function TimeOffRequestsPage() {
       setApproveNote("");
       setApproving({ request, conflicts, others: othersAway(away, request) });
     } catch (err) {
-      toast({ title: "No se puede aprobar", description: errorText(err), variant: "destructive" });
+      toast({ title: t("timeOff.requests.cannotApprove"), description: errorText(err, t), variant: "destructive" });
     } finally {
       setBusy(null);
     }
@@ -150,7 +151,7 @@ export default function TimeOffRequestsPage() {
       setApproveNote("");
       await changed();
     } catch (err) {
-      toast({ title: "No se ha aprobado", description: errorText(err), variant: "destructive" });
+      toast({ title: t("timeOff.requests.notApproved"), description: errorText(err, t), variant: "destructive" });
       setApproving(null);
       await load();
     } finally {
@@ -163,12 +164,12 @@ export default function TimeOffRequestsPage() {
     setBusy(rejecting.id);
     try {
       await apiClient.rejectTimeOff(rejecting.id, reason.trim() || null);
-      toast({ title: "Solicitud rechazada", description: `Avisamos a ${who(rejecting)} en sus notificaciones.` });
+      toast({ title: t("timeOff.requests.rejected"), description: t("timeOff.requesterNotified", { name: who(rejecting, t) }) });
       setRejecting(null);
       setReason("");
       await changed();
     } catch (err) {
-      toast({ title: "No se ha rechazado", description: errorText(err), variant: "destructive" });
+      toast({ title: t("timeOff.requests.notRejected"), description: errorText(err, t), variant: "destructive" });
       setRejecting(null);
       await load();
     } finally {
@@ -179,10 +180,9 @@ export default function TimeOffRequestsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Solicitudes de ausencia</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t("nav.time_off_requests")}</h1>
         <p className="text-gray-500 mt-1">
-          Lo que tu equipo ha pedido. Una solicitud no bloquea la agenda hasta que la apruebas; al aprobarla te
-          mostramos las citas que coinciden, que no se cancelan: muévelas o avisa a los clientes.
+          {t("timeOff.requests.intro")}
         </p>
       </div>
 
@@ -216,20 +216,20 @@ export default function TimeOffRequestsPage() {
       )}
 
       <section className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-gray-900">Pendientes</h2>
+        <h2 className="text-lg font-semibold text-gray-900">{t("timeOff.requests.pending")}</h2>
         {loading ? (
           <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Cargando…
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("timeOff.loading")}
           </div>
         ) : loadError ? (
           <p role="alert" className="text-sm text-red-600">
-            No se han podido cargar.{" "}
+            {t("timeOff.loadFailed")}{" "}
             <button type="button" onClick={() => void load()} className="font-medium underline">
-              Reintentar
+              {t("common.retry")}
             </button>
           </p>
         ) : pending.length === 0 ? (
-          <p className="text-sm text-gray-500">No hay solicitudes pendientes.</p>
+          <p className="text-sm text-gray-500">{t("timeOff.requests.nonePending")}</p>
         ) : (
           <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200" data-test="time-off-requests">
             {pending.map((r) => (
@@ -237,7 +237,7 @@ export default function TimeOffRequestsPage() {
                 <CalendarOff className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    {who(r)} · {timeOffKindLabels(t)[r.kind]}
+                    {who(r, t)} · {timeOffKindLabels(t)[r.kind]}
                     <span className="font-normal text-gray-600"> · {dateRangeLabel(r.startDate, r.endDate, t)}</span>
                   </p>
                   <p className="text-sm text-gray-500">
@@ -257,7 +257,7 @@ export default function TimeOffRequestsPage() {
                     ) : (
                       <Check className="h-4 w-4" aria-hidden="true" />
                     )}
-                    Aprobar
+                    {t("timeOff.requests.approve")}
                   </button>
                   <button
                     type="button"
@@ -269,7 +269,7 @@ export default function TimeOffRequestsPage() {
                     className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
-                    Rechazar
+                    {t("timeOff.requests.reject")}
                   </button>
                 </div>
               </li>
@@ -280,13 +280,13 @@ export default function TimeOffRequestsPage() {
 
       {answered.length > 0 && (
         <section className="rounded-xl border border-gray-200 bg-white p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-gray-900">Respondidas</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("timeOff.requests.answered")}</h2>
           <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
             {answered.map((r) => (
               <li key={r.id} className="flex items-start gap-3 p-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    {who(r)} · {timeOffKindLabels(t)[r.kind]}
+                    {who(r, t)} · {timeOffKindLabels(t)[r.kind]}
                     <span className="font-normal text-gray-600"> · {dateRangeLabel(r.startDate, r.endDate, t)}</span>
                     <span
                       className={`ml-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${TIME_OFF_STATUS_STYLES[statusOf(r)]}`}
@@ -303,7 +303,7 @@ export default function TimeOffRequestsPage() {
             ))}
           </ul>
           <p className="text-xs text-gray-500">
-            Una ausencia aprobada se cambia o se elimina en Profesionales, con el botón «Horario y ausencias» de cada profesional.
+            {t("timeOff.requests.answeredHint")}
           </p>
         </section>
       )}
@@ -314,7 +314,7 @@ export default function TimeOffRequestsPage() {
           approving
             ? approving.conflicts.length
               ? conflictTitle(approving.conflicts.length, "ausencia", t)
-              : `¿Aprobar la ausencia de ${who(approving.request)}?`
+              : t("timeOff.requests.approveTitle", { name: who(approving.request, t) })
             : ""
         }
         description={
@@ -334,7 +334,7 @@ export default function TimeOffRequestsPage() {
                   <p>{t("timeOff.actions.approveHelp")}</p>
                 </>
               ) : (
-                <p>No coincide con ninguna cita. Desde ahora no se ofrecerán citas en ese tiempo.</p>
+                <p>{t("timeOff.requests.noConflicts")}</p>
               )}
               {approving.others.length > 0 && (
                 <div data-test="time-off-others-away">
@@ -342,7 +342,7 @@ export default function TimeOffRequestsPage() {
                   <ul className="max-h-40 space-y-1 overflow-y-auto">
                     {approving.others.map((b) => (
                       <li key={b.id}>
-                        {who(b)} · {timeOffKindLabels(t)[b.kind]} · {dateRangeLabel(b.startDate, b.endDate, t)} ·{" "}
+                        {who(b, t)} · {timeOffKindLabels(t)[b.kind]} · {dateRangeLabel(b.startDate, b.endDate, t)} ·{" "}
                         {hoursLabel(b, t)}
                       </li>
                     ))}
@@ -351,7 +351,7 @@ export default function TimeOffRequestsPage() {
               )}
               <label className="block text-sm">
                 <span className="mb-1 block text-gray-700">
-                  {t("timeOff.approveNoteLabel", { name: who(approving.request) })}
+                  {t("timeOff.approveNoteLabel", { name: who(approving.request, t) })}
                 </span>
                 <textarea
                   value={approveNote}
@@ -365,8 +365,8 @@ export default function TimeOffRequestsPage() {
             </div>
           )
         }
-        confirmLabel={approving?.conflicts.length ? "Aprobar igualmente" : "Aprobar"}
-        cancelLabel="Cancelar"
+        confirmLabel={approving?.conflicts.length ? t("timeOff.requests.approveAnyway") : t("timeOff.requests.approve")}
+        cancelLabel={t("common.cancel")}
         loading={!!approving && busy === approving.request.id}
         onCancel={() => setApproving(null)}
         onConfirm={() => void approve()}
@@ -374,7 +374,7 @@ export default function TimeOffRequestsPage() {
 
       <ConfirmDialog
         open={!!rejecting}
-        title={rejecting ? `¿Rechazar la ausencia de ${who(rejecting)}?` : ""}
+        title={rejecting ? t("timeOff.requests.rejectTitle", { name: who(rejecting, t) }) : ""}
         description={
           rejecting && (
             <div className="space-y-2">
@@ -383,20 +383,20 @@ export default function TimeOffRequestsPage() {
                 {hoursLabel(rejecting, t)}
               </p>
               <label className="block text-sm">
-                <span className="mb-1 block text-gray-700">Motivo (opcional, lo verá en sus notificaciones)</span>
+                <span className="mb-1 block text-gray-700">{t("timeOff.requests.reasonLabel")}</span>
                 <textarea
                   value={reason}
                   maxLength={200}
                   rows={2}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Temporada alta, ya hay otra persona fuera esos días…"
+                  placeholder={t("timeOff.requests.reasonPlaceholder")}
                   className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm"
                 />
               </label>
             </div>
           )
         }
-        confirmLabel="Rechazar"
+        confirmLabel={t("timeOff.requests.reject")}
         destructive
         loading={!!rejecting && busy === rejecting.id}
         onCancel={() => setRejecting(null)}

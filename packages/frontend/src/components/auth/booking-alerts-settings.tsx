@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 import apiClient from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
 import { useToast } from "@/components/ui/use-toast";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * "Tus avisos" (owner and admins, audit 7 D12): an email for each online
@@ -12,6 +13,7 @@ import { useToast } from "@/components/ui/use-toast";
  * client makes herself. On by default; each user decides for herself.
  */
 export function BookingAlertsSettings() {
+  const t = useTranslations();
   const { toast } = useToast();
   const [manager, setManager] = useState(false);
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -37,10 +39,10 @@ export function BookingAlertsSettings() {
     try {
       await apiClient.setSalonBookingAlerts(next);
       setEnabled(next);
-      toast({ title: next ? "Recibirás estos avisos por email" : "Ya no recibirás estos avisos" });
+      toast({ title: next ? t("bookingAlerts.on") : t("bookingAlerts.off") });
     } catch (err) {
       toast({
-        title: "No se ha podido guardar",
+        title: t("bookingAlerts.saveFailed"),
         description: err instanceof Error ? err.message : undefined,
         variant: "destructive",
       });
@@ -54,7 +56,7 @@ export function BookingAlertsSettings() {
       <div className="flex items-start gap-3">
         <Bell className="w-6 h-6 text-gray-400 shrink-0" aria-hidden />
         <div className="flex-1">
-          <h2 className="text-lg font-semibold text-gray-900">Tus avisos por email</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("bookingAlerts.title")}</h2>
           <label className="mt-2 flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -64,8 +66,7 @@ export function BookingAlertsSettings() {
               onChange={toggle}
             />
             <span className="text-sm text-gray-700">
-              Avisarme cuando una clienta reserve online (web, widget o recepcionista virtual) o anule ella misma su
-              cita. Solo para ti: cada persona del equipo lo decide en su cuenta.
+              {t("bookingAlerts.label")}
             </span>
           </label>
         </div>
