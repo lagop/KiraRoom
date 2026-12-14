@@ -3,15 +3,17 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
 import { Providers } from './providers'
+import { translatorFor } from '@/lib/translate'
 
 const inter = Inter({ subsets: ['latin'] })
 
 // In Spanish, like the app: every page without its own title (the widget,
 // the legal pages, errors) showed the English one.
+const t = translatorFor('es')
 export const metadata: Metadata = {
-  title: 'KiraRoom · Gestión de salones de belleza',
-  description: 'Programa para salones de belleza: agenda y reservas online, clientas, caja y facturación.',
-  keywords: 'salón de belleza, reservas online, agenda, programa para peluquerías, gestión de salones',
+  title: t('rootMeta.title'),
+  description: t('rootMeta.description'),
+  keywords: t('rootMeta.keywords'),
 }
 
 export default function RootLayout({

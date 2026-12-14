@@ -5,6 +5,8 @@ import QRCode from "qrcode";
 import { ShieldCheck, ShieldOff, Copy, Download, Loader2 } from "lucide-react";
 import apiClient, { type TwoFactorStatus } from "@/lib/api";
 import { recoveryCodesFile } from "@/lib/two-factor";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText, bold } from "@/components/rich-text";
 
 type Step =
   | { kind: "idle" }
@@ -24,6 +26,7 @@ const secondary = "px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
  * the recovery codes, and turn it off with the password and a code.
  */
 export function TwoFactorSettings() {
+  const t = useTranslations();
   const [status, setStatus] = useState<TwoFactorStatus | null>(null);
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [code, setCode] = useState("");
@@ -36,7 +39,7 @@ export function TwoFactorSettings() {
     apiClient
       .getTwoFactorStatus()
       .then(setStatus)
-      .catch((e) => setError(e instanceof Error ? e.message : "No se ha podido cargar."));
+      .catch((e) => setError(e instanceof Error ? e.message : t("twoFactor.loadError")));
 
   useEffect(() => {
     refresh();
@@ -56,7 +59,7 @@ export function TwoFactorSettings() {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Algo ha fallado. Inténtalo de nuevo.");
+      setError(e instanceof Error ? e.message : t("twoFactor.genericError"));
     } finally {
       setBusy(false);
     }
@@ -103,7 +106,7 @@ export function TwoFactorSettings() {
   if (!status) {
     return (
       <div className="flex items-center gap-2 text-gray-500">
-        <Loader2 className="w-4 h-4 animate-spin" /> Cargando…
+        <Loader2 className="w-4 h-4 animate-spin" /> {t("twoFactor.loading")}
         {error && <span className="text-red-600">{error}</span>}
       </div>
     );
@@ -118,11 +121,11 @@ export function TwoFactorSettings() {
           <ShieldOff className="w-6 h-6 text-gray-400 shrink-0" aria-hidden />
         )}
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Verificación en dos pasos</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("twoFactor.title")}</h2>
           <p className="text-sm text-gray-600">
             {status.enabled
-              ? `Activada. Al entrar se te pide la contraseña y un código de tu app de autenticación. Te quedan ${status.recoveryCodesLeft} códigos de recuperación.`
-              : "Desactivada. Actívala para que, aunque alguien conozca tu contraseña, no pueda entrar sin tu móvil."}
+              ? t("twoFactor.enabledStatus", { count: status.recoveryCodesLeft })
+              : t("twoFactor.disabledStatus")}
           </p>
         </div>
       </div>
@@ -135,17 +138,17 @@ export function TwoFactorSettings() {
 
       {step.kind === "idle" && !status.enabled && (
         <button className={primary} onClick={start} disabled={busy}>
-          Activar
+          {t("twoFactor.enable")}
         </button>
       )}
 
       {step.kind === "idle" && status.enabled && (
         <div className="flex flex-wrap gap-2">
           <button className={secondary} onClick={() => setStep({ kind: "regenerate" })}>
-            Nuevos códigos de recuperación
+            {t("twoFactor.newCodes")}
           </button>
           <button className={secondary} onClick={() => setStep({ kind: "disable" })}>
-            Desactivar
+            {t("twoFactor.disable")}
           </button>
         </div>
       )}
@@ -153,16 +156,16 @@ export function TwoFactorSettings() {
       {step.kind === "scan" && (
         <div className="space-y-4">
           <ol className="list-decimal pl-5 text-sm text-gray-700 space-y-1">
-            <li>Abre una app de autenticación en tu móvil (Google Authenticator, Microsoft Authenticator, Authy…).</li>
-            <li>Añade una cuenta escaneando este código QR.</li>
-            <li>Escribe el código de 6 cifras que te muestra para KiraRoom.</li>
+            <li>{t("twoFactor.scanStep1")}</li>
+            <li>{t("twoFactor.scanStep2")}</li>
+            <li>{t("twoFactor.scanStep3")}</li>
           </ol>
           <p className="text-xs text-gray-500">
-            Al activarla se cerrará la sesión en tus otros dispositivos; en este sigues dentro.
+            {t("twoFactor.signOutOthers")}
           </p>
-          <img src={step.qr} alt="Código QR para la app de autenticación" width={220} height={220} />
+          <img src={step.qr} alt={t("twoFactor.qrAlt")} width={220} height={220} />
           <p className="text-xs text-gray-500">
-            ¿No puedes escanearlo? Escribe esta clave en la app: <code className="break-all">{step.secret}</code>
+            {t("twoFactor.cantScan")} <code className="break-all">{step.secret}</code>
           </p>
           <div className="flex gap-2 max-w-sm">
             <input
@@ -173,14 +176,14 @@ export function TwoFactorSettings() {
               maxLength={6}
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              aria-label="Código de la app"
+              aria-label={t("twoFactor.appCode")}
             />
             <button className={primary} onClick={confirm} disabled={busy || code.trim().length !== 6}>
-              Confirmar
+              {t("twoFactor.confirm")}
             </button>
           </div>
           <button className="text-sm text-gray-600 hover:underline" onClick={reset}>
-            Cancelar
+            {t("twoFactor.cancel")}
           </button>
         </div>
       )}
@@ -188,8 +191,7 @@ export function TwoFactorSettings() {
       {step.kind === "codes" && (
         <div className="space-y-3">
           <p className="text-sm text-gray-700">
-            <strong>Guarda estos códigos de recuperación</strong> en un sitio seguro. Si pierdes el móvil, cada uno te
-            deja entrar una vez. No se volverán a mostrar.
+            <RichText text={t("twoFactor.saveCodes")} marks={bold} />
           </p>
           <ul className="grid grid-cols-2 gap-2 font-mono text-sm bg-gray-50 p-4 rounded-lg max-w-sm">
             {step.codes.map((c) => (
@@ -205,14 +207,14 @@ export function TwoFactorSettings() {
               }}
             >
               <Copy className="w-4 h-4 inline mr-1" aria-hidden />
-              {copied ? "Copiados" : "Copiar"}
+              {copied ? t("twoFactor.copied") : t("twoFactor.copy")}
             </button>
             <button className={secondary} onClick={() => download(step.codes)}>
               <Download className="w-4 h-4 inline mr-1" aria-hidden />
-              Descargar
+              {t("twoFactor.download")}
             </button>
             <button className={primary} onClick={reset}>
-              Ya los he guardado
+              {t("twoFactor.saved")}
             </button>
           </div>
         </div>
@@ -225,20 +227,20 @@ export function TwoFactorSettings() {
               className={input}
               type="password"
               autoComplete="current-password"
-              placeholder="Tu contraseña"
+              placeholder={t("twoFactor.passwordPlaceholder")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              aria-label="Contraseña"
+              aria-label={t("twoFactor.passwordAria")}
             />
           )}
           <input
             className={input}
             autoComplete="one-time-code"
-            placeholder="Código de la app o de recuperación"
+            placeholder={t("twoFactor.codePlaceholder")}
             maxLength={20}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            aria-label="Código"
+            aria-label={t("twoFactor.code")}
           />
           <div className="flex gap-2">
             <button
@@ -246,14 +248,14 @@ export function TwoFactorSettings() {
               onClick={step.kind === "disable" ? disable : regenerate}
               disabled={busy || code.trim().length < 6 || (step.kind === "disable" && !password)}
             >
-              {step.kind === "disable" ? "Desactivar" : "Generar códigos nuevos"}
+              {step.kind === "disable" ? t("twoFactor.disable") : t("twoFactor.generate")}
             </button>
             <button className={secondary} onClick={reset}>
-              Cancelar
+              {t("twoFactor.cancel")}
             </button>
           </div>
           {step.kind === "regenerate" && (
-            <p className="text-xs text-gray-500">Los códigos anteriores dejarán de servir.</p>
+            <p className="text-xs text-gray-500">{t("twoFactor.oldCodesStop")}</p>
           )}
         </div>
       )}

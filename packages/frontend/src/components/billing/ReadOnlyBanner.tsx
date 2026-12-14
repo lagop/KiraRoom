@@ -7,10 +7,7 @@ import { useTenantContext } from "../../hooks/useFeatureAccess";
 import { canManageBilling, readOnlyNotice } from "../../../lib/read-only-notice";
 import { getCurrentUser } from "../../../lib/utils";
 import { HelpHint } from "../../../components/help/help-hint";
-
-/** The «?» beside the notice: how the salon gets out of it. */
-const READ_ONLY_HINT =
-  "En cuanto se confirma el pago del plan, el salón vuelve a funcionar como antes, con todos sus datos.";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * Across the dashboard while the salon is read-only: its trial ended without
@@ -19,6 +16,7 @@ const READ_ONLY_HINT =
  * bookings; without this, the owner only found out from errors on each save.
  */
 export function ReadOnlyBanner() {
+  const t = useTranslations();
   const ctx = useTenantContext();
   // Read after mount (localStorage). Facturación is the owner's only: an
   // admin or a professional is asked to tell her instead of a link they
@@ -38,8 +36,9 @@ export function ReadOnlyBanner() {
         <p>
           <strong className="font-semibold">{notice.title}</strong> {notice.body}{" "}
           <HelpHint
-            topic="modo solo lectura"
-            text={READ_ONLY_HINT}
+            topic={t("readOnlyBanner.hintTopic")}
+            // The «?» beside the notice: how the salon gets out of it.
+            text={t("readOnlyBanner.hint")}
             // Suspended: a payment is pending (the card); cancelled or trial over: choose or reactivate a plan.
             slug={ctx.subscriptionStatus === "suspended" ? "contratar-o-cambiar-de-plan" : "cancelar-la-suscripcion"}
             className="text-red-700 hover:text-red-900"

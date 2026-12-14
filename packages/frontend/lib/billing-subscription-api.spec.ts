@@ -112,7 +112,9 @@ async function run() {
   check("the plan change copy says it is the final price", /precio final, sin impuestos añadidos/.test(get(es, "switchDescription")), get(es, "switchDescription"));
   check("the upgrade card says 79 €/mes, not €79/mes", (() => {
     const cta = fs.readFileSync(path.join(__dirname, "../src/components/billing/UpgradeCTA.tsx"), "utf8");
-    return cta.includes("{price} €/mes") && !cta.includes("€{price}");
+    // The sentence is in the catalogue (messages/*.json) since the move of the shared pieces.
+    const sentence: string = (es as any).upgradeCta.fromPrice;
+    return cta.includes('t("upgradeCta.fromPrice")') && sentence.includes("{price} €/mes") && !sentence.includes("€{price}");
   })());
   check("the cancel dialog says it ends with the paid period", /hasta el final del período/.test(get(es, "cancel.description")), get(es, "cancel.description"));
   check("the SMS bundles texts are gone", get(es, "bundles") === undefined && get(en, "bundles") === undefined);

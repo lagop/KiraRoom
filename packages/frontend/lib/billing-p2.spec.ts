@@ -36,7 +36,13 @@ console.log("D6: final prices");
   const page = read("app/dashboard/billing/page.tsx");
   check("billing page shows the final-price note", page.includes('t("billing.finalPrice")') && !page.includes("plusVat"));
   const cta = read("src/components/billing/UpgradeCTA.tsx");
-  check("upgrade card: 79 €/mes", cta.includes("{price} €/mes") && !cta.includes("€{price}"));
+  // The sentence is in the catalogue (messages/*.json) since the move of the shared pieces.
+  check(
+    "upgrade card: 79 €/mes",
+    cta.includes('t("upgradeCta.fromPrice")') &&
+      es.upgradeCta.fromPrice.includes("{price} €/mes") &&
+      !es.upgradeCta.fromPrice.includes("€{price}"),
+  );
   check("bono text without + IVA", !read("lib/email-campaigns.ts").includes("+ IVA"));
   const terms = read("app/legal/terms/page.tsx").replace(/\s+/g, " ");
   check("terms: precio final, sin impuestos añadidos", terms.includes("el precio final, sin impuestos añadidos"));

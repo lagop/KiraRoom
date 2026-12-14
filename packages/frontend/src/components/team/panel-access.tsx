@@ -12,6 +12,8 @@ import {
   passwordProblem,
 } from "@/lib/panel-access";
 import { MemberSessions } from "./member-sessions";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText, bold } from "@/components/rich-text";
 
 interface PanelAccessBlockProps {
   professionalId: string;
@@ -31,6 +33,7 @@ const input =
  * hands over), changing the password or taking it away.
  */
 export function PanelAccessBlock({ professionalId, name, email, access: initial, onChanged }: PanelAccessBlockProps) {
+  const t = useTranslations();
   // Kept here and updated in place: reloading the team list remounted the
   // cards and lost the instructions shown after giving access.
   const [access, setAccess] = useState<PanelAccess | undefined>(initial);
@@ -73,7 +76,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
       close();
       onChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se ha podido dar acceso.");
+      setError(e instanceof Error ? e.message : t("panelAccess.grantFailed"));
     } finally {
       setBusy(false);
     }
@@ -87,7 +90,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
       setAccess({ status: "revoked", email: email ?? "" });
       onChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se ha podido quitar el acceso.");
+      setError(e instanceof Error ? e.message : t("panelAccess.revokeFailed"));
     } finally {
       setBusy(false);
       setConfirmRevoke(false);
@@ -96,13 +99,13 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
 
   return (
     <div className="mt-3 pt-3 border-t border-gray-100 text-sm">
-      <p className="font-medium text-gray-700">Acceso al panel</p>
+      <p className="font-medium text-gray-700">{t("panelAccess.title")}</p>
       <p className="text-xs text-gray-500">{panelAccessText(access)}</p>
       {status === "active" && <MemberSessions professionalId={professionalId} name={name} />}
 
       {instructions && (
         <div className="mt-2 rounded-lg bg-green-50 p-3 text-xs text-green-900 space-y-2">
-          <p className="font-medium">Acceso listo. Pásale esto junto con la contraseña:</p>
+          <p className="font-medium">{t("panelAccess.ready")}</p>
           <pre className="whitespace-pre-wrap font-sans">{instructions}</pre>
           <button
             type="button"
@@ -112,7 +115,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
               setCopied(true);
             }}
           >
-            <Copy className="w-3 h-3" aria-hidden /> {copied ? "Copiado" : "Copiar"}
+            <Copy className="w-3 h-3" aria-hidden /> {copied ? t("panelAccess.copied") : t("panelAccess.copy")}
           </button>
         </div>
       )}
@@ -120,25 +123,29 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
       {form === "grant" ? (
         <div className="mt-2 space-y-2">
           <p className="text-xs text-gray-600">
-            Entrará con <strong>{email || "el email de su ficha"}</strong>. Elige una contraseña para dársela.
+            <RichText
+              text={t("panelAccess.signsInWith")}
+              params={{ email: email || t("panelAccess.cardEmail") }}
+              marks={bold}
+            />
           </p>
           <input
             className={input}
             type="password"
             autoComplete="new-password"
-            placeholder={`Contraseña (mínimo ${MIN_PASSWORD})`}
+            placeholder={t("panelAccess.passwordPlaceholder", { min: MIN_PASSWORD })}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            aria-label="Contraseña"
+            aria-label={t("panelAccess.password")}
           />
           <input
             className={input}
             type="password"
             autoComplete="new-password"
-            placeholder="Repite la contraseña"
+            placeholder={t("panelAccess.repeat")}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            aria-label="Repite la contraseña"
+            aria-label={t("panelAccess.repeat")}
           />
           {error && (
             <p role="alert" className="text-xs text-red-600">
@@ -152,10 +159,10 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
               onClick={grant}
               disabled={busy}
             >
-              {status === "none" ? "Dar acceso" : "Guardar contraseña"}
+              {status === "none" ? t("panelAccess.grant") : t("panelAccess.savePassword")}
             </button>
             <button type="button" className="px-3 py-1.5 border rounded-lg hover:bg-gray-50" onClick={close}>
-              Cancelar
+              {t("panelAccess.cancel")}
             </button>
           </div>
         </div>
@@ -166,10 +173,14 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
             className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-lg hover:bg-gray-50"
             onClick={() => setForm("grant")}
             disabled={busy || !email}
-            title={email ? undefined : "Pon un email en la ficha primero"}
+            title={email ? undefined : t("panelAccess.needsEmail")}
           >
             <KeyRound className="w-4 h-4" aria-hidden />
-            {status === "active" ? "Nueva contraseña" : status === "revoked" ? "Devolver acceso" : "Dar acceso al panel"}
+            {status === "active"
+              ? t("panelAccess.newPassword")
+              : status === "revoked"
+                ? t("panelAccess.restore")
+                : t("panelAccess.grantPanel")}
           </button>
           {status === "active" && (
             <button
@@ -178,7 +189,7 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
               onClick={() => setConfirmRevoke(true)}
               disabled={busy}
             >
-              <UserX className="w-4 h-4" aria-hidden /> Quitar acceso
+              <UserX className="w-4 h-4" aria-hidden /> {t("panelAccess.revoke")}
             </button>
           )}
           {error && !form && (
@@ -191,9 +202,9 @@ export function PanelAccessBlock({ professionalId, name, email, access: initial,
 
       <ConfirmDialog
         open={confirmRevoke}
-        title={`¿Quitar el acceso al panel a ${name}?`}
-        description="Se cierran sus sesiones y no podrá entrar hasta que se lo vuelvas a dar. El enlace de su calendario (si se suscribió a sus citas desde Google, Apple u Outlook) también deja de funcionar: si vuelve, dale el nuevo enlace de Ajustes > Calendarios."
-        confirmLabel="Quitar acceso"
+        title={t("panelAccess.revokeTitle", { name })}
+        description={t("panelAccess.revokeBody")}
+        confirmLabel={t("panelAccess.revoke")}
         destructive
         loading={busy}
         onCancel={() => setConfirmRevoke(false)}
