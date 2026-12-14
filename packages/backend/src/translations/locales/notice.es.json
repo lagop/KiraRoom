@@ -1,0 +1,26 @@
+{
+  "appointment": {
+    "completedTitle": "Cita Completada",
+    "cancelledTitle": "Cita Cancelada",
+    "rescheduledTitle": "Cita Reprogramada",
+    "noShowTitle": "Cliente No Presentado",
+    "confirmedTitle": "Cita Confirmada",
+    "completedClient": "Tu cita para {service} ha sido completada. ¡Gracias por tu visita!",
+    "completedProfessional": "La cita con {clientFirstName} {clientLastName} ha sido marcada como completada.",
+    "completedTeam": "La cita de {clientFirstName} {clientLastName} con {professionalFirstName} {professionalLastName} ha sido completada.",
+    "cancelledClientWithReason": "Tu cita para {service} el {date} ha sido cancelada. Motivo: {reason}",
+    "cancelledClient": "Tu cita para {service} el {date} ha sido cancelada.",
+    "cancelledProfessionalWithReason": "La cita con {client} el {date} ha sido cancelada. Motivo: {reason}",
+    "cancelledProfessional": "La cita con {client} el {date} ha sido cancelada.",
+    "cancelledTeamWithReason": "La cita de {client} con {professional} el {date} ha sido cancelada. Motivo: {reason}",
+    "cancelledTeam": "La cita de {client} con {professional} el {date} ha sido cancelada.",
+    "rescheduledClient": "Tu cita para {service} ha sido movida del {oldDate} a las {oldTime} al {newDate} a las {newTime}.",
+    "rescheduledProfessional": "La cita con {client} ha sido movida del {oldDate} a las {oldTime} al {newDate} a las {newTime}.",
+    "rescheduledTeam": "La cita de {client} con {professional} ha sido movida del {oldDate} a las {oldTime} al {newDate} a las {newTime}.",
+    "noShowProfessional": "{client} no se presentó a la cita de {service} el {date} a las {time}.",
+    "noShowTeam": "{client} no se presentó a la cita con {professional} el {date} a las {time}.",
+    "confirmedClient": "Tu cita para {service} el {date} a las {time} ha sido confirmada.",
+    "confirmedProfessional": "La cita con {client} para {service} el {date} a las {time} ha sido confirmada.",
+    "confirmedTeam": "La cita de {client} con {professional} el {date} a las {time} ha sido confirmada."
+  }
+}

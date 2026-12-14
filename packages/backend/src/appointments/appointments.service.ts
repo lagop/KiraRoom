@@ -4433,8 +4433,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           clientId: appointment.clientId,
           type: NotificationType.APPOINTMENT_COMPLETED,
-          title: "Cita Completada",
-          message: `Tu cita para ${appointment.service?.name || "servicio"} ha sido completada. ¡Gracias por tu visita!`,
+          title: t("notice.appointment.completedTitle"),
+          message: t("notice.appointment.completedClient", { service: appointment.service?.name || "servicio" }),
           data: {
             appointmentId: appointment.id,
             serviceId: appointment.serviceId,
@@ -4453,8 +4453,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: appointment.professional.userId,
           type: NotificationType.APPOINTMENT_COMPLETED,
-          title: "Cita Completada",
-          message: `La cita con ${appointment.client?.firstName || ""} ${appointment.client?.lastName || ""} ha sido marcada como completada.`,
+          title: t("notice.appointment.completedTitle"),
+          message: t("notice.appointment.completedProfessional", { clientFirstName: appointment.client?.firstName || "", clientLastName: appointment.client?.lastName || "" }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -4482,8 +4482,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: admin.id,
           type: NotificationType.APPOINTMENT_COMPLETED,
-          title: "Cita Completada",
-          message: `La cita de ${appointment.client?.firstName || ""} ${appointment.client?.lastName || ""} con ${appointment.professional?.firstName || ""} ${appointment.professional?.lastName || ""} ha sido completada.`,
+          title: t("notice.appointment.completedTitle"),
+          message: t("notice.appointment.completedTeam", { clientFirstName: appointment.client?.firstName || "", clientLastName: appointment.client?.lastName || "", professionalFirstName: appointment.professional?.firstName || "", professionalLastName: appointment.professional?.lastName || "" }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -4678,14 +4678,14 @@ export class AppointmentsService {
       // 1. Notify the client (in-app)
       if (appointment.client) {
         const message = reason
-          ? `Tu cita para ${serviceName} el ${dateStr} ha sido cancelada. Motivo: ${reason}`
-          : `Tu cita para ${serviceName} el ${dateStr} ha sido cancelada.`;
+          ? t("notice.appointment.cancelledClientWithReason", { service: serviceName, date: dateStr, reason })
+          : t("notice.appointment.cancelledClient", { service: serviceName, date: dateStr });
 
         await this.notificationsService.create({
           tenantId: appointment.tenantId,
           clientId: appointment.clientId,
           type: NotificationType.APPOINTMENT_CANCELLED,
-          title: "Cita Cancelada",
+          title: t("notice.appointment.cancelledTitle"),
           message,
           data: {
             appointmentId: appointment.id,
@@ -4701,14 +4701,14 @@ export class AppointmentsService {
       // 2. Notify the professional (in-app)
       if (appointment.professional && appointment.professional.userId) {
         const message = reason
-          ? `La cita con ${clientName} el ${dateStr} ha sido cancelada. Motivo: ${reason}`
-          : `La cita con ${clientName} el ${dateStr} ha sido cancelada.`;
+          ? t("notice.appointment.cancelledProfessionalWithReason", { client: clientName, date: dateStr, reason })
+          : t("notice.appointment.cancelledProfessional", { client: clientName, date: dateStr });
 
         await this.notificationsService.create({
           tenantId: appointment.tenantId,
           userId: appointment.professional.userId,
           type: NotificationType.APPOINTMENT_CANCELLED,
-          title: "Cita Cancelada",
+          title: t("notice.appointment.cancelledTitle"),
           message,
           data: {
             appointmentId: appointment.id,
@@ -4733,14 +4733,14 @@ export class AppointmentsService {
 
       for (const admin of admins) {
         const message = reason
-          ? `La cita de ${clientName} con ${professionalName} el ${dateStr} ha sido cancelada. Motivo: ${reason}`
-          : `La cita de ${clientName} con ${professionalName} el ${dateStr} ha sido cancelada.`;
+          ? t("notice.appointment.cancelledTeamWithReason", { client: clientName, professional: professionalName, date: dateStr, reason })
+          : t("notice.appointment.cancelledTeam", { client: clientName, professional: professionalName, date: dateStr });
 
         await this.notificationsService.create({
           tenantId: appointment.tenantId,
           userId: admin.id,
           type: NotificationType.APPOINTMENT_CANCELLED,
-          title: "Cita Cancelada",
+          title: t("notice.appointment.cancelledTitle"),
           message,
           data: {
             appointmentId: appointment.id,
@@ -4924,8 +4924,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           clientId: appointment.clientId,
           type: NotificationType.APPOINTMENT_RESCHEDULED,
-          title: "Cita Reprogramada",
-          message: `Tu cita para ${serviceName} ha sido movida del ${oldDateStr} a las ${oldTime} al ${newDateStr} a las ${appointment.scheduledTime}.`,
+          title: t("notice.appointment.rescheduledTitle"),
+          message: t("notice.appointment.rescheduledClient", { oldDate: oldDateStr, oldTime, newDate: newDateStr, newTime: appointment.scheduledTime, service: serviceName }),
           data: {
             appointmentId: appointment.id,
             serviceId: appointment.serviceId,
@@ -4946,8 +4946,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: appointment.professional.userId,
           type: NotificationType.APPOINTMENT_RESCHEDULED,
-          title: "Cita Reprogramada",
-          message: `La cita con ${clientName} ha sido movida del ${oldDateStr} a las ${oldTime} al ${newDateStr} a las ${appointment.scheduledTime}.`,
+          title: t("notice.appointment.rescheduledTitle"),
+          message: t("notice.appointment.rescheduledProfessional", { oldDate: oldDateStr, oldTime, newDate: newDateStr, newTime: appointment.scheduledTime, client: clientName }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -4977,8 +4977,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: admin.id,
           type: NotificationType.APPOINTMENT_RESCHEDULED,
-          title: "Cita Reprogramada",
-          message: `La cita de ${clientName} con ${professionalName} ha sido movida del ${oldDateStr} a las ${oldTime} al ${newDateStr} a las ${appointment.scheduledTime}.`,
+          title: t("notice.appointment.rescheduledTitle"),
+          message: t("notice.appointment.rescheduledTeam", { oldDate: oldDateStr, oldTime, newDate: newDateStr, newTime: appointment.scheduledTime, client: clientName, professional: professionalName }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -5043,8 +5043,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: appointment.professional.userId,
           type: NotificationType.APPOINTMENT_NO_SHOW,
-          title: "Cliente No Presentado",
-          message: `${clientName} no se presentó a la cita de ${serviceName} el ${dateStr} a las ${appointment.scheduledTime}.`,
+          title: t("notice.appointment.noShowTitle"),
+          message: t("notice.appointment.noShowProfessional", { client: clientName, service: serviceName, date: dateStr, time: appointment.scheduledTime }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -5072,8 +5072,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: admin.id,
           type: NotificationType.APPOINTMENT_NO_SHOW,
-          title: "Cliente No Presentado",
-          message: `${clientName} no se presentó a la cita con ${professionalName} el ${dateStr} a las ${appointment.scheduledTime}.`,
+          title: t("notice.appointment.noShowTitle"),
+          message: t("notice.appointment.noShowTeam", { client: clientName, professional: professionalName, date: dateStr, time: appointment.scheduledTime }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -5259,8 +5259,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           clientId: appointment.clientId,
           type: NotificationType.APPOINTMENT_CONFIRMED,
-          title: "Cita Confirmada",
-          message: `Tu cita para ${serviceName} el ${dateStr} a las ${appointment.scheduledTime} ha sido confirmada.`,
+          title: t("notice.appointment.confirmedTitle"),
+          message: t("notice.appointment.confirmedClient", { service: serviceName, date: dateStr, time: appointment.scheduledTime }),
           data: {
             appointmentId: appointment.id,
             serviceId: appointment.serviceId,
@@ -5279,8 +5279,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: appointment.professional.userId,
           type: NotificationType.APPOINTMENT_CONFIRMED,
-          title: "Cita Confirmada",
-          message: `La cita con ${clientName} para ${serviceName} el ${dateStr} a las ${appointment.scheduledTime} ha sido confirmada.`,
+          title: t("notice.appointment.confirmedTitle"),
+          message: t("notice.appointment.confirmedProfessional", { client: clientName, service: serviceName, date: dateStr, time: appointment.scheduledTime }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
@@ -5308,8 +5308,8 @@ export class AppointmentsService {
           tenantId: appointment.tenantId,
           userId: admin.id,
           type: NotificationType.APPOINTMENT_CONFIRMED,
-          title: "Cita Confirmada",
-          message: `La cita de ${clientName} con ${professionalName} el ${dateStr} a las ${appointment.scheduledTime} ha sido confirmada.`,
+          title: t("notice.appointment.confirmedTitle"),
+          message: t("notice.appointment.confirmedTeam", { client: clientName, professional: professionalName, date: dateStr, time: appointment.scheduledTime }),
           data: {
             appointmentId: appointment.id,
             clientId: appointment.clientId,
