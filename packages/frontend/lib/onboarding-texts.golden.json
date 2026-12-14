@@ -1,0 +1,522 @@
+[
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingChecklist.tsx",
+    "line": 43,
+    "text": "fixed bottom-24 right-4 z-30"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingChecklist.tsx",
+    "line": 112,
+    "text": "pending"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 12,
+    "text": "inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 49,
+    "text": "Copia la dirección:"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 75,
+    "text": "¡Tu salón ya puede recibir reservas!"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 78,
+    "text": "Este es tu enlace de reservas. Compártelo con tus clientas y podrán pedir cita desde el móvil, a cualquier hora."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 87,
+    "text": "No hemos podido cargar tu enlace. Lo tienes siempre en «Comparte tu página»."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 91,
+    "text": "Cargando tu enlace…"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 104,
+    "text": "Tu enlace de reservas"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 108,
+    "text": "Abrir tu página"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 110,
+    "text": "Abrir tu página"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 116,
+    "text": "Copiado"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 116,
+    "text": "Copiar enlace"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 125,
+    "text": "Enviar por WhatsApp"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 135,
+    "text": "Descargar QR"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 147,
+    "text": "Reserva de prueba"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 155,
+    "text": "¿Quieres ver cómo llega una cita? Haz una de prueba: no avisa a nadie y se borra sola."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 158,
+    "text": "Hacer una reserva de prueba"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 166,
+    "text": "Tu enlace, el QR y carteles para imprimir están siempre en «Comparte tu página»."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingCompletionCard.tsx",
+    "line": 169,
+    "text": "Ir al panel"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingHost.tsx",
+    "line": 154,
+    "text": "Vuelve a la configuración cuando termines."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingHost.tsx",
+    "line": 160,
+    "text": "Volver a la configuración"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 270,
+    "text": "No se pudo guardar la identidad."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 285,
+    "text": "Nombre del salón"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 286,
+    "text": "Teléfono"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 287,
+    "text": "Dirección"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 288,
+    "text": "Ciudad"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 289,
+    "text": "Código postal (opcional)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 291,
+    "text": "Email de contacto del salón (opcional)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 293,
+    "text": "Se muestra en tu web y en el aviso legal, para que tus clientas puedan escribirte. Puede ser distinto del email con el que entras. Si lo dejas vacío, usaremos el tuyo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 302,
+    "text": "Guardar y continuar"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 316,
+    "text": "EUR"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 360,
+    "text": "Marca al menos un servicio o escribe uno tuyo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 369,
+    "text": "No se pudo crear el servicio."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 386,
+    "text": "Marca los que haces (después puedes cambiar precios y duraciones en Servicios)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 402,
+    "text": "¤ min · ¤ ¤"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 413,
+    "text": "Y si quieres, uno tuyo"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 413,
+    "text": "Tu primer servicio"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 416,
+    "text": "Nombre del servicio"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 418,
+    "text": "Duración (min)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 425,
+    "text": "Precio (¤)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 439,
+    "text": "¿Vienes de otro programa?"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 441,
+    "text": "Sube su exportación (CSV o Excel) y te ahorras escribirlos."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 443,
+    "text": "Importa tus servicios"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 450,
+    "text": "Guardar y continuar"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 554,
+    "text": "Escribe el nombre del profesional."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 562,
+    "text": "Selecciona al menos un día de trabajo para el profesional."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 566,
+    "text": "Revisa el horario: hay tramos que no se pueden guardar."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 572,
+    "text": "El email del profesional no es válido. Corrígelo o déjalo vacío."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 578,
+    "text": "Asigna al menos un servicio al profesional."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 588,
+    "text": "Revisa el horario del salón: marca al menos un día y corrige los tramos señalados."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 597,
+    "text": "pro-¤@placeholder.local"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 621,
+    "text": "No se pudo crear el profesional."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 644,
+    "text": "Soy yo quien atiende"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 646,
+    "text": "Usamos tu nombre. Podrás añadir más profesionales después, en Equipo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 651,
+    "text": "Nombre"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 652,
+    "text": "Apellidos (opcional)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 654,
+    "text": "Email (opcional)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 658,
+    "text": "Se generará uno automáticamente si lo dejas vacío"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 663,
+    "text": "Horario de trabajo"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 670,
+    "text": "Marca al menos un día de trabajo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 674,
+    "text": "Horario de apertura del salón"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 676,
+    "text": "Las reservas online solo ofrecen horas dentro de este horario. Puedes cambiarlo cuando quieras en Ajustes."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 693,
+    "text": "Ya tienes un horario del salón guardado. Márcalo para cambiarlo ahora."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 694,
+    "text": "El salón abre en el mismo horario que este profesional"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 705,
+    "text": "Marca al menos un día de apertura."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 716,
+    "text": "Servicios que realiza"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 721,
+    "text": "Aún no hay servicios creados. Añade al menos uno en"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 725,
+    "text": "antes de continuar, o el profesional no podrá recibir reservas."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 723,
+    "text": "/dashboard/services"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 754,
+    "text": "Guardar y terminar"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 770,
+    "text": "Este paso se completa automáticamente al detectar los datos en tu cuenta. Vuelve al panel para ver el progreso."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 803,
+    "text": "Formato no soportado. Usa PNG, JPG, WebP o SVG."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 808,
+    "text": "La imagen pesa ¤ KB. El máximo es 500 KB."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 822,
+    "text": "Tu imagen mide ¤×¤ px. Se ve mejor si es cuadrada (¤×¤)."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 826,
+    "text": "Tu imagen mide ¤×¤ px. Se verá borrosa al ampliarla. Recomendado: ¤×¤."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 833,
+    "text": "No se pudo leer el archivo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 847,
+    "text": "Logo del salón"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 848,
+    "text": "(opcional, puedes añadirlo después)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 856,
+    "text": "Vista previa del logo"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 861,
+    "text": "Sin logo"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 872,
+    "text": "Cambiar imagen"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 872,
+    "text": "Subir imagen"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/OnboardingLinearOverlay.tsx",
+    "line": 882,
+    "text": "Recomendado: ¤×¤ px, formato cuadrado, ≤ 500 KB. PNG, JPG, WebP o SVG."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 30,
+    "text": "Clienta de prueba"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 33,
+    "text": "Aparece en la agenda con la etiqueta «Prueba». No avisa a nadie, no cuenta en las cifras y se borra sola al día siguiente, aunque la marques como completada. Solo se queda si la cobras o la facturas."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 68,
+    "text": "No se pudo cargar la cita de prueba."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 82,
+    "text": "Rellena el nombre, el servicio, la fecha y la hora de la cita de prueba."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 86,
+    "text": "La cita de prueba tiene que ser de hoy en adelante."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 101,
+    "text": "No se pudo crear la cita de prueba."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 112,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 121,
+    "text": "No se pudo cargar la cita de prueba."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 137,
+    "text": "Para crear una cita necesitas al menos un profesional activo en tu equipo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 138,
+    "text": "Para crear una cita necesitas al menos un servicio activo."
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 143,
+    "text": "Ir a Equipo →"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 143,
+    "text": "Ir a Servicios →"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 151,
+    "text": "Cliente"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 155,
+    "text": "Cliente de prueba"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 160,
+    "text": "Servicio"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 166,
+    "text": "Elige un servicio"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 175,
+    "text": "Fecha"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 187,
+    "text": "Hora (del salón, ¤)"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 219,
+    "text": "Ver la agenda"
+  },
+  {
+    "file": "app/dashboard/_components/onboarding/TestBookingForm.tsx",
+    "line": 231,
+    "text": "¤Crear cita de prueba"
+  }
+]

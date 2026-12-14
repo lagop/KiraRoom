@@ -1,0 +1,592 @@
+[
+  {
+    "file": "app/dashboard/clients/[id]/page.tsx",
+    "line": 41,
+    "text": "NIF"
+  },
+  {
+    "file": "app/dashboard/clients/[id]/page.tsx",
+    "line": 42,
+    "text": "CIF"
+  },
+  {
+    "file": "app/dashboard/clients/[id]/page.tsx",
+    "line": 43,
+    "text": "NIE"
+  },
+  {
+    "file": "app/dashboard/clients/[id]/page.tsx",
+    "line": 44,
+    "text": "Pasaporte"
+  },
+  {
+    "file": "app/dashboard/clients/[id]/page.tsx",
+    "line": 45,
+    "text": "Documento"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 14,
+    "text": "Clientes"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 15,
+    "text": "Servicios"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 16,
+    "text": "Citas"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 60,
+    "text": "Importar clientes"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 62,
+    "text": "Sube la exportación de tu programa anterior (Booksy, Treatwell, Fresha…) o un Excel (.xlsx). Reconocemos columnas como Nombre, Apellidos, Teléfono o Móvil, Email y Fecha de nacimiento. No se duplican las clientas que ya tienes: comparamos el email y el teléfono."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 63,
+    "text": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Hace falta un teléfono o un email."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 66,
+    "text": "Importar servicios"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 68,
+    "text": "Sube tu lista de servicios como CSV o Excel (.xlsx). Si un servicio ya existe con el mismo nombre, actualizamos su duración y su precio."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 69,
+    "text": "Servicio, Duración (\"45 min\", \"1 h\", \"1:30\"), Precio (\"25\" o \"25,50 €\"), Categoría y Descripción (opcionales)."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 72,
+    "text": "Importar citas futuras"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 74,
+    "text": "Trae la agenda pendiente de tu programa anterior para no tener que apuntarla otra vez. Solo se importan las citas que aún no han pasado. Cada una se une a tus servicios y profesionales por el nombre, y a la clienta por teléfono, email o nombre (si no existe, se crea). No se envía ninguna confirmación a las clientas."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 76,
+    "text": "Fecha (o Fecha y hora), Hora, Cliente (o Nombre y Apellidos), Teléfono, Email, Servicio, Profesional, y opcionales Duración, Precio, Notas y Estado (las canceladas se omiten). Importa antes tus servicios para que los nombres coincidan."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 110,
+    "text": "clients"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 144,
+    "text": "Formato no admitido"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 145,
+    "text": "Abre el archivo y guárdalo como Excel (.xlsx) o como CSV."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 152,
+    "text": "El archivo es demasiado grande"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 153,
+    "text": "Divídelo en varios Excel o guárdalo como CSV."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 160,
+    "text": "El archivo es demasiado grande"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 161,
+    "text": "Divídelo en varios CSV de menos de 4,5 MB y súbelos uno a uno."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 174,
+    "text": "upload.csv"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 184,
+    "text": "No se pudo leer el archivo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 194,
+    "text": "upload.csv"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 203,
+    "text": "Importación completada"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 205,
+    "text": "Error al importar"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 239,
+    "text": "1. Prepara el archivo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 241,
+    "text": "Columnas que reconocemos: ¤"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 243,
+    "text": "Si vienes de otro programa, exporta tus ¤ a CSV o Excel (.xlsx) y súbelo tal cual (del Excel leemos la primera hoja). Si empiezas de cero, usa la plantilla."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 244,
+    "text": "citas pendientes (la agenda)"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 256,
+    "text": "Enviar los recordatorios de estas citas desde KiraRoom"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 258,
+    "text": "Desmárcalo si tu programa anterior todavía los envía, para que las clientas no reciban dos."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 267,
+    "text": "Descargar plantilla"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 271,
+    "text": "Siguiente →"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 280,
+    "text": "2. Sube el archivo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 287,
+    "text": "Archivo CSV o Excel"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 297,
+    "text": "¤ KB"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 300,
+    "text": "Haz clic para elegir el archivo CSV o Excel (.xlsx)"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 305,
+    "text": "← Atrás"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 312,
+    "text": "Leyendo…"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 312,
+    "text": "Previsualizar"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 320,
+    "text": "3. Revisa antes de importar"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 323,
+    "text": "Filas"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 324,
+    "text": "Citas nuevas"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 325,
+    "text": "Ya en tu agenda"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 326,
+    "text": "Pasadas o canceladas"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 327,
+    "text": "Con errores"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 331,
+    "text": "Filas"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 332,
+    "text": "Nuevos"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 333,
+    "text": "A actualizar"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 334,
+    "text": "Ya existen o repetidos"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 335,
+    "text": "Con errores"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 340,
+    "text": "¤No se enviará ninguna confirmación. ¤"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 341,
+    "text": "Se creará 1 clienta nueva (no estaba en KiraRoom)."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 343,
+    "text": "Se crearán ¤ clientas nuevas (no estaban en KiraRoom)."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 347,
+    "text": "Los recordatorios saldrán como en cualquier cita."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 348,
+    "text": "No se enviarán recordatorios de estas citas."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 358,
+    "text": "Se muestran las primeras ¤ filas."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 364,
+    "text": "Fila"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 367,
+    "text": "Fecha y hora"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 368,
+    "text": "Cliente"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 369,
+    "text": "Servicio"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 370,
+    "text": "Profesional"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 374,
+    "text": "Nombre"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 375,
+    "text": "Teléfono"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 376,
+    "text": "Email"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 380,
+    "text": "Servicio"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 381,
+    "text": "Duración"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 382,
+    "text": "Precio"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 385,
+    "text": "Estado"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 415,
+    "text": "¤ min"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 436,
+    "text": "← Atrás"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 443,
+    "text": "Importando…"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 443,
+    "text": "Importar ¤"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 452,
+    "text": "Importación completada"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 454,
+    "text": "Filas"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 455,
+    "text": "Creados"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 456,
+    "text": "Actualizados"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 457,
+    "text": "Saltados"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 461,
+    "text": "Ya están en tu agenda.¤"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 463,
+    "text": "Se ha creado 1 clienta nueva."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 465,
+    "text": "Se han creado ¤ clientas nuevas."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 468,
+    "text": "Ver la agenda"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 475,
+    "text": "1 clienta no acepta publicidad: queda guardado en su ficha y no recibirá campañas."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 476,
+    "text": "¤ clientas no aceptan publicidad: queda guardado en su ficha y no recibirán campañas."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 482,
+    "text": "1 fila con errores no se importó."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 482,
+    "text": "¤ filas con errores no se importaron."
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 491,
+    "text": "Importar otro archivo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 510,
+    "text": "¤-filas-con-errores.csv"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 518,
+    "text": "1 fila no se importará"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 518,
+    "text": "¤ filas no se importarán"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 525,
+    "text": "Descargar filas con errores (CSV)"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 532,
+    "text": "Fila"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 533,
+    "text": "Motivo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 552,
+    "text": "Nueva"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 552,
+    "text": "Nuevo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 553,
+    "text": "Se actualiza"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 554,
+    "text": "Ya en la agenda"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 554,
+    "text": "Ya existe"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 555,
+    "text": "Error"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 556,
+    "text": "Se omite"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 564,
+    "text": "Archivo"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 565,
+    "text": "Subir"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 566,
+    "text": "Revisar"
+  },
+  {
+    "file": "app/dashboard/clients/import/page.tsx",
+    "line": 567,
+    "text": "Listo"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 62,
+    "text": "flex flex-col overflow-y-auto overflow-x-hidden overscroll-contain"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 170,
+    "text": "Clienta creada, pero no se pudo anotar que no quiere promociones"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 171,
+    "text": "Anótalo desde su ficha, en Promociones."
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 686,
+    "text": "w-full min-w-0 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-500"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 687,
+    "text": "block text-sm font-medium text-gray-700 mb-1"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 789,
+    "text": "NIF"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 790,
+    "text": "CIF"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 791,
+    "text": "NIE"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 792,
+    "text": "Pasaporte"
+  },
+  {
+    "file": "app/dashboard/clients/page.tsx",
+    "line": 793,
+    "text": "Otro"
+  }
+]
