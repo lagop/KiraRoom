@@ -34,6 +34,7 @@ import esRebooking from "./locales/rebooking.es.json";
 import esSocial from "./locales/social.es.json";
 import esWidget from "./locales/widget.es.json";
 import esPublicsite from "./locales/publicsite.es.json";
+import esNotice from "./locales/notice.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -122,6 +123,9 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // embedded widget of a salon that is gone answer with.
   // publicsite.es.json, under `publicsite.`: what a client is told when the
   // salon is not ready to take online bookings.
+  // notice.es.json, under `notice.`: what the bell of the panel says, the
+  // in-app notices themselves (their titles and their texts). These are
+  // saved on the notice as written, in the language of the day it was sent.
   es: {
     ...esClient,
     owner: esOwner,
@@ -158,6 +162,7 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     social: esSocial,
     widget: esWidget,
     publicsite: esPublicsite,
+    notice: esNotice,
   },
 };
 
