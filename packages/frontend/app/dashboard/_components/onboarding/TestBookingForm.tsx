@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { nextDay, todayIn, wizardOutcome } from "@/lib/onboarding-wizard";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * The test booking: an appointment labelled «Prueba» that notifies nobody,
@@ -26,11 +27,14 @@ type WizardData = {
 
 type SubmitResult = Awaited<ReturnType<typeof apiClient.submitOwnerOnboardingWizard>>;
 
-/** The test client's name, filled in so the form can go as it is. */
-export const DEFAULT_TEST_CLIENT = "Clienta de prueba";
+/** The test client's name, filled in so the form can go as it is (a catalogue key). */
+const DEFAULT_TEST_CLIENT_KEY = "onboarding.testBooking.defaultClient";
 
-export const TEST_BOOKING_EXPLAINER =
-  "Aparece en la agenda con la etiqueta «Prueba». No avisa a nadie, no cuenta en las cifras y se borra sola al día siguiente, aunque la marques como completada. Solo se queda si la cobras o la facturas.";
+/** What the test booking does, in the salon's language (also on Compartir). */
+export function TestBookingExplainer() {
+  const t = useTranslations();
+  return <>{t("onboarding.testBooking.explainer")}</>;
+}
 
 export function TestBookingForm({
   onLoaded,
@@ -42,6 +46,7 @@ export function TestBookingForm({
   onCreated?: () => void;
   showExplainer?: boolean;
 }) {
+  const t = useTranslations();
   const [data, setData] = useState<WizardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -49,7 +54,9 @@ export function TestBookingForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<SubmitResult | null>(null);
 
-  const [clientName, setClientName] = useState(DEFAULT_TEST_CLIENT);
+  // null until typed in: the default name follows the salon's language.
+  const [typedClientName, setClientName] = useState<string | null>(null);
+  const clientName = typedClientName ?? t(DEFAULT_TEST_CLIENT_KEY);
   const [apService, setApService] = useState("");
   const [apDate, setApDate] = useState("");
   const [apTime, setApTime] = useState("10:00");
@@ -65,7 +72,7 @@ export function TestBookingForm({
         onLoaded?.({ hasFirstAppointment: !!d.hasFirstAppointment });
       })
       .catch((e) => {
-        const msg = e?.response?.data?.message || e?.message || "No se pudo cargar la cita de prueba.";
+        const msg = e?.response?.data?.message || e?.message || t("onboarding.testBooking.loadFailed");
         setLoadError(typeof msg === "string" ? msg : JSON.stringify(msg));
       })
       .finally(() => setLoading(false));
@@ -79,11 +86,11 @@ export function TestBookingForm({
     setSubmitError(null);
     setResult(null);
     if (!clientName.trim() || !apService || !apDate || !apTime) {
-      setSubmitError("Rellena el nombre, el servicio, la fecha y la hora de la cita de prueba.");
+      setSubmitError(t("onboarding.testBooking.fillAll"));
       return;
     }
     if (apDate < todayIn(data.timezone)) {
-      setSubmitError("La cita de prueba tiene que ser de hoy en adelante.");
+      setSubmitError(t("onboarding.testBooking.notPast"));
       return;
     }
     setSubmitting(true);
@@ -98,7 +105,7 @@ export function TestBookingForm({
         onCreated?.();
       }
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || "No se pudo crear la cita de prueba.";
+      const msg = err?.response?.data?.message || err?.message || t("onboarding.testBooking.createFailed");
       setSubmitError(typeof msg === "string" ? msg : JSON.stringify(msg));
     } finally {
       setSubmitting(false);
@@ -109,7 +116,7 @@ export function TestBookingForm({
     return (
       <div className="flex items-center gap-2 text-sm text-slate-600">
         <Loader2 className="h-4 w-4 animate-spin text-violet-600" />
-        Cargando…
+        {t("onboarding.testBooking.loading")}
       </div>
     );
   }
@@ -118,7 +125,7 @@ export function TestBookingForm({
     return (
       <div className="flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">
         <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-        <span>{loadError ?? "No se pudo cargar la cita de prueba."}</span>
+        <span>{loadError ?? t("onboarding.testBooking.loadFailed")}</span>
       </div>
     );
   }
@@ -128,19 +135,19 @@ export function TestBookingForm({
 
   return (
     <div>
-      {showExplainer && <p className="text-sm text-slate-600 mb-3">{TEST_BOOKING_EXPLAINER}</p>}
+      {showExplainer && <p className="text-sm text-slate-600 mb-3">{t("onboarding.testBooking.explainer")}</p>}
       {!data.hasStaff || services.length === 0 ? (
         <div className="p-3 bg-slate-50 border border-slate-200 rounded text-slate-700 text-sm flex items-start gap-2">
           <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <div>
-            {!data.hasStaff
-              ? "Para crear una cita necesitas al menos un profesional activo en tu equipo. "
-              : "Para crear una cita necesitas al menos un servicio activo. "}
+            {(!data.hasStaff
+              ? t("onboarding.testBooking.needsProfessional")
+              : t("onboarding.testBooking.needsService")) + " "}
             <Link
               href={!data.hasStaff ? "/dashboard/professionals" : "/dashboard/services"}
               className="text-violet-700 underline"
             >
-              {!data.hasStaff ? "Ir a Equipo →" : "Ir a Servicios →"}
+              {!data.hasStaff ? t("onboarding.testBooking.goToTeam") : t("onboarding.testBooking.goToServices")}
             </Link>
           </div>
         </div>
@@ -148,22 +155,22 @@ export function TestBookingForm({
         <form onSubmit={createTestBooking} className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <label className="block">
-              <span className="block text-xs text-slate-600 mb-1">Cliente</span>
+              <span className="block text-xs text-slate-600 mb-1">{t("onboarding.testBooking.client")}</span>
               <input
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                placeholder="Cliente de prueba"
+                placeholder={t("onboarding.testBooking.clientPlaceholder")}
                 className="w-full px-2 py-1.5 text-sm border border-slate-300 rounded"
               />
             </label>
             <label className="block">
-              <span className="block text-xs text-slate-600 mb-1">Servicio</span>
+              <span className="block text-xs text-slate-600 mb-1">{t("onboarding.testBooking.service")}</span>
               <select
                 value={apService}
                 onChange={(e) => setApService(e.target.value)}
                 className="w-full px-2 py-1.5 text-sm border border-slate-300 rounded bg-white"
               >
-                <option value="">Elige un servicio</option>
+                <option value="">{t("onboarding.testBooking.pickService")}</option>
                 {services.map((s) => (
                   <option key={s.id} value={s.name}>
                     {s.name}
@@ -172,7 +179,7 @@ export function TestBookingForm({
               </select>
             </label>
             <label className="block">
-              <span className="block text-xs text-slate-600 mb-1">Fecha</span>
+              <span className="block text-xs text-slate-600 mb-1">{t("onboarding.testBooking.date")}</span>
               <input
                 type="date"
                 // From today on the salon's clock (the server refuses past ones too).
@@ -184,7 +191,9 @@ export function TestBookingForm({
             </label>
             <label className="block">
               {/* The server stores it as the salon's wall-clock time, not the browser's. */}
-              <span className="block text-xs text-slate-600 mb-1">Hora (del salón, {data.timezone})</span>
+              <span className="block text-xs text-slate-600 mb-1">
+                {t("onboarding.testBooking.time", { timezone: data.timezone })}
+              </span>
               <input
                 type="time"
                 value={apTime}
@@ -216,7 +225,7 @@ export function TestBookingForm({
                 {outcome.warning ?? outcome.lines.join(" ")}{" "}
                 {result?.saved?.appointment && (
                   <Link href="/dashboard/appointments" className="underline font-medium">
-                    Ver la agenda
+                    {t("onboarding.testBooking.seeCalendar")}
                   </Link>
                 )}
               </span>
@@ -229,7 +238,7 @@ export function TestBookingForm({
               className="inline-flex items-center gap-2 px-4 py-2 text-sm bg-violet-600 text-white rounded-md hover:bg-violet-700 disabled:opacity-50"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-              Crear cita de prueba
+              {t("onboarding.testBooking.create")}
             </button>
           </div>
         </form>

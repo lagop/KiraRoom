@@ -55,6 +55,9 @@ function formatDateTime(iso: string): string {
 
 export default function PaymentsPage() {
   const t = useTranslations();
+  // useTranslations() gives a new t on every render: the load below reads it from here.
+  const tRef = useRef(t);
+  tRef.current = t;
   const { toast } = useToast();
 
   // Read after mount (the server has no token): until then nobody counts as
@@ -116,7 +119,7 @@ export default function PaymentsPage() {
       setSummary(null);
       setTotalPages(1);
       setTotalPayments(0);
-      setLoadError(error instanceof Error ? error.message : "No se han podido cargar los pagos.");
+      setLoadError(error instanceof Error ? error.message : tRef.current("payments.list.loadError"));
     } finally {
       setLoading(false);
     }
@@ -156,7 +159,7 @@ export default function PaymentsPage() {
       URL.revokeObjectURL(url);
     } catch (error) {
       toast({
-        title: "No se ha podido exportar",
+        title: t("payments.list.exportError"),
         description: error instanceof Error ? error.message : undefined,
         variant: "destructive",
       });
@@ -202,7 +205,7 @@ export default function PaymentsPage() {
               disabled={exporting}
               className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
             >
-              {exporting ? "Exportando…" : "Exportar CSV"}
+              {exporting ? t("payments.list.exporting") : t("payments.list.exportCsv")}
             </button>
           )}
           {activeTab === "all" && (
@@ -211,7 +214,7 @@ export default function PaymentsPage() {
               disabled={loading}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
             >
-              {loading ? "Cargando…" : "Actualizar"}
+              {loading ? t("payments.list.loading") : t("payments.list.refresh")}
             </button>
           )}
         </div>
@@ -224,7 +227,7 @@ export default function PaymentsPage() {
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.total_revenue")}</div>
               <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalRevenue)}</div>
-              <div className="mt-1 text-xs text-gray-500">Cobrado, descontadas las devoluciones</div>
+              <div className="mt-1 text-xs text-gray-500">{t("payments.list.revenueHint")}</div>
             </div>
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.total_transactions")}</div>
@@ -279,7 +282,7 @@ export default function PaymentsPage() {
         {manager && (
           // KiraRoom's own plan is managed in Suscripción, not here.
           <Link href="/dashboard/billing" className="pb-3 text-sm text-blue-600 hover:underline">
-            Tu suscripción a KiraRoom →
+            {t("payments.list.subscriptionLink")}
           </Link>
         )}
       </div>
@@ -370,8 +373,8 @@ export default function PaymentsPage() {
                 <thead className="bg-gray-50">
                   <tr>
                     {header(t("payments.date"), "createdAt")}
-                    {header("Clienta")}
-                    {header("Concepto")}
+                    {header(t("payments.list.client"))}
+                    {header(t("payments.list.concept"))}
                     {header(t("payments.amount"), "amount")}
                     {header(t("payments.method"), "method")}
                     {header(t("payments.status"), "status")}
@@ -382,7 +385,7 @@ export default function PaymentsPage() {
                   {loading ? (
                     <tr>
                       <td colSpan={columns} className="px-4 py-8 text-center text-gray-500">
-                        Cargando…
+                        {t("payments.list.loading")}
                       </td>
                     </tr>
                   ) : payments.length === 0 ? (
@@ -427,7 +430,9 @@ export default function PaymentsPage() {
                           <td className="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">
                             {formatEuros(payment.amount)}
                             {refunded > 0 && (
-                              <div className="text-xs font-normal text-gray-500">−{formatEuros(refunded)} devuelto</div>
+                              <div className="text-xs font-normal text-gray-500">
+                                {t("payments.list.refundedAmount", { amount: formatEuros(refunded) })}
+                              </div>
                             )}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-600">
@@ -437,7 +442,7 @@ export default function PaymentsPage() {
                             <span
                               className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${statusColor(payment.status, partly)}`}
                             >
-                              {partly ? "Pagado · devuelto en parte" : statusLabel(payment.status)}
+                              {partly ? t("payments.list.partlyRefunded") : statusLabel(payment.status)}
                             </span>
                           </td>
                           {manager && (
@@ -447,7 +452,7 @@ export default function PaymentsPage() {
                                   onClick={() => setRefunding(payment)}
                                   className="text-sm text-red-600 hover:text-red-800"
                                 >
-                                  Reembolsar
+                                  {t("payments.list.refund")}
                                 </button>
                               )}
                             </td>
@@ -631,11 +636,11 @@ function WalletPanel({ manager }: { manager: boolean }) {
     if (!selected || !movement) return;
     const cents = parseEurosToCents(amount);
     if (cents === null) {
-      setMovementError("Escribe un importe en euros mayor que 0, por ejemplo 20 o 12,50.");
+      setMovementError(t("payments.wallet.amountInvalid"));
       return;
     }
     if (movement === "withdraw" && cents > (wallet?.balance ?? 0)) {
-      setMovementError(`El saldo es ${formatEuros(wallet?.balance ?? 0)}: no se puede retirar más.`);
+      setMovementError(t("payments.wallet.overBalance", { balance: formatEuros(wallet?.balance ?? 0) }));
       return;
     }
     const tenderIssue = topUpProblem(topUpMethod, drawerOpen, movement);
@@ -652,11 +657,17 @@ function WalletPanel({ manager }: { manager: boolean }) {
         await apiClient.withdrawFromWallet(selected.id, cents, topUpMethod!, note.trim() || undefined);
       }
       toast({
-        title: movement === "deposit" ? "Ingreso registrado" : "Retirada registrada",
+        title: movement === "deposit" ? t("payments.wallet.depositDone") : t("payments.wallet.withdrawDone"),
         description:
           movement === "deposit"
-            ? `${formatEuros(cents)} ingresados en la cartera (${methodLabel(topUpMethod!).toLowerCase()}).`
-            : `${formatEuros(cents)} retirados de la cartera (${methodLabel(topUpMethod!).toLowerCase()}).`,
+            ? t("payments.wallet.depositDoneText", {
+                amount: formatEuros(cents),
+                method: methodLabel(topUpMethod!).toLowerCase(),
+              })
+            : t("payments.wallet.withdrawDoneText", {
+                amount: formatEuros(cents),
+                method: methodLabel(topUpMethod!).toLowerCase(),
+              }),
       });
       setMovement(null);
       await loadWallet(selected);
@@ -666,7 +677,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
           ? error.message
           : movement === "deposit"
             ? t("payments.deposit_failed")
-            : "No se pudo registrar la retirada.",
+            : t("payments.wallet.withdrawFailed"),
       );
     } finally {
       setSaving(false);
@@ -685,15 +696,15 @@ function WalletPanel({ manager }: { manager: boolean }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por nombre, email o teléfono"
+            placeholder={t("payments.wallet.searchPlaceholder")}
             className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-label="Buscar clienta"
+            aria-label={t("payments.wallet.searchLabel")}
           />
           <div className="max-h-96 space-y-2 overflow-y-auto">
             {searching && clients.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">Buscando…</p>
+              <p className="py-4 text-center text-sm text-gray-500">{t("payments.wallet.searching")}</p>
             ) : clients.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">Ninguna clienta coincide con la búsqueda.</p>
+              <p className="py-4 text-center text-sm text-gray-500">{t("payments.wallet.noMatch")}</p>
             ) : (
               clients.map((client) => (
                 <button
@@ -721,7 +732,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
           {!selected ? (
             <p className="py-8 text-center text-gray-500">{t("payments.select_client_to_view_wallet")}</p>
           ) : walletLoading ? (
-            <p className="py-8 text-center text-gray-500">Cargando…</p>
+            <p className="py-8 text-center text-gray-500">{t("payments.wallet.loading")}</p>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between rounded-lg bg-gray-50 p-4">
@@ -768,12 +779,12 @@ function WalletPanel({ manager }: { manager: boolean }) {
 
               {wallet?.transactions && wallet.transactions.length > 0 && (
                 <div className="border-t pt-4">
-                  <h4 className="mb-2 font-medium">Últimos movimientos</h4>
+                  <h4 className="mb-2 font-medium">{t("payments.wallet.recentMovements")}</h4>
                   <ul className="space-y-1 text-sm">
                     {wallet.transactions.slice(0, 10).map((tx) => (
                       <li key={tx.id} className="flex justify-between gap-2">
                         <span className="truncate text-gray-600">
-                          {new Date(tx.createdAt).toLocaleDateString("es-ES")} · {tx.description || (tx.type === "credit" ? "Ingreso" : "Cobro")}
+                          {new Date(tx.createdAt).toLocaleDateString("es-ES")} · {tx.description || (tx.type === "credit" ? t("payments.wallet.credit") : t("payments.wallet.debit"))}
                           {tx.method && !/^(Recarga|Retirada)/.test(tx.description ?? "") ? ` · ${methodLabel(tx.method)}` : ""}
                         </span>
                         <span className={tx.type === "credit" ? "text-green-700" : "text-red-700"}>
@@ -792,11 +803,14 @@ function WalletPanel({ manager }: { manager: boolean }) {
 
       <ConfirmDialog
         open={!!movement}
-        title={movement === "withdraw" ? "Retirar de la cartera" : "Ingresar en la cartera"}
+        title={movement === "withdraw" ? t("payments.wallet.withdrawTitle") : t("payments.wallet.depositTitle")}
         description={
           <div className="space-y-3">
             <p>
-              {selected ? `${selected.firstName} ${selected.lastName}`.trim() : ""} · saldo {formatEuros(balance)}
+              {t("payments.wallet.balanceLine", {
+                client: selected ? `${selected.firstName} ${selected.lastName}`.trim() : "",
+                balance: formatEuros(balance),
+              })}
             </p>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-gray-700">
@@ -848,7 +862,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
               </fieldset>
             )}
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-gray-700">Nota (opcional)</span>
+              <span className="mb-1 block text-xs font-medium text-gray-700">{t("payments.wallet.note")}</span>
               <input
                 type="text"
                 value={note}
@@ -864,8 +878,8 @@ function WalletPanel({ manager }: { manager: boolean }) {
             )}
           </div>
         }
-        confirmLabel={movement === "withdraw" ? "Retirar" : "Ingresar"}
-        cancelLabel="Cancelar"
+        confirmLabel={movement === "withdraw" ? t("payments.wallet.withdraw") : t("payments.wallet.deposit")}
+        cancelLabel={t("payments.wallet.cancel")}
         destructive={movement === "withdraw"}
         loading={saving}
         onCancel={() => setMovement(null)}

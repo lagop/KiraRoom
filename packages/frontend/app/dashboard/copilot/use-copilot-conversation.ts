@@ -20,6 +20,7 @@ import apiClient, {
   SendAssistantMessageDto,
 } from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
+import { useTranslations } from "@/lib/use-translation";
 import type { PageContext } from "@kira/shared";
 
 export interface ChatState {
@@ -40,6 +41,11 @@ const POLL_TIMEOUT_MS = 60_000;
 export function useCopilotConversation(pageContext?: PageContext | null) {
   const pageContextRef = useRef(pageContext);
   pageContextRef.current = pageContext;
+  // useTranslations() gives a new t on every render: the callbacks below
+  // read it from here so they do not change (and refetch) with it.
+  const t = useTranslations();
+  const tRef = useRef(t);
+  tRef.current = t;
   const user = getCurrentUser();
   const tenantId: string = user?.tenantId ?? '';
   const [state, setState] = useState<ChatState>({
@@ -75,7 +81,7 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
         stopPolling();
         setState((s) => ({
           ...s,
-          error: (err as Error)?.message ?? "Error",
+          error: (err as Error)?.message ?? tRef.current("common.error"),
           loading: false,
         }));
       }
@@ -147,7 +153,7 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
     } catch (err) {
       setState((s) => ({
         ...s,
-        error: (err as Error)?.message ?? "Error",
+        error: (err as Error)?.message ?? tRef.current("common.error"),
         loading: false,
       }));
     }
@@ -168,11 +174,11 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
       const trimmed = content.trim();
       if (!trimmed) return;
       if (costCapReached) {
-        setState((s) => ({ ...s, error: "Has alcanzado el límite mensual del copiloto." }));
+        setState((s) => ({ ...s, error: tRef.current("copilot.monthlyLimit") }));
         return;
       }
       if (!state.conversation) {
-        setState((s) => ({ ...s, error: "La conversación aún no está lista. Inténtalo en un momento." }));
+        setState((s) => ({ ...s, error: tRef.current("copilot.not_ready") }));
         return;
       }
       setState((s) => ({ ...s, sending: true, error: null }));
@@ -267,7 +273,7 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
         error: null,
       });
     } catch (err) {
-      setState((s) => ({ ...s, error: (err as Error)?.message ?? "Error" }));
+      setState((s) => ({ ...s, error: (err as Error)?.message ?? tRef.current("common.error") }));
     }
   }, [stopPolling]);
 

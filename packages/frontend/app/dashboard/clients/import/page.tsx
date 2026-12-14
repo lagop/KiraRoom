@@ -6,14 +6,15 @@ import { Download, Upload, Check, AlertTriangle, FileText } from "lucide-react";
 import apiClient, { ImportPreviewRow, ImportPreviewResult, ImportCommitResult, ImportRowError, ImportUpload } from "@/lib/api";
 import { errorReasons, errorRowsCsv } from "@/lib/import-errors";
 import { useToast } from "@/components/ui/use-toast";
+import { useTranslations } from "@/lib/use-translation";
 
 type Step = "download" | "upload" | "preview" | "done";
 type Kind = "clients" | "services" | "appointments";
 
-const KINDS: Array<{ kind: Kind; label: string; param: string }> = [
-  { kind: "clients", label: "Clientes", param: "clientes" },
-  { kind: "services", label: "Servicios", param: "servicios" },
-  { kind: "appointments", label: "Citas", param: "citas" },
+const KINDS: Array<{ kind: Kind; labelKey: string; param: string }> = [
+  { kind: "clients", labelKey: "clients.import.kinds.clients", param: "clientes" },
+  { kind: "services", labelKey: "clients.import.kinds.services", param: "servicios" },
+  { kind: "appointments", labelKey: "clients.import.kinds.appointments", param: "citas" },
 ];
 
 /** dd/mm/yyyy, `days` from today: the example appointments must be in the future. */
@@ -55,25 +56,25 @@ const TEMPLATES: Record<Kind, { filename: string; csv: string }> = {
   },
 };
 
-const COPY: Record<Kind, { title: string; intro: string; columns: string }> = {
+/** Each kind's sentences in the catalogue (clients.import.<kind>.*). */
+const COPY: Record<Kind, { titleKey: string; introKey: string; columnsKey: string; exportHintKey: string }> = {
   clients: {
-    title: "Importar clientes",
-    intro:
-      "Sube la exportación de tu programa anterior (Booksy, Treatwell, Fresha…) o un Excel (.xlsx). Reconocemos columnas como Nombre, Apellidos, Teléfono o Móvil, Email y Fecha de nacimiento. No se duplican las clientas que ya tienes: comparamos el email y el teléfono.",
-    columns: "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Hace falta un teléfono o un email.",
+    titleKey: "clients.import.clients.title",
+    introKey: "clients.import.clients.intro",
+    columnsKey: "clients.import.clients.columns",
+    exportHintKey: "clients.import.clients.exportHint",
   },
   services: {
-    title: "Importar servicios",
-    intro:
-      "Sube tu lista de servicios como CSV o Excel (.xlsx). Si un servicio ya existe con el mismo nombre, actualizamos su duración y su precio.",
-    columns: "Servicio, Duración (\"45 min\", \"1 h\", \"1:30\"), Precio (\"25\" o \"25,50 €\"), Categoría y Descripción (opcionales).",
+    titleKey: "clients.import.services.title",
+    introKey: "clients.import.services.intro",
+    columnsKey: "clients.import.services.columns",
+    exportHintKey: "clients.import.services.exportHint",
   },
   appointments: {
-    title: "Importar citas futuras",
-    intro:
-      "Trae la agenda pendiente de tu programa anterior para no tener que apuntarla otra vez. Solo se importan las citas que aún no han pasado. Cada una se une a tus servicios y profesionales por el nombre, y a la clienta por teléfono, email o nombre (si no existe, se crea). No se envía ninguna confirmación a las clientas.",
-    columns:
-      "Fecha (o Fecha y hora), Hora, Cliente (o Nombre y Apellidos), Teléfono, Email, Servicio, Profesional, y opcionales Duración, Precio, Notas y Estado (las canceladas se omiten). Importa antes tus servicios para que los nombres coincidan.",
+    titleKey: "clients.import.appointments.title",
+    introKey: "clients.import.appointments.intro",
+    columnsKey: "clients.import.appointments.columns",
+    exportHintKey: "clients.import.appointments.exportHint",
   },
 };
 
@@ -105,6 +106,7 @@ async function readBase64(file: File): Promise<string> {
 }
 
 function ImportPageContent() {
+  const t = useTranslations();
   const { toast } = useToast();
   const params = useSearchParams();
   const [kind, setKind] = useState<Kind>(KINDS.find((k) => k.param === params?.get("tipo"))?.kind ?? "clients");
@@ -141,24 +143,24 @@ function ImportPageContent() {
     if (/\.(xls|ods|numbers)$/i.test(f.name)) {
       // Read as text these would be garbage: say what to do instead.
       toast({
-        title: "Formato no admitido",
-        description: "Abre el archivo y guárdalo como Excel (.xlsx) o como CSV.",
+        title: t("clients.import.unsupportedFormat"),
+        description: t("clients.import.unsupportedFormatHint"),
         variant: "destructive",
       });
       return;
     }
     if (isXlsx(f) && f.size > MAX_XLSX_BYTES) {
       toast({
-        title: "El archivo es demasiado grande",
-        description: "Divídelo en varios Excel o guárdalo como CSV.",
+        title: t("clients.import.fileTooBig"),
+        description: t("clients.import.xlsxTooBigHint"),
         variant: "destructive",
       });
       return;
     }
     if (!isXlsx(f) && f.size > MAX_CSV_BYTES) {
       toast({
-        title: "El archivo es demasiado grande",
-        description: "Divídelo en varios CSV de menos de 4,5 MB y súbelos uno a uno.",
+        title: t("clients.import.fileTooBig"),
+        description: t("clients.import.csvTooBigHint"),
         variant: "destructive",
       });
       return;
@@ -181,7 +183,7 @@ function ImportPageContent() {
       );
       setStep("preview");
     } catch (err: any) {
-      toast({ title: "No se pudo leer el archivo", description: err?.message, variant: "destructive" });
+      toast({ title: t("clients.import.readFailed"), description: err?.message, variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -200,9 +202,9 @@ function ImportPageContent() {
             : await apiClient.commitImportAppointments(upload, name, sendReminders),
       );
       setStep("done");
-      toast({ title: "Importación completada" });
+      toast({ title: t("clients.import.importDone") });
     } catch (err: any) {
-      toast({ title: "Error al importar", description: err?.message, variant: "destructive" });
+      toast({ title: t("clients.import.importFailed"), description: err?.message, variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -213,12 +215,12 @@ function ImportPageContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 truncate">{COPY[kind].title}</h1>
-        <p className="text-gray-500 mt-1">{COPY[kind].intro}</p>
+        <h1 className="text-2xl font-bold text-gray-900 truncate">{t(COPY[kind].titleKey)}</h1>
+        <p className="text-gray-500 mt-1">{t(COPY[kind].introKey)}</p>
       </div>
 
       <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1 text-sm" role="tablist">
-        {KINDS.map(({ kind: k, label }) => (
+        {KINDS.map(({ kind: k, labelKey }) => (
           <button
             key={k}
             role="tab"
@@ -226,7 +228,7 @@ function ImportPageContent() {
             onClick={() => reset(k)}
             className={`px-3 py-1.5 rounded-md ${kind === k ? "bg-purple-600 text-white" : "text-gray-600 hover:bg-gray-50"}`}
           >
-            {label}
+            {t(labelKey)}
           </button>
         ))}
       </div>
@@ -236,14 +238,10 @@ function ImportPageContent() {
       {step === "download" && (
         <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-3">
           <h2 className="font-semibold flex items-center gap-2">
-            <FileText className="w-4 h-4 text-purple-600" /> 1. Prepara el archivo
+            <FileText className="w-4 h-4 text-purple-600" /> {t("clients.import.stepPrepare")}
           </h2>
-          <p className="text-sm text-gray-500">Columnas que reconocemos: {COPY[kind].columns}</p>
-          <p className="text-sm text-gray-500">
-            Si vienes de otro programa, exporta tus{" "}
-            {kind === "clients" ? "clientas" : kind === "services" ? "servicios" : "citas pendientes (la agenda)"} a CSV o
-            Excel (.xlsx) y súbelo tal cual (del Excel leemos la primera hoja). Si empiezas de cero, usa la plantilla.
-          </p>
+          <p className="text-sm text-gray-500">{t("clients.import.columnsLabel", { columns: t(COPY[kind].columnsKey) })}</p>
+          <p className="text-sm text-gray-500">{t(COPY[kind].exportHintKey)}</p>
           {kind === "appointments" && (
             <label className="flex items-start gap-2 text-sm text-gray-700">
               <input
@@ -253,9 +251,9 @@ function ImportPageContent() {
                 onChange={(e) => setSendReminders(e.target.checked)}
               />
               <span>
-                Enviar los recordatorios de estas citas desde KiraRoom
+                {t("clients.import.sendReminders")}
                 <span className="block text-xs text-gray-500">
-                  Desmárcalo si tu programa anterior todavía los envía, para que las clientas no reciban dos.
+                  {t("clients.import.sendRemindersHint")}
                 </span>
               </span>
             </label>
@@ -264,11 +262,11 @@ function ImportPageContent() {
             onClick={downloadTemplate}
             className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 inline-flex items-center gap-2"
           >
-            <Download className="w-4 h-4" /> Descargar plantilla
+            <Download className="w-4 h-4" /> {t("clients.import.downloadTemplate")}
           </button>
           <div className="flex flex-wrap items-center justify-end gap-3 pt-3">
             <button onClick={() => setStep("upload")} className="text-purple-600 hover:underline">
-              Siguiente →
+              {t("clients.import.next")}
             </button>
           </div>
         </div>
@@ -277,14 +275,14 @@ function ImportPageContent() {
       {step === "upload" && (
         <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-3">
           <h2 className="font-semibold flex items-center gap-2">
-            <Upload className="w-4 h-4 text-purple-600" /> 2. Sube el archivo
+            <Upload className="w-4 h-4 text-purple-600" /> {t("clients.import.stepUpload")}
           </h2>
           <label className="block border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-purple-400">
             <input
               type="file"
               accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className="sr-only"
-              aria-label="Archivo CSV o Excel"
+              aria-label={t("clients.import.fileInputLabel")}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) handleFile(f);
@@ -297,19 +295,19 @@ function ImportPageContent() {
                 <div className="text-xs text-gray-500">{(file.size / 1024).toFixed(1)} KB</div>
               </div>
             ) : (
-              <div className="text-gray-500">Haz clic para elegir el archivo CSV o Excel (.xlsx)</div>
+              <div className="text-gray-500">{t("clients.import.pickFile")}</div>
             )}
           </label>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button onClick={() => setStep("download")} className="text-gray-500">
-              ← Atrás
+              {t("clients.import.back")}
             </button>
             <button
               onClick={runDryRun}
               disabled={!upload || busy}
               className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 disabled:opacity-50"
             >
-              {busy ? "Leyendo…" : "Previsualizar"}
+              {busy ? t("clients.import.reading") : t("clients.import.previewButton")}
             </button>
           </div>
         </div>
@@ -317,35 +315,35 @@ function ImportPageContent() {
 
       {step === "preview" && preview && (
         <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
-          <h2 className="font-semibold">3. Revisa antes de importar</h2>
+          <h2 className="font-semibold">{t("clients.import.stepReview")}</h2>
           {kind === "appointments" ? (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-              <Stat label="Filas" value={preview.stats.totalRows} />
-              <Stat label="Citas nuevas" value={preview.stats.okCount} color="green" />
-              <Stat label="Ya en tu agenda" value={preview.stats.duplicateCount} color="yellow" />
-              <Stat label="Pasadas o canceladas" value={preview.stats.skipCount ?? 0} />
-              <Stat label="Con errores" value={preview.stats.invalidCount} color="red" />
+              <Stat label={t("clients.import.statRows")} value={preview.stats.totalRows} />
+              <Stat label={t("clients.import.statNewAppointments")} value={preview.stats.okCount} color="green" />
+              <Stat label={t("clients.import.statAlreadyInCalendar")} value={preview.stats.duplicateCount} color="yellow" />
+              <Stat label={t("clients.import.statPastOrCancelled")} value={preview.stats.skipCount ?? 0} />
+              <Stat label={t("clients.import.statWithErrors")} value={preview.stats.invalidCount} color="red" />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-              <Stat label="Filas" value={preview.stats.totalRows} />
-              <Stat label="Nuevos" value={preview.stats.okCount} color="green" />
-              <Stat label="A actualizar" value={preview.stats.updateCount ?? 0} color="green" />
-              <Stat label="Ya existen o repetidos" value={preview.stats.duplicateCount} color="yellow" />
-              <Stat label="Con errores" value={preview.stats.invalidCount} color="red" />
+              <Stat label={t("clients.import.statRows")} value={preview.stats.totalRows} />
+              <Stat label={t("clients.import.statNew")} value={preview.stats.okCount} color="green" />
+              <Stat label={t("clients.import.statToUpdate")} value={preview.stats.updateCount ?? 0} color="green" />
+              <Stat label={t("clients.import.statExistingOrRepeated")} value={preview.stats.duplicateCount} color="yellow" />
+              <Stat label={t("clients.import.statWithErrors")} value={preview.stats.invalidCount} color="red" />
             </div>
           )}
           {kind === "appointments" && (
             <p className="text-sm text-gray-600">
               {preview.newClients === 1
-                ? "Se creará 1 clienta nueva (no estaba en KiraRoom). "
+                ? t("clients.import.newClientsOne") + " "
                 : preview.newClients
-                  ? `Se crearán ${preview.newClients} clientas nuevas (no estaban en KiraRoom). `
+                  ? t("clients.import.newClientsMany", { count: preview.newClients }) + " "
                   : ""}
-              No se enviará ninguna confirmación.{" "}
+              {t("clients.import.noConfirmation")}{" "}
               {sendReminders
-                ? "Los recordatorios saldrán como en cualquier cita."
-                : "No se enviarán recordatorios de estas citas."}
+                ? t("clients.import.remindersOn")
+                : t("clients.import.remindersOff")}
             </p>
           )}
           {(preview.warnings ?? []).map((w) => (
@@ -355,34 +353,34 @@ function ImportPageContent() {
             </div>
           ))}
           {preview.stats.totalRows > preview.preview.length && (
-            <p className="text-xs text-gray-500">Se muestran las primeras {preview.preview.length} filas.</p>
+            <p className="text-xs text-gray-500">{t("clients.import.showingFirst", { count: preview.preview.length })}</p>
           )}
           <div className="overflow-x-auto border rounded">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="whitespace-nowrap px-2 py-1 text-left">Fila</th>
+                  <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colRow")}</th>
                   {kind === "appointments" ? (
                     <>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Fecha y hora</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Cliente</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Servicio</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Profesional</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colDateTime")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colClient")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colService")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colProfessional")}</th>
                     </>
                   ) : kind === "clients" ? (
                     <>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Nombre</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Teléfono</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Email</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colName")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colPhone")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colEmail")}</th>
                     </>
                   ) : (
                     <>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Servicio</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Duración</th>
-                      <th className="whitespace-nowrap px-2 py-1 text-left">Precio</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colService")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colDuration")}</th>
+                      <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colPrice")}</th>
                     </>
                   )}
-                  <th className="whitespace-nowrap px-2 py-1 text-left">Estado</th>
+                  <th className="whitespace-nowrap px-2 py-1 text-left">{t("clients.import.colStatus")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -412,7 +410,7 @@ function ImportPageContent() {
                     ) : (
                       <>
                         <td className="px-2 py-1">{row.data.name}</td>
-                        <td className="px-2 py-1">{row.data.duration ? `${row.data.duration} min` : "—"}</td>
+                        <td className="px-2 py-1">{row.data.duration ? t("clients.import.minutes", { minutes: row.data.duration }) : "—"}</td>
                         <td className="px-2 py-1">{row.data.price !== undefined ? `${row.data.price} €` : "—"}</td>
                       </>
                     )}
@@ -433,14 +431,14 @@ function ImportPageContent() {
           <ErrorList errors={preview.errors ?? []} filename={file?.name} />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button onClick={() => setStep("upload")} className="text-gray-500">
-              ← Atrás
+              {t("clients.import.back")}
             </button>
             <button
               onClick={runCommit}
               disabled={busy || importable === 0}
               className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50"
             >
-              {busy ? "Importando…" : `Importar ${importable}`}
+              {busy ? t("clients.import.importing") : t("clients.import.importCount", { count: importable })}
             </button>
           </div>
         </div>
@@ -449,37 +447,39 @@ function ImportPageContent() {
       {step === "done" && commit && (
         <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-3 text-center">
           <Check className="w-12 h-12 text-green-600 mx-auto" />
-          <h2 className="text-xl font-semibold">Importación completada</h2>
+          <h2 className="text-xl font-semibold">{t("clients.import.importDone")}</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 max-w-xl mx-auto">
-            <Stat label="Filas" value={commit.totalRows} />
-            <Stat label="Creados" value={commit.createdRows ?? commit.successRows} color="green" />
-            <Stat label="Actualizados" value={commit.updatedRows ?? 0} color="green" />
-            <Stat label="Saltados" value={commit.skippedRows} color="yellow" />
+            <Stat label={t("clients.import.statRows")} value={commit.totalRows} />
+            <Stat label={t("clients.import.statCreated")} value={commit.createdRows ?? commit.successRows} color="green" />
+            <Stat label={t("clients.import.statUpdated")} value={commit.updatedRows ?? 0} color="green" />
+            <Stat label={t("clients.import.statSkipped")} value={commit.skippedRows} color="yellow" />
           </div>
           {kind === "appointments" && (
             <p className="text-sm text-gray-600">
-              Ya están en tu agenda.
+              {t("clients.import.alreadyInCalendar")}
               {commit.newClients === 1
-                ? " Se ha creado 1 clienta nueva."
+                ? " " + t("clients.import.createdClientsOne")
                 : commit.newClients
-                  ? ` Se han creado ${commit.newClients} clientas nuevas.`
+                  ? " " + t("clients.import.createdClientsMany", { count: commit.newClients })
                   : ""}{" "}
               <a href="/dashboard/appointments" className="text-purple-600 hover:underline">
-                Ver la agenda
+                {t("clients.import.seeCalendar")}
               </a>
             </p>
           )}
           {kind === "clients" && !!commit.marketingRefusals && (
             <p className="text-sm text-gray-600">
               {commit.marketingRefusals === 1
-                ? "1 clienta no acepta publicidad: queda guardado en su ficha y no recibirá campañas."
-                : `${commit.marketingRefusals} clientas no aceptan publicidad: queda guardado en su ficha y no recibirán campañas.`}
+                ? t("clients.import.marketingRefusalsOne")
+                : t("clients.import.marketingRefusalsMany", { count: commit.marketingRefusals })}
             </p>
           )}
           {commit.errorRows > 0 && (
             <div className="bg-red-50 border border-red-200 rounded p-3 text-sm text-red-700 flex items-start gap-2 justify-center">
               <AlertTriangle className="w-4 h-4" />
-              {commit.errorRows === 1 ? "1 fila con errores no se importó." : `${commit.errorRows} filas con errores no se importaron.`}
+              {commit.errorRows === 1
+                ? t("clients.import.errorRowsOne")
+                : t("clients.import.errorRowsMany", { count: commit.errorRows })}
             </div>
           )}
           {commit.errors && commit.errors.length > 0 && (
@@ -488,7 +488,7 @@ function ImportPageContent() {
             </div>
           )}
           <button onClick={() => reset(kind)} className="text-purple-600 hover:underline text-sm">
-            Importar otro archivo
+            {t("clients.import.importAnother")}
           </button>
         </div>
       )}
@@ -501,6 +501,7 @@ function ImportPageContent() {
  * shows the first 50 rows), and the CSV to fix them and upload again.
  */
 function ErrorList({ errors, filename }: { errors: ImportRowError[]; filename?: string }) {
+  const t = useTranslations();
   if (errors.length === 0) return null;
   function download() {
     const base = (filename ?? "importacion").replace(/\.[^.]+$/, "");
@@ -515,22 +516,24 @@ function ErrorList({ errors, filename }: { errors: ImportRowError[]; filename?: 
     <div className="border border-red-200 rounded-lg">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-red-50 px-3 py-2">
         <span className="text-sm font-medium text-red-800">
-          {errors.length === 1 ? "1 fila no se importará" : `${errors.length} filas no se importarán`}
+          {errors.length === 1
+            ? t("clients.import.skippedRowsOne")
+            : t("clients.import.skippedRowsMany", { count: errors.length })}
         </span>
         <button
           type="button"
           onClick={download}
           className="inline-flex items-center gap-1 text-sm text-purple-700 hover:underline"
         >
-          <Download className="w-4 h-4" /> Descargar filas con errores (CSV)
+          <Download className="w-4 h-4" /> {t("clients.import.downloadErrorRows")}
         </button>
       </div>
       <div className="max-h-72 overflow-y-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 sticky top-0">
             <tr>
-              <th className="px-2 py-1 text-left whitespace-nowrap">Fila</th>
-              <th className="px-2 py-1 text-left">Motivo</th>
+              <th className="px-2 py-1 text-left whitespace-nowrap">{t("clients.import.colRow")}</th>
+              <th className="px-2 py-1 text-left">{t("clients.import.colReason")}</th>
             </tr>
           </thead>
           <tbody>
@@ -548,23 +551,29 @@ function ErrorList({ errors, filename }: { errors: ImportRowError[]; filename?: 
 }
 
 function StatusBadge({ status, kind }: { status: ImportPreviewRow["status"]; kind: Kind }) {
+  const t = useTranslations();
   const map = {
-    ok: [kind === "appointments" ? "Nueva" : "Nuevo", "bg-green-100 text-green-700"],
-    update: ["Se actualiza", "bg-green-100 text-green-700"],
-    duplicate: [kind === "appointments" ? "Ya en la agenda" : "Ya existe", "bg-yellow-100 text-yellow-700"],
-    invalid: ["Error", "bg-red-100 text-red-700"],
-    skip: ["Se omite", "bg-gray-100 text-gray-600"],
+    ok: [kind === "appointments" ? "clients.import.badgeNewAppointment" : "clients.import.badgeNew", "bg-green-100 text-green-700"],
+    update: ["clients.import.badgeUpdate", "bg-green-100 text-green-700"],
+    duplicate: [
+      kind === "appointments" ? "clients.import.badgeAlreadyInCalendar" : "clients.import.badgeExists",
+      "bg-yellow-100 text-yellow-700",
+    ],
+    invalid: ["common.error", "bg-red-100 text-red-700"],
+    skip: ["clients.import.badgeSkip", "bg-gray-100 text-gray-600"],
   } as const;
-  const [label, cls] = map[status] ?? [status, "bg-gray-100"];
+  const [labelKey, cls] = map[status] ?? [null, "bg-gray-100"];
+  const label = labelKey ? t(labelKey) : status;
   return <span className={`text-xs px-2 py-0.5 rounded ${cls}`}>{label}</span>;
 }
 
 function Stepper({ step }: { step: Step }) {
-  const items: Array<{ key: Step; label: string }> = [
-    { key: "download", label: "Archivo" },
-    { key: "upload", label: "Subir" },
-    { key: "preview", label: "Revisar" },
-    { key: "done", label: "Listo" },
+  const t = useTranslations();
+  const items: Array<{ key: Step; labelKey: string }> = [
+    { key: "download", labelKey: "clients.import.stepperFile" },
+    { key: "upload", labelKey: "clients.import.stepperUpload" },
+    { key: "preview", labelKey: "clients.import.stepperReview" },
+    { key: "done", labelKey: "clients.import.stepperDone" },
   ];
   const currentIdx = items.findIndex((i) => i.key === step);
   return (
@@ -578,7 +587,7 @@ function Stepper({ step }: { step: Step }) {
           >
             {i + 1}
           </span>
-          {it.label}
+          {t(it.labelKey)}
         </li>
       ))}
     </ol>

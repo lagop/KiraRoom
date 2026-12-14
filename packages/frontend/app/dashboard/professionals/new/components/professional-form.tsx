@@ -86,7 +86,7 @@ export function ProfessionalForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (hasProblems(schedule)) {
-      setScheduleError('Revisa el horario: hay tramos que no se pueden guardar.');
+      setScheduleError(t('professionals.scheduleProblems'));
       return;
     }
     setScheduleError(null);
@@ -114,7 +114,7 @@ export function ProfessionalForm() {
     } catch (error) {
       console.error('Error creating professional:', error);
       toast({
-        title: 'No se ha podido crear el profesional. Inténtalo de nuevo.',
+        title: t('professionals.newForm.createError'),
         description: error instanceof Error ? error.message : undefined,
         variant: 'destructive',
       });
@@ -279,7 +279,7 @@ export function ProfessionalForm() {
         </div>
 
         <div className="space-y-2 sm:col-span-2">
-          <Label>Horario semanal</Label>
+          <Label>{t('professionals.weeklySchedule')}</Label>
           <WeeklyScheduleEditor
             value={schedule}
             onChange={(next) => {

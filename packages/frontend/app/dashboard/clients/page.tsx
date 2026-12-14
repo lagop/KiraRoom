@@ -167,8 +167,8 @@ function ClientsPageContent() {
       reload();
       if (addRefusesMarketing && !(await recordNewClientRefusal(newClient?.id))) {
         toast({
-          title: "Clienta creada, pero no se pudo anotar que no quiere promociones",
-          description: "Anótalo desde su ficha, en Promociones.",
+          title: t("clients.marketingRefusalFailed"),
+          description: t("clients.marketingRefusalFailedHint"),
           variant: "destructive",
         });
       }
@@ -786,11 +786,11 @@ function ClientFormFields({
             onChange={onChange}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
-            <option value="nif">NIF</option>
-            <option value="cif">CIF</option>
-            <option value="nie">NIE</option>
-            <option value="passport">Pasaporte</option>
-            <option value="other">Otro</option>
+            <option value="nif">{t("clients.taxIdTypes.nif")}</option>
+            <option value="cif">{t("clients.taxIdTypes.cif")}</option>
+            <option value="nie">{t("clients.taxIdTypes.nie")}</option>
+            <option value="passport">{t("clients.taxIdTypes.passport")}</option>
+            <option value="other">{t("clients.taxIdTypes.other")}</option>
           </select>
           <input
             type="text"

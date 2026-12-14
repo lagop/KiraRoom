@@ -15,6 +15,7 @@
 
 import { useState } from "react";
 import apiClient, { ApiError } from "@/lib/api";
+import { useTranslations } from "@/lib/use-translation";
 import { Check, X, Loader2, AlertTriangle, ChevronDown, ChevronUp, Ban, Clock } from "lucide-react";
 import {
   type ApprovalCardState,
@@ -35,6 +36,7 @@ export interface ApprovalChipProps {
 }
 
 export function ApprovalChip({ approvalId, toolName, preview, approval, onResolved }: ApprovalChipProps) {
+  const t = useTranslations();
   const [busy, setBusy] = useState(false);
   // What this click produced, until the parent's refetch brings it.
   const [local, setLocal] = useState<{ state: ApprovalCardState; result?: unknown } | null>(null);
@@ -61,7 +63,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
         setLocal({ state: known });
         onResolved?.();
       } else {
-        setErrorText("No se pudo completar la acción. Inténtalo de nuevo.");
+        setErrorText(t("copilot.approval.error"));
       }
     } finally {
       setBusy(false);
@@ -74,7 +76,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
         <div className="flex items-start gap-2 mb-2">
           <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-700 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <div className="font-medium text-amber-900">{actionLabel(toolName, "pending")}</div>
+            <div className="font-medium text-amber-900">{actionLabel(t, toolName, "pending")}</div>
             <div className="text-amber-800 whitespace-pre-line">{preview}</div>
           </div>
         </div>
@@ -90,7 +92,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
             onClick={() => decide("reject")}
             className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50"
           >
-            Cancelar
+            {t("copilot.approval.cancel")}
           </button>
           <button
             type="button"
@@ -99,7 +101,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
             className="px-3 py-1.5 text-xs font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-md disabled:opacity-50 inline-flex items-center gap-1.5"
           >
             {busy ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> : <Check className="w-3 h-3" aria-hidden="true" />}
-            Aprobar
+            {t("copilot.approval.approve")}
           </button>
         </div>
       </div>
@@ -109,7 +111,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
   const look = LOOK[state];
   const Icon = look.icon;
   const lines = state === "done" || state === "failed" ? approvalResultLines(result) : [];
-  const title = state === "done" ? actionLabel(toolName, "done", result) : look.title;
+  const title = state === "done" ? actionLabel(t, toolName, "done", result) : t(look.titleKey);
 
   return (
     <div className={`rounded-lg p-3 text-sm border flex items-start gap-2 ${look.className}`}>
@@ -129,7 +131,7 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
             aria-expanded={expanded}
             className="text-xs mt-1 underline flex items-center gap-1"
           >
-            {expanded ? "Ocultar detalle técnico" : "Ver detalle técnico"}
+            {expanded ? t("copilot.approval.hideDetail") : t("copilot.approval.showDetail")}
             {expanded ? <ChevronUp className="w-3 h-3" aria-hidden="true" /> : <ChevronDown className="w-3 h-3" aria-hidden="true" />}
           </button>
         )}
@@ -143,45 +145,50 @@ export function ApprovalChip({ approvalId, toolName, preview, approval, onResolv
   );
 }
 
-const LOOK: Record<Exclude<ApprovalCardState, "pending">, { title: string; className: string; icon: typeof Check }> = {
-  running: { title: "Haciéndolo…", className: "bg-amber-50 border-amber-200 text-amber-900", icon: Loader2 },
-  done: { title: "Hecho", className: "bg-green-50 border-green-200 text-green-900", icon: Check },
-  failed: { title: "No se pudo hacer la acción.", className: "bg-red-50 border-red-200 text-red-900", icon: AlertTriangle },
+const LOOK: Record<Exclude<ApprovalCardState, "pending">, { titleKey: string; className: string; icon: typeof Check }> = {
+  running: { titleKey: "copilot.approval.running", className: "bg-amber-50 border-amber-200 text-amber-900", icon: Loader2 },
+  done: { titleKey: "copilot.approval.done", className: "bg-green-50 border-green-200 text-green-900", icon: Check },
+  failed: { titleKey: "copilot.approval.failed", className: "bg-red-50 border-red-200 text-red-900", icon: AlertTriangle },
   forbidden: {
-    title: "No se hizo: no tienes permiso para esta acción.",
+    titleKey: "copilot.approval.forbidden",
     className: "bg-red-50 border-red-200 text-red-900",
     icon: Ban,
   },
-  cancelled: { title: "Cancelada. No se ha hecho nada.", className: "bg-gray-50 border-gray-200 text-gray-700", icon: X },
+  cancelled: { titleKey: "copilot.approval.cancelled", className: "bg-gray-50 border-gray-200 text-gray-700", icon: X },
   expired: {
-    title: "Caducada: no se aprobó a tiempo y no se ha hecho nada.",
+    titleKey: "copilot.approval.expired",
     className: "bg-gray-50 border-gray-200 text-gray-600",
     icon: Clock,
   },
 };
 
-function actionLabel(toolName: string, state: "pending" | "done", result?: unknown): string {
+function actionLabel(
+  t: (key: string) => string,
+  toolName: string,
+  state: "pending" | "done",
+  result?: unknown,
+): string {
   switch (toolName) {
     case "send_message":
-      return state === "pending" ? "Pendiente: enviar WhatsApp" : "WhatsApp enviado";
+      return state === "pending" ? t("copilot.approval.pendingSendMessage") : t("copilot.approval.doneSendMessage");
     case "reschedule_appointment":
-      return state === "pending" ? "Pendiente: mover cita" : "Cita movida";
+      return state === "pending" ? t("copilot.approval.pendingReschedule") : t("copilot.approval.doneReschedule");
     case "create_appointment":
-      return state === "pending" ? "Pendiente: crear cita" : "Cita creada";
+      return state === "pending" ? t("copilot.approval.pendingCreateAppointment") : t("copilot.approval.doneCreateAppointment");
     case "cancel_appointment":
-      return state === "pending" ? "Pendiente: cancelar cita" : "Cita cancelada";
+      return state === "pending" ? t("copilot.approval.pendingCancelAppointment") : t("copilot.approval.doneCancelAppointment");
     case "close_waitlist_slot":
-      if (state === "pending") return "Pendiente: avisar a la lista de espera";
+      if (state === "pending") return t("copilot.approval.pendingWaitlist");
       // Nobody waiting for that service and day: nothing was sent (the
       // card said "enviado" above "No se ha avisado a nadie").
       return (result as { notified?: number } | null)?.notified === 0
-        ? "Nadie a quien avisar en la lista de espera"
-        : "Aviso a la lista de espera enviado";
+        ? t("copilot.approval.waitlistNobody")
+        : t("copilot.approval.doneWaitlist");
     case "mark_no_show":
-      return state === "pending" ? "Pendiente: marcar que no vino" : "Marcada como no presentada";
+      return state === "pending" ? t("copilot.approval.pendingNoShow") : t("copilot.approval.doneNoShow");
     case "create_coupon":
-      return state === "pending" ? "Pendiente: crear cupón" : "Cupón creado";
+      return state === "pending" ? t("copilot.approval.pendingCoupon") : t("copilot.approval.doneCoupon");
     default:
-      return state === "pending" ? "Acción pendiente" : "Hecho";
+      return state === "pending" ? t("copilot.approval.pendingOther") : t("copilot.approval.done");
   }
 }
