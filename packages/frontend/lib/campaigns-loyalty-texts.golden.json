@@ -1,0 +1,1097 @@
+[
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 174,
+    "text": "Europe/Madrid"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 284,
+    "text": "Campaña en marcha"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 287,
+    "text": "1 email en cola. El avance se ve en la tarjeta."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 288,
+    "text": "¤ emails en cola. Salen poco a poco; el avance se ve en la tarjeta."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 321,
+    "text": "No se pudieron cargar las campañas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 350,
+    "text": "No se pudo guardar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 372,
+    "text": "Campaña programada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 376,
+    "text": "No se pudo programar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 390,
+    "text": "No se pudieron cargar las promociones"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 422,
+    "text": "No se pudo crear la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 454,
+    "text": "No se pudieron cargar las clientas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 539,
+    "text": "No se pudieron aplicar los filtros"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 593,
+    "text": "Sin cambios"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 594,
+    "text": "No has cambiado las destinatarias"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 626,
+    "text": "1 añadida"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 626,
+    "text": "¤ añadidas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 630,
+    "text": "1 no puede recibir campañas y no se ha añadido"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 631,
+    "text": "¤ no pueden recibir campañas y no se han añadido"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 636,
+    "text": "1 quitada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 637,
+    "text": "¤ quitadas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 641,
+    "text": "Destinatarias actualizadas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 646,
+    "text": "No se pudieron actualizar las destinatarias"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 657,
+    "text": "No se pudo eliminar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 658,
+    "text": "Campaña eliminada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 662,
+    "text": "No se pudo enviar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 667,
+    "text": "No se pudo enviar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 671,
+    "text": "No se pudo activar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 672,
+    "text": "Campaña activada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 676,
+    "text": "No se pudo desactivar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 677,
+    "text": "Campaña desactivada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 681,
+    "text": "No se pudo desprogramar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 682,
+    "text": "La campaña vuelve a borrador"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 686,
+    "text": "No se pudo archivar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 687,
+    "text": "Campaña archivada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 691,
+    "text": "No se pudo desarchivar la campaña"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 692,
+    "text": "Campaña desarchivada"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 696,
+    "text": "No se pudieron reintentar los envíos"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 806,
+    "text": "El envío de emails no está activado en el servidor: las campañas no se pueden enviar todavía."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 812,
+    "text": "Los clics y los rebotes aún no se registran: falta conectar el aviso de entregas del proveedor de email. Hasta entonces solo se cuentan los emails enviados."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 819,
+    "text": "¤ (se dieron de baja, rebote permanente o la marcaron como spam)."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 820,
+    "text": "1 dirección ya no recibe tus campañas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 821,
+    "text": "¤ direcciones ya no reciben tus campañas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1275,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1310,
+    "text": "Fecha"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1324,
+    "text": "Hora"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1336,
+    "text": "La campaña empezará a enviarse sola en esa fecha y hora. ¤¤"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1341,
+    "text": "Se enviará el ¤."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1368,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1375,
+    "text": "Programar"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1388,
+    "text": "Destinatarias"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1390,
+    "text": "Elige las clientas que recibirán la campaña. Solo pueden recibirla las que han venido al menos una vez y aceptan promociones."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1415,
+    "text": "Ocultar filtros"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1415,
+    "text": "Mostrar filtros"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1423,
+    "text": "Género"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1432,
+    "text": "Todos"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1433,
+    "text": "Masculino"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1434,
+    "text": "Femenino"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1435,
+    "text": "Otro"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1445,
+    "text": "Edad mínima"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1461,
+    "text": "Edad máxima"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1478,
+    "text": "Etiquetas (separadas por coma)"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1486,
+    "text": "vip, nuevo, frecuente"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1494,
+    "text": "Aplicar filtros"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1513,
+    "text": "Quitar todas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1514,
+    "text": "Seleccionar todas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1518,
+    "text": "¤ de ¤ seleccionadas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1543,
+    "text": "¤ ya añadidas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1544,
+    "text": "¤ nuevas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1546,
+    "text": "¤ se quitarán"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1604,
+    "text": "Ya añadida"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1625,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1632,
+    "text": "Guardar destinatarias¤"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1645,
+    "text": "(sin cambios)"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1649,
+    "text": "+¤ nuevas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1651,
+    "text": "-¤ quitadas"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1668,
+    "text": "Campaña de reactivación"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1671,
+    "text": "Escribe sola a las clientas que vinieron alguna vez y llevan tiempo sin volver"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1692,
+    "text": "Nombre de la campaña *"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1703,
+    "text": "Ej: Volvemos a verte"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1712,
+    "text": "Días de inactividad *"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1724,
+    "text": "15 días"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1725,
+    "text": "30 días"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1726,
+    "text": "45 días"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1727,
+    "text": "60 días"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1728,
+    "text": "90 días"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1731,
+    "text": "Clientas que vinieron alguna vez y no han vuelto en ¤ días"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1738,
+    "text": "Promoción (opcional)"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1755,
+    "text": "Sin promoción"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1769,
+    "text": "Asunto del email *"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1780,
+    "text": "¡Te extrañamos! {{discountCode}}"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1785,
+    "text": "Puedes usar {{clientName}}, {{salonName}}, {{discountCode}} y {{discountValue}}. Si la promoción deja de valer, el código y el descuento se quitan del email."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1786,
+    "text": "Puedes usar {{clientName}}, {{salonName}}, {{discountCode}} y {{discountValue}}. Si la promoción deja de valer, el código y el descuento se quitan del email."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1804,
+    "text": "Texto que aparece en la bandeja de entrada..."
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1811,
+    "text": "Contenido HTML *"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1821,
+    "text": "<h1>¡Hola {{clientName}}!</h1><p>Hace tiempo que no nos visitas...</p>"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1843,
+    "text": "info@tupeluqueria.com"
+  },
+  {
+    "file": "app/dashboard/email-campaigns/page.tsx",
+    "line": 1859,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 31,
+    "text": "Programa de fidelización"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 46,
+    "text": "Descuento en el ticket"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 47,
+    "text": "Servicio gratis"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 48,
+    "text": "Producto de regalo"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 49,
+    "text": "Otro regalo"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 53,
+    "text": "es-ES"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 53,
+    "text": "EUR"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 57,
+    "text": "La fidelización no está incluida en tu plan actual. Puedes activarla desde Facturación."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 59,
+    "text": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 132,
+    "text": "Fidelización"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 134,
+    "text": "Los puntos se suman solos cuando una cita se completa y se cobra, o con cada venta en caja. Si se devuelve el pago o se cancela la cita, se restan. Se canjean en caja como descuento."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 145,
+    "text": "Ir a Facturación"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 155,
+    "text": "Programa y recompensas"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 156,
+    "text": "Socios¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 181,
+    "text": "Tu programa"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 181,
+    "text": "Crea tu programa"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 189,
+    "text": "Activo"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 195,
+    "text": "Nombre"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 205,
+    "text": "Descripción para tus clientes"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 216,
+    "text": "Cómo se ganan los puntos"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 233,
+    "text": "puntos por cada euro pagado"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 250,
+    "text": "puntos por visita pagada (tipo tarjeta de sellos)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 257,
+    "text": "Puntos de bienvenida"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 267,
+    "text": "Saldo mínimo para canjear"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 279,
+    "text": "Alta de socios"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 288,
+    "text": "Dar de alta automáticamente a cada cliente en su primera visita pagada."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 290,
+    "text": "Si lo desactivas, solo suman puntos los clientes que des de alta tú (desde su ficha o desde Socios)."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 355,
+    "text": "Guardando…"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 355,
+    "text": "Guardar cambios"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 355,
+    "text": "Crear programa"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 357,
+    "text": "Guardado"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 415,
+    "text": "Recompensa desactivada: ya se había canjeado"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 415,
+    "text": "Recompensa borrada"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 428,
+    "text": "¤ % de descuento"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 429,
+    "text": "¤ de descuento"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 430,
+    "text": "Descuento"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 432,
+    "text": "Gratis: ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 432,
+    "text": "servicio"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 434,
+    "text": "Regalo: ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 434,
+    "text": "producto"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 436,
+    "text": "Regalo: ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 439,
+    "text": "canjeada ¤ de ¤ veces"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 440,
+    "text": "canjeada ¤ veces"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 441,
+    "text": "· hasta el ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 442,
+    "text": "¤ · ¤ puntos · ¤¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 458,
+    "text": "Recompensa creada"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 485,
+    "text": "Recompensa guardada"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 497,
+    "text": "Recompensas"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 502,
+    "text": "Nueva recompensa"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 506,
+    "text": "Se canjean en Caja: al elegir al cliente aparecen las que puede pagar con sus puntos, y el descuento sale del ticket."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 515,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 522,
+    "text": "Añadiendo…"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 522,
+    "text": "Añadir"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 529,
+    "text": "Aún no hay recompensas."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 547,
+    "text": "Editar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 544,
+    "text": "Editar ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 560,
+    "text": "Desactivar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 560,
+    "text": "Activar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 563,
+    "text": "Borrar recompensa"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 576,
+    "text": "Editar «¤»"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 591,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 598,
+    "text": "Guardando…"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 598,
+    "text": "Guardar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 607,
+    "text": "¿Borrar la recompensa «¤»?"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 608,
+    "text": "Si algún cliente ya la ha canjeado, solo se desactiva."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 609,
+    "text": "Borrar recompensa"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 638,
+    "text": "Nombre"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 642,
+    "text": "p. ej. 10 % en tu próxima visita"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 649,
+    "text": "Tipo"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 663,
+    "text": "Cuesta (puntos)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 676,
+    "text": "Descuento: un porcentaje o un importe fijo"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 689,
+    "text": "Porcentaje de descuento"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 707,
+    "text": "Importe del descuento en euros"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 725,
+    "text": "Elige el servicio que regala"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 767,
+    "text": "Límite de canjes (opcional)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 771,
+    "text": "Sin límite"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 776,
+    "text": "Entre todos los clientes."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 779,
+    "text": "Válida hasta (opcional)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 786,
+    "text": "Incluido ese día. Vacío: no caduca."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 791,
+    "text": "Activa (se puede canjear en Caja)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 818,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 859,
+    "text": "Ponle un nombre al nivel."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 860,
+    "text": "Los puntos deben ser un número entero desde 0."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 861,
+    "text": "El multiplicador va de 1 a 10."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 890,
+    "text": "Niveles (opcional)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 901,
+    "text": "<>¤</> · desde ¤ puntos acumulados · ×¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 909,
+    "text": "Editar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 912,
+    "text": "Borrar nivel"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 975,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 996,
+    "text": "desde"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1004,
+    "text": "puntos, ×"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 991,
+    "text": "Nombre (p. ej. Oro)"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1015,
+    "text": "Añadir nivel"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1079,
+    "text": "Dar de alta a un cliente"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1083,
+    "text": "Busca por nombre o email"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1095,
+    "text": "Dar de alta"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1110,
+    "text": "Buscar socio y pulsa Intro"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1116,
+    "text": "Aún no hay socios."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1122,
+    "text": "Cliente"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1123,
+    "text": "Puntos"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1124,
+    "text": "Acumulados"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1125,
+    "text": "Gastado"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1126,
+    "text": "Alta"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1158,
+    "text": "automática"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1158,
+    "text": "desde su área"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1158,
+    "text": "en el salón"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1165,
+    "text": "Ajustar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1218,
+    "text": "Sumados ¤ puntos a ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1218,
+    "text": "Restados ¤ puntos a ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1228,
+    "text": "Ajustar puntos de ¤"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1231,
+    "text": "Tiene <>¤</> puntos. Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1235,
+    "text": "Sumar o restar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1238,
+    "text": "Sumar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1242,
+    "text": "Restar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1246,
+    "text": "Puntos"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1258,
+    "text": "Motivo"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1262,
+    "text": "p. ej. Puntos de una visita cobrada fuera del sistema"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1267,
+    "text": "Queda en su historial."
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1276,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1283,
+    "text": "Guardando…"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1283,
+    "text": "Sumar puntos"
+  },
+  {
+    "file": "app/dashboard/loyalty/page.tsx",
+    "line": 1283,
+    "text": "Restar puntos"
+  }
+]
