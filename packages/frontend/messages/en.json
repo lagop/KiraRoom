@@ -249,7 +249,8 @@
       "deactivate": "Deactivate",
       "certDeactivateTitle": "Deactivate the certificate «{alias}»?",
       "certDeactivateBody": "It will no longer be used to sign. If sending to the tax agency is active, you will need another certificate.",
-      "certDeactivateError": "The certificate was not deactivated"
+      "certDeactivateError": "The certificate was not deactivated",
+      "certFileUnreadable": "The file could not be read"
     },
     "errors": {
       "invalidLines": "Each line must have a description, a quantity greater than zero, and valid values.",
@@ -2208,7 +2209,19 @@
       "privacyPolicyUrl": "URL of my own privacy policy (optional)",
       "privacyPolicyUrlHint": "If set, your page, the widget and the chat link to it. Otherwise they use the one we generate from your details.",
       "seePrivacy": "See the generated policy",
-      "seeLegalNotice": "See the legal notice"
+      "seeLegalNotice": "See the legal notice",
+      "logoFormat": "Unsupported format. Use PNG, JPG, WebP or SVG.",
+      "logoTooBig": "The image is {kb} KB. The maximum is 500 KB.",
+      "logoNotSquare": "Your image is {width}×{height} px. It looks best square ({size}×{size}).",
+      "logoTooSmall": "Your image is {width}×{height} px. It will look blurry. Recommended: {size}×{size}.",
+      "fileUnreadable": "The file could not be read.",
+      "noLogo": "No logo",
+      "changeImage": "Change image",
+      "uploadImage": "Upload image",
+      "logoHint": "Recommended: {size}×{size} px, square, ≤ 500 KB. PNG, JPG, WebP or SVG.",
+      "coverFormat": "Unsupported format. Use PNG, JPG or WebP.",
+      "coverTooBig": "The image is {kb} KB. The maximum is 1 MB.",
+      "noCover": "No cover image"
     },
     "saved": "Saved",
     "theme": "Theme",
@@ -2252,7 +2265,218 @@
     "save_failed": "Could not save settings",
     "hours_need_both": "Set both the opening and the closing time",
     "hours_open_before_close": "The opening time must be before the closing time",
-    "receptionist": "Receptionist"
+    "receptionist": "Receptionist",
+    "domain": {
+      "verifiedToast": "Domain verified",
+      "notYetToast": "Not quite right yet",
+      "checkRecords": "Check the DNS records.",
+      "copied": "Copied",
+      "title": "Your website and domain",
+      "intro": "Your salon's public page, where your clients book, and the domain it is shown on.",
+      "loading": "Loading…",
+      "publicTitle": "Your public page",
+      "publicIntro": "Search engines can read it: name, description, services with prices, address, opening hours and team, and it is listed in the sitemap. Showing up on Google is up to Google and can take weeks. The more complete your salon details, the better.",
+      "copyLink": "Copy link",
+      "openPage": "Open page",
+      "shortAddressSoon": "Very soon you will also have a shorter address, at no cost:",
+      "ownTitle": "Your own domain",
+      "ownIntro": "If you already have a domain (for example mysalon.com), you can show your page on it. We do not sell domains: you need one of your own and access to its DNS settings, at the company where you bought it.",
+      "servingOff": "You can connect and verify your domain now, but your page will not be shown on it yet: we still have to switch on security certificates (HTTPS) for salon domains. Meanwhile, your page keeps working at the address above.",
+      "lastCheckFailed": "The last check failed:",
+      "recordsIntro": "Create these two records in your domain's DNS and press “Check now”. DNS changes can take anything from minutes to a few hours to show.",
+      "colType": "Type",
+      "colName": "Name",
+      "colValue": "Value",
+      "txtHelp": "The TXT record proves the domain is yours. If your provider asks for the name without the domain, type only the first part (for example <code>{example}</code>).",
+      "aRecordHelp": "If you use the domain without “www” (mysalon.com) and your provider does not allow a CNAME there, create an A record pointing to <code>{ips}</code> instead.",
+      "lastCheck": "Last check:",
+      "checkNow": "Check now",
+      "changeDomain": "Change domain",
+      "disconnect": "Disconnect",
+      "domainLabel": "Domain",
+      "placeholder": "booking.mysalon.com",
+      "recommended": "Recommended: a subdomain such as <code>booking.mysalon.com</code> or <code>www.mysalon.com</code>. If you change domain you will have to create the records again.",
+      "changeConfirmTitle": "Change {old} to {next}?",
+      "changeConfirmVerified": "{old} will stop being verified right away and your page will no longer show on it. It will not show on the new domain until you create its DNS records and they are checked. Your page will still be at {url}.",
+      "changeConfirmBody": "You will have to create the DNS records of the new domain. Your page will still be at {url}.",
+      "kiraroomAddress": "its KiraRoom address",
+      "disconnectConfirmTitle": "Disconnect {domain}?",
+      "disconnectConfirmBody": "Your page will still be at {url}.",
+      "disconnectDomain": "Disconnect domain",
+      "badgeActive": "Active",
+      "badgeVerified": "Verified; active once the certificate is set up",
+      "badgePending": "Pending verification",
+      "copyValue": "Copy {value}"
+    },
+    "calendarFeeds": {
+      "rotatedTitle": "Links regenerated",
+      "rotatedBody": "The previous links no longer work. Subscribe your calendars again.",
+      "rotateFailed": "The links could not be regenerated",
+      "copied": "Link copied",
+      "copyFailed": "The link could not be copied",
+      "copyByHand": "Select it in the box and copy it by hand.",
+      "title": "Calendars (.ics)",
+      "intro": "Subscribe to your diary from Google Calendar, Apple Calendar or Outlook. The links are private: anyone who has one can see those appointments, so do not share them.",
+      "privacy": "Each appointment shows only the service and the client's first name: no surname, phone, email or notes.",
+      "loadFailed": "The links could not be loaded:",
+      "salonTitle": "Whole salon",
+      "salonBody": "All the salon's appointments together in one calendar.",
+      "byProfessional": "By professional",
+      "noProfessionals": "No professionals.",
+      "leakedTitle": "Has a link leaked?",
+      "leakedBody": "Regenerate the links so the previous ones stop working.",
+      "lastRotation": "Last regenerated:",
+      "rotate": "Regenerate links",
+      "rotateConfirmTitle": "Regenerate all the links?",
+      "rotateConfirmBody": "Every subscribed calendar (the salon's and each professional's) will stop updating until it is subscribed again with the new links.",
+      "rotateConfirm": "Regenerate",
+      "linkOf": "Link for {label}",
+      "copy": "Copy"
+    },
+    "closures": {
+      "title": "Closures and holidays",
+      "intro": "The days the salon is closed. No appointments are offered online or by the receptionist, and the booking page shows them as closed."
+    },
+    "security": {
+      "title": "Security",
+      "intro": "Your password and a second step when you sign in."
+    },
+    "widget": {
+      "anySiteWarning": "With the list empty, any website can show your widget.",
+      "colorLabel": "Main colour",
+      "colorDefault": "KiraRoom purple",
+      "colorUseDefault": "Use KiraRoom's",
+      "colorHint": "The widget's buttons and selected options.",
+      "loadFailed": "Error loading widgets",
+      "nameRequired": "The name is required",
+      "created": "Widget created",
+      "createFailed": "It could not be created",
+      "revoked": "Widget revoked",
+      "updated": "Widget updated",
+      "updatedBody": "The code on your website does not change.",
+      "saveFailed": "It could not be saved",
+      "copied": "Copied",
+      "copyFailed": "It could not be copied",
+      "title": "Booking widget",
+      "intro": "Paste this code into your website so your clients can book without leaving it. For Instagram or WhatsApp use your booking page link, in <a>Share your page</a>.",
+      "createTitle": "Create a new widget",
+      "nameLabel": "Internal name",
+      "namePlaceholder": "Main landing page",
+      "originsLabel": "Websites where it can be shown (one per line; empty = any)",
+      "originsHint": "Only https addresses, without a path (https://mysalon.com).",
+      "originsSuggested": "We suggest your website and your domain.",
+      "creating": "Creating…",
+      "create": "Create widget",
+      "activeTitle": "Active widgets",
+      "reload": "Reload",
+      "loading": "Loading…",
+      "empty": "No widgets yet.",
+      "bookings": "{count} bookings ·",
+      "lastUsed": "last {date}",
+      "neverUsed": "not used yet",
+      "editAria": "Edit the widget {name}",
+      "revoke": "Revoke",
+      "revokeAria": "Revoke the widget {name}",
+      "onlyOn": "Only on: {origins}",
+      "anySite": "Any website can show your widget",
+      "servicesCount": "· {count} services",
+      "professionalsCount": "· {count} professionals",
+      "snippet": "HTML snippet",
+      "htmlCopied": "HTML copied",
+      "copy": "Copy",
+      "directUrl": "Direct URL",
+      "urlCopied": "URL copied",
+      "shareLink": "QR code, posters, cards and social media image → Share your page",
+      "revokeConfirmTitle": "Revoke the widget “{name}”?",
+      "revokeConfirmBody": "Bookings already made are not affected, but the iframe will stop working on your website.",
+      "revokeConfirm": "Revoke widget",
+      "servicesLegend": "Services (none ticked = all bookable ones)",
+      "noServices": "No services.",
+      "professionalsLegend": "Professionals (none ticked = the whole team)",
+      "noProfessionals": "No professionals.",
+      "codeUnchanged": "The code you pasted into your website stays the same.",
+      "saving": "Saving…",
+      "saveChanges": "Save changes"
+    },
+    "fields": {
+      "businessName": {
+        "label": "Salon/business name",
+        "description": "The name shown in the dashboard and across the app"
+      },
+      "address": {
+        "label": "Salon address",
+        "description": "Location shown on the profile and on the contact page"
+      },
+      "contactPhone": {
+        "label": "Phone",
+        "description": "Main contact number"
+      },
+      "contactEmail": {
+        "label": "Email",
+        "description": "Contact email"
+      },
+      "instagram": {
+        "placeholder": "@yoursalon",
+        "description": "Your username (@yoursalon) or the link to your profile. It appears on your booking page."
+      },
+      "facebook": {
+        "placeholder": "yoursalon",
+        "description": "Your page's name or its link. It appears on your booking page."
+      },
+      "salonHours": {
+        "label": "Salon hours",
+        "description": "The days and hours the salon is open. If it closes at midday, add a second slot."
+      },
+      "language": {
+        "label": "Language",
+        "description": "Main language of the app"
+      },
+      "timezone": {
+        "label": "Time zone",
+        "description": "Sets the time of appointments and of the reminders that are sent"
+      },
+      "bookingSlotMinutes": {
+        "label": "Booking time interval",
+        "everyHour": "Every hour",
+        "everyMinutes": "Every {minutes} minutes",
+        "description": "How often a free time is offered on your booking page, the widget, the virtual receptionist and the diary's suggestions"
+      },
+      "minCancelHours": {
+        "label": "Cancellation notice (for information)",
+        "noPolicy": "No policy",
+        "hours": "{hours} hours",
+        "description": "How far ahead you ask to be told. The virtual receptionist explains it to your clients; KiraRoom charges nothing and does not stop anyone cancelling."
+      },
+      "cancellationPolicyText": {
+        "label": "Cancellation policy (for information)",
+        "placeholder": "For example: if you cannot come, let us know on WhatsApp a day ahead.",
+        "description": "It is shown on your booking page and the virtual receptionist explains it. Nothing is charged automatically."
+      },
+      "autoConfirmOnlineBookings": {
+        "label": "Confirm online bookings automatically",
+        "description": "Appointments your clients request on the website, the widget or the virtual receptionist come in already confirmed. When off, they come in as pending until you confirm them."
+      },
+      "timeOffEmailNotices": {
+        "label": "Email time-off requests",
+        "description": "Each new request is emailed to the salon's address and to the admins, and each answer to the professional who asked. When off, it is only notified in the panel's notifications."
+      },
+      "webChatEnabled": {
+        "label": "Chat on my website",
+        "description": "The chat with the virtual receptionist on your booking page. When off, it is not shown and nobody can write through it. Conversations are read in Conversations."
+      },
+      "allowProfessionalCrossBooking": {
+        "label": "Let professionals create appointments for others",
+        "description": "Professionals can create appointments for any active professional. When off, they can only create appointments for themselves."
+      }
+    },
+    "tabLinks": {
+      "salon": "The salon's logo, description and full address are edited in <a>Salon details</a>.",
+      "whatsapp": "Appointment confirmation and reminder messages are sent by KiraRoom; WhatsApp ones, with their Meta-approved templates, are managed in <a>WhatsApp Business</a>.",
+      "channels": "WhatsApp, Instagram, Facebook and Telegram are connected in <a>Channels</a>.",
+      "conversations": "What your clients have said to the receptionist is in <a>Conversations</a>.",
+      "security": "Two-step verification for your account is in <a>Security</a>."
+    },
+    "tabEmpty": "This tab has no settings."
   },
   "clients": {
     "title": "Clients",
@@ -2692,7 +2916,16 @@
     "cancel_rule": "The deposit is refunded if the client cancels at least {hours} hours ahead.",
     "cancel_change": "Change in Settings",
     "services_note": "Which services ask for a deposit or allow prepayment is set on each service, in Services.",
-    "fee_note": "Stripe charges its fees on each payment directly to your account. KiraRoom adds none."
+    "fee_note": "Stripe charges its fees on each payment directly to your account. KiraRoom adds none.",
+    "summary_title": "Last {days} days",
+    "summary_none": "You have not received any online payments yet.",
+    "summary_received": "Payments received",
+    "summary_refunded": "Refunded",
+    "summary_kept": "You keep",
+    "summary_disputes": "Disputes",
+    "summary_disputes_none": "None",
+    "summary_disputes_count": "{open} open · {lost} lost",
+    "summary_note": "Amounts before Stripe's fees. The details of each payment are in Payments."
   },
   "nav": {
     "dashboard": "Dashboard",

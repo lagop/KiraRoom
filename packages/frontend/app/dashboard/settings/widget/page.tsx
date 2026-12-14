@@ -26,26 +26,30 @@ import {
   type WidgetDraft,
 } from "@/lib/widget-edit";
 import { validHexColor } from "@/lib/embed-theme";
+import { RichText } from "@/components/rich-text";
+import { useTranslations } from "@/lib/use-translation";
 
 /** The widget's default colour, the app's purple (no theme). */
 const DEFAULT_WIDGET_COLOR = "#9333ea";
 
 /** Said wherever the allowed sites are edited and the list is empty. */
 function AnySiteWarning() {
+  const t = useTranslations();
   return (
     <p role="status" className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800">
-      Con la lista vacía, cualquier web puede mostrar tu widget.
+      {t("settings.widget.anySiteWarning")}
     </p>
   );
 }
 
 /** The widget's main colour: a picker plus "use the default". */
 function ColorField({ value, onChange, id }: { value: string; onChange: (v: string) => void; id: string }) {
+  const t = useTranslations();
   const valid = validHexColor(value);
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
-        Color principal
+        {t("settings.widget.colorLabel")}
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -55,14 +59,14 @@ function ColorField({ value, onChange, id }: { value: string; onChange: (v: stri
           onChange={(e) => onChange(e.target.value)}
           className="h-9 w-14 cursor-pointer rounded border border-gray-300"
         />
-        <span className="text-sm text-gray-600">{valid ?? "Morado de KiraRoom"}</span>
+        <span className="text-sm text-gray-600">{valid ?? t("settings.widget.colorDefault")}</span>
         {valid && (
           <button type="button" onClick={() => onChange("")} className="text-sm text-purple-600 hover:underline">
-            Usar el de KiraRoom
+            {t("settings.widget.colorUseDefault")}
           </button>
         )}
       </div>
-      <p className="mt-1 text-xs text-gray-500">Botones y opciones elegidas del widget.</p>
+      <p className="mt-1 text-xs text-gray-500">{t("settings.widget.colorHint")}</p>
     </div>
   );
 }
@@ -70,6 +74,7 @@ function ColorField({ value, onChange, id }: { value: string; onChange: (v: stri
 import { buildEmbedSnippet } from "@/lib/embed-snippet";
 
 export default function WidgetSettingsPage() {
+  const t = useTranslations();
   const { toast } = useToast();
   const [instances, setInstances] = useState<WidgetInstance[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -124,7 +129,7 @@ export default function WidgetSettingsPage() {
       }
     } catch (err) {
       console.error(err);
-      toast({ title: "Error cargando widgets", variant: "destructive" });
+      toast({ title: t("settings.widget.loadFailed"), variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -143,7 +148,7 @@ export default function WidgetSettingsPage() {
 
   async function handleCreate() {
     if (!name.trim()) {
-      toast({ title: "El nombre es obligatorio", variant: "destructive" });
+      toast({ title: t("settings.widget.nameRequired"), variant: "destructive" });
       return;
     }
     setCreating(true);
@@ -159,11 +164,11 @@ export default function WidgetSettingsPage() {
       setAllowedOriginsText(suggested.join("\n"));
       setOriginsTouched(false);
       setPrimaryColor("");
-      toast({ title: "Widget creado" });
+      toast({ title: t("settings.widget.created") });
       await load();
     } catch (err: any) {
       toast({
-        title: "No se pudo crear",
+        title: t("settings.widget.createFailed"),
         description: err?.message,
         variant: "destructive",
       });
@@ -177,10 +182,10 @@ export default function WidgetSettingsPage() {
     setRevoking(true);
     try {
       await apiClient.revokeWidgetInstance(pendingRevoke.id);
-      toast({ title: "Widget revocado" });
+      toast({ title: t("settings.widget.revoked") });
       await load();
     } catch (err: any) {
-      toast({ title: err?.message ?? "Error", variant: "destructive" });
+      toast({ title: err?.message ?? t("common.error"), variant: "destructive" });
     } finally {
       setRevoking(false);
       setPendingRevoke(null);
@@ -202,20 +207,20 @@ export default function WidgetSettingsPage() {
     setSavingEdit(true);
     try {
       await apiClient.updateWidgetInstance(editingId, widgetUpdateFrom(draft, { services, professionals }));
-      toast({ title: "Widget actualizado", description: "El código de tu web no cambia." });
+      toast({ title: t("settings.widget.updated"), description: t("settings.widget.updatedBody") });
       cancelEdit();
       await load();
     } catch (err: any) {
-      toast({ title: "No se pudo guardar", description: err?.message, variant: "destructive" });
+      toast({ title: t("settings.widget.saveFailed"), description: err?.message, variant: "destructive" });
     } finally {
       setSavingEdit(false);
     }
   }
 
-  function copy(text: string, label = "Copiado") {
+  function copy(text: string, label = t("settings.widget.copied")) {
     navigator.clipboard.writeText(text).then(
       () => toast({ title: label }),
-      () => toast({ title: "No se pudo copiar", variant: "destructive" }),
+      () => toast({ title: t("settings.widget.copyFailed"), variant: "destructive" }),
     );
   }
 
@@ -225,34 +230,38 @@ export default function WidgetSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Widget de reservas</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t("settings.widget.title")}</h1>
         <p className="text-gray-500 mt-1">
-          Pega este código en tu web para que tus clientas reserven sin salir de ella. Para Instagram o
-          WhatsApp usa el enlace de tu página de reservas, en{" "}
-          <a href="/dashboard/compartir" className="text-purple-600 hover:underline">
-            Comparte tu página
-          </a>
-          .
+          <RichText
+            text={t("settings.widget.intro")}
+            marks={{
+              a: (content) => (
+                <a href="/dashboard/compartir" className="text-purple-600 hover:underline">
+                  {content}
+                </a>
+              ),
+            }}
+          />
         </p>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Crear nuevo widget</h2>
+        <h2 className="font-semibold text-gray-900 mb-4">{t("settings.widget.createTitle")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Nombre interno
+              {t("settings.widget.nameLabel")}
             </label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Landing principal"
+              placeholder={t("settings.widget.namePlaceholder")}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Webs donde se puede mostrar (una por línea; vacío = cualquiera)
+              {t("settings.widget.originsLabel")}
             </label>
             <textarea
               value={allowedOriginsText}
@@ -265,8 +274,8 @@ export default function WidgetSettingsPage() {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             />
             <p className="mt-1 text-xs text-gray-500">
-              Solo direcciones https, sin ruta (https://misalon.com).
-              {suggested.length > 0 && " Te proponemos tu web y tu dominio."}
+              {t("settings.widget.originsHint")}
+              {suggested.length > 0 && ` ${t("settings.widget.originsSuggested")}`}
             </p>
             {parseOrigins(allowedOriginsText).length === 0 && <AnySiteWarning />}
           </div>
@@ -278,26 +287,26 @@ export default function WidgetSettingsPage() {
             disabled={creating}
             className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition disabled:opacity-50"
           >
-            {creating ? "Creando…" : "Crear widget"}
+            {creating ? t("settings.widget.creating") : t("settings.widget.create")}
           </button>
         </div>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-gray-900">Widgets activos</h2>
+          <h2 className="font-semibold text-gray-900">{t("settings.widget.activeTitle")}</h2>
           <button
             onClick={load}
             className="text-gray-500 hover:text-gray-700"
-            title="Recargar"
+            title={t("settings.widget.reload")}
           >
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
         {loading ? (
-          <div className="text-gray-500 text-sm">Cargando…</div>
+          <div className="text-gray-500 text-sm">{t("settings.widget.loading")}</div>
         ) : instances.length === 0 ? (
-          <div className="text-gray-500 text-sm">No hay widgets todavía.</div>
+          <div className="text-gray-500 text-sm">{t("settings.widget.empty")}</div>
         ) : (
           <div className="space-y-4">
             {instances.map((w) => {
@@ -313,26 +322,26 @@ export default function WidgetSettingsPage() {
                     <div>
                       <div className="font-medium text-gray-900">{w.name}</div>
                       <div className="text-xs text-gray-500">
-                        {w.bookCount ?? 0} reservas ·{" "}
+                        {t("settings.widget.bookings", { count: w.bookCount ?? 0 })}{" "}
                         {w.lastUsedAt
-                          ? `última ${new Date(w.lastUsedAt).toLocaleString("es-ES")}`
-                          : "sin uso aún"}
+                          ? t("settings.widget.lastUsed", { date: new Date(w.lastUsedAt).toLocaleString("es-ES") })
+                          : t("settings.widget.neverUsed")}
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => (editingId === w.id ? cancelEdit() : startEdit(w))}
                         className="text-gray-600 hover:bg-gray-50 p-2 rounded-lg"
-                        title="Editar"
-                        aria-label={`Editar el widget ${w.name}`}
+                        title={t("common.edit")}
+                        aria-label={t("settings.widget.editAria", { name: w.name })}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setPendingRevoke(w)}
                         className="text-red-600 hover:bg-red-50 p-2 rounded-lg"
-                        title="Revocar"
-                        aria-label={`Revocar el widget ${w.name}`}
+                        title={t("settings.widget.revoke")}
+                        aria-label={t("settings.widget.revokeAria", { name: w.name })}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -354,14 +363,16 @@ export default function WidgetSettingsPage() {
                   {editingId !== w.id && (
                     <p className="text-xs text-gray-500">
                       {w.allowedOrigins.length > 0 ? (
-                        `Solo en: ${w.allowedOrigins.join(", ")}`
+                        t("settings.widget.onlyOn", { origins: w.allowedOrigins.join(", ") })
                       ) : (
                         <span data-test="widget-any-site" className="font-medium text-amber-700">
-                          Cualquier web puede mostrar tu widget
+                          {t("settings.widget.anySite")}
                         </span>
                       )}
-                      {w.services.length > 0 ? ` · ${w.services.length} servicios` : ""}
-                      {w.professionals.length > 0 ? ` · ${w.professionals.length} profesionales` : ""}
+                      {w.services.length > 0 ? ` ${t("settings.widget.servicesCount", { count: w.services.length })}` : ""}
+                      {w.professionals.length > 0
+                        ? ` ${t("settings.widget.professionalsCount", { count: w.professionals.length })}`
+                        : ""}
                     </p>
                   )}
 
@@ -369,16 +380,16 @@ export default function WidgetSettingsPage() {
                     <>
                       <div>
                         <label className="block text-xs font-medium text-gray-500 mb-1">
-                          <CodeIcon className="inline w-3 h-3 mr-1" /> Snippet HTML
+                          <CodeIcon className="inline w-3 h-3 mr-1" /> {t("settings.widget.snippet")}
                         </label>
                         <div className="flex items-start gap-2">
                           <pre className="flex-1 bg-gray-50 border border-gray-200 rounded p-2 text-xs overflow-x-auto">
                             {snippet}
                           </pre>
                           <button
-                            onClick={() => copy(snippet, "HTML copiado")}
+                            onClick={() => copy(snippet, t("settings.widget.htmlCopied"))}
                             className="bg-gray-100 hover:bg-gray-200 p-2 rounded"
-                            title="Copiar"
+                            title={t("settings.widget.copy")}
                           >
                             <Copy className="w-4 h-4" />
                           </button>
@@ -386,7 +397,7 @@ export default function WidgetSettingsPage() {
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-500 mb-1">
-                          URL directa
+                          {t("settings.widget.directUrl")}
                         </label>
                         <div className="flex items-center gap-2">
                           <input
@@ -398,7 +409,7 @@ export default function WidgetSettingsPage() {
                             onClick={() =>
                               copy(
                                 `${frontendUrl}/embed/${w.token}`,
-                                "URL copiada",
+                                t("settings.widget.urlCopied"),
                               )
                             }
                             className="bg-gray-100 hover:bg-gray-200 p-2 rounded"
@@ -418,7 +429,7 @@ export default function WidgetSettingsPage() {
                       <div className="flex items-center gap-3">
                         <QrCode className="w-4 h-4 text-gray-500" />
                         <a href="/dashboard/compartir" className="text-purple-600 hover:underline text-sm">
-                          QR, carteles, tarjetas e imagen para redes → Comparte tu página
+                          {t("settings.widget.shareLink")}
                         </a>
                       </div>
                     </>
@@ -432,9 +443,9 @@ export default function WidgetSettingsPage() {
 
       <ConfirmDialog
         open={!!pendingRevoke}
-        title={`¿Revocar el widget «${pendingRevoke?.name ?? ""}»?`}
-        description="Las reservas ya hechas no se ven afectadas, pero el iframe dejará de funcionar en tu web."
-        confirmLabel="Revocar widget"
+        title={t("settings.widget.revokeConfirmTitle", { name: pendingRevoke?.name ?? "" })}
+        description={t("settings.widget.revokeConfirmBody")}
+        confirmLabel={t("settings.widget.revokeConfirm")}
         destructive
         loading={revoking}
         onCancel={() => setPendingRevoke(null)}
@@ -462,13 +473,14 @@ function WidgetEditor({
   onSave: () => void;
   onCancel: () => void;
 }) {
+  const t = useTranslations();
   const bookable = services.filter((s) => s.isActive !== false);
   const team = professionals.filter((p) => p.isActive !== false);
   return (
     <div className="rounded-lg border border-purple-100 bg-purple-50/40 p-4 space-y-4">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Webs donde se puede mostrar (una por línea; vacío = cualquiera)
+          {t("settings.widget.originsLabel")}
         </label>
         <textarea
           value={draft.allowedOriginsText}
@@ -486,28 +498,28 @@ function WidgetEditor({
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <PickList
-          legend="Servicios (ninguno marcado = todos los reservables)"
+          legend={t("settings.widget.servicesLegend")}
           items={bookable.map((s) => ({ id: s.id, label: s.name }))}
           selected={draft.services}
           onToggle={(id) => onChange({ ...draft, services: toggleId(draft.services, id) })}
-          empty="No hay servicios."
+          empty={t("settings.widget.noServices")}
         />
         <PickList
-          legend="Profesionales (ninguno marcado = todo el equipo)"
+          legend={t("settings.widget.professionalsLegend")}
           items={team.map((p) => ({ id: p.id, label: `${p.firstName} ${p.lastName ?? ""}`.trim() }))}
           selected={draft.professionals}
           onToggle={(id) => onChange({ ...draft, professionals: toggleId(draft.professionals, id) })}
-          empty="No hay profesionales."
+          empty={t("settings.widget.noProfessionals")}
         />
       </div>
-      <p className="text-xs text-gray-500">El código que pegaste en tu web sigue siendo el mismo.</p>
+      <p className="text-xs text-gray-500">{t("settings.widget.codeUnchanged")}</p>
       <div className="flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
           className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
         >
-          Cancelar
+          {t("common.cancel")}
         </button>
         <button
           type="button"
@@ -515,7 +527,7 @@ function WidgetEditor({
           disabled={saving}
           className="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-purple-700 disabled:opacity-50"
         >
-          {saving ? "Guardando…" : "Guardar cambios"}
+          {saving ? t("settings.widget.saving") : t("settings.widget.saveChanges")}
         </button>
       </div>
     </div>

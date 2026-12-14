@@ -1,0 +1,1127 @@
+[
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 38,
+  "text": "Enlaces regenerados"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 39,
+  "text": "Los enlaces anteriores ya no funcionan. Vuelve a suscribir tus calendarios."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 43,
+  "text": "No se pudieron regenerar los enlaces"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 56,
+  "text": "Error"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 63,
+  "text": "Enlace copiado"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 66,
+  "text": "No se pudo copiar el enlace"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 67,
+  "text": "Selecciónalo en el recuadro y cópialo a mano."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 76,
+  "text": "Calendarios (.ics)"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 79,
+  "text": "Suscríbete a tu agenda desde Google Calendar, Apple Calendar o Outlook. Los enlaces son privados: quien tenga uno puede ver esas citas, así que no los compartas."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 84,
+  "text": "Cada cita muestra solo el servicio y el nombre de pila de la clienta: ni apellidos, ni teléfono, ni email, ni notas."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 91,
+  "text": "No se pudieron obtener los enlaces:"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 98,
+  "text": "Salón completo"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 99,
+  "text": "Todas las citas del salón agregadas en un solo calendario."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 105,
+  "text": "Por profesional"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 116,
+  "text": "Sin profesionales."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 123,
+  "text": "¿Se ha filtrado un enlace?"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 125,
+  "text": "Regenera los enlaces para que los anteriores dejen de funcionar."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 127,
+  "text": "Última regeneración:"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 135,
+  "text": "Regenerar enlaces"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 143,
+  "text": "¿Regenerar todos los enlaces?"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 144,
+  "text": "Todos los calendarios suscritos (el del salón y los de cada profesional) dejarán de actualizarse hasta que se suscriban de nuevo con los enlaces nuevos."
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 145,
+  "text": "Regenerar"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 146,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 163,
+  "text": "Enlace de ¤"
+ },
+ {
+  "file": "app/dashboard/settings/calendar-feeds/page.tsx",
+  "line": 172,
+  "text": "Copiar"
+ },
+ {
+  "file": "app/dashboard/settings/channels/page.tsx",
+  "line": 597,
+  "text": "· Instagram @"
+ },
+ {
+  "file": "app/dashboard/settings/channels/page.tsx",
+  "line": 875,
+  "text": "Web"
+ },
+ {
+  "file": "app/dashboard/settings/channels/page.tsx",
+  "line": 877,
+  "text": "Messenger"
+ },
+ {
+  "file": "app/dashboard/settings/channels/page.tsx",
+  "line": 878,
+  "text": "Instagram"
+ },
+ {
+  "file": "app/dashboard/settings/channels/page.tsx",
+  "line": 879,
+  "text": "Telegram"
+ },
+ {
+  "file": "app/dashboard/settings/cierres/page.tsx",
+  "line": 15,
+  "text": "Cierres y festivos"
+ },
+ {
+  "file": "app/dashboard/settings/cierres/page.tsx",
+  "line": 17,
+  "text": "Los días en que el salón no abre. No se ofrecen citas online ni por la recepcionista, y la página de reservas los muestra como cerrados."
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 248,
+  "text": "Últimos"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 248,
+  "text": "días"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 250,
+  "text": "Todavía no has recibido pagos online."
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 254,
+  "text": "Pagos recibidos"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 258,
+  "text": "Devuelto"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 262,
+  "text": "Te quedas"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 266,
+  "text": "Disputas"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 269,
+  "text": "Ninguna"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 270,
+  "text": "¤ abiertas · ¤ perdidas"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "line": 275,
+  "text": "Importes antes de las comisiones de Stripe. El detalle de cada cobro está en Pagos."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 38,
+  "text": "Error"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 50,
+  "text": "Dominio verificado"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 50,
+  "text": "Todavía no está bien"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 53,
+  "text": "Revisa los registros DNS."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 58,
+  "text": "Error"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 65,
+  "text": "Copiado"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 74,
+  "text": "Tu web y dominio"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 77,
+  "text": "La página pública de tu salón, donde tus clientes reservan, y el dominio en el que se ve."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 87,
+  "text": "Cargando…"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 94,
+  "text": "Tu página pública"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 96,
+  "text": "Los buscadores pueden leerla: nombre, descripción, servicios con precios, dirección, horario y equipo, y aparece en el mapa del sitio (sitemap). Salir en Google depende de Google y puede tardar semanas. Cuanto más completos estén los datos del salón, mejor."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 109,
+  "text": "Copiar enlace"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 118,
+  "text": "Abrir página"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 125,
+  "text": "Muy pronto tendrás también una dirección más corta, sin coste:"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 136,
+  "text": "Tu propio dominio"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 138,
+  "text": "Si ya tienes un dominio (por ejemplo misalon.com), puedes mostrar tu página en él. No vendemos dominios: necesitas uno tuyo y acceso a su configuración DNS, en la empresa donde lo compraste."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 147,
+  "text": "Puedes conectar y verificar tu dominio ya, pero tu página todavía no se mostrará en él: falta que activemos los certificados de seguridad (HTTPS) para dominios de salones. Mientras tanto, tu página sigue funcionando en la dirección de arriba."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 163,
+  "text": "La última comprobación falló:"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 170,
+  "text": "Crea estos dos registros en el DNS de tu dominio y pulsa «Comprobar ahora». Los cambios de DNS pueden tardar desde minutos hasta unas horas en verse."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 177,
+  "text": "Tipo"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 178,
+  "text": "Nombre"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 179,
+  "text": "Valor"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 198,
+  "text": "El TXT demuestra que el dominio es tuyo. Si tu proveedor pide el nombre sin el dominio, escribe solo la primera parte (por ejemplo"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 202,
+  "text": "Si usas el dominio sin «www» (misalon.com) y tu proveedor no permite CNAME ahí, crea en su lugar un registro A hacia"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 212,
+  "text": "Última comprobación:"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 223,
+  "text": "Comprobar ahora"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 233,
+  "text": "Cambiar dominio"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 240,
+  "text": "Desconectar"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 259,
+  "text": "Dominio"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 276,
+  "text": "Guardar"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 284,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 289,
+  "text": "Recomendado: un subdominio como"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 290,
+  "text": ". Si cambias de dominio tendrás que volver a crear los registros."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 301,
+  "text": "¿Cambiar ¤ por ¤?"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 304,
+  "text": "¤ dejará de estar verificado ahora mismo y tu página dejará de verse en él. En el nuevo dominio no se verá hasta que crees sus registros DNS y se compruebe. Tu página seguirá en ¤."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 304,
+  "text": "su dirección de KiraRoom"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 305,
+  "text": "Tendrás que crear los registros DNS del nuevo dominio. Tu página seguirá en ¤."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 305,
+  "text": "su dirección de KiraRoom"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 307,
+  "text": "Cambiar dominio"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 319,
+  "text": "¿Desconectar ¤?"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 320,
+  "text": "Tu página seguirá en ¤."
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 321,
+  "text": "Desconectar dominio"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 339,
+  "text": "Activo"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 346,
+  "text": "Verificado; activo cuando se configure el certificado"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 352,
+  "text": "Pendiente de verificar"
+ },
+ {
+  "file": "app/dashboard/settings/domain/page.tsx",
+  "line": 365,
+  "text": "Copiar ¤"
+ },
+ {
+  "file": "app/dashboard/settings/fiscal/page.tsx",
+  "line": 44,
+  "text": "No se pudo leer el archivo"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 39,
+  "text": "Nombre del salón/negocio"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 42,
+  "text": "El nombre que se muestra en el dashboard y en la interfaz de usuario"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 46,
+  "text": "Dirección del salón"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 48,
+  "text": "Ubicación visible en el perfil y en la página de contacto"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 52,
+  "text": "Teléfono"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 54,
+  "text": "Número de contacto principal"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 58,
+  "text": "Correo electrónico"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 60,
+  "text": "Correo electrónico de contacto"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 64,
+  "text": "Instagram"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 68,
+  "text": "Tu usuario (@tusalon) o el enlace a tu perfil. Aparece en tu página de reservas."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 72,
+  "text": "Facebook"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 76,
+  "text": "El nombre de tu página o su enlace. Aparece en tu página de reservas."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 83,
+  "text": "Horario del salón"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 86,
+  "text": "Los días y horas en que abre el salón. Si cierra a mediodía, añade un segundo tramo."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 92,
+  "text": "Idioma"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 95,
+  "text": "Español"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 96,
+  "text": "English"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 98,
+  "text": "Idioma principal de la interfaz"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 105,
+  "text": "Zona horaria"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 109,
+  "text": "Decide la hora de las citas y de los recordatorios que se envían"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 119,
+  "text": "Intervalo de horas al reservar"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 123,
+  "text": "Cada hora"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 123,
+  "text": "Cada ¤ minutos"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 126,
+  "text": "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 132,
+  "text": "Aviso para cancelar (informativo)"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 135,
+  "text": "Sin política"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 136,
+  "text": "2 horas"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 137,
+  "text": "6 horas"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 138,
+  "text": "12 horas"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 139,
+  "text": "24 horas"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 140,
+  "text": "48 horas"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 143,
+  "text": "Con cuánta antelación pides que te avisen. La recepcionista virtual lo explica a tus clientes; KiraRoom no cobra nada ni impide cancelar."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 147,
+  "text": "Política de cancelación (informativa)"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 150,
+  "text": "Por ejemplo: si no puedes venir, avísanos por WhatsApp con un día de antelación."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 152,
+  "text": "Se muestra en tu página de reservas y la recepcionista virtual la explica. No se cobra nada automáticamente."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 156,
+  "text": "Confirmar automáticamente las reservas online"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 159,
+  "text": "Las citas que piden tus clientes por la web, el widget o la recepcionista virtual entran ya confirmadas. Desactivado, entran como pendientes hasta que las confirmes."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 163,
+  "text": "Avisar por email de las solicitudes de ausencia"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 166,
+  "text": "Cada solicitud nueva llega por email a la dirección del salón y a los administradores, y cada respuesta al profesional que la pidió. Desactivado, solo se avisa en las notificaciones del panel."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 174,
+  "text": "Chat en mi web"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 177,
+  "text": "El chat con la recepcionista virtual en tu página de reservas. Desactivado, no se muestra y nadie puede escribir por él. Las conversaciones se leen en Conversaciones."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 183,
+  "text": "Permitir que profesionales creen citas para otros"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 186,
+  "text": "Los profesionales pueden crear citas para cualquier profesional activo. Si está desactivado, solo pueden crear citas para sí mismos."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 196,
+  "text": "El logo, la descripción y la dirección completa del salón se editan en"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 198,
+  "text": "Datos del salón"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 203,
+  "text": "Los mensajes de confirmación y recordatorio de cita los envía KiraRoom; los de WhatsApp, con sus plantillas aprobadas por Meta, se gestionan en"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 205,
+  "text": "WhatsApp Business"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 210,
+  "text": "WhatsApp, Instagram, Facebook y Telegram se conectan en"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 212,
+  "text": "Canales"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 215,
+  "text": "Lo que han hablado tus clientas con la recepcionista está en"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 217,
+  "text": "Conversaciones"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 222,
+  "text": "La verificación en dos pasos de tu cuenta está en"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 224,
+  "text": "Seguridad"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 302,
+  "text": "Error"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 356,
+  "text": "Error"
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 564,
+  "text": "Esta pestaña no tiene ajustes."
+ },
+ {
+  "file": "app/dashboard/settings/page.tsx",
+  "line": 574,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 368,
+  "text": "Formato no soportado. Usa PNG, JPG, WebP o SVG."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 373,
+  "text": "La imagen pesa ¤ KB. El máximo es 500 KB."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 385,
+  "text": "Tu imagen mide ¤×¤ px. Se ve mejor si es cuadrada (¤×¤)."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 389,
+  "text": "Tu imagen mide ¤×¤ px. Se verá borrosa. Recomendado: ¤×¤."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 396,
+  "text": "No se pudo leer el archivo."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 411,
+  "text": "Logo"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 416,
+  "text": "Sin logo"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 427,
+  "text": "Cambiar imagen"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 427,
+  "text": "Subir imagen"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 441,
+  "text": "Recomendado:"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 441,
+  "text": "px, cuadrado, ≤ 500 KB. PNG, JPG, WebP o SVG."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 471,
+  "text": "Formato no soportado. Usa PNG, JPG o WebP."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 476,
+  "text": "La imagen pesa ¤ KB. El máximo es 1 MB."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 481,
+  "text": "No se pudo leer el archivo."
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 493,
+  "text": "Sin imagen de portada"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 503,
+  "text": "Cambiar imagen"
+ },
+ {
+  "file": "app/dashboard/settings/salon/page.tsx",
+  "line": 503,
+  "text": "Subir imagen"
+ },
+ {
+  "file": "app/dashboard/settings/seguridad/page.tsx",
+  "line": 20,
+  "text": "Seguridad"
+ },
+ {
+  "file": "app/dashboard/settings/seguridad/page.tsx",
+  "line": 21,
+  "text": "Tu contraseña y un segundo paso al entrar."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 37,
+  "text": "Con la lista vacía, cualquier web puede mostrar tu widget."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 48,
+  "text": "Color principal"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 58,
+  "text": "Morado de KiraRoom"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 61,
+  "text": "Usar el de KiraRoom"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 65,
+  "text": "Botones y opciones elegidas del widget."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 127,
+  "text": "Error cargando widgets"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 146,
+  "text": "El nombre es obligatorio"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 162,
+  "text": "Widget creado"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 166,
+  "text": "No se pudo crear"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 180,
+  "text": "Widget revocado"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 183,
+  "text": "Error"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 205,
+  "text": "Widget actualizado"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 205,
+  "text": "El código de tu web no cambia."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 209,
+  "text": "No se pudo guardar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 215,
+  "text": "Copiado"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 218,
+  "text": "No se pudo copiar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 228,
+  "text": "Widget de reservas"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 230,
+  "text": "Pega este código en tu web para que tus clientas reserven sin salir de ella. Para Instagram o WhatsApp usa el enlace de tu página de reservas, en"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 233,
+  "text": "Comparte tu página"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 240,
+  "text": "Crear nuevo widget"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 244,
+  "text": "Nombre interno"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 249,
+  "text": "Landing principal"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 255,
+  "text": "Webs donde se puede mostrar (una por línea; vacío = cualquiera)"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 268,
+  "text": "Solo direcciones https, sin ruta (https://misalon.com)."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 269,
+  "text": "Te proponemos tu web y tu dominio."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 281,
+  "text": "Creando…"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 281,
+  "text": "Crear widget"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 288,
+  "text": "Widgets activos"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 292,
+  "text": "Recargar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 298,
+  "text": "Cargando…"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 300,
+  "text": "No hay widgets todavía."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 316,
+  "text": "reservas ·"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 318,
+  "text": "última ¤"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 319,
+  "text": "sin uso aún"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 326,
+  "text": "Editar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 327,
+  "text": "Editar el widget ¤"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 334,
+  "text": "Revocar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 335,
+  "text": "Revocar el widget ¤"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 357,
+  "text": "Solo en: ¤"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 360,
+  "text": "Cualquier web puede mostrar tu widget"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 363,
+  "text": "· ¤ servicios"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 364,
+  "text": "· ¤ profesionales"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 372,
+  "text": "Snippet HTML"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 379,
+  "text": "HTML copiado"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 381,
+  "text": "Copiar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 389,
+  "text": "URL directa"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 401,
+  "text": "URL copiada"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 421,
+  "text": "QR, carteles, tarjetas e imagen para redes → Comparte tu página"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 435,
+  "text": "¿Revocar el widget «¤»?"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 436,
+  "text": "Las reservas ya hechas no se ven afectadas, pero el iframe dejará de funcionar en tu web."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 437,
+  "text": "Revocar widget"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 471,
+  "text": "Webs donde se puede mostrar (una por línea; vacío = cualquiera)"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 489,
+  "text": "Servicios (ninguno marcado = todos los reservables)"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 493,
+  "text": "No hay servicios."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 496,
+  "text": "Profesionales (ninguno marcado = todo el equipo)"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 500,
+  "text": "No hay profesionales."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 503,
+  "text": "El código que pegaste en tu web sigue siendo el mismo."
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 510,
+  "text": "Cancelar"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 518,
+  "text": "Guardando…"
+ },
+ {
+  "file": "app/dashboard/settings/widget/page.tsx",
+  "line": 518,
+  "text": "Guardar cambios"
+ }
+]

@@ -249,7 +249,8 @@
       "deactivate": "Desactivar",
       "certDeactivateTitle": "¿Desactivar el certificado «{alias}»?",
       "certDeactivateBody": "Dejará de usarse para firmar. Si el envío a Hacienda está activo, necesitarás otro certificado.",
-      "certDeactivateError": "No se ha desactivado el certificado"
+      "certDeactivateError": "No se ha desactivado el certificado",
+      "certFileUnreadable": "No se pudo leer el archivo"
     },
     "errors": {
       "invalidLines": "Cada línea debe tener descripción, una cantidad mayor que cero y valores válidos.",
@@ -2208,7 +2209,19 @@
       "privacyPolicyUrl": "URL de mi propia política de privacidad (opcional)",
       "privacyPolicyUrlHint": "Si la pones, tu página, el widget y el chat enlazan a ella. Si no, usan la que generamos con tus datos.",
       "seePrivacy": "Ver la política generada",
-      "seeLegalNotice": "Ver el aviso legal"
+      "seeLegalNotice": "Ver el aviso legal",
+      "logoFormat": "Formato no soportado. Usa PNG, JPG, WebP o SVG.",
+      "logoTooBig": "La imagen pesa {kb} KB. El máximo es 500 KB.",
+      "logoNotSquare": "Tu imagen mide {width}×{height} px. Se ve mejor si es cuadrada ({size}×{size}).",
+      "logoTooSmall": "Tu imagen mide {width}×{height} px. Se verá borrosa. Recomendado: {size}×{size}.",
+      "fileUnreadable": "No se pudo leer el archivo.",
+      "noLogo": "Sin logo",
+      "changeImage": "Cambiar imagen",
+      "uploadImage": "Subir imagen",
+      "logoHint": "Recomendado: {size}×{size} px, cuadrado, ≤ 500 KB. PNG, JPG, WebP o SVG.",
+      "coverFormat": "Formato no soportado. Usa PNG, JPG o WebP.",
+      "coverTooBig": "La imagen pesa {kb} KB. El máximo es 1 MB.",
+      "noCover": "Sin imagen de portada"
     },
     "saved": "Guardado",
     "theme": "Tema",
@@ -2252,7 +2265,218 @@
     "save_failed": "No se pudo guardar la configuración",
     "hours_need_both": "Indica tanto la hora de apertura como la de cierre",
     "hours_open_before_close": "La hora de apertura debe ser anterior a la de cierre",
-    "receptionist": "Recepcionista"
+    "receptionist": "Recepcionista",
+    "domain": {
+      "verifiedToast": "Dominio verificado",
+      "notYetToast": "Todavía no está bien",
+      "checkRecords": "Revisa los registros DNS.",
+      "copied": "Copiado",
+      "title": "Tu web y dominio",
+      "intro": "La página pública de tu salón, donde tus clientes reservan, y el dominio en el que se ve.",
+      "loading": "Cargando…",
+      "publicTitle": "Tu página pública",
+      "publicIntro": "Los buscadores pueden leerla: nombre, descripción, servicios con precios, dirección, horario y equipo, y aparece en el mapa del sitio (sitemap). Salir en Google depende de Google y puede tardar semanas. Cuanto más completos estén los datos del salón, mejor.",
+      "copyLink": "Copiar enlace",
+      "openPage": "Abrir página",
+      "shortAddressSoon": "Muy pronto tendrás también una dirección más corta, sin coste:",
+      "ownTitle": "Tu propio dominio",
+      "ownIntro": "Si ya tienes un dominio (por ejemplo misalon.com), puedes mostrar tu página en él. No vendemos dominios: necesitas uno tuyo y acceso a su configuración DNS, en la empresa donde lo compraste.",
+      "servingOff": "Puedes conectar y verificar tu dominio ya, pero tu página todavía no se mostrará en él: falta que activemos los certificados de seguridad (HTTPS) para dominios de salones. Mientras tanto, tu página sigue funcionando en la dirección de arriba.",
+      "lastCheckFailed": "La última comprobación falló:",
+      "recordsIntro": "Crea estos dos registros en el DNS de tu dominio y pulsa «Comprobar ahora». Los cambios de DNS pueden tardar desde minutos hasta unas horas en verse.",
+      "colType": "Tipo",
+      "colName": "Nombre",
+      "colValue": "Valor",
+      "txtHelp": "El TXT demuestra que el dominio es tuyo. Si tu proveedor pide el nombre sin el dominio, escribe solo la primera parte (por ejemplo <code>{example}</code>).",
+      "aRecordHelp": "Si usas el dominio sin «www» (misalon.com) y tu proveedor no permite CNAME ahí, crea en su lugar un registro A hacia <code>{ips}</code>.",
+      "lastCheck": "Última comprobación:",
+      "checkNow": "Comprobar ahora",
+      "changeDomain": "Cambiar dominio",
+      "disconnect": "Desconectar",
+      "domainLabel": "Dominio",
+      "placeholder": "reservas.misalon.com",
+      "recommended": "Recomendado: un subdominio como <code>reservas.misalon.com</code> o <code>www.misalon.com</code>. Si cambias de dominio tendrás que volver a crear los registros.",
+      "changeConfirmTitle": "¿Cambiar {old} por {next}?",
+      "changeConfirmVerified": "{old} dejará de estar verificado ahora mismo y tu página dejará de verse en él. En el nuevo dominio no se verá hasta que crees sus registros DNS y se compruebe. Tu página seguirá en {url}.",
+      "changeConfirmBody": "Tendrás que crear los registros DNS del nuevo dominio. Tu página seguirá en {url}.",
+      "kiraroomAddress": "su dirección de KiraRoom",
+      "disconnectConfirmTitle": "¿Desconectar {domain}?",
+      "disconnectConfirmBody": "Tu página seguirá en {url}.",
+      "disconnectDomain": "Desconectar dominio",
+      "badgeActive": "Activo",
+      "badgeVerified": "Verificado; activo cuando se configure el certificado",
+      "badgePending": "Pendiente de verificar",
+      "copyValue": "Copiar {value}"
+    },
+    "calendarFeeds": {
+      "rotatedTitle": "Enlaces regenerados",
+      "rotatedBody": "Los enlaces anteriores ya no funcionan. Vuelve a suscribir tus calendarios.",
+      "rotateFailed": "No se pudieron regenerar los enlaces",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar el enlace",
+      "copyByHand": "Selecciónalo en el recuadro y cópialo a mano.",
+      "title": "Calendarios (.ics)",
+      "intro": "Suscríbete a tu agenda desde Google Calendar, Apple Calendar o Outlook. Los enlaces son privados: quien tenga uno puede ver esas citas, así que no los compartas.",
+      "privacy": "Cada cita muestra solo el servicio y el nombre de pila de la clienta: ni apellidos, ni teléfono, ni email, ni notas.",
+      "loadFailed": "No se pudieron obtener los enlaces:",
+      "salonTitle": "Salón completo",
+      "salonBody": "Todas las citas del salón agregadas en un solo calendario.",
+      "byProfessional": "Por profesional",
+      "noProfessionals": "Sin profesionales.",
+      "leakedTitle": "¿Se ha filtrado un enlace?",
+      "leakedBody": "Regenera los enlaces para que los anteriores dejen de funcionar.",
+      "lastRotation": "Última regeneración:",
+      "rotate": "Regenerar enlaces",
+      "rotateConfirmTitle": "¿Regenerar todos los enlaces?",
+      "rotateConfirmBody": "Todos los calendarios suscritos (el del salón y los de cada profesional) dejarán de actualizarse hasta que se suscriban de nuevo con los enlaces nuevos.",
+      "rotateConfirm": "Regenerar",
+      "linkOf": "Enlace de {label}",
+      "copy": "Copiar"
+    },
+    "closures": {
+      "title": "Cierres y festivos",
+      "intro": "Los días en que el salón no abre. No se ofrecen citas online ni por la recepcionista, y la página de reservas los muestra como cerrados."
+    },
+    "security": {
+      "title": "Seguridad",
+      "intro": "Tu contraseña y un segundo paso al entrar."
+    },
+    "widget": {
+      "anySiteWarning": "Con la lista vacía, cualquier web puede mostrar tu widget.",
+      "colorLabel": "Color principal",
+      "colorDefault": "Morado de KiraRoom",
+      "colorUseDefault": "Usar el de KiraRoom",
+      "colorHint": "Botones y opciones elegidas del widget.",
+      "loadFailed": "Error cargando widgets",
+      "nameRequired": "El nombre es obligatorio",
+      "created": "Widget creado",
+      "createFailed": "No se pudo crear",
+      "revoked": "Widget revocado",
+      "updated": "Widget actualizado",
+      "updatedBody": "El código de tu web no cambia.",
+      "saveFailed": "No se pudo guardar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "title": "Widget de reservas",
+      "intro": "Pega este código en tu web para que tus clientas reserven sin salir de ella. Para Instagram o WhatsApp usa el enlace de tu página de reservas, en <a>Comparte tu página</a>.",
+      "createTitle": "Crear nuevo widget",
+      "nameLabel": "Nombre interno",
+      "namePlaceholder": "Landing principal",
+      "originsLabel": "Webs donde se puede mostrar (una por línea; vacío = cualquiera)",
+      "originsHint": "Solo direcciones https, sin ruta (https://misalon.com).",
+      "originsSuggested": "Te proponemos tu web y tu dominio.",
+      "creating": "Creando…",
+      "create": "Crear widget",
+      "activeTitle": "Widgets activos",
+      "reload": "Recargar",
+      "loading": "Cargando…",
+      "empty": "No hay widgets todavía.",
+      "bookings": "{count} reservas ·",
+      "lastUsed": "última {date}",
+      "neverUsed": "sin uso aún",
+      "editAria": "Editar el widget {name}",
+      "revoke": "Revocar",
+      "revokeAria": "Revocar el widget {name}",
+      "onlyOn": "Solo en: {origins}",
+      "anySite": "Cualquier web puede mostrar tu widget",
+      "servicesCount": "· {count} servicios",
+      "professionalsCount": "· {count} profesionales",
+      "snippet": "Snippet HTML",
+      "htmlCopied": "HTML copiado",
+      "copy": "Copiar",
+      "directUrl": "URL directa",
+      "urlCopied": "URL copiada",
+      "shareLink": "QR, carteles, tarjetas e imagen para redes → Comparte tu página",
+      "revokeConfirmTitle": "¿Revocar el widget «{name}»?",
+      "revokeConfirmBody": "Las reservas ya hechas no se ven afectadas, pero el iframe dejará de funcionar en tu web.",
+      "revokeConfirm": "Revocar widget",
+      "servicesLegend": "Servicios (ninguno marcado = todos los reservables)",
+      "noServices": "No hay servicios.",
+      "professionalsLegend": "Profesionales (ninguno marcado = todo el equipo)",
+      "noProfessionals": "No hay profesionales.",
+      "codeUnchanged": "El código que pegaste en tu web sigue siendo el mismo.",
+      "saving": "Guardando…",
+      "saveChanges": "Guardar cambios"
+    },
+    "fields": {
+      "businessName": {
+        "label": "Nombre del salón/negocio",
+        "description": "El nombre que se muestra en el dashboard y en la interfaz de usuario"
+      },
+      "address": {
+        "label": "Dirección del salón",
+        "description": "Ubicación visible en el perfil y en la página de contacto"
+      },
+      "contactPhone": {
+        "label": "Teléfono",
+        "description": "Número de contacto principal"
+      },
+      "contactEmail": {
+        "label": "Correo electrónico",
+        "description": "Correo electrónico de contacto"
+      },
+      "instagram": {
+        "placeholder": "@tusalon",
+        "description": "Tu usuario (@tusalon) o el enlace a tu perfil. Aparece en tu página de reservas."
+      },
+      "facebook": {
+        "placeholder": "tusalon",
+        "description": "El nombre de tu página o su enlace. Aparece en tu página de reservas."
+      },
+      "salonHours": {
+        "label": "Horario del salón",
+        "description": "Los días y horas en que abre el salón. Si cierra a mediodía, añade un segundo tramo."
+      },
+      "language": {
+        "label": "Idioma",
+        "description": "Idioma principal de la interfaz"
+      },
+      "timezone": {
+        "label": "Zona horaria",
+        "description": "Decide la hora de las citas y de los recordatorios que se envían"
+      },
+      "bookingSlotMinutes": {
+        "label": "Intervalo de horas al reservar",
+        "everyHour": "Cada hora",
+        "everyMinutes": "Cada {minutes} minutos",
+        "description": "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda"
+      },
+      "minCancelHours": {
+        "label": "Aviso para cancelar (informativo)",
+        "noPolicy": "Sin política",
+        "hours": "{hours} horas",
+        "description": "Con cuánta antelación pides que te avisen. La recepcionista virtual lo explica a tus clientes; KiraRoom no cobra nada ni impide cancelar."
+      },
+      "cancellationPolicyText": {
+        "label": "Política de cancelación (informativa)",
+        "placeholder": "Por ejemplo: si no puedes venir, avísanos por WhatsApp con un día de antelación.",
+        "description": "Se muestra en tu página de reservas y la recepcionista virtual la explica. No se cobra nada automáticamente."
+      },
+      "autoConfirmOnlineBookings": {
+        "label": "Confirmar automáticamente las reservas online",
+        "description": "Las citas que piden tus clientes por la web, el widget o la recepcionista virtual entran ya confirmadas. Desactivado, entran como pendientes hasta que las confirmes."
+      },
+      "timeOffEmailNotices": {
+        "label": "Avisar por email de las solicitudes de ausencia",
+        "description": "Cada solicitud nueva llega por email a la dirección del salón y a los administradores, y cada respuesta al profesional que la pidió. Desactivado, solo se avisa en las notificaciones del panel."
+      },
+      "webChatEnabled": {
+        "label": "Chat en mi web",
+        "description": "El chat con la recepcionista virtual en tu página de reservas. Desactivado, no se muestra y nadie puede escribir por él. Las conversaciones se leen en Conversaciones."
+      },
+      "allowProfessionalCrossBooking": {
+        "label": "Permitir que profesionales creen citas para otros",
+        "description": "Los profesionales pueden crear citas para cualquier profesional activo. Si está desactivado, solo pueden crear citas para sí mismos."
+      }
+    },
+    "tabLinks": {
+      "salon": "El logo, la descripción y la dirección completa del salón se editan en <a>Datos del salón</a>.",
+      "whatsapp": "Los mensajes de confirmación y recordatorio de cita los envía KiraRoom; los de WhatsApp, con sus plantillas aprobadas por Meta, se gestionan en <a>WhatsApp Business</a>.",
+      "channels": "WhatsApp, Instagram, Facebook y Telegram se conectan en <a>Canales</a>.",
+      "conversations": "Lo que han hablado tus clientas con la recepcionista está en <a>Conversaciones</a>.",
+      "security": "La verificación en dos pasos de tu cuenta está en <a>Seguridad</a>."
+    },
+    "tabEmpty": "Esta pestaña no tiene ajustes."
   },
   "clients": {
     "title": "Clientas",
@@ -2692,7 +2916,16 @@
     "cancel_rule": "La señal se devuelve si la clienta cancela con al menos {hours} horas de antelación.",
     "cancel_change": "Cambiar en Ajustes",
     "services_note": "Qué servicios piden señal o admiten pago anticipado se configura en cada servicio, en Servicios.",
-    "fee_note": "Stripe cobra sus comisiones por cada pago directamente a tu cuenta. KiraRoom no añade ninguna."
+    "fee_note": "Stripe cobra sus comisiones por cada pago directamente a tu cuenta. KiraRoom no añade ninguna.",
+    "summary_title": "Últimos {days} días",
+    "summary_none": "Todavía no has recibido pagos online.",
+    "summary_received": "Pagos recibidos",
+    "summary_refunded": "Devuelto",
+    "summary_kept": "Te quedas",
+    "summary_disputes": "Disputas",
+    "summary_disputes_none": "Ninguna",
+    "summary_disputes_count": "{open} abiertas · {lost} perdidas",
+    "summary_note": "Importes antes de las comisiones de Stripe. El detalle de cada cobro está en Pagos."
   },
   "nav": {
     "dashboard": "Panel",
