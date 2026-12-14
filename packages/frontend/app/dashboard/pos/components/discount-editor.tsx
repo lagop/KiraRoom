@@ -11,6 +11,7 @@ import {
   type DiscountSpec,
   type DiscountType,
 } from "@/lib/pos-discounts";
+import { useTranslations } from "@/lib/use-translation";
 
 interface DiscountEditorProps {
   /** The discount applied now, if any. */
@@ -31,6 +32,7 @@ interface DiscountEditorProps {
  * works the amount out and decides whether this person may give it.
  */
 export default function DiscountEditor({ value, baseCents, scope, amountCents, onChange, disabled }: DiscountEditorProps) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<DiscountType>(value?.type ?? "percentage");
   const [amount, setAmount] = useState("");
@@ -47,7 +49,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
 
   const spec = specFromInput(type, amount, reason);
   const problem = spec ? discountProblem(spec, baseCents, scope) : null;
-  const label = scope === "la línea" ? "Descuento en la línea" : "Descuento en el ticket";
+  const label = scope === "la línea" ? t("pos.discount_editor.title_line") : t("pos.discount_editor.title_ticket");
 
   if (!open) {
     return (
@@ -55,19 +57,19 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
         {value ? (
           <>
             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700">
-              Dto. {describeDiscount(value)} (−{formatEuros(amountCents)})
+              {t("pos.discount_editor.short")} {describeDiscount(value)} (−{formatEuros(amountCents)})
               {value.reason ? ` · ${value.reason}` : ""}
             </span>
             <button type="button" className="text-blue-600 hover:underline" onClick={() => setOpen(true)} disabled={disabled}>
-              Cambiar
+              {t("pos.discount_editor.change")}
             </button>
             <button type="button" className="text-red-600 hover:underline" onClick={() => onChange(undefined)} disabled={disabled}>
-              Quitar
+              {t("pos.discount_editor.remove")}
             </button>
           </>
         ) : (
           <button type="button" className="text-blue-600 hover:underline" onClick={() => setOpen(true)} disabled={disabled}>
-            + Descuento
+            {t("pos.discount_editor.add")}
           </button>
         )}
       </div>
@@ -78,7 +80,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
     <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-2 text-sm" role="group" aria-label={label}>
       <div className="mb-2 text-xs font-medium text-gray-600">{label}</div>
       <div className="flex items-center gap-2">
-        <div className="inline-flex overflow-hidden rounded border" role="radiogroup" aria-label="Tipo de descuento">
+        <div className="inline-flex overflow-hidden rounded border" role="radiogroup" aria-label={t("pos.discount_editor.type")}>
           {(["percentage", "fixed"] as const).map((option) => (
             <button
               key={option}
@@ -98,7 +100,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           placeholder={type === "percentage" ? "10" : "5,00"}
-          aria-label={type === "percentage" ? "Porcentaje de descuento" : "Importe del descuento en euros"}
+          aria-label={type === "percentage" ? t("pos.discount_editor.percentage_aria") : t("pos.discount_editor.amount_aria")}
           className="w-20 rounded border px-2 py-1"
         />
         <span className="text-xs text-gray-500">
@@ -110,14 +112,14 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
         value={reason}
         maxLength={MAX_REASON_LENGTH}
         onChange={(e) => setReason(e.target.value)}
-        placeholder="Motivo (opcional)"
-        aria-label="Motivo del descuento"
+        placeholder={t("pos.discount_editor.reason_placeholder")}
+        aria-label={t("pos.discount_editor.reason_aria")}
         className="mt-2 w-full rounded border px-2 py-1"
       />
       {problem && <div className="mt-1 text-xs text-red-600">{problem}</div>}
       <div className="mt-2 flex justify-end gap-2">
         <button type="button" className="px-2 py-1 text-xs text-gray-600 hover:underline" onClick={() => setOpen(false)}>
-          Cancelar
+          {t("pos.discount_editor.cancel")}
         </button>
         <button
           type="button"
@@ -128,7 +130,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
           }}
           className="rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
         >
-          Aplicar
+          {t("pos.discount_editor.apply")}
         </button>
       </div>
     </div>

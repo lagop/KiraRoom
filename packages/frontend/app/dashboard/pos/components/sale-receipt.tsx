@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import apiClient, { type PosReceipt } from "@/lib/api";
 import { methodLabel } from "@/lib/payments-format";
 import { euros } from "@/lib/pos-cart";
+import { useTranslations } from "@/lib/use-translation";
 
 interface SaleReceiptProps {
   saleId: string;
@@ -23,6 +24,7 @@ interface SaleReceiptProps {
  * "Enviar por email" sends the sale's invoice (POST /invoices/:id/email).
  */
 export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: SaleReceiptProps) {
+  const t = useTranslations();
   const [receipt, setReceipt] = useState<PosReceipt | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [qrSvg, setQrSvg] = useState("");
@@ -35,10 +37,11 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
     apiClient
       .getPosReceipt(saleId)
       .then((r) => alive && setReceipt(r))
-      .catch((e) => alive && setError(e instanceof Error ? e.message : "No se pudo cargar el ticket."));
+      .catch((e) => alive && setError(e instanceof Error ? e.message : t("pos.receipt.load_failed")));
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saleId]);
 
   // Orden HAC/1177/2024 arts. 20-21: at the start of the invoice, 30-40 mm.
@@ -64,9 +67,9 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
     setError(null);
     try {
       const out = await apiClient.emailInvoice(receipt.invoice.id, email.trim() || undefined);
-      setSent(out.sent ? `Enviado a ${out.to}.` : "No se pudo enviar.");
+      setSent(out.sent ? t("pos.receipt.sent_to", { email: out.to }) : t("pos.receipt.send_failed"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo enviar.");
+      setError(e instanceof Error ? e.message : t("pos.receipt.send_failed"));
     } finally {
       setSending(false);
     }
@@ -85,7 +88,7 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
       `}</style>
       <div className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-lg bg-white shadow-xl">
         <div id="pos-receipt" className="p-4 font-mono text-sm text-gray-900">
-          {!receipt && !error && <div className="py-6 text-center text-gray-500">Cargando el ticket…</div>}
+          {!receipt && !error && <div className="py-6 text-center text-gray-500">{t("pos.receipt.loading")}</div>}
           {receipt && (
             <>
               {qrSvg && (
@@ -218,8 +221,8 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
             <div className="flex items-center gap-2">
               <input
                 type="email"
-                aria-label="Email al que enviar la factura"
-                placeholder="Email de la clienta"
+                aria-label={t("pos.receipt.email_aria")}
+                placeholder={t("pos.receipt.email_placeholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="flex-1 rounded border px-2 py-1 text-sm"
@@ -230,14 +233,14 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                 disabled={sending || (!email.trim() && !clientEmail)}
                 className="rounded bg-gray-800 px-3 py-1 text-sm text-white hover:bg-gray-900 disabled:opacity-50"
               >
-                {sending ? "Enviando…" : "Enviar por email"}
+                {sending ? t("pos.receipt.sending") : t("pos.receipt.send")}
               </button>
             </div>
           )}
           {sent && <div className="text-xs text-green-700">{sent}</div>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="rounded border px-4 py-2 text-sm hover:bg-gray-50">
-              Cerrar
+              {t("pos.receipt.close")}
             </button>
             <button
               type="button"
@@ -245,7 +248,7 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
               disabled={!receipt}
               className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:bg-blue-300"
             >
-              Imprimir
+              {t("pos.receipt.print")}
             </button>
           </div>
         </div>

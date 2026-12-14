@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { parseEurosInput, type GiftCardSale } from "@/lib/pos-cart";
+import { useTranslations } from "@/lib/use-translation";
 
 interface GiftCardSaleDialogProps {
   onAdd: (card: Omit<GiftCardSale, "key">) => void;
@@ -17,6 +18,7 @@ const MAX_CENTS = 1_000_000;
  * is issued when the sale is charged; with an email, the card is sent to it.
  */
 export default function GiftCardSaleDialog({ onAdd, onClose }: GiftCardSaleDialogProps) {
+  const t = useTranslations();
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,11 +28,11 @@ export default function GiftCardSaleDialog({ onAdd, onClose }: GiftCardSaleDialo
     amount.trim() === ""
       ? null
       : cents === null
-        ? "Escribe un importe en euros (por ejemplo 50 o 25,50)."
+        ? t("pos.gift_card_sale.amount_invalid")
         : cents < MIN_CENTS || cents > MAX_CENTS
-          ? "El importe va de 1 € a 10.000 €."
+          ? t("pos.gift_card_sale.amount_range")
           : null;
-  const emailProblem = email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? "El email no es válido." : null;
+  const emailProblem = email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? t("pos.gift_card_sale.email_invalid") : null;
   const ready = cents !== null && !amountProblem && !emailProblem;
 
   return (
@@ -45,46 +47,46 @@ export default function GiftCardSaleDialog({ onAdd, onClose }: GiftCardSaleDialo
         }}
       >
         <h2 id="gift-card-sale-title" className="mb-1 text-lg font-semibold">
-          Vender tarjeta regalo
+          {t("pos.gift_card_sale.title")}
         </h2>
         <p className="mb-4 text-sm text-gray-500">
-          Se cobra con el resto del ticket. No lleva IVA: se aplica cuando se gaste en un servicio o producto.
+          {t("pos.gift_card_sale.intro")}
         </p>
         <div className="space-y-3">
           <div>
             <label htmlFor="gc-amount" className="mb-1 block text-sm font-medium">
-              Importe (€) *
+              {t("pos.gift_card_sale.amount_label")}
             </label>
             <input id="gc-amount" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full rounded border px-3 py-2" />
             {amountProblem && <p className="mt-1 text-xs text-red-700">{amountProblem}</p>}
           </div>
           <div>
             <label htmlFor="gc-name" className="mb-1 block text-sm font-medium">
-              Para (nombre)
+              {t("pos.gift_card_sale.name_label")}
             </label>
             <input id="gc-name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded border px-3 py-2" />
           </div>
           <div>
             <label htmlFor="gc-email" className="mb-1 block text-sm font-medium">
-              Email de quien la recibe
+              {t("pos.gift_card_sale.email_label")}
             </label>
             <input id="gc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded border px-3 py-2" />
-            <p className="mt-1 text-xs text-gray-500">Con email, se le envía la tarjeta al cobrar.</p>
+            <p className="mt-1 text-xs text-gray-500">{t("pos.gift_card_sale.email_hint")}</p>
             {emailProblem && <p className="mt-1 text-xs text-red-700">{emailProblem}</p>}
           </div>
           <div>
             <label htmlFor="gc-message" className="mb-1 block text-sm font-medium">
-              Mensaje
+              {t("pos.gift_card_sale.message_label")}
             </label>
             <textarea id="gc-message" maxLength={500} rows={2} value={message} onChange={(e) => setMessage(e.target.value)} className="w-full rounded border px-3 py-2" />
           </div>
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded border px-4 py-2 text-sm hover:bg-gray-50">
-            Cancelar
+            {t("pos.gift_card_sale.cancel")}
           </button>
           <button type="submit" disabled={!ready} className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:bg-blue-300">
-            Añadir al ticket
+            {t("pos.gift_card_sale.add")}
           </button>
         </div>
       </form>
