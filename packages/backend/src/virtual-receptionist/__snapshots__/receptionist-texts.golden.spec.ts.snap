@@ -1,0 +1,238 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`the fixed texts of the receptionist, word by word a booking in words: english, no phone 1`] = `
+[
+  "Your appointment is confirmed: Corte y peinado with Marta, on Tuesday 10 November at 10:30 (Centro). We have sent you the confirmation by email.",
+  "Your appointment is confirmed: Corte y peinado with Marta, on Tuesday 10 November at 10:30 (Centro). We have sent you the confirmation by SMS.",
+  "Your appointment is booked, pending confirmation by the salon: Corte y peinado with Marta, on Tuesday 10 November at 10:30 (Centro).",
+  "Your appointment is confirmed: Corte, on mañana.",
+  "Your appointment is booked, pending confirmation by the salon: at 10:30. We have sent you the confirmation by email.",
+  "Your appointment is confirmed.",
+  "Your appointment is booked, pending confirmation by the salon.",
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word a booking in words: english, with a phone 1`] = `
+[
+  "Your appointment is confirmed: Corte y peinado with Marta, on Tuesday 10 November at 10:30 (Centro). We have sent you the confirmation by email.",
+  "Your appointment is confirmed: Corte y peinado with Marta, on Tuesday 10 November at 10:30 (Centro). We have sent you the confirmation by SMS.",
+  "Your appointment is booked, pending confirmation by Aurora: Corte y peinado with Marta, on Tuesday 10 November at 10:30 (Centro).",
+  "Your appointment is confirmed: Corte, on mañana.",
+  "Your appointment is booked, pending confirmation by Aurora: at 10:30. We have sent you the confirmation by email.",
+  "Your appointment is confirmed.",
+  "Your appointment is booked, pending confirmation by Aurora.",
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word a booking in words: no salon 1`] = `
+[
+  "Tu cita está confirmada: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro). Te hemos enviado la confirmación por email.",
+  "Tu cita está confirmada: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro). Te hemos enviado la confirmación por SMS.",
+  "Tu cita queda reservada, pendiente de que el salón la confirme: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro).",
+  "Tu cita está confirmada: Corte, el mañana.",
+  "Tu cita queda reservada, pendiente de que el salón la confirme: a las 10:30. Te hemos enviado la confirmación por email.",
+  "Tu cita está confirmada.",
+  "Tu cita queda reservada, pendiente de que el salón la confirme.",
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word a booking in words: spanish, no phone, no name 1`] = `
+[
+  "Tu cita está confirmada: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro). Te hemos enviado la confirmación por email.",
+  "Tu cita está confirmada: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro). Te hemos enviado la confirmación por SMS.",
+  "Tu cita queda reservada, pendiente de que el salón la confirme: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro).",
+  "Tu cita está confirmada: Corte, el mañana.",
+  "Tu cita queda reservada, pendiente de que el salón la confirme: a las 10:30. Te hemos enviado la confirmación por email.",
+  "Tu cita está confirmada.",
+  "Tu cita queda reservada, pendiente de que el salón la confirme.",
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word a booking in words: spanish, with a phone 1`] = `
+[
+  "Tu cita está confirmada: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro). Te hemos enviado la confirmación por email.",
+  "Tu cita está confirmada: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro). Te hemos enviado la confirmación por SMS.",
+  "Tu cita queda reservada, pendiente de que Salón Aurora la confirme: Corte y peinado con Marta, el martes 10 de noviembre a las 10:30 (Centro).",
+  "Tu cita está confirmada: Corte, el mañana.",
+  "Tu cita queda reservada, pendiente de que Salón Aurora la confirme: a las 10:30. Te hemos enviado la confirmación por email.",
+  "Tu cita está confirmada.",
+  "Tu cita queda reservada, pendiente de que Salón Aurora la confirme.",
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word the apology of a channel that cannot answer 1`] = `
+[
+  "Ahora mismo no puedo responderte. Si es urgente, llama al salón al 600 111 222.",
+  "Ahora mismo no puedo responderte. Vuelve a escribirme en unos minutos, por favor.",
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word the web chat's daily limit 1`] = `
+{
+  "code": "chat_daily_limit",
+  "limit": 40,
+  "message": "Has llegado al máximo de mensajes de hoy con el asistente. Puedes reservar desde esta página o llamar al salón.",
+  "statusCode": 429,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word what a client is told when it cannot answer: english, no phone 1`] = `
+{
+  "call": "",
+  "notReady": "Hi, the salon is still getting its online booking ready.",
+  "technicalError": "I cannot reply right now. Please try again in a few minutes.",
+  "unavailable": "I cannot help you here right now.",
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word what a client is told when it cannot answer: english, with a phone 1`] = `
+{
+  "call": " You can call the salon on 600 111 222.",
+  "notReady": "Hi, the salon is still getting its online booking ready. You can call 600 111 222.",
+  "technicalError": "I cannot reply right now. You can call the salon on 600 111 222.",
+  "unavailable": "I cannot help you here right now. You can call the salon on 600 111 222.",
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word what a client is told when it cannot answer: no salon 1`] = `
+{
+  "call": "",
+  "notReady": "Hola, el salón todavía está preparando sus reservas online.",
+  "technicalError": "Ahora mismo no puedo responder. Inténtalo de nuevo en unos minutos.",
+  "unavailable": "Ahora mismo no puedo atenderte por aquí.",
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word what a client is told when it cannot answer: spanish, no phone, no name 1`] = `
+{
+  "call": "",
+  "notReady": "Hola, el salón todavía está preparando sus reservas online.",
+  "technicalError": "Ahora mismo no puedo responder. Inténtalo de nuevo en unos minutos.",
+  "unavailable": "Ahora mismo no puedo atenderte por aquí.",
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word what a client is told when it cannot answer: spanish, with a phone 1`] = `
+{
+  "call": " Puedes llamar al salón al 600 111 222.",
+  "notReady": "Hola, el salón todavía está preparando sus reservas online. Puedes llamar al 600 111 222.",
+  "technicalError": "Ahora mismo no puedo responder. Puedes llamar al salón al 600 111 222.",
+  "unavailable": "Ahora mismo no puedo atenderte por aquí. Puedes llamar al salón al 600 111 222.",
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word what the salon is told when a conversation needs it: asked for a person, on WhatsApp 1`] = `
+[
+  {
+    "message": "Lucía Pérez ha pedido hablar con alguien del salón en WhatsApp. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones.",
+    "title": "Una clienta quiere hablar con el salón",
+  },
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word what the salon is told when a conversation needs it: nobody named, a channel without a name 1`] = `
+[
+  {
+    "message": "Alguien ha pedido hablar con alguien del salón en el asistente. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones.",
+    "title": "Una clienta quiere hablar con el salón",
+  },
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word what the salon is told when a conversation needs it: the assistant could not answer, on the web chat 1`] = `
+[
+  {
+    "message": "Lucía Pérez tiene una pregunta que el asistente no ha sabido responder en el chat de tu web. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones.",
+    "title": "El asistente no ha sabido responder",
+  },
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word what the salon is told when a conversation needs it: the conversation is gone 1`] = `
+[
+  {
+    "message": "Alguien tiene una pregunta que el asistente no ha sabido responder en el asistente. El asistente le ha dado el teléfono del salón; puedes ver la conversación en Conversaciones.",
+    "title": "El asistente no ha sabido responder",
+  },
+]
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: Meta not set up 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Messenger e Instagram todavía no están disponibles: falta configurar la app de Meta de KiraRoom.",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: Telegram does not know the token 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Telegram no reconoce este token. Cópialo de nuevo desde @BotFather.",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: Telegram not set up 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Telegram todavía no está disponible: falta configurar la dirección pública del servidor (API_BASE_URL).",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: Telegram refused the connection, no reason 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Telegram no aceptó la conexión: error desconocido",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: Telegram refused the connection, with its reason 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Telegram no aceptó la conexión: Bad Request: bad webhook",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: a page that was not offered 1`] = `
+{
+  "error": "Bad Request",
+  "message": "Esa página no está entre las que autorizaste.",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: a page whose permission cannot be read 1`] = `
+{
+  "error": "Bad Request",
+  "message": "No se pudo leer el permiso de esa página. Vuelve a conectar con Facebook.",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: already connected to another salon 1`] = `
+{
+  "BOT_TAKEN": "Este bot ya está conectado a otro salón de KiraRoom.",
+  "INSTAGRAM_TAKEN": "La cuenta de Instagram de esta página ya está conectada a otro salón de KiraRoom: hemos conectado solo Messenger.",
+  "PAGE_TAKEN": "Esta página de Facebook ya está conectada a otro salón de KiraRoom.",
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: not a bot token 1`] = `
+{
+  "error": "Bad Request",
+  "message": "El token no tiene el formato que da @BotFather (números:letras).",
+  "statusCode": 400,
+}
+`;
+
+exports[`the fixed texts of the receptionist, word by word why connecting a channel is refused: the choice expired 1`] = `
+{
+  "error": "Bad Request",
+  "message": "La selección ha caducado. Vuelve a conectar con Facebook.",
+  "statusCode": 400,
+}
+`;
