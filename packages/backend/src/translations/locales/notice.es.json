@@ -22,5 +22,55 @@
     "confirmedClient": "Tu cita para {service} el {date} a las {time} ha sido confirmada.",
     "confirmedProfessional": "La cita con {client} para {service} el {date} a las {time} ha sido confirmada.",
     "confirmedTeam": "La cita de {client} con {professional} el {date} a las {time} ha sido confirmada."
+  },
+  "timeoff": {
+    "requestedTitle": "Nueva solicitud de ausencia",
+    "requested": "{who} ha pedido {summary}.",
+    "requestedOneClash": "{who} ha pedido {summary}. Coincide con 1 cita.",
+    "requestedClashes": "{who} ha pedido {summary}. Coincide con {count} citas.",
+    "expiredTitle": "Solicitud caducada",
+    "approvedTitle": "Ausencia aprobada",
+    "rejectedTitle": "Ausencia rechazada",
+    "expired": "Tu solicitud de {summary} ha caducado: nadie la respondió antes de esas fechas.",
+    "approved": "Tu solicitud de {summary} ha sido aprobada.",
+    "approvedWithNote": "Tu solicitud de {summary} ha sido aprobada. Nota: {note}",
+    "rejected": "Tu solicitud de {summary} ha sido rechazada.",
+    "rejectedWithReason": "Tu solicitud de {summary} ha sido rechazada. Motivo: {reason}",
+    "deletedTitle": "Ausencia eliminada",
+    "changedTitle": "Ausencia modificada",
+    "deleted": "El responsable del salón ha eliminado tu ausencia ({summary}). Ese tiempo vuelve a estar disponible para citas.",
+    "changed": "El responsable del salón ha cambiado tu ausencia: antes {before}, ahora {after}."
+  },
+  "waitlist": {
+    "unreachableTitle": "Hueco libre: nadie avisado",
+    "slotTitle": "Hueco libre con lista de espera",
+    "nightOne": "Se ha liberado un hueco de {service} ({slot}) de noche, fuera del horario de avisos automáticos (de {until}:00 a {from}:00): no se ha avisado a nadie. Hay 1 cliente esperando; avísales desde Lista de espera.",
+    "nightMany": "Se ha liberado un hueco de {service} ({slot}) de noche, fuera del horario de avisos automáticos (de {until}:00 a {from}:00): no se ha avisado a nadie. Hay {count} clientes esperando; avísales desde Lista de espera.",
+    "unreachableOne": "Se ha liberado un hueco de {service} ({slot}) y el aviso automático no ha llegado a nadie (sin email ni teléfono, sin canales configurados o sin permiso). Hay 1 cliente esperando; revisa la Lista de espera.",
+    "unreachableMany": "Se ha liberado un hueco de {service} ({slot}) y el aviso automático no ha llegado a nadie (sin email ni teléfono, sin canales configurados o sin permiso). Hay {count} clientes esperando; revisa la Lista de espera.",
+    "manualOne": "Hay 1 cliente esperando un hueco de {service} ({slot}). Avísales desde Lista de espera.",
+    "manualMany": "Hay {count} clientes esperando un hueco de {service} ({slot}). Avísales desde Lista de espera."
+  },
+  "payment": {
+    "disputeWonTitle": "Disputa ganada",
+    "disputeWon": "La disputa de {amount} de un pago online se ha resuelto a tu favor: el banco te devuelve el dinero.",
+    "disputeLostTitle": "Disputa perdida",
+    "disputeLost": "La disputa de {amount} de un pago online se ha resuelto en tu contra: el banco ha devuelto el dinero a la clienta y Stripe te lo descuenta.",
+    "disputeOpenedTitle": "Una clienta ha disputado un pago online",
+    "disputeOpened": "Una clienta ha reclamado a su banco un pago online de {amount}. Stripe retiene ese importe mientras se resuelve. Responde con pruebas desde tu panel de Stripe.",
+    "disputeOpenedDeadline": "Una clienta ha reclamado a su banco un pago online de {amount}. Stripe retiene ese importe mientras se resuelve. Tienes hasta el {deadline} para responder con pruebas desde tu panel de Stripe."
+  },
+  "channel": {
+    "whatsappTitle": "WhatsApp: Meta ha retirado el acceso de KiraRoom",
+    "whatsapp": "Meta ya no acepta el acceso de KiraRoom a tu WhatsApp Business: el token ha caducado o se ha revocado. Hasta que lo vuelvas a conectar no salen recordatorios ni campañas por WhatsApp y la recepcionista no contesta allí. Vuelve a conectarlo en Ajustes → WhatsApp Business.",
+    "facebookTitle": "Messenger e Instagram: Facebook ha retirado el acceso de KiraRoom",
+    "facebook": "Facebook ya no acepta el permiso de KiraRoom sobre tu página: ha caducado o se ha retirado. La recepcionista no contesta en Messenger ni en Instagram hasta que vuelvas a conectar la página en Ajustes → Canales.",
+    "telegramTitle": "Telegram: el bot ya no acepta a KiraRoom",
+    "telegram": "Telegram ya no reconoce el token de tu bot: se ha cambiado o revocado en @BotFather. La recepcionista no contesta en Telegram hasta que vuelvas a conectar el bot en Ajustes → Canales."
+  },
+  "ai": {
+    "capTitle": "Tu recepcionista IA ha llegado a su límite",
+    "monthCap": "Has usado los {limit} mensajes de IA de este mes. Hasta que empiece el mes que viene, la recepcionista pasa las conversaciones a tu equipo. Puedes añadir 1.000 mensajes más por 19 €/mes en Facturación.",
+    "dayCap": "Hoy se han usado {limit} mensajes de IA, el máximo de un día. Hasta mañana la recepcionista pasa las conversaciones a tu equipo. Si no reconoces tanto uso, revisa las conversaciones."
   }
 }

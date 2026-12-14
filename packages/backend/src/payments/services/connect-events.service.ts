@@ -7,6 +7,7 @@ import { connectFieldsFromAccount } from './stripe-connect';
 import { PaymentsService } from '../payments.service';
 import { onlineBookingAccountOf } from '../online-booking-account';
 import { OnlinePaymentAlertsService, eurosText } from './online-payment-alerts.service';
+import { clientText as t } from '../../translations/client-texts';
 
 /** Whoever handles the payment events of the salons' connected accounts (set by the appointments module). */
 export type ConnectPaymentHandler = (event: Stripe.Event) => Promise<void>;
@@ -181,13 +182,13 @@ export class ConnectEventsService {
     const when = dueBy ? dueBy.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
     const notice = closed
       ? dispute.status === 'won'
-        ? { title: 'Disputa ganada', message: `La disputa de ${amount} de un pago online se ha resuelto a tu favor: el banco te devuelve el dinero.` }
-        : { title: 'Disputa perdida', message: `La disputa de ${amount} de un pago online se ha resuelto en tu contra: el banco ha devuelto el dinero a la clienta y Stripe te lo descuenta.` }
+        ? { title: t('notice.payment.disputeWonTitle'), message: t('notice.payment.disputeWon', { amount }) }
+        : { title: t('notice.payment.disputeLostTitle'), message: t('notice.payment.disputeLost', { amount }) }
       : {
-          title: 'Una clienta ha disputado un pago online',
-          message:
-            `Una clienta ha reclamado a su banco un pago online de ${amount}. Stripe retiene ese importe mientras se resuelve.` +
-            (when ? ` Tienes hasta el ${when} para responder con pruebas desde tu panel de Stripe.` : ' Responde con pruebas desde tu panel de Stripe.'),
+          title: t('notice.payment.disputeOpenedTitle'),
+          message: when
+            ? t('notice.payment.disputeOpenedDeadline', { amount, deadline: when })
+            : t('notice.payment.disputeOpened', { amount }),
         };
     await this.alerts?.tellManagers(payment.tenantId, {
       ...notice,

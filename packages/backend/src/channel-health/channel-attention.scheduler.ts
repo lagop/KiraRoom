@@ -7,27 +7,25 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { clientText as t } from "../translations/client-texts";
 
 export type AttentionChannel = "whatsapp" | "facebook" | "telegram";
 
 /** What the owner is told, in the panel and by email, per channel. */
 export const ACCESS_LOST_NOTICE: Record<AttentionChannel, { title: string; message: string; path: string }> = {
   whatsapp: {
-    title: "WhatsApp: Meta ha retirado el acceso de KiraRoom",
-    message:
-      "Meta ya no acepta el acceso de KiraRoom a tu WhatsApp Business: el token ha caducado o se ha revocado. Hasta que lo vuelvas a conectar no salen recordatorios ni campañas por WhatsApp y la recepcionista no contesta allí. Vuelve a conectarlo en Ajustes → WhatsApp Business.",
+    title: t("notice.channel.whatsappTitle"),
+    message: t("notice.channel.whatsapp"),
     path: "/dashboard/settings/whatsapp",
   },
   facebook: {
-    title: "Messenger e Instagram: Facebook ha retirado el acceso de KiraRoom",
-    message:
-      "Facebook ya no acepta el permiso de KiraRoom sobre tu página: ha caducado o se ha retirado. La recepcionista no contesta en Messenger ni en Instagram hasta que vuelvas a conectar la página en Ajustes → Canales.",
+    title: t("notice.channel.facebookTitle"),
+    message: t("notice.channel.facebook"),
     path: "/dashboard/settings/channels",
   },
   telegram: {
-    title: "Telegram: el bot ya no acepta a KiraRoom",
-    message:
-      "Telegram ya no reconoce el token de tu bot: se ha cambiado o revocado en @BotFather. La recepcionista no contesta en Telegram hasta que vuelvas a conectar el bot en Ajustes → Canales.",
+    title: t("notice.channel.telegramTitle"),
+    message: t("notice.channel.telegram"),
     path: "/dashboard/settings/channels",
   },
 };

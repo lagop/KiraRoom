@@ -8,6 +8,7 @@ import { SubscriptionsService } from '../../payments/services/subscriptions.serv
 import { MetricsService, COUNTERS } from '../../common/observability/metrics.service';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { AI_PACK_ADDON_KEYS, aiDailyCap, hasTrialAccess } from '@kira/shared';
+import { clientText as t } from '../../translations/client-texts';
 import {
   AI_USAGE_SELECT,
   aiUsagePeriod,
@@ -126,11 +127,11 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
 
   /** AI messages the tenant has used today (UTC). */
   async getDailyUsage(tenantId: string): Promise<number> {
-    const t = await this.prisma.tenant.findUnique({
+    const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { aiMessagesToday: true, aiMessagesDay: true },
     });
-    return t?.aiMessagesDay === currentDay() ? (t.aiMessagesToday ?? 0) : 0;
+    return tenant?.aiMessagesDay === currentDay() ? (tenant.aiMessagesToday ?? 0) : 0;
   }
 
   /** Returns the configured fair-use action for the tenant. */
@@ -147,11 +148,11 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
    * back to 'unknown' so the label cardinality stays bounded.
    */
   private async getPlanLabel(tenantId: string): Promise<string> {
-    const t = await this.prisma.tenant.findUnique({
+    const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { plan: true },
     });
-    return t?.plan ?? 'unknown';
+    return tenant?.plan ?? 'unknown';
   }
 
   /**
@@ -333,11 +334,11 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
       select: { id: true },
     });
     const limitText = limit.toLocaleString('es-ES');
-    const title = 'Tu recepcionista IA ha llegado a su límite';
+    const title = t('notice.ai.capTitle');
     const message =
       reason === 'cap_exceeded'
-        ? `Has usado los ${limitText} mensajes de IA de este mes. Hasta que empiece el mes que viene, la recepcionista pasa las conversaciones a tu equipo. Puedes añadir 1.000 mensajes más por 19 €/mes en Facturación.`
-        : `Hoy se han usado ${limitText} mensajes de IA, el máximo de un día. Hasta mañana la recepcionista pasa las conversaciones a tu equipo. Si no reconoces tanto uso, revisa las conversaciones.`;
+        ? t('notice.ai.monthCap', { limit: limitText })
+        : t('notice.ai.dayCap', { limit: limitText });
     for (const m of managers) {
       await this.notifications.create({
         tenantId,

@@ -318,8 +318,13 @@ export class TimeOffRequestsService {
             tenantId: user.tenantId,
             userId: manager.id,
             type: NotificationType.SCHEDULE_CHANGE,
-            title: "Nueva solicitud de ausencia",
-            message: `${who} ha pedido ${requestSummary(row as TimeOffBlock)}.${clashText}`,
+            title: t("notice.timeoff.requestedTitle"),
+            message:
+              clashes === 0
+                ? t("notice.timeoff.requested", { who, summary: requestSummary(row as TimeOffBlock) })
+                : clashes === 1
+                  ? t("notice.timeoff.requestedOneClash", { who, summary: requestSummary(row as TimeOffBlock) })
+                  : t("notice.timeoff.requestedClashes", { who, summary: requestSummary(row as TimeOffBlock), count: clashes }),
             data: { event: "time_off_requested", timeOffId: row.id, link: REQUESTS_PAGE },
           })
           .catch((err: Error) =>
@@ -355,12 +360,20 @@ export class TimeOffRequestsService {
     if (!row.requestedById || row.requestedById === user.id) return;
     const approved = row.status === "approved";
     const summary = requestSummary(row as TimeOffBlock);
-    const title = opts.expired ? "Solicitud caducada" : approved ? "Ausencia aprobada" : "Ausencia rechazada";
-    const message = opts.expired
-      ? `Tu solicitud de ${summary} ha caducado: nadie la respondió antes de esas fechas.`
+    const title = opts.expired
+      ? t("notice.timeoff.expiredTitle")
       : approved
-        ? `Tu solicitud de ${summary} ha sido aprobada.${row.decisionNote ? ` Nota: ${row.decisionNote}` : ""}`
-        : `Tu solicitud de ${summary} ha sido rechazada.${row.decisionNote ? ` Motivo: ${row.decisionNote}` : ""}`;
+        ? t("notice.timeoff.approvedTitle")
+        : t("notice.timeoff.rejectedTitle");
+    const message = opts.expired
+      ? t("notice.timeoff.expired", { summary })
+      : approved
+        ? row.decisionNote
+          ? t("notice.timeoff.approvedWithNote", { summary, note: row.decisionNote })
+          : t("notice.timeoff.approved", { summary })
+        : row.decisionNote
+          ? t("notice.timeoff.rejectedWithReason", { summary, reason: row.decisionNote })
+          : t("notice.timeoff.rejected", { summary });
     try {
       await this.notifications.create({
         tenantId: user.tenantId,
