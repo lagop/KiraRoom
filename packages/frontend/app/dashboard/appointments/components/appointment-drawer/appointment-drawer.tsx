@@ -939,14 +939,17 @@ export function AppointmentDrawer({
               {/* Paid online when booking: held until she pays, or what she paid. */}
               {isAwaitingOnlinePayment(appointment) && (
                 <div data-test="drawer-awaiting-payment" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                  Esperando el pago online de la clienta
-                  {holdUntilLabel(appointment) ? ` (hueco guardado hasta las ${holdUntilLabel(appointment)})` : ""}. Se confirma sola al
-                  pagar; si no paga, el hueco se libera.
+                  {holdUntilLabel(appointment)
+                    ? t("appointments.onlinePayment.awaitingHeld", { time: holdUntilLabel(appointment) })
+                    : t("appointments.onlinePayment.awaiting")}
                 </div>
               )}
               {paidOnlineCents(appointment) > 0 && (
                 <div data-test="drawer-paid-online" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
-                  La clienta pagó online {onlineKindLabel(appointment)}: {euros(paidOnlineCents(appointment))}. En Caja solo se cobra lo que falta.
+                  {t("appointments.onlinePayment.paidByClient", {
+                    kind: onlineKindLabel(appointment),
+                    amount: euros(paidOnlineCents(appointment)),
+                  })}
                 </div>
               )}
               {(() => {

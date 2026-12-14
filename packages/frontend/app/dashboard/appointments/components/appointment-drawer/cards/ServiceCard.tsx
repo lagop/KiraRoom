@@ -2,6 +2,7 @@ import React from "react";
 import { Clock, Edit, Scissors, User, X } from "lucide-react";
 import type { CatalogProfessional, CatalogService } from "../hooks/useAppointmentCatalog";
 import { formatEuros } from "../../appointment-drawer.utils";
+import { useTranslations } from "@/lib/use-translation";
 import type { Appointment } from "../types";
 
 /**
@@ -65,6 +66,7 @@ export function ServiceCard({
   onAddService,
   labels,
 }: ServiceCardProps) {
+  const t = useTranslations();
   const isMulti = !!(
     appointment.services && appointment.services.length > 0
   );
@@ -291,7 +293,11 @@ export function ServiceCard({
                 )
                 .map((service) => (
                   <option key={service.id} value={service.id}>
-                    {service.name} - {formatEuros(service.price)} ({service.duration} min)
+                    {t("appointments.serviceOption", {
+                      name: service.name,
+                      price: formatEuros(service.price),
+                      minutes: service.duration,
+                    })}
                   </option>
                 ))}
             </select>

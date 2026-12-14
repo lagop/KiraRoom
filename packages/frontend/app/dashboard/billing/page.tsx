@@ -522,18 +522,16 @@ function BillingPageContent() {
     return (
       <div className="mx-auto max-w-xl p-6 sm:p-8">
         <div className="rounded-xl border border-gray-200 bg-white p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Facturación</h1>
+          <h1 className="text-lg font-semibold text-gray-900">{t("billing.ownerOnly.title")}</h1>
           <p className="mt-2 text-sm text-gray-600">
-            El plan, los complementos y la tarjeta de KiraRoom solo los cambia la cuenta principal del
-            salón, la que lo dio de alta. Pídele a esa persona que entre en Facturación si queréis
-            cambiar de plan o añadir algo.
+            {t("billing.ownerOnly.text")}
           </p>
           <button
             type="button"
             onClick={() => router.push("/dashboard")}
             className="mt-4 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
-            Volver al panel
+            {t("billing.ownerOnly.back")}
           </button>
         </div>
       </div>

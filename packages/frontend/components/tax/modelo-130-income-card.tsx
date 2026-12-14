@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, Wallet } from "lucide-react";
+import { useTranslations } from "@/lib/use-translation";
 import apiClient, { Modelo130Income } from "@/lib/api";
 import { modelo130Deadline, modelo130Rows } from "@/lib/modelo-130";
 import { lastClosedQuarter } from "@/lib/modelo-420";
@@ -14,6 +15,10 @@ import { lastClosedQuarter } from "@/lib/modelo-420";
  * the gestor's. Hidden for a salon with a CIF.
  */
 export function Modelo130IncomeCard() {
+  const t = useTranslations();
+  // The load effect runs on a year change only; it reads the latest t.
+  const tRef = useRef(t);
+  tRef.current = t;
   const initial = lastClosedQuarter();
   const [year, setYear] = useState(initial.year);
   const [income, setIncome] = useState<Modelo130Income | null>(null);
@@ -35,7 +40,7 @@ export function Modelo130IncomeCard() {
           return;
         }
         setIncome(null);
-        setError(err instanceof Error ? err.message : "No se han podido leer los ingresos");
+        setError(err instanceof Error ? err.message : tRef.current("accounting.taxModels.m130.loadFailed"));
       })
       .finally(() => live && setLoading(false));
     return () => {
@@ -55,16 +60,15 @@ export function Modelo130IncomeCard() {
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <h2 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-        <Wallet className="h-4 w-4 text-purple-600" /> Ingresos para tu modelo 130
+        <Wallet className="h-4 w-4 text-purple-600" /> {t("accounting.taxModels.m130.title")}
       </h2>
       <p className="mt-1 text-sm text-gray-600">
-        Lo que has facturado en KiraRoom, sin IVA ni IGIC y restando las facturas rectificativas: la base imponible de
-        cada trimestre y la acumulada desde el 1 de enero, que es lo que pide el modelo 130.
+        {t("accounting.taxModels.m130.intro")}
       </p>
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="text-sm text-gray-700">
-          Año
+          {t("accounting.taxModels.year")}
           <select
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
@@ -77,7 +81,7 @@ export function Modelo130IncomeCard() {
             ))}
           </select>
         </label>
-        {loading && <Loader2 className="mb-2 h-4 w-4 animate-spin text-gray-400" aria-label="Cargando" />}
+        {loading && <Loader2 className="mb-2 h-4 w-4 animate-spin text-gray-400" aria-label={t("accounting.taxModels.loading")} />}
       </div>
 
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
@@ -87,11 +91,11 @@ export function Modelo130IncomeCard() {
           <table className="w-full min-w-[460px] text-sm">
             <thead className="text-xs text-gray-500">
               <tr>
-                <th className="text-left font-medium">Trimestre</th>
-                <th className="text-right font-medium">Facturado</th>
-                <th className="text-right font-medium">Rectificativas</th>
-                <th className="text-right font-medium">Ingresos del trimestre</th>
-                <th className="text-right font-medium">Acumulado del año</th>
+                <th className="text-left font-medium">{t("accounting.taxModels.quarter")}</th>
+                <th className="text-right font-medium">{t("accounting.taxModels.m130.invoiced")}</th>
+                <th className="text-right font-medium">{t("accounting.taxModels.m130.rectified")}</th>
+                <th className="text-right font-medium">{t("accounting.taxModels.m130.income")}</th>
+                <th className="text-right font-medium">{t("accounting.taxModels.m130.cumulative")}</th>
               </tr>
             </thead>
             <tbody>
@@ -110,11 +114,14 @@ export function Modelo130IncomeCard() {
       )}
 
       <p className="mt-3 text-xs text-gray-500">
-        Plazo del trimestre {initial.quarter}T de {initial.year}: {modelo130Deadline(initial.year, initial.quarter)}.
+        {t("accounting.taxModels.m130.deadline", {
+          quarter: initial.quarter,
+          year: initial.year,
+          date: modelo130Deadline(initial.year, initial.quarter),
+        })}
       </p>
       <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-        {income?.note ?? "Los gastos y el cálculo final del modelo 130 los hace tu gestor."} Solo cuenta lo facturado en
-        KiraRoom: si cobras algo fuera, díselo también.
+        {income?.note ?? t("accounting.taxModels.m130.gestorNote")} {t("accounting.taxModels.m130.onlyKiraRoom")}
       </p>
     </section>
   );

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { X, Bug, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import apiClient from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
+import { useTranslations } from "@/lib/use-translation";
+import { RichText, bold } from "@/components/rich-text";
 
 interface BugReportModalProps {
   open: boolean;
@@ -25,6 +27,7 @@ interface BugReportModalProps {
  * but the report still reaches the founder.
  */
 export function BugReportModal({ open, onClose }: BugReportModalProps) {
+  const t = useTranslations();
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [email, setEmail] = useState("");
@@ -68,7 +71,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!subject.trim() || !description.trim()) {
-      setError("El asunto y la descripción son obligatorios.");
+      setError(t("dashboard.bugReport.required"));
       return;
     }
     setSubmitting(true);
@@ -86,7 +89,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        "No se pudo enviar el reporte. Inténtalo de nuevo en unos minutos.";
+        t("dashboard.bugReport.sendFailed");
       setError(typeof msg === "string" ? msg : JSON.stringify(msg));
     } finally {
       setSubmitting(false);
@@ -145,16 +148,13 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
               id="bug-report-title"
               style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}
             >
-              ¡Gracias por el reporte!
+              {t("dashboard.bugReport.thanks")}
             </h2>
             <p style={{ color: "#64748b", marginBottom: 16 }}>
               {email.trim() ? (
-                <>
-                  Te llegará un acuse a{" "}
-                  <strong>{email.trim()}</strong>.
-                </>
+                <RichText text={t("dashboard.bugReport.ackTo")} params={{ email: email.trim() }} marks={bold} />
               ) : (
-                <>El reporte se ha enviado al equipo técnico.</>
+                <>{t("dashboard.bugReport.sentToTeam")}</>
               )}
             </p>
             <p
@@ -167,9 +167,9 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                 marginBottom: 24,
               }}
             >
-              Identificador de seguimiento: <strong>{submitted.shortId}</strong>
+              <RichText text={t("dashboard.bugReport.trackingId")} params={{ id: submitted.shortId }} marks={bold} />
               <br />
-              (referencia este código si vuelves a escribirnos)
+              {t("dashboard.bugReport.trackingHint")}
             </p>
             <button
               type="button"
@@ -184,7 +184,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                 cursor: "pointer",
               }}
             >
-              Cerrar
+              {t("common.close")}
             </button>
           </div>
         ) : (
@@ -204,13 +204,13 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                   id="bug-report-title"
                   style={{ fontSize: 18, fontWeight: 700, margin: 0 }}
                 >
-                  Reportar un bug
+                  {t("dashboard.bugReport.title")}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Cerrar"
+                aria-label={t("common.close")}
                 style={{
                   background: "transparent",
                   border: "none",
@@ -232,9 +232,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                   marginBottom: 16,
                 }}
               >
-                Cuéntanos qué ha pasado. Capturaremos la URL y la versión
-                de la app automáticamente y te enviaremos un acuse con un
-                identificador de seguimiento.
+                {t("dashboard.bugReport.intro")}
               </p>
 
               <label
@@ -246,14 +244,14 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                   color: "#0f172a",
                 }}
               >
-                Asunto
+                {t("dashboard.bugReport.subject")}
                 <input
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   maxLength={200}
                   required
-                  placeholder="Ej. El botón Guardar no hace nada en Citas"
+                  placeholder={t("dashboard.bugReport.subjectPlaceholder")}
                   style={{
                     display: "block",
                     width: "100%",
@@ -275,14 +273,14 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                   color: "#0f172a",
                 }}
               >
-                Descripción
+                {t("common.description")}
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   required
                   rows={5}
                   maxLength={4000}
-                  placeholder="¿Qué estabas haciendo? ¿Qué esperabas? ¿Qué ha pasado en su lugar?"
+                  placeholder={t("dashboard.bugReport.descriptionPlaceholder")}
                   style={{
                     display: "block",
                     width: "100%",
@@ -298,7 +296,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
 
               {email && (
                 <p style={{ marginBottom: 16, fontSize: 13, color: "#64748b" }}>
-                  Te enviaremos el acuse a <strong>{email}</strong>, el email de tu cuenta.
+                  <RichText text={t("dashboard.bugReport.ackToAccount")} params={{ email }} marks={bold} />
                 </p>
               )}
 
@@ -343,7 +341,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                     cursor: "pointer",
                   }}
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -367,7 +365,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                   ) : (
                     <Bug className="w-4 h-4" />
                   )}
-                  Enviar reporte
+                  {t("dashboard.bugReport.send")}
                 </button>
               </div>
             </div>

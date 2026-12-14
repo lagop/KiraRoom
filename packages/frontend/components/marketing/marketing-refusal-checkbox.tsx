@@ -1,6 +1,7 @@
 "use client";
 
 import apiClient from "@/lib/api";
+import { useTranslations } from "@/lib/use-translation";
 
 /**
  * The panel's add-client forms: an unticked box to write down that the new
@@ -18,6 +19,7 @@ export function MarketingRefusalCheckbox({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
+  const t = useTranslations();
   return (
     <div className="rounded-lg border border-gray-200 p-3">
       <label htmlFor={id} className="flex items-start gap-2 text-sm text-gray-800 cursor-pointer">
@@ -29,11 +31,10 @@ export function MarketingRefusalCheckbox({
           aria-describedby={`${id}-notice`}
           className="mt-0.5"
         />
-        <span>No quiere recibir promociones ni novedades del salón por email</span>
+        <span>{t("clients.marketingRefusal.label")}</span>
       </label>
       <p id={`${id}-notice`} className="mt-1 ml-6 text-xs text-gray-500">
-        Díselo al tomar sus datos: si no marcas la casilla, el salón puede enviarle por email promociones de
-        servicios parecidos a los que contrata, y podrá darse de baja en cada email.
+        {t("clients.marketingRefusal.notice")}
       </p>
     </div>
   );

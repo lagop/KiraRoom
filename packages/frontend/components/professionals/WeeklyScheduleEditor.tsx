@@ -3,6 +3,7 @@
 import React from "react";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/use-translation";
 import {
   MAX_SHIFTS_PER_DAY,
   WEEK_DAYS,
@@ -28,18 +29,19 @@ interface WeeklyScheduleEditorProps {
   compact?: boolean;
 }
 
+// Catalogue keys (messages/*.json): only the wording changes with the variant.
 const COPY = {
   professional: {
-    hint: "Marca los días que trabaja. Si para a comer, añade un segundo tramo.",
-    on: "trabaja",
-    off: "libre",
-    offLabel: "Libre",
+    hint: "professionals.weeklyEditor.professional.hint",
+    on: "professionals.weeklyEditor.professional.on",
+    off: "professionals.weeklyEditor.professional.off",
+    offLabel: "professionals.weeklyEditor.professional.offLabel",
   },
   salon: {
-    hint: "Marca los días que abre el salón. Si cierra a mediodía, añade un segundo tramo.",
-    on: "abierto",
-    off: "cerrado",
-    offLabel: "Cerrado",
+    hint: "professionals.weeklyEditor.salon.hint",
+    on: "professionals.weeklyEditor.salon.on",
+    off: "professionals.weeklyEditor.salon.off",
+    offLabel: "professionals.weeklyEditor.salon.offLabel",
   },
 } as const;
 
@@ -61,6 +63,7 @@ export function WeeklyScheduleEditor({
   weekProblem,
   compact = false,
 }: WeeklyScheduleEditorProps) {
+  const t = useTranslations();
   const problems = scheduleProblems(value);
   const copy = COPY[variant];
   const wholeWeekProblem = problems.week && weekProblem !== undefined ? weekProblem : problems.week;
@@ -69,7 +72,7 @@ export function WeeklyScheduleEditor({
     <div className={cn("space-y-3", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-gray-500">
-          {copy.hint}
+          {t(copy.hint)}
         </p>
         <button
           type="button"
@@ -78,7 +81,7 @@ export function WeeklyScheduleEditor({
           className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
           <Copy className="h-4 w-4" aria-hidden="true" />
-          Copiar el lunes de martes a viernes
+          {t("professionals.weeklyEditor.copyMonday")}
         </button>
       </div>
 
@@ -96,7 +99,7 @@ export function WeeklyScheduleEditor({
               className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 disabled:opacity-50"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Añadir tramo
+              {t("professionals.weeklyEditor.addShift")}
             </button>
           );
           return (
@@ -110,7 +113,7 @@ export function WeeklyScheduleEditor({
                   type="button"
                   role="switch"
                   aria-checked={day.works}
-                  aria-label={`${label}: ${day.works ? copy.on : copy.off}`}
+                  aria-label={t(day.works ? copy.on : copy.off, { day: label })}
                   onClick={() => onChange(toggleDay(value, key))}
                   disabled={disabled}
                   className={cn(
@@ -132,14 +135,14 @@ export function WeeklyScheduleEditor({
 
               <div className={cn("flex-1", compact ? "space-y-1.5" : "space-y-2")}>
                 {!day.works ? (
-                  <p className="pt-1 text-sm text-gray-400">{copy.offLabel}</p>
+                  <p className="pt-1 text-sm text-gray-400">{t(copy.offLabel)}</p>
                 ) : (
                   <>
                     {day.shifts.map((shift, index) => (
                       <div key={index} className="flex flex-wrap items-center gap-2">
                         <input
                           type="time"
-                          aria-label={`${label}, tramo ${index + 1}: inicio`}
+                          aria-label={t("professionals.weeklyEditor.shiftStart", { day: label, n: index + 1 })}
                           value={shift.start}
                           onChange={(e) => onChange(updateShift(value, key, index, { start: e.target.value }))}
                           disabled={disabled}
@@ -151,7 +154,7 @@ export function WeeklyScheduleEditor({
                         <span className="text-gray-400">–</span>
                         <input
                           type="time"
-                          aria-label={`${label}, tramo ${index + 1}: fin`}
+                          aria-label={t("professionals.weeklyEditor.shiftEnd", { day: label, n: index + 1 })}
                           value={shift.end}
                           onChange={(e) => onChange(updateShift(value, key, index, { end: e.target.value }))}
                           disabled={disabled}
@@ -164,7 +167,7 @@ export function WeeklyScheduleEditor({
                           type="button"
                           onClick={() => onChange(removeShift(value, key, index))}
                           disabled={disabled}
-                          aria-label={`Quitar el tramo ${index + 1} del ${label.toLowerCase()}`}
+                          aria-label={t("professionals.weeklyEditor.removeShift", { n: index + 1, day: label.toLowerCase() })}
                           className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-600 disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />

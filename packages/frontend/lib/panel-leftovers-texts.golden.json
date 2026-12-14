@@ -1,0 +1,1937 @@
+[
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 71,
+    "text": "El asunto y la descripción son obligatorios."
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 82,
+    "text": "dev"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 89,
+    "text": "No se pudo enviar el reporte. Inténtalo de nuevo en unos minutos."
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 148,
+    "text": "¡Gracias por el reporte!"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 153,
+    "text": "Te llegará un acuse a <>¤</>."
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 157,
+    "text": "El reporte se ha enviado al equipo técnico."
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 170,
+    "text": "Identificador de seguimiento: <>¤</>"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 172,
+    "text": "(referencia este código si vuelves a escribirnos)"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 187,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 207,
+    "text": "Reportar un bug"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 213,
+    "text": "Cerrar"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 235,
+    "text": "Cuéntanos qué ha pasado. Capturaremos la URL y la versión de la app automáticamente y te enviaremos un acuse con un identificador de seguimiento."
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 249,
+    "text": "Asunto"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 256,
+    "text": "Ej. El botón Guardar no hace nada en Citas"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 278,
+    "text": "Descripción"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 285,
+    "text": "¿Qué estabas haciendo? ¿Qué esperabas? ¿Qué ha pasado en su lugar?"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 301,
+    "text": "Te enviaremos el acuse a <>¤</>, el email de tu cuenta."
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 346,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/components/bug-report-modal.tsx",
+    "line": 365,
+    "text": "¤Enviar reporte"
+  },
+  {
+    "file": "app/dashboard/components/sidebar.tsx",
+    "line": 100,
+    "text": "¤: ¤ pendientes"
+  },
+  {
+    "file": "app/dashboard/components/sidebar.tsx",
+    "line": 107,
+    "text": "flex items-center rounded-l-lg w-full transition-all duration-200"
+  },
+  {
+    "file": "app/dashboard/components/sidebar.tsx",
+    "line": 359,
+    "text": "Ayuda"
+  },
+  {
+    "file": "app/dashboard/components/sidebar.tsx",
+    "line": 362,
+    "text": "Ayuda"
+  },
+  {
+    "file": "app/dashboard/components/sidebar.tsx",
+    "line": 367,
+    "text": "Reportar un bug"
+  },
+  {
+    "file": "app/dashboard/components/sidebar.tsx",
+    "line": 370,
+    "text": "Reportar bug"
+  },
+  {
+    "file": "app/dashboard/components/tenant-identity-badge.tsx",
+    "line": 31,
+    "text": "NIF del emisor: ¤"
+  },
+  {
+    "file": "app/dashboard/components/tenant-identity-badge.tsx",
+    "line": 32,
+    "text": "NIF del emisor: ¤"
+  },
+  {
+    "file": "app/dashboard/components/tenant-identity-badge.tsx",
+    "line": 36,
+    "text": "NIF:"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 35,
+    "text": "Inténtalo de nuevo."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 37,
+    "text": "Profesional"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 136,
+    "text": "No se puede aprobar"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 153,
+    "text": "No se ha aprobado"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 166,
+    "text": "Solicitud rechazada"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 166,
+    "text": "Avisamos a ¤ en sus notificaciones."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 171,
+    "text": "No se ha rechazado"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 182,
+    "text": "Solicitudes de ausencia"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 184,
+    "text": "Lo que tu equipo ha pedido. Una solicitud no bloquea la agenda hasta que la apruebas; al aprobarla te mostramos las citas que coinciden, que no se cancelan: muévelas o avisa a los clientes."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 219,
+    "text": "Pendientes"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 222,
+    "text": "Cargando…"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 226,
+    "text": "No se han podido cargar."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 228,
+    "text": "Reintentar"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 232,
+    "text": "No hay solicitudes pendientes."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 255,
+    "text": "¤Aprobar"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 272,
+    "text": "Rechazar"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 283,
+    "text": "Respondidas"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 306,
+    "text": "Una ausencia aprobada se cambia o se elimina en Profesionales, con el botón «Horario y ausencias» de cada profesional."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 316,
+    "text": "ausencia"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 317,
+    "text": "¿Aprobar la ausencia de ¤?"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 337,
+    "text": "No coincide con ninguna cita. Desde ahora no se ofrecerán citas en ese tiempo."
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 368,
+    "text": "Aprobar igualmente"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 368,
+    "text": "Aprobar"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 369,
+    "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 377,
+    "text": "¿Rechazar la ausencia de ¤?"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 386,
+    "text": "Motivo (opcional, lo verá en sus notificaciones)"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 392,
+    "text": "Temporada alta, ya hay otra persona fuera esos días…"
+  },
+  {
+    "file": "app/dashboard/solicitudes-ausencia/page.tsx",
+    "line": 399,
+    "text": "Rechazar"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 20,
+    "text": "Servicios"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 21,
+    "text": "Añade, cambia precios y duraciones, o agrupa por categorías."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 26,
+    "text": "Equipo"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 27,
+    "text": "Profesionales, sus horarios y los servicios que hacen."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 32,
+    "text": "Horario del salón y reservas"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 33,
+    "text": "Horario de apertura, antelación para cancelar y cómo se confirman las reservas."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 38,
+    "text": "Datos legales y de facturación"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 39,
+    "text": "Razón social y NIF para las facturas y el aviso legal."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 44,
+    "text": "Importar clientas, servicios o citas"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 45,
+    "text": "Desde la exportación de tu programa anterior (CSV o Excel)."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 50,
+    "text": "Comparte tu página"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 51,
+    "text": "Tu enlace de reservas, el QR y el código para tu web."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 62,
+    "text": "Más ajustes"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 64,
+    "text": "Lo básico del salón ya se configura al empezar. Aquí tienes una cita de prueba para ver cómo funciona la agenda, y el camino a todo lo demás."
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 72,
+    "text": "Cita de prueba"
+  },
+  {
+    "file": "app/dashboard/onboarding/page.tsx",
+    "line": 79,
+    "text": "Dónde cambiar cada cosa"
+  },
+  {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 75,
+    "text": "Esta cita tiene ¤ pagados online. ¤"
+  },
+  {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 77,
+    "text": "Te los quedas: no se devuelve nada a la clienta."
+  },
+  {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 78,
+    "text": "Al cancelarla se le devuelven automáticamente a la clienta."
+  },
+  {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 87,
+    "text": "No devolver el pago (cancelación tardía)"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 566,
+    "text": "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 942,
+    "text": "Esperando el pago online de la clienta¤. Se confirma sola al pagar; si no paga, el hueco se libera."
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 943,
+    "text": "(hueco guardado hasta las ¤)"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 949,
+    "text": "La clienta pagó online ¤: ¤. En Caja solo se cobra lo que falta."
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 1039,
+    "text": "temp-¤"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 1140,
+    "text": "temp-¤"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/cards/ServiceCard.tsx",
+    "line": 131,
+    "text": "¤ min"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/cards/ServiceCard.tsx",
+    "line": 215,
+    "text": "¤ min"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/cards/ServiceCard.tsx",
+    "line": 261,
+    "text": "¤ min"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/cards/ServiceCard.tsx",
+    "line": 294,
+    "text": "¤ - ¤ (¤ min)"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/sections/ServicePickerSection.tsx",
+    "line": 178,
+    "text": "¤ min"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/sections/ServicePickerSection.tsx",
+    "line": 292,
+    "text": "¤ min"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/sections/ServicePickerSection.tsx",
+    "line": 319,
+    "text": "¤ - ¤ (¤ min)"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 101,
+    "text": "No se pudieron cargar las promociones"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 142,
+    "text": "Promoción guardada"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 142,
+    "text": "Promoción creada"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 144,
+    "text": "No se pudo guardar la promoción"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 164,
+    "text": "No se pudo eliminar la promoción"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 180,
+    "text": "No se pudo desactivar la promoción"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 181,
+    "text": "No se pudo activar la promoción"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 189,
+    "text": "PERCENTAGE"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 191,
+    "text": "FIXED"
+  },
+  {
+    "file": "app/dashboard/promotions/page.tsx",
+    "line": 476,
+    "text": "PERCENTAGE"
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 45,
+    "text": "es-ES"
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 298,
+    "text": "esencial"
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 324,
+    "text": "check:¤"
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 525,
+    "text": "Facturación"
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 527,
+    "text": "El plan, los complementos y la tarjeta de KiraRoom solo los cambia la cuenta principal del salón, la que lo dio de alta. Pídele a esa persona que entre en Facturación si queréis cambiar de plan o añadir algo."
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 536,
+    "text": "Volver al panel"
+  },
+  {
+    "file": "app/dashboard/billing/page.tsx",
+    "line": 551,
+    "text": "esencial"
+  },
+  {
+    "file": "app/dashboard/mis-ausencias/page.tsx",
+    "line": 14,
+    "text": "Mis ausencias"
+  },
+  {
+    "file": "app/dashboard/mis-ausencias/page.tsx",
+    "line": 16,
+    "text": "Pide vacaciones, un día libre o unas horas. El responsable del salón la aprueba o la rechaza, y te avisamos en las notificaciones. Hasta que se apruebe, tu agenda sigue abierta para nuevas citas."
+  },
+  {
+    "file": "components/time-off/ConflictActions.tsx",
+    "line": 17,
+    "text": "Inténtalo de nuevo."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 56,
+    "text": "Inténtalo de nuevo."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 164,
+    "text": "Recuerda mover o avisar a ¤."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 164,
+    "text": "la cita que coincide"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 164,
+    "text": "las ¤ citas que coinciden"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 165,
+    "text": "Ya no se ofrecerán citas en ese tiempo."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 173,
+    "text": "Solicitud enviada"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 174,
+    "text": "Te avisaremos en las notificaciones cuando el responsable la apruebe o la rechace."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 188,
+    "text": "Cierre guardado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 188,
+    "text": "Ausencia guardada"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 196,
+    "text": "No se ha enviado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 196,
+    "text": "No se ha guardado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 253,
+    "text": "Solicitud retirada"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 256,
+    "text": "Cierre eliminado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 256,
+    "text": "Ausencia eliminada"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 262,
+    "text": "No se ha retirado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 262,
+    "text": "No se ha eliminado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 274,
+    "text": "Cargando…"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 278,
+    "text": "No se han podido cargar."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 280,
+    "text": "Reintentar"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 285,
+    "text": "No hay cierres previstos."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 285,
+    "text": "No tienes ausencias previstas ni solicitudes."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 285,
+    "text": "No tiene ausencias previstas."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 297,
+    "text": "Salón cerrado"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 315,
+    "text": "Motivo"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 315,
+    "text": "Nota del responsable"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 323,
+    "text": "Retirar la solicitud del ¤"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 324,
+    "text": "Retirar la solicitud"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 354,
+    "text": "Eliminar ¤ del ¤"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 379,
+    "text": "Añadir un cierre"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 381,
+    "text": "Pedir una ausencia"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 382,
+    "text": "Añadir una ausencia"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 386,
+    "text": "Quedará pendiente hasta que el responsable del salón la apruebe: mientras tanto tu agenda sigue abierta. Si estás de baja, avisa al responsable para que la registre."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 396,
+    "text": "Tipo"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 413,
+    "text": "Local"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 421,
+    "text": "Todos los locales"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 431,
+    "text": "Desde"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 446,
+    "text": "Hasta (incluido)"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 467,
+    "text": "Todo el día"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 473,
+    "text": "Hora de inicio"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 482,
+    "text": "Hora de fin"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 491,
+    "text": "Esas horas, cada día del periodo."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 498,
+    "text": "Motivo (se muestra en la agenda, no a los clientes)"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 500,
+    "text": "Nota para el responsable (opcional, no la ven tus compañeros)"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 501,
+    "text": "Nota (solo la ven los responsables)"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 507,
+    "text": "Navidad, fiesta local, reforma…"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 507,
+    "text": "Opcional"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 533,
+    "text": "Añadir cierre"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 533,
+    "text": "Enviar solicitud"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 533,
+    "text": "Añadir ausencia"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 560,
+    "text": "y ¤ más."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 564,
+    "text": "No se cancelan: si el responsable aprueba la ausencia, se encargará de moverlas o avisar a los clientes."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 565,
+    "text": "No se cancelan: guárdalo igualmente y muévelas o avisa a los clientes, o vuelve atrás."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 570,
+    "text": "Enviar igualmente"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 570,
+    "text": "Guardar igualmente"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 571,
+    "text": "Cancelar"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 579,
+    "text": "¿Eliminar este cierre?"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 579,
+    "text": "¿Retirar esta solicitud?"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 579,
+    "text": "¿Eliminar esta ausencia?"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 583,
+    "text": "El responsable ya no la verá."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 583,
+    "text": "Se volverán a ofrecer citas en ese tiempo."
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 591,
+    "text": "Retirar"
+  },
+  {
+    "file": "components/time-off/TimeOffManager.tsx",
+    "line": 591,
+    "text": "Eliminar"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 38,
+    "text": "No se han podido leer los ingresos"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 58,
+    "text": "Ingresos para tu modelo 130"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 61,
+    "text": "Lo que has facturado en KiraRoom, sin IVA ni IGIC y restando las facturas rectificativas: la base imponible de cada trimestre y la acumulada desde el 1 de enero, que es lo que pide el modelo 130."
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 67,
+    "text": "Año"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 80,
+    "text": "Cargando"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 90,
+    "text": "Trimestre"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 91,
+    "text": "Facturado"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 92,
+    "text": "Rectificativas"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 93,
+    "text": "Ingresos del trimestre"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 94,
+    "text": "Acumulado del año"
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 113,
+    "text": "Plazo del trimestre ¤T de ¤: ¤."
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 116,
+    "text": "¤ Solo cuenta lo facturado en KiraRoom: si cobras algo fuera, díselo también."
+  },
+  {
+    "file": "components/tax/modelo-130-income-card.tsx",
+    "line": 116,
+    "text": "Los gastos y el cálculo final del modelo 130 los hace tu gestor."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 37,
+    "text": "No se pudo generar"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 53,
+    "text": "Modelo 303 (IVA) trimestral"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 56,
+    "text": "Borrador con las casillas del modelo de la Agencia Tributaria, calculado con las facturas emitidas en KiraRoom. KiraRoom no lo presenta: pásalo a tu gestoría o cópialo en Pre303, en la sede de la AEAT."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 62,
+    "text": "Año"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 76,
+    "text": "Trimestre"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 95,
+    "text": "¤Generar borrador"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 99,
+    "text": "Plazo de presentación: ¤."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 109,
+    "text": "Casillas"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 110,
+    "text": "Tipo"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 111,
+    "text": "Base imponible"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 112,
+    "text": "Cuota"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 119,
+    "text": "No hay facturas con IVA emitidas en este trimestre."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 146,
+    "text": "Antes de presentarlo, tu gestoría tiene que completar:"
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 149,
+    "text": "El IVA soportado de tus compras e importaciones (casillas 28 a 45): KiraRoom no tiene tus facturas de proveedores, así que el borrador lo deja en 0 y el resultado sale más alto de lo real."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 152,
+    "text": "Las cuotas a compensar de trimestres anteriores (casillas 110, 78 y 87)."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 153,
+    "text": "Las ventas que no hayas facturado en KiraRoom."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 156,
+    "text": "¤ facturados al 0 %: si son operaciones a tipo cero van en la casilla 150; si están exentas, no van en las casillas de IVA devengado. KiraRoom no puede saber cuál es tu caso."
+  },
+  {
+    "file": "components/tax/modelo-303-card.tsx",
+    "line": 161,
+    "text": "El borrador es de régimen general. Si tributas en régimen simplificado (módulos), la página 2 del 303 es distinta y la tiene que preparar tu gestoría."
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 36,
+    "text": "No se pudo generar"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 52,
+    "text": "Modelo 420 (IGIC) trimestral"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 55,
+    "text": "Borrador con las casillas del modelo de la Agencia Tributaria Canaria, calculado con las facturas emitidas en KiraRoom. KiraRoom no lo presenta: pásalo a tu gestoría o cópialo en el programa de la ATC."
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 61,
+    "text": "Año"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 75,
+    "text": "Trimestre"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 94,
+    "text": "¤Generar borrador"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 98,
+    "text": "Plazo de presentación: ¤."
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 108,
+    "text": "Casillas"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 109,
+    "text": "Tipo"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 110,
+    "text": "Base imponible"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 111,
+    "text": "Cuota"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 118,
+    "text": "No hay facturas emitidas en este trimestre."
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 145,
+    "text": "Antes de presentarlo, tu gestoría tiene que completar:"
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 148,
+    "text": "El IGIC soportado de tus compras e importaciones (casillas 26 a 40): KiraRoom no tiene tus facturas de proveedores, así que el borrador lo deja en 0 y el resultado sale más alto de lo real."
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 151,
+    "text": "Las cuotas a compensar de trimestres anteriores (casilla 43)."
+  },
+  {
+    "file": "components/tax/modelo-420-card.tsx",
+    "line": 153,
+    "text": "Las ventas que no hayas facturado en KiraRoom y, si las hubo, las rectificaciones de trimestres anteriores (casillas 21 y 22)."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 11,
+    "text": "Clienta"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 20,
+    "text": "clienta"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 57,
+    "text": "datos-¤-¤.json"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 62,
+    "text": "Datos descargados"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 62,
+    "text": "Entrégale el archivo a la clienta por un medio seguro."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 64,
+    "text": "No se pudieron descargar sus datos"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 75,
+    "text": "Datos anonimizados"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 75,
+    "text": "La ficha ya no la identifica. Sus citas y facturas se conservan."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 80,
+    "text": "No se pudieron anonimizar sus datos"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 89,
+    "text": "Protección de datos (RGPD)"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 93,
+    "text": "Sus datos personales ya están anonimizados."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 94,
+    "text": "Si la clienta pide una copia de sus datos o que se borren, hazlo desde aquí. Tienes un mes para responderle."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 103,
+    "text": "¤Descargar sus datos (RGPD)"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 114,
+    "text": "Anonimizar sus datos"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 121,
+    "text": "¿Anonimizar los datos de ¤ ¤?"
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 125,
+    "text": "<>Se borran</> su nombre, email, teléfono, NIF, fecha de nacimiento, foto, alergias y condiciones médicas, notas y etiquetas; las respuestas y la firma de sus consentimientos y sus preferencias de promociones; las conversaciones con la recepcionista, la lista de espera, los recordatorios y avisos, y su acceso a la cuenta online. No volverá a recibir ningún mensaje del salón."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 132,
+    "text": "<>Se conservan</> sus citas, pagos y facturas, sin datos que la identifiquen en la ficha. Las facturas emitidas no se modifican: la ley obliga a guardarlas tal como se emitieron, con su nombre y NIF."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 136,
+    "text": "No se puede deshacer. Si te ha pedido una copia de sus datos, descárgala antes."
+  },
+  {
+    "file": "components/clients/client-gdpr-card.tsx",
+    "line": 139,
+    "text": "Anonimizar"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 10,
+    "text": "Inténtalo de nuevo."
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 82,
+    "text": "Fichas fusionadas"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 87,
+    "text": "No se han fusionado"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 97,
+    "text": "Fichas duplicadas"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 100,
+    "text": "Si esta clienta tiene otra ficha (por ejemplo, una de la reserva online y otra de caja), únelas en una sola con todo su historial."
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 110,
+    "text": "Fusionar con otra clienta"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 129,
+    "text": "Fusionar con otra clienta"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 132,
+    "text": "Para cuando la misma persona tiene dos fichas. Todo lo de la ficha que se elimina (citas, pagos, ventas, facturas, saldo, puntos, consentimientos…) pasa a la que se conserva, y los datos que le falten se completan con los de la otra."
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 141,
+    "text": "Cerrar"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 151,
+    "text": "Busca la otra ficha"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 161,
+    "text": "Nombre, email o teléfono"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 168,
+    "text": "Buscando…"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 172,
+    "text": "No hay otra clienta con esos datos."
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 184,
+    "text": "¤ · ¤ citas¤"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 184,
+    "text": "Sin email ni teléfono"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 204,
+    "text": "Se conserva"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 205,
+    "text": "Se elimina"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 206,
+    "text": "Resultado"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 241,
+    "text": "Elegir otra"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 249,
+    "text": "Intercambiar"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 259,
+    "text": "Fusionar…"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 271,
+    "text": "¿Fusionar las dos fichas?"
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 274,
+    "text": "Todo el historial de «¤» pasará a «¤» y la ficha de «¤» se eliminará. No se puede deshacer."
+  },
+  {
+    "file": "components/clients/client-merge-dialog.tsx",
+    "line": 277,
+    "text": "Fusionar"
+  },
+  {
+    "file": "components/Calendar/AgendaView.tsx",
+    "line": 92,
+    "text": "EEEE d 'de' MMMM"
+  },
+  {
+    "file": "components/Calendar/Calendar.tsx",
+    "line": 411,
+    "text": "¤. No se ofrecen citas online ni por la recepcionista."
+  },
+  {
+    "file": "components/Calendar/Calendar.tsx",
+    "line": 411,
+    "text": "Salón cerrado — ¤"
+  },
+  {
+    "file": "components/Calendar/Calendar.tsx",
+    "line": 411,
+    "text": "Salón cerrado"
+  },
+  {
+    "file": "components/Calendar/Calendar.tsx",
+    "line": 421,
+    "text": "El salón no abre este día según su horario. No se ofrecen citas online ni por la recepcionista."
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 35,
+    "text": "Mover la cita ¤"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 37,
+    "text": "Esta visita tiene varios servicios. ¿Qué quieres mover?"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 42,
+    "text": "Toda la visita"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 44,
+    "text": "Todos los servicios se mueven lo mismo, en el mismo orden. La clienta no espera más que antes."
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 62,
+    "text": "Solo ¤de ¤"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 62,
+    "text": "el ¤"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 62,
+    "text": "el servicio"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 72,
+    "text": "Cancelar"
+  },
+  {
+    "file": "components/Calendar/MoveVisitDialog.tsx",
+    "line": 79,
+    "text": "Mover"
+  },
+  {
+    "file": "components/Calendar/NewAppointmentPopover.tsx",
+    "line": 165,
+    "text": "yyyy-MM-dd"
+  },
+  {
+    "file": "components/Calendar/NewAppointmentPopover.tsx",
+    "line": 431,
+    "text": "¿Crear la cita fuera de horario?"
+  },
+  {
+    "file": "components/Calendar/NewAppointmentPopover.tsx",
+    "line": 434,
+    "text": "¤ Puedes crearla igualmente, por ejemplo para una clienta sin cita o una visita que apuntas después."
+  },
+  {
+    "file": "components/Calendar/NewAppointmentPopover.tsx",
+    "line": 438,
+    "text": "Crear igualmente"
+  },
+  {
+    "file": "components/Calendar/ProfessionalColumn.tsx",
+    "line": 91,
+    "text": "professional-column-¤"
+  },
+  {
+    "file": "components/Calendar/ProfessionalColumn.tsx",
+    "line": 142,
+    "text": "¤ (sin aprobar: no bloquea la agenda)"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 243,
+    "text": "Serial"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 247,
+    "text": "Parallel"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 281,
+    "text": "Parallel"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 307,
+    "text": "Save"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 313,
+    "text": "Cancel"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 342,
+    "text": "Parallel"
+  },
+  {
+    "file": "components/Calendar/ServiceTimeline.tsx",
+    "line": 342,
+    "text": "Serial"
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 60,
+    "text": "Solo puedes mover tus citas dentro de tu agenda."
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 71,
+    "text": "No se ha podido mover la cita. Inténtalo de nuevo."
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 101,
+    "text": "otro servicio"
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 122,
+    "text": "No se puede: la clienta estaría a la vez en ¤."
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 124,
+    "text": "La clienta esperará ¤ min entre ¤ y ¤."
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 124,
+    "text": "un servicio"
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 124,
+    "text": "el siguiente"
+  },
+  {
+    "file": "components/Calendar/drag-move.ts",
+    "line": 126,
+    "text": "La clienta no esperará más que antes."
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 14,
+    "text": ", al reservar en la web del salón"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 15,
+    "text": ", al reservar con el widget"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 16,
+    "text": ", anotado por el salón"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 21,
+    "text": "Acepta (desde el ¤¤)"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 22,
+    "text": "No quiere (desde el ¤¤)"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 24,
+    "text": "No lo ha indicado: puede recibirlas como cliente hasta que diga que no"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 25,
+    "text": "No lo ha indicado: no recibe promociones por WhatsApp"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 60,
+    "text": "Anotado: no quiere promociones por email"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 62,
+    "text": "No se pudo guardar"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 75,
+    "text": "Anotado: acepta promociones por WhatsApp"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 75,
+    "text": "Anotado: no quiere promociones por WhatsApp"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 77,
+    "text": "No se pudo guardar"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 88,
+    "text": "Promociones"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 95,
+    "text": "Por email"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 104,
+    "text": "Anotar que no quiere"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 109,
+    "text": "Por WhatsApp"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 117,
+    "text": "Anotar que acepta"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 127,
+    "text": "Anotar que ya no quiere"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 140,
+    "text": "El cliente me ha dicho que quiere recibir promociones del salón por WhatsApp y sabe que puede darse de baja respondiendo BAJA. Quedará anotado con mi nombre."
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 151,
+    "text": "Guardar"
+  },
+  {
+    "file": "components/marketing/client-marketing-card.tsx",
+    "line": 161,
+    "text": "Cancelar"
+  },
+  {
+    "file": "components/marketing/marketing-refusal-checkbox.tsx",
+    "line": 29,
+    "text": "¤-notice"
+  },
+  {
+    "file": "components/marketing/marketing-refusal-checkbox.tsx",
+    "line": 32,
+    "text": "No quiere recibir promociones ni novedades del salón por email"
+  },
+  {
+    "file": "components/marketing/marketing-refusal-checkbox.tsx",
+    "line": 35,
+    "text": "Díselo al tomar sus datos: si no marcas la casilla, el salón puede enviarle por email promociones de servicios parecidos a los que contrata, y podrá darse de baja en cada email."
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 10,
+    "text": "Email"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 11,
+    "text": "SMS"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 12,
+    "text": "WhatsApp"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 17,
+    "text": "Sin email en su ficha"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 18,
+    "text": "Sin teléfono en su ficha"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 19,
+    "text": "El envío de SMS no está activado"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 20,
+    "text": "Conecta el WhatsApp del salón en Ajustes"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 58,
+    "text": "Avisos de citas por ¤: activados"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 58,
+    "text": "Avisos de citas por ¤: desactivados"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 60,
+    "text": "No se pudo guardar"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 73,
+    "text": "Avisos de sus citas"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 76,
+    "text": "Confirmación, cambios y recordatorios. La clienta no tiene cuenta en la web: si te pide cambiar cómo los recibe, hazlo aquí."
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 91,
+    "text": "Activados"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 91,
+    "text": "Desactivados"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 99,
+    "text": "Desactivar"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 109,
+    "text": "Activar"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 120,
+    "text": "Activar"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 129,
+    "text": "Lo pidió"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 129,
+    "text": "Dejó de quererlo"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 130,
+    "text": "el ¤"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 144,
+    "text": "La clienta lo ha pedido: quiere recibir los avisos de sus citas por WhatsApp. Quedará anotado con mi nombre."
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 155,
+    "text": "Guardar"
+  },
+  {
+    "file": "components/notifications/client-notices-card.tsx",
+    "line": 165,
+    "text": "Cancelar"
+  },
+  {
+    "file": "components/settings/CanaryTimezoneHint.tsx",
+    "line": 34,
+    "text": "La dirección del salón está en Canarias, pero el salón usa la hora de la Península: las citas y los recordatorios irían con una hora de diferencia.¤"
+  },
+  {
+    "file": "components/settings/CanaryTimezoneHint.tsx",
+    "line": 36,
+    "text": "Al guardar, pasará a ¤."
+  },
+  {
+    "file": "components/settings/CanaryTimezoneHint.tsx",
+    "line": 44,
+    "text": "Usar ¤"
+  },
+  {
+    "file": "components/settings/SalonHoursField.tsx",
+    "line": 46,
+    "text": "Horario propio del salón"
+  },
+  {
+    "file": "components/settings/SalonHoursField.tsx",
+    "line": 47,
+    "text": "Nadie puede reservar fuera de él, aunque un profesional tenga turno. Los días sin horario el salón está cerrado."
+  },
+  {
+    "file": "components/settings/SalonHoursField.tsx",
+    "line": 51,
+    "text": "Sin horario del salón"
+  },
+  {
+    "file": "components/settings/SalonHoursField.tsx",
+    "line": 52,
+    "text": "Se usa el horario de cada profesional, sin límite a nivel de salón."
+  },
+  {
+    "file": "components/settings/SalonHoursField.tsx",
+    "line": 66,
+    "text": "Las reservas online, la recepcionista virtual y tu página pública respetan este horario. Desde el calendario puedes seguir dando una cita fuera de él: te pediremos confirmarlo."
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 33,
+    "text": "Marca los días que trabaja. Si para a comer, añade un segundo tramo."
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 36,
+    "text": "Libre"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 39,
+    "text": "Marca los días que abre el salón. Si cierra a mediodía, añade un segundo tramo."
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 42,
+    "text": "Cerrado"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 81,
+    "text": "Copiar el lunes de martes a viernes"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 89,
+    "text": "salon-open-¤"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 89,
+    "text": "works-¤"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 99,
+    "text": "Añadir tramo"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 142,
+    "text": "¤, tramo ¤: inicio"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 154,
+    "text": "¤, tramo ¤: fin"
+  },
+  {
+    "file": "components/professionals/WeeklyScheduleEditor.tsx",
+    "line": 167,
+    "text": "Quitar el tramo ¤ del ¤"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 11,
+    "text": "Ganados"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 12,
+    "text": "Bienvenida"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 13,
+    "text": "Canjeados"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 14,
+    "text": "Devueltos"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 15,
+    "text": "Canje anulado"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 16,
+    "text": "Ajuste"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 17,
+    "text": "Caducados"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 57,
+    "text": "Fidelización"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 60,
+    "text": "No es socio de ¤."
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 82,
+    "text": "¤Dar de alta"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 72,
+    "text": "No se pudo dar de alta en fidelización"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 90,
+    "text": "<>¤</> puntos¤"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 92,
+    "text": "· ¤ acumulados"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 107,
+    "text": "Puede canjear en caja: ¤"
+  },
+  {
+    "file": "components/loyalty/client-loyalty-card.tsx",
+    "line": 108,
+    "text": "nada todavía"
+  },
+  {
+    "file": "components/onboarding/ContactEmailNotice.tsx",
+    "line": 41,
+    "text": "Falta el email de contacto del salón"
+  },
+  {
+    "file": "components/onboarding/ContactEmailNotice.tsx",
+    "line": 43,
+    "text": "Aparece en tu web y en el aviso legal, para que tus clientas puedan escribirte. Las reservas siguen funcionando mientras tanto."
+  },
+  {
+    "file": "components/onboarding/ContactEmailNotice.tsx",
+    "line": 47,
+    "text": "Añadirlo en Ajustes"
+  },
+  {
+    "file": "components/import-link.tsx",
+    "line": 31,
+    "text": "Importar"
+  },
+  {
+    "file": "components/booking/honeypot-field.tsx",
+    "line": 16,
+    "text": "Website"
+  },
+  {
+    "file": "components/share/BookingQr.tsx",
+    "line": 20,
+    "text": "Código QR de ¤"
+  },
+  {
+    "file": "components/ui/drawer.tsx",
+    "line": 49,
+    "text": "Cerrar"
+  },
+  {
+    "file": "components/ui/drawer.tsx",
+    "line": 68,
+    "text": "DrawerHeader"
+  },
+  {
+    "file": "components/ui/drawer.tsx",
+    "line": 82,
+    "text": "DrawerFooter"
+  },
+  {
+    "file": "components/verifactu/verifactu-card.tsx",
+    "line": 34,
+    "text": "VERI*FACTU"
+  }
+]

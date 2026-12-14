@@ -3,6 +3,7 @@
 import React from "react";
 import { WeeklyScheduleEditor } from "@/components/professionals/WeeklyScheduleEditor";
 import { SALON_WEEK_EMPTY, type SalonHoursSetting } from "@/lib/salon-hours";
+import { useTranslations } from "@/lib/use-translation";
 
 interface SalonHoursFieldProps {
   value: SalonHoursSetting;
@@ -17,6 +18,7 @@ interface SalonHoursFieldProps {
  * both "closed every day" and "no limit": it is stored as the latter.
  */
 export function SalonHoursField({ value, onChange, disabled }: SalonHoursFieldProps) {
+  const t = useTranslations();
   const option = (limited: boolean, title: string, detail: string) => (
     <label
       className={`flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${
@@ -43,13 +45,13 @@ export function SalonHoursField({ value, onChange, disabled }: SalonHoursFieldPr
       <div className="flex flex-col gap-2 sm:flex-row">
         {option(
           true,
-          "Horario propio del salón",
-          "Nadie puede reservar fuera de él, aunque un profesional tenga turno. Los días sin horario el salón está cerrado.",
+          t("settings.salonHours.ownHours"),
+          t("settings.salonHours.ownHoursHint"),
         )}
         {option(
           false,
-          "Sin horario del salón",
-          "Se usa el horario de cada profesional, sin límite a nivel de salón.",
+          t("settings.salonHours.noHours"),
+          t("settings.salonHours.noHoursHint"),
         )}
       </div>
       {value.limited && (
@@ -63,8 +65,7 @@ export function SalonHoursField({ value, onChange, disabled }: SalonHoursFieldPr
       )}
       {value.limited && (
         <p className="text-xs text-gray-500">
-          Las reservas online, la recepcionista virtual y tu página pública respetan este horario. Desde el
-          calendario puedes seguir dando una cita fuera de él: te pediremos confirmarlo.
+          {t("settings.salonHours.respected")}
         </p>
       )}
     </div>
