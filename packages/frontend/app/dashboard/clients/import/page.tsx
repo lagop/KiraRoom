@@ -505,7 +505,7 @@ function ErrorList({ errors, filename }: { errors: ImportRowError[]; filename?: 
   if (errors.length === 0) return null;
   function download() {
     const base = (filename ?? "importacion").replace(/\.[^.]+$/, "");
-    const url = URL.createObjectURL(new Blob([errorRowsCsv(errors)], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([errorRowsCsv(errors, t)], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = `${base}-filas-con-errores.csv`;

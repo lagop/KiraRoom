@@ -119,7 +119,7 @@ function HelpTab({
           {forPage && (
             <ul className="mt-2 space-y-1">
               {forPage.articles.map((a) => {
-                const plans = plansLabel(a.plans);
+                const plans = plansLabel(a.plans, t);
                 return (
                   <li key={a.slug}>
                     <button

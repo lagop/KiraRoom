@@ -263,7 +263,7 @@ export default function SalonBookingPage({
   // The prices are final (the server adds the tax to a catalogue written
   // without it); said once per list: "Precios con IVA incluido".
   const taxIncluded = initialData.taxLabel ? t("sites.taxIncluded", { label: initialData.taxLabel }) : null;
-  const hoursRows = openingHoursRows(initialData.openingHours, initialData.openingShifts);
+  const hoursRows = openingHoursRows(initialData.openingHours, initialData.openingShifts, t);
   // A read-only salon (trial ended, cancelled, suspended): its details and
   // phone, no form, which would be refused at the very end.
   const takesBookings = acceptsBookings(initialData);

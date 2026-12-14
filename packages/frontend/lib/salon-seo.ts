@@ -13,6 +13,9 @@
 
 import { formatMoney } from "@kira/shared";
 import type { ServiceOnlinePayment } from "./booking-payment";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export interface PublicSalonService {
   id: string;
@@ -295,9 +298,11 @@ export function formatAddress(address: PublicSalonPage["address"]): string {
   return parts.filter((p) => p && String(p).trim()).join(", ");
 }
 
-export function metaTitle(page: Pick<PublicSalonPage, "name" | "address">): string {
+export function metaTitle(page: Pick<PublicSalonPage, "name" | "address">, t: Translate = es): string {
   const city = page.address.city?.trim();
-  return city ? `${page.name} en ${city} · Reserva cita online` : `${page.name} · Reserva cita online`;
+  return city
+    ? t("libLeftovers.salonSeo.titleWithCity", { name: page.name, city })
+    : t("libLeftovers.salonSeo.title", { name: page.name });
 }
 
 const collapse = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -314,13 +319,20 @@ export function truncate(text: string, max: number): string {
  * The salon's own description when it wrote one; otherwise a sentence built
  * from facts we have (name, city, first services), never invented copy.
  */
-export function metaDescription(page: Pick<PublicSalonPage, "name" | "description" | "address" | "services">): string {
+export function metaDescription(
+  page: Pick<PublicSalonPage, "name" | "description" | "address" | "services">,
+  t: Translate = es,
+): string {
   const own = page.description ? collapse(page.description) : "";
   if (own.length >= 50) return truncate(own, 160);
   const city = page.address.city?.trim();
-  let text = own || `Reserva tu cita online en ${page.name}${city ? `, ${city}` : ""}.`;
+  let text =
+    own ||
+    (city
+      ? t("libLeftovers.salonSeo.descriptionWithCity", { name: page.name, city })
+      : t("libLeftovers.salonSeo.description", { name: page.name }));
   const names = page.services.slice(0, 4).map((s) => s.name.trim()).filter(Boolean);
-  if (names.length > 0) text += ` Servicios: ${names.join(", ")}.`;
+  if (names.length > 0) text += ` ${t("libLeftovers.salonSeo.servicesList", { list: names.join(", ") })}`;
   return truncate(collapse(text), 160);
 }
 
@@ -342,14 +354,16 @@ export function shareImage(
   return null;
 }
 
-const WEEK: Array<{ key: string; label: string; schema: string }> = [
-  { key: "monday", label: "Lunes", schema: "Monday" },
-  { key: "tuesday", label: "Martes", schema: "Tuesday" },
-  { key: "wednesday", label: "Miércoles", schema: "Wednesday" },
-  { key: "thursday", label: "Jueves", schema: "Thursday" },
-  { key: "friday", label: "Viernes", schema: "Friday" },
-  { key: "saturday", label: "Sábado", schema: "Saturday" },
-  { key: "sunday", label: "Domingo", schema: "Sunday" },
+// The label is the catalogue's (libLeftovers.salonSeo.days.<key>); the
+// schema.org name is the same in every language.
+const WEEK: Array<{ key: string; schema: string }> = [
+  { key: "monday", schema: "Monday" },
+  { key: "tuesday", schema: "Tuesday" },
+  { key: "wednesday", schema: "Wednesday" },
+  { key: "thursday", schema: "Thursday" },
+  { key: "friday", schema: "Friday" },
+  { key: "saturday", schema: "Saturday" },
+  { key: "sunday", schema: "Sunday" },
 ];
 
 type Stretch = { openTime: string; closeTime: string };
@@ -379,17 +393,18 @@ function stretchesOf(
 export function openingHoursRows(
   hours: PublicSalonPage["openingHours"],
   shifts?: PublicSalonPage["openingShifts"],
+  t: Translate = es,
 ): Array<{ key: string; day: string; hours: string | null }> {
   const known = (o: object | null | undefined) => !!o && Object.keys(o).length > 0;
   if (!known(hours) && !known(shifts)) return [];
-  return WEEK.map(({ key, label }) => {
+  return WEEK.map(({ key }) => {
     const stretches = stretchesOf(hours, shifts, key);
     return {
       key,
-      day: label,
+      day: t(`libLeftovers.salonSeo.days.${key}`),
       hours:
         stretches.length > 0
-          ? stretches.map((w) => `${w.openTime} – ${w.closeTime}`).join(" y ")
+          ? stretches.map((w) => `${w.openTime} – ${w.closeTime}`).join(t("libLeftovers.salonSeo.hoursJoin"))
           : null,
     };
   });
@@ -435,7 +450,12 @@ export function socialLinks(page: Pick<PublicSalonPage, "instagram" | "facebook"
 }
 
 /** schema.org BeautySalon for the page's JSON-LD block. */
-export function salonJsonLd(page: PublicSalonPage, url: string, apiBase = publicApiBaseUrl()): Record<string, unknown> {
+export function salonJsonLd(
+  page: PublicSalonPage,
+  url: string,
+  apiBase = publicApiBaseUrl(),
+  t: Translate = es,
+): Record<string, unknown> {
   const image = shareImage(page, apiBase);
   const logo = publicImageSrc(page.logoUrl, apiBase);
   const a = page.address;
@@ -479,7 +499,7 @@ export function salonJsonLd(page: PublicSalonPage, url: string, apiBase = public
   if (page.services.length > 0) {
     data.hasOfferCatalog = {
       "@type": "OfferCatalog",
-      name: "Servicios",
+      name: t("libLeftovers.salonSeo.servicesCatalogue"),
       // A price of 0 ("Consultar") is no price: the offer goes without one
       // rather than tell Google the service is free.
       itemListElement: page.services.map((s) => ({

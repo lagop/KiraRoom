@@ -8,6 +8,9 @@
  *     already spent. Staff see it in red with why; she cannot redeem until
  *     her next visits pay it off.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 /** The periods offered on the Fidelización screen, in days. null: points never expire. */
 export const EXPIRY_DAY_OPTIONS: Array<number | null> = [180, 365, 540, 730, null];
@@ -21,16 +24,18 @@ export function expiryMonths(days: number | null | undefined): number | null {
 }
 
 /** "12 meses", "45 días": the period as the rule says it. */
-export function expiryPeriodText(days: number): string {
+export function expiryPeriodText(days: number, t: Translate = es): string {
   const months = expiryMonths(days);
-  if (months !== null) return months === 1 ? "1 mes" : `${months} meses`;
-  return days === 1 ? "1 día" : `${days} días`;
+  if (months !== null) {
+    return months === 1 ? t("libLeftovers.loyaltyPoints.oneMonth") : t("libLeftovers.loyaltyPoints.months", { n: months });
+  }
+  return days === 1 ? t("libLeftovers.loyaltyPoints.oneDay") : t("libLeftovers.loyaltyPoints.days", { n: days });
 }
 
 /** The rule as the client reads it on the ticket and in the emails (the server writes the same). */
-export function expiryRuleText(days: number | null | undefined): string | null {
+export function expiryRuleText(days: number | null | undefined, t: Translate = es): string | null {
   if (!days || days <= 0) return null;
-  return `Tus puntos caducan si pasan ${expiryPeriodText(days)} sin visitas`;
+  return t("libLeftovers.loyaltyPoints.rule", { period: expiryPeriodText(days, t) });
 }
 
 /** The options of the period selector: the standard ones, plus the salon's own if it is another. */
