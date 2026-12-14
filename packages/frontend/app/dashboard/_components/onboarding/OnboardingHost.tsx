@@ -15,6 +15,7 @@ import {
 import { decodeJwtToken, getToken } from "@/lib/api";
 import { readOnlyNotice } from "@/lib/read-only-notice";
 import { useTenantContext } from "@/hooks/useFeatureAccess";
+import { useTranslations } from "@/lib/use-translation";
 import { ONBOARDING_QUERY_KEY, useOnboardingState } from "./useOnboardingState";
 import { OnboardingLinearOverlay } from "./OnboardingLinearOverlay";
 import { OnboardingChecklistOrLoader } from "./OnboardingChecklist";
@@ -139,6 +140,7 @@ export function OnboardingHost() {
  * underneath so the bar never hides its last buttons.
  */
 function BackToWizardBar() {
+  const t = useTranslations();
   useEffect(() => {
     const before = document.body.style.paddingBottom;
     document.body.style.paddingBottom = "6rem";
@@ -151,13 +153,13 @@ function BackToWizardBar() {
       role="status"
       className="fixed bottom-4 left-4 right-24 z-40 flex flex-col gap-2 rounded-xl border border-violet-200 bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between md:left-1/2 md:right-auto md:w-[34rem] md:-translate-x-1/2"
     >
-      <span className="text-sm text-slate-700">Vuelve a la configuración cuando termines.</span>
+      <span className="text-sm text-slate-700">{t("onboarding.backToWizard.text")}</span>
       <Link
         href="/dashboard"
         className="inline-flex items-center justify-center gap-1.5 rounded-md bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver a la configuración
+        {t("onboarding.backToWizard.button")}
       </Link>
     </div>
   );

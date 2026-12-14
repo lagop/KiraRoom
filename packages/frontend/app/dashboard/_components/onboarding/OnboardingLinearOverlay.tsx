@@ -15,6 +15,7 @@ import {
   workspaceBusinessProblem,
 } from "@/lib/onboarding-wizard";
 import { useTranslations } from "@/lib/use-translation";
+import { RichText } from "@/components/rich-text";
 import apiClient from "@/lib/api";
 import { CanaryTimezoneHint } from "@/components/settings/CanaryTimezoneHint";
 import { WeeklyScheduleEditor } from "@/components/professionals/WeeklyScheduleEditor";
@@ -267,7 +268,7 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
       // Overlay will re-render on the next query refetch and show step 2.
     } catch (e: any) {
       setError(
-        e?.response?.data?.message || e?.message || "No se pudo guardar la identidad.",
+        e?.response?.data?.message || e?.message || t("onboarding.wizard.identitySaveFailed"),
       );
     } finally {
       setSubmitting(false);
@@ -282,16 +283,15 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
         desc={t("onboarding.workspace_business.desc")}
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <Field label="Nombre del salón" value={name} onChange={setName} required />
-        <Field label="Teléfono" value={phone} onChange={setPhone} required type="tel" />
-        <Field label="Dirección" value={street} onChange={setStreet} required className="md:col-span-2" />
-        <Field label="Ciudad" value={city} onChange={setCity} required />
-        <Field label="Código postal (opcional)" value={postalCode} onChange={setPostalCode} placeholder="28001" />
+        <Field label={t("onboarding.wizard.salonName")} value={name} onChange={setName} required />
+        <Field label={t("onboarding.wizard.phone")} value={phone} onChange={setPhone} required type="tel" />
+        <Field label={t("onboarding.wizard.street")} value={street} onChange={setStreet} required className="md:col-span-2" />
+        <Field label={t("onboarding.wizard.city")} value={city} onChange={setCity} required />
+        <Field label={t("onboarding.wizard.postalCode")} value={postalCode} onChange={setPostalCode} placeholder="28001" />
         <div className="md:col-span-2">
-          <Field label="Email de contacto del salón (opcional)" value={email} onChange={setEmail} type="email" />
+          <Field label={t("onboarding.wizard.contactEmail")} value={email} onChange={setEmail} type="email" />
           <p className="mt-1 text-xs text-slate-500">
-            Se muestra en tu web y en el aviso legal, para que tus clientas puedan escribirte. Puede ser distinto del
-            email con el que entras. Si lo dejas vacío, usaremos el tuyo.
+            {t("onboarding.wizard.contactEmailHint")}
           </p>
         </div>
         <LogoUpload value={logo} onChange={setLogo} className="md:col-span-2" />
@@ -299,7 +299,7 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
       <CanaryTimezoneHint timezone={timezone} address={{ street, city, postalCode }} />
       <ErrorBanner message={error} />
       <div className="flex justify-end">
-        <StepSubmitButton submitting={submitting} label="Guardar y continuar" />
+        <StepSubmitButton submitting={submitting} label={t("onboarding.wizard.saveAndContinue")} />
       </div>
     </form>
   );
@@ -357,7 +357,7 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
       ...(own.name ? [own] : []),
     ];
     if (services.length === 0) {
-      setError("Marca al menos un servicio o escribe uno tuyo.");
+      setError(t("onboarding.wizard.pickAService"));
       return;
     }
     setSubmitting(true);
@@ -366,7 +366,7 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
       await onDone();
     } catch (e: any) {
       setError(
-        e?.response?.data?.message || e?.message || "No se pudo crear el servicio.",
+        e?.response?.data?.message || e?.message || t("onboarding.wizard.serviceCreateFailed"),
       );
     } finally {
       setSubmitting(false);
@@ -383,7 +383,7 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
       {templates.length > 0 && (
         <div>
           <p className="text-xs font-medium text-slate-700 mb-2">
-            Marca los que haces (después puedes cambiar precios y duraciones en Servicios)
+            {t("onboarding.wizard.pickTemplates")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {templates.map((tpl) => {
@@ -399,7 +399,7 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
                   <span>
                     <span className="block text-sm text-slate-800">{tpl.name}</span>
                     <span className="block text-xs text-slate-500">
-                      {tpl.durationMinutes} min · {tpl.price} {currency}
+                      {t("onboarding.wizard.templateDetail", { minutes: tpl.durationMinutes, price: tpl.price, currency })}
                     </span>
                   </span>
                 </label>
@@ -410,19 +410,19 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
       )}
       <div>
         <p className="text-xs font-medium text-slate-700 mb-2">
-          {templates.length > 0 ? "Y si quieres, uno tuyo" : "Tu primer servicio"}
+          {templates.length > 0 ? t("onboarding.wizard.ownServiceOptional") : t("onboarding.wizard.firstService")}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
-          <Field label="Nombre del servicio" value={name} onChange={setName} className="md:col-span-3" />
+          <Field label={t("onboarding.wizard.serviceName")} value={name} onChange={setName} className="md:col-span-3" />
           <Field
-            label="Duración (min)"
+            label={t("onboarding.wizard.durationMinutes")}
             value={String(durationMinutes)}
             onChange={(v) => setDurationMinutes(Number(v) || 0)}
             type="number"
             className="md:col-span-1"
           />
           <Field
-            label={`Precio (${currency === "EUR" ? "€" : currency})`}
+            label={t("onboarding.wizard.priceLabel", { currency: currency === "EUR" ? "€" : currency })}
             value={String(price)}
             onChange={(v) => setPrice(Number(v) || 0)}
             type="number"
@@ -436,18 +436,18 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
       <div className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-3">
         <FileSpreadsheet className="mt-0.5 h-5 w-5 flex-shrink-0 text-violet-600" aria-hidden="true" />
         <div className="text-sm text-slate-700">
-          <p className="font-medium text-slate-900">¿Vienes de otro programa?</p>
+          <p className="font-medium text-slate-900">{t("onboarding.wizard.fromOtherProgram")}</p>
           <p className="mt-0.5">
-            Sube su exportación (CSV o Excel) y te ahorras escribirlos.{" "}
+            {t("onboarding.wizard.importHint")}{" "}
             <Link href={WIZARD_IMPORT_HREF} className="font-medium text-violet-700 underline">
-              Importa tus servicios
+              {t("onboarding.wizard.importServices")}
             </Link>
           </p>
         </div>
       </div>
       <ErrorBanner message={error} />
       <div className="flex justify-end">
-        <StepSubmitButton submitting={submitting} label="Guardar y continuar" />
+        <StepSubmitButton submitting={submitting} label={t("onboarding.wizard.saveAndContinue")} />
       </div>
     </form>
   );
@@ -551,7 +551,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
     setError(null);
     // Apellidos are optional: a salon with one person often has none to give.
     if (!firstName.trim()) {
-      setError("Escribe el nombre del profesional.");
+      setError(t("onboarding.wizard.proNameRequired"));
       return;
     }
     // Refused here, before saving, as the server would: no working day, a
@@ -559,23 +559,23 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
     // problem is also shown next to it in the editor.
     const problems = scheduleProblems(schedule);
     if (problems.week) {
-      setError("Selecciona al menos un día de trabajo para el profesional.");
+      setError(t("onboarding.wizard.proNoWorkingDay"));
       return;
     }
     if (Object.keys(problems.days).length > 0) {
-      setError("Revisa el horario: hay tramos que no se pueden guardar.");
+      setError(t("onboarding.wizard.proScheduleInvalid"));
       return;
     }
     // Checked here, in Spanish: the server's refusal reached the owner as
     // "email must be an email" (O14).
     if (email.trim() && !EMAIL_RE.test(email.trim())) {
-      setError("El email del profesional no es válido. Corrígelo o déjalo vacío.");
+      setError(t("onboarding.wizard.proEmailInvalid"));
       return;
     }
     // [{ day, openTime, closeTime }, ...]: one entry per shift.
     const workingHours = workingHoursFromSchedule(schedule);
     if (services.length > 0 && selectedServiceIds.size === 0) {
-      setError("Asigna al menos un servicio al profesional.");
+      setError(t("onboarding.wizard.proNoService"));
       return;
     }
 
@@ -585,7 +585,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
     if (sendSalonHours && !salonSameAsPro) {
       const salonProblems = scheduleProblems(salonHours);
       if (salonProblems.week || Object.keys(salonProblems.days).length > 0) {
-        setError("Revisa el horario del salón: marca al menos un día y corrige los tramos señalados.");
+        setError(t("onboarding.wizard.salonScheduleInvalid"));
         return;
       }
     }
@@ -618,7 +618,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
       // back to `e.message` which carries the server's plain-text error.
       const message =
         (Array.isArray(e?.message) ? e.message.join(" · ") : e?.message) ||
-        "No se pudo crear el profesional.";
+        t("onboarding.wizard.proCreateFailed");
       setError(message);
     } finally {
       setSubmitting(false);
@@ -641,39 +641,39 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
           onChange={(e) => toggleIsMe(e.target.checked)}
         />
         <span>
-          <span className="font-medium">Soy yo quien atiende</span>
+          <span className="font-medium">{t("onboarding.wizard.isMe")}</span>
           <span className="block text-xs text-slate-500">
-            Usamos tu nombre. Podrás añadir más profesionales después, en Equipo.
+            {t("onboarding.wizard.isMeHint")}
           </span>
         </span>
       </label>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <Field label="Nombre" value={firstName} onChange={setFirstName} required />
-        <Field label="Apellidos (opcional)" value={lastName} onChange={setLastName} />
+        <Field label={t("onboarding.wizard.firstName")} value={firstName} onChange={setFirstName} required />
+        <Field label={t("onboarding.wizard.lastName")} value={lastName} onChange={setLastName} />
         <Field
-          label="Email (opcional)"
+          label={t("onboarding.wizard.email")}
           value={email}
           onChange={setEmail}
           type="email"
-          placeholder="Se generará uno automáticamente si lo dejas vacío"
+          placeholder={t("onboarding.wizard.emailPlaceholder")}
         />
       </div>
       <div>
         <p className="text-xs font-medium text-slate-700 mb-2">
-          Horario de trabajo
+          {t("onboarding.wizard.workingHours")}
         </p>
         <WeeklyScheduleEditor
           compact
           value={schedule}
           onChange={setSchedule}
           disabled={submitting}
-          weekProblem="Marca al menos un día de trabajo."
+          weekProblem={t("onboarding.wizard.weekProblemPro")}
         />
       </div>
       <div className="rounded-md border border-slate-200 p-3">
-        <p className="text-xs font-medium text-slate-700">Horario de apertura del salón</p>
+        <p className="text-xs font-medium text-slate-700">{t("onboarding.wizard.salonHours")}</p>
         <p className="mt-1 text-xs text-slate-500">
-          Las reservas online solo ofrecen horas dentro de este horario. Puedes cambiarlo cuando quieras en Ajustes.
+          {t("onboarding.wizard.salonHoursHint")}
         </p>
         <label className="mt-2 flex items-start gap-2 text-sm text-slate-800">
           <input
@@ -690,8 +690,8 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
           />
           <span>
             {savedSalonHours
-              ? "Ya tienes un horario del salón guardado. Márcalo para cambiarlo ahora."
-              : "El salón abre en el mismo horario que este profesional"}
+              ? t("onboarding.wizard.salonHoursSaved")
+              : t("onboarding.wizard.salonSameAsPro")}
           </span>
         </label>
         {!salonSameAsPro && salonWeek && (
@@ -702,7 +702,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
               value={salonWeek}
               onChange={setSalonWeek}
               disabled={submitting}
-              weekProblem="Marca al menos un día de apertura."
+              weekProblem={t("onboarding.wizard.weekProblemSalon")}
             />
           </div>
         )}
@@ -713,16 +713,21 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
           created any services yet. */}
       <div>
         <p className="text-xs font-medium text-slate-700 mb-1">
-          Servicios que realiza
+          {t("onboarding.wizard.proServices")}
           <span className="text-red-500 ml-0.5">*</span>
         </p>
         {services.length === 0 ? (
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2">
-            Aún no hay servicios creados. Añade al menos uno en{" "}
-            <a href="/dashboard/services" className="underline font-medium">
-              /dashboard/services
-            </a>{" "}
-            antes de continuar, o el profesional no podrá recibir reservas.
+            <RichText
+              text={t("onboarding.wizard.noServicesYet")}
+              marks={{
+                a: (content) => (
+                  <a href="/dashboard/services" className="underline font-medium">
+                    {content}
+                  </a>
+                ),
+              }}
+            />
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -751,7 +756,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
       </div>
       <ErrorBanner message={error} />
       <div className="flex justify-end">
-        <StepSubmitButton submitting={submitting} label="Guardar y terminar" />
+        <StepSubmitButton submitting={submitting} label={t("onboarding.wizard.saveAndFinish")} />
       </div>
     </form>
   );
@@ -759,6 +764,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
 
 // ─── Fallback (defensive — if backend adds a new linear step) ─────
 function UnknownStepFallback({ title, desc }: { title: string; desc: string }) {
+  const t = useTranslations();
   return (
     <div className="mt-4 space-y-4">
       <StepHeader
@@ -767,8 +773,7 @@ function UnknownStepFallback({ title, desc }: { title: string; desc: string }) {
         desc={desc}
       />
       <p className="text-sm text-slate-600">
-        Este paso se completa automáticamente al detectar los datos en tu
-        cuenta. Vuelve al panel para ver el progreso.
+        {t("onboarding.wizard.unknownStep")}
       </p>
     </div>
   );
@@ -792,6 +797,7 @@ function LogoUpload({
   onChange: (v: string) => void;
   className?: string;
 }) {
+  const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -800,12 +806,12 @@ function LogoUpload({
     setError(null);
     setHint(null);
     if (!LOGO_ACCEPT.split(",").includes(file.type)) {
-      setError("Formato no soportado. Usa PNG, JPG, WebP o SVG.");
+      setError(t("onboarding.logo.unsupportedFormat"));
       return;
     }
     if (file.size > LOGO_MAX_BYTES) {
       const kb = Math.round(file.size / 1024);
-      setError(`La imagen pesa ${kb} KB. El máximo es 500 KB.`);
+      setError(t("onboarding.logo.tooBig", { kb }));
       return;
     }
     const reader = new FileReader();
@@ -819,18 +825,18 @@ function LogoUpload({
         img.onload = () => {
           if (img.width !== img.height) {
             setHint(
-              `Tu imagen mide ${img.width}×${img.height} px. Se ve mejor si es cuadrada (${LOGO_RECOMMENDED_PX}×${LOGO_RECOMMENDED_PX}).`,
+              t("onboarding.logo.notSquare", { width: img.width, height: img.height, size: LOGO_RECOMMENDED_PX }),
             );
           } else if (img.width < LOGO_RECOMMENDED_PX / 2) {
             setHint(
-              `Tu imagen mide ${img.width}×${img.height} px. Se verá borrosa al ampliarla. Recomendado: ${LOGO_RECOMMENDED_PX}×${LOGO_RECOMMENDED_PX}.`,
+              t("onboarding.logo.tooSmall", { width: img.width, height: img.height, size: LOGO_RECOMMENDED_PX }),
             );
           }
         };
         img.src = dataUrl;
       }
     };
-    reader.onerror = () => setError("No se pudo leer el archivo.");
+    reader.onerror = () => setError(t("onboarding.logo.unreadable"));
     reader.readAsDataURL(file);
   }
 
@@ -844,8 +850,8 @@ function LogoUpload({
   return (
     <div className={className}>
       <span className="block text-xs font-medium text-slate-700 mb-1">
-        Logo del salón
-        <span className="text-slate-400 ml-1 font-normal">(opcional, puedes añadirlo después)</span>
+        {t("onboarding.logo.label")}
+        <span className="text-slate-400 ml-1 font-normal">{t("onboarding.logo.optional")}</span>
       </span>
       <div className="flex items-center gap-4">
         <div className="h-20 w-20 flex-shrink-0 rounded-full border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center">
@@ -853,12 +859,12 @@ function LogoUpload({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={value}
-              alt="Vista previa del logo"
+              alt={t("onboarding.logo.previewAlt")}
               className="h-full w-full object-cover"
             />
           ) : (
             <span className="text-xs text-slate-400 text-center px-1">
-              Sin logo
+              {t("onboarding.logo.none")}
             </span>
           )}
         </div>
@@ -869,7 +875,7 @@ function LogoUpload({
             className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             <Upload className="h-4 w-4" />
-            {value ? "Cambiar imagen" : "Subir imagen"}
+            {value ? t("onboarding.logo.change") : t("onboarding.logo.upload")}
           </button>
           <input
             ref={inputRef}
@@ -879,8 +885,7 @@ function LogoUpload({
             className="hidden"
           />
           <p className="mt-1 text-xs text-slate-500">
-            Recomendado: {LOGO_RECOMMENDED_PX}×{LOGO_RECOMMENDED_PX} px, formato
-            cuadrado, ≤ 500 KB. PNG, JPG, WebP o SVG.
+            {t("onboarding.logo.hint", { size: LOGO_RECOMMENDED_PX })}
           </p>
           {hint && (
             <p className="mt-1 text-xs text-amber-700">{hint}</p>

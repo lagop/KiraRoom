@@ -128,7 +128,7 @@ const ALWAYS_ACCENTED = [
   'aqui', 'alli', 'ahi', 'asi', 'tambien', 'despues', 'segun',
   'ademas', 'quizas', 'jamas', 'atras', 'detras',
   'facilmente', 'rapidamente', 'todavia',
-  'estas', 'estan', 'estara', 'estaran', 'sera', 'seran',
+  'estan', 'estara', 'estaran', 'sera', 'seran',
   'podra', 'podran', 'tendra', 'tendran', 'hara', 'haran',
   'cancelaras', 'pasaras', 'apareceran', 'aparecera',
   'recibira', 'recibiran', 'enviara', 'enviaran',
@@ -143,7 +143,7 @@ console.log('\n=== The list itself stays honest ===');
 
 // Words that exist both ways must NOT be in the list, or a correct string
 // would start failing this spec.
-const AMBIGUOUS = ['esta', 'mas', 'si', 'tu', 'el', 'solo', 'publico',
+const AMBIGUOUS = ['esta', 'estas', 'mas', 'si', 'tu', 'el', 'solo', 'publico',
   'publica', 'numero', 'continua', 'aun', 'salones', 'mi', 'se', 'de'];
 check(
   'no ambiguous word is policed',

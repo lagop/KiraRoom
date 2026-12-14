@@ -38,11 +38,11 @@ import { ClientGdprCard } from "@/components/clients/client-gdpr-card";
 const HISTORY_LIMIT = 100;
 
 const TAX_ID_TYPE_LABEL: Record<string, string> = {
-  nif: "NIF",
-  cif: "CIF",
-  nie: "NIE",
-  passport: "Pasaporte",
-  other: "Documento",
+  nif: "clients.taxIdTypes.nif",
+  cif: "clients.taxIdTypes.cif",
+  nie: "clients.taxIdTypes.nie",
+  passport: "clients.taxIdTypes.passport",
+  other: "clients.taxIdTypes.otherLabel",
 };
 
 // Next 14: `params` is a plain object. Unwrapping it with React's `use` is
@@ -176,7 +176,7 @@ export default function ClientDetailPage({
           <Field label={t("clients.phone")} value={c.phone} />
           <Field
             label={t("clients.tax_id")}
-            value={c.taxId ? `${c.taxId}${c.taxIdType ? ` (${TAX_ID_TYPE_LABEL[c.taxIdType] ?? c.taxIdType})` : ""}` : null}
+            value={c.taxId ? `${c.taxId}${c.taxIdType ? ` (${TAX_ID_TYPE_LABEL[c.taxIdType] ? t(TAX_ID_TYPE_LABEL[c.taxIdType]) : c.taxIdType})` : ""}` : null}
           />
           <Field label={t("clients.date_of_birth")} value={formatClientDay(c.dateOfBirth)} />
           <Field label={t("clients.gender")} value={c.gender ? t(`clients.${c.gender}`) : null} />
