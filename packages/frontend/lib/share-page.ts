@@ -3,6 +3,9 @@
  * links, the address each QR code points to, and the printable formats.
  * Pure, so the rules are tested without the browser (share-page.spec.ts).
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export interface ShareInfo {
   name: string;
@@ -15,17 +18,17 @@ export interface ShareInfo {
 }
 
 /** The text that goes with the link, in WhatsApp, email or the phone's share sheet. */
-export function shareMessage(name: string, url: string): string {
-  return `Reserva tu cita en ${name} en un minuto, a cualquier hora: ${url}`;
+export function shareMessage(name: string, url: string, t: Translate = es): string {
+  return t("libTexts.sharePage.message", { name, url });
 }
 
-export function whatsappShareUrl(name: string, url: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(shareMessage(name, url))}`;
+export function whatsappShareUrl(name: string, url: string, t: Translate = es): string {
+  return `https://wa.me/?text=${encodeURIComponent(shareMessage(name, url, t))}`;
 }
 
-export function emailShareUrl(name: string, url: string): string {
-  const subject = `Reserva tu cita en ${name}`;
-  const body = `Hola:\n\nYa puedes reservar tu cita en ${name} desde el móvil, a cualquier hora:\n${url}\n\n¡Te esperamos!`;
+export function emailShareUrl(name: string, url: string, t: Translate = es): string {
+  const subject = t("libTexts.sharePage.emailSubject", { name });
+  const body = t("libTexts.sharePage.emailBody", { name, url });
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
@@ -56,32 +59,35 @@ export interface PrintFormatInfo {
   perSheet: number;
 }
 
-export const PRINT_FORMATS: ReadonlyArray<PrintFormatInfo> = [
-  { id: "cartel-a4", title: "Cartel A4", description: "Para el escaparate o la puerta.", perSheet: 1 },
-  { id: "cartel-a5", title: "Cartel A5", description: "Para el mostrador o la recepción.", perSheet: 1 },
-  {
-    id: "tarjetas",
-    title: "Tarjetas para clientas",
-    description: "10 por hoja A4, del tamaño de una tarjeta de visita (85 × 55 mm). Para recortar y dar en caja.",
-    perSheet: 10,
-  },
-  {
-    id: "pegatinas",
-    title: "Pegatinas",
-    description: "12 por hoja A4 (6 × 6 cm). Para el espejo, la caja o los productos.",
-    perSheet: 12,
-  },
+const FORMAT_SHEETS: ReadonlyArray<[PrintFormat, string, number]> = [
+  ["cartel-a4", "posterA4", 1],
+  ["cartel-a5", "posterA5", 1],
+  ["tarjetas", "cards", 10],
+  ["pegatinas", "stickers", 12],
 ];
+
+/** The printable formats, in a language (libTexts.sharePage.formats). */
+export function printFormats(t: Translate = es): ReadonlyArray<PrintFormatInfo> {
+  return FORMAT_SHEETS.map(([id, key, perSheet]) => ({
+    id,
+    title: t(`libTexts.sharePage.formats.${key}.title`),
+    description: t(`libTexts.sharePage.formats.${key}.description`),
+    perSheet,
+  }));
+}
+
+/** In Spanish; printFormats(t) for the salon's language. */
+export const PRINT_FORMATS: ReadonlyArray<PrintFormatInfo> = printFormats();
 
 export function isPrintFormat(value: string | null | undefined): value is PrintFormat {
   return PRINT_FORMATS.some((f) => f.id === value);
 }
 
 /** Headline on printables: "Reserva tu cita", or with a professional or service named. */
-export function printHeadline(opts: { professional?: string | null; service?: string | null }): string {
-  if (opts.professional) return `Reserva tu cita con ${opts.professional}`;
-  if (opts.service) return `Reserva ${opts.service}`;
-  return "Reserva tu cita";
+export function printHeadline(opts: { professional?: string | null; service?: string | null }, t: Translate = es): string {
+  if (opts.professional) return t("libTexts.sharePage.headlineWith", { name: opts.professional });
+  if (opts.service) return t("libTexts.sharePage.headlineService", { service: opts.service });
+  return t("libTexts.sharePage.headline");
 }
 
 /** File name for a downloaded QR or image, from the salon's slug. */
@@ -108,10 +114,8 @@ export function qrServices<S extends { isActive?: boolean | null; isOnlineBookab
  * The note under the codes. On the salon's own domain, printed codes work
  * only while she keeps that domain; on KiraRoom's address they keep working.
  */
-export function printedCodesNote(info: Pick<ShareInfo, "url" | "ownDomain">): string {
+export function printedCodesNote(info: Pick<ShareInfo, "url" | "ownDomain">, t: Translate = es): string {
   const where = displayUrl(info.url);
-  if (info.ownDomain) {
-    return `Todos los códigos llevan a tu dominio propio, ${where}. Los que imprimas solo funcionarán mientras mantengas ese dominio: si lo cambias o dejas de renovarlo, tendrás que imprimirlos de nuevo.`;
-  }
-  return `Todos los códigos llevan a ${where}. Si más adelante activas un dominio propio, los nuevos usarán esa dirección y los ya impresos seguirán funcionando.`;
+  if (info.ownDomain) return t("libTexts.sharePage.codesOwnDomain", { where });
+  return t("libTexts.sharePage.codesKiraRoom", { where });
 }

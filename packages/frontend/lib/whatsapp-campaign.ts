@@ -1,4 +1,7 @@
 import type { WhatsAppCampaign } from "./api";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 /**
  * What the WhatsApp campaigns page shows. Kept apart from the page so the
@@ -17,11 +20,20 @@ export type Tone = "gray" | "amber" | "blue" | "green" | "red";
  * on the salon's clock, never on Sunday. What is left on Saturday evening
  * waits for Monday at 9:00.
  */
-export const SENDING_WINDOW = "Entre las 9:00 y las 21:00 (hora del salón). No se envía en domingo.";
+export function sendingWindow(t: Translate = es): string {
+  return t("libTexts.whatsappCampaign.sendingWindow");
+}
+
+/** In Spanish; sendingWindow(t) for the salon's language. */
+export const SENDING_WINDOW = sendingWindow();
 
 /** Campaigns are Pro and Empresa: the page says so, with a link to Facturación. */
-export const PLAN_NOTICE =
-  "Las campañas de WhatsApp están incluidas en los planes Pro y Empresa. Tu plan actual no las incluye: puedes ver tus campañas anteriores, pero no crear, enviar ni reanudar ninguna.";
+export function planNotice(t: Translate = es): string {
+  return t("libTexts.whatsappCampaign.planNotice");
+}
+
+/** In Spanish; planNotice(t) for the salon's language. */
+export const PLAN_NOTICE = planNotice();
 export const BILLING_HREF = "/dashboard/billing";
 
 /** 403 FEATURE_NOT_IN_PLAN: the plan does not include campaigns. */
@@ -38,71 +50,73 @@ export interface CampaignLabel {
   detail?: string;
 }
 
-export function campaignLabel(c: WhatsAppCampaign, formatDate: (iso: string) => string): CampaignLabel {
+export function campaignLabel(c: WhatsAppCampaign, formatDate: (iso: string) => string, t: Translate = es): CampaignLabel {
+  const k = (key: string, params?: Record<string, unknown>) => t(`libTexts.whatsappCampaign.${key}`, params);
   switch (c.status) {
     case "draft":
       return c.templateStatus === "REJECTED"
         ? {
-            text: "Rechazada por Meta",
+            text: k("rejected"),
             tone: "red",
-            detail: `Motivo: ${rejectionReason(c.templateReason)}. Cambia el texto y vuelve a enviarla a revisión.`,
+            detail: k("rejectedDetail", { reason: rejectionReason(c.templateReason, t) }),
           }
-        : { text: "Borrador", tone: "gray" };
+        : { text: k("draft"), tone: "gray" };
     case "scheduled":
       if (c.templateStatus !== "APPROVED") {
         return {
-          text: "En revisión de Meta",
+          text: k("inReview"),
           tone: "amber",
-          detail: "Meta suele revisarla en unas horas. Se enviará en cuanto la apruebe" +
-            (c.scheduledAt ? ` y llegue la hora programada (${formatDate(c.scheduledAt)}).` : "."),
+          detail: c.scheduledAt
+            ? k("inReviewDetailAt", { date: formatDate(c.scheduledAt) })
+            : k("inReviewDetail"),
         };
       }
       return c.scheduledAt && new Date(c.scheduledAt).getTime() > Date.now()
-        ? { text: "Programada", tone: "blue", detail: `Se enviará el ${formatDate(c.scheduledAt)}.` }
-        : { text: "Aprobada", tone: "blue", detail: "Empieza a enviarse en un minuto." };
+        ? { text: k("scheduled"), tone: "blue", detail: k("scheduledDetail", { date: formatDate(c.scheduledAt) }) }
+        : { text: k("approved"), tone: "blue", detail: k("approvedDetail") };
     case "sending":
-      return { text: "Enviando", tone: "blue", detail: `A ${c.totalRecipients} clientes.` };
+      return { text: k("sending"), tone: "blue", detail: k("sendingDetail", { count: c.totalRecipients }) };
     case "paused":
       // A problem with the salon's WhatsApp account or Meta's template: the
       // clients not yet reached are waiting for "Reanudar".
       return {
-        text: "Pausada",
+        text: k("paused"),
         tone: "amber",
-        detail: `Pausada: ${c.lastError ?? "Meta ha dejado de aceptar los mensajes de esta campaña."}`,
+        detail: k("pausedDetail", { error: c.lastError ?? k("pausedFallback") }),
       };
     case "completed": {
-      if (c.lastError) return { text: "Sin destinatarios", tone: "gray", detail: c.lastError };
+      if (c.lastError) return { text: k("noRecipients"), tone: "gray", detail: c.lastError };
       const when = c.completedAt ? formatDate(c.completedAt) : undefined;
       if (c.failed > 0) {
-        const failed = `${c.failed} de ${c.totalRecipients} no se ${c.failed === 1 ? "pudo" : "pudieron"} enviar.`;
-        return { text: "Enviada con errores", tone: "amber", detail: when ? `${when} · ${failed}` : failed };
+        const failed = k(c.failed === 1 ? "failedOne" : "failedMany", { failed: c.failed, total: c.totalRecipients });
+        return { text: k("sentWithErrors"), tone: "amber", detail: when ? `${when} · ${failed}` : failed };
       }
-      return { text: "Enviada", tone: "green", detail: when };
+      return { text: k("sent"), tone: "green", detail: when };
     }
     case "failed":
-      return { text: "No enviada", tone: "red", detail: c.lastError ?? undefined };
+      return { text: k("notSent"), tone: "red", detail: c.lastError ?? undefined };
     case "cancelled":
-      return { text: "Cancelada", tone: "gray" };
+      return { text: k("cancelled"), tone: "gray" };
     default:
       return { text: c.status, tone: "gray" };
   }
 }
 
 /** Meta's rejection codes, in words a salon understands. */
-export function rejectionReason(code: string | null | undefined): string {
+export function rejectionReason(code: string | null | undefined, t: Translate = es): string {
   switch ((code ?? "").toUpperCase()) {
     case "PROMOTIONAL":
     case "INCORRECT_CATEGORY":
-      return "Meta no la ha aceptado en esa categoría";
+      return t("libTexts.whatsappCampaign.reason.category");
     case "ABUSIVE_CONTENT":
-      return "Meta considera el contenido inapropiado";
+      return t("libTexts.whatsappCampaign.reason.abusive");
     case "INVALID_FORMAT":
-      return "el formato del texto no es válido";
+      return t("libTexts.whatsappCampaign.reason.format");
     case "SCAM":
-      return "Meta lo ha considerado engañoso";
+      return t("libTexts.whatsappCampaign.reason.scam");
     case "":
     case "NONE":
-      return "Meta no ha indicado el motivo";
+      return t("libTexts.whatsappCampaign.reason.none");
     default:
       return code as string;
   }
@@ -114,17 +128,20 @@ export function previewBody(body: string, exampleName = "Ana"): string {
 }
 
 /** The server's checks, to warn while typing (the server has the last word). */
-export function bodyProblem(raw: string): string | null {
+export function bodyProblem(raw: string, t: Translate = es): string | null {
   const text = raw.trim();
   if (!text) return null;
+  // The marker stays "{{nombre}}" in every language: the server checks for it.
   const names = text.match(/\{\{\s*nombre\s*\}\}/gi) ?? [];
-  if (names.length > 1) return "Usa {{nombre}} una sola vez.";
-  if (/\{\{(?!\s*nombre\s*\}\})/i.test(text)) return "El único marcador permitido es {{nombre}}.";
+  if (names.length > 1) return t("libTexts.whatsappCampaign.body.nameTwice");
+  if (/\{\{(?!\s*nombre\s*\}\})/i.test(text)) return t("libTexts.whatsappCampaign.body.onlyName");
   if (/^\{\{\s*nombre\s*\}\}/i.test(text) || /\{\{\s*nombre\s*\}\}$/i.test(text)) {
-    return "El mensaje no puede empezar ni terminar con {{nombre}}.";
+    return t("libTexts.whatsappCampaign.body.nameAtEdge");
   }
-  if (text.length > MAX_BODY_LENGTH) return `Máximo ${MAX_BODY_LENGTH} caracteres (llevas ${text.length}).`;
-  if (/\n{3,}/.test(text)) return "Deja como mucho una línea en blanco seguida.";
+  if (text.length > MAX_BODY_LENGTH) {
+    return t("libTexts.whatsappCampaign.body.tooLong", { max: MAX_BODY_LENGTH, length: text.length });
+  }
+  if (/\n{3,}/.test(text)) return t("libTexts.whatsappCampaign.body.blankLines");
   return null;
 }
 
@@ -143,19 +160,20 @@ export function campaignActions(c: WhatsAppCampaign, planIncludes = true) {
 }
 
 /** The counts line under a campaign that started sending; null before that. */
-export function campaignStats(c: WhatsAppCampaign): string | null {
+export function campaignStats(c: WhatsAppCampaign, t: Translate = es): string | null {
   const started = c.status === "sending" || c.status === "paused" || c.status === "completed" || c.status === "cancelled";
   if (!started || c.totalRecipients <= 0) return null;
+  const k = (key: string, count: number | undefined) => t(`libTexts.whatsappCampaign.stats.${key}`, { count });
   const parts = [
-    `${c.totalRecipients} destinatarios`,
-    `${c.sent} enviados`,
-    `${c.delivered} entregados`,
-    `${c.read} leídos`,
-    `${c.failed} fallidos`,
-    `${c.optedOut} bajas`,
+    k("recipients", c.totalRecipients),
+    k("sent", c.sent),
+    k("delivered", c.delivered),
+    k("read", c.read),
+    k("failed", c.failed),
+    k("optedOut", c.optedOut),
   ];
   if ((c.status === "sending" || c.status === "paused") && (c.pending ?? 0) > 0) {
-    parts.push(`${c.pending} pendientes`);
+    parts.push(k("pending", c.pending));
   }
   return parts.join(" · ");
 }

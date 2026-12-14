@@ -244,7 +244,7 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
     // branding step of the checklist. The postcode and the contact email
     // are optional too (workspaceBusinessProblem): a postcode that is
     // written is still checked, and a blank email is the signed-in one.
-    const problem = workspaceBusinessProblem({ name, street, city, phone, postalCode, email });
+    const problem = workspaceBusinessProblem({ name, street, city, phone, postalCode, email }, t);
     if (problem) {
       setError(problem);
       return;
@@ -347,7 +347,7 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
     e.preventDefault();
     setError(null);
     const own = { name: name.trim(), durationMinutes, price };
-    const ownProblem = customServiceProblem(own);
+    const ownProblem = customServiceProblem(own, t);
     if (ownProblem) {
       setError(ownProblem);
       return;
@@ -557,7 +557,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
     // Refused here, before saving, as the server would: no working day, a
     // shift that ends before it starts, overlapping shifts. Each day's
     // problem is also shown next to it in the editor.
-    const problems = scheduleProblems(schedule);
+    const problems = scheduleProblems(schedule, t);
     if (problems.week) {
       setError(t("onboarding.wizard.proNoWorkingDay"));
       return;
@@ -583,7 +583,7 @@ function ScheduleSetStep({ onDone }: { onDone: () => Promise<unknown> }) {
     const sendSalonHours = savedSalonHours === false || !salonSameAsPro;
     const salonHours = salonSameAsPro ? schedule : (salonWeek ?? salonHoursFromProfessional(schedule));
     if (sendSalonHours && !salonSameAsPro) {
-      const salonProblems = scheduleProblems(salonHours);
+      const salonProblems = scheduleProblems(salonHours, t);
       if (salonProblems.week || Object.keys(salonProblems.days).length > 0) {
         setError(t("onboarding.wizard.salonScheduleInvalid"));
         return;

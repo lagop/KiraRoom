@@ -18,7 +18,7 @@
 import { useEffect, useState } from "react";
 import apiClient, { AssistantUsage } from "@/lib/api";
 import { Loader2, Activity, AlertTriangle, Check, X, Clock } from "lucide-react";
-import { APPROVAL_STATUS_LABEL, type ApprovalStatus } from "@/lib/copilot-approval";
+import { approvalStatusLabels, type ApprovalStatus } from "@/lib/copilot-approval";
 import { useTranslations } from "@/lib/use-translation";
 
 function monthLabel(yyyyMm: string, t: (key: string) => string): string {
@@ -183,7 +183,7 @@ function ApprovalRateBar({
               key={s.key}
               className={s.color}
               style={{ width: `${(s.count / total) * 100}%` }}
-              title={`${APPROVAL_STATUS_LABEL[s.key]}: ${s.count}`}
+              title={`${approvalStatusLabels(t)[s.key]}: ${s.count}`}
             />
           ) : null,
         )}
@@ -195,7 +195,7 @@ function ApprovalRateBar({
             <li key={s.key} className="flex items-center gap-2">
               <span className={`inline-block w-2.5 h-2.5 rounded-full ${s.color}`} aria-hidden="true" />
               <s.icon className="w-3 h-3" aria-hidden="true" />
-              <span>{APPROVAL_STATUS_LABEL[s.key]}</span>
+              <span>{approvalStatusLabels(t)[s.key]}</span>
               <span className="ml-auto font-medium">{s.count}</span>
             </li>
           ))}

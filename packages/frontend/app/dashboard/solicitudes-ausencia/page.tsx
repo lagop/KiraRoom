@@ -9,9 +9,9 @@ import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
 import { ConflictActions } from "@/components/time-off/ConflictActions";
 import {
-  TIME_OFF_KIND_LABELS,
+  timeOffKindLabels,
   TIME_OFF_REQUESTS_CHANGED,
-  TIME_OFF_STATUS_LABELS,
+  timeOffStatusLabels,
   TIME_OFF_STATUS_STYLES,
   agendaLink,
   approvedToast,
@@ -40,14 +40,14 @@ type Translate = (key: string, params?: Record<string, any>) => string;
 
 /** What an appointment of the card falls inside: "Vacaciones de Ana Gil (14–16 dic 2026)". */
 function reasonOf(c: UpcomingTimeOffConflict, t: Translate): string {
-  const dates = dateRangeLabel(c.timeOff.startDate, c.timeOff.endDate);
+  const dates = dateRangeLabel(c.timeOff.startDate, c.timeOff.endDate, t);
   if (c.timeOff.professionalId === null) {
     return c.timeOff.locationName
       ? t("timeOff.upcoming.closureReasonAt", { location: c.timeOff.locationName, dates })
       : t("timeOff.upcoming.closureReason", { dates });
   }
   return t("timeOff.upcoming.absenceReason", {
-    kind: TIME_OFF_KIND_LABELS[c.timeOff.kind] ?? "Ausencia",
+    kind: timeOffKindLabels(t)[c.timeOff.kind] ?? "Ausencia",
     name: who(c.timeOff),
     dates,
   });
@@ -145,7 +145,7 @@ export default function TimeOffRequestsPage() {
     setBusy(request.id);
     try {
       const { conflicts } = await apiClient.approveTimeOff(request.id, approveNote.trim() || null);
-      toast(approvedToast(request.professionalName, conflicts.length));
+      toast(approvedToast(request.professionalName, conflicts.length, t));
       setApproving(null);
       setApproveNote("");
       await changed();
@@ -237,11 +237,11 @@ export default function TimeOffRequestsPage() {
                 <CalendarOff className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    {who(r)} · {TIME_OFF_KIND_LABELS[r.kind]}
-                    <span className="font-normal text-gray-600"> · {dateRangeLabel(r.startDate, r.endDate)}</span>
+                    {who(r)} · {timeOffKindLabels(t)[r.kind]}
+                    <span className="font-normal text-gray-600"> · {dateRangeLabel(r.startDate, r.endDate, t)}</span>
                   </p>
                   <p className="text-sm text-gray-500">
-                    {hoursLabel(r)}
+                    {hoursLabel(r, t)}
                     {r.note ? ` · ${r.note}` : ""}
                   </p>
                 </div>
@@ -286,16 +286,16 @@ export default function TimeOffRequestsPage() {
               <li key={r.id} className="flex items-start gap-3 p-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    {who(r)} · {TIME_OFF_KIND_LABELS[r.kind]}
-                    <span className="font-normal text-gray-600"> · {dateRangeLabel(r.startDate, r.endDate)}</span>
+                    {who(r)} · {timeOffKindLabels(t)[r.kind]}
+                    <span className="font-normal text-gray-600"> · {dateRangeLabel(r.startDate, r.endDate, t)}</span>
                     <span
                       className={`ml-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${TIME_OFF_STATUS_STYLES[statusOf(r)]}`}
                     >
-                      {TIME_OFF_STATUS_LABELS[statusOf(r)]}
+                      {timeOffStatusLabels(t)[statusOf(r)]}
                     </span>
                   </p>
                   <p className="text-sm text-gray-500">
-                    {hoursLabel(r)}
+                    {hoursLabel(r, t)}
                     {r.decisionNote ? ` · ${r.decisionNote}` : ""}
                   </p>
                 </div>
@@ -313,7 +313,7 @@ export default function TimeOffRequestsPage() {
         title={
           approving
             ? approving.conflicts.length
-              ? conflictTitle(approving.conflicts.length, "ausencia")
+              ? conflictTitle(approving.conflicts.length, "ausencia", t)
               : `¿Aprobar la ausencia de ${who(approving.request)}?`
             : ""
         }
@@ -321,8 +321,8 @@ export default function TimeOffRequestsPage() {
           approving && (
             <div className="space-y-2">
               <p>
-                {TIME_OFF_KIND_LABELS[approving.request.kind]} ·{" "}
-                {dateRangeLabel(approving.request.startDate, approving.request.endDate)} · {hoursLabel(approving.request)}
+                {timeOffKindLabels(t)[approving.request.kind]} ·{" "}
+                {dateRangeLabel(approving.request.startDate, approving.request.endDate, t)} · {hoursLabel(approving.request, t)}
               </p>
               {approving.conflicts.length > 0 ? (
                 <>
@@ -342,8 +342,8 @@ export default function TimeOffRequestsPage() {
                   <ul className="max-h-40 space-y-1 overflow-y-auto">
                     {approving.others.map((b) => (
                       <li key={b.id}>
-                        {who(b)} · {TIME_OFF_KIND_LABELS[b.kind]} · {dateRangeLabel(b.startDate, b.endDate)} ·{" "}
-                        {hoursLabel(b)}
+                        {who(b)} · {timeOffKindLabels(t)[b.kind]} · {dateRangeLabel(b.startDate, b.endDate, t)} ·{" "}
+                        {hoursLabel(b, t)}
                       </li>
                     ))}
                   </ul>
@@ -379,8 +379,8 @@ export default function TimeOffRequestsPage() {
           rejecting && (
             <div className="space-y-2">
               <p>
-                {TIME_OFF_KIND_LABELS[rejecting.kind]} · {dateRangeLabel(rejecting.startDate, rejecting.endDate)} ·{" "}
-                {hoursLabel(rejecting)}
+                {timeOffKindLabels(t)[rejecting.kind]} · {dateRangeLabel(rejecting.startDate, rejecting.endDate, t)} ·{" "}
+                {hoursLabel(rejecting, t)}
               </p>
               <label className="block text-sm">
                 <span className="mb-1 block text-gray-700">Motivo (opcional, lo verá en sus notificaciones)</span>

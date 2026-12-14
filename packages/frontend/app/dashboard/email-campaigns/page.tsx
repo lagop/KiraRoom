@@ -43,7 +43,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmailVerificationRequired } from "@/components/auth/email-verification-required";
 import {
-  EXCLUSION_LABELS,
+  exclusionLabels,
   campaignActions,
   campaignCardLabel,
   campaignProgress,
@@ -273,7 +273,7 @@ export default function EmailCampaignsPage() {
   const toastError = (title: string, error: unknown) => {
     toast({
       title,
-      description: errorMessage(error),
+      description: errorMessage(error, undefined, t),
       variant: "destructive",
     });
   };
@@ -370,7 +370,7 @@ export default function EmailCampaignsPage() {
       setScheduleTime("");
       toast({
         title: t("email_campaigns.screen.scheduled_toast"),
-        description: formatSalonDateTime(scheduledAt, timeZone),
+        description: formatSalonDateTime(scheduledAt, timeZone, t),
       });
     } catch (error) {
       toastError(t("email_campaigns.screen.schedule_failed"), error);
@@ -717,10 +717,10 @@ export default function EmailCampaignsPage() {
   const confirmDescription = (action: CampaignAction, campaign: EmailCampaign) => {
     if (action === "send" || action === "sendAll") {
       const pending = campaign.pendingCount ?? campaign.totalRecipients;
-      const text = sendConfirmText(action, pending);
+      const text = sendConfirmText(action, pending, t);
       if (!quota) return text;
-      const warning = action === "send" ? quotaWarning(pending, quota) : null;
-      return `${text} ${warning ?? quotaLeftText(quota) + "."}`;
+      const warning = action === "send" ? quotaWarning(pending, quota, t) : null;
+      return `${text} ${warning ?? quotaLeftText(quota, t) + "."}`;
     }
     return t(`email_campaigns.confirm.${action}.description`);
   };
@@ -821,7 +821,7 @@ export default function EmailCampaignsPage() {
       )}
 
       {!planBlocked && quota && (() => {
-        const summary = quotaSummary(quota);
+        const summary = quotaSummary(quota, t);
         return (
           <div
             className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
@@ -845,7 +845,7 @@ export default function EmailCampaignsPage() {
                 >
                   {buyingPack ? t("email_campaigns.quota_buying") : t("email_campaigns.quota_buy")}
                 </button>
-                <span className="text-xs text-gray-500">{packOfferText(quota.pack)}</span>
+                <span className="text-xs text-gray-500">{packOfferText(quota.pack, t)}</span>
                 <span className="text-xs text-gray-500">{t("email_campaigns.quota_pack_note")}</span>
               </div>
             )}
@@ -913,7 +913,7 @@ export default function EmailCampaignsPage() {
                     isCapPaused(campaign) ? "bg-orange-100 text-orange-800" : statusColors[campaign.status]
                   }`}
                 >
-                  {campaignCardLabel(campaign)}
+                  {campaignCardLabel(campaign, t)}
                 </span>
               </div>
 
@@ -931,7 +931,7 @@ export default function EmailCampaignsPage() {
               </div>
 
               {(() => {
-                const progress = campaignProgress(campaign);
+                const progress = campaignProgress(campaign, t);
                 return progress ? (
                   <p
                     className={`mb-4 text-xs ${
@@ -999,7 +999,7 @@ export default function EmailCampaignsPage() {
                     {campaign.status === "scheduled" && campaign.scheduledAt && (
                       <div className="mr-auto flex items-center text-blue-600 text-xs">
                         <Clock className="w-3 h-3 mr-1 shrink-0" />
-                        {formatSalonDateTime(campaign.scheduledAt, timeZone)}
+                        {formatSalonDateTime(campaign.scheduledAt, timeZone, t)}
                       </div>
                     )}
                     {can.sendToAll && (
@@ -1339,6 +1339,7 @@ export default function EmailCampaignsPage() {
                       date: formatSalonDateTime(
                         scheduledInstantIso(scheduleDate, scheduleTime, timeZone),
                         timeZone,
+                        t,
                       ),
                     })}
                   </>
@@ -1347,10 +1348,10 @@ export default function EmailCampaignsPage() {
               {quota && (() => {
                 const scheduled = campaigns.find((c) => c.id === scheduleCampaignId);
                 const pending = scheduled?.pendingCount ?? scheduled?.totalRecipients ?? 0;
-                const warning = quotaWarning(pending, quota);
+                const warning = quotaWarning(pending, quota, t);
                 return (
                   <p className={`text-sm ${warning ? "text-orange-700" : "text-gray-500"}`}>
-                    {warning ?? `${quotaLeftText(quota)}.`}
+                    {warning ?? `${quotaLeftText(quota, t)}.`}
                   </p>
                 );
               })()}
@@ -1386,9 +1387,9 @@ export default function EmailCampaignsPage() {
                 <p className="text-sm text-gray-500">
                   {t("email_campaigns.screen.recipients_intro")}
                 </p>
-                {exclusionSummary(audience.excluded) && (
+                {exclusionSummary(audience.excluded, t) && (
                   <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                    {exclusionSummary(audience.excluded)}
+                    {exclusionSummary(audience.excluded, t)}
                   </p>
                 )}
               </div>
@@ -1521,7 +1522,7 @@ export default function EmailCampaignsPage() {
                           selectedClients.length > quota.remaining ? "text-orange-700" : ""
                         }`}
                       >
-                        {quotaLeftText(quota)}
+                        {quotaLeftText(quota, t)}
                       </div>
                     )}
                     <div className="text-xs">
@@ -1593,7 +1594,7 @@ export default function EmailCampaignsPage() {
                                 <div className="flex flex-wrap justify-end gap-1">
                                   {exclusion && (
                                     <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
-                                      {EXCLUSION_LABELS[exclusion]}
+                                      {exclusionLabels(t)[exclusion]}
                                     </span>
                                   )}
                                   {isAlreadyRecipient && (

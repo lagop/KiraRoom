@@ -190,7 +190,7 @@ export function FirstStepsCard() {
           </button>
           {info ? (
             <a
-              href={whatsappShareUrl(info.name, info.url)}
+              href={whatsappShareUrl(info.name, info.url, t)}
               target="_blank"
               rel="noreferrer"
               onClick={() => shared("link_share")}

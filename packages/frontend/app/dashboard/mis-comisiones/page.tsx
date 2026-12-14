@@ -50,7 +50,7 @@ export default function MyCommissionsPage() {
       setData(await apiClient.getMyCommissions());
     } catch (e) {
       if (isPlanBlocked(e)) setPlanBlocked(true);
-      else setError(errorMessage(e, t("commissions.load_error")));
+      else setError(errorMessage(e, t("commissions.load_error"), t));
     }
   };
 

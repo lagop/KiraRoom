@@ -113,8 +113,8 @@ check("a campaign paused by the plan says so", plannedPause.detail === "Pausada:
 console.log("No campaigns on Sundays");
 check("the sending window says no Sundays", SENDING_WINDOW.includes("No se envía en domingo") && SENDING_WINDOW.includes("9:00"));
 const page = fs.readFileSync(path.join(__dirname, "..", "app/dashboard/marketing/whatsapp/page.tsx"), "utf8");
-check("the page shows the sending window", page.includes("SENDING_WINDOW"));
-check("the page shows the plan notice with the link to Facturación", page.includes("PLAN_NOTICE") && page.includes("BILLING_HREF"));
+check("the page shows the sending window", page.includes("sendingWindow(t)"));
+check("the page shows the plan notice with the link to Facturación", page.includes("planNotice(t)") && page.includes("BILLING_HREF"));
 check("the page handles 403 FEATURE_NOT_IN_PLAN", page.includes("isPlanBlocked("));
 
 console.log("M9: paused and sent-with-errors labels");

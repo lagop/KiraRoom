@@ -14,6 +14,9 @@
  * one never touches the other.
  */
 import type { DiscountSpec } from "./pos-discounts";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export type CartLineKind = "appointment" | "service" | "product";
 
@@ -168,17 +171,17 @@ export function addTender(tenders: Tender[], dueCents: number, method?: TenderMe
  * short of the total; more than the total from anything but cash; a gift
  * card without its code. Null when they are fine.
  */
-export function tenderProblem(tenders: Tender[], dueCents: number): string | null {
-  if (tenders.length === 0) return "Elige cómo paga la clienta.";
-  if (tenders.some((t) => !Number.isInteger(t.amount) || t.amount < 0)) return "Revisa los importes.";
-  if (tenders.some((t) => t.method === "gift_card" && !t.giftCardCode?.trim())) {
-    return "Escribe el código de la tarjeta regalo.";
+export function tenderProblem(tenders: Tender[], dueCents: number, t: Translate = es): string | null {
+  if (tenders.length === 0) return t("libTexts.posCart.choose");
+  if (tenders.some((x) => !Number.isInteger(x.amount) || x.amount < 0)) return t("libTexts.posCart.amounts");
+  if (tenders.some((x) => x.method === "gift_card" && !x.giftCardCode?.trim())) {
+    return t("libTexts.posCart.giftCardCode");
   }
   const paid = sumTenders(tenders);
-  if (paid < dueCents) return `Faltan ${euros(dueCents - paid)} por cobrar.`;
-  const cash = tenders.filter((t) => t.method === "cash").reduce((s, t) => s + t.amount, 0);
+  if (paid < dueCents) return t("libTexts.posCart.missing", { amount: euros(dueCents - paid) });
+  const cash = tenders.filter((x) => x.method === "cash").reduce((s, x) => s + x.amount, 0);
   if (paid - dueCents > cash) {
-    return "Con tarjeta, Bizum, transferencia o tarjeta regalo se cobra exactamente lo que falta: solo el efectivo puede ser mayor.";
+    return t("libTexts.posCart.exactOnly");
   }
   return null;
 }

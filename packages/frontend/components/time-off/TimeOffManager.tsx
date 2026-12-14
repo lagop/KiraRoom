@@ -13,8 +13,8 @@ import { hasLocations } from "@/lib/panel-booking-locations";
 import {
   PERSONAL_KINDS,
   REQUESTABLE_KINDS,
-  TIME_OFF_KIND_LABELS,
-  TIME_OFF_STATUS_LABELS,
+  timeOffKindLabels,
+  timeOffStatusLabels,
   TIME_OFF_STATUS_STYLES,
   canWithdraw,
   closureWhere,
@@ -202,7 +202,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const end = endDate || startDate;
-    const problem = timeOffFormProblem({ startDate, endDate: end, allDay, startTime, endTime, note });
+    const problem = timeOffFormProblem({ startDate, endDate: end, allDay, startTime, endTime, note }, t);
     if (problem) {
       setFormError(problem);
       return;
@@ -287,27 +287,27 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
       ) : (
         <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200" data-test="time-off-list">
           {blocks.map((b) => {
-            const dates = dateRangeLabel(b.startDate, b.endDate);
+            const dates = dateRangeLabel(b.startDate, b.endDate, t);
             const action = self ? null : managerRowActions(b);
             return (
               <li key={b.id} className={`flex items-start gap-3 p-3 ${editing?.id === b.id ? "bg-indigo-50" : ""}`}>
                 <CalendarOff className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900">
-                    {salon ? b.note?.trim() || "Salón cerrado" : TIME_OFF_KIND_LABELS[b.kind]}
+                    {salon ? b.note?.trim() || "Salón cerrado" : timeOffKindLabels(t)[b.kind]}
                     <span className="font-normal text-gray-600"> · {dates}</span>
                     {(self || statusOf(b) === "pending") && (
                       <span
                         className={`ml-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${TIME_OFF_STATUS_STYLES[statusOf(b)]}`}
                         data-test="time-off-status"
                       >
-                        {TIME_OFF_STATUS_LABELS[statusOf(b)]}
+                        {timeOffStatusLabels(t)[statusOf(b)]}
                       </span>
                     )}
                   </p>
                   <p className="text-sm text-gray-500">
-                    {hoursLabel(b)}
-                    {salon && closureWhere(b, byLocation) ? ` · ${closureWhere(b, byLocation)}` : ""}
+                    {hoursLabel(b, t)}
+                    {salon && closureWhere(b, byLocation, t) ? ` · ${closureWhere(b, byLocation, t)}` : ""}
                     {!salon && b.note ? ` · ${b.note}` : ""}
                   </p>
                   {self && b.decisionNote && (
@@ -402,7 +402,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
               >
                 {kinds.map((k) => (
                   <option key={k} value={k}>
-                    {TIME_OFF_KIND_LABELS[k]}
+                    {timeOffKindLabels(t)[k]}
                   </option>
                 ))}
               </select>
@@ -547,13 +547,13 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
 
       <ConfirmDialog
         open={!!pending}
-        title={pending ? conflictTitle(pending.conflicts.length, what) : ""}
+        title={pending ? conflictTitle(pending.conflicts.length, what, t) : ""}
         description={
           pending && (
             <div className="space-y-2">
               <ul className="max-h-60 space-y-1 overflow-y-auto">
                 {pending.conflicts.slice(0, LISTED_CONFLICTS).map((c) => (
-                  <li key={c.id}>{conflictLine(c)}</li>
+                  <li key={c.id}>{conflictLine(c, t)}</li>
                 ))}
               </ul>
               {pending.conflicts.length > LISTED_CONFLICTS && (
@@ -579,7 +579,7 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
         title={salon ? "¿Eliminar este cierre?" : self ? "¿Retirar esta solicitud?" : "¿Eliminar esta ausencia?"}
         description={
           deleting
-            ? `${dateRangeLabel(deleting.startDate, deleting.endDate)} · ${hoursLabel(deleting)}.${
+            ? `${dateRangeLabel(deleting.startDate, deleting.endDate, t)} · ${hoursLabel(deleting, t)}.${
                 self ? " El responsable ya no la verá." : " Se volverán a ofrecer citas en ese tiempo."
               }${
                 !self && deleting.requested && deleting.professionalName

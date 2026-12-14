@@ -13,6 +13,12 @@ const translations: Record<string, Translations> = {
 
 export type TextParams = Record<string, any>;
 
+/**
+ * A translator: what useTranslations() and translatorFor() give. The lib
+ * helpers that write sentences take one, Spanish when not given.
+ */
+export type Translate = (key: string, params?: TextParams) => string;
+
 /** `{name}` in a sentence → its value; a name with no value stays as written. */
 export function fillParams(text: string, params: TextParams): string {
   return text.replace(/\{(\w+)\}/g, (_, param) => String(params[param] ?? `{${param}}`));

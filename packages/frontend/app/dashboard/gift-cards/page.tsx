@@ -20,8 +20,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichText, bold } from "@/components/rich-text";
 import { useTranslations } from "@/lib/use-translation";
 import {
-  GIFT_CARD_MOVEMENT_LABEL,
-  GIFT_CARD_STATUS_LABEL,
+  giftCardMovementLabels,
+  giftCardStatusLabels,
   canDeactivate,
   createdEmailNote,
   defaultGiftCardExpiry,
@@ -148,7 +148,7 @@ export default function GiftCardsPage() {
       await loadList();
       toast({
         title: t("giftCards.created", { code: created?.code ?? "" }),
-        description: createdEmailNote(created?.emailSent, recipientEmail),
+        description: createdEmailNote(created?.emailSent, recipientEmail, t),
         variant: created?.emailSent === false ? "destructive" : undefined,
       });
     } catch (err: any) {
@@ -253,7 +253,7 @@ export default function GiftCardsPage() {
               <Gift className="w-6 h-6" /> {t("giftCards.title")}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {t("giftCards.intro", { planNote: giftCardsPlanNote() })}
+              {t("giftCards.intro", { planNote: giftCardsPlanNote(t) })}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -623,7 +623,7 @@ export default function GiftCardsPage() {
                                 timeStyle: "short",
                               })}
                             </td>
-                            <td className="px-3 py-2">{GIFT_CARD_MOVEMENT_LABEL[tx.type] ?? tx.type}</td>
+                            <td className="px-3 py-2">{giftCardMovementLabels(t)[tx.type] ?? tx.type}</td>
                             <td className="px-3 py-2 text-right whitespace-nowrap">
                               {tx.type === "applied" ? "−" : "+"}
                               {formatCents(tx.amount)}
@@ -675,7 +675,7 @@ export default function GiftCardsPage() {
 }
 
 function StatusBadge({ status }: { status: GiftCardStatus }) {
-  const label = GIFT_CARD_STATUS_LABEL[status];
+  const label = giftCardStatusLabels(useTranslations())[status];
   if (status === "active") {
     return (
       <span className="inline-flex items-center gap-1 text-green-700">

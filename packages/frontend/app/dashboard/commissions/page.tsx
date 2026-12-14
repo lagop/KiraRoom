@@ -171,7 +171,7 @@ export default function CommissionsPage() {
       loadedOnce.current = true;
     } catch (error) {
       if (isPlanBlocked(error)) setPlanBlocked(true);
-      else setLoadError(errorMessage(error, t("commissions.load_error")));
+      else setLoadError(errorMessage(error, t("commissions.load_error"), t));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -190,7 +190,7 @@ export default function CommissionsPage() {
     } catch (error) {
       // The previous report is not left on screen as if it were this one.
       setPayrollReport(null);
-      setReportError(errorMessage(error, t("commissions.report_error")));
+      setReportError(errorMessage(error, t("commissions.report_error"), t));
     } finally {
       setReportLoading(false);
     }
@@ -202,7 +202,7 @@ export default function CommissionsPage() {
       const { blob, filename } = await apiClient.downloadPayrollCsv(dateRange.startDate, dateRange.endDate);
       saveBlob(blob, filename);
     } catch (error) {
-      toast({ title: t("commissions.csv_error"), description: errorMessage(error, ""), variant: "destructive" });
+      toast({ title: t("commissions.csv_error"), description: errorMessage(error, "", t), variant: "destructive" });
     } finally {
       setDownloading(false);
     }
@@ -214,7 +214,7 @@ export default function CommissionsPage() {
       setPayoutsError(null);
       setPayouts(await apiClient.getCommissionPayouts());
     } catch (error) {
-      setPayoutsError(errorMessage(error, t("commissions.payouts_error")));
+      setPayoutsError(errorMessage(error, t("commissions.payouts_error"), t));
     } finally {
       setPayoutsLoading(false);
     }
@@ -231,7 +231,7 @@ export default function CommissionsPage() {
         base: data.base,
       });
     } catch (error) {
-      setSettingsError(errorMessage(error, t("commissions.settings_load_error")));
+      setSettingsError(errorMessage(error, t("commissions.settings_load_error"), t));
     }
   };
 
@@ -268,7 +268,7 @@ export default function CommissionsPage() {
       setPayPreview(await apiClient.getCommissionSummary(pendingPay.professionalId, day));
     } catch (error) {
       setPayPreview(null);
-      setPreviewError(errorMessage(error, t("commissions.pay_preview_error")));
+      setPreviewError(errorMessage(error, t("commissions.pay_preview_error"), t));
     } finally {
       setPreviewLoading(false);
     }
@@ -313,7 +313,7 @@ export default function CommissionsPage() {
       await apiClient.undoCommissionPayout(pendingUndo.id);
       toast({ title: t("commissions.undo_success") });
     } catch (error) {
-      toast({ title: t("commissions.undo_error"), description: errorMessage(error, ""), variant: "destructive" });
+      toast({ title: t("commissions.undo_error"), description: errorMessage(error, "", t), variant: "destructive" });
     } finally {
       setUndoing(false);
       setPendingUndo(null);
@@ -337,7 +337,7 @@ export default function CommissionsPage() {
         ),
       );
     } catch (error) {
-      setStatementError(errorMessage(error, t("commissions.statement_error")));
+      setStatementError(errorMessage(error, t("commissions.statement_error"), t));
     }
   };
 
@@ -360,7 +360,7 @@ export default function CommissionsPage() {
       toast({ title: t("commissions.settings_saved") });
       await loadCommissions();
     } catch (error) {
-      toast({ title: t("commissions.settings_error"), description: errorMessage(error, ""), variant: "destructive" });
+      toast({ title: t("commissions.settings_error"), description: errorMessage(error, "", t), variant: "destructive" });
     } finally {
       setSavingSettings(false);
     }

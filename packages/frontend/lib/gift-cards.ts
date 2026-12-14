@@ -10,22 +10,37 @@ import {
   PLAN_PRICES,
   minPlanFor,
 } from "@kira/shared";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export type GiftCardStatus = "active" | "inactive" | "expired" | "spent";
 
-export const GIFT_CARD_STATUS_LABEL: Record<GiftCardStatus, string> = {
-  active: "Activa",
-  inactive: "Inactiva",
-  expired: "Caducada",
-  spent: "Agotada",
-};
+/** The statuses' names in a language (libTexts.giftCards.status). */
+export function giftCardStatusLabels(t: Translate = es): Record<GiftCardStatus, string> {
+  return {
+    active: t("libTexts.giftCards.status.active"),
+    inactive: t("libTexts.giftCards.status.inactive"),
+    expired: t("libTexts.giftCards.status.expired"),
+    spent: t("libTexts.giftCards.status.spent"),
+  };
+}
 
-export const GIFT_CARD_MOVEMENT_LABEL: Record<string, string> = {
-  created: "Emitida",
-  applied: "Canje",
-  refunded: "Devolución",
-  expired: "Caducada",
-};
+/** In Spanish; giftCardStatusLabels(t) for the salon's language. */
+export const GIFT_CARD_STATUS_LABEL: Record<GiftCardStatus, string> = giftCardStatusLabels();
+
+/** The movements' names in a language (libTexts.giftCards.movement). */
+export function giftCardMovementLabels(t: Translate = es): Record<string, string> {
+  return {
+    created: t("libTexts.giftCards.movement.created"),
+    applied: t("libTexts.giftCards.movement.applied"),
+    refunded: t("libTexts.giftCards.movement.refunded"),
+    expired: t("libTexts.giftCards.movement.expired"),
+  };
+}
+
+/** In Spanish; giftCardMovementLabels(t) for the salon's language. */
+export const GIFT_CARD_MOVEMENT_LABEL: Record<string, string> = giftCardMovementLabels();
 
 /** How long a card is valid when the salon does not change it (as the server). */
 export const DEFAULT_GIFT_CARD_VALIDITY_YEARS = 2;
@@ -85,17 +100,21 @@ export function formatCents(cents: number): string {
 }
 
 /** "Incluidas desde el plan Pro (79 €/mes)", from the shared plan catalogue. */
-export function giftCardsPlanNote(): string {
+export function giftCardsPlanNote(t: Translate = es): string {
   const plan = minPlanFor("gift_cards");
-  if (!plan) return "Disponible como complemento.";
-  return `Incluidas desde el plan ${PLAN_LABELS_ES[plan]} (${PLAN_PRICES[plan]} €/mes).`;
+  if (!plan) return t("libTexts.giftCards.addOn");
+  return t("libTexts.giftCards.includedFrom", { plan: PLAN_LABELS_ES[plan], price: PLAN_PRICES[plan] });
 }
 
 /** What the panel says after creating a card, about the email. */
-export function createdEmailNote(emailSent: boolean | null | undefined, email?: string): string | undefined {
-  if (emailSent === true) return `Enviada por email a ${email}.`;
+export function createdEmailNote(
+  emailSent: boolean | null | undefined,
+  email?: string,
+  t: Translate = es,
+): string | undefined {
+  if (emailSent === true) return t("libTexts.giftCards.emailed", { email });
   if (emailSent === false) {
-    return "No se pudo enviar el email. Comparte el código con la persona que la recibe.";
+    return t("libTexts.giftCards.emailFailed");
   }
   return undefined;
 }

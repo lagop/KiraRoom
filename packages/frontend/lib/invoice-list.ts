@@ -2,6 +2,9 @@
  * The invoices screen (Facturas): its list query, its pages and the bodies
  * of its actions. Pure, tested in invoice-list.spec.ts.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 /** What the backend answers when it does not say: its default page size. */
 export const INVOICE_PAGE_SIZE = 50;
@@ -118,14 +121,14 @@ export function rectifyBody(input: {
   amountCents?: number;
   taxRate?: number;
   description?: string;
-}): { body: RectifyBody } | { error: string } {
+}, t: Translate = es): { body: RectifyBody } | { error: string } {
   const reason = input.reason.trim();
-  if (!reason) return { error: "Indica el motivo de la rectificativa." };
-  if (reason.length > 500) return { error: "El motivo no puede tener más de 500 caracteres." };
+  if (!reason) return { error: t("libTexts.invoiceList.reason") };
+  if (reason.length > 500) return { error: t("libTexts.invoiceList.reasonTooLong") };
   if (input.mode === "full") return { body: { reason } };
   if (input.mode === "lines") {
     const chosen = (input.lines ?? []).filter((l) => Number.isFinite(l.quantity) && l.quantity > 0);
-    if (!chosen.length) return { error: "Elige al menos una línea y cuántas unidades se devuelven." };
+    if (!chosen.length) return { error: t("libTexts.invoiceList.lines") };
     return {
       body: {
         reason,
@@ -134,7 +137,7 @@ export function rectifyBody(input: {
     };
   }
   const cents = Math.round(input.amountCents ?? 0);
-  if (!Number.isFinite(cents) || cents <= 0) return { error: "Indica el importe a abonar, mayor que cero." };
+  if (!Number.isFinite(cents) || cents <= 0) return { error: t("libTexts.invoiceList.amount") };
   return {
     body: {
       reason,

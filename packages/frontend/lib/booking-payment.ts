@@ -8,6 +8,7 @@
  * this only shows what the service offers and sends her choice. The amounts
  * shown are the offer's, in cents, on the tax-included price.
  */
+import { publicPageText, type Translate } from "./translate";
 
 export interface ServiceOnlinePayment {
   mode: "none" | "optional" | "deposit" | "deposit_or_full";
@@ -128,17 +129,28 @@ export function paymentReturn(search: string): "ok" | "cancelado" | null {
   return v === "ok" || v === "cancelado" ? v : null;
 }
 
-/** The texts of the payment step, shared by the salon page and the widget (like BOOKING_CHOICE_TEXT). */
-export const BOOKING_PAYMENT_TEXT = {
-  title: "Pago online",
-  depositNote: (amount: string) =>
-    `Este servicio pide una señal de ${amount} para confirmar tu reserva; el resto lo pagas en el salón. Si ya has venido antes, puede que no haga falta.`,
-  optionalNote: "Puedes pagar ya el servicio completo, o hacerlo en el salón.",
-  choiceDeposit: (amount: string) => `Pagar solo la señal (${amount})`,
-  choiceFull: (amount: string) => `Pagar el servicio completo (${amount})`,
-  choiceLater: "Pagar en el salón",
-  holdNote: `Te guardamos el hueco ${HOLD_MINUTES_SHOWN} minutos mientras pagas.`,
-  payButton: (amount: string) => `Reservar y pagar ${amount}`,
-  redirecting: "Te llevamos al pago seguro…",
-  payFailed: "No se ha podido abrir el pago. Inténtalo de nuevo.",
-} as const;
+/**
+ * The texts of the payment step, shared by the salon page and the widget
+ * (like BOOKING_CHOICE_TEXT), in a language (libTexts.bookingPayment).
+ */
+export function bookingPaymentText(t: Translate) {
+  const k = (key: string, params?: Record<string, unknown>) => t(`libTexts.bookingPayment.${key}`, params);
+  return {
+    title: k("title"),
+    depositNote: (amount: string) => k("depositNote", { amount }),
+    optionalNote: k("optionalNote"),
+    choiceDeposit: (amount: string) => k("choiceDeposit", { amount }),
+    choiceFull: (amount: string) => k("choiceFull", { amount }),
+    choiceLater: k("choiceLater"),
+    holdNote: k("holdNote", { minutes: HOLD_MINUTES_SHOWN }),
+    payButton: (amount: string) => k("payButton", { amount }),
+    redirecting: k("redirecting"),
+    payFailed: k("payFailed"),
+  } as const;
+}
+
+/**
+ * In Spanish, as every public page is until the server tells them the
+ * salon's language (see publicPageText).
+ */
+export const BOOKING_PAYMENT_TEXT = bookingPaymentText(publicPageText);

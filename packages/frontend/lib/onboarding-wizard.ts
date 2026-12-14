@@ -9,6 +9,9 @@
  * only when the owner changed it, or when the salon has none yet.
  */
 import { WEEK_DAYS, type WeeklySchedule } from "./weekly-schedule";
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export interface WizardHoursEntry {
   day: string;
@@ -100,13 +103,17 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
 }
 
 /** What is wrong with a custom service before it is sent, in Spanish; null when fine (O14). */
-export function customServiceProblem(s: { name: string; durationMinutes: number; price: number }): string | null {
+export function customServiceProblem(
+  s: { name: string; durationMinutes: number; price: number },
+  t: Translate = es,
+): string | null {
   if (!s.name.trim()) return null; // an empty row is left out, not refused
+  const name = s.name.trim();
   if (!Number.isInteger(s.durationMinutes) || s.durationMinutes < 5) {
-    return `«${s.name.trim()}»: la duración tiene que ser de al menos 5 minutos.`;
+    return t("libTexts.onboardingWizard.durationTooShort", { name });
   }
-  if (s.durationMinutes > 1440) return `«${s.name.trim()}»: la duración no puede pasar de 24 horas.`;
-  if (!Number.isFinite(s.price) || s.price < 0) return `«${s.name.trim()}»: el precio no puede ser negativo.`;
+  if (s.durationMinutes > 1440) return t("libTexts.onboardingWizard.durationTooLong", { name });
+  if (!Number.isFinite(s.price) || s.price < 0) return t("libTexts.onboardingWizard.negativePrice", { name });
   return null;
 }
 
@@ -118,25 +125,26 @@ export function customServiceProblem(s: { name: string; durationMinutes: number;
 export function wizardOutcome(
   res: { saved?: { services: number; hours: boolean; appointment: boolean }; skipped?: { appointment: string | null } },
   ready: { hasServices: boolean; hasStaff: boolean; hasWorkingHours: boolean },
+  t: Translate = es,
 ): { title: string; lines: string[]; warning: string | null; readyForBookings: boolean } {
+  const k = (key: string, params?: Record<string, unknown>) => t(`libTexts.onboardingWizard.${key}`, params);
   const saved = res.saved ?? { services: 0, hours: false, appointment: false };
   const lines: string[] = [];
-  if (saved.services === 1) lines.push("Se ha creado 1 servicio.");
-  else if (saved.services > 1) lines.push(`Se han creado ${saved.services} servicios.`);
-  if (saved.hours) lines.push("Se ha guardado el horario de apertura.");
-  if (saved.appointment) lines.push("Se ha creado la cita de prueba: la verás en la agenda con la etiqueta «Prueba» y se borra sola mañana si no la cobras ni la facturas.");
+  if (saved.services === 1) lines.push(k("servicesOne"));
+  else if (saved.services > 1) lines.push(k("servicesMany", { count: saved.services }));
+  if (saved.hours) lines.push(k("hoursSaved"));
+  if (saved.appointment) lines.push(k("testBooked"));
   let warning: string | null = null;
   if (res.skipped?.appointment === "no_staff") {
-    warning =
-      "La cita de prueba no se ha creado: la cuenta aún no tiene ningún profesional activo. Añade uno en Equipo y vuelve aquí.";
+    warning = k("noStaff");
   } else if (res.skipped?.appointment === "no_service") {
-    warning = "La cita de prueba no se ha creado: el servicio elegido no está entre los servicios activos del salón.";
+    warning = k("noService");
   }
   const readyForBookings =
     (ready.hasServices || saved.services > 0) && ready.hasStaff && (ready.hasWorkingHours || saved.hours);
   const nothing = lines.length === 0;
   return {
-    title: nothing ? "No se ha guardado nada nuevo" : readyForBookings ? "¡Tu salón está listo para recibir reservas!" : "Configuración guardada",
+    title: nothing ? k("nothingSaved") : readyForBookings ? k("readyTitle") : k("savedTitle"),
     lines,
     warning,
     readyForBookings,
@@ -204,23 +212,26 @@ const CONTACT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * must still be 5 digits (it decides IGIC/IPSI), and an email that is
  * written must look like one.
  */
-export function workspaceBusinessProblem(f: {
-  name: string;
-  street: string;
-  city: string;
-  phone: string;
-  postalCode: string;
-  email: string;
-}): string | null {
+export function workspaceBusinessProblem(
+  f: {
+    name: string;
+    street: string;
+    city: string;
+    phone: string;
+    postalCode: string;
+    email: string;
+  },
+  t: Translate = es,
+): string | null {
   if (!f.name.trim() || !f.street.trim() || !f.city.trim() || !f.phone.trim()) {
-    return "Rellena el nombre, la dirección y el teléfono para continuar.";
+    return t("libTexts.onboardingWizard.fillBusiness");
   }
   const postal = f.postalCode.replace(/\s+/g, "");
   if (postal && !POSTAL_CODE_RE.test(postal)) {
-    return "El código postal tiene que tener 5 números. Si no lo sabes ahora, déjalo vacío.";
+    return t("libTexts.onboardingWizard.postalCode");
   }
   if (f.email.trim() && !CONTACT_EMAIL_RE.test(f.email.trim())) {
-    return "Escribe un email de contacto válido para el salón, o déjalo vacío.";
+    return t("libTexts.onboardingWizard.contactEmail");
   }
   return null;
 }

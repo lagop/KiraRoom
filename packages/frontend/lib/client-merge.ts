@@ -5,6 +5,9 @@
  * same way: the kept record's details stay, an empty one is taken from the
  * other record, visits add up, and the other record is deleted.
  */
+import { translatorFor, type Translate } from "./translate";
+
+const es = translatorFor("es");
 
 export interface MergeSide {
   id: string;
@@ -30,11 +33,9 @@ export interface MergePreviewRow {
   filled: boolean;
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  active: "Activa",
-  inactive: "Desactivada",
-  blocked: "Bloqueada",
-};
+const STATUSES = ["active", "inactive", "blocked"];
+const statusLabel = (status: string, t: Translate) =>
+  STATUSES.includes(status) ? t(`libTexts.clientMerge.status.${status}`) : status;
 
 const EMPTY = "—";
 
@@ -46,12 +47,12 @@ function appointmentsOf(side: MergeSide): number {
   return side._count?.appointments ?? side.appointments?.length ?? 0;
 }
 
-function day(value: string | null | undefined): string {
+function day(value: string | null | undefined, t: Translate): string {
   if (!value) return "";
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString("es-ES", { year: "numeric", month: "short", day: "numeric" });
+    : date.toLocaleDateString(t("libTexts.locale"), { year: "numeric", month: "short", day: "numeric" });
 }
 
 export function fullName(side: Pick<MergeSide, "firstName" | "lastName">): string {
@@ -59,7 +60,8 @@ export function fullName(side: Pick<MergeSide, "firstName" | "lastName">): strin
 }
 
 /** The rows of the side-by-side table. */
-export function mergePreviewRows(kept: MergeSide, other: MergeSide): MergePreviewRow[] {
+export function mergePreviewRows(kept: MergeSide, other: MergeSide, t: Translate = es): MergePreviewRow[] {
+  const label = (key: string) => t(`libTexts.clientMerge.rows.${key}`);
   const fillable = (label: string, a: string, b: string): MergePreviewRow => ({
     label,
     kept: a || EMPTY,
@@ -72,25 +74,31 @@ export function mergePreviewRows(kept: MergeSide, other: MergeSide): MergePrevie
   const since =
     keptSince && otherSince ? (new Date(otherSince) < new Date(keptSince) ? otherSince : keptSince) : keptSince ?? otherSince;
   return [
-    { label: "Nombre", kept: fullName(kept), other: fullName(other), result: fullName(kept), filled: false },
-    fillable("Email", text(kept.email), text(other.email).toLowerCase()),
-    fillable("Teléfono", text(kept.phone), text(other.phone)),
-    fillable("NIF / documento", text(kept.taxId), text(other.taxId)),
+    { label: label("name"), kept: fullName(kept), other: fullName(other), result: fullName(kept), filled: false },
+    fillable(label("email"), text(kept.email), text(other.email).toLowerCase()),
+    fillable(label("phone"), text(kept.phone), text(other.phone)),
+    fillable(label("taxId"), text(kept.taxId), text(other.taxId)),
     {
-      label: "Estado",
-      kept: STATUS_LABEL[kept.status] ?? kept.status,
-      other: STATUS_LABEL[other.status] ?? other.status,
-      result: STATUS_LABEL[kept.status] ?? kept.status,
+      label: label("status"),
+      kept: statusLabel(kept.status, t),
+      other: statusLabel(other.status, t),
+      result: statusLabel(kept.status, t),
       filled: false,
     },
     {
-      label: "Citas",
+      label: label("appointments"),
       kept: String(appointmentsOf(kept)),
       other: String(appointmentsOf(other)),
       result: String(appointmentsOf(kept) + appointmentsOf(other)),
       filled: false,
     },
-    { label: "Clienta desde", kept: day(keptSince) || EMPTY, other: day(otherSince) || EMPTY, result: day(since) || EMPTY, filled: false },
+    {
+      label: label("since"),
+      kept: day(keptSince, t) || EMPTY,
+      other: day(otherSince, t) || EMPTY,
+      result: day(since, t) || EMPTY,
+      filled: false,
+    },
   ];
 }
 
@@ -98,17 +106,17 @@ export function mergePreviewRows(kept: MergeSide, other: MergeSide): MergePrevie
  * Why the server would refuse this merge, in the words it uses, or null.
  * Shown before asking for confirmation, with the way out (swap the sides).
  */
-export function mergeRefusal(kept: MergeSide, other: MergeSide): string | null {
-  if (kept.id === other.id) return "Es la misma ficha.";
+export function mergeRefusal(kept: MergeSide, other: MergeSide, t: Translate = es): string | null {
+  if (kept.id === other.id) return t("libTexts.clientMerge.same");
   // As the server's client-anonymize.ts leaves a record.
   if ([kept, other].some((s) => s.status === "inactive" && s.firstName === "Clienta" && s.lastName === "anonimizada")) {
-    return "Una ficha anonimizada (RGPD) no se puede fusionar: sus datos se borraron a petición de la clienta.";
+    return t("libTexts.clientMerge.anonymised");
   }
   if (kept.status === "inactive") {
-    return "La ficha que se conserva está desactivada. Conserva la otra (Intercambiar) o actívala antes.";
+    return t("libTexts.clientMerge.keptInactive");
   }
   if (other.status === "blocked" && kept.status !== "blocked") {
-    return "La ficha que se eliminaría está bloqueada y la que se conserva no: el bloqueo se perdería. Conserva la bloqueada (Intercambiar) o desbloquéala antes.";
+    return t("libTexts.clientMerge.blockedLost");
   }
   return null;
 }

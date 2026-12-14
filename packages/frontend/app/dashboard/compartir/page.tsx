@@ -21,7 +21,7 @@ import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
 import {
   ShareInfo,
-  PRINT_FORMATS,
+  printFormats,
   emailShareUrl,
   printedCodesNote,
   qrServices,
@@ -104,7 +104,7 @@ export default function SharePage() {
     };
   }, [info]);
 
-  const message = useMemo(() => (info ? shareMessage(info.name, info.url) : ""), [info]);
+  const message = useMemo(() => (info ? shareMessage(info.name, info.url, t) : ""), [info, t]);
 
   if (error) return <p className="text-sm text-red-700">{error}</p>;
   if (!info) return <p className="text-sm text-gray-500">{t("sharePage.loading")}</p>;
@@ -187,7 +187,7 @@ export default function SharePage() {
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <a
-            href={whatsappShareUrl(info.name, info.url)}
+            href={whatsappShareUrl(info.name, info.url, t)}
             target="_blank"
             rel="noreferrer"
             onClick={() => shared("link_share")}
@@ -195,7 +195,7 @@ export default function SharePage() {
           >
             <MessageCircle className="h-4 w-4" /> {t("sharePage.sendWhatsapp")}
           </a>
-          <a href={emailShareUrl(info.name, info.url)} className={btn}>
+          <a href={emailShareUrl(info.name, info.url, t)} className={btn}>
             <Mail className="h-4 w-4" /> {t("sharePage.sendEmail")}
           </a>
           {canShare && (
@@ -297,7 +297,7 @@ export default function SharePage() {
           {t("sharePage.printHint")}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {PRINT_FORMATS.map((f) => (
+          {printFormats(t).map((f) => (
             <a key={f.id} href={printHref(f.id)} onClick={() => shared("qr_download")} target="_blank" rel="noreferrer" className="rounded-lg border border-gray-200 p-4 hover:border-violet-300 hover:bg-violet-50">
               <div className="flex items-center gap-2 font-medium text-gray-900">
                 <Printer className="h-4 w-4 text-violet-700" /> {f.title}
@@ -374,7 +374,7 @@ export default function SharePage() {
       )}
 
       <p className={`text-xs ${info.ownDomain ? "text-amber-800" : "text-gray-500"}`}>
-        {printedCodesNote(info)}
+        {printedCodesNote(info, t)}
         {manager && !info.ownDomain && (
           <>
             {" "}

@@ -131,7 +131,7 @@ export function TestBookingForm({
   }
 
   const services = data.services ?? [];
-  const outcome = result ? wizardOutcome(result, data) : null;
+  const outcome = result ? wizardOutcome(result, data, t) : null;
 
   return (
     <div>

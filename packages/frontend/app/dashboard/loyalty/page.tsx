@@ -456,7 +456,7 @@ function RewardsSection({
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    const payload = rewardPayload(draft);
+    const payload = rewardPayload(draft, 0, t);
     if (!payload.ok) {
       onError(payload.error);
       return;
@@ -485,7 +485,7 @@ function RewardsSection({
   const saveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing) return;
-    const payload = rewardPayload(editForm, editing.currentRedemptions ?? 0);
+    const payload = rewardPayload(editForm, editing.currentRedemptions ?? 0, t);
     if (!payload.ok) {
       setEditError(payload.error);
       return;
@@ -1223,7 +1223,7 @@ function AdjustPointsDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const out = adjustmentOf(amount, sign, reason, member.currentPoints);
+    const out = adjustmentOf(amount, sign, reason, member.currentPoints, t);
     if (!out.ok) {
       setError(out.error);
       return;

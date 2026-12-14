@@ -117,7 +117,7 @@ export function OnboardingCompletionCard({ onClose }: { onClose: () => void }) {
                     {copied ? t("onboarding.completion.copied") : t("onboarding.completion.copyLink")}
                   </button>
                   <a
-                    href={whatsappShareUrl(info.name, info.url)}
+                    href={whatsappShareUrl(info.name, info.url, t)}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => shared("link_share")}

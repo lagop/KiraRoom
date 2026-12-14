@@ -76,7 +76,7 @@ export default function PromotionsPage() {
   const [services, setServices] = useState<ServiceOption[]>([]);
 
   const toastError = (title: string, error: unknown) =>
-    toast({ title, description: errorMessage(error), variant: "destructive" });
+    toast({ title, description: errorMessage(error, undefined, t), variant: "destructive" });
 
   useEffect(() => {
     loadPromotions();
