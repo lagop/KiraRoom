@@ -2,6 +2,8 @@
  * How «Tus dispositivos» names and orders a session. Pure, tested in
  * installed-app.spec.ts; the API calls are in device-sessions.ts.
  */
+import { DEFAULT_LOCALE } from "./date-format";
+
 export interface DeviceSession {
   id: string;
   /** «iPhone · app», «Windows · Chrome»; null on sessions from before it was kept. */
@@ -26,7 +28,7 @@ export function deviceKind(s: Pick<DeviceSession, "app">): string {
 }
 
 /** «Ahora mismo», «Hace 5 min», «Hace 3 h», «Ayer», «12 dic.». */
-export function lastUsedText(iso: string, now: Date = new Date()): string {
+export function lastUsedText(iso: string, now: Date = new Date(), locale: string = DEFAULT_LOCALE): string {
   const when = new Date(iso);
   if (Number.isNaN(when.getTime())) return "";
   const minutes = Math.floor((now.getTime() - when.getTime()) / 60_000);
@@ -35,7 +37,7 @@ export function lastUsedText(iso: string, now: Date = new Date()): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `Hace ${hours} h`;
   if (hours < 48) return "Ayer";
-  return when.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+  return when.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
 /** This device first, then the most recently used. */

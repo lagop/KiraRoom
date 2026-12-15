@@ -10,6 +10,7 @@
  */
 
 import { formatMoneyCentsGrouped, resolveMoneyFormat, type MoneyFormat } from "./money-format";
+import { DEFAULT_LOCALE } from "./date-format";
 
 /** 123456 -> "1.234,56 €"; -100 -> "-1,00 €"; nothing -> "0,00 €". */
 export function formatCommissionCents(cents: number | null | undefined, format: MoneyFormat = {}): string {
@@ -28,12 +29,12 @@ const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
  * "2026-11-30" -> "30 nov 2026", as the calendar day it is (no timezone
  * shift). Full timestamps are shown in the browser's day.
  */
-export function formatCommissionDay(value: string | null | undefined): string {
+export function formatCommissionDay(value: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   if (!value) return "—";
   const m = DAY_RE.exec(value);
   const date = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("es-ES", {
+  return date.toLocaleDateString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",

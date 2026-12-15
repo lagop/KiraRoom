@@ -12,6 +12,7 @@
  */
 
 import { dateOfDay } from "../../../../components/Calendar/day-grid";
+import { DEFAULT_LOCALE } from "../../../../lib/date-format";
 import { formatMoney, formatNumber, type MoneyFormat } from "../../../../lib/money-format";
 import type { Appointment } from "./appointment-drawer/types";
 
@@ -32,9 +33,9 @@ export function addMinutesToTime(timeStr: string, minutes: number): string {
  * "yyyy-mm-dd" → "martes, 17 de marzo de 2026". Read as the local calendar
  * day: `new Date("2026-03-17")` is UTC midnight, the 16th west of UTC.
  */
-export function formatDateString(day: string): string {
+export function formatDateString(day: string, locale: string = DEFAULT_LOCALE): string {
   if (!day) return "";
-  return dateOfDay(day).toLocaleDateString("es-ES", {
+  return dateOfDay(day).toLocaleDateString(locale, {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -43,9 +44,9 @@ export function formatDateString(day: string): string {
 }
 
 /** "yyyy-mm-dd" (or an ISO date-time) → "17/03/2026", the local calendar day. */
-export function formatShortDay(day: string): string {
+export function formatShortDay(day: string, locale: string = DEFAULT_LOCALE): string {
   if (!day) return "";
-  return dateOfDay(day).toLocaleDateString("es-ES", {
+  return dateOfDay(day).toLocaleDateString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -53,10 +54,10 @@ export function formatShortDay(day: string): string {
 }
 
 /** An instant (createdAt, an activity entry) → "17 mar 2026, 15:30". */
-export function formatDateTimeString(dateString: string): string {
+export function formatDateTimeString(dateString: string, locale: string = DEFAULT_LOCALE): string {
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return "";
-  return date.toLocaleString("es-ES", {
+  return date.toLocaleString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",

@@ -6,6 +6,7 @@
  */
 
 import { formatMoney, type MoneyFormat } from "./money-format";
+import { DEFAULT_LOCALE } from "./date-format";
 
 export type PromotionTypeKey = "PERCENTAGE" | "FIXED" | "BUY_X_GET_Y";
 
@@ -33,11 +34,11 @@ export function discountLabel(type: string, value: number | string, format: Mone
  * "2 nov 2026". The start and end dates are calendar days stored as their
  * UTC midnight, so they are read in UTC: never the day before.
  */
-export function formatPromotionDate(iso: string | null | undefined): string {
+export function formatPromotionDate(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 export interface PromotionFormValues {

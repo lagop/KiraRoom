@@ -7,6 +7,7 @@
  * figure on these screens goes through `formatCents`.
  */
 import { resolveMoneyFormat, type MoneyFormat } from "./money-format";
+import { DEFAULT_LOCALE } from "./date-format";
 
 export function formatCents(cents: number | null | undefined, format: MoneyFormat = {}): string {
   const euros = Number(cents ?? 0) / 100;
@@ -38,10 +39,10 @@ export function weekOverWeekChange(last7: number, last14: number): number | null
 }
 
 /** "1 oct – 31 oct 2026" for a {start, end} pair of YYYY-MM-DD days. */
-export function formatPeriod(period: { start: string; end: string } | null | undefined): string {
+export function formatPeriod(period: { start: string; end: string } | null | undefined, locale: string = DEFAULT_LOCALE): string {
   if (!period) return "";
   const fmt = (day: string, withYear: boolean) =>
-    new Intl.DateTimeFormat("es-ES", {
+    new Intl.DateTimeFormat(locale, {
       day: "numeric",
       month: "short",
       ...(withYear ? { year: "numeric" } : {}),
@@ -54,9 +55,9 @@ export function formatPeriod(period: { start: string; end: string } | null | und
  * A change in percent as "+12,5 %", "-3 %" or "0 %"; "—" when there was
  * nothing to compare with (the API sends null when the previous figure is 0).
  */
-export function formatPercentChange(change: number | null | undefined): string {
+export function formatPercentChange(change: number | null | undefined, locale: string = DEFAULT_LOCALE): string {
   if (change === null || change === undefined || !Number.isFinite(change)) return "—";
-  return `${new Intl.NumberFormat("es-ES", {
+  return `${new Intl.NumberFormat(locale, {
     maximumFractionDigits: 1,
     signDisplay: "exceptZero",
   }).format(change)} %`;
@@ -77,7 +78,7 @@ function monthDate(month: string): Date | null {
 export function formatMonth(month: string, opts: { withYear?: boolean; locale?: string } = {}): string {
   const date = monthDate(month);
   if (!date) return month ?? "";
-  return new Intl.DateTimeFormat(opts.locale ?? "es-ES", {
+  return new Intl.DateTimeFormat(opts.locale ?? DEFAULT_LOCALE, {
     month: "short",
     ...(opts.withYear ? { year: "numeric" } : {}),
     timeZone: "UTC",
@@ -87,11 +88,11 @@ export function formatMonth(month: string, opts: { withYear?: boolean; locale?: 
 }
 
 /** "ago – oct 2026" (or "dic 2025 – feb 2026") for the first and last "YYYY-MM". */
-export function formatMonthRange(first: string, last: string): string {
+export function formatMonthRange(first: string, last: string, locale: string = DEFAULT_LOCALE): string {
   if (!first || !last) return "";
   const sameYear = first.slice(0, 4) === last.slice(0, 4);
-  if (first.slice(0, 7) === last.slice(0, 7)) return formatMonth(last, { withYear: true });
-  return `${formatMonth(first, { withYear: !sameYear })} – ${formatMonth(last, { withYear: true })}`;
+  if (first.slice(0, 7) === last.slice(0, 7)) return formatMonth(last, { withYear: true, locale });
+  return `${formatMonth(first, { withYear: !sameYear, locale })} – ${formatMonth(last, { withYear: true, locale })}`;
 }
 
 /**
@@ -153,12 +154,12 @@ export function rangeLabelKey(range: string): string {
 }
 
 /** "12 oct" for a "YYYY-MM-DD" day; "12 oct 2026" with `withYear`. */
-export function formatDay(day: string, opts: { withYear?: boolean } = {}): string {
+export function formatDay(day: string, opts: { withYear?: boolean; locale?: string } = {}): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day ?? "");
   if (!m) return day ?? "";
   const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   if (Number.isNaN(date.getTime())) return day;
-  return new Intl.DateTimeFormat("es-ES", {
+  return new Intl.DateTimeFormat(opts.locale ?? DEFAULT_LOCALE, {
     day: "numeric",
     month: "short",
     ...(opts.withYear ? { year: "numeric" } : {}),

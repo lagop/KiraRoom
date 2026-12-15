@@ -1,4 +1,5 @@
 import { formatMoney } from "@kira/shared";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { authStorage } from "@/lib/auth-storage";
@@ -11,7 +12,7 @@ export function formatCurrency(amount: number, currency?: string | null) {
   return formatMoney(amount, { currency });
 }
 
-export function formatDate(date: Date | string, locale = "es-ES") {
+export function formatDate(date: Date | string, locale: string = DEFAULT_LOCALE) {
   const dateObj = typeof date === "string" ? new Date(date) : date;
   return new Intl.DateTimeFormat(locale, {
     year: "numeric",

@@ -15,6 +15,7 @@
  */
 
 import { appBaseUrl } from "./salon-seo";
+import { DEFAULT_LOCALE } from "./date-format";
 
 /** Weekday name (lower-case English) -> window. Absent day = closed. */
 export type OpeningHours =
@@ -102,7 +103,7 @@ export function isClosedDay(
 }
 
 /** "domingo, 1 de noviembre de 2026" for a "YYYY-MM-DD" day. */
-export function formatBookingDate(date: string, locale = "es-ES"): string {
+export function formatBookingDate(date: string, locale: string = DEFAULT_LOCALE): string {
   const d = parseDateOnly(date.slice(0, 10));
   if (!d) return "";
   return d.toLocaleDateString(locale, {
