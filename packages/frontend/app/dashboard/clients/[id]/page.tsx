@@ -17,7 +17,7 @@ import apiClient, {
 } from "@/lib/api";
 import { Loader2, RefreshCcw, BellOff, ArrowLeft, AlertTriangle } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
 import {
@@ -54,6 +54,7 @@ export default function ClientDetailPage({
   params: { id: string };
 }) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { id } = params;
   const qc = useQueryClient();
   const router = useRouter();
@@ -157,7 +158,7 @@ export default function ClientDetailPage({
               {c.firstName} {c.lastName}
             </h1>
             <p className="text-sm text-gray-500">
-              {t("clients.client_since")} {formatClientDate(c.createdAt)}
+              {t("clients.client_since")} {formatClientDate(c.createdAt, dateLocale)}
             </p>
           </div>
         </div>
@@ -179,9 +180,9 @@ export default function ClientDetailPage({
             label={t("clients.tax_id")}
             value={c.taxId ? `${c.taxId}${c.taxIdType ? ` (${TAX_ID_TYPE_LABEL[c.taxIdType] ? t(TAX_ID_TYPE_LABEL[c.taxIdType]) : c.taxIdType})` : ""}` : null}
           />
-          <Field label={t("clients.date_of_birth")} value={formatClientDay(c.dateOfBirth)} />
+          <Field label={t("clients.date_of_birth")} value={formatClientDay(c.dateOfBirth, dateLocale)} />
           <Field label={t("clients.gender")} value={c.gender ? t(`clients.${c.gender}`) : null} />
-          <Field label={t("clients.last_visit")} value={formatClientDate(c.lastVisit)} />
+          <Field label={t("clients.last_visit")} value={formatClientDate(c.lastVisit, dateLocale)} />
         </dl>
         {c.notes && (
           <div className="mt-4 text-sm">
@@ -296,14 +297,14 @@ export default function ClientDetailPage({
                   <tr key={svcId} className="border-t border-gray-100">
                     <td>{serviceName(svcId)}</td>
                     <td>
-                      {new Date(s.nextExpectedAt).toLocaleDateString("es-ES")}
+                      {new Date(s.nextExpectedAt).toLocaleDateString(dateLocale)}
                     </td>
                     <td>
                       {s.avgDays}d ± {s.stdDevDays}d
                     </td>
                     <td>
                       {reminder
-                        ? new Date(reminder.sentAt).toLocaleDateString("es-ES")
+                        ? new Date(reminder.sentAt).toLocaleDateString(dateLocale)
                         : "—"}
                     </td>
                   </tr>
@@ -330,8 +331,8 @@ export default function ClientDetailPage({
                 <span className="text-xs text-gray-500">{t(`rebooking.status.${r.status}`)}</span>
                 <span className="text-xs text-gray-400">
                   {r.sentAt
-                    ? new Date(r.sentAt).toLocaleString("es-ES")
-                    : new Date(r.scheduledAt).toLocaleString("es-ES")}
+                    ? new Date(r.sentAt).toLocaleString(dateLocale)
+                    : new Date(r.scheduledAt).toLocaleString(dateLocale)}
                 </span>
               </li>
             ))}
@@ -403,6 +404,7 @@ function asList(value: unknown): string[] {
 function VisitHistory({ appointments }: { appointments: ClientAppointmentSummary[] }) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const someRestricted = appointments.some((a) => a.restricted);
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -432,7 +434,7 @@ function VisitHistory({ appointments }: { appointments: ClientAppointmentSummary
                   return (
                     <tr key={a.id} className="align-top">
                       <td className="whitespace-nowrap py-2 pr-3">
-                        {formatClientDay(a.scheduledDate)}
+                        {formatClientDay(a.scheduledDate, dateLocale)}
                         <span className="block text-xs text-gray-500">{a.scheduledTime}</span>
                       </td>
                       <td className="py-2 pr-3">
@@ -493,13 +495,14 @@ function appointmentStatusClass(status: string): string {
 
 function RebookingSummary({ cadence }: { cadence: ClientCadence }) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const nextAt = cadence.nextRecommendedReminderAt;
   return (
     <div className="mt-2 text-sm text-gray-700">
       {nextAt ? (
         <p>
           {t("rebooking.client.nextExpected")}:{" "}
-          <strong>{new Date(nextAt).toLocaleDateString("es-ES")}</strong>
+          <strong>{new Date(nextAt).toLocaleDateString(dateLocale)}</strong>
         </p>
       ) : (
         <p>—</p>

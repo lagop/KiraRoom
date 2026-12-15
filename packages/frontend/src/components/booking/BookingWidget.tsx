@@ -12,6 +12,7 @@ import { localDateString, parseDateOnly } from "@/lib/public-booking";
 import { useTranslations, useTenantTranslations } from "@/lib/use-translation";
 import { RichText, bold } from "@/components/rich-text";
 import { currencySymbol, formatNumber, moneyFormatOf } from "@/lib/money-format";
+import { dateLocaleOf } from "@/lib/date-format";
 
 // Types for the widget
 interface Salon {
@@ -107,6 +108,8 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const t = useTranslations();
+  // The demo data carries no country: the default country's order, in the widget's language.
+  const dateLocale = dateLocaleOf({ language });
   // The service's currency in its default locale: "35€" for a Spanish salon, as it always read.
   // The demo data carries no country. bookingDemo.price keeps its own "€" (catalogue sentence).
   const moneyOf = (s: Service) => moneyFormatOf({ currency: s.currency });
@@ -356,13 +359,13 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
               >
                 <span className="text-xs">
                   {localDay(date).toLocaleDateString(
-                    language === "es" ? "es-ES" : "en-US",
+                    dateLocale,
                     { weekday: "short" },
                   )}
                 </span>
                 <span className="font-medium">
                   {localDay(date).toLocaleDateString(
-                    language === "es" ? "es-ES" : "en-US",
+                    dateLocale,
                     { day: "numeric" },
                   )}
                 </span>
@@ -449,7 +452,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
             <strong>{t("bookingDemo.date")}</strong>{" "}
             {selectedDate
               ? localDay(selectedDate).toLocaleDateString(
-                  language === "es" ? "es-ES" : "en-US",
+                  dateLocale,
                 )
               : ""}
           </p>
@@ -498,7 +501,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
             <strong>{t("bookingDemo.date")}</strong>{" "}
             {selectedDate
               ? localDay(selectedDate).toLocaleDateString(
-                  language === "es" ? "es-ES" : "en-US",
+                  dateLocale,
                 )
               : ""}
           </p>

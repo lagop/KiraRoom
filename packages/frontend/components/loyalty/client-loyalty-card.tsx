@@ -6,6 +6,7 @@ import apiClient, { ClientLoyaltySummary } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { balanceClass, isNegativeBalance } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { RichText } from "@/components/rich-text";
 
 /** Catalogue keys of the history's movement types. */
@@ -29,6 +30,7 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
   const [busy, setBusy] = useState(false);
   const { toast } = useToast();
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
 
   const load = useCallback(async () => {
     try {
@@ -104,7 +106,7 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
           )}
           {data.member.pointsExpireOn && data.member.currentPoints > 0 && (
             <p className="text-xs text-gray-500">
-              {t("loyalty.expires_on", { date: new Date(data.member.pointsExpireOn).toLocaleDateString("es-ES") })}
+              {t("loyalty.expires_on", { date: new Date(data.member.pointsExpireOn).toLocaleDateString(dateLocale) })}
             </p>
           )}
           {data.member.tier && <p className="text-xs text-gray-500">{t("loyalty.tiers_never_down")}.</p>}
@@ -126,7 +128,7 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
                   </span>
                   <span className={h.points >= 0 ? "text-green-700" : "text-red-700"}>
                     {h.points > 0 ? `+${h.points}` : h.points}{" "}
-                    <span className="text-xs text-gray-400">{new Date(h.createdAt).toLocaleDateString("es-ES")}</span>
+                    <span className="text-xs text-gray-400">{new Date(h.createdAt).toLocaleDateString(dateLocale)}</span>
                   </span>
                 </li>
               ))}

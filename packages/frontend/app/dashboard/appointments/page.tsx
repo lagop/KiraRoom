@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import apiClient, { Appointment as ApiAppointment } from "../../../lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import type { MoneyFormat } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { Calendar as CalendarComponent } from "../../../components/Calendar/Calendar";
@@ -159,6 +159,7 @@ function AppointmentsPageContent() {
   const router = useRouter();
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   // The browser's calendar day. toISOString() gave the UTC one: after
   // midnight in Madrid it was still yesterday, and in America, after the
@@ -358,7 +359,7 @@ function AppointmentsPageContent() {
 
   /** "marzo de 2026". */
   const formatMonth = (date: Date) =>
-    date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    date.toLocaleDateString(dateLocale, { month: "long", year: "numeric" });
 
   const navigateMonth = (direction: "prev" | "next") => {
     setCurrentDate((prev) => {
@@ -566,7 +567,7 @@ function AppointmentsPageContent() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
               <span className="inline-flex items-center">
                 <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                {formatShortDay(String(appointment.scheduledDate))}
+                {formatShortDay(String(appointment.scheduledDate), dateLocale)}
               </span>
               <span className="inline-flex items-center">
                 <Clock className="w-4 h-4 mr-1 text-gray-400" />
@@ -638,7 +639,7 @@ function AppointmentsPageContent() {
                 <td className={`${cell} whitespace-nowrap`}>
                   <div className="flex items-center text-sm text-gray-600">
                     <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                    {formatShortDay(String(appointment.scheduledDate))}
+                    {formatShortDay(String(appointment.scheduledDate), dateLocale)}
                   </div>
                   <div className="flex items-center text-sm text-gray-600 mt-1">
                     <Clock className="w-4 h-4 mr-1 text-gray-400" />

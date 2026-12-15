@@ -6,6 +6,7 @@ import apiClient, { ClientNoticesState, NoticeChannel } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { choiceOrigin } from "@/components/marketing/client-marketing-card";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 const CHANNELS: Array<{ key: NoticeChannel; label: string }> = [
   { key: "email", label: "Email" },
@@ -32,6 +33,7 @@ function unavailable(state: ClientNoticesState, channel: NoticeChannel, t: (key:
 export function ClientNoticesCard({ clientId }: { clientId: string }) {
   const { toast } = useToast();
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const [state, setState] = useState<ClientNoticesState | null>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState<NoticeChannel | null>(null);
@@ -136,7 +138,7 @@ export function ClientNoticesCard({ clientId }: { clientId: string }) {
                           ? "clients.notices.stoppedOn"
                           : "clients.notices.stopped",
                       {
-                        date: request.decidedAt ? new Date(request.decidedAt).toLocaleDateString("es-ES") : "",
+                        date: request.decidedAt ? new Date(request.decidedAt).toLocaleDateString(dateLocale) : "",
                         origin: choiceOrigin(request.source, t),
                       },
                     )}

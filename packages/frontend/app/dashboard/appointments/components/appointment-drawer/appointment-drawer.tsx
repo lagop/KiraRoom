@@ -10,7 +10,7 @@ import {
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import apiClient, { ApiError } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { currencySymbol } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { ServiceTimeline } from "@/components/Calendar/ServiceTimeline";
@@ -91,6 +91,7 @@ export function AppointmentDrawer({
 }: AppointmentDrawerProps) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
 
   // Local component state that does NOT belong in the data hooks.
@@ -942,8 +943,8 @@ export function AppointmentDrawer({
               {/* Paid online when booking: held until she pays, or what she paid. */}
               {isAwaitingOnlinePayment(appointment) && (
                 <div data-test="drawer-awaiting-payment" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                  {holdUntilLabel(appointment)
-                    ? t("appointments.onlinePayment.awaitingHeld", { time: holdUntilLabel(appointment) })
+                  {holdUntilLabel(appointment, dateLocale)
+                    ? t("appointments.onlinePayment.awaitingHeld", { time: holdUntilLabel(appointment, dateLocale) })
                     : t("appointments.onlinePayment.awaiting")}
                 </div>
               )}

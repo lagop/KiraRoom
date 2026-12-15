@@ -21,6 +21,7 @@ import { getCurrentUser } from "@/lib/utils";
 import { ManagersOnlyNotice } from "./components/managers-only-notice";
 import { endSupportTab, supportTab } from "@/lib/auth-storage";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 /**
  * Decode the current access token's impersonation claims and update
@@ -72,6 +73,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   // The salon and the end of this support session, kept by this tab (C10).
   const [support, setSupport] = useState<{ tenantName: string; endsAt?: string } | null>(null);
   useEffect(() => {
@@ -165,7 +167,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
   const endsAtLabel = support?.endsAt
-    ? new Date(support.endsAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+    ? new Date(support.endsAt).toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
     : null;
 
   return (

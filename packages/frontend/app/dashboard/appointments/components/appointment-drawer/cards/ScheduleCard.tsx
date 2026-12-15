@@ -5,6 +5,7 @@ import {
   formatDateString,
 } from "../../appointment-drawer.utils";
 import type { Appointment } from "../types";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 /**
  * Date & Time card on the appointment detail view.
@@ -46,6 +47,7 @@ export function ScheduleCard({
   onTimeChange,
   labels,
 }: ScheduleCardProps) {
+  const dateLocale = useSalonDateLocale();
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -78,7 +80,7 @@ export function ScheduleCard({
               />
             ) : (
               <p className="font-medium text-gray-900 truncate">
-                {formatDateString(appointment.date)}
+                {formatDateString(appointment.date, dateLocale)}
               </p>
             )}
           </div>

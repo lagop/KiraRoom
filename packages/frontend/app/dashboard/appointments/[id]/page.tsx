@@ -39,7 +39,7 @@ import { SalonTermsCard } from '../components/appointment-drawer/cards/SalonTerm
 import { ActivitySection } from '../components/appointment-drawer/sections/ActivitySection';
 import type { Appointment, AppointmentStatus } from '../components/appointment-drawer/types';
 import { useTranslations } from '@/lib/use-translation';
-import { useSalonMoney } from '@/lib/salon-money';
+import { useSalonDateLocale, useSalonMoney } from '@/lib/salon-money';
 import { getCurrentUser } from '../../../../lib/utils';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/use-toast';
@@ -67,6 +67,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
   const { toast } = useToast();
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   // Cancelling and a no-show tell the client, and completing is final and
   // may issue an invoice, so they are asked first.
   const [askingStatus, setAskingStatus] = useState<AskedStatus | null>(null);
@@ -276,7 +277,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <AppointmentStatusBadge status={appointment.status} />
             <div className="text-sm text-gray-500">
-              {t('appointments.created')} {formatDateTimeString(appointment.createdAt)}
+              {t('appointments.created')} {formatDateTimeString(appointment.createdAt, dateLocale)}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -320,7 +321,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">{t('appointments.date')}</p>
-                  <p className="font-medium text-gray-900 first-letter:uppercase">{formatDateString(appointment.date)}</p>
+                  <p className="font-medium text-gray-900 first-letter:uppercase">{formatDateString(appointment.date, dateLocale)}</p>
                 </div>
               </div>
               <div className="flex items-start space-x-3">

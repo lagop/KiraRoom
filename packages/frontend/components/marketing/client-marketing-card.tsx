@@ -6,11 +6,12 @@ import apiClient, { MarketingConsentState } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { translatorFor, type TextParams } from "@/lib/translate";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 type Translate = (key: string, params?: TextParams) => string;
 
-function when(state: MarketingConsentState) {
-  return state.decidedAt ? new Date(state.decidedAt).toLocaleDateString("es-ES") : "";
+function when(state: MarketingConsentState, locale: string) {
+  return state.decidedAt ? new Date(state.decidedAt).toLocaleDateString(locale) : "";
 }
 
 /** Where a recorded choice was made, as the end of a sentence. */
@@ -21,8 +22,8 @@ export function choiceOrigin(source: string | null | undefined, t: Translate = t
   return "";
 }
 
-function describe(state: MarketingConsentState, channel: "email" | "whatsapp", t: Translate) {
-  const date = when(state);
+function describe(state: MarketingConsentState, channel: "email" | "whatsapp", t: Translate, locale: string) {
+  const date = when(state, locale);
   const origin = choiceOrigin(state.source, t);
   if (state.status === "granted") return t("clients.marketing.accepts", { date, origin });
   if (state.status === "refused") return t("clients.marketing.refuses", { date, origin });
@@ -39,6 +40,7 @@ function describe(state: MarketingConsentState, channel: "email" | "whatsapp", t
 export function ClientMarketingCard({ clientId }: { clientId: string }) {
   const { toast } = useToast();
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const [data, setData] = useState<{ email: MarketingConsentState; whatsapp: MarketingConsentState } | null>(null);
   const [hidden, setHidden] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -100,7 +102,7 @@ export function ClientMarketingCard({ clientId }: { clientId: string }) {
         <dl className="mt-3 space-y-3 text-sm">
           <div>
             <dt className="font-medium text-gray-700">{t("clients.marketing.byEmail")}</dt>
-            <dd className="text-gray-600">{describe(data.email, "email", t)}</dd>
+            <dd className="text-gray-600">{describe(data.email, "email", t, dateLocale)}</dd>
             {data.email.status !== "refused" && (
               <button
                 type="button"
@@ -114,7 +116,7 @@ export function ClientMarketingCard({ clientId }: { clientId: string }) {
           </div>
           <div>
             <dt className="font-medium text-gray-700">{t("clients.marketing.byWhatsapp")}</dt>
-            <dd className="text-gray-600">{describe(data.whatsapp, "whatsapp", t)}</dd>
+            <dd className="text-gray-600">{describe(data.whatsapp, "whatsapp", t, dateLocale)}</dd>
             {data.whatsapp.status !== "granted" && !confirming && (
               <button
                 type="button"
