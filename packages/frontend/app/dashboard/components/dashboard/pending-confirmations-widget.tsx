@@ -6,6 +6,7 @@ import { AlertCircle, Clock, User } from "lucide-react";
 import { formatDay } from "@/lib/analytics-format";
 import { AGENDA_FOCUS_HREF, personName } from "@/lib/home-dashboard";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import type { HomeAppointmentRow } from "./use-dashboard-data";
 
 interface PendingConfirmationsWidgetProps {
@@ -27,6 +28,7 @@ export const PendingConfirmationsWidget: React.FC<PendingConfirmationsWidgetProp
   className = "",
 }) => {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   return (
     <div className={`bg-white rounded-xl border border-gray-200 p-6 ${className}`}>
       <div className="flex items-center justify-between mb-4">
@@ -69,7 +71,7 @@ export const PendingConfirmationsWidget: React.FC<PendingConfirmationsWidgetProp
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0 ml-3">
-                  <p className="text-xs font-medium text-gray-700">{formatDay(apt.scheduledDate)}</p>
+                  <p className="text-xs font-medium text-gray-700">{formatDay(apt.scheduledDate, { locale: dateLocale })}</p>
                   <p className="text-xs text-gray-500 flex items-center justify-end gap-1">
                     <Clock className="w-3 h-3" aria-hidden />
                     {apt.scheduledTime}

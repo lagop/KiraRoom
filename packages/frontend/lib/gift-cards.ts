@@ -12,6 +12,7 @@ import {
 } from "@kira/shared";
 import { translatorFor, type Translate } from "./translate";
 import { formatMoneyCents, type MoneyFormat } from "./money-format";
+import { DEFAULT_LOCALE } from "./date-format";
 
 const es = translatorFor("es");
 
@@ -87,10 +88,17 @@ export function defaultGiftCardExpiry(now: Date = new Date()): string {
   );
 }
 
-/** "2026-12-31" -> "31/12/2026". */
-export function formatDay(day: string | null | undefined): string {
+/** "2026-12-31" -> "31/12/2026" in Spain; in the salon's order with its `locale`. */
+export function formatDay(day: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? "");
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : "—";
+  if (!m) return "—";
+  // A calendar day: read and written in UTC, never the day before.
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /** 2550 -> "25,50 €", in the salon's currency and locale when given. */

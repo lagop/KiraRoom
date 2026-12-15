@@ -34,6 +34,7 @@ import {
 } from "@/lib/salon-seo";
 import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
 import { moneyFormatOf } from "@/lib/money-format";
+import { dateLocaleOf } from "@/lib/date-format";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
 import { HoneypotField } from "@/components/booking/honeypot-field";
@@ -451,6 +452,7 @@ export default function EmbedWidgetPage() {
   const salonPhone = config.tenant.phone?.trim() || null;
   // How the salon writes money: its country's locale and its currency (Spain/EUR when absent).
   const money = moneyFormatOf(config.tenant);
+  const dateLocale = dateLocaleOf(config.tenant);
   const priceLabel = (s: { price: number; currency: string }) =>
     priceOnRequest(s.price)
       ? t("publicPages.widget.onRequest")
@@ -675,7 +677,7 @@ export default function EmbedWidgetPage() {
                     {slots.length === 0 && (
                       <div className="col-span-full text-sm text-gray-500" aria-live="polite">
                         {isBeyondWindow(date, lastDay) && lastDay
-                          ? t("publicPages.widget.onlyUntil", { date: formatBookingDate(lastDay) })
+                          ? t("publicPages.widget.onlyUntil", { date: formatBookingDate(lastDay, dateLocale) })
                           : slotsLoading
                             ? t("publicPages.widget.searching")
                             : t("publicPages.widget.noSlots")}

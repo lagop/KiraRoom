@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BarChart3, Info, Loader2 } from "lucide-react";
 import apiClient from "../../../lib/api";
 import { ANALYTICS_RANGES, formatCents, formatPeriod, formatRate } from "@/lib/analytics-format";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The consolidated report (GET /multi-location/consolidated) existed in the
@@ -55,6 +55,7 @@ type T = (key: string, params?: Record<string, any>) => string;
 
 export function ConsolidatedReport({ t }: { t: T }) {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [range, setRange] = useState<string>("this_month");
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,7 +105,7 @@ export function ConsolidatedReport({ t }: { t: T }) {
           </p>
           {report && (
             <p className="mt-1 text-xs text-gray-400">
-              {formatPeriod(report.period)}
+              {formatPeriod(report.period, dateLocale)}
             </p>
           )}
         </div>

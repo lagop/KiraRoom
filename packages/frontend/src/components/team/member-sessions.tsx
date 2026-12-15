@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { type DeviceSession, deviceName, endMemberSessions, lastUsedText, listMemberSessions } from "@/lib/device-sessions";
 
 /**
@@ -14,6 +15,7 @@ import { type DeviceSession, deviceName, endMemberSessions, lastUsedText, listMe
  */
 export function MemberSessions({ professionalId, name }: { professionalId: string; name: string }) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const [sessions, setSessions] = useState<DeviceSession[] | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,7 +52,7 @@ export function MemberSessions({ professionalId, name }: { professionalId: strin
           <p>
             {t("deviceSessions.member_signed_in")}{" "}
             {sessions
-              .map((s) => `${deviceName(s)} (${lastUsedText(s.lastUsedAt).toLowerCase()})`)
+              .map((s) => `${deviceName(s)} (${lastUsedText(s.lastUsedAt, undefined, dateLocale).toLowerCase()})`)
               .join(", ")}
           </p>
           <button

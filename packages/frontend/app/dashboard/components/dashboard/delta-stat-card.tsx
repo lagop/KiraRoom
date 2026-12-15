@@ -3,6 +3,7 @@
 import React from "react";
 import { LucideIcon, TrendingDown, TrendingUp } from "lucide-react";
 import { formatPercentChange } from "@/lib/analytics-format";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { InfoHint } from "../../analytics/components/ui";
 
 interface DeltaStatCardProps {
@@ -27,7 +28,7 @@ interface DeltaStatCardProps {
 
 /**
  * A KPI with its change against the previous period. Percentages are
- * written the Spanish way whatever the browser's language ("+12,5 %"); it
+ * written the salon's way whatever the browser's language (Spain: "+12,5 %"); it
  * used toFixed ("+12.5%"), and with no previous period it showed the
  * comparison's label with no figure.
  */
@@ -42,6 +43,7 @@ export const DeltaStatCard: React.FC<DeltaStatCardProps> = ({
   iconClassName = "bg-purple-50 text-purple-600",
   className = "",
 }) => {
+  const dateLocale = useSalonDateLocale();
   const hasDelta = typeof changePercent === "number" && Number.isFinite(changePercent);
   const isPositive = hasDelta && (changePercent as number) >= 0;
   const isZero = hasDelta && (changePercent as number) === 0;
@@ -68,7 +70,7 @@ export const DeltaStatCard: React.FC<DeltaStatCardProps> = ({
           {hasDelta && (
             <div className={`flex flex-wrap items-center gap-1 mt-2 text-sm ${deltaColor}`}>
               {DeltaIcon && <DeltaIcon className="w-4 h-4" aria-hidden />}
-              <span className="font-medium">{formatPercentChange(changePercent)}</span>
+              <span className="font-medium">{formatPercentChange(changePercent, dateLocale)}</span>
               {changeLabel && <span className="text-gray-400 ml-1">{changeLabel}</span>}
             </div>
           )}
