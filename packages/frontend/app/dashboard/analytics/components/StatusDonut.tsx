@@ -6,9 +6,11 @@ import { formatRate } from "@/lib/analytics-format";
 import type { StatusCount, Translate } from "../analytics-types";
 import { DONUT_COLORS, statusLabel } from "./status";
 import { ChartCard, InlineError } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /** One window's status breakdown as a donut, its total in the middle. */
 export function StatusDonut({ t, title, items }: { t: Translate; title: string; items: StatusCount[] }) {
+  const money = useSalonMoney();
   const { total, segments } = donutSegments(items);
   const legend = segments.map((s) => ({
     ...s,
@@ -27,7 +29,7 @@ export function StatusDonut({ t, title, items }: { t: Translate; title: string; 
               viewBox="0 0 100 100"
               role="img"
               aria-label={`${title}: ${t("analytics.donut_summary", { total })} ${legend
-                .map((s) => `${s.label} ${s.count} (${formatRate(s.rounded)})`)
+                .map((s) => `${s.label} ${s.count} (${formatRate(s.rounded, money)})`)
                 .join(", ")}`}
             >
               {legend.map((s) => (
@@ -55,7 +57,7 @@ export function StatusDonut({ t, title, items }: { t: Translate; title: string; 
               <li key={s.name} className="flex items-center text-xs">
                 <span className="w-2 h-2 rounded-full mr-1" style={{ backgroundColor: s.color }} />
                 <span className="text-gray-600">
-                  {s.label}: {formatRate(s.rounded)}
+                  {s.label}: {formatRate(s.rounded, money)}
                 </span>
               </li>
             ))}

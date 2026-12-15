@@ -18,6 +18,7 @@ import {
   lastDayOfPreviousMonth,
   percentFromField,
 } from "@/lib/commissions-format";
+import { useSalonMoney } from "@/lib/salon-money";
 import {
   TrendingUp,
   CheckCircle,
@@ -109,6 +110,7 @@ const BUTTON_SECONDARY =
 
 export default function CommissionsPage() {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [commissions, setCommissions] = useState<CommissionSummary[]>([]);
   const [payrollReport, setPayrollReport] = useState<PayrollReport | null>(
     null,
@@ -367,7 +369,7 @@ export default function CommissionsPage() {
   };
 
   // The API returns cents (lib/commissions-format.ts).
-  const formatCurrency = formatCommissionCents;
+  const formatCurrency = (cents: number | null | undefined) => formatCommissionCents(cents, money);
   const formatDate = formatCommissionDay;
 
   const getTotalPending = () => {
@@ -756,7 +758,7 @@ export default function CommissionsPage() {
                           </td>
                           <td className={`${TD} font-medium text-right`}>{formatCurrency(prof.commission)}</td>
                           <td className={`${TD} text-right`}>{prof.paid ? formatCurrency(prof.paid) : "—"}</td>
-                          <td className={`${TD} text-right`}>{commissionShare(prof.commission, prof.totalSales)}</td>
+                          <td className={`${TD} text-right`}>{commissionShare(prof.commission, prof.totalSales, money)}</td>
                           <td className={`${TD} text-right`}>
                             <button
                               onClick={() => openStatement(prof.id)}

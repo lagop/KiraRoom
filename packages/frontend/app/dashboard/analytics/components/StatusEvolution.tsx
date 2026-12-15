@@ -14,6 +14,7 @@ import { formatMonth, formatMonthRange, formatRate } from "@/lib/analytics-forma
 import type { EvolutionRow, Translate } from "../analytics-types";
 import { STATUS_COLORS, statusLabel } from "./status";
 import { Bar, ChartCard, EmptyState, InlineError, LoadingBlock } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 interface EvolutionProps<Row = EvolutionRow> {
   t: Translate;
@@ -131,6 +132,7 @@ export function StatusEvolution({ t, rows, error, loading, refreshing, onRetry }
  * appointments up to yesterday, as in Datos clave), with a status picker.
  */
 export function StatusPercentage({ t, rows, error, loading, refreshing, onRetry }: EvolutionProps<MonthRates>) {
+  const money = useSalonMoney();
   const [status, setStatus] = useState<EvolutionStatus>("Completed");
   const series = rateSeries(rows, status);
   const max = Math.max(...series.map((d) => d.rate ?? 0), 1);
@@ -177,7 +179,7 @@ export function StatusPercentage({ t, rows, error, loading, refreshing, onRetry 
           aria-label={`${title}, ${statusLabel(t, status)}: ${describeSeries(
             series,
             (d) => formatMonth(d.period, { withYear: true }),
-            (d) => formatRate(d.rate),
+            (d) => formatRate(d.rate, money),
           )}`}
         >
           {series.map((item) => (
@@ -188,7 +190,7 @@ export function StatusPercentage({ t, rows, error, loading, refreshing, onRetry 
               <div className="flex-1 mx-3">
                 <Bar width={barWidth(item.rate ?? 0, max)} color={STATUS_COLORS[status]} size="h-6" square />
               </div>
-              <span className="w-16 text-xs font-medium text-gray-900 text-right">{formatRate(item.rate)}</span>
+              <span className="w-16 text-xs font-medium text-gray-900 text-right">{formatRate(item.rate, money)}</span>
             </div>
           ))}
         </div>

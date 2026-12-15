@@ -19,6 +19,7 @@ import {
   requirementGroups,
   safeConnectUrl,
 } from "@/lib/online-payments";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The salon's own Stripe account for online payments (señal / pago anticipado),
@@ -28,6 +29,7 @@ import {
  * ?connect=refresh (the link expired: a fresh one is opened).
  */
 function CobrosOnlineContent() {
+  const money = useSalonMoney();
   const t = useTranslations();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -252,15 +254,15 @@ function CobrosOnlineContent() {
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
                 <dt className="text-gray-500">{t("onlinePayments.summary_received")}</dt>
-                <dd className="font-semibold text-gray-900">{summary.data.payments} · {euros(summary.data.collectedCents)}</dd>
+                <dd className="font-semibold text-gray-900">{summary.data.payments} · {euros(summary.data.collectedCents, money)}</dd>
               </div>
               <div>
                 <dt className="text-gray-500">{t("onlinePayments.summary_refunded")}</dt>
-                <dd className="font-semibold text-gray-900">{euros(summary.data.refundedCents)}</dd>
+                <dd className="font-semibold text-gray-900">{euros(summary.data.refundedCents, money)}</dd>
               </div>
               <div>
                 <dt className="text-gray-500">{t("onlinePayments.summary_kept")}</dt>
-                <dd className="font-semibold text-gray-900">{euros(summary.data.keptCents)}</dd>
+                <dd className="font-semibold text-gray-900">{euros(summary.data.keptCents, money)}</dd>
               </div>
               <div>
                 <dt className="text-gray-500">{t("onlinePayments.summary_disputes")}</dt>

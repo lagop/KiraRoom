@@ -27,6 +27,7 @@ import {
   promotionTypeLabel,
   usesLabel,
 } from "@/lib/promotions-format";
+import { useSalonMoney } from "@/lib/salon-money";
 
 interface Promotion {
   id: string;
@@ -56,6 +57,7 @@ const hasEnded = (p: Promotion) =>
   !!p.endDate && Date.now() >= new Date(p.endDate).getTime() + 24 * 60 * 60 * 1000;
 
 export default function PromotionsPage() {
+  const money = useSalonMoney();
   const t = useTranslations();
   const { toast } = useToast();
   const [promotions, setPromotions] = useState<Promotion[]>([]);
@@ -320,7 +322,7 @@ export default function PromotionsPage() {
                       {t("promotions.discount")}
                     </p>
                     <p className="font-medium">
-                      {discountLabel(promotion.type, promotion.value)}
+                      {discountLabel(promotion.type, promotion.value, money)}
                     </p>
                   </div>
                   <div>
@@ -328,7 +330,7 @@ export default function PromotionsPage() {
                       {t("promotions.min_order")}
                     </p>
                     <p className="font-medium">
-                      {formatEuros(promotion.minOrderValue)}
+                      {formatEuros(promotion.minOrderValue, money)}
                     </p>
                   </div>
                   <div>
@@ -340,6 +342,7 @@ export default function PromotionsPage() {
                         stats[promotion.id]?.usedCount ?? promotion.usedCount,
                         promotion.maxUses,
                         stats[promotion.id]?.totalDiscount,
+                        money,
                       )}
                     </p>
                   </div>

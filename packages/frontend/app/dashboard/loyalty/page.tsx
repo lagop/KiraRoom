@@ -17,6 +17,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { EMPTY_REWARD_FORM, RewardForm, adjustmentOf, rewardFormOf, rewardPayload } from "@/lib/loyalty-rewards";
 import { balanceClass, expiryMonths, expiryOptions, expiryRuleText, isNegativeBalance } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
+import { currencySymbol, formatMoneyCents, type MoneyFormat } from "@/lib/money-format";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The salon's loyalty programme. One per salon: how points are earned
@@ -63,8 +65,8 @@ function useLatestT(): Translate {
   return useCallback((key: string, params?: Record<string, any>) => ref.current(key, params), []);
 }
 
-const euros = (cents: number) =>
-  new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
+/** Cents in the salon's currency (Spain: euros, as always). */
+const euros = (cents: number, format: MoneyFormat) => formatMoneyCents(cents, format);
 
 function errorText(err: unknown, t: Translate): string {
   if (err instanceof ApiError && err.status === 403 && /plan|loyalty/i.test(err.message)) {
@@ -387,6 +389,7 @@ function RewardsSection({
   onError: (e: string | null) => void;
 }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const [services, setServices] = useState<Array<{ id: string; name: string }>>([]);
   const [products, setProducts] = useState<Array<{ id: string; name: string }>>([]);
@@ -436,7 +439,7 @@ function RewardsSection({
     let what: string = t(REWARD_TYPES[r.type]);
     if (r.type === "discount") {
       if (r.discountPercent) what = t("loyalty.screen.discount_percent_off", { percent: r.discountPercent });
-      else if (r.discountAmount) what = t("loyalty.screen.discount_amount_off", { amount: euros(r.discountAmount) });
+      else if (r.discountAmount) what = t("loyalty.screen.discount_amount_off", { amount: euros(r.discountAmount, money) });
       else what = t("loyalty.screen.discount");
     } else if (r.type === "free_service") {
       what = t("loyalty.screen.free_service", { service: serviceName.get(r.freeServiceId ?? "") ?? t("loyalty.screen.service_fallback") });
@@ -640,6 +643,7 @@ function RewardFields({
   showActive?: boolean;
 }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const set = (patch: Partial<RewardForm>) => onChange({ ...form, ...patch });
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -719,7 +723,7 @@ function RewardFields({
                 onChange={(e) => set({ euros: e.target.value })}
                 className="w-24 px-2 py-1 border border-gray-300 rounded-md disabled:bg-gray-100"
               />
-              €
+              {currencySymbol(money)}
             </label>
           </div>
         </fieldset>
@@ -1035,6 +1039,7 @@ function TiersSection({
 
 function MembersSection({ onError }: { onError: (e: string | null) => void }) {
   const t = useLatestT();
+  const money = useSalonMoney();
   const [members, setMembers] = useState<LoyaltyMemberRow[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1164,7 +1169,7 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
                       {m.tier && <span className="ml-2 text-xs text-gray-500">{m.tier.name}</span>}
                     </td>
                     <td className="px-4 py-3">{m.lifetimePoints}</td>
-                    <td className="px-4 py-3">{euros(Math.round(Number(m.totalSpent) * 100))}</td>
+                    <td className="px-4 py-3">{euros(Math.round(Number(m.totalSpent) * 100), money)}</td>
                     <td className="px-4 py-3 text-gray-500">
                       {new Date(m.joinedAt).toLocaleDateString("es-ES")}
                       {m.enrolledVia && (
