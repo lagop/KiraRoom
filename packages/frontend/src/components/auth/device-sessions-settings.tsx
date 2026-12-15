@@ -5,6 +5,7 @@ import { Laptop, Loader2, Smartphone } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { supportTab } from "@/lib/auth-storage";
 import { signOut } from "@/lib/sign-out";
 import {
@@ -25,6 +26,7 @@ import {
  */
 export function DeviceSessionsSettings() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [sessions, setSessions] = useState<DeviceSession[] | null>(null);
   const [error, setError] = useState("");
@@ -109,7 +111,7 @@ export function DeviceSessionsSettings() {
                   </p>
                   <p className="text-xs text-gray-500">
                     {s.app ? t("deviceSessions.kind_app") : t("deviceSessions.kind_browser")} ·{" "}
-                    {t("deviceSessions.last_used", { when: lastUsedText(s.lastUsedAt) })}
+                    {t("deviceSessions.last_used", { when: lastUsedText(s.lastUsedAt, new Date(), dateLocale) })}
                   </p>
                 </div>
                 <button

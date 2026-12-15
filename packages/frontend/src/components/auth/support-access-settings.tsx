@@ -9,9 +9,11 @@ import { supportSessionDuration } from "@/lib/support-session";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("es-ES", {
+const when = (iso: string, locale: string = DEFAULT_LOCALE) =>
+  new Date(iso).toLocaleString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -26,6 +28,7 @@ const when = (iso: string) =>
  */
 export function SupportAccessSettings() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [isOwner, setIsOwner] = useState(false);
   const [inSupport, setInSupport] = useState(false);
@@ -113,7 +116,7 @@ export function SupportAccessSettings() {
               <tbody>
                 {status.sessions.map((s) => (
                   <tr key={s.id} className="border-b border-gray-100 align-top">
-                    <td className="py-2 pr-4 whitespace-nowrap text-gray-900">{when(s.startedAt)}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap text-gray-900">{when(s.startedAt, dateLocale)}</td>
                     <td className="py-2 pr-4 text-gray-700 break-words">{s.reason || t("supportAccess.no_reason")}</td>
                     <td className="py-2 pr-4 whitespace-nowrap text-gray-700">
                       {s.status === "active"

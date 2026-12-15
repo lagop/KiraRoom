@@ -8,6 +8,8 @@
 
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import { X, Send, Loader2, Sparkles, AlertCircle, MessageSquarePlus, Lock } from "lucide-react";
 import type { AssistantConversation } from "@/lib/api";
 import { useCopilotConversation } from "./use-copilot-conversation";
@@ -54,6 +56,7 @@ export function CopilotPanel({
   safeAreaTop = false,
 }: CopilotPanelProps) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { state, send, clear, refresh, openConversation, conversations, tier, costCapReached } =
     useCopilotConversation(pageContext);
   // Read after mount, as in the dashboard header: the server has no
@@ -164,7 +167,7 @@ export function CopilotPanel({
             >
               {conversations.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {conversationLabel(c, t)}
+                  {conversationLabel(c, t, dateLocale)}
                 </option>
               ))}
             </select>
@@ -326,12 +329,12 @@ export function CopilotPanel({
 }
 
 /** A conversation in the history: its title, or when it was last used. */
-function conversationLabel(c: AssistantConversation, t: (key: string) => string): string {
+function conversationLabel(c: AssistantConversation, t: (key: string) => string, locale: string = DEFAULT_LOCALE): string {
   if (c.title) return c.title;
   const d = new Date(c.updatedAt);
   return Number.isNaN(d.getTime())
     ? t("copilot.conversationFallback")
-    : d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    : d.toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 function UserBubble({ content }: { content: string }) {

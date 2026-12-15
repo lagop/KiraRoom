@@ -6,7 +6,7 @@ import { CreditCard, User, Clock } from "lucide-react";
 import { formatCents, formatDay } from "@/lib/analytics-format";
 import { AGENDA_FOCUS_HREF, countKey, personName } from "@/lib/home-dashboard";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import type { HomeAppointmentRow } from "./use-dashboard-data";
 
 interface PendingPaymentsWidgetProps {
@@ -32,6 +32,7 @@ export const PendingPaymentsWidget: React.FC<PendingPaymentsWidgetProps> = ({
 }) => {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   return (
     <div className={`bg-white rounded-xl border border-gray-200 p-6 ${className}`}>
       <div className="flex items-center justify-between mb-4">
@@ -78,7 +79,7 @@ export const PendingPaymentsWidget: React.FC<PendingPaymentsWidgetProps> = ({
                   <p className="text-sm font-semibold text-red-700">{formatCents(apt.amountDue ?? 0, money)}</p>
                   <p className="text-xs text-gray-500 flex items-center justify-end gap-1">
                     <Clock className="w-3 h-3" aria-hidden />
-                    {formatDay(apt.scheduledDate)} · {apt.scheduledTime}
+                    {formatDay(apt.scheduledDate, { locale: dateLocale })} · {apt.scheduledTime}
                   </p>
                 </div>
               </Link>

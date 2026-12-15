@@ -88,7 +88,7 @@ export function effectiveProfessionalRate(
   return { rate: typeof salonDefault === "number" && Number.isFinite(salonDefault) ? salonDefault : null, fromSalon: true };
 }
 
-/** 12.5 -> "12,5 %". */
-export function formatPercent(rate: number): string {
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(rate)} %`;
+/** 12.5 -> "12,5 %"; `locale` writes the number the salon's way (lib/date-format.ts). */
+export function formatPercent(rate: number, locale: string = DEFAULT_LOCALE): string {
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(rate)} %`;
 }
