@@ -5,6 +5,7 @@ import { barWidth } from "@/lib/analytics-charts";
 import { formatCents } from "@/lib/analytics-format";
 import type { ServicePopularity, TopService, Translate } from "../analytics-types";
 import { Bar, ChartCard, EmptyState, InfoHint } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /** Share of bookings per service (the API's percentage, cancelled excluded). */
 export function ServicePopularityCard({ t, rows }: { t: Translate; rows: ServicePopularity[] }) {
@@ -37,6 +38,7 @@ export function ServicePopularityCard({ t, rows }: { t: Translate; rows: Service
 
 /** "Servicios que más facturan": paid revenue per service, by revenue. */
 export function TopServicesCard({ t, rows }: { t: Translate; rows: TopService[] }) {
+  const money = useSalonMoney();
   const title = t("analytics.top_services_revenue");
   const max = Math.max(...rows.map((r) => r.revenue), 1);
   const withRevenue = rows.filter((r) => r.revenue > 0);
@@ -57,7 +59,7 @@ export function TopServicesCard({ t, rows }: { t: Translate; rows: TopService[] 
               <div className="flex items-baseline justify-between gap-3 mb-1">
                 <span className="text-sm font-medium text-gray-700 min-w-0 break-words">{service.name}</span>
                 <span className="text-sm font-medium text-gray-900 whitespace-nowrap">
-                  {formatCents(service.revenue)}
+                  {formatCents(service.revenue, money)}
                 </span>
               </div>
               <Bar width={barWidth(service.revenue, max)} color="#059669" />

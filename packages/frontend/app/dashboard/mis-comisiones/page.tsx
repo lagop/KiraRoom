@@ -7,6 +7,7 @@ import { useTranslations } from "@/lib/use-translation";
 import { errorMessage, isPlanBlocked } from "@/lib/email-campaigns";
 import { formatCommissionCents, formatCommissionDay, formatPercent } from "@/lib/commissions-format";
 import { AlertCircle, CheckCircle, Clock, Lock, TrendingUp } from "lucide-react";
+import { useSalonMoney } from "@/lib/salon-money";
 
 interface MyEntry {
   id: string;
@@ -39,6 +40,7 @@ interface MyCommissions {
  * summary of one professional.
  */
 export default function MyCommissionsPage() {
+  const money = useSalonMoney();
   const t = useTranslations();
   const [data, setData] = useState<MyCommissions | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +126,7 @@ export default function MyCommissionsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500">{t("commissions.pending_commission")}</p>
-                  <p className="text-2xl font-bold text-yellow-600">{formatCommissionCents(data.pendingCommission)}</p>
+                  <p className="text-2xl font-bold text-yellow-600">{formatCommissionCents(data.pendingCommission, money)}</p>
                   <p className="mt-1 text-xs text-gray-500">
                     {t("commissions.my_pending_hint", { date: formatCommissionDay(data.pendingUpTo ?? null) })}
                   </p>
@@ -138,7 +140,7 @@ export default function MyCommissionsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500">{t("commissions.paid_this_month")}</p>
-                  <p className="text-2xl font-bold text-green-600">{formatCommissionCents(data.paidCommission)}</p>
+                  <p className="text-2xl font-bold text-green-600">{formatCommissionCents(data.paidCommission, money)}</p>
                 </div>
                 <div className="rounded-full bg-blue-100 p-3">
                   <TrendingUp className="h-6 w-6 text-blue-600" />
@@ -163,10 +165,10 @@ export default function MyCommissionsPage() {
                     <span className="flex items-center gap-3 whitespace-nowrap">
                       {e.source !== "refund_adjustment" && (
                         <span className="text-gray-500">
-                          {formatCommissionCents(e.amount)} × {formatPercent(e.commissionRate)}
+                          {formatCommissionCents(e.amount, money)} × {formatPercent(e.commissionRate)}
                         </span>
                       )}
-                      <span className="font-medium text-gray-900">{formatCommissionCents(e.commissionAmount)}</span>
+                      <span className="font-medium text-gray-900">{formatCommissionCents(e.commissionAmount, money)}</span>
                     </span>
                   </li>
                 ))}
@@ -190,7 +192,7 @@ export default function MyCommissionsPage() {
                     </span>
                     <span className="flex items-center gap-2 font-medium text-gray-900">
                       <CheckCircle className="h-4 w-4 text-green-600" />
-                      {formatCommissionCents(p.amountCents)}
+                      {formatCommissionCents(p.amountCents, money)}
                     </span>
                   </li>
                 ))}

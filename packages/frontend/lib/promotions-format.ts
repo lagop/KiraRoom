@@ -77,7 +77,12 @@ export function promotionPayload(form: PromotionFormValues, editing: boolean) {
 }
 
 /** "3 / 10" uses, with what they took off when there is something: "3 / 10 · 12,00 €". */
-export function usesLabel(usedCount: number, maxUses: number | null, discountedEuros?: number | null): string {
+export function usesLabel(
+  usedCount: number,
+  maxUses: number | null,
+  discountedEuros?: number | null,
+  format: MoneyFormat = {},
+): string {
   const uses = maxUses ? `${usedCount} / ${maxUses}` : String(usedCount);
-  return discountedEuros && discountedEuros > 0 ? `${uses} · ${formatEuros(discountedEuros)}` : uses;
+  return discountedEuros && discountedEuros > 0 ? `${uses} · ${formatEuros(discountedEuros, format)}` : uses;
 }
