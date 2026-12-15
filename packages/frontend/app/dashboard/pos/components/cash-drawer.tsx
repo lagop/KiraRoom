@@ -9,6 +9,7 @@ import apiClient, {
 } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { methodLabel } from "@/lib/payments-format";
@@ -212,7 +213,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <label className="text-sm text-amber-900">
-              <span className="mb-1 block">{t("pos.cash_session.float_label")}</span>
+              <span className="mb-1 block">{t("pos.cash_session.float_label", { currency: currencySymbol(money) })}</span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -318,7 +319,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
               {movementType === "in" ? t("pos.cash_session.movement_in_hint") : t("pos.cash_session.movement_out_hint")}
             </p>
             <label className="mb-3 block text-sm">
-              <span className="mb-1 block text-gray-700">{t("pos.cash_session.amount_label")}</span>
+              <span className="mb-1 block text-gray-700">{t("pos.cash_session.amount_label", { currency: currencySymbol(money) })}</span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -460,7 +461,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
 
             {!showCount ? (
               <label className="mb-2 block text-sm">
-                <span className="mb-1 block font-semibold">{t("pos.cash_session.counted_label")}</span>
+                <span className="mb-1 block font-semibold">{t("pos.cash_session.counted_label", { currency: currencySymbol(money) })}</span>
                 <input
                   type="text"
                   inputMode="decimal"

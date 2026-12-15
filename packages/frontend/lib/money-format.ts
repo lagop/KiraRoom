@@ -62,3 +62,18 @@ export function formatMoneyCentsGrouped(cents: number | null | undefined, format
 export function formatNumber(value: number, format: MoneyFormat = {}, options: Intl.NumberFormatOptions = {}): string {
   return new Intl.NumberFormat(resolveMoneyFormat(format).locale, options).format(value);
 }
+
+/**
+ * An amount in the salon's currency without decimals when it is whole, for the
+ * limits written inside a sentence: whole amounts drop the cents (1, 10000), others keep them (0.5).
+ */
+export function formatMoneyShort(amount: number, format: MoneyFormat = {}): string {
+  const { locale, currency } = resolveMoneyFormat(format);
+  const whole = Number.isInteger(amount);
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(amount);
+}

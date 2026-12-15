@@ -7,6 +7,8 @@ import apiClient, { ApiError } from "../../lib/api";
 import { getCurrentUser } from "../../lib/utils";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import {
   eurosToCents,
   parseRate,
@@ -55,6 +57,7 @@ export const NewAppointmentPopover: React.FC<NewAppointmentPopoverProps> = ({
 }) => {
   const { toast } = useToast();
   const t = useTranslations();
+  const money = useSalonMoney();
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [services, setServices] = useState<ServiceOption[]>([]);
   const [clientId, setClientId] = useState("");
@@ -380,7 +383,7 @@ export const NewAppointmentPopover: React.FC<NewAppointmentPopoverProps> = ({
                   {depositRequired && (
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        {t("appointments.deposit_amount")}
+                        {t("appointments.deposit_amount", { currency: currencySymbol(money) })}
                       </label>
                       <input
                         type="number"

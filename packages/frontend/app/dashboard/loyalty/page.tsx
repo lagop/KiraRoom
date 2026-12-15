@@ -17,7 +17,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { EMPTY_REWARD_FORM, RewardForm, adjustmentOf, rewardFormOf, rewardPayload } from "@/lib/loyalty-rewards";
 import { balanceClass, expiryMonths, expiryOptions, expiryRuleText, isNegativeBalance } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
-import { currencySymbol, formatMoneyCents, type MoneyFormat } from "@/lib/money-format";
+import { currencySymbol, formatMoneyCents, formatMoneyShort, type MoneyFormat } from "@/lib/money-format";
 import { useSalonMoney } from "@/lib/salon-money";
 
 /**
@@ -759,7 +759,7 @@ function RewardFields({
               </option>
             ))}
           </select>
-          <p className="text-xs text-gray-500">{t("loyalty.product_gift_help")}</p>
+          <p className="text-xs text-gray-500">{t("loyalty.product_gift_help", { zero: formatMoneyShort(0, money) })}</p>
         </div>
       )}
       {form.type === "voucher" && (
@@ -772,7 +772,7 @@ function RewardFields({
             onChange={(e) => set({ description: e.target.value })}
             className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md"
           />
-          <span className="mt-1 block text-xs text-gray-500">{t("loyalty.other_gift_help")}</span>
+          <span className="mt-1 block text-xs text-gray-500">{t("loyalty.other_gift_help", { zero: formatMoneyShort(0, money) })}</span>
         </label>
       )}
 

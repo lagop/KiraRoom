@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import {
   effectiveCommission,
   formatCents,
@@ -93,7 +94,7 @@ export function SalonTermsCard({ appointment, editMode, form, onChange }: SalonT
           {form.depositRequired && (
             <div className="mt-2">
               <label htmlFor="appointment-deposit" className="block text-sm font-medium text-gray-700 mb-1">
-                {t("appointments.deposit_amount")}
+                {t("appointments.deposit_amount", { currency: currencySymbol(money) })}
               </label>
               <input
                 id="appointment-deposit"

@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { toast } from '@/components/ui/use-toast'
 import { useTranslations } from '@/lib/use-translation'
 import { useSalonMoney } from '@/lib/salon-money'
-import { formatMoney } from '@/lib/money-format'
+import { currencySymbol, formatMoney } from '@/lib/money-format'
 
 /**
  * The products the till sells and their stock (owner and managers). Prices
@@ -340,7 +340,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="product-price" className="block text-sm font-medium mb-1">{t('pos.product_list.price_label')}</label>
+                    <label htmlFor="product-price" className="block text-sm font-medium mb-1">{t('pos.product_list.price_label', { currency: currencySymbol(money) })}</label>
                     <input
                       id="product-price"
                       name="price"
@@ -354,7 +354,7 @@ export default function ProductsPage() {
                     <p className="mt-1 text-xs text-gray-500">{t('pos.product_list.price_hint')}</p>
                   </div>
                   <div>
-                    <label htmlFor="product-cost" className="block text-sm font-medium mb-1">{t('pos.product_list.cost_label')}</label>
+                    <label htmlFor="product-cost" className="block text-sm font-medium mb-1">{t('pos.product_list.cost_label', { currency: currencySymbol(money) })}</label>
                     <input
                       id="product-cost"
                       name="costPrice"

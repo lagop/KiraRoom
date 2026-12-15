@@ -139,9 +139,38 @@ const joined: Record<string, string> = {
   // {service} · {client}\n. El ticket que estás preparando no cambia.
   "pos.till.quick_sale_body": `¤ · ¤${was(". El ticket que estás preparando no cambia.")}`,
 };
+// The money slots a sentence gained when its fixed "€" became the salon's
+// currency (money lot), filled as a Spanish salon sees them: the text is the
+// one the screen showed before.
+const SPAIN_MONEY: Record<string, Record<string, string>> = {
+  "pos.gift_card_sale.amount_range": {
+    min: "1 €",
+    max: "10.000 €"
+  },
+  "pos.gift_card_sale.amount_label": {
+    currency: "€"
+  },
+  "pos.product_list.price_label": {
+    currency: "€"
+  },
+  "pos.product_list.cost_label": {
+    currency: "€"
+  },
+  "pos.cash_session.float_label": {
+    currency: "€"
+  },
+  "pos.cash_session.amount_label": {
+    currency: "€"
+  },
+  "pos.cash_session.counted_label": {
+    currency: "€"
+  }
+};
+const inSpain = (k: string, s: string) =>
+  Object.entries(SPAIN_MONEY[k] ?? {}).reduce((t, [n, v]) => t.split(`{${n}}`).join(v), s);
 check(
   "every Spanish sentence the move added is a text the screens had",
-  moved.filter((k) => !(k in joined) && !before.has(asBefore(esPos[k]))),
+  moved.filter((k) => !(k in joined) && !before.has(asBefore(inSpain(k, esPos[k])))),
   [],
 );
 check(

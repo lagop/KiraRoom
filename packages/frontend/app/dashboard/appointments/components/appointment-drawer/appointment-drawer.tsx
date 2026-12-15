@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import apiClient, { ApiError } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { ServiceTimeline } from "@/components/Calendar/ServiceTimeline";
 import { salonInstant } from "@/components/Calendar/salon-time";
@@ -815,7 +816,7 @@ export function AppointmentDrawer({
                     {newAppointment.depositRequired && (
                       <div>
                         <label htmlFor="new-appointment-deposit" className="block text-sm font-medium text-gray-700 mb-1">
-                          {t("appointments.deposit_amount")}
+                          {t("appointments.deposit_amount", { currency: currencySymbol(money) })}
                         </label>
                         <input
                           id="new-appointment-deposit"

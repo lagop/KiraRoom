@@ -10,6 +10,8 @@ import { useSalonTimeZone } from "./SalonTimeZone";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import {
   salonTermsForm,
   salonTermsInvalid,
@@ -54,6 +56,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
 }) => {
   const timeZone = useSalonTimeZone();
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [services, setServices] = useState<ServiceOption[]>([]);
@@ -493,7 +496,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
                 {depositRequired && (
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">
-                      {t("appointments.deposit_amount")}
+                      {t("appointments.deposit_amount", { currency: currencySymbol(money) })}
                     </label>
                     <input
                       type="number"
