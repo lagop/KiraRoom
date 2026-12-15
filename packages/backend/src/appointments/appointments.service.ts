@@ -212,6 +212,13 @@ export interface CancelLinkInfo {
     /** ISO instant; only while awaiting. */
     holdUntil: string | null;
   };
+  /**
+   * How the salon writes dates and money, for the page to show them its way:
+   * its country (ISO code), its language and its currency (ISO 4217).
+   */
+  country: string | null;
+  language: string | null;
+  currency: string | null;
 }
 
 export interface StatusChangeOptions {
@@ -2493,7 +2500,18 @@ export class AppointmentsService {
       include: {
         service: { select: { name: true } },
         professional: { select: { firstName: true, lastName: true, webNameDisplay: true } },
-        tenant: { select: { name: true, phone: true, timezone: true, minCancelHours: true, deletedAt: true } },
+        tenant: {
+          select: {
+            name: true,
+            phone: true,
+            timezone: true,
+            minCancelHours: true,
+            deletedAt: true,
+            country: true,
+            language: true,
+            currency: true,
+          },
+        },
       },
     });
     if (!appointment || appointment.tenant?.deletedAt || !bookedOnline(appointment)) return null;
@@ -2545,6 +2563,9 @@ export class AppointmentsService {
       time,
       minCancelHours,
       payment,
+      country: appointment.tenant?.country ?? null,
+      language: appointment.tenant?.language ?? null,
+      currency: appointment.tenant?.currency ?? null,
     };
   }
 

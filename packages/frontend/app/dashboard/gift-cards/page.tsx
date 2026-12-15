@@ -217,7 +217,7 @@ export default function GiftCardsPage() {
     try {
       await apiClient.updateGiftCard(detail.id, { expiresAt: day });
       await Promise.all([openDetail(detail.id), loadList()]);
-      toast({ title: day ? t("giftCards.valid_until_day", { date: formatDay(day) }) : t("giftCards.no_expiry_date") });
+      toast({ title: day ? t("giftCards.valid_until_day", { date: formatDay(day, dateLocale) }) : t("giftCards.no_expiry_date") });
     } catch (err: any) {
       toast({
         title: t("giftCards.expiry_error"),
@@ -342,7 +342,7 @@ export default function GiftCardsPage() {
                         </td>
                         <td className="px-3 py-2 text-xs whitespace-nowrap">
                           {gc.expiresOn !== undefined
-                            ? formatDay(gc.expiresOn)
+                            ? formatDay(gc.expiresOn, dateLocale)
                             : gc.expiresAt
                               ? new Date(gc.expiresAt).toLocaleDateString(dateLocale)
                               : "—"}
@@ -498,7 +498,7 @@ export default function GiftCardsPage() {
               </div>
               {selected.expiresOn && (
                 <p className="text-xs text-muted-foreground">
-                  {t("giftCards.valid_until_day", { date: formatDay(selected.expiresOn) })}
+                  {t("giftCards.valid_until_day", { date: formatDay(selected.expiresOn, dateLocale) })}
                 </p>
               )}
               <Field
@@ -564,7 +564,7 @@ export default function GiftCardsPage() {
                     />
                   </dd>
                   <dt className="text-muted-foreground">{t("giftCards.valid_until")}</dt>
-                  <dd>{detail.expiresOn ? formatDay(detail.expiresOn) : t("giftCards.no_expiry")}</dd>
+                  <dd>{detail.expiresOn ? formatDay(detail.expiresOn, dateLocale) : t("giftCards.no_expiry")}</dd>
                   <dt className="text-muted-foreground">{t("giftCards.for")}</dt>
                   <dd className="break-words">
                     {detail.recipientName || "—"}

@@ -33,6 +33,7 @@ import {
 import apiClient, { Client } from "@/lib/api";
 import { toast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
 import {
@@ -64,6 +65,7 @@ const DRAWER_CONTENT = "flex flex-col overflow-y-auto overflow-x-hidden overscro
 const DRAWER_FOOTER = "mt-auto gap-2 border-t border-gray-200 pt-4 sm:space-x-0";
 
 function ClientsPageContent() {
+  const dateLocale = useSalonDateLocale();
   const searchParams = useSearchParams();
   const t = useTranslations();
   const [searchQuery, setSearchQuery] = useState("");
@@ -521,7 +523,7 @@ function ClientsPageContent() {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {formatClientDate(client.createdAt)}
+                      {formatClientDate(client.createdAt, dateLocale)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center justify-end space-x-2">

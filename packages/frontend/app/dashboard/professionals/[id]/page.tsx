@@ -49,8 +49,8 @@ function ProfessionalViewContent() {
     const { rate, fromSalon } = effectiveProfessionalRate(own as any, salonDefault);
     if (rate === null) return t('professionals.detailPage.notProvided');
     return fromSalon
-      ? t('professionals.detailPage.salonDefaultRate', { rate: formatPercent(rate) })
-      : formatPercent(rate);
+      ? t('professionals.detailPage.salonDefaultRate', { rate: formatPercent(rate, dateLocale) })
+      : formatPercent(rate, dateLocale);
   };
 
   if (isLoading) {

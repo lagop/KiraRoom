@@ -130,8 +130,9 @@ const screens: { file: string; hook: RegExp; arg: RegExp; helpers: string[] }[] 
   { file: "components/notifications/client-notices-card.tsx", hook: HOOK, arg: /\bdateLocale\b/, helpers: ["toLocaleDateString"] },
   {
     file: "app/public/cita/[token]/page.tsx",
-    hook: /const DATE_LOCALE = DEFAULT_LOCALE;/,
-    arg: /\bDATE_LOCALE\b/,
+    // The payload now says the salon's country (dates leftovers).
+    hook: /const dateLocale = dateLocaleOf\(\{ country: info\.country \}\);/,
+    arg: /\bdateLocale\b/,
     helpers: ["formatBookingDate", "toLocaleTimeString"],
   },
   {
@@ -180,9 +181,9 @@ check(
   true,
 );
 check(
-  "public cita page keeps its TODO (no country or language in its payload)",
+  "public cita page: its payload says the salon's country, no TODO left",
   /TODO\(dates\)/.test(read("app/public/cita/[token]/page.tsx")),
-  true,
+  false,
 );
 
 console.log(`\n${pass} passed, ${fail} failed`);

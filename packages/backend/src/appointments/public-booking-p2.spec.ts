@@ -265,6 +265,19 @@ describe("cancelling from the link (D3)", () => {
     expect(change).not.toHaveBeenCalled();
   });
 
+  it("says how the salon writes dates and money, for the page", async () => {
+    const row = { ...base(), tenant: { ...base().tenant, country: "ES", language: "es", currency: "EUR" } };
+    const { svc, token } = linkHarness(row);
+    const info = await svc.describeCancelLink(token, new Date("2026-12-01T10:00:00Z"));
+    expect(info).toMatchObject({ country: "ES", language: "es", currency: "EUR" });
+    const { svc: old, token: oldToken } = linkHarness(base());
+    expect(await old.describeCancelLink(oldToken, new Date("2026-12-01T10:00:00Z"))).toMatchObject({
+      country: null,
+      language: null,
+      currency: null,
+    });
+  });
+
   it("cancels outside the salon's window, as the system, with the reason", async () => {
     const { svc, change, token } = linkHarness(base());
     const info = await svc.cancelFromLink(token, new Date("2026-12-01T10:00:00Z"));

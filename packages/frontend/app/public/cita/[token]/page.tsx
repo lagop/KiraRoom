@@ -6,7 +6,8 @@ import { AlertCircle, CalendarX, Check, CreditCard, Loader2, Phone } from "lucid
 import { formatBookingDate } from "@/lib/public-booking";
 import { euros, paymentReturn, safeCheckoutUrl } from "@/lib/booking-payment";
 import { publicPageText as t } from "@/lib/translate";
-import { DEFAULT_LOCALE } from "@/lib/date-format";
+import { dateLocaleOf } from "@/lib/date-format";
+import { moneyFormatOf } from "@/lib/money-format";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -29,16 +30,16 @@ interface CancelLinkInfo {
     amountCents: number | null;
     holdUntil: string | null;
   };
+  /** The salon's country, language and currency; absent from older servers. */
+  country?: string | null;
+  language?: string | null;
+  currency?: string | null;
 }
 
 /** How long (ms) and how often the page asks again after she paid, until Stripe's notice arrives. */
 const POLL_EVERY_MS = 3000;
 const POLL_TIMES = 20;
 
-// TODO(dates): GET /public/appointments/:token sends no country or language, so
-// dates and times stay in the default country's way (Spain). Use dateLocaleOf()
-// (lib/date-format.ts) once the payload carries them.
-const DATE_LOCALE = DEFAULT_LOCALE;
 
 /**
  * "Cancelar mi cita": the page the link in the confirmation email or SMS of
@@ -164,10 +165,12 @@ export default function CancelAppointmentPage() {
     return shell(<p className="text-sm text-gray-500">{t("publicPages.common.loading")}</p>);
   }
 
-  const when = t("publicPages.appointment.when", { date: formatBookingDate(info.date, DATE_LOCALE), time: info.time });
-  // TODO(money): public payload has no currency (GET /public/appointments/:token sends no
-  // country or currency), so the amount stays in the default format (Spain, EUR).
-  const amount = info.payment.amountCents ? euros(info.payment.amountCents) : "";
+  // Dates and money the salon's way (its country and currency). The page's
+  // sentences are in Spanish, so its dates are too: the language is not passed.
+  const dateLocale = dateLocaleOf({ country: info.country });
+  const money = moneyFormatOf({ country: info.country, currency: info.currency });
+  const when = t("publicPages.appointment.when", { date: formatBookingDate(info.date, dateLocale), time: info.time });
+  const amount = info.payment.amountCents ? euros(info.payment.amountCents, money) : "";
   const what =
     info.payment.kind === "full" ? t("publicPages.appointment.whatFull") : t("publicPages.appointment.whatDeposit");
   // Sentences that follow one another in a paragraph, those that apply.
@@ -235,7 +238,7 @@ export default function CancelAppointmentPage() {
       );
     }
     const until = info.payment.holdUntil
-      ? new Date(info.payment.holdUntil).toLocaleTimeString(DATE_LOCALE, { hour: "2-digit", minute: "2-digit" })
+      ? new Date(info.payment.holdUntil).toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
       : null;
     return shell(
       <div data-test="payment-pending" className="space-y-4">

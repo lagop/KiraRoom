@@ -12,7 +12,7 @@
  *    of the public payload on the public pages), and no "€" is typed by hand
  *    next to an amount field. Kept on purpose: the coin breakdown of the cash
  *    count (euro coins and notes) and the cancel-link page, whose payload has
- *    no currency (TODO(money)).
+ *    no currency (TODO(money)); it has carried it since the dates leftovers.
  *  - Behaviour: a Spanish salon reads what it always read; another salon its
  *    own currency.
  */
@@ -113,7 +113,8 @@ for (const file of ["app/embed/[token]/page.tsx", "app/sites/[salonName]/salon-b
   check(`${file}: BookingPaymentChoice gets money`, src.includes("money={money}"), true);
 }
 const cita = read("app/public/cita/[token]/page.tsx");
-check("public/cita: TODO(money), its payload has no currency", cita.includes("TODO(money): public payload has no currency"), true);
+// Its payload says the salon's currency since the dates leftovers.
+check("public/cita: the amount in the salon's currency", cita.includes("euros(info.payment.amountCents, money)"), true);
 const widget = read("src/components/booking/BookingWidget.tsx");
 check("BookingWidget: no {service.price}€", widget.includes(`{service.price}${EURO}`), false);
 passesFormat("src/components/booking/BookingWidget.tsx", "formatNumber", "moneyOf(service)", (c) =>
