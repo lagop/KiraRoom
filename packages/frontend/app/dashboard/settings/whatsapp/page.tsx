@@ -19,6 +19,7 @@ import {
 } from "@/lib/whatsapp-reception";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 
 /** KiraRoom's standard templates (backend whatsapp-templates.ts), by name. */
@@ -45,8 +46,8 @@ const GUIDE_STEPS = ["step1", "step2", "step3", "step4", "step5", "step6"];
 
 const EMPTY_MANUAL = { accessToken: "", wabaId: "", phoneNumberId: "", displayName: "" };
 
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+function formatDateTime(iso: string, locale: string): string {
+  return new Date(iso).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
 }
 
 const QUALITY_KEYS: Record<string, string> = {
@@ -57,6 +58,7 @@ const QUALITY_KEYS: Record<string, string> = {
 
 export default function WhatsAppSettingsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [conn, setConn] = useState<WhatsAppConnection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -301,7 +303,7 @@ export default function WhatsAppSettingsPage() {
             )}
             {conn.lastInboundAt && (
               <span className="ml-2 text-xs text-gray-500">
-                {t("whatsappSettings.lastInbound", { date: formatDateTime(conn.lastInboundAt) })}
+                {t("whatsappSettings.lastInbound", { date: formatDateTime(conn.lastInboundAt, dateLocale) })}
               </span>
             )}
             {!sendOnly && (!conn.webhookSubscribedAt || conn.webhookError) && (
@@ -331,7 +333,7 @@ export default function WhatsAppSettingsPage() {
           )}
           {receptionTest.kind === "received" && (
             <p className="rounded-md bg-green-50 p-3 text-xs text-green-800">
-              {t("whatsappSettings.receptionTest.received", { date: formatDateTime(receptionTest.at) })}
+              {t("whatsappSettings.receptionTest.received", { date: formatDateTime(receptionTest.at, dateLocale) })}
             </p>
           )}
           {receptionTest.kind === "timeout" && (
@@ -373,7 +375,7 @@ export default function WhatsAppSettingsPage() {
           {conn.tokenExpiresAt && (
             <p className="text-sm text-gray-600">
               {t("whatsappSettings.accessExpires", {
-                date: new Date(conn.tokenExpiresAt).toLocaleDateString("es-ES"),
+                date: new Date(conn.tokenExpiresAt).toLocaleDateString(dateLocale),
               })}
             </p>
           )}

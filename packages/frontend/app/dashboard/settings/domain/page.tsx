@@ -6,6 +6,7 @@ import apiClient, { type WebDomainStatus } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichText } from "@/components/rich-text";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { WebAddressSection } from "./web-address-section";
 
@@ -24,6 +25,7 @@ const code = { code: (content: string) => <span className="font-mono">{content}<
  */
 export default function DomainSettingsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [status, setStatus] = useState<WebDomainStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -200,7 +202,7 @@ export default function DomainSettingsPage() {
 
                 {domain.lastCheckedAt && (
                   <p className="text-xs text-gray-400">
-                    {t("settings.domain.lastCheck")} {new Date(domain.lastCheckedAt).toLocaleString("es-ES")}
+                    {t("settings.domain.lastCheck")} {new Date(domain.lastCheckedAt).toLocaleString(dateLocale)}
                   </p>
                 )}
 

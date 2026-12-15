@@ -9,6 +9,7 @@ import {
 import apiClient, { FiscalSettings, VerifactuStatus, ZeroRateTreatment } from "@/lib/api";
 import { VerifactuCard } from "@/components/verifactu/verifactu-card";
 import { Loader2, Save, Upload, ShieldOff, Lock } from "lucide-react";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { HelpHint } from "@/components/help/help-hint";
 import { pricesTaxExampleMessage } from "@/lib/prices-tax-example";
@@ -48,6 +49,7 @@ function fileToBase64(file: File, unreadable: string): Promise<string> {
 
 export default function FiscalSettingsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const qc = useQueryClient();
   const { toast } = useToast();
   // PATCH settings/fiscal and the certificates are the owner's only
@@ -582,7 +584,7 @@ export default function FiscalSettingsPage() {
                     {c.notAfter && (
                       <div className="text-xs text-gray-500">
                         {t("invoices.fiscalSettings.certNotAfter")}:{" "}
-                        {new Date(c.notAfter).toLocaleDateString("es-ES")}
+                        {new Date(c.notAfter).toLocaleDateString(dateLocale)}
                       </div>
                     )}
                   </div>

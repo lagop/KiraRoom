@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import apiClient, { VerifactuStatus } from "@/lib/api";
 import { pollVerifactuStatus } from "@/lib/fiscal-settings-form";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 
 /**
@@ -13,6 +14,7 @@ import { useTranslations } from "@/lib/use-translation";
  */
 export function VerifactuBanner() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { data } = useQuery<VerifactuStatus>({
     queryKey: ["verifactu", "status"],
     queryFn: () => apiClient.getVerifactuStatus(),
@@ -38,7 +40,7 @@ export function VerifactuBanner() {
             {t(data.pending === 1 ? "invoices.verifactu.bannerOne" : "invoices.verifactu.bannerMany", { count: data.pending })}
             {data.incidentSince
               ? ` ${t("invoices.verifactu.since", {
-                  date: new Date(data.incidentSince).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }),
+                  date: new Date(data.incidentSince).toLocaleString(dateLocale, { dateStyle: "short", timeStyle: "short" }),
                 })}`
               : ""}
             . {t("invoices.verifactu.retrying")}. {t("invoices.verifactu.keepInvoicing")}

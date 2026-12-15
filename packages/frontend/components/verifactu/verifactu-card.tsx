@@ -4,10 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, FileKey } from "lucide-react";
 import apiClient, { VerifactuStatus } from "@/lib/api";
 import { pollVerifactuStatus } from "@/lib/fiscal-settings-form";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 
-const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "";
+const when = (iso: string | null, locale: string) =>
+  iso ? new Date(iso).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) : "";
 
 /**
  * VERI*FACTU in the fiscal settings: the state of the salon's queue at the
@@ -16,6 +17,7 @@ const when = (iso: string | null) =>
  */
 export function VerifactuCard() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const status = useQuery<VerifactuStatus>({
     queryKey: ["verifactu", "status"],
     queryFn: () => apiClient.getVerifactuStatus(),
@@ -67,9 +69,9 @@ export function VerifactuCard() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             {t(s.pending === 1 ? "invoices.verifactu.waitingOne" : "invoices.verifactu.waitingMany", { count: s.pending })}
-            {s.incidentSince ? ` ${t("invoices.verifactu.since", { date: when(s.incidentSince) })}` : ""}.{" "}
+            {s.incidentSince ? ` ${t("invoices.verifactu.since", { date: when(s.incidentSince, dateLocale) })}` : ""}.{" "}
             {t("invoices.verifactu.retrying")}
-            {s.nextSendAt ? ` (${t("invoices.verifactu.nextAttempt", { date: when(s.nextSendAt) })})` : ""}.{" "}
+            {s.nextSendAt ? ` (${t("invoices.verifactu.nextAttempt", { date: when(s.nextSendAt, dateLocale) })})` : ""}.{" "}
             {t("invoices.verifactu.keepInvoicing")}
             {s.lastError && <div className="mt-1 text-xs text-amber-800">{s.lastError}</div>}
           </div>
@@ -100,7 +102,7 @@ export function VerifactuCard() {
             <span>
               {s.certificate.subject ?? s.certificate.alias}
               {s.certificate.notAfter && (
-                <span className="text-gray-500"> · {t("invoices.verifactu.expires", { date: new Date(s.certificate.notAfter).toLocaleDateString("es-ES") })}</span>
+                <span className="text-gray-500"> · {t("invoices.verifactu.expires", { date: new Date(s.certificate.notAfter).toLocaleDateString(dateLocale) })}</span>
               )}
               {s.certificate.certificateType === "seal" && <span className="text-gray-500"> · {t("invoices.verifactu.seal")}</span>}
             </span>

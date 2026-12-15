@@ -27,6 +27,7 @@ import {
 } from "@/lib/widget-edit";
 import { validHexColor } from "@/lib/embed-theme";
 import { RichText } from "@/components/rich-text";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 
 /** The widget's default colour, the app's purple (no theme). */
@@ -75,6 +76,7 @@ import { buildEmbedSnippet } from "@/lib/embed-snippet";
 
 export default function WidgetSettingsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [instances, setInstances] = useState<WidgetInstance[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -324,7 +326,7 @@ export default function WidgetSettingsPage() {
                       <div className="text-xs text-gray-500">
                         {t("settings.widget.bookings", { count: w.bookCount ?? 0 })}{" "}
                         {w.lastUsedAt
-                          ? t("settings.widget.lastUsed", { date: new Date(w.lastUsedAt).toLocaleString("es-ES") })
+                          ? t("settings.widget.lastUsed", { date: new Date(w.lastUsedAt).toLocaleString(dateLocale) })
                           : t("settings.widget.neverUsed")}
                       </div>
                     </div>
