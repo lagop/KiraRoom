@@ -5,13 +5,14 @@ import { Loader2 } from "lucide-react";
 import apiClient, { type WebAddressInfo } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { SALON_WEB_BASE, typedWebAddress } from "@/lib/signup-form";
 import { getCurrentUser } from "@/lib/utils";
 
 /** "4 de noviembre de 2027". */
-function longDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+function longDate(iso: string, locale: string): string {
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
 }
 
 /**
@@ -22,6 +23,7 @@ function longDate(iso: string): string {
  */
 export function WebAddressSection({ onChanged }: { onChanged: () => void }) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [isOwner, setIsOwner] = useState(false);
   const [info, setInfo] = useState<WebAddressInfo | null>(null);
@@ -78,7 +80,7 @@ export function WebAddressSection({ onChanged }: { onChanged: () => void }) {
         redirects: [{ oldSlug: r.previous, expiresAt: r.redirectsUntil }],
       });
       setValue(r.slug);
-      toast({ title: t("webAddress.changedToast"), description: t("webAddress.redirectNote", { old: r.previous, date: longDate(r.redirectsUntil) }) });
+      toast({ title: t("webAddress.changedToast"), description: t("webAddress.redirectNote", { old: r.previous, date: longDate(r.redirectsUntil, dateLocale) }) });
       onChanged();
     } catch (e) {
       toast({ title: t("webAddress.failed"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
@@ -99,7 +101,7 @@ export function WebAddressSection({ onChanged }: { onChanged: () => void }) {
 
       {info.redirects.map((r) => (
         <p key={r.oldSlug} className="text-sm text-gray-600">
-          {t("webAddress.redirectNote", { old: r.oldSlug, date: longDate(r.expiresAt) })}
+          {t("webAddress.redirectNote", { old: r.oldSlug, date: longDate(r.expiresAt, dateLocale) })}
         </p>
       ))}
 
