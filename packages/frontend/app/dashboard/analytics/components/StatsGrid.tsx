@@ -2,18 +2,23 @@
 
 import { Calendar, DollarSign, ShoppingBag, TrendingUp, Users, Wallet, type LucideIcon } from "lucide-react";
 import { formatCents, formatPercentChange } from "@/lib/analytics-format";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import type { DashboardStats, TillSales, Translate } from "../analytics-types";
 import { InfoHint } from "./ui";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 type ChangeType = "positive" | "negative" | "neutral";
 
 /** "+12,5 % vs. mismo período anterior", or "—" when there is nothing to compare. */
-function changeLine(t: Translate, change: number | null | undefined): { change: string; changeType: ChangeType } {
+function changeLine(
+  t: Translate,
+  change: number | null | undefined,
+  locale: string = DEFAULT_LOCALE,
+): { change: string; changeType: ChangeType } {
   return change === null || change === undefined
     ? { change: `— ${t("analytics.no_previous_data")}`, changeType: "neutral" }
     : {
-        change: `${formatPercentChange(change)} ${t("analytics.vs_previous_period")}`,
+        change: `${formatPercentChange(change, locale)} ${t("analytics.vs_previous_period")}`,
         changeType: change >= 0 ? "positive" : "negative",
       };
 }
@@ -21,6 +26,7 @@ function changeLine(t: Translate, change: number | null | undefined): { change: 
 /** Ingresos, citas, nuevas clientas and valor medio, against the previous period. */
 export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats }) {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   // "X de Y citas cobradas": the appointments behind Ingresos and the
   // average, so unpaid visits are visible (older API answers lack it).
   const paidLine =
@@ -36,7 +42,7 @@ export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats })
         hint={t("analytics.revenue_hint")}
         detail={paidLine}
         icon={DollarSign}
-        {...changeLine(t, stats.revenueChange)}
+        {...changeLine(t, stats.revenueChange, dateLocale)}
       />
       <StatCard
         t={t}
@@ -44,7 +50,7 @@ export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats })
         value={stats.totalAppointments.toString()}
         hint={t("analytics.appointments_hint")}
         icon={Calendar}
-        {...changeLine(t, stats.appointmentsChange)}
+        {...changeLine(t, stats.appointmentsChange, dateLocale)}
       />
       <StatCard
         t={t}
@@ -52,7 +58,7 @@ export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats })
         value={stats.newClients.toString()}
         hint={t("analytics.new_clients_hint")}
         icon={Users}
-        {...changeLine(t, stats.clientsChange)}
+        {...changeLine(t, stats.clientsChange, dateLocale)}
       />
       <StatCard
         t={t}
@@ -61,7 +67,7 @@ export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats })
         hint={t("analytics.avg_ticket_hint")}
         detail={paidLine}
         icon={TrendingUp}
-        {...changeLine(t, stats.orderValueChange)}
+        {...changeLine(t, stats.orderValueChange, dateLocale)}
       />
     </div>
   );

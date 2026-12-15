@@ -8,6 +8,7 @@ import { safeHttpUrl } from "@/lib/safe-url";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import {
   LEGACY_REJECTION_REASON,
   rejectionReasons,
@@ -41,6 +42,7 @@ function useLatestT(): Translate {
 }
 
 export default function ReviewsDashboardPage() {
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const t = useLatestT();
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -261,7 +263,7 @@ export default function ReviewsDashboardPage() {
                       {r.professionalName && <span className="text-gray-500"> · {r.professionalName}</span>}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {new Date(r.submittedAt ?? r.createdAt).toLocaleString("es-ES")}
+                      {new Date(r.submittedAt ?? r.createdAt).toLocaleString(dateLocale)}
                       {SOURCE_LABEL[r.source] && ` ${t("reviews.requested_by", { source: SOURCE_LABEL[r.source] })}`}
                       <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-700">
                         {STATUS_LABEL[r.status] ? t(STATUS_LABEL[r.status]) : r.status}

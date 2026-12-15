@@ -6,7 +6,7 @@ import { statusTotal } from "@/lib/analytics-charts";
 import { formatDay, formatPercentChange, formatPeriod, formatRate, weekOverWeekChange } from "@/lib/analytics-format";
 import type { AppointmentRates, Occupancy, StatusCount, Translate } from "../analytics-types";
 import { ChartCard, InfoHint } from "./ui";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The period's closing rates as the API measures them (closed appointments
@@ -29,12 +29,13 @@ export function KeyInsights({
   period?: { start: string; end: string };
 }) {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const weekTrend = weekOverWeekChange(statusTotal(last7), statusTotal(last14));
   const ratesSub = t("analytics.rates_sub", { closed: rates?.closed ?? 0 });
   // A period that runs to today: the rates stop at yesterday, so say which day.
   const ratesThrough =
     rates && period && rates.through >= period.start && rates.through < period.end
-      ? t("analytics.rates_through", { day: formatDay(rates.through, { withYear: true }) })
+      ? t("analytics.rates_through", { day: formatDay(rates.through, { withYear: true, locale: dateLocale }) })
       : null;
 
   return (
@@ -87,7 +88,7 @@ export function KeyInsights({
                 ) : (
                   <ArrowDownRight className="w-5 h-5 mr-1" aria-hidden />
                 )}
-                {formatPercentChange(weekTrend)}
+                {formatPercentChange(weekTrend, dateLocale)}
               </span>
             )
           }
@@ -106,7 +107,7 @@ export function KeyInsights({
               />
             </>
           }
-          sub={occupancy && occupancy.rate === null ? t("analytics.occupancy_no_schedule") : formatPeriod(period)}
+          sub={occupancy && occupancy.rate === null ? t("analytics.occupancy_no_schedule") : formatPeriod(period, dateLocale)}
           value={formatRate(occupancy?.rate, money)}
         />
       </dl>

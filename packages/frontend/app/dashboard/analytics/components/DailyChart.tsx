@@ -5,7 +5,7 @@ import { dailySummary, linePoints, pathFrom } from "@/lib/analytics-charts";
 import { formatCents, formatDay } from "@/lib/analytics-format";
 import type { DailyPoint, Translate } from "../analytics-types";
 import { ChartCard, EmptyState } from "./ui";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 type Metric = "revenue" | "appointments";
 
@@ -19,6 +19,7 @@ const LINE = "#4f46e5";
  */
 export function DailyChart({ t, days }: { t: Translate; days: DailyPoint[] }) {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [metric, setMetric] = useState<Metric>("revenue");
   const [active, setActive] = useState<number | null>(null);
 
@@ -37,11 +38,11 @@ export function DailyChart({ t, days }: { t: Translate; days: DailyPoint[] }) {
   const summary = [
     t("analytics.daily_summary", {
       metric: metricLabel,
-      start: first ? formatDay(first, { withYear: true }) : "",
-      end: last ? formatDay(last, { withYear: true }) : "",
+      start: first ? formatDay(first, { withYear: true, locale: dateLocale }) : "",
+      end: last ? formatDay(last, { withYear: true, locale: dateLocale }) : "",
       total: format(total),
     }),
-    best ? t("analytics.daily_best_day", { day: formatDay(best.date), value: format(best[metric]) }) : "",
+    best ? t("analytics.daily_best_day", { day: formatDay(best.date, { locale: dateLocale }), value: format(best[metric]) }) : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -87,7 +88,7 @@ export function DailyChart({ t, days }: { t: Translate; days: DailyPoint[] }) {
         <div>
           {/* What is under the finger or the pointer; the summary below is the text version. */}
           <p className="h-5 text-xs text-gray-700 font-medium" aria-hidden>
-            {activeDay ? `${formatDay(activeDay.date, { withYear: true })} · ${format(activeDay[metric] || 0)}` : ""}
+            {activeDay ? `${formatDay(activeDay.date, { withYear: true, locale: dateLocale })} · ${format(activeDay[metric] || 0)}` : ""}
           </p>
           <div className="flex gap-2">
             <div className="flex flex-col justify-between text-[10px] text-gray-400 text-right w-12 flex-shrink-0" aria-hidden>
@@ -140,8 +141,8 @@ export function DailyChart({ t, days }: { t: Translate; days: DailyPoint[] }) {
             </div>
           </div>
           <div className="mt-1 flex justify-between pl-14 text-xs text-gray-500" aria-hidden>
-            <span>{first ? formatDay(first) : ""}</span>
-            <span>{last ? formatDay(last) : ""}</span>
+            <span>{first ? formatDay(first, { locale: dateLocale }) : ""}</span>
+            <span>{last ? formatDay(last, { locale: dateLocale }) : ""}</span>
           </div>
           <p className="mt-3 text-xs text-gray-500" aria-hidden>
             {summary}

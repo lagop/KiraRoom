@@ -7,7 +7,7 @@ import { useTranslations } from "@/lib/use-translation";
 import { errorMessage, isPlanBlocked } from "@/lib/email-campaigns";
 import { formatCommissionCents, formatCommissionDay, formatPercent } from "@/lib/commissions-format";
 import { AlertCircle, CheckCircle, Clock, Lock, TrendingUp } from "lucide-react";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 interface MyEntry {
   id: string;
@@ -41,6 +41,7 @@ interface MyCommissions {
  */
 export default function MyCommissionsPage() {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const t = useTranslations();
   const [data, setData] = useState<MyCommissions | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +129,7 @@ export default function MyCommissionsPage() {
                   <p className="text-sm text-gray-500">{t("commissions.pending_commission")}</p>
                   <p className="text-2xl font-bold text-yellow-600">{formatCommissionCents(data.pendingCommission, money)}</p>
                   <p className="mt-1 text-xs text-gray-500">
-                    {t("commissions.my_pending_hint", { date: formatCommissionDay(data.pendingUpTo ?? null) })}
+                    {t("commissions.my_pending_hint", { date: formatCommissionDay(data.pendingUpTo ?? null, dateLocale) })}
                   </p>
                 </div>
                 <div className="rounded-full bg-yellow-100 p-3">
@@ -160,12 +161,12 @@ export default function MyCommissionsPage() {
                 {data.appointments.map((e) => (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm">
                     <span className="min-w-0">
-                      <span className="text-gray-500">{formatCommissionDay(e.date)}</span> · {e.clientName} · {name(e)}
+                      <span className="text-gray-500">{formatCommissionDay(e.date, dateLocale)}</span> · {e.clientName} · {name(e)}
                     </span>
                     <span className="flex items-center gap-3 whitespace-nowrap">
                       {e.source !== "refund_adjustment" && (
                         <span className="text-gray-500">
-                          {formatCommissionCents(e.amount, money)} × {formatPercent(e.commissionRate)}
+                          {formatCommissionCents(e.amount, money)} × {formatPercent(e.commissionRate, dateLocale)}
                         </span>
                       )}
                       <span className="font-medium text-gray-900">{formatCommissionCents(e.commissionAmount, money)}</span>
@@ -187,8 +188,8 @@ export default function MyCommissionsPage() {
                 {data.payouts.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm">
                     <span>
-                      {formatCommissionDay(p.createdAt)} · {t("commissions.payout_up_to")}{" "}
-                      {formatCommissionDay(p.upTo)}
+                      {formatCommissionDay(p.createdAt, dateLocale)} · {t("commissions.payout_up_to")}{" "}
+                      {formatCommissionDay(p.upTo, dateLocale)}
                     </span>
                     <span className="flex items-center gap-2 font-medium text-gray-900">
                       <CheckCircle className="h-4 w-4 text-green-600" />
