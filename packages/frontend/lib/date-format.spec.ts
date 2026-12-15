@@ -42,7 +42,10 @@ check("the default is Spain's", DEFAULT_LOCALE, ES);
 check("nothing known: Spain", dateLocaleOf(null), ES);
 check("Spanish salon in Spanish", dateLocaleOf({ country: "ES", language: "es" }), ES);
 check("Spanish salon, no language", dateLocaleOf({ country: "ES" }), ES);
-// No pack for Mexico yet: until there is one, its salons write like the default.
+// Mexico has a pack (not open to sign-up): a salon set to it writes the Mexican way.
+check("Mexican salon in Spanish", dateLocaleOf({ country: "MX", language: "es" }), "es-MX");
+check("Mexican salon, lower-case country", dateLocaleOf({ country: "mx" }), "es-MX");
+check("Mexico: the day the Mexican way", formatDateString("2026-03-17", "es-MX"), "martes, 17 de marzo de 2026");
 check("a country without a pack: the default's", dateLocaleOf({ country: "ZZ", language: "es" }), ES);
 check("lower-case country", dateLocaleOf({ country: "es", language: "es" }), ES);
 const english = dateLocaleOf({ country: "ES", language: "en" });

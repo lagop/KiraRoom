@@ -69,6 +69,7 @@ describe("SUPPORTED_CURRENCIES", () => {
       [...new Set(Object.values(COUNTRY_PACKS).map((p) => p.currency))].sort(),
     );
     expect(SUPPORTED_CURRENCIES).toContain("EUR");
+    expect(SUPPORTED_CURRENCIES).toContain("MXN");
   });
 });
 

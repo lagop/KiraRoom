@@ -33,7 +33,12 @@ describe("what a salon charges its clients in", () => {
 
   it("treats a country with no pack as the default one", () => {
     expect(salonChargeCurrency({ country: "PT", currency: "EUR" }, "EUR")).toBe("eur");
-    expect(salonChargeCurrency({ country: "MX", currency: "MXN" }, "MXN")).toBeNull();
+    expect(salonChargeCurrency({ country: "PT", currency: "MXN" }, "MXN")).toBeNull();
+  });
+
+  it("charges a Mexican salon in pesos, now that Mexico has a pack", () => {
+    expect(salonChargeCurrency({ country: "MX", currency: "MXN" }, "MXN")).toBe("mxn");
+    expect(salonChargeCurrency({ country: "MX", currency: "MXN" }, "EUR")).toBeNull();
   });
 
   it("records money in the row's currency, the salon's, then its country's", () => {

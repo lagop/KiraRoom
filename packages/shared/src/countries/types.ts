@@ -34,4 +34,10 @@ export interface CountryPack {
   dialCode: string;
   /** Indirect tax regimes that exist in the country, the usual one first. */
   taxRegimes: readonly TaxRegime[];
+  /**
+   * Whether sign-up may put a new salon in this country (from the browser's
+   * time zone). A pack can be written before the country is open: until then
+   * only the owner console sets a salon to it.
+   */
+  signupOpen: boolean;
 }

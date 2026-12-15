@@ -93,7 +93,7 @@ describe("POST /services body", () => {
 
   it("only takes a currency some country has", async () => {
     expect(await messages(CreateServiceDto, { ...VALID, currency: "XYZ" })).toContain(
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     );
   });
 
