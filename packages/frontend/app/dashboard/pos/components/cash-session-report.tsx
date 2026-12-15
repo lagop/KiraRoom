@@ -4,7 +4,8 @@ import type { CashSessionBlindView, CashSessionFullView, CashSessionView } from 
 import { useTranslations } from "@/lib/use-translation";
 import { methodLabel } from "@/lib/payments-format";
 import { euros } from "@/lib/pos-cart";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import { denominationLabel, discrepancyClass, discrepancyTone } from "@/lib/cash-session";
 
 interface CashSessionReportProps {
@@ -13,10 +14,10 @@ interface CashSessionReportProps {
 }
 
 /** "01/11/2026 09:30" on the salon's clock. */
-export function salonDateTime(iso: string | null | undefined, timeZone: string): string {
+export function salonDateTime(iso: string | null | undefined, timeZone: string, locale: string = DEFAULT_LOCALE): string {
   if (!iso) return "—";
   try {
-    return new Date(iso).toLocaleString("es-ES", {
+    return new Date(iso).toLocaleString(locale, {
       timeZone,
       day: "2-digit",
       month: "2-digit",
@@ -25,7 +26,7 @@ export function salonDateTime(iso: string | null | undefined, timeZone: string):
       minute: "2-digit",
     });
   } catch {
-    return new Date(iso).toLocaleString("es-ES");
+    return new Date(iso).toLocaleString(locale);
   }
 }
 
@@ -103,6 +104,7 @@ export default function CashSessionReport({ session, onClose }: CashSessionRepor
 function useReportParts(session: CashSessionView) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const tz = session.salon.timezone;
   const closed = session.status === "closed";
   const who = (p: { name: string | null } | null) => p?.name || t("pos.cash_session.someone");
@@ -114,9 +116,9 @@ function useReportParts(session: CashSessionView) {
   );
   const header = (
     <>
-      {row(t("pos.cash_session.opened_at"), salonDateTime(session.openedAt, tz))}
+      {row(t("pos.cash_session.opened_at"), salonDateTime(session.openedAt, tz, dateLocale))}
       {row(t("pos.cash_session.opened_by"), who(session.openedBy))}
-      {closed && row(t("pos.cash_session.closed_at"), salonDateTime(session.closedAt, tz))}
+      {closed && row(t("pos.cash_session.closed_at"), salonDateTime(session.closedAt, tz, dateLocale))}
       {closed && row(t("pos.cash_session.closed_by"), who(session.closedBy))}
     </>
   );
@@ -141,7 +143,7 @@ function useReportParts(session: CashSessionView) {
       {session.movements.map((m) => (
         <div key={m.id} className="text-xs">
           {row(
-            `${salonDateTime(m.createdAt, tz).slice(-5)} ${m.type === "in" ? t("pos.cash_session.movement_in") : t("pos.cash_session.movement_out")}`,
+            `${salonDateTime(m.createdAt, tz, dateLocale).slice(-5)} ${m.type === "in" ? t("pos.cash_session.movement_in") : t("pos.cash_session.movement_out")}`,
             `${m.type === "in" ? "+" : "−"}${euros(m.amountCents, money)}`,
           )}
           <div className="pl-2 break-words">

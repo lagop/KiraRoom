@@ -5,7 +5,7 @@ import { barWidth, describeSeries } from "@/lib/analytics-charts";
 import { formatCents, formatMonth } from "@/lib/analytics-format";
 import type { RevenueDataPoint, Translate } from "../analytics-types";
 import { Bar, ChartCard, EmptyState } from "./ui";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 /** Revenue month by month, one bar per month of the period. */
 export function RevenueChart({
@@ -18,6 +18,7 @@ export function RevenueChart({
   isAdvanced: boolean;
 }) {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const title = t("analytics.revenue_overview");
   const max = Math.max(...rows.map((r) => r.revenue), 1);
   return (
@@ -39,14 +40,14 @@ export function RevenueChart({
           role="img"
           aria-label={`${title}: ${describeSeries(
             rows,
-            (r) => formatMonth(r.month, { withYear: true }),
+            (r) => formatMonth(r.month, { withYear: true, locale: dateLocale }),
             (r) => formatCents(r.revenue, money),
           )}`}
         >
           {rows.map((row) => (
             <div key={row.month} className="flex items-center">
-              <span className="w-12 text-sm text-gray-600" title={formatMonth(row.month, { withYear: true })}>
-                {formatMonth(row.month)}
+              <span className="w-12 text-sm text-gray-600" title={formatMonth(row.month, { withYear: true, locale: dateLocale })}>
+                {formatMonth(row.month, { locale: dateLocale })}
               </span>
               <div className="flex-1 mx-3 sm:mx-4">
                 <Bar width={barWidth(row.revenue, max)} size="h-8" />

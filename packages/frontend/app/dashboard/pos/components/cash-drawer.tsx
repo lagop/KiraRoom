@@ -8,7 +8,7 @@ import apiClient, {
   type CashSessionView,
 } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { currencySymbol } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -54,6 +54,7 @@ interface CashDrawerProps {
 export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProps) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const diffText = useDiscrepancyText();
   const [state, setState] = useState<CashSessionCurrent | null>(null);
@@ -249,7 +250,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
             <p className="text-sm text-green-900/80">
               {t("pos.cash_session.open_since", {
                 name: session.openedBy?.name || t("pos.cash_session.someone"),
-                time: salonDateTime(session.openedAt, session.salon.timezone),
+                time: salonDateTime(session.openedAt, session.salon.timezone, dateLocale),
               })}
               {" · "}
               {t("pos.cash_session.float")} {euros(session.openingFloatCents, money)}
@@ -575,6 +576,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
 function CashHistory({ onClose, onView }: { onClose: () => void; onView: (s: CashSessionView) => void }) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const diffText = useDiscrepancyText();
   const [from, setFrom] = useState("");
@@ -650,7 +652,7 @@ function CashHistory({ onClose, onView }: { onClose: () => void; onView: (s: Cas
                   {list.sessions.map((s) => (
                     <tr key={s.id} className="border-t">
                       <td className="py-1 pr-2 whitespace-nowrap">
-                        {new Date(s.openedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })}
+                        {new Date(s.openedAt).toLocaleString(dateLocale, { dateStyle: "short", timeStyle: "short" })}
                         <div className="text-xs text-gray-500">{s.openedBy?.name || t("pos.cash_session.someone")}</div>
                       </td>
                       <td className="py-1 pr-2 whitespace-nowrap">
@@ -658,7 +660,7 @@ function CashHistory({ onClose, onView }: { onClose: () => void; onView: (s: Cas
                           <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">{t("pos.cash_session.status_open")}</span>
                         ) : (
                           <>
-                            {s.closedAt ? new Date(s.closedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—"}
+                            {s.closedAt ? new Date(s.closedAt).toLocaleString(dateLocale, { dateStyle: "short", timeStyle: "short" }) : "—"}
                             <div className="text-xs text-gray-500">{s.closedBy?.name || t("pos.cash_session.someone")}</div>
                           </>
                         )}

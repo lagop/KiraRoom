@@ -4,7 +4,7 @@ import { formatMoneyCents } from "@kira/shared";
 import { useState, useEffect } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 interface Appointment {
   id: string;
@@ -60,6 +60,7 @@ export default function AppointmentSelector({
 }: AppointmentSelectorProps) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -138,7 +139,7 @@ export default function AppointmentSelector({
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString("es-ES", {
+    return date.toLocaleDateString(dateLocale, {
       weekday: "short",
       year: "numeric",
       month: "short",

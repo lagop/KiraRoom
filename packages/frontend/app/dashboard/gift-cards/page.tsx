@@ -19,7 +19,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichText, bold } from "@/components/rich-text";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { currencySymbol, formatMoneyShort } from "@/lib/money-format";
 import {
   giftCardMovementLabels,
@@ -71,6 +71,7 @@ export default function GiftCardsPage() {
   const { toast } = useToast();
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   // The card about to be deactivated, confirmed in the panel's dialog.
   const [pendingDeactivate, setPendingDeactivate] = useState<GiftCardRow | null>(null);
   const [deactivating, setDeactivating] = useState(false);
@@ -343,7 +344,7 @@ export default function GiftCardsPage() {
                           {gc.expiresOn !== undefined
                             ? formatDay(gc.expiresOn)
                             : gc.expiresAt
-                              ? new Date(gc.expiresAt).toLocaleDateString("es-ES")
+                              ? new Date(gc.expiresAt).toLocaleDateString(dateLocale)
                               : "—"}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap">
@@ -621,7 +622,7 @@ export default function GiftCardsPage() {
                         {detail.transactions.map((tx) => (
                           <tr key={tx.id} className="border-b last:border-b-0">
                             <td className="px-3 py-2 whitespace-nowrap text-xs">
-                              {new Date(tx.createdAt).toLocaleString("es-ES", {
+                              {new Date(tx.createdAt).toLocaleString(dateLocale, {
                                 dateStyle: "short",
                                 timeStyle: "short",
                               })}

@@ -6,6 +6,7 @@ import apiClient from "@/lib/api";
 import { formatPeriod } from "@/lib/analytics-format";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/components/ui/use-toast";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import type { SalonLocation, Translate } from "../analytics-types";
 
 const SELECT_CLASS =
@@ -81,6 +82,7 @@ export function ExportMenu({
   location: { id: string; name: string } | null;
 }) {
   const { toast } = useToast();
+  const dateLocale = useSalonDateLocale();
   const [busy, setBusy] = useState<ExportKind | null>(null);
 
   const download = async (kind: ExportKind) => {
@@ -129,7 +131,7 @@ export function ExportMenu({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)] bg-white p-2">
         <p className="px-3 pt-1 pb-2 text-xs text-gray-500">
-          {t("analytics.export_period", { period: formatPeriod(period) })}
+          {t("analytics.export_period", { period: formatPeriod(period, dateLocale) })}
         </p>
         {item("appointments", t("analytics.export_appointments"))}
         {item("payments", t("analytics.export_payments"))}

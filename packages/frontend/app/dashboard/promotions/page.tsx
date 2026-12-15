@@ -27,7 +27,7 @@ import {
   promotionTypeLabel,
   usesLabel,
 } from "@/lib/promotions-format";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 interface Promotion {
   id: string;
@@ -58,6 +58,7 @@ const hasEnded = (p: Promotion) =>
 
 export default function PromotionsPage() {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const t = useTranslations();
   const { toast } = useToast();
   const [promotions, setPromotions] = useState<Promotion[]>([]);
@@ -375,9 +376,9 @@ export default function PromotionsPage() {
                 <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
                   <Calendar className="w-3 h-3" />
                   <span>
-                    {formatPromotionDate(promotion.startDate)}
+                    {formatPromotionDate(promotion.startDate, dateLocale)}
                     {promotion.endDate &&
-                      ` – ${formatPromotionDate(promotion.endDate)}`}
+                      ` – ${formatPromotionDate(promotion.endDate, dateLocale)}`}
                   </span>
                 </div>
 

@@ -12,7 +12,8 @@ import apiClient, {
 } from "@/lib/api";
 import { WALLET_TOP_UP_METHODS, topUpProblem } from "@/lib/cash-session";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import { currencySymbol } from "@/lib/money-format";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
@@ -45,8 +46,8 @@ function statusColor(status: string, partlyRefunded: boolean): string {
   return "bg-gray-100 text-gray-800";
 }
 
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("es-ES", {
+function formatDateTime(iso: string, locale: string = DEFAULT_LOCALE): string {
+  return new Date(iso).toLocaleString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -58,6 +59,7 @@ function formatDateTime(iso: string): string {
 export default function PaymentsPage() {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   // useTranslations() gives a new t on every render: the load below reads it from here.
   const tRef = useRef(t);
   tRef.current = t;
@@ -406,7 +408,7 @@ export default function PaymentsPage() {
                       return (
                         <tr key={payment.id} className="hover:bg-gray-50">
                           <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
-                            {formatDateTime(payment.createdAt)}
+                            {formatDateTime(payment.createdAt, dateLocale)}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-900">
                             {payment.client
@@ -558,6 +560,7 @@ interface WalletView {
 function WalletPanel({ manager }: { manager: boolean }) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [clients, setClients] = useState<Client[]>([]);
@@ -788,7 +791,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
                     {wallet.transactions.slice(0, 10).map((tx) => (
                       <li key={tx.id} className="flex justify-between gap-2">
                         <span className="truncate text-gray-600">
-                          {new Date(tx.createdAt).toLocaleDateString("es-ES")} · {tx.description || (tx.type === "credit" ? t("payments.wallet.credit") : t("payments.wallet.debit"))}
+                          {new Date(tx.createdAt).toLocaleDateString(dateLocale)} · {tx.description || (tx.type === "credit" ? t("payments.wallet.credit") : t("payments.wallet.debit"))}
                           {tx.method && !/^(Recarga|Retirada)/.test(tx.description ?? "") ? ` · ${methodLabel(tx.method)}` : ""}
                         </span>
                         <span className={tx.type === "credit" ? "text-green-700" : "text-red-700"}>
