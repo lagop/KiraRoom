@@ -5368,6 +5368,8 @@ class ApiClient implements ApiClientInterface {
     slug: string;
     timezone: string;
     country: string;
+    /** ISO 4217; read only. Write money with lib/salon-money.ts. Absent from older servers. */
+    currency?: string;
     language: string;
     plan?: string;
     subscriptionStatus?: string;

@@ -9,6 +9,7 @@
  * shown are the offer's, in cents, on the tax-included price.
  */
 import { publicPageText, type Translate } from "./translate";
+import { formatMoneyCents, type MoneyFormat } from "./money-format";
 
 export interface ServiceOnlinePayment {
   mode: "none" | "optional" | "deposit" | "deposit_or_full";
@@ -34,9 +35,9 @@ export interface PaymentOptions {
   defaultChoice: PaymentChoice;
 }
 
-/** "15,00 €" from cents, as the rest of the app writes euros. */
-export function euros(cents: number): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
+/** "15,00 €" from cents, in the salon's currency and locale when given. */
+export function euros(cents: number, format: MoneyFormat = {}): string {
+  return formatMoneyCents(cents, format);
 }
 
 /** The choices the service gives her, or null when it asks nothing online. */

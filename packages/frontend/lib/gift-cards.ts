@@ -11,6 +11,7 @@ import {
   minPlanFor,
 } from "@kira/shared";
 import { translatorFor, type Translate } from "./translate";
+import { formatMoneyCents, type MoneyFormat } from "./money-format";
 
 const es = translatorFor("es");
 
@@ -92,11 +93,9 @@ export function formatDay(day: string | null | undefined): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : "—";
 }
 
-/** 2550 -> "25,50 €" */
-export function formatCents(cents: number): string {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(
-    (cents ?? 0) / 100,
-  );
+/** 2550 -> "25,50 €", in the salon's currency and locale when given. */
+export function formatCents(cents: number, format: MoneyFormat = {}): string {
+  return formatMoneyCents(cents ?? 0, format);
 }
 
 /** "Incluidas desde el plan Pro (79 €/mes)", from the shared plan catalogue. */

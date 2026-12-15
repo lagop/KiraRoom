@@ -12,6 +12,7 @@
  *   on top:   tax = round(price * rate), total = price + tax
  *             (30,00 + 6,30 = 36,30).
  */
+import { formatMoneyCentsGrouped, type MoneyFormat } from "./money-format";
 
 /** The example service price, in cents. */
 export const EXAMPLE_PRICE_CENTS = 3000;
@@ -27,8 +28,12 @@ export interface PricesTaxExample {
   total: string;
 }
 
-/** Cents as Spanish money: 2479 -> "24,79 €", 123456 -> "1.234,56 €". */
-export function formatEuros(cents: number): string {
+/**
+ * Cents as Spanish money: 2479 -> "24,79 €", 123456 -> "1.234,56 €". With
+ * the salon's format, in its currency and locale instead.
+ */
+export function formatEuros(cents: number, format?: MoneyFormat): string {
+  if (format) return formatMoneyCentsGrouped(cents, format);
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(Math.round(cents));
   const euros = Math.floor(abs / 100)
@@ -107,8 +112,9 @@ export function clientPriceHint(
   ratePercent: number,
   pricesIncludeTax: boolean | undefined,
   taxLabel: string,
+  format?: MoneyFormat,
 ): { key: string; params: Record<string, string> } | null {
   if (pricesIncludeTax !== false || priceEuros === null || !Number.isFinite(priceEuros)) return null;
   const cents = clientPriceCents(Math.round(priceEuros * 100), ratePercent, false);
-  return { key: "services.client_price_hint", params: { price: formatEuros(cents), label: taxLabel } };
+  return { key: "services.client_price_hint", params: { price: formatEuros(cents, format), label: taxLabel } };
 }

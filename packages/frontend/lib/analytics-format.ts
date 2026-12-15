@@ -6,21 +6,23 @@
  * page did not, so the same month read 100 times larger there. Every money
  * figure on these screens goes through `formatCents`.
  */
+import { resolveMoneyFormat, type MoneyFormat } from "./money-format";
 
-export function formatCents(cents: number | null | undefined): string {
+export function formatCents(cents: number | null | undefined, format: MoneyFormat = {}): string {
   const euros = Number(cents ?? 0) / 100;
-  return new Intl.NumberFormat("es-ES", {
+  const { locale, currency } = resolveMoneyFormat(format);
+  return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "EUR",
+    currency,
     minimumFractionDigits: Number.isInteger(euros) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(euros);
 }
 
 /** "37,5 %" or "—" when the rate could not be measured. */
-export function formatRate(rate: number | null | undefined): string {
+export function formatRate(rate: number | null | undefined, format: MoneyFormat = {}): string {
   if (rate === null || rate === undefined || Number.isNaN(rate)) return "—";
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 }).format(rate)} %`;
+  return `${new Intl.NumberFormat(resolveMoneyFormat(format).locale, { maximumFractionDigits: 1 }).format(rate)} %`;
 }
 
 /**

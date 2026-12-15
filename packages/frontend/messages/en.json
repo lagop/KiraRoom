@@ -6816,7 +6816,7 @@
       "refundFailedTitle": "The online payment couldn't be refunded",
       "refundFailed": "The appointment was cancelled, but Stripe couldn't refund the client. Refund it by hand from Payments.",
       "refundedTitle": "Online payment refunded",
-      "refunded": "{amount} € was refunded to the client (it can take a few days to show on their card).",
+      "refunded": "{amount} was refunded to the client (it can take a few days to show on their card).",
       "stateFailed": "The client paid {what} online ({amount}), but Stripe couldn't refund it. Refund it from Payments.",
       "onDate": " on {date}",
       "ofAmount": " of {amount}",
