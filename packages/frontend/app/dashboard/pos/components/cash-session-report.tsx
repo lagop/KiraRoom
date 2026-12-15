@@ -4,6 +4,7 @@ import type { CashSessionBlindView, CashSessionFullView, CashSessionView } from 
 import { useTranslations } from "@/lib/use-translation";
 import { methodLabel } from "@/lib/payments-format";
 import { euros } from "@/lib/pos-cart";
+import { useSalonMoney } from "@/lib/salon-money";
 import { denominationLabel, discrepancyClass, discrepancyTone } from "@/lib/cash-session";
 
 interface CashSessionReportProps {
@@ -31,10 +32,11 @@ export function salonDateTime(iso: string | null | undefined, timeZone: string):
 /** "Falta 5,00 €", "Sobra 2,00 €", "Cuadra". */
 export function useDiscrepancyText() {
   const t = useTranslations();
+  const money = useSalonMoney();
   return (cents: number) => {
     const tone = discrepancyTone(cents);
     if (tone === "square") return t("pos.cash_session.square");
-    return t(tone === "short" ? "pos.cash_session.short" : "pos.cash_session.over", { amount: euros(Math.abs(cents)) });
+    return t(tone === "short" ? "pos.cash_session.short" : "pos.cash_session.over", { amount: euros(Math.abs(cents), money) });
   };
 }
 
@@ -100,6 +102,7 @@ export default function CashSessionReport({ session, onClose }: CashSessionRepor
 /** What both views print: a row, who opened and closed it, the count by coin, the movements, the notes. */
 function useReportParts(session: CashSessionView) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const tz = session.salon.timezone;
   const closed = session.status === "closed";
   const who = (p: { name: string | null } | null) => p?.name || t("pos.cash_session.someone");
@@ -126,7 +129,7 @@ function useReportParts(session: CashSessionView) {
             <span>
               {pieces} × {denominationLabel(Number(cents))}
             </span>
-            <span>{euros(Number(cents) * pieces)}</span>
+            <span>{euros(Number(cents) * pieces) /* coins: euro denominations (denominationLabel) */}</span>
           </div>
         ))}
     </div>
@@ -139,7 +142,7 @@ function useReportParts(session: CashSessionView) {
         <div key={m.id} className="text-xs">
           {row(
             `${salonDateTime(m.createdAt, tz).slice(-5)} ${m.type === "in" ? t("pos.cash_session.movement_in") : t("pos.cash_session.movement_out")}`,
-            `${m.type === "in" ? "+" : "−"}${euros(m.amountCents)}`,
+            `${m.type === "in" ? "+" : "−"}${euros(m.amountCents, money)}`,
           )}
           <div className="pl-2 break-words">
             {m.reason} · {who(m.createdBy ?? null)}
@@ -156,18 +159,18 @@ function useReportParts(session: CashSessionView) {
       {session.closingNotes && <div className="text-xs break-words">{session.closingNotes}</div>}
     </>
   );
-  return { t, closed, row, header, breakdown, movements, notes };
+  return { t, money, closed, row, header, breakdown, movements, notes };
 }
 
 /** Staff: the times, the float, what they counted and their own movements. No totals. */
 function BlindSlipBody({ session }: { session: CashSessionBlindView }) {
-  const { t, closed, row, header, breakdown, movements, notes } = useReportParts(session);
+  const { t, money, closed, row, header, breakdown, movements, notes } = useReportParts(session);
   return (
     <>
       {header}
       <div className="my-2 border-t border-dashed" />
-      {row(t("pos.cash_session.opening_float"), euros(session.openingFloatCents))}
-      {closed && session.countedCashCents !== null && row(t("pos.cash_session.counted"), euros(session.countedCashCents), true)}
+      {row(t("pos.cash_session.opening_float"), euros(session.openingFloatCents, money))}
+      {closed && session.countedCashCents !== null && row(t("pos.cash_session.counted"), euros(session.countedCashCents, money), true)}
       {breakdown}
       <div className="my-2 border-t border-dashed" />
       {movements(t("pos.cash_session.your_movements"))}
@@ -178,7 +181,7 @@ function BlindSlipBody({ session }: { session: CashSessionBlindView }) {
 
 /** The owner and managers: the figures, what the drawer should hold, the count and the difference. */
 function FullReportBody({ session }: { session: CashSessionFullView }) {
-  const { t, closed, row, header, breakdown, movements, notes } = useReportParts(session);
+  const { t, money, closed, row, header, breakdown, movements, notes } = useReportParts(session);
   const diffText = useDiscrepancyText();
   const f = session.figures;
   return (
@@ -190,30 +193,30 @@ function FullReportBody({ session }: { session: CashSessionFullView }) {
       {f.byMethod.length === 0 && <div className="text-xs">{t("pos.cash_session.no_payments")}</div>}
       {f.byMethod.map((m) => (
         <div key={m.method}>
-          {row(`${methodLabel(m.method)} (${m.count})`, euros(m.amountCents))}
-          {m.topUpCents > 0 && row(`  ${t("pos.cash_session.of_which_top_ups")}`, euros(m.topUpCents))}
-          {m.refundedCents > 0 && row(`  ${t("pos.cash_session.refunded")}`, `−${euros(m.refundedCents)}`)}
-          {m.walletWithdrawnCents > 0 && row(`  ${t("pos.cash_session.wallet_withdrawn")}`, `−${euros(m.walletWithdrawnCents)}`)}
+          {row(`${methodLabel(m.method)} (${m.count})`, euros(m.amountCents, money))}
+          {m.topUpCents > 0 && row(`  ${t("pos.cash_session.of_which_top_ups")}`, euros(m.topUpCents, money))}
+          {m.refundedCents > 0 && row(`  ${t("pos.cash_session.refunded")}`, `−${euros(m.refundedCents, money)}`)}
+          {m.walletWithdrawnCents > 0 && row(`  ${t("pos.cash_session.wallet_withdrawn")}`, `−${euros(m.walletWithdrawnCents, money)}`)}
         </div>
       ))}
 
       <div className="my-2 border-t border-dashed" />
       <div className="font-bold">{t("pos.cash_session.cash_drawer")}</div>
-      {row(t("pos.cash_session.opening_float"), euros(f.cash.openingFloatCents))}
-      {row(t("pos.cash_session.cash_sales"), `+${euros(f.cash.salesCents)}`)}
+      {row(t("pos.cash_session.opening_float"), euros(f.cash.openingFloatCents, money))}
+      {row(t("pos.cash_session.cash_sales"), `+${euros(f.cash.salesCents, money)}`)}
       {f.cash.changeGivenCents > 0 && (
-        <div className="text-xs">{row(`  ${t("pos.cash_session.change_given")}`, euros(f.cash.changeGivenCents))}</div>
+        <div className="text-xs">{row(`  ${t("pos.cash_session.change_given")}`, euros(f.cash.changeGivenCents, money))}</div>
       )}
-      {f.cash.walletTopUpsCents > 0 && row(t("pos.cash_session.wallet_top_ups_cash"), `+${euros(f.cash.walletTopUpsCents)}`)}
+      {f.cash.walletTopUpsCents > 0 && row(t("pos.cash_session.wallet_top_ups_cash"), `+${euros(f.cash.walletTopUpsCents, money)}`)}
       {f.cash.walletWithdrawalsCents > 0 &&
-        row(t("pos.cash_session.wallet_withdrawals_cash"), `−${euros(f.cash.walletWithdrawalsCents)}`)}
-      {f.cash.refundsCents > 0 && row(t("pos.cash_session.cash_refunds"), `−${euros(f.cash.refundsCents)}`)}
-      {f.cash.movementsInCents > 0 && row(t("pos.cash_session.movements_in"), `+${euros(f.cash.movementsInCents)}`)}
-      {f.cash.movementsOutCents > 0 && row(t("pos.cash_session.movements_out"), `−${euros(f.cash.movementsOutCents)}`)}
-      {row(t("pos.cash_session.expected"), euros(session.expectedCashCents ?? f.cash.expectedCents), true)}
+        row(t("pos.cash_session.wallet_withdrawals_cash"), `−${euros(f.cash.walletWithdrawalsCents, money)}`)}
+      {f.cash.refundsCents > 0 && row(t("pos.cash_session.cash_refunds"), `−${euros(f.cash.refundsCents, money)}`)}
+      {f.cash.movementsInCents > 0 && row(t("pos.cash_session.movements_in"), `+${euros(f.cash.movementsInCents, money)}`)}
+      {f.cash.movementsOutCents > 0 && row(t("pos.cash_session.movements_out"), `−${euros(f.cash.movementsOutCents, money)}`)}
+      {row(t("pos.cash_session.expected"), euros(session.expectedCashCents ?? f.cash.expectedCents, money), true)}
       {closed && session.countedCashCents !== null && (
         <>
-          {row(t("pos.cash_session.counted"), euros(session.countedCashCents), true)}
+          {row(t("pos.cash_session.counted"), euros(session.countedCashCents, money), true)}
           <div className={`mt-1 rounded border px-2 py-1 text-center font-bold ${discrepancyClass(session.discrepancyCents ?? 0)}`}>
             {t("pos.cash_session.difference")}: {diffText(session.discrepancyCents ?? 0)}
           </div>
@@ -223,18 +226,18 @@ function FullReportBody({ session }: { session: CashSessionFullView }) {
 
       <div className="my-2 border-t border-dashed" />
       {row(t("pos.cash_session.sales_count"), String(f.sales.count))}
-      {f.sales.discountCents > 0 && row(t("pos.cash_session.discounts"), `−${euros(f.sales.discountCents)}`)}
-      {f.sales.loyaltyDiscountCents > 0 && row(t("pos.cash_session.loyalty_discounts"), `−${euros(f.sales.loyaltyDiscountCents)}`)}
-      {row(t("pos.cash_session.gross"), euros(f.sales.grossCents), true)}
-      {row(t("pos.cash_session.net"), euros(f.sales.netCents))}
-      {row(t("pos.cash_session.tax"), euros(f.sales.taxCents))}
-      {f.refunds.count > 0 && row(`${t("pos.cash_session.refunds")} (${f.refunds.count})`, `−${euros(f.refunds.totalCents)}`)}
+      {f.sales.discountCents > 0 && row(t("pos.cash_session.discounts"), `−${euros(f.sales.discountCents, money)}`)}
+      {f.sales.loyaltyDiscountCents > 0 && row(t("pos.cash_session.loyalty_discounts"), `−${euros(f.sales.loyaltyDiscountCents, money)}`)}
+      {row(t("pos.cash_session.gross"), euros(f.sales.grossCents, money), true)}
+      {row(t("pos.cash_session.net"), euros(f.sales.netCents, money))}
+      {row(t("pos.cash_session.tax"), euros(f.sales.taxCents, money))}
+      {f.refunds.count > 0 && row(`${t("pos.cash_session.refunds")} (${f.refunds.count})`, `−${euros(f.refunds.totalCents, money)}`)}
       {f.walletTopUps.count > 0 &&
-        row(`${t("pos.cash_session.wallet_top_ups")} (${f.walletTopUps.count})`, euros(f.walletTopUps.totalCents))}
+        row(`${t("pos.cash_session.wallet_top_ups")} (${f.walletTopUps.count})`, euros(f.walletTopUps.totalCents, money))}
       {f.walletWithdrawals.count > 0 &&
         row(
           `${t("pos.cash_session.wallet_withdrawals")} (${f.walletWithdrawals.count})`,
-          `−${euros(f.walletWithdrawals.totalCents)}`,
+          `−${euros(f.walletWithdrawals.totalCents, money)}`,
         )}
 
       <div className="my-2 border-t border-dashed" />

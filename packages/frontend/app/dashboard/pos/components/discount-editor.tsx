@@ -12,6 +12,8 @@ import {
   type DiscountType,
 } from "@/lib/pos-discounts";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 
 interface DiscountEditorProps {
   /** The discount applied now, if any. */
@@ -33,6 +35,7 @@ interface DiscountEditorProps {
  */
 export default function DiscountEditor({ value, baseCents, scope, amountCents, onChange, disabled }: DiscountEditorProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<DiscountType>(value?.type ?? "percentage");
   const [amount, setAmount] = useState("");
@@ -57,7 +60,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
         {value ? (
           <>
             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700">
-              {t("pos.discount_editor.short")} {describeDiscount(value)} (−{formatEuros(amountCents)})
+              {t("pos.discount_editor.short")} {describeDiscount(value)} (−{formatEuros(amountCents, money)})
               {value.reason ? ` · ${value.reason}` : ""}
             </span>
             <button type="button" className="text-blue-600 hover:underline" onClick={() => setOpen(true)} disabled={disabled}>
@@ -90,7 +93,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
               onClick={() => setType(option)}
               className={`px-2 py-1 text-xs font-semibold ${type === option ? "bg-blue-600 text-white" : "bg-white text-gray-600"}`}
             >
-              {option === "percentage" ? "%" : "€"}
+              {option === "percentage" ? "%" : currencySymbol(money)}
             </button>
           ))}
         </div>
@@ -104,7 +107,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
           className="w-20 rounded border px-2 py-1"
         />
         <span className="text-xs text-gray-500">
-          {spec && !problem ? `−${formatEuros(discountCents(spec, baseCents))}` : ""}
+          {spec && !problem ? `−${formatEuros(discountCents(spec, baseCents), money)}` : ""}
         </span>
       </div>
       <input

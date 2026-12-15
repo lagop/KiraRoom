@@ -5,6 +5,8 @@ import { apiClient } from '@/lib/api'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { toast } from '@/components/ui/use-toast'
 import { useTranslations } from '@/lib/use-translation'
+import { useSalonMoney } from '@/lib/salon-money'
+import { formatMoney } from '@/lib/money-format'
 
 /**
  * The products the till sells and their stock (owner and managers). Prices
@@ -31,11 +33,10 @@ interface ProductCategory {
   description?: string
 }
 
-const euros = (value: number | string | null | undefined) =>
-  Number(value ?? 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
-
 export default function ProductsPage() {
   const t = useTranslations()
+  const money = useSalonMoney()
+  const euros = (value: number | string | null | undefined) => formatMoney(value, money)
   const errorText = (error: unknown) => (error instanceof Error ? error.message : t('pos.product_list.retry'))
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<ProductCategory[]>([])

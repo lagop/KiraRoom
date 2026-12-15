@@ -4,6 +4,7 @@ import { formatMoneyCents } from "@kira/shared";
 import { useState, useEffect } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 
 interface Appointment {
   id: string;
@@ -58,6 +59,7 @@ export default function AppointmentSelector({
   onClose,
 }: AppointmentSelectorProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -185,7 +187,7 @@ export default function AppointmentSelector({
   };
 
   // Cents from the API, shown as euros the Spanish way.
-  const formatCurrency = (amount: number) => formatMoneyCents(amount);
+  const formatCurrency = (amount: number) => formatMoneyCents(amount, money);
   const totalOf = (a: Appointment) => a.chargeTotal ?? a.totalAmount;
   const dueOf = (a: Appointment) => a.amountDue ?? totalOf(a);
 

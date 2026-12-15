@@ -33,6 +33,7 @@ import {
   type PublicSalonLocation,
 } from "@/lib/salon-seo";
 import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
+import { moneyFormatOf } from "@/lib/money-format";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
 import { HoneypotField } from "@/components/booking/honeypot-field";
@@ -448,10 +449,12 @@ export default function EmbedWidgetPage() {
   const cover = publicImageSrc(config.tenant.coverImageUrl);
   const takesBookings = config.acceptsBookings !== false;
   const salonPhone = config.tenant.phone?.trim() || null;
+  // How the salon writes money: its country's locale and its currency (Spain/EUR when absent).
+  const money = moneyFormatOf(config.tenant);
   const priceLabel = (s: { price: number; currency: string }) =>
     priceOnRequest(s.price)
       ? t("publicPages.widget.onRequest")
-      : formatPrice(Number(s.price), s.currency || config.tenant.currency);
+      : formatPrice(Number(s.price), s.currency || money.currency, money.locale);
   // The salon's main colour, when it set one (lib/embed-theme.ts).
   const theme = embedTheme(config.widget.theme?.primaryColor);
   // Absolute: the widget is framed on the salon's own site.
@@ -823,6 +826,7 @@ export default function EmbedWidgetPage() {
               choice={paymentPick && paymentPick.serviceId === serviceId ? paymentPick.value : null}
               onChange={(value) => setPaymentPick({ serviceId, value })}
               disabled={submitting || goingToPay}
+              money={money}
             />
             <div className="flex gap-2">
               <button
@@ -842,7 +846,7 @@ export default function EmbedWidgetPage() {
                   : submitting
                     ? t("publicPages.common.sending")
                     : dueNow
-                      ? BOOKING_PAYMENT_TEXT.payButton(euros(dueNow))
+                      ? BOOKING_PAYMENT_TEXT.payButton(euros(dueNow, money))
                       : t("publicPages.widget.confirm")}
               </button>
             </div>
