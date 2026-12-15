@@ -24,7 +24,7 @@ exports[`service forms, message by message CreateServiceDto: every field given t
   "La duración tiene que ser un número entero de minutos",
   "La señal no es un importe válido",
   "La señal no puede ser negativa",
-  "Las monedas disponibles son: EUR",
+  "Las monedas disponibles son: EUR, MXN",
   "allowPrepay must be a boolean value",
   "category must be one of: hair, nails, facial, massage, body, other",
   "depositRequired must be a boolean value",
@@ -76,7 +76,7 @@ exports[`service forms, message by message CreateServiceDto: field by field 1`] 
   [
     "currency",
     [
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     ],
   ],
   [
@@ -224,13 +224,13 @@ exports[`service forms, message by message CreateServiceDto: just outside each l
   [
     "a currency nothing handles",
     [
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     ],
   ],
   [
     "a currency in lower case",
     [
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     ],
   ],
   [
@@ -348,7 +348,7 @@ exports[`service forms, message by message UpdateServiceDto: every field given t
   "La duración tiene que ser un número entero de minutos",
   "La señal no es un importe válido",
   "La señal no puede ser negativa",
-  "Las monedas disponibles son: EUR",
+  "Las monedas disponibles son: EUR, MXN",
   "allowPrepay must be a boolean value",
   "category must be one of: hair, nails, facial, massage, body, other",
   "depositRequired must be a boolean value",
@@ -400,7 +400,7 @@ exports[`service forms, message by message UpdateServiceDto: field by field 1`] 
   [
     "currency",
     [
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     ],
   ],
   [
@@ -548,13 +548,13 @@ exports[`service forms, message by message UpdateServiceDto: just outside each l
   [
     "a currency nothing handles",
     [
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     ],
   ],
   [
     "a currency in lower case",
     [
-      "Las monedas disponibles son: EUR",
+      "Las monedas disponibles son: EUR, MXN",
     ],
   ],
   [
