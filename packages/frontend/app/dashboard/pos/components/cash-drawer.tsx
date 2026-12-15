@@ -8,6 +8,7 @@ import apiClient, {
   type CashSessionView,
 } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { methodLabel } from "@/lib/payments-format";
@@ -51,6 +52,7 @@ interface CashDrawerProps {
  */
 export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const diffText = useDiscrepancyText();
   const [state, setState] = useState<CashSessionCurrent | null>(null);
@@ -112,7 +114,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
     setBusy(true);
     try {
       await apiClient.openCashSession({ openingFloatCents: cents });
-      toast({ title: t("pos.cash_session.opened_toast"), description: t("pos.cash_session.opened_toast_desc", { amount: euros(cents) }) });
+      toast({ title: t("pos.cash_session.opened_toast"), description: t("pos.cash_session.opened_toast_desc", { amount: euros(cents, money) }) });
       setFloatText("");
       await load();
     } catch (e: any) {
@@ -132,7 +134,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
       await apiClient.addCashMovement(session.id, { type: movementType, amountCents: movementCents!, reason: movementReason.trim() });
       toast({
         title: t("pos.cash_session.movement_saved"),
-        description: `${movementType === "in" ? "+" : "−"}${euros(movementCents!)} · ${movementReason.trim()}`,
+        description: `${movementType === "in" ? "+" : "−"}${euros(movementCents!, money)} · ${movementReason.trim()}`,
       });
       setMovementOpen(false);
       setMovementAmount("");
@@ -172,7 +174,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
       toast({
         title: t("pos.cash_session.closed_toast"),
         description: closed.blind
-          ? t("pos.cash_session.closed_toast_blind", { amount: euros(closed.countedCashCents ?? countedCents) })
+          ? t("pos.cash_session.closed_toast_blind", { amount: euros(closed.countedCashCents ?? countedCents, money) })
           : `${t("pos.cash_session.difference")}: ${diffText(closed.discrepancyCents ?? 0)}`,
       });
       setReport(closed);
@@ -204,7 +206,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
             <p className="text-sm text-amber-900/80">{t("pos.cash_session.closed_hint")}</p>
             {state.lastClosed?.countedCashCents != null && (
               <p className="mt-1 text-xs text-amber-900/70">
-                {t("pos.cash_session.float_hint_last", { amount: euros(state.lastClosed.countedCashCents) })}
+                {t("pos.cash_session.float_hint_last", { amount: euros(state.lastClosed.countedCashCents, money) })}
               </p>
             )}
           </div>
@@ -249,12 +251,12 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
                 time: salonDateTime(session.openedAt, session.salon.timezone),
               })}
               {" · "}
-              {t("pos.cash_session.float")} {euros(session.openingFloatCents)}
+              {t("pos.cash_session.float")} {euros(session.openingFloatCents, money)}
               {expected !== null && (
                 <>
                   {" · "}
                   <strong>
-                    {t("pos.cash_session.expected_cash")} {euros(expected)}
+                    {t("pos.cash_session.expected_cash")} {euros(expected, money)}
                   </strong>
                 </>
               )}
@@ -390,18 +392,18 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
                             {methodLabel(m.method)}
                             {m.topUpCents > 0 && (
                               <div className="text-xs text-gray-500">
-                                {t("pos.cash_session.of_which_top_ups")}: {euros(m.topUpCents)}
+                                {t("pos.cash_session.of_which_top_ups")}: {euros(m.topUpCents, money)}
                               </div>
                             )}
                             {m.walletWithdrawnCents > 0 && (
                               <div className="text-xs text-gray-500">
-                                {t("pos.cash_session.wallet_withdrawn")}: −{euros(m.walletWithdrawnCents)}
+                                {t("pos.cash_session.wallet_withdrawn")}: −{euros(m.walletWithdrawnCents, money)}
                               </div>
                             )}
                           </td>
                           <td className="py-1 text-right">{m.count}</td>
-                          <td className="py-1 text-right">{euros(m.amountCents)}</td>
-                          <td className="py-1 text-right">{m.refundedCents ? `−${euros(m.refundedCents)}` : "—"}</td>
+                          <td className="py-1 text-right">{euros(m.amountCents, money)}</td>
+                          <td className="py-1 text-right">{m.refundedCents ? `−${euros(m.refundedCents, money)}` : "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -412,45 +414,45 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
                 <div className="mb-4 space-y-0.5 text-sm">
                   <div className="flex justify-between">
                     <span>{t("pos.cash_session.opening_float")}</span>
-                    <span>{euros(full.figures.cash.openingFloatCents)}</span>
+                    <span>{euros(full.figures.cash.openingFloatCents, money)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>{t("pos.cash_session.cash_sales")}</span>
-                    <span>+{euros(full.figures.cash.salesCents)}</span>
+                    <span>+{euros(full.figures.cash.salesCents, money)}</span>
                   </div>
                   {full.figures.cash.walletTopUpsCents > 0 && (
                     <div className="flex justify-between">
                       <span>{t("pos.cash_session.wallet_top_ups_cash")}</span>
-                      <span>+{euros(full.figures.cash.walletTopUpsCents)}</span>
+                      <span>+{euros(full.figures.cash.walletTopUpsCents, money)}</span>
                     </div>
                   )}
                   {full.figures.cash.walletWithdrawalsCents > 0 && (
                     <div className="flex justify-between">
                       <span>{t("pos.cash_session.wallet_withdrawals_cash")}</span>
-                      <span>−{euros(full.figures.cash.walletWithdrawalsCents)}</span>
+                      <span>−{euros(full.figures.cash.walletWithdrawalsCents, money)}</span>
                     </div>
                   )}
                   {full.figures.cash.refundsCents > 0 && (
                     <div className="flex justify-between">
                       <span>{t("pos.cash_session.cash_refunds")}</span>
-                      <span>−{euros(full.figures.cash.refundsCents)}</span>
+                      <span>−{euros(full.figures.cash.refundsCents, money)}</span>
                     </div>
                   )}
                   {full.figures.cash.movementsInCents > 0 && (
                     <div className="flex justify-between">
                       <span>{t("pos.cash_session.movements_in")}</span>
-                      <span>+{euros(full.figures.cash.movementsInCents)}</span>
+                      <span>+{euros(full.figures.cash.movementsInCents, money)}</span>
                     </div>
                   )}
                   {full.figures.cash.movementsOutCents > 0 && (
                     <div className="flex justify-between">
                       <span>{t("pos.cash_session.movements_out")}</span>
-                      <span>−{euros(full.figures.cash.movementsOutCents)}</span>
+                      <span>−{euros(full.figures.cash.movementsOutCents, money)}</span>
                     </div>
                   )}
                   <div className="flex justify-between border-t pt-1 font-semibold">
                     <span>{t("pos.cash_session.expected")}</span>
-                    <span>{euros(expected)}</span>
+                    <span>{euros(expected, money)}</span>
                   </div>
                 </div>
               </>
@@ -485,7 +487,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
                   </label>
                 ))}
                 <div className="col-span-full mt-1 text-sm font-semibold">
-                  {countTotal === null ? t("pos.cash_session.err_counted") : t("pos.cash_session.count_total", { amount: euros(countTotal) })}
+                  {countTotal === null ? t("pos.cash_session.err_counted") : t("pos.cash_session.count_total", { amount: euros(countTotal, money) })}
                 </div>
               </div>
             )}
@@ -539,16 +541,16 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
 
       <ConfirmDialog
         open={confirmClose && countedCents !== null}
-        title={t("pos.cash_session.confirm_title", { amount: euros(countedCents ?? 0) })}
+        title={t("pos.cash_session.confirm_title", { amount: euros(countedCents ?? 0, money) })}
         description={
           <div className="space-y-2">
             {expected === null || diff === null ? (
               <p>{t("pos.cash_session.confirm_desc_blind")}</p>
             ) : diff === 0 ? (
-              <p>{t("pos.cash_session.confirm_desc_square", { expected: euros(expected) })}</p>
+              <p>{t("pos.cash_session.confirm_desc_square", { expected: euros(expected, money) })}</p>
             ) : (
               <p className={`rounded border px-2 py-1 ${discrepancyClass(diff)}`}>
-                {t("pos.cash_session.confirm_desc_diff", { expected: euros(expected), diff: diffText(diff) })}
+                {t("pos.cash_session.confirm_desc_diff", { expected: euros(expected, money), diff: diffText(diff) })}
               </p>
             )}
             <p>{t("pos.cash_session.confirm_desc_after")}</p>
@@ -571,6 +573,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
 /** Past sessions, newest first, with their differences (owner and managers). */
 function CashHistory({ onClose, onView }: { onClose: () => void; onView: (s: CashSessionView) => void }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const diffText = useDiscrepancyText();
   const [from, setFrom] = useState("");
@@ -659,9 +662,9 @@ function CashHistory({ onClose, onView }: { onClose: () => void; onView: (s: Cas
                           </>
                         )}
                       </td>
-                      <td className="py-1 pr-2 text-right">{euros(s.openingFloatCents)}</td>
-                      <td className="py-1 pr-2 text-right">{s.expectedCashCents != null ? euros(s.expectedCashCents) : "—"}</td>
-                      <td className="py-1 pr-2 text-right">{s.countedCashCents != null ? euros(s.countedCashCents) : "—"}</td>
+                      <td className="py-1 pr-2 text-right">{euros(s.openingFloatCents, money)}</td>
+                      <td className="py-1 pr-2 text-right">{s.expectedCashCents != null ? euros(s.expectedCashCents, money) : "—"}</td>
+                      <td className="py-1 pr-2 text-right">{s.countedCashCents != null ? euros(s.countedCashCents, money) : "—"}</td>
                       <td className="py-1 pr-2 text-right">
                         {s.discrepancyCents != null ? (
                           <span className={`rounded border px-2 py-0.5 text-xs font-semibold ${discrepancyClass(s.discrepancyCents)}`}>

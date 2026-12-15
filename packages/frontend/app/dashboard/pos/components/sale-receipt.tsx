@@ -6,6 +6,7 @@ import apiClient, { type PosReceipt } from "@/lib/api";
 import { methodLabel } from "@/lib/payments-format";
 import { euros } from "@/lib/pos-cart";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 
 interface SaleReceiptProps {
   saleId: string;
@@ -25,6 +26,7 @@ interface SaleReceiptProps {
  */
 export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: SaleReceiptProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [receipt, setReceipt] = useState<PosReceipt | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [qrSvg, setQrSvg] = useState("");
@@ -134,9 +136,9 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                       {l.description}
                     </span>
                     {/* Before the loyalty reward: it is taken off once, below, as "Descuento por puntos". */}
-                    <span className="whitespace-nowrap">{euros(l.totalCents + (l.loyaltyDiscountCents ?? 0))}</span>
+                    <span className="whitespace-nowrap">{euros(l.totalCents + (l.loyaltyDiscountCents ?? 0), money)}</span>
                   </div>
-                  {l.discountCents > 0 && <div className="text-xs">  Descuento −{euros(l.discountCents)}</div>}
+                  {l.discountCents > 0 && <div className="text-xs">  Descuento −{euros(l.discountCents, money)}</div>}
                   {l.kind === "gift_card" && <div className="text-xs">  Sin IVA (tarjeta regalo)</div>}
                 </div>
               ))}
@@ -144,25 +146,25 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
               {receipt.promotion && receipt.promotion.discountCents > 0 && (
                 <div className="flex justify-between">
                   <span>Descuento promoción {receipt.promotion.code}</span>
-                  <span>−{euros(receipt.promotion.discountCents)}</span>
+                  <span>−{euros(receipt.promotion.discountCents, money)}</span>
                 </div>
               )}
               {receipt.loyaltyDiscountCents > 0 && (
                 <div className="flex justify-between">
                   <span>Descuento por puntos</span>
-                  <span>−{euros(receipt.loyaltyDiscountCents)}</span>
+                  <span>−{euros(receipt.loyaltyDiscountCents, money)}</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold">
                 <span>TOTAL</span>
-                <span>{euros(receipt.totalCents)}</span>
+                <span>{euros(receipt.totalCents, money)}</span>
               </div>
               {receipt.taxBreakdown.map((b) => (
                 <div key={b.rate} className="flex justify-between text-xs">
                   <span>
-                    {receipt.taxLabel} {b.rate} % sobre {euros(b.baseCents)}
+                    {receipt.taxLabel} {b.rate} % sobre {euros(b.baseCents, money)}
                   </span>
-                  <span>{euros(b.taxCents)}</span>
+                  <span>{euros(b.taxCents, money)}</span>
                 </div>
               ))}
               <div className="text-xs">{receipt.taxNote}</div>
@@ -170,18 +172,18 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
               {receipt.payments.map((p, i) => (
                 <div key={i} className="flex justify-between">
                   <span>{methodLabel(p.method)}</span>
-                  <span>{euros(p.amount)}</span>
+                  <span>{euros(p.amount, money)}</span>
                 </div>
               ))}
               {receipt.changeCents > 0 && (
                 <>
                   <div className="flex justify-between">
                     <span>Entregado</span>
-                    <span>{euros(receipt.tenderedCents)}</span>
+                    <span>{euros(receipt.tenderedCents, money)}</span>
                   </div>
                   <div className="flex justify-between font-bold">
                     <span>Cambio</span>
-                    <span>{euros(receipt.changeCents)}</span>
+                    <span>{euros(receipt.changeCents, money)}</span>
                   </div>
                 </>
               )}
@@ -190,7 +192,7 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                   <div className="my-2 border-t border-dashed" />
                   {receipt.giftCards.map((g) => (
                     <div key={g.code}>
-                      Tarjeta regalo {g.code}: {euros(g.amountCents)}
+                      Tarjeta regalo {g.code}: {euros(g.amountCents, money)}
                     </div>
                   ))}
                 </>

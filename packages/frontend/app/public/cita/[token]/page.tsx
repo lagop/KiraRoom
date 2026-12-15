@@ -159,6 +159,8 @@ export default function CancelAppointmentPage() {
   }
 
   const when = t("publicPages.appointment.when", { date: formatBookingDate(info.date), time: info.time });
+  // TODO(money): public payload has no currency (GET /public/appointments/:token sends no
+  // country or currency), so the amount stays in the default format (Spain, EUR).
   const amount = info.payment.amountCents ? euros(info.payment.amountCents) : "";
   const what =
     info.payment.kind === "full" ? t("publicPages.appointment.whatFull") : t("publicPages.appointment.whatDeposit");

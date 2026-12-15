@@ -87,6 +87,7 @@ import {
   paymentToSend,
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
+import { moneyFormatOf } from "@/lib/money-format";
 import { ChatWidget } from "@/src/components/virtual-receptionist";
 
 interface BookingData {
@@ -250,6 +251,8 @@ export default function SalonBookingPage({
   const [loading, setLoading] = useState(false);
   const [initial] = useState(() => fromPublicPage(initialData));
   const salonData: SalonData = initial.salon;
+  // How the salon writes money: its country's locale and its currency (Spain/EUR when absent).
+  const money = moneyFormatOf({ country: initialData.address?.country, currency: initialData.currency });
   const professionals = initial.professionals;
   // The team as the salon shows it on the web: "no mostrar" ones are still
   // bookable (as "Profesional") but not listed.
@@ -1113,7 +1116,7 @@ export default function SalonBookingPage({
                       {service.name} -{" "}
                       {priceOnRequest(service.price)
                         ? t("sites.priceOnRequest")
-                        : formatPrice(service.price, salonData.currency)}{" "}
+                        : formatPrice(service.price, money.currency, money.locale)}{" "}
                       {t("publicPages.salonSite.minutesInBrackets", { n: service.duration })}
                     </option>
                   ))}
@@ -1350,6 +1353,7 @@ export default function SalonBookingPage({
                 choice={paymentChoiceValue}
                 onChange={(value) => setPaymentPick({ serviceId: bookingData.serviceId, value })}
                 disabled={loading || goingToPay}
+                money={money}
               />
 
               {/* Submit Button */}
@@ -1367,7 +1371,7 @@ export default function SalonBookingPage({
                   ) : (
                     <>
                       <span>
-                        {dueNow ? BOOKING_PAYMENT_TEXT.payButton(euros(dueNow)) : t("bookingPublic.confirm_booking")}
+                        {dueNow ? BOOKING_PAYMENT_TEXT.payButton(euros(dueNow, money)) : t("bookingPublic.confirm_booking")}
                       </span>
                       <ChevronRight className="w-4 h-4" />
                     </>
@@ -1441,7 +1445,7 @@ export default function SalonBookingPage({
                       <span className="whitespace-nowrap text-sm">
                         {priceOnRequest(service.price)
                           ? t("sites.priceOnRequest")
-                          : formatPrice(service.price, salonData.currency)}
+                          : formatPrice(service.price, money.currency, money.locale)}
                         <span className="text-gray-500"> · {service.duration} min</span>
                       </span>
                     </li>
