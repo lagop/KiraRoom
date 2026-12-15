@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { parseEurosInput, type GiftCardSale } from "@/lib/pos-cart";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol, formatMoneyShort } from "@/lib/money-format";
 
 interface GiftCardSaleDialogProps {
   onAdd: (card: Omit<GiftCardSale, "key">) => void;
@@ -19,6 +21,7 @@ const MAX_CENTS = 1_000_000;
  */
 export default function GiftCardSaleDialog({ onAdd, onClose }: GiftCardSaleDialogProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [amount, setAmount] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -30,7 +33,7 @@ export default function GiftCardSaleDialog({ onAdd, onClose }: GiftCardSaleDialo
       : cents === null
         ? t("pos.gift_card_sale.amount_invalid")
         : cents < MIN_CENTS || cents > MAX_CENTS
-          ? t("pos.gift_card_sale.amount_range")
+          ? t("pos.gift_card_sale.amount_range", { min: formatMoneyShort(MIN_CENTS / 100, money), max: formatMoneyShort(MAX_CENTS / 100, money) })
           : null;
   const emailProblem = email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? t("pos.gift_card_sale.email_invalid") : null;
   const ready = cents !== null && !amountProblem && !emailProblem;
@@ -55,7 +58,7 @@ export default function GiftCardSaleDialog({ onAdd, onClose }: GiftCardSaleDialo
         <div className="space-y-3">
           <div>
             <label htmlFor="gc-amount" className="mb-1 block text-sm font-medium">
-              {t("pos.gift_card_sale.amount_label")}
+              {t("pos.gift_card_sale.amount_label", { currency: currencySymbol(money) })}
             </label>
             <input id="gc-amount" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full rounded border px-3 py-2" />
             {amountProblem && <p className="mt-1 text-xs text-red-700">{amountProblem}</p>}

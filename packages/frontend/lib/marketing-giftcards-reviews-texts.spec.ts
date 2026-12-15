@@ -162,9 +162,25 @@ const EXCEPTIONS: Record<string, { parts: string[]; before: string; params: Reco
     params: { count: 4 },
   },
 };
+// The money slots a sentence gained when its fixed "€" became the salon's
+// currency (money lot), filled as a Spanish salon sees them: the text is the
+// one the screen showed before.
+const SPAIN_MONEY: Record<string, Record<string, string>> = {
+  "giftCards.min_amount": {
+    amount: "1 €"
+  },
+  "giftCards.amount_label": {
+    currency: "€"
+  },
+  "giftCards.apply_amount_label": {
+    currency: "€"
+  }
+};
+const inSpain = (k: string, s: string) =>
+  Object.entries(SPAIN_MONEY[k] ?? {}).reduce((t, [n, v]) => t.split(`{${n}}`).join(v), s);
 check(
   "every moved Spanish sentence is a text the screens showed before",
-  moved.filter((k) => !goldenTexts.has(norm(esAll[k])) && !EXCEPTIONS[k]),
+  moved.filter((k) => !goldenTexts.has(norm(inSpain(k, esAll[k]))) && !EXCEPTIONS[k]),
   [],
 );
 const goldenRaw = new Set((golden as Array<{ text: string }>).map((g) => g.text));

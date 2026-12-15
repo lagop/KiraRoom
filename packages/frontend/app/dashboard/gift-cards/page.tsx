@@ -20,6 +20,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichText, bold } from "@/components/rich-text";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol, formatMoneyShort } from "@/lib/money-format";
 import {
   giftCardMovementLabels,
   giftCardStatusLabels,
@@ -129,7 +130,7 @@ export default function GiftCardsPage() {
     if (Number.isNaN(euros) || euros < 1) {
       toast({
         title: t("giftCards.invalid_amount"),
-        description: t("giftCards.min_amount"),
+        description: t("giftCards.min_amount", { amount: formatMoneyShort(1, money) }),
         variant: "destructive",
       });
       return;
@@ -408,7 +409,7 @@ export default function GiftCardsPage() {
         {showCreate && (
           <Modal title={t("giftCards.new_card")} onClose={() => setShowCreate(false)}>
             <form onSubmit={handleCreate} className="space-y-3">
-              <Field label={t("giftCards.amount_label")} name="initialAmount" type="number" min="1" max="10000" step="0.01" required />
+              <Field label={t("giftCards.amount_label", { currency: currencySymbol(money) })} name="initialAmount" type="number" min="1" max="10000" step="0.01" required />
               <Field label={t("giftCards.recipient_name_label")} name="recipientName" maxLength={120} />
               <Field
                 label={t("giftCards.recipient_email_label")}
@@ -500,7 +501,7 @@ export default function GiftCardsPage() {
                 </p>
               )}
               <Field
-                label={t("giftCards.apply_amount_label")}
+                label={t("giftCards.apply_amount_label", { currency: currencySymbol(money) })}
                 name="amount"
                 type="number"
                 min="0.01"

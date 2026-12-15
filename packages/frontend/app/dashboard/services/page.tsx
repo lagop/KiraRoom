@@ -13,11 +13,13 @@ import { Plus, Pencil, Trash2, Search, Filter } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol, formatMoneyShort } from "@/lib/money-format";
 import { HelpHint } from "@/components/help/help-hint";
 import { formatEuros } from "../appointments/components/appointment-drawer.utils";
 import {
   EMPTY_SERVICE_FORM,
   SERVICE_FORM_LIMITS,
+  MIN_ONLINE_CHARGE_EUROS,
   formToPayload,
   serviceToForm,
   type ServiceCategoryValue,
@@ -190,7 +192,12 @@ function ServicesPageContent() {
     e.preventDefault();
     const checked = formToPayload(formData);
     if (!checked.ok) {
-      setFormError(t(`services.${checked.error}`));
+      setFormError(
+        t(`services.${checked.error}`, {
+          max: formatMoneyShort(SERVICE_FORM_LIMITS.priceMax, money),
+          amount: formatMoneyShort(MIN_ONLINE_CHARGE_EUROS, money),
+        }),
+      );
       return;
     }
     setIsSubmitting(true);
@@ -502,7 +509,7 @@ function ServicesPageContent() {
 
                   <div>
                     <label htmlFor="service-price" className="block text-sm font-medium text-gray-700 mb-1">
-                      {t("services.price_euros")} *
+                      {t("services.price_euros", { currency: currencySymbol(money) })} *
                     </label>
                     <input
                       id="service-price"
@@ -674,7 +681,7 @@ function ServicesPageContent() {
                           {formData.paymentKind !== "none" && (
                             <div>
                               <label htmlFor="service-pay-value" className="block text-sm font-medium text-gray-700 mb-1">
-                                {formData.paymentKind === "fixed" ? t("services.pay_value_fixed") : t("services.pay_value_percent")}
+                                {formData.paymentKind === "fixed" ? t("services.pay_value_fixed", { currency: currencySymbol(money) }) : t("services.pay_value_percent")}
                               </label>
                               <input
                                 id="service-pay-value"

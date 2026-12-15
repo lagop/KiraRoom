@@ -243,7 +243,7 @@ function ImportPageContent() {
           <h2 className="font-semibold flex items-center gap-2">
             <FileText className="w-4 h-4 text-purple-600" /> {t("clients.import.stepPrepare")}
           </h2>
-          <p className="text-sm text-gray-500">{t("clients.import.columnsLabel", { columns: t(COPY[kind].columnsKey) })}</p>
+          <p className="text-sm text-gray-500">{t("clients.import.columnsLabel", { columns: t(COPY[kind].columnsKey, { example: formatMoney(25.5, money) }) })}</p>
           <p className="text-sm text-gray-500">{t(COPY[kind].exportHintKey)}</p>
           {kind === "appointments" && (
             <label className="flex items-start gap-2 text-sm text-gray-700">

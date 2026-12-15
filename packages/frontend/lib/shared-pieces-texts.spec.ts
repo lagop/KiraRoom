@@ -248,9 +248,19 @@ const asItRead = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+// The money slots a sentence gained when its fixed "€" became the salon's
+// currency (money lot), filled as a Spanish salon sees them: the text is the
+// one the screen showed before.
+const SPAIN_MONEY: Record<string, Record<string, string>> = {
+  "refundDialog.amountLabel": {
+    currency: "€"
+  }
+};
+const inSpain = (k: string, s: string) =>
+  Object.entries(SPAIN_MONEY[k] ?? {}).reduce((t, [n, v]) => t.split(`{${n}}`).join(v), s);
 check(
   "every moved sentence is word for word a text of the screens",
-  moved.filter((k) => !JOINED[k] && !goldenWords.has(words(esAll[k]))).map((k) => `${k}: ${esAll[k]}`),
+  moved.filter((k) => !JOINED[k] && !goldenWords.has(words(inSpain(k, esAll[k])))).map((k) => `${k}: ${esAll[k]}`),
   [],
 );
 check(

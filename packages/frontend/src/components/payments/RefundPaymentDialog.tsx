@@ -14,6 +14,8 @@ import {
   type RefundableSaleLine,
 } from "@/lib/payments-format";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import { RichText, bold } from "@/components/rich-text";
 
 type RefundablePayment = Pick<Payment, "id" | "amount" | "status" | "method" | "refundedAmount" | "client"> &
@@ -52,6 +54,7 @@ export interface RefundPaymentDialogProps {
  */
 export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaymentDialogProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const router = useRouter();
   const { toast } = useToast();
   const [amount, setAmount] = React.useState("");
@@ -222,7 +225,7 @@ export function RefundPaymentDialog({ payment, onClose, onRefunded }: RefundPaym
                 </fieldset>
               )}
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-gray-700">{t("refundDialog.amountLabel")}</span>
+                <span className="mb-1 block text-xs font-medium text-gray-700">{t("refundDialog.amountLabel", { currency: currencySymbol(money) })}</span>
                 <input
                   type="text"
                   inputMode="decimal"
