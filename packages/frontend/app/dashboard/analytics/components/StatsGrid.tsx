@@ -4,6 +4,7 @@ import { Calendar, DollarSign, ShoppingBag, TrendingUp, Users, Wallet, type Luci
 import { formatCents, formatPercentChange } from "@/lib/analytics-format";
 import type { DashboardStats, TillSales, Translate } from "../analytics-types";
 import { InfoHint } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 type ChangeType = "positive" | "negative" | "neutral";
 
@@ -19,6 +20,7 @@ function changeLine(t: Translate, change: number | null | undefined): { change: 
 
 /** Ingresos, citas, nuevas clientas and valor medio, against the previous period. */
 export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats }) {
+  const money = useSalonMoney();
   // "X de Y citas cobradas": the appointments behind Ingresos and the
   // average, so unpaid visits are visible (older API answers lack it).
   const paidLine =
@@ -30,7 +32,7 @@ export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats })
       <StatCard
         t={t}
         title={t("analytics.appointment_revenue")}
-        value={formatCents(stats.totalRevenue)}
+        value={formatCents(stats.totalRevenue, money)}
         hint={t("analytics.revenue_hint")}
         detail={paidLine}
         icon={DollarSign}
@@ -55,7 +57,7 @@ export function StatsGrid({ t, stats }: { t: Translate; stats: DashboardStats })
       <StatCard
         t={t}
         title={t("analytics.avg_order_value")}
-        value={formatCents(stats.avgOrderValue)}
+        value={formatCents(stats.avgOrderValue, money)}
         hint={t("analytics.avg_ticket_hint")}
         detail={paidLine}
         icon={TrendingUp}
@@ -82,18 +84,19 @@ export function TillSalesRow({
   tillSales: TillSales;
   byLocation: boolean;
 }) {
+  const money = useSalonMoney();
   const parts = [
-    `${t("analytics.till_services")}: ${formatCents(tillSales.servicesCents)}`,
-    ...(byLocation ? [] : [`${t("analytics.till_products")}: ${formatCents(tillSales.productsCents)}`]),
+    `${t("analytics.till_services")}: ${formatCents(tillSales.servicesCents, money)}`,
+    ...(byLocation ? [] : [`${t("analytics.till_products")}: ${formatCents(tillSales.productsCents, money)}`]),
   ];
   const refunds =
-    tillSales.refundedCents > 0 ? t("analytics.till_refunded", { amount: formatCents(tillSales.refundedCents) }) : null;
+    tillSales.refundedCents > 0 ? t("analytics.till_refunded", { amount: formatCents(tillSales.refundedCents, money) }) : null;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <StatCard
         t={t}
         title={t("analytics.till_sales")}
-        value={formatCents(tillSales.totalCents)}
+        value={formatCents(tillSales.totalCents, money)}
         hint={byLocation ? t("analytics.till_sales_location_hint") : t("analytics.till_sales_hint")}
         detail={[parts.join(" · "), t("analytics.till_sales_count", { sales: tillSales.sales })].join(" · ")}
         icon={ShoppingBag}
@@ -103,11 +106,11 @@ export function TillSalesRow({
       <StatCard
         t={t}
         title={t("analytics.revenue_with_till")}
-        value={formatCents(stats.totalRevenueWithTill)}
+        value={formatCents(stats.totalRevenueWithTill, money)}
         hint={t("analytics.revenue_with_till_hint")}
         detail={t("analytics.revenue_with_till_detail", {
-          appointments: formatCents(stats.totalRevenue),
-          till: formatCents(tillSales.totalCents),
+          appointments: formatCents(stats.totalRevenue, money),
+          till: formatCents(tillSales.totalCents, money),
         })}
         icon={Wallet}
         change=""

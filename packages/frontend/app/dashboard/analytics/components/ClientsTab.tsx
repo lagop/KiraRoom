@@ -5,6 +5,7 @@ import { Calendar, Star, TrendingUp, Users, type LucideIcon } from "lucide-react
 import { formatRate } from "@/lib/analytics-format";
 import type { ClientInsights, Translate } from "../analytics-types";
 import { ChartCard, EmptyState, InfoHint, InlineError, LoadingBlock } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /** Clientas (Pro): new, served and recurring clients over the page's period. */
 export function ClientsTab({
@@ -20,6 +21,7 @@ export function ClientsTab({
   error: string | null;
   onRetry: () => void;
 }) {
+  const money = useSalonMoney();
   return (
     <ChartCard
       title={t("analytics.client_insights")}
@@ -73,7 +75,7 @@ export function ClientsTab({
             tone="bg-purple-50"
             icon={TrendingUp}
             iconTone="text-purple-600"
-            value={formatRate(insights.retentionRate)}
+            value={formatRate(insights.retentionRate, money)}
             label={t("analytics.retention_rate")}
             footnote={t("analytics.retention_hint")}
           />

@@ -5,6 +5,7 @@ import { formatCents, formatRate } from "@/lib/analytics-format";
 import type { ProfessionalPerformance, ProfessionalRange, Translate } from "../analytics-types";
 import { ProfessionalRangeSelector } from "./PeriodSelector";
 import { Bar, ChartCard, EmptyState, InlineError, LoadingBlock } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 const fullName = (p: ProfessionalPerformance) => `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.name;
 
@@ -34,6 +35,7 @@ export function ProfessionalsTab({
   onRangeChange: (range: ProfessionalRange) => void;
   onRetry: () => void;
 }) {
+  const money = useSalonMoney();
   const title = t("analytics.professional_performance");
   const list = rows ?? [];
   const top = list.slice(0, 5);
@@ -57,7 +59,7 @@ export function ProfessionalsTab({
           <div
             className="space-y-4"
             role="img"
-            aria-label={`${title}, ${t("analytics.charged_vat")}: ${describeSeries(top, fullName, (p) => formatCents(p.revenueCents))}`}
+            aria-label={`${title}, ${t("analytics.charged_vat")}: ${describeSeries(top, fullName, (p) => formatCents(p.revenueCents, money))}`}
           >
             {top.map((professional) => (
               // Phones: name and amount on one line, the bar under them.
@@ -67,7 +69,7 @@ export function ProfessionalsTab({
                     {fullName(professional)}
                   </span>
                   <span className="whitespace-nowrap text-sm font-medium text-gray-900 sm:order-last sm:w-24 sm:flex-shrink-0 sm:text-right">
-                    {formatCents(professional.revenueCents)}
+                    {formatCents(professional.revenueCents, money)}
                   </span>
                 </div>
                 <div className="mt-1 sm:mt-0 sm:mx-4 sm:flex-1">
@@ -106,6 +108,7 @@ function ProfessionalCard({
   professional: ProfessionalPerformance;
   rank: number;
 }) {
+  const money = useSalonMoney();
   const name = fullName(professional);
   return (
     <li className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
@@ -140,21 +143,21 @@ function ProfessionalCard({
         </div>
         <div className="bg-green-50 rounded-lg p-3 text-center flex flex-col-reverse">
           <dt className="text-xs text-green-700">{t("analytics.charged_vat")}</dt>
-          <dd className="text-2xl font-bold text-green-600 break-words">{formatCents(professional.revenueCents)}</dd>
+          <dd className="text-2xl font-bold text-green-600 break-words">{formatCents(professional.revenueCents, money)}</dd>
         </div>
         {professional.tillServicesCents > 0 && (
           <div className="col-span-2 flex items-baseline justify-between gap-2 text-xs text-gray-600">
             <dt>{t("analytics.till_services_professional")}</dt>
-            <dd className="font-medium text-gray-900 whitespace-nowrap">{formatCents(professional.tillServicesCents)}</dd>
+            <dd className="font-medium text-gray-900 whitespace-nowrap">{formatCents(professional.tillServicesCents, money)}</dd>
           </div>
         )}
         <div className="col-span-2 flex items-baseline justify-between gap-2 text-xs text-gray-600">
           <dt>{t("analytics.cancellation_rate")}</dt>
-          <dd className="font-medium text-gray-900">{formatRate(professional.cancellationRate)}</dd>
+          <dd className="font-medium text-gray-900">{formatRate(professional.cancellationRate, money)}</dd>
         </div>
         <div className="col-span-2 flex items-baseline justify-between gap-2 text-xs text-gray-600">
           <dt>{t("analytics.no_show_rate")}</dt>
-          <dd className="font-medium text-gray-900">{formatRate(professional.noShowRate)}</dd>
+          <dd className="font-medium text-gray-900">{formatRate(professional.noShowRate, money)}</dd>
         </div>
       </dl>
       <p className="mt-2 text-xs text-gray-400">

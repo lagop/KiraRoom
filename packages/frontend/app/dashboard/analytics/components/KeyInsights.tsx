@@ -6,6 +6,7 @@ import { statusTotal } from "@/lib/analytics-charts";
 import { formatDay, formatPercentChange, formatPeriod, formatRate, weekOverWeekChange } from "@/lib/analytics-format";
 import type { AppointmentRates, Occupancy, StatusCount, Translate } from "../analytics-types";
 import { ChartCard, InfoHint } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The period's closing rates as the API measures them (closed appointments
@@ -27,6 +28,7 @@ export function KeyInsights({
   occupancy?: Occupancy;
   period?: { start: string; end: string };
 }) {
+  const money = useSalonMoney();
   const weekTrend = weekOverWeekChange(statusTotal(last7), statusTotal(last14));
   const ratesSub = t("analytics.rates_sub", { closed: rates?.closed ?? 0 });
   // A period that runs to today: the rates stop at yesterday, so say which day.
@@ -54,21 +56,21 @@ export function KeyInsights({
           valueTone="text-green-600"
           label={t("analytics.completion_rate")}
           sub={ratesSub}
-          value={formatRate(rates?.completionRate)}
+          value={formatRate(rates?.completionRate, money)}
         />
         <Insight
           tone="bg-red-50"
           valueTone="text-red-600"
           label={t("analytics.cancellation_rate")}
           sub={ratesSub}
-          value={formatRate(rates?.cancellationRate)}
+          value={formatRate(rates?.cancellationRate, money)}
         />
         <Insight
           tone="bg-gray-50"
           valueTone="text-gray-600"
           label={t("analytics.no_show_rate")}
           sub={ratesSub}
-          value={formatRate(rates?.noShowRate)}
+          value={formatRate(rates?.noShowRate, money)}
         />
         <Insight
           tone="bg-indigo-50"
@@ -105,7 +107,7 @@ export function KeyInsights({
             </>
           }
           sub={occupancy && occupancy.rate === null ? t("analytics.occupancy_no_schedule") : formatPeriod(period)}
-          value={formatRate(occupancy?.rate)}
+          value={formatRate(occupancy?.rate, money)}
         />
       </dl>
     </ChartCard>
