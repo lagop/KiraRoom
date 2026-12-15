@@ -1,7 +1,8 @@
 // components/calendar/AgendaView.tsx
 import React, { useCallback, useMemo } from "react";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { dateFnsLocaleOf, weekdayDayMonthPattern } from "@/lib/date-fns-locale";
 import { Clock, User } from "lucide-react";
 import { Appointment, Professional } from "./types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -52,6 +53,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   t,
 }) => {
   const timeZone = useSalonTimeZone();
+  const locale = dateFnsLocaleOf(useSalonDateLocale());
   // The picked day on the salon's calendar, and each block's day on it.
   const day = pickedDay(date);
   const onDay = useCallback(
@@ -89,7 +91,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   }, [appointments, onDay, professionals]);
 
   const dayIsToday = day === salonClock(Date.now(), timeZone).day;
-  const dayLabel = format(date, "EEEE d 'de' MMMM", { locale: es });
+  const dayLabel = format(date, weekdayDayMonthPattern(locale), { locale });
 
   const totalForDay = useMemo(
     () =>

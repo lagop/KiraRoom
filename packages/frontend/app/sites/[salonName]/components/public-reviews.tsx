@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { publicReviewRules } from "@/lib/reviews";
 import type { PublicReviews } from "@/lib/public-site-server";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -21,9 +22,12 @@ export default function PublicReviewsSection({
   tenantId,
   initial,
   t,
+  dateLocale = DEFAULT_LOCALE,
 }: {
   tenantId: string;
   initial?: PublicReviews;
+  /** How the salon writes dates (dateLocaleOf, lib/date-format.ts). */
+  dateLocale?: string;
   t: (key: string, params?: Record<string, unknown>) => string;
 }) {
   const [data, setData] = useState<PublicReviews | null>(initial ?? null);
@@ -67,7 +71,7 @@ export default function PublicReviewsSection({
                 </div>
                 <span className="text-sm font-medium text-gray-900">{r.author}</span>
                 <span className="text-xs text-gray-500">
-                  {new Date(r.date).toLocaleDateString("es-ES", { month: "long", year: "numeric" })}
+                  {new Date(r.date).toLocaleDateString(dateLocale, { month: "long", year: "numeric" })}
                 </span>
               </div>
               {r.comment && <p className="text-sm text-gray-700 mt-1 break-words">{r.comment}</p>}

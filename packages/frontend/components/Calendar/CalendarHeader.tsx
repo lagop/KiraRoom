@@ -1,7 +1,8 @@
 // components/calendar/CalendarHeader.tsx
 import React from "react";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { dateFnsLocaleOf } from "@/lib/date-fns-locale";
 import { ChevronLeft, ChevronRight, Calendar, LayoutGrid, List } from "lucide-react";
 import { Button } from "@/src/components/ui/Button";
 import { MonthPicker } from "./MonthPicker";
@@ -33,6 +34,7 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   // Days move by the calendar, not by 24 hours: a day with a clock change
   // is 23 or 25 hours long (see day-grid.ts).
   const selectedDate = dateOfDay(day);
+  const locale = dateFnsLocaleOf(useSalonDateLocale());
   return (
     <div className="flex flex-col gap-3 p-4 border-b bg-card sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 flex-wrap">
@@ -59,10 +61,10 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         />
         <div className="ml-0 sm:ml-4">
           <h2 className="text-lg sm:text-2xl font-bold capitalize">
-            {format(selectedDate, "EEEE d", { locale: es })}
+            {format(selectedDate, "EEEE d", { locale })}
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground capitalize">
-            {format(selectedDate, "MMMM yyyy", { locale: es })}
+            {format(selectedDate, "MMMM yyyy", { locale })}
           </p>
         </div>
       </div>

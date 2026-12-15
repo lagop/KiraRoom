@@ -12,6 +12,7 @@ import {
 import { AppointmentStatusBadge } from "../primitives/AppointmentStatusBadge";
 import { formatDateTimeString, statusActions } from "../../appointment-drawer.utils";
 import type { Appointment, AppointmentStatus } from "../types";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 /**
  * Header action bar for the appointment detail view.
@@ -83,13 +84,14 @@ export function EditModeActions({
   startsAt,
   labels,
 }: EditModeActionsProps) {
+  const dateLocale = useSalonDateLocale();
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-2 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4">
           <AppointmentStatusBadge status={appointment.status} />
           <div className="text-xs text-gray-500 truncate">
-            {labels.created} {formatDateTimeString(appointment.createdAt)}
+            {labels.created} {formatDateTimeString(appointment.createdAt, dateLocale)}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1 sm:gap-2">

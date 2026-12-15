@@ -88,6 +88,7 @@ import {
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { moneyFormatOf } from "@/lib/money-format";
+import { dateLocaleOf } from "@/lib/date-format";
 import { ChatWidget } from "@/src/components/virtual-receptionist";
 
 interface BookingData {
@@ -253,6 +254,8 @@ export default function SalonBookingPage({
   const salonData: SalonData = initial.salon;
   // How the salon writes money: its country's locale and its currency (Spain/EUR when absent).
   const money = moneyFormatOf({ country: initialData.address?.country, currency: initialData.currency });
+  // How the salon writes dates: its country's order, in its language.
+  const dateLocale = dateLocaleOf({ country: initialData.address?.country, language: initialData.language });
   const professionals = initial.professionals;
   // The team as the salon shows it on the web: "no mostrar" ones are still
   // bookable (as "Profesional") but not listed.
@@ -679,7 +682,7 @@ export default function SalonBookingPage({
 
   // From the date's own parts: new Date("2026-11-01") is UTC midnight, the
   // day before west of Greenwich.
-  const formatDate = (dateString: string) => formatBookingDate(dateString);
+  const formatDate = (dateString: string) => formatBookingDate(dateString, dateLocale);
 
   // Filter professionals based on selected service
   // Which professionals can perform the chosen service.
@@ -1639,7 +1642,7 @@ export default function SalonBookingPage({
             </div>
           )}
 
-          {salonData?.id && <PublicReviewsSection tenantId={salonData.id} initial={initialReviews} t={t} />}
+          {salonData?.id && <PublicReviewsSection tenantId={salonData.id} initial={initialReviews} t={t} dateLocale={dateLocale} />}
         </div>
       </div>
 

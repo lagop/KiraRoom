@@ -6,12 +6,14 @@ import { Suspense, useState, useEffect } from 'react';
 import { ArrowLeft, Edit, Mail, Phone, Calendar, Percent, Briefcase } from 'lucide-react';
 import apiClient from '@/lib/api';
 import { useTranslations } from '@/lib/use-translation';
+import { useSalonDateLocale } from '@/lib/salon-money';
 import { specialtyLabelKey } from '@/lib/professional-specialties';
 import { effectiveProfessionalRate, formatPercent } from '@/lib/commissions-format';
 
 function ProfessionalViewContent() {
   const params = useParams();
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const professionalId = params?.id as string;
   const [professionalData, setProfessionalData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -82,7 +84,7 @@ function ProfessionalViewContent() {
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
+    return new Date(dateString).toLocaleDateString(dateLocale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',

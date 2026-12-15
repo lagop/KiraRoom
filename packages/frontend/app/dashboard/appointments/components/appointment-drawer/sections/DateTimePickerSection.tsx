@@ -1,7 +1,8 @@
 import React from "react";
 import { Clock } from "lucide-react";
 import { DayPicker } from "react-day-picker";
-import { es } from "date-fns/locale";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { dateFnsLocaleOf } from "@/lib/date-fns-locale";
 import { dateOfDay, localDay } from "../../../../../../components/Calendar/day-grid";
 import "react-day-picker/dist/style.css";
 import type { DateTimePreference } from "../hooks/useAppointmentFormState";
@@ -68,6 +69,7 @@ export function DateTimePickerSection({
   hasServices,
   labels,
 }: DateTimePickerSectionProps) {
+  const locale = dateFnsLocaleOf(useSalonDateLocale());
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
@@ -303,7 +305,7 @@ export function DateTimePickerSection({
                       today.setHours(0, 0, 0, 0);
                       return date < today;
                     }}
-                    locale={es}
+                    locale={locale}
                     numberOfMonths={1}
                     showOutsideDays={false}
                     className="w-full"

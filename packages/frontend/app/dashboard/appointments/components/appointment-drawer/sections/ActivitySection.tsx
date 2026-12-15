@@ -7,6 +7,7 @@ import {
   statusLabelKey,
 } from "../../appointment-drawer.utils";
 import type { Appointment } from "../types";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 /**
  * Activity timeline for the appointment view (collapsed by default,
@@ -30,6 +31,7 @@ export function ActivitySection({
   onToggle,
 }: ActivitySectionProps) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   // The collapsed/expanded flag is local UI state — only this section
   // cares whether the user has clicked the chevron yet.
   const [expanded, setExpanded] = useState(false);
@@ -81,7 +83,7 @@ export function ActivitySection({
                       : activity.action}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {formatDateTimeString(activity.timestamp)}
+                    {formatDateTimeString(activity.timestamp, dateLocale)}
                   </p>
                 </div>
               </div>
@@ -96,7 +98,7 @@ export function ActivitySection({
                     : appointment.status}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {formatDateTimeString(appointment.updatedAt)}
+                  {formatDateTimeString(appointment.updatedAt, dateLocale)}
                 </p>
               </div>
             </div>

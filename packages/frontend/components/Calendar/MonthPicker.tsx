@@ -1,7 +1,8 @@
 // components/calendar/MonthPicker.tsx
 import React, { useState } from "react";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { dateFnsLocaleOf } from "@/lib/date-fns-locale";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "@/src/components/ui/Button";
 import { Calendar } from "@/components/ui/calendar";
@@ -29,6 +30,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
   label,
 }) => {
   const [open, setOpen] = useState(false);
+  const locale = dateFnsLocaleOf(useSalonDateLocale());
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -38,7 +40,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
           aria-label={label}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {format(selected, "MMM yyyy", { locale: es })}
+          {format(selected, "MMM yyyy", { locale })}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
@@ -51,7 +53,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
             if (date) onSelect(date);
             setOpen(false);
           }}
-          locale={es}
+          locale={locale}
           weekStartsOn={1}
           initialFocus
         />

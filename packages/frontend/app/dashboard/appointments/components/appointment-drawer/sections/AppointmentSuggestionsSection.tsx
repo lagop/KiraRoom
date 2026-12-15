@@ -4,6 +4,7 @@ import { useTranslations } from "@/lib/use-translation";
 import { formatDateString } from "../../appointment-drawer.utils";
 import type { SlotSuggestion } from "../../slot-suggestions";
 import type { SuggestionsError } from "../hooks/useAppointmentSuggestions";
+import { useSalonDateLocale } from "@/lib/salon-money";
 
 /**
  * The free times the server offers for the new appointment (see
@@ -39,6 +40,7 @@ export function AppointmentSuggestionsSection({
   onSelect,
 }: AppointmentSuggestionsSectionProps) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   if (!ready) return null;
 
   const hasSuggestions = appointmentSuggestions.length > 0;
@@ -97,7 +99,7 @@ export function AppointmentSuggestionsSection({
       {!suggestionsLoading && hasSuggestions && (
         <>
           <p className="text-sm text-gray-500 mb-3 first-letter:uppercase">
-            {formatDateString(appointmentSuggestions[0].date)}
+            {formatDateString(appointmentSuggestions[0].date, dateLocale)}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {appointmentSuggestions.map((suggestion) => {
@@ -130,7 +132,7 @@ export function AppointmentSuggestionsSection({
             <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center text-sm text-green-700">
               <CheckCircle className="w-5 h-5 mr-2 flex-shrink-0" />
               {t("appointments.suggestions.selected", {
-                date: formatDateString(selectedSuggestion.date),
+                date: formatDateString(selectedSuggestion.date, dateLocale),
                 time: selectedSuggestion.startTime,
               })}
             </div>

@@ -183,9 +183,9 @@ export function formatClientDate(value: string | null | undefined, locale: strin
   return date.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
-/** A calendar-day column (date of birth, an appointment's day) in Spanish. */
-export function formatClientDay(value: string | null | undefined): string {
-  return formatClientDate(isoToDateInput(value));
+/** A calendar-day column (date of birth, an appointment's day), in the salon's locale. */
+export function formatClientDay(value: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
+  return formatClientDate(isoToDateInput(value), locale);
 }
 
 /** Tailwind classes of a client status badge. */
