@@ -7,6 +7,7 @@
  * `amountPaid`, `depositAmount`).
  */
 import { translatorFor, type Translate } from "./translate";
+import { DEFAULT_LOCALE } from "./date-format";
 import { formatMoneyCents, type MoneyFormat } from "./money-format";
 
 const es = translatorFor("es");
@@ -43,7 +44,7 @@ export function isAwaitingOnlinePayment(appointment: unknown): boolean {
 }
 
 /** "HH:mm" until when the slot is held, in the visitor's clock, or null. */
-export function holdUntilLabel(appointment: unknown, locale = "es-ES"): string | null {
+export function holdUntilLabel(appointment: unknown, locale: string = DEFAULT_LOCALE): string | null {
   const iso = fields(appointment).paymentHoldUntil;
   if (!iso) return null;
   const d = new Date(iso);
@@ -100,7 +101,7 @@ const cents0 = (v: unknown): number => {
  */
 export function onlineRefundState(
   appointment: unknown,
-  locale = "es-ES",
+  locale: string = DEFAULT_LOCALE,
   t: Translate = es,
   currency?: string | null,
 ): { tone: "done" | "pending" | "failed"; text: string } | null {

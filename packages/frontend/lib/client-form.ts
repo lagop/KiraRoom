@@ -9,6 +9,7 @@
  * - Staff (not owner/admin) never send the email or the status: the
  *   server keeps those for the salon's managers.
  */
+import { DEFAULT_LOCALE } from "./date-format";
 
 export type ClientGender = "male" | "female" | "other" | "prefer_not_to_say";
 export type ClientStatusValue = "active" | "inactive" | "blocked";
@@ -172,14 +173,14 @@ export function updateClientPayload(form: ClientFormValues, { canManage }: Clien
 }
 
 /** Dates in the panel, the Spanish way: "17 may 1990". */
-export function formatClientDate(value: string | null | undefined): string {
+export function formatClientDate(value: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   if (!value) return "";
   // A date of birth is a calendar day: read it as such, not as UTC midnight
   // shifted into the browser's zone (the day before, west of Greenwich).
   const day = isoToDateInput(value);
   const date = day && value.length <= 10 ? new Date(`${day}T12:00:00`) : new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("es-ES", { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 /** A calendar-day column (date of birth, an appointment's day) in Spanish. */
