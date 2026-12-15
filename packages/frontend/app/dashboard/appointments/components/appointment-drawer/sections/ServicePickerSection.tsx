@@ -5,6 +5,7 @@ import type { SelectedService } from "../hooks/useAppointmentFormState";
 import type { CatalogUser } from "../hooks/useAppointmentCatalog";
 import { formatEuros } from "../../appointment-drawer.utils";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /**
  * Step 2 of the create-mode form: service (multi-)selection.
@@ -110,6 +111,7 @@ export function ServicePickerSection({
   labels,
 }: ServicePickerSectionProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const inMultiMode = selectedServices.length > 0;
 
   return (
@@ -174,7 +176,7 @@ export function ServicePickerSection({
                         {service.name}
                       </p>
                       <p className="text-lg font-bold text-indigo-600 mt-1">
-                        {formatEuros(service.price)}
+                        {formatEuros(service.price, money)}
                       </p>
                       <p className="text-sm text-gray-500 mt-1">
                         {service.duration} min
@@ -285,7 +287,7 @@ export function ServicePickerSection({
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">{labels.totalPrice}</span>
               <span className="font-semibold text-indigo-700">
-                {formatEuros(totalPrice)}
+                {formatEuros(totalPrice, money)}
               </span>
             </div>
             <div className="flex justify-between text-sm mt-1">
@@ -320,7 +322,7 @@ export function ServicePickerSection({
               <option key={service.id} value={service.id}>
                 {t("appointments.serviceOption", {
                   name: service.name,
-                  price: formatEuros(service.price),
+                  price: formatEuros(service.price, money),
                   minutes: service.duration,
                 })}
               </option>

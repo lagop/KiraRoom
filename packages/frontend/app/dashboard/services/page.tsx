@@ -12,6 +12,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Plus, Pencil, Trash2, Search, Filter } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import { HelpHint } from "@/components/help/help-hint";
 import { formatEuros } from "../appointments/components/appointment-drawer.utils";
 import {
@@ -31,6 +32,7 @@ function ServicesPageContent() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const t = useTranslations();
+  const money = useSalonMoney();
   // Prices here are the catalogue as the salon writes it. When it writes
   // them without the tax, clients see them with it: the drawer says how much.
   const tax = useTaxRegime();
@@ -84,7 +86,7 @@ function ServicesPageContent() {
   // Numbers as typed: see lib/service-form.ts.
   const [formData, setFormData] = useState<ServiceFormState>(EMPTY_SERVICE_FORM);
   // "Las clientas verán 36,30 € (IVA incluido)", live as the price is typed.
-  const clientPrice = clientPriceHint(parseEuros(formData.price), tax.serverRate, tax.pricesIncludeTax, tax.label);
+  const clientPrice = clientPriceHint(parseEuros(formData.price), tax.serverRate, tax.pricesIncludeTax, tax.label, money);
   const setField = <K extends keyof ServiceFormState>(key: K, value: ServiceFormState[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
     setFormError(null);
@@ -369,7 +371,7 @@ function ServicesPageContent() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="text-lg font-bold text-gray-900">
-                      {formatEuros(service.price)}
+                      {formatEuros(service.price, money)}
                     </div>
                     <div className="text-sm text-gray-500">
                       {service.duration} {t("services.minutes")}

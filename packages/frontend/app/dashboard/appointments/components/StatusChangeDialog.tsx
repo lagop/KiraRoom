@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import type { AskedStatus } from "./appointment-drawer.utils";
 import { euros } from "@/lib/booking-payment";
 
@@ -36,6 +37,7 @@ export function StatusChangeDialog({
   onConfirm: (reason?: string, opts?: { keepOnlinePayment?: boolean }) => void;
 }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [reason, setReason] = useState("");
   const [keepPayment, setKeepPayment] = useState(false);
   useEffect(() => {
@@ -72,7 +74,7 @@ export function StatusChangeDialog({
             {paidOnlineCents > 0 && (
               <div data-test="cancel-online-payment" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 <p>
-                  {t("appointments.onlinePayment.paidOnline", { amount: euros(paidOnlineCents) })}{" "}
+                  {t("appointments.onlinePayment.paidOnline", { amount: euros(paidOnlineCents, money) })}{" "}
                   {keepPayment
                     ? t("appointments.onlinePayment.keep")
                     : t("appointments.onlinePayment.refund")}

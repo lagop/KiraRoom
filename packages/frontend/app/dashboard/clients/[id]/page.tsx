@@ -17,6 +17,7 @@ import apiClient, {
 } from "@/lib/api";
 import { Loader2, RefreshCcw, BellOff, ArrowLeft, AlertTriangle } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
 import {
@@ -401,6 +402,7 @@ function asList(value: unknown): string[] {
  */
 function VisitHistory({ appointments }: { appointments: ClientAppointmentSummary[] }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const someRestricted = appointments.some((a) => a.restricted);
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -450,10 +452,10 @@ function VisitHistory({ appointments }: { appointments: ClientAppointmentSummary
                         {/* totalAmount (cents), else the price (euros). */}
                         {a.restricted
                           ? "—"
-                          : formatCents(appointmentTotalCents({ totalAmount: a.totalAmount, price: a.price }))}
+                          : formatCents(appointmentTotalCents({ totalAmount: a.totalAmount, price: a.price }), money)}
                       </td>
                       <td className="whitespace-nowrap py-2 text-right text-gray-600">
-                        {a.restricted ? "—" : formatCents(a.amountPaid)}
+                        {a.restricted ? "—" : formatCents(a.amountPaid, money)}
                       </td>
                     </tr>
                   );

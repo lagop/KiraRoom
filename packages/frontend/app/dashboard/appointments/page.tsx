@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import apiClient, { Appointment as ApiAppointment } from "../../../lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import type { MoneyFormat } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { Calendar as CalendarComponent } from "../../../components/Calendar/Calendar";
 import { dateOfDay, localDay } from "../../../components/Calendar/day-grid";
@@ -133,8 +135,8 @@ const getAllProfessionalNames = (appointment: Appointment) => {
 };
 
 /** "35,00 €": the server's total (cents), else the services' prices (euros). */
-const getTotalPrice = (appointment: Appointment) =>
-  formatCents(appointmentTotalCents(appointment as any));
+const getTotalPrice = (appointment: Appointment, money: MoneyFormat) =>
+  formatCents(appointmentTotalCents(appointment as any), money);
 
 /** Whether an appointment falls in the month shown (its calendar day, not a UTC instant). */
 const inMonth = (appointment: Appointment, month: Date) => {
@@ -156,6 +158,7 @@ function AppointmentsPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   // The browser's calendar day. toISOString() gave the UTC one: after
   // midnight in Madrid it was still yesterday, and in America, after the
@@ -269,7 +272,7 @@ function AppointmentsPageContent() {
       // Cancel, complete and no-show go to their own routes, which send the
       // notices, tell the wait-list and issue the invoice.
       const result = await sendStatusChange(apiClient, id, newStatus, reason, opts);
-      const refundNotice = onlineRefundNotice(result, t);
+      const refundNotice = onlineRefundNotice(result, t, money);
       if (refundNotice) toast(refundNotice);
       setAppointments((prev) =>
         prev.map((apt) =>
@@ -569,7 +572,7 @@ function AppointmentsPageContent() {
                 <Clock className="w-4 h-4 mr-1 text-gray-400" />
                 {appointment.scheduledTime}
               </span>
-              <span className="font-medium text-gray-900">{getTotalPrice(appointment)}</span>
+              <span className="font-medium text-gray-900">{getTotalPrice(appointment, money)}</span>
             </div>
             {renderActions(appointment, withStatus)}
           </div>
@@ -643,7 +646,7 @@ function AppointmentsPageContent() {
                   </div>
                 </td>
                 <td className={`${cell} text-sm font-medium text-gray-900 whitespace-nowrap`}>
-                  {getTotalPrice(appointment)}
+                  {getTotalPrice(appointment, money)}
                 </td>
                 <td className={`${cell} text-right`}>{renderActions(appointment, withStatus)}</td>
               </tr>

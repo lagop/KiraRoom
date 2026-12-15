@@ -7,6 +7,8 @@ import apiClient, { ImportPreviewRow, ImportPreviewResult, ImportCommitResult, I
 import { errorReasons, errorRowsCsv } from "@/lib/import-errors";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { formatMoney } from "@/lib/money-format";
 
 type Step = "download" | "upload" | "preview" | "done";
 type Kind = "clients" | "services" | "appointments";
@@ -107,6 +109,7 @@ async function readBase64(file: File): Promise<string> {
 
 function ImportPageContent() {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const params = useSearchParams();
   const [kind, setKind] = useState<Kind>(KINDS.find((k) => k.param === params?.get("tipo"))?.kind ?? "clients");
@@ -411,7 +414,7 @@ function ImportPageContent() {
                       <>
                         <td className="px-2 py-1">{row.data.name}</td>
                         <td className="px-2 py-1">{row.data.duration ? t("clients.import.minutes", { minutes: row.data.duration }) : "—"}</td>
-                        <td className="px-2 py-1">{row.data.price !== undefined ? `${row.data.price} €` : "—"}</td>
+                        <td className="px-2 py-1">{row.data.price !== undefined ? formatMoney(row.data.price, money) : "—"}</td>
                       </>
                     )}
                     <td className="px-2 py-1">

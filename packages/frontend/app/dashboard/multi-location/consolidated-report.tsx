@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BarChart3, Info, Loader2 } from "lucide-react";
 import apiClient from "../../../lib/api";
 import { ANALYTICS_RANGES, formatCents, formatPeriod, formatRate } from "@/lib/analytics-format";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The consolidated report (GET /multi-location/consolidated) existed in the
@@ -53,6 +54,7 @@ export const CONSOLIDATED_RANGES = ANALYTICS_RANGES;
 type T = (key: string, params?: Record<string, any>) => string;
 
 export function ConsolidatedReport({ t }: { t: T }) {
+  const money = useSalonMoney();
   const [range, setRange] = useState<string>("this_month");
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,7 @@ export function ConsolidatedReport({ t }: { t: T }) {
     o.rate === null ? (
       <span className="text-gray-400">{t("multiLocation.consolidated.noSchedule")}</span>
     ) : (
-      formatRate(o.rate)
+      formatRate(o.rate, money)
     );
 
   return (
@@ -136,7 +138,7 @@ export function ConsolidatedReport({ t }: { t: T }) {
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi
               label={t("multiLocation.consolidated.revenue")}
-              value={formatCents(report.totals.revenue)}
+              value={formatCents(report.totals.revenue, money)}
               hint={t("multiLocation.consolidated.revenueHint")}
             />
             <Kpi
@@ -145,14 +147,14 @@ export function ConsolidatedReport({ t }: { t: T }) {
             />
             <Kpi
               label={t("multiLocation.consolidated.avgTicket")}
-              value={formatCents(report.totals.avgTicket)}
+              value={formatCents(report.totals.avgTicket, money)}
             />
             <Kpi
               label={t("multiLocation.consolidated.occupancy")}
               value={
                 report.totals.occupancy.rate === null
                   ? "—"
-                  : formatRate(report.totals.occupancy.rate)
+                  : formatRate(report.totals.occupancy.rate, money)
               }
               hint={t("multiLocation.consolidated.occupancyHint")}
             />
@@ -175,10 +177,10 @@ export function ConsolidatedReport({ t }: { t: T }) {
                 {report.perLocation.map((row) => (
                   <tr key={row.locationId} className="border-b border-gray-100 align-top">
                     <td className="py-2 pr-4 font-medium text-gray-900">{row.name}</td>
-                    <td className="py-2 pr-4 text-right">{formatCents(row.revenue)}</td>
+                    <td className="py-2 pr-4 text-right">{formatCents(row.revenue, money)}</td>
                     <td className="py-2 pr-4 text-right">{row.appointments}</td>
                     <td className="py-2 pr-4 text-right">{row.paidAppointments}</td>
-                    <td className="py-2 pr-4 text-right">{formatCents(row.avgTicket)}</td>
+                    <td className="py-2 pr-4 text-right">{formatCents(row.avgTicket, money)}</td>
                     <td className="py-2 pr-4 text-right">{occupancyCell(row.occupancy)}</td>
                     <td className="py-2 text-gray-600">
                       {row.topServices.length === 0
@@ -197,7 +199,7 @@ export function ConsolidatedReport({ t }: { t: T }) {
                         <Info className="h-3.5 w-3.5" />
                       </span>
                     </td>
-                    <td className="py-2 pr-4 text-right">{formatCents(report.unassigned.revenue)}</td>
+                    <td className="py-2 pr-4 text-right">{formatCents(report.unassigned.revenue, money)}</td>
                     <td className="py-2 pr-4 text-right">{report.unassigned.appointments}</td>
                     <td colSpan={4} className="py-2 text-xs">
                       {t("multiLocation.consolidated.unassignedHint")}
@@ -206,10 +208,10 @@ export function ConsolidatedReport({ t }: { t: T }) {
                 )}
                 <tr className="font-semibold text-gray-900">
                   <td className="py-2 pr-4">{t("multiLocation.consolidated.total")}</td>
-                  <td className="py-2 pr-4 text-right">{formatCents(report.totals.revenue)}</td>
+                  <td className="py-2 pr-4 text-right">{formatCents(report.totals.revenue, money)}</td>
                   <td className="py-2 pr-4 text-right">{report.totals.appointments}</td>
                   <td className="py-2 pr-4 text-right">{report.totals.paidAppointments}</td>
-                  <td className="py-2 pr-4 text-right">{formatCents(report.totals.avgTicket)}</td>
+                  <td className="py-2 pr-4 text-right">{formatCents(report.totals.avgTicket, money)}</td>
                   <td className="py-2 pr-4 text-right">{occupancyCell(report.totals.occupancy)}</td>
                   <td />
                 </tr>
