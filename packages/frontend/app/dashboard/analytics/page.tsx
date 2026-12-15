@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Crown, Loader2, MapPin } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
@@ -45,6 +46,7 @@ function errorText(err: unknown, t: Translate): string {
 
 export default function AnalyticsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const router = useRouter();
 
   // Analítica is for whoever runs the salon. Read the role after mount (the
@@ -127,7 +129,7 @@ export default function AnalyticsPage() {
           </p>
           {showPagePeriod && data?.period && (
             <p className="text-xs text-gray-400 mt-1 flex items-center gap-2">
-              {t("analytics.period_label")}: {formatPeriod(data.period)}
+              {t("analytics.period_label")}: {formatPeriod(data.period, dateLocale)}
               {data.location && ` · ${data.location.name}`}
               {refreshingOverview && <InlineSpinner label={t("analytics.updating")} />}
             </p>

@@ -20,6 +20,8 @@ import apiClient, { AssistantUsage } from "@/lib/api";
 import { Loader2, Activity, AlertTriangle, Check, X, Clock } from "lucide-react";
 import { approvalStatusLabels, type ApprovalStatus } from "@/lib/copilot-approval";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 
 function monthLabel(yyyyMm: string, t: (key: string) => string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(yyyyMm);
@@ -28,6 +30,7 @@ function monthLabel(yyyyMm: string, t: (key: string) => string): string {
 
 export default function CopilotUsagePage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const [data, setData] = useState<AssistantUsage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,7 +126,7 @@ export default function CopilotUsagePage() {
                     <div className="min-w-0">
                       <div className="text-gray-900 truncate">{c.userName || t("copilot.usage.teamMember")}</div>
                       <div className="text-xs text-gray-500 truncate">
-                        {[c.title, c.lastAt ? t("copilot.usage.lastUse", { date: lastUse(c.lastAt) }) : null].filter(Boolean).join(" · ")}
+                        {[c.title, c.lastAt ? t("copilot.usage.lastUse", { date: lastUse(c.lastAt, dateLocale) }) : null].filter(Boolean).join(" · ")}
                       </div>
                     </div>
                     <span className="text-gray-900 font-medium shrink-0">{t("copilot.usage.messages", { count: c.messages })}</span>
@@ -140,11 +143,11 @@ export default function CopilotUsagePage() {
   );
 }
 
-function lastUse(iso: string): string {
+function lastUse(iso: string, locale: string = DEFAULT_LOCALE): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? ""
-    : d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    : d.toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 function StatCard({ label, value }: { label: string; value: number | string }) {

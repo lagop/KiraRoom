@@ -18,7 +18,7 @@ import {
   lastDayOfPreviousMonth,
   percentFromField,
 } from "@/lib/commissions-format";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import {
   TrendingUp,
   CheckCircle,
@@ -111,6 +111,7 @@ const BUTTON_SECONDARY =
 export default function CommissionsPage() {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [commissions, setCommissions] = useState<CommissionSummary[]>([]);
   const [payrollReport, setPayrollReport] = useState<PayrollReport | null>(
     null,
@@ -626,7 +627,7 @@ export default function CommissionsPage() {
                                 {adjustment ? "—" : formatCurrency(apt.amount)}
                               </td>
                               <td className={`${TD} text-right`}>
-                                {adjustment ? "—" : formatPercent(apt.commissionRate)}
+                                {adjustment ? "—" : formatPercent(apt.commissionRate, dateLocale)}
                               </td>
                               <td className={`${TD} font-medium text-right`}>
                                 {formatCurrency(apt.commissionAmount)}
@@ -993,8 +994,8 @@ export default function CommissionsPage() {
                     {formatDate(statement.period.start)} - {formatDate(statement.period.end)}
                     {" • "}
                     {t("commissions.statement_rates", {
-                      service: formatPercent(statement.professional.serviceRate),
-                      product: formatPercent(statement.professional.productRate),
+                      service: formatPercent(statement.professional.serviceRate, dateLocale),
+                      product: formatPercent(statement.professional.productRate, dateLocale),
                     })}
                   </p>
                 )}
@@ -1046,7 +1047,7 @@ export default function CommissionsPage() {
                               </span>
                               <span className="flex items-center gap-3 whitespace-nowrap">
                                 <span className="text-gray-500">
-                                  {formatCurrency(l.amount)} × {formatPercent(l.commissionRate)}
+                                  {formatCurrency(l.amount)} × {formatPercent(l.commissionRate, dateLocale)}
                                 </span>
                                 <span className="font-medium">{formatCurrency(l.commissionAmount)}</span>
                                 {statusBadge(l.paid)}

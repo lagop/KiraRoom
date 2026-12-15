@@ -8,12 +8,14 @@ import {
 } from "@tanstack/react-query";
 import apiClient, { RebookingConfig, RebookingTenantLog } from "@/lib/api";
 import { Loader2, Save } from "lucide-react";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { useToast } from "@/components/ui/use-toast";
 import { formatSalonDateTime, rebookingChannelKey, rebookingStatusKey } from "@/lib/rebooking-log";
 
 export default function RebookingSettingsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const qc = useQueryClient();
   const { toast } = useToast();
   const config = useQuery<RebookingConfig>({
@@ -183,7 +185,7 @@ export default function RebookingSettingsPage() {
                     <td className="py-1.5 pr-2">{r.clientName ?? "—"}</td>
                     <td className="py-1.5 pr-2">{r.serviceName ?? "—"}</td>
                     <td className="whitespace-nowrap py-1.5 pr-2 text-xs text-gray-600">
-                      {formatSalonDateTime(r.sentAt ?? r.scheduledAt, timeZone)}
+                      {formatSalonDateTime(r.sentAt ?? r.scheduledAt, timeZone, dateLocale)}
                     </td>
                     <td className="py-1.5 pr-2 text-xs">{t(rebookingChannelKey(r.channel))}</td>
                     <td className="py-1.5 text-xs">{t(rebookingStatusKey(r.status))}</td>

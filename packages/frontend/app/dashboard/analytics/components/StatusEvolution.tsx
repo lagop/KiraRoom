@@ -14,7 +14,7 @@ import { formatMonth, formatMonthRange, formatRate } from "@/lib/analytics-forma
 import type { EvolutionRow, Translate } from "../analytics-types";
 import { STATUS_COLORS, statusLabel } from "./status";
 import { Bar, ChartCard, EmptyState, InlineError, LoadingBlock } from "./ui";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 interface EvolutionProps<Row = EvolutionRow> {
   t: Translate;
@@ -30,8 +30,9 @@ interface EvolutionProps<Row = EvolutionRow> {
 
 /** Completed, cancelled and no-show appointments month by month, stacked. */
 export function StatusEvolution({ t, rows, error, loading, refreshing, onRetry }: EvolutionProps) {
+  const dateLocale = useSalonDateLocale();
   const columns = stackedEvolution(rows);
-  const period = rows.length > 0 ? formatMonthRange(rows[0].period, rows[rows.length - 1].period) : "";
+  const period = rows.length > 0 ? formatMonthRange(rows[0].period, rows[rows.length - 1].period, dateLocale) : "";
   const title = t("analytics.appointment_status_evolution");
 
   return (
@@ -87,9 +88,9 @@ export function StatusEvolution({ t, rows, error, loading, refreshing, onRetry }
                 </div>
                 <span
                   className="text-xs text-gray-500 mt-2 truncate max-w-full text-center"
-                  title={formatMonth(column.period, { withYear: true })}
+                  title={formatMonth(column.period, { withYear: true, locale: dateLocale })}
                 >
-                  {formatMonth(column.period)}
+                  {formatMonth(column.period, { locale: dateLocale })}
                 </span>
               </div>
             ))}
@@ -110,7 +111,7 @@ export function StatusEvolution({ t, rows, error, loading, refreshing, onRetry }
               <tbody>
                 {columns.map((column) => (
                   <tr key={column.period}>
-                    <th scope="row">{formatMonth(column.period, { withYear: true })}</th>
+                    <th scope="row">{formatMonth(column.period, { withYear: true, locale: dateLocale })}</th>
                     {column.segments.map((s) => (
                       <td key={s.status}>{s.count}</td>
                     ))}
@@ -133,6 +134,7 @@ export function StatusEvolution({ t, rows, error, loading, refreshing, onRetry }
  */
 export function StatusPercentage({ t, rows, error, loading, refreshing, onRetry }: EvolutionProps<MonthRates>) {
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [status, setStatus] = useState<EvolutionStatus>("Completed");
   const series = rateSeries(rows, status);
   const max = Math.max(...series.map((d) => d.rate ?? 0), 1);
@@ -178,14 +180,14 @@ export function StatusPercentage({ t, rows, error, loading, refreshing, onRetry 
           role="img"
           aria-label={`${title}, ${statusLabel(t, status)}: ${describeSeries(
             series,
-            (d) => formatMonth(d.period, { withYear: true }),
+            (d) => formatMonth(d.period, { withYear: true, locale: dateLocale }),
             (d) => formatRate(d.rate, money),
           )}`}
         >
           {series.map((item) => (
             <div key={item.period} className="flex items-center">
-              <span className="w-12 text-xs text-gray-600" title={formatMonth(item.period, { withYear: true })}>
-                {formatMonth(item.period)}
+              <span className="w-12 text-xs text-gray-600" title={formatMonth(item.period, { withYear: true, locale: dateLocale })}>
+                {formatMonth(item.period, { locale: dateLocale })}
               </span>
               <div className="flex-1 mx-3">
                 <Bar width={barWidth(item.rate ?? 0, max)} color={STATUS_COLORS[status]} size="h-6" square />

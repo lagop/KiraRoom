@@ -7,6 +7,8 @@ import { getCurrentUser } from "@/lib/utils";
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 
 const input =
   "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500";
@@ -23,8 +25,8 @@ const EXPORTS: Array<{ kind: SalonExportKind; label: string }> = [
   { kind: "gift-cards", label: "deleteSalon.exports.giftCards" },
 ];
 
-const longDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
+const longDate = (iso: string | null, locale: string = DEFAULT_LOCALE) =>
+  iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : "";
 
 function saveFile(blob: Blob, filename: string) {
   const href = URL.createObjectURL(blob);
@@ -45,6 +47,7 @@ function saveFile(blob: Blob, filename: string) {
  */
 export function DeleteSalonSettings() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [isOwner, setIsOwner] = useState(false);
   const [status, setStatus] = useState<SalonDeletionStatus | null>(null);
@@ -160,7 +163,7 @@ export function DeleteSalonSettings() {
       {status.pending ? (
         <div className="rounded-lg bg-red-50 border border-red-200 p-4 space-y-3">
           <p className="text-sm text-red-800">
-            {t("deleteSalon.pending", { exportUntil: longDate(status.exportUntil), anonymizeOn: longDate(status.anonymizeOn) })}
+            {t("deleteSalon.pending", { exportUntil: longDate(status.exportUntil, dateLocale), anonymizeOn: longDate(status.anonymizeOn, dateLocale) })}
           </p>
           <button type="button" className={secondary} disabled={busy} onClick={() => setConfirming("cancel")}>
             {t("deleteSalon.cancel")}

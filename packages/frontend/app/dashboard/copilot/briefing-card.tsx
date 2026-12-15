@@ -18,6 +18,8 @@
 import { useEffect, useRef, useState } from "react";
 import apiClient, { DailyBriefing } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import {
   Calendar,
   AlertTriangle,
@@ -39,6 +41,7 @@ function todayKey(): string {
 
 export function BriefingCard({ onDismiss }: BriefingCardProps) {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   // useTranslations() gives a new t on every render: the load below reads it from here.
   const tRef = useRef(t);
   tRef.current = t;
@@ -108,7 +111,7 @@ export function BriefingCard({ onDismiss }: BriefingCardProps) {
       <div className="flex items-center gap-2 mb-2">
         <Calendar className="w-4 h-4 text-purple-600" />
         <h3 className="text-sm font-semibold text-gray-900">
-          {t("copilot.briefing.title", { date: formatDate(briefing.date) })}
+          {t("copilot.briefing.title", { date: formatDate(briefing.date, dateLocale) })}
         </h3>
       </div>
 
@@ -209,10 +212,10 @@ function SummaryLine({
   );
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: string = DEFAULT_LOCALE): string {
   try {
     const d = new Date(`${iso}T00:00:00`);
-    return d.toLocaleDateString("es-ES", {
+    return d.toLocaleDateString(locale, {
       weekday: "long",
       day: "numeric",
       month: "long",

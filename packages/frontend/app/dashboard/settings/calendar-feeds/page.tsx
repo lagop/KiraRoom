@@ -5,6 +5,7 @@ import { Copy, Calendar, Link as LinkIcon, RefreshCw } from "lucide-react";
 import apiClient, { type IcsFeedTokens } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 
 const API =
@@ -25,6 +26,7 @@ function feedUrl(scope: string, id: string, token: string): string {
  */
 export default function CalendarFeedsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [tokens, setTokens] = useState<IcsTokens | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export default function CalendarFeedsPage() {
               <p className="text-sm text-gray-500">
                 {t("settings.calendarFeeds.leakedBody")}
                 {tokens.rotatedAt && (
-                  <> {t("settings.calendarFeeds.lastRotation")} {new Date(tokens.rotatedAt).toLocaleString("es-ES")}.</>
+                  <> {t("settings.calendarFeeds.lastRotation")} {new Date(tokens.rotatedAt).toLocaleString(dateLocale)}.</>
                 )}
               </p>
             </div>

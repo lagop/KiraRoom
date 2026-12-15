@@ -18,7 +18,7 @@ import { EMPTY_REWARD_FORM, RewardForm, adjustmentOf, rewardFormOf, rewardPayloa
 import { balanceClass, expiryMonths, expiryOptions, expiryRuleText, isNegativeBalance } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
 import { currencySymbol, formatMoneyCents, formatMoneyShort, type MoneyFormat } from "@/lib/money-format";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 
 /**
  * The salon's loyalty programme. One per salon: how points are earned
@@ -77,6 +77,7 @@ function errorText(err: unknown, t: Translate): string {
 
 export default function LoyaltyPage() {
   const t = useLatestT();
+  const dateLocale = useSalonDateLocale();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [program, setProgram] = useState<LoyaltyProgram | null>(null);
@@ -338,7 +339,7 @@ export default function LoyaltyPage() {
               {program?.pointsExpiryStartsAt && new Date(program.pointsExpiryStartsAt).getTime() > Date.now() && (
                 <p className="text-xs text-gray-500">
                   {t("loyalty.expiry_grace_until", {
-                    date: new Date(program.pointsExpiryStartsAt).toLocaleDateString("es-ES"),
+                    date: new Date(program.pointsExpiryStartsAt).toLocaleDateString(dateLocale),
                   })}
                 </p>
               )}
@@ -390,6 +391,7 @@ function RewardsSection({
 }) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const { toast } = useToast();
   const [services, setServices] = useState<Array<{ id: string; name: string }>>([]);
   const [products, setProducts] = useState<Array<{ id: string; name: string }>>([]);
@@ -452,7 +454,7 @@ function RewardsSection({
       ? t("loyalty.screen.redeemed_of", { used: r.currentRedemptions ?? 0, max: r.maxRedemptions })
       : t("loyalty.screen.redeemed", { used: r.currentRedemptions ?? 0 });
     const until = r.expiresAt
-      ? t("loyalty.screen.valid_until_suffix", { date: new Date(r.expiresAt).toLocaleDateString("es-ES") })
+      ? t("loyalty.screen.valid_until_suffix", { date: new Date(r.expiresAt).toLocaleDateString(dateLocale) })
       : "";
     return t("loyalty.screen.reward_summary", { what, points: r.pointsCost, used, until });
   };
@@ -1040,6 +1042,7 @@ function TiersSection({
 function MembersSection({ onError }: { onError: (e: string | null) => void }) {
   const t = useLatestT();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [members, setMembers] = useState<LoyaltyMemberRow[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1171,7 +1174,7 @@ function MembersSection({ onError }: { onError: (e: string | null) => void }) {
                     <td className="px-4 py-3">{m.lifetimePoints}</td>
                     <td className="px-4 py-3">{euros(Math.round(Number(m.totalSpent) * 100), money)}</td>
                     <td className="px-4 py-3 text-gray-500">
-                      {new Date(m.joinedAt).toLocaleDateString("es-ES")}
+                      {new Date(m.joinedAt).toLocaleDateString(dateLocale)}
                       {m.enrolledVia && (
                         <span className="block text-xs">
                           {["auto", "portal", "staff"].includes(m.enrolledVia)

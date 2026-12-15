@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import apiClient, { AccountingStatus, AccountingSyncLog } from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Download, KeyRound, Loader2, Send, Unplug } from "lucide-react";
@@ -27,6 +28,7 @@ function errorMessage(err: unknown): string {
 
 export default function AccountingSettingsPage() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const qc = useQueryClient();
   const [isOwner, setIsOwner] = useState(false);
   useEffect(() => {
@@ -144,13 +146,13 @@ export default function AccountingSettingsPage() {
               <div className="mt-1 space-y-0.5 text-xs text-gray-600">
                 <div className="text-green-700">
                   {t("accounting.connectedSince", {
-                    date: new Date(conn.connectedAt).toLocaleDateString("es-ES"),
+                    date: new Date(conn.connectedAt).toLocaleDateString(dateLocale),
                   })}
                 </div>
                 <div>
                   {t("accounting.lastSync")}:{" "}
                   {conn.lastSyncAt
-                    ? new Date(conn.lastSyncAt).toLocaleString("es-ES")
+                    ? new Date(conn.lastSyncAt).toLocaleString(dateLocale)
                     : t("accounting.neverSynced")}
                 </div>
                 {conn.lastError && (
@@ -314,7 +316,7 @@ export default function AccountingSettingsPage() {
                       {logs.data.map((log) => (
                         <tr key={log.id} className="border-t border-gray-100 align-top">
                           <td className="whitespace-nowrap py-1.5 pr-2 text-xs">
-                            {new Date(log.createdAt).toLocaleString("es-ES", { timeZone: salonTimeZone })}
+                            {new Date(log.createdAt).toLocaleString(dateLocale, { timeZone: salonTimeZone })}
                           </td>
                           <td className="whitespace-nowrap py-1.5 pr-2 font-mono text-xs">
                             {log.invoiceNumber ?? "—"}

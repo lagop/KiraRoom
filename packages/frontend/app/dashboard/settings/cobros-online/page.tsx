@@ -19,7 +19,7 @@ import {
   requirementGroups,
   safeConnectUrl,
 } from "@/lib/online-payments";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonMoney, useSalonDateLocale } from "@/lib/salon-money";
 
 /**
  * The salon's own Stripe account for online payments (señal / pago anticipado),
@@ -29,6 +29,7 @@ import { useSalonMoney } from "@/lib/salon-money";
  * ?connect=refresh (the link expired: a fresh one is opened).
  */
 function CobrosOnlineContent() {
+  const dateLocale = useSalonDateLocale();
   const money = useSalonMoney();
   const t = useTranslations();
   const { toast } = useToast();
@@ -203,7 +204,7 @@ function CobrosOnlineContent() {
 
           {data.checkedAt && (
             <p className="text-xs text-gray-400">
-              {t("onlinePayments.checked", { date: new Date(data.checkedAt).toLocaleString("es-ES") })}
+              {t("onlinePayments.checked", { date: new Date(data.checkedAt).toLocaleString(dateLocale) })}
             </p>
           )}
         </div>

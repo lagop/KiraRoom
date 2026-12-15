@@ -16,6 +16,7 @@
 
 import { formatMoneyCents, type MoneyFormat } from "./money-format";
 import { translatorFor, type Translate } from "./translate";
+import { DEFAULT_LOCALE } from "./date-format";
 
 const es = translatorFor("es");
 
@@ -136,11 +137,15 @@ export function specFromInput(type: DiscountType, input: string, reason?: string
   return { type, value, ...(r ? { reason: r.slice(0, MAX_REASON_LENGTH) } : {}) };
 }
 
-/** What a spec looks like on the ticket: "10 %", "5,00 €". */
-export function describeDiscount(spec: DiscountSpec): string {
+/**
+ * What a spec looks like on the ticket: "10 %", "5,00 €". `money` writes a
+ * fixed amount in the salon's currency; `locale` writes the percent's number
+ * the salon's way (lib/date-format.ts). Both default to Spain's.
+ */
+export function describeDiscount(spec: DiscountSpec, money: MoneyFormat = {}, locale: string = DEFAULT_LOCALE): string {
   return spec.type === "percentage"
-    ? `${spec.value.toLocaleString("es-ES", { maximumFractionDigits: 2 })} %`
-    : formatEuros(spec.value);
+    ? `${spec.value.toLocaleString(locale, { maximumFractionDigits: 2 })} %`
+    : formatEuros(spec.value, money);
 }
 
 /**

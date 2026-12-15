@@ -13,6 +13,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmailVerificationRequired } from "@/components/auth/email-verification-required";
 import { RichText } from "@/components/rich-text";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { DEFAULT_LOCALE } from "@/lib/date-format";
 import {
   BILLING_HREF,
   CAMPAIGN_FOOTER,
@@ -69,8 +71,8 @@ function useLatestT(): Translate {
 
 const strongDark = { b: (c: string) => <strong className="text-gray-900">{c}</strong> };
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" });
+function formatDate(iso: string, locale: string = DEFAULT_LOCALE) {
+  return new Date(iso).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 /** <input type="datetime-local"> value for an ISO date, in the browser's zone. */
@@ -93,6 +95,7 @@ function toLocalInput(iso: string | null) {
 export default function WhatsAppCampaignsPage() {
   const { toast } = useToast();
   const t = useLatestT();
+  const dateLocale = useSalonDateLocale();
   const [connection, setConnection] = useState<WhatsAppConnection | null | undefined>(undefined);
   const [campaigns, setCampaigns] = useState<WhatsAppCampaign[]>([]);
   const [loading, setLoading] = useState(true);
@@ -367,7 +370,7 @@ export default function WhatsAppCampaignsPage() {
       ) : (
         <ul className="space-y-3">
           {campaigns.map((c) => {
-            const label = campaignLabel(c, formatDate, t);
+            const label = campaignLabel(c, (iso) => formatDate(iso, dateLocale), t);
             const actions = campaignActions(c, planIncludes !== false);
             const stats = campaignStats(c, t);
             return (

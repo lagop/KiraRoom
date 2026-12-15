@@ -12,7 +12,7 @@ import {
   type DiscountType,
 } from "@/lib/pos-discounts";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { currencySymbol } from "@/lib/money-format";
 
 interface DiscountEditorProps {
@@ -36,6 +36,7 @@ interface DiscountEditorProps {
 export default function DiscountEditor({ value, baseCents, scope, amountCents, onChange, disabled }: DiscountEditorProps) {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<DiscountType>(value?.type ?? "percentage");
   const [amount, setAmount] = useState("");
@@ -60,7 +61,7 @@ export default function DiscountEditor({ value, baseCents, scope, amountCents, o
         {value ? (
           <>
             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700">
-              {t("pos.discount_editor.short")} {describeDiscount(value)} (−{formatEuros(amountCents, money)})
+              {t("pos.discount_editor.short")} {describeDiscount(value, money, dateLocale)} (−{formatEuros(amountCents, money)})
               {value.reason ? ` · ${value.reason}` : ""}
             </span>
             <button type="button" className="text-blue-600 hover:underline" onClick={() => setOpen(true)} disabled={disabled}>

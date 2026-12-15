@@ -6,6 +6,7 @@ import { ShieldCheck, ShieldOff, Copy, Download, Loader2 } from "lucide-react";
 import apiClient, { type TwoFactorStatus } from "@/lib/api";
 import { recoveryCodesFile } from "@/lib/two-factor";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { RichText, bold } from "@/components/rich-text";
 
 type Step =
@@ -27,6 +28,7 @@ const secondary = "px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
  */
 export function TwoFactorSettings() {
   const t = useTranslations();
+  const dateLocale = useSalonDateLocale();
   const [status, setStatus] = useState<TwoFactorStatus | null>(null);
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [code, setCode] = useState("");
@@ -95,7 +97,7 @@ export function TwoFactorSettings() {
     });
 
   const download = (codes: string[]) => {
-    const blob = new Blob([recoveryCodesFile(codes, new Date())], { type: "text/plain" });
+    const blob = new Blob([recoveryCodesFile(codes, new Date(), dateLocale)], { type: "text/plain" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "kiraroom-codigos-de-recuperacion.txt";
