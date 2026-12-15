@@ -39,6 +39,8 @@ export const SALON_TIMEZONES: TimezoneOption[] = [
   { value: 'Europe/Paris', label: 'Francia' },
   { value: 'Europe/Berlin', label: 'Alemania' },
   { value: 'America/Mexico_City', label: 'México' },
+  { value: 'America/Cancun', label: 'México — Cancún' },
+  { value: 'America/Tijuana', label: 'México — Tijuana' },
   { value: 'America/Bogota', label: 'Colombia' },
   { value: 'America/Santiago', label: 'Chile' },
   { value: 'America/Argentina/Buenos_Aires', label: 'Argentina' },

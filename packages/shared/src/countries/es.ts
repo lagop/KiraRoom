@@ -12,4 +12,5 @@ export const ES: CountryPack = {
   timezones: ['Europe/Madrid', 'Atlantic/Canary', 'Africa/Ceuta'],
   dialCode: '34',
   taxRegimes: ['iva', 'igic', 'ipsi'],
+  signupOpen: true,
 };

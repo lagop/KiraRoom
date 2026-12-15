@@ -1,4 +1,5 @@
 import { ES } from './es';
+import { MX } from './mx';
 import type { CountryPack } from './types';
 
 export type { CountryPack } from './types';
@@ -6,6 +7,7 @@ export type { CountryPack } from './types';
 /** Countries a salon can be in. A new one is added here, with its pack. */
 export const COUNTRY_PACKS: Readonly<Record<string, CountryPack>> = {
   ES,
+  MX,
 };
 
 /** The country a salon is in when nothing says otherwise. */
@@ -37,12 +39,13 @@ export function countryPackOf(country: unknown): CountryPack {
  *
  * A sign-up does not ask for the country: the browser's zone already says it,
  * and asking is one more field. `Europe/Madrid` and `Atlantic/Canary` are
- * Spain; a zone no pack lists says nothing.
+ * Spain; a zone no pack lists says nothing. Only countries open to sign-up
+ * answer: a Mexican zone says nothing while Mexico is not open.
  */
 export function countryOfTimezone(timezone: unknown): string | null {
   if (typeof timezone !== 'string') return null;
   for (const pack of Object.values(COUNTRY_PACKS)) {
-    if (pack.timezones.includes(timezone)) return pack.code;
+    if (pack.signupOpen && pack.timezones.includes(timezone)) return pack.code;
   }
   return null;
 }

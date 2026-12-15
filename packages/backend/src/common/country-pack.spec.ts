@@ -134,9 +134,43 @@ describe("the country of a sign-up", () => {
   });
 
   it("is unknown from anywhere else, so the salon gets the default", () => {
+    // Mexico has a pack but is not open to sign-up yet: its zones say nothing.
     expect(countryOfTimezone("America/Mexico_City")).toBeNull();
+    expect(countryOfTimezone("America/Cancun")).toBeNull();
     expect(countryOfTimezone("Europe/Lisbon")).toBeNull();
     expect(countryOfTimezone(undefined)).toBeNull();
     expect(countryOfTimezone("")).toBeNull();
+  });
+});
+
+describe("Mexico's pack (written, not open)", () => {
+  it("writes money and dates the Mexican way, in pesos", () => {
+    expect(countryPackOf("MX")).toMatchObject({
+      code: "MX",
+      locale: "es-MX",
+      language: "es",
+      currency: "MXN",
+      defaultTimezone: "America/Mexico_City",
+      dialCode: "52",
+      taxRegimes: ["iva"],
+    });
+    expect(countryPackOf(" mx ").code).toBe("MX");
+    expect(moneyFormatOf({ country: "MX" })).toEqual({ currency: "MXN", locale: "es-MX" });
+    expect(formatMoney(1234.5, moneyFormatOf({ country: "MX" }))).toBe(
+      new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(1234.5),
+    );
+  });
+
+  it("is a country a salon can be in, but sign-up never picks it", () => {
+    expect(isSupportedCountry("MX")).toBe(true);
+    expect(COUNTRY_PACKS.MX.signupOpen).toBe(false);
+    for (const tz of COUNTRY_PACKS.MX.timezones) expect(countryOfTimezone(tz)).toBeNull();
+  });
+
+  it("leaves Spain as it was, and open", () => {
+    expect(COUNTRY_PACKS.ES.signupOpen).toBe(true);
+    expect(DEFAULT_COUNTRY).toBe("ES");
+    expect(countryPackOf("ZZ")).toBe(DEFAULT_COUNTRY_PACK);
+    expect(moneyFormatOf({ country: "ES" })).toEqual({ currency: "EUR", locale: "es-ES" });
   });
 });
