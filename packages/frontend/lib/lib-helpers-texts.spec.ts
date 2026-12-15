@@ -460,6 +460,12 @@ console.log("\n=== the Spanish is what the helpers said before ===");
  */
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
 const JOINED: Record<string, { pieces: string[]; before: string }> = {
+  // The amount carries its currency now (money-format.ts), so the sentence
+  // lost the "€" that followed it: "12,50 €" reads the same.
+  "libTexts.onlineBooking.refunded": {
+    pieces: ["Se han devuelto ¤ € a la clienta (puede tardar unos días en verse en su tarjeta)."],
+    before: "Se han devuelto ¤ a la clienta (puede tardar unos días en verse en su tarjeta).",
+  },
   // "pausado" / "desactivado" were words alone inside the sentence.
   "libTexts.reviews.wa.pausedDetail": { pieces: ["Meta ha ¤ la plantilla. ¤"], before: "Meta ha pausado la plantilla. ¤" },
   "libTexts.reviews.wa.disabledDetail": { pieces: ["Meta ha ¤ la plantilla. ¤"], before: "Meta ha desactivado la plantilla. ¤" },

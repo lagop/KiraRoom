@@ -9,26 +9,17 @@
  * through `formatCommissionCents` now: euros the Spanish way, "1.234,56 €".
  */
 
-// es-ES only groups thousands from 10.000 on ("1234,56 €"); "always" gives
-// "1.234,56 €". Browsers without it fall back to the default grouping.
-const EUROS = new Intl.NumberFormat("es-ES", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  ...({ useGrouping: "always" } as unknown as Intl.NumberFormatOptions),
-});
+import { formatMoneyCentsGrouped, resolveMoneyFormat, type MoneyFormat } from "./money-format";
 
 /** 123456 -> "1.234,56 €"; -100 -> "-1,00 €"; nothing -> "0,00 €". */
-export function formatCommissionCents(cents: number | null | undefined): string {
-  const value = typeof cents === "number" && Number.isFinite(cents) ? cents : 0;
-  return EUROS.format(Math.round(value) / 100);
+export function formatCommissionCents(cents: number | null | undefined, format: MoneyFormat = {}): string {
+  return formatMoneyCentsGrouped(cents, format);
 }
 
 /** Commission as a share of sales ("10,0 %"); both in cents, so the unit cancels. */
-export function commissionShare(commissionCents: number, salesCents: number): string {
+export function commissionShare(commissionCents: number, salesCents: number, format: MoneyFormat = {}): string {
   const share = salesCents > 0 ? (commissionCents / salesCents) * 100 : 0;
-  return `${share.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+  return `${share.toLocaleString(resolveMoneyFormat(format).locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }
 
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;

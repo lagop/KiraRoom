@@ -6816,7 +6816,7 @@
       "refundFailedTitle": "No se pudo devolver el pago online",
       "refundFailed": "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
       "refundedTitle": "Pago online devuelto",
-      "refunded": "Se han devuelto {amount} € a la clienta (puede tardar unos días en verse en su tarjeta).",
+      "refunded": "Se han devuelto {amount} a la clienta (puede tardar unos días en verse en su tarjeta).",
       "stateFailed": "La clienta pagó online {what} ({amount}), pero Stripe no pudo devolvérselo. Devuélvelo desde Pagos.",
       "onDate": " el {date}",
       "ofAmount": " de {amount}",

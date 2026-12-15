@@ -5,7 +5,7 @@
  * how much of it can still be refunded. Amounts are cents.
  */
 
-import { formatMoneyCents } from "@kira/shared";
+import { formatMoneyCents, type MoneyFormat } from "./money-format";
 
 export type PaymentStatusKey = "pending" | "paid" | "failed" | "refunded";
 export type PaymentMethodKey = "cash" | "card" | "bizum" | "bank_transfer" | "wallet" | "gift_card" | "loyalty_points";
@@ -37,9 +37,9 @@ export function methodLabel(method: string): string {
   return PAYMENT_METHOD_LABELS[method as PaymentMethodKey] ?? method;
 }
 
-/** 5000 -> "50,00 €". */
-export function formatEuros(cents: number | null | undefined): string {
-  return formatMoneyCents(cents);
+/** 5000 -> "50,00 €", in the salon's currency and locale when given. */
+export function formatEuros(cents: number | null | undefined, format: MoneyFormat = {}): string {
+  return formatMoneyCents(cents, format);
 }
 
 /**

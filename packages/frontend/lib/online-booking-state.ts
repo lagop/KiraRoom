@@ -7,6 +7,7 @@
  * `amountPaid`, `depositAmount`).
  */
 import { translatorFor, type Translate } from "./translate";
+import { formatMoneyCents, type MoneyFormat } from "./money-format";
 
 const es = translatorFor("es");
 
@@ -68,6 +69,7 @@ export function paidOnlineCents(appointment: unknown): number {
 export function onlineRefundNotice(
   result: unknown,
   t: Translate = es,
+  format: MoneyFormat = {},
 ): { title: string; description: string; variant?: "destructive" } | null {
   const r = (result as { onlineRefund?: { refundedCents?: number; failed?: number } } | null | undefined)?.onlineRefund;
   if (!r) return null;
@@ -83,7 +85,7 @@ export function onlineRefundNotice(
   if (cents <= 0) return null;
   return {
     title: t("libTexts.onlineBooking.refundedTitle"),
-    description: t("libTexts.onlineBooking.refunded", { amount: (cents / 100).toFixed(2).replace(".", ",") }),
+    description: t("libTexts.onlineBooking.refunded", { amount: formatMoneyCents(cents, format) }),
   };
 }
 const cents0 = (v: unknown): number => {
@@ -100,6 +102,7 @@ export function onlineRefundState(
   appointment: unknown,
   locale = "es-ES",
   t: Translate = es,
+  currency?: string | null,
 ): { tone: "done" | "pending" | "failed"; text: string } | null {
   const a = fields(appointment);
   const p = a.onlinePayment;
@@ -108,7 +111,7 @@ export function onlineRefundState(
   const refunded = cents0(p.refundedCents);
   const pending = cents0(p.refundPendingCents);
   const what = onlineKindLabel(appointment, t);
-  const euro = (c: number) => `${(c / 100).toFixed(2).replace(".", ",")} €`;
+  const euro = (c: number) => formatMoneyCents(c, { locale, currency });
   if (p.refundFailed && refunded === 0) {
     return {
       tone: "failed",

@@ -51,9 +51,10 @@ const refunded = {
   onlinePayment: { paidCents: 500, refundedCents: 500, refundPendingCents: 0, refundFailed: false, refundedAt: "2026-11-15T11:00:00.000Z" },
 };
 const r = onlineRefundState(refunded);
-check("given back: the amount, what it was and when", r?.tone === "done" && /5,00 €/.test(r.text) && /la señal/.test(r.text) && /15 de noviembre/.test(r.text), r);
+// \s: the amount is written by Intl, with a no-break space before the €.
+check("given back: the amount, what it was and when", r?.tone === "done" && /5,00\s€/.test(r.text) && /la señal/.test(r.text) && /15 de noviembre/.test(r.text), r);
 const part = onlineRefundState({ ...refunded, onlinePayment: { ...refunded.onlinePayment, refundedCents: 200 } });
-check("a part given back: of how much", /2,00 € de 5,00 €/.test(part?.text ?? ""), part);
+check("a part given back: of how much", /2,00\s€ de 5,00\s€/.test(part?.text ?? ""), part);
 check(
   "Stripe refused it: tell the salon to do it",
   onlineRefundState({ onlinePaymentKind: "full", onlinePayment: { paidCents: 5445, refundedCents: 0, refundPendingCents: 0, refundFailed: true, refundedAt: null } })?.tone === "failed",

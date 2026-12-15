@@ -45,9 +45,11 @@ describe("UpdateTenantDto", () => {
     const stripped = plainToInstance(UpdateTenantDto, { name: "Salón Ana", currency: "USD", timeFormat: "12h" });
     validateSync(stripped, { whitelist: true, forbidNonWhitelisted: false });
     expect(stripped).toEqual({ name: "Salón Ana" });
-    for (const field of ["currency", "dateFormat", "timeFormat"]) {
+    for (const field of ["dateFormat", "timeFormat"]) {
       expect(TENANT_SETTINGS_SELECT).not.toHaveProperty(field);
     }
+    // The currency is read, never written: the panel writes money in it.
+    expect(TENANT_SETTINGS_SELECT).toHaveProperty("currency", true);
   });
 
   it("the cancellation policy text: blank clears it, at most 1000 characters, Spanish message", () => {

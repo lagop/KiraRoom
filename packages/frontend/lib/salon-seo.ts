@@ -586,7 +586,7 @@ export function salonSitemapXml(
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entry}</urlset>\n`;
 }
 
-/** "35,00 €" -- prices as the salon's clients read them. */
-export function formatPrice(amount: number, currency?: string | null): string {
-  return formatMoney(amount, { currency });
+/** "35,00 €" -- prices as the salon's clients read them (its country's locale when given). */
+export function formatPrice(amount: number, currency?: string | null, locale?: string | null): string {
+  return formatMoney(amount, { currency, locale });
 }

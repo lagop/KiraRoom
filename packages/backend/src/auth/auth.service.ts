@@ -109,9 +109,12 @@ export const TENANT_SETTINGS_SELECT = {
   name: true,
   slug: true,
   timezone: true,
-  // Not currency, dateFormat or timeFormat: the product is euros, DD/MM/YYYY
-  // and 24 h, and those settings changed nothing in the panel.
+  // Not dateFormat or timeFormat: the product is DD/MM/YYYY and 24 h, and
+  // those settings changed nothing in the panel.
   country: true,
+  // Read only (the salon cannot change it here, see UpdateTenantDto): the
+  // panel writes money in it, with the country's locale (moneyFormatOf).
+  currency: true,
   language: true,
   // Plan / subscription status (consumed by /dashboard/settings/channels
   // to branch the upgrade CTA: Esencial → buy multichannel add-on,

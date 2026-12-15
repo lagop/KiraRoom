@@ -5,7 +5,7 @@
  * can create, and a code that does not change once created.
  */
 
-import { formatMoney } from "@kira/shared";
+import { formatMoney, type MoneyFormat } from "./money-format";
 
 export type PromotionTypeKey = "PERCENTAGE" | "FIXED" | "BUY_X_GET_Y";
 
@@ -20,13 +20,13 @@ export function promotionTypeLabel(type: string): string {
 }
 
 /** 5 -> "5,00 €" (euros, not cents). */
-export function formatEuros(value: number | string | null | undefined): string {
-  return formatMoney(value);
+export function formatEuros(value: number | string | null | undefined, format: MoneyFormat = {}): string {
+  return formatMoney(value, format);
 }
 
 /** "10 %" or "5,00 €". */
-export function discountLabel(type: string, value: number | string): string {
-  return type === "PERCENTAGE" ? `${Number(value)} %` : formatEuros(value);
+export function discountLabel(type: string, value: number | string, format: MoneyFormat = {}): string {
+  return type === "PERCENTAGE" ? `${Number(value)} %` : formatEuros(value, format);
 }
 
 /**

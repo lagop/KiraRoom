@@ -15,6 +15,7 @@
  */
 import type { DiscountSpec } from "./pos-discounts";
 import { translatorFor, type Translate } from "./translate";
+import { formatMoneyCents, type MoneyFormat } from "./money-format";
 
 const es = translatorFor("es");
 
@@ -208,9 +209,9 @@ export function parseEurosInput(text: string): number | null {
   return Math.round(Number(clean) * 100);
 }
 
-/** Cents as euros, Spanish style: "12,50 €". */
-export function euros(cents: number): string {
-  return (cents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+/** Cents as money: "12,50 €" (the salon's currency and locale when given). */
+export function euros(cents: number, format: MoneyFormat = {}): string {
+  return formatMoneyCents(cents, format);
 }
 
 /** A fresh id for a sale: the server records it once, however many times it is sent. */
