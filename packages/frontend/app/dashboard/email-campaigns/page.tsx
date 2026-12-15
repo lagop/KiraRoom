@@ -61,6 +61,7 @@ import {
   sendConfirmText,
 } from "@/lib/email-campaigns";
 import { discountLabel } from "@/lib/promotions-format";
+import { useSalonMoney } from "@/lib/salon-money";
 
 const statusColors: Record<CampaignStatus, string> = {
   draft: "bg-gray-100 text-gray-800",
@@ -139,6 +140,7 @@ const salonToday = (timeZone: string) =>
   new Date().toLocaleDateString("en-CA", { timeZone });
 
 export default function EmailCampaignsPage() {
+  const money = useSalonMoney();
   const t = useTranslations();
   const { toast } = useToast();
   // The action a campaign button is about to take, confirmed in the panel's
@@ -1754,7 +1756,7 @@ export default function EmailCampaignsPage() {
                       {promotions.map((promo: Promotion) => (
                         <option key={promo.id} value={promo.id}>
                           {promo.name} ({promo.code}) -{" "}
-                          {discountLabel(promo.type, promo.value)}
+                          {discountLabel(promo.type, promo.value, money)}
                         </option>
                       ))}
                     </select>

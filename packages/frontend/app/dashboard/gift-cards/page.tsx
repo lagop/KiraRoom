@@ -19,6 +19,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichText, bold } from "@/components/rich-text";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import {
   giftCardMovementLabels,
   giftCardStatusLabels,
@@ -68,6 +69,7 @@ const errorText = (err: any) => err?.response?.data?.message ?? err?.message;
 export default function GiftCardsPage() {
   const { toast } = useToast();
   const t = useTranslations();
+  const money = useSalonMoney();
   // The card about to be deactivated, confirmed in the panel's dialog.
   const [pendingDeactivate, setPendingDeactivate] = useState<GiftCardRow | null>(null);
   const [deactivating, setDeactivating] = useState(false);
@@ -195,7 +197,7 @@ export default function GiftCardsPage() {
       await loadList();
       toast({
         title: t("giftCards.applied"),
-        description: t("giftCards.remaining_balance", { amount: formatCents(after?.currentBalance ?? 0) }),
+        description: t("giftCards.remaining_balance", { amount: formatCents(after?.currentBalance ?? 0, money) }),
       });
     } catch (err: any) {
       toast({
@@ -331,10 +333,10 @@ export default function GiftCardsPage() {
                           )}
                         </td>
                         <td className="px-3 py-2 text-right whitespace-nowrap">
-                          {formatCents(gc.currentBalance)}
+                          {formatCents(gc.currentBalance, money)}
                         </td>
                         <td className="px-3 py-2 text-right text-muted-foreground whitespace-nowrap">
-                          {formatCents(gc.initialAmount)}
+                          {formatCents(gc.initialAmount, money)}
                         </td>
                         <td className="px-3 py-2 text-xs whitespace-nowrap">
                           {gc.expiresOn !== undefined
@@ -486,7 +488,7 @@ export default function GiftCardsPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">
                   <RichText
-                    text={t("giftCards.available_balance", { amount: formatCents(selected.currentBalance) })}
+                    text={t("giftCards.available_balance", { amount: formatCents(selected.currentBalance, money) })}
                     marks={bold}
                   />
                 </span>
@@ -553,8 +555,8 @@ export default function GiftCardsPage() {
                   <dd>
                     <RichText
                       text={t("giftCards.balance_of", {
-                        amount: formatCents(detail.currentBalance),
-                        initial: formatCents(detail.initialAmount),
+                        amount: formatCents(detail.currentBalance, money),
+                        initial: formatCents(detail.initialAmount, money),
                       })}
                       marks={bold}
                     />
@@ -626,10 +628,10 @@ export default function GiftCardsPage() {
                             <td className="px-3 py-2">{giftCardMovementLabels(t)[tx.type] ?? tx.type}</td>
                             <td className="px-3 py-2 text-right whitespace-nowrap">
                               {tx.type === "applied" ? "−" : "+"}
-                              {formatCents(tx.amount)}
+                              {formatCents(tx.amount, money)}
                             </td>
                             <td className="px-3 py-2 text-right whitespace-nowrap">
-                              {tx.balanceAfter === null ? "—" : formatCents(tx.balanceAfter)}
+                              {tx.balanceAfter === null ? "—" : formatCents(tx.balanceAfter, money)}
                             </td>
                             <td className="px-3 py-2">{tx.createdByName ?? "—"}</td>
                             <td className="px-3 py-2 text-xs text-muted-foreground break-words">{tx.note ?? ""}</td>
@@ -661,7 +663,7 @@ export default function GiftCardsPage() {
           title={t("giftCards.deactivate_title", { code: pendingDeactivate?.code ?? "" })}
           description={
             pendingDeactivate &&
-            t("giftCards.deactivate_description", { amount: formatCents(pendingDeactivate.currentBalance) })
+            t("giftCards.deactivate_description", { amount: formatCents(pendingDeactivate.currentBalance, money) })
           }
           confirmLabel={t("giftCards.deactivate_cta")}
           destructive

@@ -20,7 +20,7 @@ import { join, relative, sep } from "path";
  */
 const BASELINE: Record<string, Record<string, number>> = {
   backend: { locale: 39, currency: 15, euroSign: 67, timezone: 76 },
-  frontend: { locale: 101, currency: 14, euroSign: 72, timezone: 20 },
+  frontend: { locale: 99, currency: 12, euroSign: 68, timezone: 20 },
   shared: { locale: 3, currency: 4, euroSign: 4, timezone: 6 },
 };
 

@@ -12,6 +12,8 @@ import apiClient, {
 } from "@/lib/api";
 import { WALLET_TOP_UP_METHODS, topUpProblem } from "@/lib/cash-session";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { getCurrentUser } from "@/lib/utils";
@@ -55,6 +57,7 @@ function formatDateTime(iso: string): string {
 
 export default function PaymentsPage() {
   const t = useTranslations();
+  const money = useSalonMoney();
   // useTranslations() gives a new t on every render: the load below reads it from here.
   const tRef = useRef(t);
   tRef.current = t;
@@ -226,7 +229,7 @@ export default function PaymentsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.total_revenue")}</div>
-              <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalRevenue)}</div>
+              <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalRevenue, money)}</div>
               <div className="mt-1 text-xs text-gray-500">{t("payments.list.revenueHint")}</div>
             </div>
             <div className="rounded-lg bg-white p-6 shadow">
@@ -235,18 +238,18 @@ export default function PaymentsPage() {
             </div>
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.pending")}</div>
-              <div className="text-2xl font-bold text-yellow-600">{formatEuros(summary.pendingAmount)}</div>
+              <div className="text-2xl font-bold text-yellow-600">{formatEuros(summary.pendingAmount, money)}</div>
             </div>
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.refunded")}</div>
-              <div className="text-2xl font-bold text-gray-500">{formatEuros(summary.refundedAmount)}</div>
+              <div className="text-2xl font-bold text-gray-500">{formatEuros(summary.refundedAmount, money)}</div>
             </div>
           </div>
           {summary.byMethod.length > 0 && (
             <div className="flex flex-wrap gap-2 text-sm">
               {summary.byMethod.map((m) => (
                 <span key={m.method} className="rounded-full bg-white px-3 py-1 text-gray-700 shadow-sm">
-                  {methodLabel(m.method)}: <strong>{formatEuros(m.amount)}</strong>{" "}
+                  {methodLabel(m.method)}: <strong>{formatEuros(m.amount, money)}</strong>{" "}
                   <span className="text-gray-500">
                     ({m.count} {m.count === 1 ? "cobro" : "cobros"})
                   </span>
@@ -421,17 +424,17 @@ export default function PaymentsPage() {
                                 className="mt-1 block whitespace-normal rounded bg-amber-50 px-2 py-1 text-xs text-amber-800 hover:underline"
                               >
                                 {t("payments.loyalty_not_on_invoice", {
-                                  amount: formatEuros(offInvoice.amountCents),
+                                  amount: formatEuros(offInvoice.amountCents, money),
                                   invoice: offInvoice.invoice,
                                 })}
                               </Link>
                             )}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">
-                            {formatEuros(payment.amount)}
+                            {formatEuros(payment.amount, money)}
                             {refunded > 0 && (
                               <div className="text-xs font-normal text-gray-500">
-                                {t("payments.list.refundedAmount", { amount: formatEuros(refunded) })}
+                                {t("payments.list.refundedAmount", { amount: formatEuros(refunded, money) })}
                               </div>
                             )}
                           </td>
@@ -554,6 +557,7 @@ interface WalletView {
  */
 function WalletPanel({ manager }: { manager: boolean }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [clients, setClients] = useState<Client[]>([]);
@@ -640,7 +644,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
       return;
     }
     if (movement === "withdraw" && cents > (wallet?.balance ?? 0)) {
-      setMovementError(t("payments.wallet.overBalance", { balance: formatEuros(wallet?.balance ?? 0) }));
+      setMovementError(t("payments.wallet.overBalance", { balance: formatEuros(wallet?.balance ?? 0, money) }));
       return;
     }
     const tenderIssue = topUpProblem(topUpMethod, drawerOpen, movement);
@@ -661,11 +665,11 @@ function WalletPanel({ manager }: { manager: boolean }) {
         description:
           movement === "deposit"
             ? t("payments.wallet.depositDoneText", {
-                amount: formatEuros(cents),
+                amount: formatEuros(cents, money),
                 method: methodLabel(topUpMethod!).toLowerCase(),
               })
             : t("payments.wallet.withdrawDoneText", {
-                amount: formatEuros(cents),
+                amount: formatEuros(cents, money),
                 method: methodLabel(topUpMethod!).toLowerCase(),
               }),
       });
@@ -740,7 +744,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
                   <span className="text-gray-600">{t("payments.balance")}</span>
                   {!wallet && <div className="text-xs text-gray-500">{t("payments.no_wallet_found")}</div>}
                 </div>
-                <span className="text-2xl font-bold text-green-600">{formatEuros(balance)}</span>
+                <span className="text-2xl font-bold text-green-600">{formatEuros(balance, money)}</span>
               </div>
               <div className="flex items-center justify-between rounded-lg bg-gray-50 p-4">
                 <div>
@@ -789,7 +793,7 @@ function WalletPanel({ manager }: { manager: boolean }) {
                         </span>
                         <span className={tx.type === "credit" ? "text-green-700" : "text-red-700"}>
                           {tx.type === "credit" ? "+" : "−"}
-                          {formatEuros(tx.amount)}
+                          {formatEuros(tx.amount, money)}
                         </span>
                       </li>
                     ))}
@@ -809,12 +813,12 @@ function WalletPanel({ manager }: { manager: boolean }) {
             <p>
               {t("payments.wallet.balanceLine", {
                 client: selected ? `${selected.firstName} ${selected.lastName}`.trim() : "",
-                balance: formatEuros(balance),
+                balance: formatEuros(balance, money),
               })}
             </p>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-gray-700">
-                {movement === "withdraw" ? t("payments.enter_withdraw_amount") : t("payments.enter_deposit_amount")} (€)
+                {movement === "withdraw" ? t("payments.enter_withdraw_amount") : t("payments.enter_deposit_amount")} ({currencySymbol(money)})
               </span>
               <input
                 type="text"

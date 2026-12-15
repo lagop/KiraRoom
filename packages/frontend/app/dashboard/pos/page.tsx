@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import apiClient from "@/lib/api";
 import type { ClientLoyaltySummary, PosQuote, PosSaleProduct, Professional } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
@@ -104,6 +105,7 @@ const QUICK_METHODS: TenderMethod[] = ["cash", "card", "bizum", "bank_transfer"]
 
 export default function POSPage() {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [products, setProducts] = useState<PosSaleProduct[]>([]);
@@ -535,10 +537,10 @@ export default function POSPage() {
       const result = await apiClient.posCheckout({ ...body, saleId });
       const pts = result?.loyalty;
       const summary =
-        `${formatEuros(result.total)}` +
-        (result.change ? ` ${t("pos.till.summary_change", { amount: formatEuros(result.change) })}` : "") +
-        (result.discount?.total ? ` ${t("pos.till.summary_discount", { amount: formatEuros(result.discount.total) })}` : "") +
-        (result.promotion ? ` · ${t("pos.promo_line", { code: result.promotion.code })} −${formatEuros(result.promotion.discount)}` : "") +
+        `${formatEuros(result.total, money)}` +
+        (result.change ? ` ${t("pos.till.summary_change", { amount: formatEuros(result.change, money) })}` : "") +
+        (result.discount?.total ? ` ${t("pos.till.summary_discount", { amount: formatEuros(result.discount.total, money) })}` : "") +
+        (result.promotion ? ` · ${t("pos.promo_line", { code: result.promotion.code })} −${formatEuros(result.promotion.discount, money)}` : "") +
         (pts?.pointsSpent ? ` ${t("pos.till.summary_points_spent", { points: pts.pointsSpent })}` : "") +
         (pts?.pointsEarned ? ` ${t("pos.till.summary_points_earned", { points: pts.pointsEarned })}` : "") +
         (pts?.gift ? ` ${t("pos.till.summary_gift", { gift: pts.gift })}` : "") +
@@ -559,7 +561,7 @@ export default function POSPage() {
                 `${t("pos.sale_completed")}: ${summary}.`,
                 ...(skipped ? [skipped] : []),
                 ...offInvoice.map((off) =>
-                  t("pos.loyalty_not_on_invoice", { invoice: off.invoice, amount: formatEuros(off.amountCents) }),
+                  t("pos.loyalty_not_on_invoice", { invoice: off.invoice, amount: formatEuros(off.amountCents, money) }),
                 ),
               ].join(" "),
             }
@@ -617,7 +619,7 @@ export default function POSPage() {
       toast({
         title: quickSkipped ? t("pos.invoice_skipped_title") : t("pos.quick_sale_completed"),
         description:
-          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total)} (${t(TENDER_LABEL_KEYS[quickSale.method])})` +
+          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total, money)} (${t(TENDER_LABEL_KEYS[quickSale.method])})` +
           (quickSkipped ? `. ${quickSkipped}` : ""),
         ...(quickSkipped ? { variant: "destructive" as const } : {}),
       });
@@ -666,7 +668,7 @@ export default function POSPage() {
       title: t(appointments.length === 1 ? "pos.till.appointments_added_one" : "pos.till.appointments_added_other", {
         count: appointments.length,
       }),
-      description: `${appointments.map((a: any) => `${a.client.firstName} ${a.client.lastName}`).join(", ")} — ${formatEuros(due)}`,
+      description: `${appointments.map((a: any) => `${a.client.firstName} ${a.client.lastName}`).join(", ")} — ${formatEuros(due, money)}`,
     });
   };
 
@@ -764,7 +766,7 @@ export default function POSPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{summary.ownSalesOnly ? t("pos.till.your_sales_today") : t("pos.today_sales")}</div>
-              <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalSales)}</div>
+              <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalSales, money)}</div>
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.transactions")}</div>
@@ -772,19 +774,19 @@ export default function POSPage() {
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.refunded")}</div>
-              <div className="text-2xl font-bold text-red-600">{formatEuros(summary.refundedAmount)}</div>
+              <div className="text-2xl font-bold text-red-600">{formatEuros(summary.refundedAmount, money)}</div>
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.cash")}</div>
-              <div className="text-2xl font-bold text-blue-600">{formatEuros(breakdown("cash"))}</div>
+              <div className="text-2xl font-bold text-blue-600">{formatEuros(breakdown("cash"), money)}</div>
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.card")}</div>
-              <div className="text-2xl font-bold text-purple-600">{formatEuros(breakdown("card"))}</div>
+              <div className="text-2xl font-bold text-purple-600">{formatEuros(breakdown("card"), money)}</div>
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">Bizum</div>
-              <div className="text-2xl font-bold text-teal-600">{formatEuros(breakdown("bizum"))}</div>
+              <div className="text-2xl font-bold text-teal-600">{formatEuros(breakdown("bizum"), money)}</div>
             </div>
           </div>
         </div>
@@ -823,7 +825,7 @@ export default function POSPage() {
                           className="block w-full p-3 text-left hover:bg-blue-50 rounded-t-lg"
                         >
                           <div className="font-medium text-sm truncate">{service.name}</div>
-                          <div className="text-lg font-bold text-green-600">{formatEuros(service.chargeCents)}</div>
+                          <div className="text-lg font-bold text-green-600">{formatEuros(service.chargeCents, money)}</div>
                           <div className="text-xs text-gray-500">{service.duration} min</div>
                         </button>
                         <div className="px-3 pb-3">
@@ -855,7 +857,7 @@ export default function POSPage() {
                           className="p-3 border rounded-lg text-left hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50 disabled:hover:bg-white"
                         >
                           <div className="font-medium text-sm truncate">{product.name}</div>
-                          <div className="text-lg font-bold text-green-600">{formatEuros(product.chargeCents)}</div>
+                          <div className="text-lg font-bold text-green-600">{formatEuros(product.chargeCents, money)}</div>
                           <div className={`text-xs ${out ? "text-red-600" : "text-gray-500"}`}>
                             {product.trackInventory
                               ? out
@@ -956,11 +958,11 @@ export default function POSPage() {
                           {item.kind === "appointment" && <span className="ml-1 text-xs text-purple-700">{t("pos.till.appointment_tag")}</span>}
                         </div>
                         <div className="text-xs text-gray-500">
-                          {formatEuros(item.unitCents)} × {item.quantity}
+                          {formatEuros(item.unitCents, money)} × {item.quantity}
                           {item.kind === "appointment" && ` ${t("pos.till.pending_charge")}`}
                           {line && line.netCents !== line.grossCents && (
                             <span className="ml-1 text-gray-700">
-                              = <span className="line-through">{formatEuros(line.grossCents)}</span> <strong>{formatEuros(line.netCents)}</strong>
+                              = <span className="line-through">{formatEuros(line.grossCents, money)}</span> <strong>{formatEuros(line.netCents, money)}</strong>
                             </span>
                           )}
                         </div>
@@ -1052,7 +1054,7 @@ export default function POSPage() {
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-sm">{t("pos.till.gift_card")}</div>
                       <div className="text-xs text-gray-500">
-                        {formatEuros(card.amountCents)} {t("pos.till.no_vat")}
+                        {formatEuros(card.amountCents, money)} {t("pos.till.no_vat")}
                         {card.recipientName ? ` ${t("pos.till.gift_for", { name: card.recipientName })}` : ""}
                         {card.recipientEmail ? ` ${t("pos.till.gift_sent_to", { email: card.recipientEmail })}` : ""}
                       </div>
@@ -1167,35 +1169,35 @@ export default function POSPage() {
                 {(ticket.discountCents > 0 || (quoteFresh && !!quote!.promotion)) && (
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>{t("pos.till.subtotal")}</span>
-                    <span>{formatEuros(ticket.subtotalCents + giftCardsCents)}</span>
+                    <span>{formatEuros(ticket.subtotalCents + giftCardsCents, money)}</span>
                   </div>
                 )}
                 {ticket.discountCents > 0 && (
                   <div className="flex justify-between text-sm text-rose-700">
                     <span>{t("pos.till.discounts")}</span>
-                    <span>−{formatEuros(ticket.discountCents)}</span>
+                    <span>−{formatEuros(ticket.discountCents, money)}</span>
                   </div>
                 )}
                 {quoteFresh && quote!.promotion && (
                   <div className="flex justify-between text-sm text-emerald-700">
                     <span>{t("pos.promo_line", { code: quote!.promotion.code })}</span>
-                    <span>−{formatEuros(quote!.promotion.discount)}</span>
+                    <span>−{formatEuros(quote!.promotion.discount, money)}</span>
                   </div>
                 )}
                 {quoteFresh && quote!.loyalty && (
                   <div className="flex justify-between text-sm text-amber-700">
                     <span>{t("pos.till.points_discount", { reward: quote!.loyalty.rewardName })}</span>
-                    <span>−{formatEuros(quote!.loyalty.discount)}</span>
+                    <span>−{formatEuros(quote!.loyalty.discount, money)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-lg font-bold">
                   <span>{t("pos.total")}</span>
-                  <span>{formatEuros(dueCents)}</span>
+                  <span>{formatEuros(dueCents, money)}</span>
                 </div>
                 {quoteFresh && quote!.tax.cents > 0 && (
                   <div className="flex justify-between text-xs text-gray-500">
                     <span>{quote!.tax.note}</span>
-                    <span>{formatEuros(quote!.tax.cents)}</span>
+                    <span>{formatEuros(quote!.tax.cents, money)}</span>
                   </div>
                 )}
                 {!empty && !quoteFresh && !quoteError && !issue && <div className="text-xs text-gray-400">{t("pos.till.calculating")}</div>}
@@ -1232,7 +1234,7 @@ export default function POSPage() {
                   ? t("pos.processing")
                   : empty
                     ? t("pos.cart_empty")
-                    : t("pos.till.charge_amount", { amount: formatEuros(dueCents) })}
+                    : t("pos.till.charge_amount", { amount: formatEuros(dueCents, money) })}
               </button>
             </div>
           </div>
@@ -1607,7 +1609,7 @@ export default function POSPage() {
                       {payment.description || "-"}
                     </td>
                     <td className="px-4 py-2 text-sm font-medium text-gray-900">
-                      {formatEuros(payment.amount)}
+                      {formatEuros(payment.amount, money)}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-500">
                       {methodLabel(payment.method)}
@@ -1736,14 +1738,14 @@ export default function POSPage() {
       <ConfirmDialog
         open={confirmingDiscount}
         title={t("pos.till.confirm_discount_title", {
-          total: formatEuros(dueCents),
-          discount: formatEuros(ticket.discountCents),
+          total: formatEuros(dueCents, money),
+          discount: formatEuros(ticket.discountCents, money),
         })}
         description={
           <>
             {t("pos.till.confirm_discount_amounts", {
-              subtotal: formatEuros(ticket.subtotalCents + giftCardsCents),
-              discount: formatEuros(ticket.discountCents),
+              subtotal: formatEuros(ticket.subtotalCents + giftCardsCents, money),
+              discount: formatEuros(ticket.discountCents, money),
             })}
             {discountReasons.length > 0 && <> {t("pos.till.confirm_discount_reason", { reasons: discountReasons.join(" · ") })}</>}{" "}
             {t("pos.till.confirm_discount_recorded")}
@@ -1761,7 +1763,7 @@ export default function POSPage() {
 
       <ConfirmDialog
         open={!!quickSale}
-        title={quickSale ? t("pos.till.quick_sale_title", { amount: formatEuros(quickSale.service.chargeCents) }) : ""}
+        title={quickSale ? t("pos.till.quick_sale_title", { amount: formatEuros(quickSale.service.chargeCents, money) }) : ""}
         description={
           quickSale ? (
             <div className="space-y-2">

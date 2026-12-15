@@ -5,6 +5,7 @@ import { dailySummary, linePoints, pathFrom } from "@/lib/analytics-charts";
 import { formatCents, formatDay } from "@/lib/analytics-format";
 import type { DailyPoint, Translate } from "../analytics-types";
 import { ChartCard, EmptyState } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 type Metric = "revenue" | "appointments";
 
@@ -17,12 +18,13 @@ const LINE = "#4f46e5";
  * measure at a time: euros and appointments do not share an axis.
  */
 export function DailyChart({ t, days }: { t: Translate; days: DailyPoint[] }) {
+  const money = useSalonMoney();
   const [metric, setMetric] = useState<Metric>("revenue");
   const [active, setActive] = useState<number | null>(null);
 
   const title = t("analytics.daily_evolution");
   const metricLabel = metric === "revenue" ? t("analytics.revenue") : t("analytics.appointments");
-  const format = (v: number) => (metric === "revenue" ? formatCents(v) : String(v));
+  const format = (v: number) => (metric === "revenue" ? formatCents(v, money) : String(v));
   const values = days.map((d) => d[metric] || 0);
   const max = Math.max(...values, 0);
   const points = linePoints(values, W, H);

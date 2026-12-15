@@ -3,6 +3,8 @@
 import { useState } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import {
   addTenderRow,
   changeCents,
@@ -44,6 +46,7 @@ interface TenderPanelProps {
  */
 export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, disabled }: TenderPanelProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [checking, setChecking] = useState<number | null>(null);
   const [cardError, setCardError] = useState<string | null>(null);
   const methods = canUseWallet ? [...METHODS, "wallet" as TenderMethod] : METHODS;
@@ -131,7 +134,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
                 onChange={(e) => setRow(index, { amountText: e.target.value })}
                 className="w-24 rounded border px-2 py-1 text-right text-sm"
               />
-              <span className="text-sm text-gray-500">€</span>
+              <span className="text-sm text-gray-500">{currencySymbol(money)}</span>
               <button
                 type="button"
                 aria-label={t("pos.tender.remove_row")}
@@ -161,7 +164,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
                 onChange={(e) => onChange([{ ...row, amountText: e.target.value }])}
                 className="w-28 rounded border px-2 py-1 text-right"
               />
-              <span className="text-sm text-gray-500">€</span>
+              <span className="text-sm text-gray-500">{currencySymbol(money)}</span>
             </div>
           )}
 
@@ -184,7 +187,7 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
                 {checking === index ? t("pos.tender.checking") : t("pos.tender.check_balance")}
               </button>
               {typeof row.balanceCents === "number" && (
-                <span className="text-xs text-gray-600">{t("pos.tender.balance")} {euros(row.balanceCents)}</span>
+                <span className="text-xs text-gray-600">{t("pos.tender.balance")} {euros(row.balanceCents, money)}</span>
               )}
             </div>
           )}
@@ -205,9 +208,9 @@ export default function TenderPanel({ dueCents, rows, onChange, canUseWallet, di
         >
           {t("pos.tender.add_method")}
         </button>
-        {valid && missing > 0 && <span className="font-semibold text-amber-700">{t("pos.tender.missing")} {euros(missing)}</span>}
+        {valid && missing > 0 && <span className="font-semibold text-amber-700">{t("pos.tender.missing")} {euros(missing, money)}</span>}
         {valid && missing === 0 && change > 0 && (
-          <span className="text-base font-bold text-green-700">{t("pos.tender.change")} {euros(change)}</span>
+          <span className="text-base font-bold text-green-700">{t("pos.tender.change")} {euros(change, money)}</span>
         )}
       </div>
     </div>

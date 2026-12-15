@@ -5,6 +5,7 @@ import { barWidth, describeSeries } from "@/lib/analytics-charts";
 import { formatCents, formatMonth } from "@/lib/analytics-format";
 import type { RevenueDataPoint, Translate } from "../analytics-types";
 import { Bar, ChartCard, EmptyState } from "./ui";
+import { useSalonMoney } from "@/lib/salon-money";
 
 /** Revenue month by month, one bar per month of the period. */
 export function RevenueChart({
@@ -16,6 +17,7 @@ export function RevenueChart({
   rows: RevenueDataPoint[];
   isAdvanced: boolean;
 }) {
+  const money = useSalonMoney();
   const title = t("analytics.revenue_overview");
   const max = Math.max(...rows.map((r) => r.revenue), 1);
   return (
@@ -38,7 +40,7 @@ export function RevenueChart({
           aria-label={`${title}: ${describeSeries(
             rows,
             (r) => formatMonth(r.month, { withYear: true }),
-            (r) => formatCents(r.revenue),
+            (r) => formatCents(r.revenue, money),
           )}`}
         >
           {rows.map((row) => (
@@ -49,7 +51,7 @@ export function RevenueChart({
               <div className="flex-1 mx-3 sm:mx-4">
                 <Bar width={barWidth(row.revenue, max)} size="h-8" />
               </div>
-              <span className="w-20 text-sm font-medium text-gray-900 text-right">{formatCents(row.revenue)}</span>
+              <span className="w-20 text-sm font-medium text-gray-900 text-right">{formatCents(row.revenue, money)}</span>
             </div>
           ))}
         </div>
