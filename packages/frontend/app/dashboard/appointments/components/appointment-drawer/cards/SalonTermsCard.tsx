@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import {
   effectiveCommission,
   formatCents,
@@ -31,6 +32,7 @@ const inputClass =
 
 export function SalonTermsCard({ appointment, editMode, form, onChange }: SalonTermsCardProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   // The salon's "Comisión por defecto" (Comisiones > Ajustes).
   const [salonDefault, setSalonDefault] = useState<number | undefined>(undefined);
   useEffect(() => {
@@ -71,7 +73,7 @@ export function SalonTermsCard({ appointment, editMode, form, onChange }: SalonT
             value={form.commission}
             onChange={(e) => onChange({ ...form, commission: e.target.value })}
             className={inputClass}
-            placeholder={t("appointments.commission_placeholder", { rate: formatRate(fallback.rate) })}
+            placeholder={t("appointments.commission_placeholder", { rate: formatRate(fallback.rate, money) })}
             aria-invalid={invalid}
           />
           <p className={`text-sm mt-1 ${invalid ? "text-red-600" : "text-gray-500"}`}>
@@ -117,14 +119,14 @@ export function SalonTermsCard({ appointment, editMode, form, onChange }: SalonT
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-2">{t("appointments.commission_rate")}</h2>
-        <p className="text-lg font-medium text-indigo-600">{formatRate(applied.rate)}</p>
+        <p className="text-lg font-medium text-indigo-600">{formatRate(applied.rate, money)}</p>
         <p className="text-sm text-gray-500">{sourceLabel}</p>
       </div>
       <div>
         <h3 className="text-sm font-medium text-gray-900 mb-1">{t("appointments.deposit")}</h3>
         {appointment.depositRequired ? (
           <p className="text-sm text-gray-700">
-            {formatCents(deposit)}{" "}
+            {formatCents(deposit, money)}{" "}
             <span className={appointment.depositPaid ? "text-green-700" : "text-amber-700"}>
               ({appointment.depositPaid ? t("appointments.deposit_paid") : t("appointments.deposit_pending")})
             </span>

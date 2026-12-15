@@ -1,6 +1,7 @@
 import React from "react";
 import { Clock, Scissors, X } from "lucide-react";
 import { formatEuros } from "../../appointment-drawer.utils";
+import { useSalonMoney } from "@/lib/salon-money";
 import type { CatalogService } from "../hooks/useAppointmentCatalog";
 import type { Appointment } from "../types";
 
@@ -66,6 +67,7 @@ export function AddonsCard({
   onRemoveAddon,
   labels,
 }: AddonsCardProps) {
+  const money = useSalonMoney();
   return (
     <div className="mt-4">
       {/* Edit mode (single-service only) */}
@@ -89,7 +91,7 @@ export function AddonsCard({
                   )
                   .map((service) => (
                     <option key={service.id} value={service.id}>
-                      {service.name} - {formatEuros(service.price)}
+                      {service.name} - {formatEuros(service.price, money)}
                     </option>
                   ))}
               </select>
@@ -118,7 +120,7 @@ export function AddonsCard({
                   className="flex items-center justify-between gap-2 bg-gray-50 p-2 rounded"
                 >
                   <span className="text-sm truncate">
-                    {addon.name} - {formatEuros(addon.price)} ×{" "}
+                    {addon.name} - {formatEuros(addon.price, money)} ×{" "}
                     {addon.quantity}
                   </span>
                   <button
@@ -165,7 +167,7 @@ export function AddonsCard({
                   </div>
                   <div className="text-left sm:text-right">
                     <span className="text-sm font-medium text-gray-900">
-                      {formatEuros(addon.price)}
+                      {formatEuros(addon.price, money)}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">
                       <Clock className="w-3 h-3 inline mr-1" />

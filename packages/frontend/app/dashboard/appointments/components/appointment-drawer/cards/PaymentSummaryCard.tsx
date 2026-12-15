@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import {
   appointmentTotalCents,
   calculateTotalDuration,
@@ -31,6 +32,7 @@ export function PaymentSummaryCard({
   currentAddons,
 }: PaymentSummaryCardProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const isMulti = !!appointment.services && appointment.services.length > 0;
   const addons = editMode ? currentAddons : appointment.addons;
   const addonsEuros = (addons ?? []).reduce(
@@ -44,7 +46,7 @@ export function PaymentSummaryCard({
     (isMulti
       ? appointment.services!.reduce((sum, s) => sum + (Number(s.service?.price) || 0), 0)
       : Number(servicePrice) || 0) + addonsEuros;
-  const total = editMode ? formatEuros(editedTotalEuros) : formatCents(appointmentTotalCents(appointment));
+  const total = editMode ? formatEuros(editedTotalEuros, money) : formatCents(appointmentTotalCents(appointment), money);
   const paid = Number(appointment.amountPaid) || 0;
   const deposit = Number(appointment.depositAmount) || 0;
   // A salon whose prices are the base: the visit is charged base + tax, and
@@ -69,14 +71,14 @@ export function PaymentSummaryCard({
                 {row.isParallel && `(${t("appointments.parallel")})`}
               </span>
               <span className="font-medium text-gray-900 whitespace-nowrap">
-                {formatEuros(row.service?.price)}
+                {formatEuros(row.service?.price, money)}
               </span>
             </div>
           ))
         ) : (
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="text-gray-600">{t("appointments.service")}</span>
-            <span className="font-medium text-gray-900 whitespace-nowrap">{formatEuros(servicePrice)}</span>
+            <span className="font-medium text-gray-900 whitespace-nowrap">{formatEuros(servicePrice, money)}</span>
           </div>
         )}
         {(addons ?? []).map((addon) => (
@@ -85,7 +87,7 @@ export function PaymentSummaryCard({
               {addon.name} × {addon.quantity}
             </span>
             <span className="font-medium text-gray-900 whitespace-nowrap">
-              {formatEuros((Number(addon.price) || 0) * (Number(addon.quantity) || 0))}
+              {formatEuros((Number(addon.price) || 0) * (Number(addon.quantity) || 0), money)}
             </span>
           </div>
         ))}
@@ -104,25 +106,25 @@ export function PaymentSummaryCard({
             <span className="font-semibold text-gray-900">
               {taxOnTop ? t("appointments.total_with_tax") : t("appointments.total")}
             </span>
-            <span className="text-xl font-bold text-gray-900">{taxOnTop ? formatCents(chargeCents) : total}</span>
+            <span className="text-xl font-bold text-gray-900">{taxOnTop ? formatCents(chargeCents, money) : total}</span>
           </div>
           {!editMode && paid > 0 && (
             <div className="flex items-center justify-between text-sm mt-2">
               <span className="text-gray-600">{t("appointments.amount_paid")}</span>
-              <span className="font-medium text-green-700">{formatCents(paid)}</span>
+              <span className="font-medium text-green-700">{formatCents(paid, money)}</span>
             </div>
           )}
           {!editMode && paid > 0 && dueCents > 0 && (
             <div className="flex items-center justify-between text-sm mt-2">
               <span className="text-gray-600">{t("appointments.amount_pending")}</span>
-              <span className="font-medium text-amber-700">{formatCents(dueCents)}</span>
+              <span className="font-medium text-amber-700">{formatCents(dueCents, money)}</span>
             </div>
           )}
           {!editMode && appointment.depositRequired && deposit > 0 && (
             <div className="flex items-center justify-between text-sm mt-2">
               <span className="text-gray-600">{t("appointments.deposit")}</span>
               <span className="font-medium text-gray-900">
-                {formatCents(deposit)}{" "}
+                {formatCents(deposit, money)}{" "}
                 <span className={appointment.depositPaid ? "text-green-700" : "text-amber-700"}>
                   ({appointment.depositPaid ? t("appointments.deposit_paid") : t("appointments.deposit_pending")})
                 </span>

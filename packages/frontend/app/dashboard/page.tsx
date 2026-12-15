@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import apiClient, { type SalonLocation } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { formatNumber, type MoneyFormat } from "@/lib/money-format";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { formatCents, formatRate } from "@/lib/analytics-format";
 import { countKey, remainingToday } from "@/lib/home-dashboard";
@@ -36,6 +38,7 @@ import { FirstStepsCard } from "./components/dashboard/first-steps-card";
 
 export default function DashboardPage() {
   const t = useTranslations();
+  const money = useSalonMoney();
   // Empresa (D24): the whole salon (null) or one of its locations, as in Analítica.
   const [locationId, setLocationId] = useState<string | null>(null);
   const { data, loading, refreshing, error, partialFailures, salonFigures, refresh } = useDashboardData(locationId);
@@ -184,12 +187,12 @@ export default function DashboardPage() {
             (no comparison there either: the till has no previous-period figure). */}
         <DeltaStatCard
           title={revenueTitle}
-          value={formatCents(data.stats.totalRevenueWithTill)}
+          value={formatCents(data.stats.totalRevenueWithTill, money)}
           icon={DollarSign}
           hint={hint(revenueTitle, t("analytics.revenue_with_till_hint"))}
           changeLabel={t("analytics.revenue_with_till_detail", {
-            appointments: formatCents(data.stats.totalRevenue),
-            till: formatCents(data.tillSales.totalCents),
+            appointments: formatCents(data.stats.totalRevenue, money),
+            till: formatCents(data.tillSales.totalCents, money),
           })}
           iconClassName="bg-emerald-50 text-emerald-600"
         />
@@ -215,7 +218,7 @@ export default function DashboardPage() {
         />
         <DeltaStatCard
           title={t("analytics.avg_order_value")}
-          value={formatCents(data.stats.avgOrderValue)}
+          value={formatCents(data.stats.avgOrderValue, money)}
           icon={TrendingUp}
           hint={hint(t("analytics.avg_order_value"), t("analytics.avg_ticket_hint"))}
           changePercent={data.stats.orderValueChange}
@@ -232,7 +235,7 @@ export default function DashboardPage() {
       >
         <DeltaStatCard
           title={paymentsTitle}
-          value={formatCents(data.todayPaymentsTotal)}
+          value={formatCents(data.todayPaymentsTotal, money)}
           icon={DollarSign}
           hint={hint(paymentsTitle, t("dashboard.today_payments_hint"))}
           changeLabel={wholeSalon(
@@ -267,15 +270,15 @@ export default function DashboardPage() {
         {salonFigures && (
           <DeltaStatCard
             title={occupancyTitle}
-            value={formatRate(occupancy?.rate)}
+            value={formatRate(occupancy?.rate, money)}
             icon={Gauge}
             hint={hint(occupancyTitle, t("analytics.occupancy_hint"))}
             changeLabel={
               occupancy && occupancy.rate === null
                 ? t("analytics.occupancy_no_schedule")
                 : t("dashboard.occupancy_today_sub", {
-                    booked: formatHours(occupancy?.bookedMinutes ?? 0),
-                    available: formatHours(occupancy?.availableMinutes ?? 0),
+                    booked: formatHours(occupancy?.bookedMinutes ?? 0, money),
+                    available: formatHours(occupancy?.availableMinutes ?? 0, money),
                   })
             }
             iconClassName="bg-teal-50 text-teal-600"
@@ -295,7 +298,7 @@ export default function DashboardPage() {
               <p className="text-xs text-gray-500 mt-0.5">
                 {t("dashboard.revenue_trend_sub", {
                   days: data.dailyMetrics.length,
-                  total: formatCents(data.dailyMetrics.reduce((sum, d) => sum + (d.revenue || 0), 0)),
+                  total: formatCents(data.dailyMetrics.reduce((sum, d) => sum + (d.revenue || 0), 0), money),
                 })}
               </p>
             </div>
@@ -410,6 +413,6 @@ export default function DashboardPage() {
 }
 
 /** "6,5 h" for 390 minutes. */
-function formatHours(minutes: number): string {
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 }).format(minutes / 60)} h`;
+function formatHours(minutes: number, format: MoneyFormat = {}): string {
+  return `${formatNumber(minutes / 60, format, { maximumFractionDigits: 1 })} h`;
 }

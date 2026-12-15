@@ -6,6 +6,7 @@ import { CreditCard, User, Clock } from "lucide-react";
 import { formatCents, formatDay } from "@/lib/analytics-format";
 import { AGENDA_FOCUS_HREF, countKey, personName } from "@/lib/home-dashboard";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import type { HomeAppointmentRow } from "./use-dashboard-data";
 
 interface PendingPaymentsWidgetProps {
@@ -30,6 +31,7 @@ export const PendingPaymentsWidget: React.FC<PendingPaymentsWidgetProps> = ({
   className = "",
 }) => {
   const t = useTranslations();
+  const money = useSalonMoney();
   return (
     <div className={`bg-white rounded-xl border border-gray-200 p-6 ${className}`}>
       <div className="flex items-center justify-between mb-4">
@@ -41,7 +43,7 @@ export const PendingPaymentsWidget: React.FC<PendingPaymentsWidgetProps> = ({
         </div>
         {total > 0 && (
           <span className="text-right">
-            <span className="block text-sm font-semibold text-red-700">{formatCents(totalDue)}</span>
+            <span className="block text-sm font-semibold text-red-700">{formatCents(totalDue, money)}</span>
             <span className="block text-xs text-gray-500">
               {t(countKey("dashboard.to_charge_count", total), { count: total })}
             </span>
@@ -73,7 +75,7 @@ export const PendingPaymentsWidget: React.FC<PendingPaymentsWidgetProps> = ({
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0 ml-3">
-                  <p className="text-sm font-semibold text-red-700">{formatCents(apt.amountDue ?? 0)}</p>
+                  <p className="text-sm font-semibold text-red-700">{formatCents(apt.amountDue ?? 0, money)}</p>
                   <p className="text-xs text-gray-500 flex items-center justify-end gap-1">
                     <Clock className="w-3 h-3" aria-hidden />
                     {formatDay(apt.scheduledDate)} · {apt.scheduledTime}

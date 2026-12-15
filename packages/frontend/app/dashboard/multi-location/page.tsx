@@ -11,6 +11,7 @@ import { useTranslations } from "@/lib/use-translation";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { formatCents, formatRate } from "@/lib/analytics-format";
+import { useSalonMoney } from "@/lib/salon-money";
 import { ConsolidatedReport } from "./consolidated-report";
 import { deactivationNotice, upcomingAppointmentsAt } from "@/lib/location-deactivation";
 
@@ -228,6 +229,7 @@ function LocationCard({
   /** The owner (DELETE is owner-only), on any plan. */
   canDeactivate: boolean;
 }) {
+  const money = useSalonMoney();
   const { toast } = useToast();
   // Deactivating is confirmed in the panel's dialog.
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
@@ -313,7 +315,7 @@ function LocationCard({
           <div>
             <p className="text-gray-500">{t("multiLocation.stats.revenue30d")}</p>
             <p className="font-semibold text-gray-900">
-              {formatCents(stats.revenue)}
+              {formatCents(stats.revenue, money)}
             </p>
           </div>
           <div>
@@ -331,7 +333,7 @@ function LocationCard({
             <p className="font-semibold text-gray-900">
               {stats.occupancy?.rate == null
                 ? t("multiLocation.consolidated.noSchedule")
-                : formatRate(stats.occupancy.rate)}
+                : formatRate(stats.occupancy.rate, money)}
             </p>
           </div>
         </div>

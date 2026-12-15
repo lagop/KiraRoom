@@ -5,6 +5,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import apiClient, { Invoice } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { formatMoneyCents, type MoneyFormat } from "@/lib/money-format";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { parseEuros, rectifyBody, RectifyMode } from "@/lib/invoice-list";
@@ -215,8 +217,9 @@ export function CancelInvoiceDialog({
 
 // ---------------------------------------------------------------- rectify
 
-function formatCents(cents: number, currency = "EUR") {
-  return (cents / 100).toLocaleString("es-ES", { style: "currency", currency });
+/** The invoice's own currency, written in the salon's locale (useSalonMoney). */
+function formatCents(cents: number, currency: string | null | undefined, money: MoneyFormat) {
+  return formatMoneyCents(cents, { ...money, currency: currency || money.currency });
 }
 
 export function RectifyInvoiceDialog({
@@ -231,6 +234,7 @@ export function RectifyInvoiceDialog({
   onDone: () => void;
 }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
   const [mode, setMode] = useState<RectifyMode>("full");
   const [reason, setReason] = useState("");
@@ -363,7 +367,7 @@ export function RectifyInvoiceDialog({
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium text-gray-900">{l.description}</div>
                 <div className="text-xs text-gray-500">
-                  {formatCents(l.totalCents ?? 0, invoice.currency)} · {l.taxRate} % {taxLabel}
+                  {formatCents(l.totalCents ?? 0, invoice.currency, money)} · {l.taxRate} % {taxLabel}
                 </div>
               </div>
               <label className="flex items-center gap-1 text-xs text-gray-600">

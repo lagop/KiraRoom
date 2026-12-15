@@ -10,6 +10,7 @@ import {
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import apiClient, { ApiError } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import { useToast } from "@/components/ui/use-toast";
 import { ServiceTimeline } from "@/components/Calendar/ServiceTimeline";
 import { salonInstant } from "@/components/Calendar/salon-time";
@@ -88,6 +89,7 @@ export function AppointmentDrawer({
   startInEditMode = false,
 }: AppointmentDrawerProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const { toast } = useToast();
 
   // Local component state that does NOT belong in the data hooks.
@@ -359,7 +361,7 @@ export function AppointmentDrawer({
       // Cancel, complete and no-show go to their own routes, which send the
       // notices, tell the wait-list and issue the invoice.
       const result = await sendStatusChange(apiClient, appointment.id, newStatus, reason, opts);
-      const refundNotice = onlineRefundNotice(result, t);
+      const refundNotice = onlineRefundNotice(result, t, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev && prev.id === appointment.id ? { ...prev, status: newStatus } : prev));
       // The list behind the drawer showed the old status until reloaded.
@@ -891,7 +893,7 @@ export function AppointmentDrawer({
                       <Save className="w-4 h-4 mr-2" />
                       {t("appointments.create_appointment")}{" "}
                       {selectedServices.length > 0 &&
-                        `(${formatEuros(getTotalPrice(selectedServices, services, newAppointment.serviceId))})`}
+                        `(${formatEuros(getTotalPrice(selectedServices, services, newAppointment.serviceId), money)})`}
                     </>
                   )}
                 </button>
@@ -948,12 +950,12 @@ export function AppointmentDrawer({
                 <div data-test="drawer-paid-online" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
                   {t("appointments.onlinePayment.paidByClient", {
                     kind: onlineKindLabel(appointment),
-                    amount: euros(paidOnlineCents(appointment)),
+                    amount: euros(paidOnlineCents(appointment), money),
                   })}
                 </div>
               )}
               {(() => {
-                const refund = onlineRefundState(appointment, t("libTexts.locale"), t);
+                const refund = onlineRefundState(appointment, t("libTexts.locale"), t, money.currency);
                 if (!refund) return null;
                 const tone =
                   refund.tone === "failed"

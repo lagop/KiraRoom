@@ -12,7 +12,7 @@
  */
 
 import { dateOfDay } from "../../../../components/Calendar/day-grid";
-import { formatPrice } from "../../../../lib/salon-seo";
+import { formatMoney, formatNumber, type MoneyFormat } from "../../../../lib/money-format";
 import type { Appointment } from "./appointment-drawer/types";
 
 /**
@@ -70,14 +70,16 @@ export function formatDateTimeString(dateString: string): string {
 // The API mixes units: a service's and an appointment's `price` are euros;
 // `totalAmount`, `amountPaid`, `amountDue` and `depositAmount` are cents.
 
-/** Euros → "35,00 €". */
-export function formatEuros(euros: number | string | null | undefined): string {
-  return formatPrice(Number(euros) || 0);
+/**
+ * Euros → "35,00 €". `format` is the salon's (useSalonMoney); none = Spain's.
+ */
+export function formatEuros(euros: number | string | null | undefined, format: MoneyFormat = {}): string {
+  return formatMoney(Number(euros) || 0, format);
 }
 
-/** Cents (`totalAmount`, `amountPaid`, `depositAmount`) → "35,00 €". */
-export function formatCents(cents: number | string | null | undefined): string {
-  return formatPrice(centsToEuros(cents));
+/** Cents (`totalAmount`, `amountPaid`, `depositAmount`) → "35,00 €", in the salon's `format`. */
+export function formatCents(cents: number | string | null | undefined, format: MoneyFormat = {}): string {
+  return formatMoney(centsToEuros(cents), format);
 }
 
 /** Euros as typed in a form → whole cents, as the API stores a deposit. */
@@ -149,8 +151,8 @@ export function effectiveCommission(
 }
 
 /** 12.5 → "12,5 %". */
-export function formatRate(rate: number): string {
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(rate)} %`;
+export function formatRate(rate: number, format: MoneyFormat = {}): string {
+  return `${formatNumber(rate, format, { maximumFractionDigits: 2 })} %`;
 }
 
 /** The salon's terms on an appointment, as the edit form holds them. */

@@ -3,6 +3,7 @@ import { Clock, Edit, Scissors, User, X } from "lucide-react";
 import type { CatalogProfessional, CatalogService } from "../hooks/useAppointmentCatalog";
 import { formatEuros } from "../../appointment-drawer.utils";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
 import type { Appointment } from "../types";
 
 /**
@@ -67,6 +68,7 @@ export function ServiceCard({
   labels,
 }: ServiceCardProps) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const isMulti = !!(
     appointment.services && appointment.services.length > 0
   );
@@ -133,7 +135,7 @@ export function ServiceCard({
                       {appService.service?.duration || 0} min
                     </span>
                     <span className="text-sm font-medium text-gray-900">
-                      {formatEuros(appService.service?.price)}
+                      {formatEuros(appService.service?.price, money)}
                     </span>
                     {appService.isParallel && (
                       <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
@@ -217,7 +219,7 @@ export function ServiceCard({
                     {appService.service?.duration || 0} min
                   </span>
                   <span className="text-sm font-medium text-gray-900">
-                    {formatEuros(appService.service?.price)}
+                    {formatEuros(appService.service?.price, money)}
                   </span>
                   {appService.isParallel && (
                     <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
@@ -263,7 +265,7 @@ export function ServiceCard({
                 {appointment.service.duration} min
               </span>
               <span className="text-sm font-medium text-gray-900">
-                {formatEuros(appointment.service.price)}
+                {formatEuros(appointment.service.price, money)}
               </span>
             </div>
           </div>
@@ -295,7 +297,7 @@ export function ServiceCard({
                   <option key={service.id} value={service.id}>
                     {t("appointments.serviceOption", {
                       name: service.name,
-                      price: formatEuros(service.price),
+                      price: formatEuros(service.price, money),
                       minutes: service.duration,
                     })}
                   </option>

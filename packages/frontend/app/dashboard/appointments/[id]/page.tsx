@@ -39,6 +39,7 @@ import { SalonTermsCard } from '../components/appointment-drawer/cards/SalonTerm
 import { ActivitySection } from '../components/appointment-drawer/sections/ActivitySection';
 import type { Appointment, AppointmentStatus } from '../components/appointment-drawer/types';
 import { useTranslations } from '@/lib/use-translation';
+import { useSalonMoney } from '@/lib/salon-money';
 import { getCurrentUser } from '../../../../lib/utils';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/use-toast';
@@ -65,6 +66,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { toast } = useToast();
   const t = useTranslations();
+  const money = useSalonMoney();
   // Cancelling and a no-show tell the client, and completing is final and
   // may issue an invoice, so they are asked first.
   const [askingStatus, setAskingStatus] = useState<AskedStatus | null>(null);
@@ -125,7 +127,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
       // Cancel, complete and no-show go to their own routes, which send the
       // notices, tell the wait-list and issue the invoice.
       const result = await sendStatusChange(apiClient, params.id, newStatus, reason, opts);
-      const refundNotice = onlineRefundNotice(result);
+      const refundNotice = onlineRefundNotice(result, undefined, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev ? { ...prev, status: newStatus } : prev));
     } catch (error) {
@@ -363,7 +365,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
                         <Clock className="w-4 h-4 inline mr-1" />
                         {item.service?.duration || 0} min
                       </span>
-                      <span className="text-sm font-medium text-gray-900">{formatEuros(item.service?.price)}</span>
+                      <span className="text-sm font-medium text-gray-900">{formatEuros(item.service?.price, money)}</span>
                       {item.isParallel && (
                         <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
                           {t('appointments.parallel')}
@@ -387,7 +389,7 @@ export default function AppointmentDetailPage({ params }: { params: { id: string
                       <span>
                         {addon.name} × {addon.quantity}
                       </span>
-                      <span>{formatEuros(addon.price)}</span>
+                      <span>{formatEuros(addon.price, money)}</span>
                     </div>
                   ))}
                 </div>

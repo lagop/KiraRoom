@@ -15,6 +15,8 @@ import {
   workspaceBusinessProblem,
 } from "@/lib/onboarding-wizard";
 import { useTranslations } from "@/lib/use-translation";
+import { useSalonMoney } from "@/lib/salon-money";
+import { currencySymbol } from "@/lib/money-format";
 import { RichText } from "@/components/rich-text";
 import apiClient from "@/lib/api";
 import { CanaryTimezoneHint } from "@/components/settings/CanaryTimezoneHint";
@@ -312,6 +314,7 @@ function WorkspaceBusinessStep({ onDone }: { onDone: () => Promise<unknown> }) {
 // already has.
 function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
   const t = useTranslations();
+  const money = useSalonMoney();
   const [templates, setTemplates] = useState<Array<{ name: string; durationMinutes: number; price: number }>>([]);
   const [currency, setCurrency] = useState("EUR");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -422,7 +425,7 @@ function ServiceCreateStep({ onDone }: { onDone: () => Promise<unknown> }) {
             className="md:col-span-1"
           />
           <Field
-            label={t("onboarding.wizard.priceLabel", { currency: currency === "EUR" ? "€" : currency })}
+            label={t("onboarding.wizard.priceLabel", { currency: currencySymbol({ ...money, currency }) })}
             value={String(price)}
             onChange={(v) => setPrice(Number(v) || 0)}
             type="number"
