@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   BACK_TO_SERVER,
   CONNECT_WEBHOOK_EVENTS,
+  SECRET_FIELD_PROPS,
   STRIPE_WEBHOOK_EVENTS,
   SWITCH_MODE,
   StripeForm,
@@ -16,6 +17,7 @@ import {
   modeName,
   otherModeChecklist,
   previewWarning,
+  stripeFormProblem,
   stripeStatus,
   stripeUpdate,
 } from "@/lib/platform-stripe";
@@ -294,8 +296,7 @@ export default function PlatformStripePage() {
           hint="Stripe → Desarrolladores → Claves de API. «sk_test_…» para pruebas, «sk_live_…» para cobrar de verdad (también vale una clave restringida «rk_…» con permisos de Connect, Checkout y devoluciones). Se guarda cifrada y no se vuelve a mostrar."
         >
           <input
-            type="password"
-            autoComplete="off"
+            {...SECRET_FIELD_PROPS}
             value={form.secretKey}
             onChange={(e) => setForm({ ...form, secretKey: e.target.value })}
             placeholder={cfg.secretKey.lastFour ? "Escribe una clave nueva para sustituirla" : "sk_test_… o sk_live_…"}
@@ -339,8 +340,7 @@ export default function PlatformStripePage() {
           }
         >
           <input
-            type="password"
-            autoComplete="off"
+            {...SECRET_FIELD_PROPS}
             value={form.webhookSecret}
             onChange={(e) => setForm({ ...form, webhookSecret: e.target.value })}
             placeholder={cfg.webhookSecret.lastFour ? "Escribe uno nuevo para sustituirlo" : "whsec_…"}
@@ -372,8 +372,7 @@ export default function PlatformStripePage() {
               hint={`Stripe (en modo ${otherName}) → Desarrolladores → Claves de API. Se guarda cifrada y no se vuelve a mostrar.`}
             >
               <input
-                type="password"
-                autoComplete="off"
+                {...SECRET_FIELD_PROPS}
                 value={form.otherSecretKey}
                 onChange={(e) => setForm({ ...form, otherSecretKey: e.target.value })}
                 placeholder={cfg.other.secretKey.lastFour ? "Escribe una clave nueva para sustituirla" : "sk_live_… o sk_test_…"}
@@ -404,8 +403,7 @@ export default function PlatformStripePage() {
               hint={`Cada modo tiene su propio webhook en Stripe, con los mismos eventos y la misma dirección. Mientras no esté en uso, los avisos de Stripe del modo ${otherName} (reintentos, renovaciones de suscripciones antiguas) se reciben y se descartan, y nunca activan un plan.`}
             >
               <input
-                type="password"
-                autoComplete="off"
+                {...SECRET_FIELD_PROPS}
                 value={form.otherWebhookSecret}
                 onChange={(e) => setForm({ ...form, otherWebhookSecret: e.target.value })}
                 placeholder="whsec_…"
@@ -460,8 +458,7 @@ export default function PlatformStripePage() {
             hint="Se guarda cifrado y no se vuelve a mostrar."
           >
             <input
-              type="password"
-              autoComplete="off"
+              {...SECRET_FIELD_PROPS}
               value={form.connectWebhookSecretTest}
               onChange={(e) => setForm({ ...form, connectWebhookSecretTest: e.target.value })}
               placeholder={cfg.connectWebhook.test.lastFour ? "Escribe uno nuevo para sustituirlo" : "whsec_…"}
@@ -475,8 +472,7 @@ export default function PlatformStripePage() {
             hint="Se guarda cifrado y no se vuelve a mostrar."
           >
             <input
-              type="password"
-              autoComplete="off"
+              {...SECRET_FIELD_PROPS}
               value={form.connectWebhookSecretLive}
               onChange={(e) => setForm({ ...form, connectWebhookSecretLive: e.target.value })}
               placeholder={cfg.connectWebhook.live.lastFour ? "Escribe uno nuevo para sustituirlo" : "whsec_…"}
@@ -515,7 +511,14 @@ export default function PlatformStripePage() {
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <button
             type="button"
-            onClick={() => pending && saveChecked(pending)}
+            onClick={() => {
+              const problem = stripeFormProblem(form, otherName);
+              if (problem) {
+                setError(problem);
+                return;
+              }
+              if (pending) saveChecked(pending);
+            }}
             disabled={!pending || saving}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm disabled:opacity-40"
           >

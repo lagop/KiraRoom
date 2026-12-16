@@ -12,6 +12,8 @@ import {
   hasConsoleKeys,
   otherModeChecklist,
   previewWarning,
+  SECRET_FIELD_PROPS,
+  stripeFormProblem,
   stripeStatus,
   stripeUpdate,
 } from "./platform-stripe";
@@ -139,6 +141,22 @@ check("going live says it plainly", !!toLive && /modo REAL/.test(toLive.lines[0]
 check("…with the salons of the other mode", !!toLive && /2 salón/.test(toLive.lines[1]) && /Salón Lucía \(pro\)/.test(toLive.lines[2]));
 check("same mode: no warning", previewWarning({ modeBefore: "test", modeAfter: "test", problem: null, impact: null }) === null);
 check("the seven webhook events", STRIPE_WEBHOOK_EVENTS.length === 7 && STRIPE_WEBHOOK_EVENTS.includes("invoice.payment_failed") && STRIPE_WEBHOOK_EVENTS.includes("charge.refunded"));
+
+// Browser autofill (audit 2026-12-16): a saved password landed in «Clave secreta».
+const emptyForm = {
+  secretKey: "", publishableKey: "", webhookSecret: "", otherWebhookSecret: "",
+  otherSecretKey: "", otherPublishableKey: "", connectWebhookSecretTest: "", connectWebhookSecretLive: "",
+};
+check("an empty form has no problem", stripeFormProblem(emptyForm, "real") === null);
+check("only the Connect secret typed: fine", stripeFormProblem({ ...emptyForm, connectWebhookSecretLive: "whsec_abc" }, "real") === null);
+const filled = stripeFormProblem({ ...emptyForm, secretKey: "MiContraseña1", connectWebhookSecretLive: "whsec_abc" }, "real");
+check("a password filled into «Clave secreta» is named, with what to do", !!filled && filled.includes("«Clave secreta»") && filled.includes("navegador") && filled.includes("vacíalo"), filled);
+const otherFilled = stripeFormProblem({ ...emptyForm, otherSecretKey: "hunter2" }, "real");
+check("…and the other mode's field by its own name", !!otherFilled && otherFilled.includes("«Clave secreta de modo real»"), otherFilled);
+const wrongWebhook = stripeFormProblem({ ...emptyForm, connectWebhookSecretLive: "sk_live_x" }, "real");
+check("a key pasted into a webhook field says it wants whsec_", !!wrongWebhook && wrongWebhook.includes("cuentas conectadas · modo real") && wrongWebhook.includes("whsec_"), wrongWebhook);
+check("real keys pass, restricted too", stripeFormProblem({ ...emptyForm, secretKey: " sk_live_123 ", otherSecretKey: "rk_test_9", webhookSecret: "whsec_1", otherWebhookSecret: "whsec_2", connectWebhookSecretTest: "whsec_3" }, "real") === null);
+check("secret fields ask the browser not to fill a saved password", SECRET_FIELD_PROPS.type === "password" && SECRET_FIELD_PROPS.autoComplete === "new-password" && SECRET_FIELD_PROPS["data-1p-ignore"] === "true");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

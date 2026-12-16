@@ -58,6 +58,49 @@ export interface StripeForm {
   connectWebhookSecretLive: string;
 }
 
+/**
+ * Props for every secret field on the page. Browsers fill a type="password"
+ * field with a saved password (the console's own, say) whatever
+ * autoComplete="off" says; that password was then sent as the secret key and
+ * the save refused with a message about another field. "new-password" stops
+ * the browser filling a saved one in; the data-* ones ask the password
+ * managers (1Password, LastPass, Bitwarden, Dashlane) to leave it alone.
+ */
+export const SECRET_FIELD_PROPS = {
+  type: "password",
+  autoComplete: "new-password",
+  spellCheck: false,
+  "data-1p-ignore": "true",
+  "data-lpignore": "true",
+  "data-bwignore": "true",
+  "data-form-type": "other",
+} as const;
+
+/** What each secret field must start with, and its name on the page. */
+const SECRET_FIELDS: Array<{ field: keyof StripeForm; label: (other: string) => string; pattern: RegExp; expected: string }> = [
+  { field: "secretKey", label: () => "Clave secreta", pattern: /^(sk|rk)_(test|live)_/, expected: "«sk_test_», «sk_live_» o «rk_…»" },
+  { field: "webhookSecret", label: () => "Secreto del webhook", pattern: /^whsec_/, expected: "«whsec_»" },
+  { field: "otherSecretKey", label: (o) => `Clave secreta de modo ${o}`, pattern: /^(sk|rk)_(test|live)_/, expected: "«sk_test_», «sk_live_» o «rk_…»" },
+  { field: "otherWebhookSecret", label: (o) => `Secreto del webhook de modo ${o}`, pattern: /^whsec_/, expected: "«whsec_»" },
+  { field: "connectWebhookSecretTest", label: () => "Secreto del webhook de cuentas conectadas · modo de pruebas", pattern: /^whsec_/, expected: "«whsec_»" },
+  { field: "connectWebhookSecretLive", label: () => "Secreto del webhook de cuentas conectadas · modo real", pattern: /^whsec_/, expected: "«whsec_»" },
+];
+
+/**
+ * The first typed secret that is not what its field takes, named, in
+ * Spanish; null when all are fine. Checked before anything is sent, so the
+ * message says which field to empty (often one the browser filled in).
+ */
+export function stripeFormProblem(form: StripeForm, otherModeName: string): string | null {
+  for (const { field, label, pattern, expected } of SECRET_FIELDS) {
+    const value = form[field].trim();
+    if (value && !pattern.test(value)) {
+      return `El campo «${label(otherModeName)}» tiene algo que no empieza por ${expected}. Puede que lo haya rellenado el navegador con una contraseña guardada: vacíalo si no querías cambiarlo.`;
+    }
+  }
+  return null;
+}
+
 /** "Pasar a modo X": swaps the set in force with the saved one of the other mode. */
 export const SWITCH_MODE: PlatformStripeUpdate = { switchMode: true };
 
