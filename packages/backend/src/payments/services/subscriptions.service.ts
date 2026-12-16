@@ -11,7 +11,7 @@ import { clientText as t } from '../../translations/client-texts';
 /** A salon whose plan was contracted with the other Stripe mode's keys (P2). */
 export const OTHER_MODE_SUBSCRIPTION =
   t('subscription.plan.otherMode');
-import { billingCustomerDetails, syncBillingCustomer, syncBillingTaxId } from '../billing-customer';
+import { billingCustomerDetails, stripeInvoiceLocales, syncBillingCustomer, syncBillingTaxId } from '../billing-customer';
 import {
   aiConversationsApprox,
   aiMessageCap,
@@ -690,6 +690,8 @@ export class SubscriptionsService {
         email: tenant.email,
         name: billing.name,
         ...(billing.address ? { address: billing.address } : {}),
+        // Invoices and receipts in the salon's language, not English.
+        preferred_locales: stripeInvoiceLocales(tenant.country),
       });
       customerId = customer.id;
 

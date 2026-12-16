@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type Stripe from 'stripe';
+import { countryPackOf } from '@kira/shared';
 
 /**
  * Who KiraRoom bills: the salon as its Stripe customer, with the identity
@@ -40,6 +41,18 @@ export interface BillingCustomerDetails {
   address?: Stripe.AddressParam;
   /** A Spanish NIF, CIF or NIE: Stripe's es_cif covers the three. */
   taxId?: { type: 'es_cif'; value: string };
+}
+
+/**
+ * The language Stripe writes the salon's invoices, receipts and emails in,
+ * from its country pack. Without it Stripe fell back to English
+ * ("Invoice", "Bill to"). Stripe knows Spain's Spanish as "es" and Latin
+ * American Spanish as "es-419"; other languages go by their two letters.
+ */
+export function stripeInvoiceLocales(country: string | null | undefined): string[] {
+  const pack = countryPackOf(country);
+  if (pack.language === 'es' && pack.code !== 'ES') return ['es-419'];
+  return [pack.language];
 }
 
 const SPANISH_TAX_ID_TYPES = new Set(['nif', 'cif', 'nie']);
@@ -91,6 +104,7 @@ export async function syncBillingCustomer(
     await stripe.customers.update(customerId, {
       name: details.name,
       ...(details.address ? { address: details.address } : {}),
+      preferred_locales: stripeInvoiceLocales(identity.country),
     });
   } catch (err) {
     logger.warn(`Could not update the billing name/address of Stripe customer ${customerId}: ${(err as Error).message}`);
