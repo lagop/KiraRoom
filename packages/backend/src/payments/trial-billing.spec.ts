@@ -1,7 +1,7 @@
 import { WebhooksController } from './webhooks.controller';
 import { BillingScheduler } from './billing.scheduler';
 import { SubscriptionsService } from './services/subscriptions.service';
-import { billingCustomerDetails, syncBillingCustomer } from './billing-customer';
+import { billingCustomerDetails, stripeInvoiceLocales, syncBillingCustomer } from './billing-customer';
 import { trialDaysOf } from './trial-expiry.scheduler';
 import { EmailService } from '../notifications/services/email.service';
 
@@ -376,7 +376,7 @@ describe('B1: the Stripe customer carries the fiscal identity', () => {
       },
     } as any;
     await syncBillingCustomer(stripe, 'cus_1', { name: 'S', legalName: 'S SL', taxId: 'B12345674', taxIdType: 'cif' }, quiet);
-    expect(stripe.customers.update).toHaveBeenCalledWith('cus_1', { name: 'S SL' });
+    expect(stripe.customers.update).toHaveBeenCalledWith('cus_1', { name: 'S SL', preferred_locales: ['es'] });
     expect(stripe.customers.createTaxId).toHaveBeenCalledWith('cus_1', { type: 'es_cif', value: 'B12345674' });
     expect(stripe.customers.deleteTaxId).toHaveBeenCalledWith('cus_1', 'txi_old');
 
@@ -384,6 +384,29 @@ describe('B1: the Stripe customer carries the fiscal identity', () => {
     await expect(
       syncBillingCustomer(stripe, 'cus_1', { name: 'S', taxId: 'B99999999', taxIdType: 'cif' }, quiet),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('Stripe invoices in the salon language, not English', () => {
+  it('Spain in "es", Mexico in Latin American Spanish, no country in Spain\'s', () => {
+    expect(stripeInvoiceLocales('ES')).toEqual(['es']);
+    expect(stripeInvoiceLocales('es')).toEqual(['es']);
+    expect(stripeInvoiceLocales('MX')).toEqual(['es-419']);
+    expect(stripeInvoiceLocales(null)).toEqual(['es']);
+    expect(stripeInvoiceLocales('PT')).toEqual(['es']);
+  });
+
+  it('an existing customer gets the language with its identity', async () => {
+    const stripe = {
+      customers: {
+        update: jest.fn().mockResolvedValue({}),
+        listTaxIds: jest.fn().mockResolvedValue({ data: [] }),
+        createTaxId: jest.fn().mockResolvedValue({}),
+        deleteTaxId: jest.fn().mockResolvedValue({}),
+      },
+    } as any;
+    await syncBillingCustomer(stripe, 'cus_mx', { name: 'Salón CDMX', country: 'MX' }, quiet);
+    expect(stripe.customers.update).toHaveBeenCalledWith('cus_mx', { name: 'Salón CDMX', preferred_locales: ['es-419'] });
   });
 });
 
