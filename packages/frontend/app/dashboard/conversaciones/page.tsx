@@ -8,6 +8,7 @@ import apiClient from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
+import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
 import { useSalonDateLocale } from "@/lib/salon-money";
 import { DEFAULT_LOCALE } from "@/lib/date-format";
 import {
@@ -389,7 +390,11 @@ function ConversationsPage() {
                             {!fromClient && <Bot className="h-3 w-3" aria-hidden="true" />}
                             {fromClient ? t("receptionistInbox.you") : t("receptionistInbox.assistant")} · {when(m.createdAt, dateLocale)}
                           </p>
-                          <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                          {fromClient ? (
+                            <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                          ) : (
+                            <ChatMarkdownText text={m.content} />
+                          )}
                         </div>
                       </li>
                     );

@@ -3029,6 +3029,9 @@ model WhatsAppConnection {
   authError       String?
   /// When the owner was told about authErrorAt (once per occurrence).
   attentionNotifiedAt DateTime?
+  /// Meta has the number but it is not registered with the Cloud API
+  /// (error 133010): nothing can be sent until it is, with a 6-digit PIN.
+  notRegisteredAt DateTime?
   tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   /// Plus a partial unique index on phoneNumberId for active connections

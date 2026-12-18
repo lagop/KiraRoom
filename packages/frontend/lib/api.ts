@@ -755,6 +755,8 @@ export interface WhatsAppConnection {
   authErrorAt?: string | null;
   /** What to tell the salon about the refused token, in Spanish; null while it works. */
   accessProblem?: string | null;
+  /** Meta has not registered the number: it cannot send until it is registered with a PIN. */
+  needsRegistration?: boolean;
 }
 /** GET /whatsapp/setup. */
 export interface WhatsAppSetupStatus {
@@ -6231,6 +6233,10 @@ class ApiClient implements ApiClientInterface {
   /** Asks Meta again whether the stored token, number and subscription work. */
   async checkWhatsAppConnection(): Promise<WhatsAppConnection> {
     return this.request(`/whatsapp/connection/check`, { method: "POST" });
+  }
+  /** Registers the connected number with Meta, with its 6-digit PIN (never stored). */
+  async registerWhatsAppNumber(pin: string): Promise<WhatsAppConnection> {
+    return this.request(`/whatsapp/connection/register`, { method: "POST", body: JSON.stringify({ pin }) });
   }
   /** Whether KiraRoom can receive WhatsApp at all (the platform's Meta app). */
   async getWhatsAppSetup(): Promise<WhatsAppSetupStatus> {

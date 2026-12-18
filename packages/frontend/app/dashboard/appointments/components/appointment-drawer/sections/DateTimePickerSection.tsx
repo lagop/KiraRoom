@@ -269,7 +269,9 @@ export function DateTimePickerSection({
         {/* Specific date + time period */}
         {dateTimePreference.type === "specific" && (
           <div className="ml-7">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* One column: the drawer is half the window, and side by side
+                the calendar covered the hours. */}
+            <div className="grid grid-cols-1 gap-6">
               {/* Date selection */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

@@ -148,15 +148,30 @@ export class MetaCloudApiClient {
 
   // --- Checking a manual connection, and the webhook subscription ---------
 
-  /** The number as Meta knows it: its display number and verified name. */
+  /**
+   * The number as Meta knows it: its display number and verified name, and
+   * where it is registered (platform_type: CLOUD_API, ON_PREMISE, or
+   * NOT_APPLICABLE while it is not registered anywhere and cannot send).
+   */
   getPhoneNumber(
     accessToken: string,
     phoneNumberId: string,
-  ): Promise<GraphCall<{ id: string; display_phone_number?: string; verified_name?: string; quality_rating?: string }>> {
+  ): Promise<GraphCall<{ id: string; display_phone_number?: string; verified_name?: string; quality_rating?: string; platform_type?: string }>> {
     return this.graph(
-      `${this.baseUrl()}/${encodeURIComponent(phoneNumberId)}?fields=id,display_phone_number,verified_name,quality_rating`,
+      `${this.baseUrl()}/${encodeURIComponent(phoneNumberId)}?fields=id,display_phone_number,verified_name,quality_rating,platform_type`,
       accessToken,
     );
+  }
+
+  /**
+   * Registers the number with the Cloud API. The PIN becomes the number's
+   * two-step verification PIN, or must be the one it already has.
+   */
+  registerPhoneNumber(accessToken: string, phoneNumberId: string, pin: string): Promise<GraphCall<{ success?: boolean }>> {
+    return this.graph(`${this.baseUrl()}/${encodeURIComponent(phoneNumberId)}/register`, accessToken, "POST", {
+      messaging_product: "whatsapp",
+      pin,
+    });
   }
 
   /** The numbers of a WhatsApp Business account. */
@@ -211,10 +226,19 @@ export class MetaCloudApiClient {
     return this.graph(`${this.baseUrl()}/${encodeURIComponent(wabaId)}/subscribed_apps`, accessToken);
   }
 
-  /** One Graph call: `{ ok, data }` or `{ ok: false, error }`, never throws. The URL is never logged. */
-  private async graph<T>(url: string, accessToken: string, method: "GET" | "POST" | "DELETE" = "GET"): Promise<GraphCall<T>> {
+  /** One Graph call: `{ ok, data }` or `{ ok: false, error }`, never throws. The URL and the body are never logged. */
+  private async graph<T>(
+    url: string,
+    accessToken: string,
+    method: "GET" | "POST" | "DELETE" = "GET",
+    body?: Record<string, unknown>,
+  ): Promise<GraphCall<T>> {
     try {
-      const resp = await fetch(url, { method, headers: { Authorization: `Bearer ${accessToken}` } });
+      const resp = await fetch(url, {
+        method,
+        headers: { Authorization: `Bearer ${accessToken}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
       const json: any = await resp.json().catch(() => ({}));
       if (!resp.ok || json?.error) {
         return {

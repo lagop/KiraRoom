@@ -187,11 +187,12 @@ Tus clientas no tienen cuenta en la web, así que los cambios los haces tú. En 
 
 Necesitas entrar en business.facebook.com con la cuenta que administra el WhatsApp del salón. La pantalla trae la guía «Cómo conseguir estos datos» (unos 10 minutos):
 
-1. Crea un usuario del sistema con rol de administrador y asígnale tu cuenta de WhatsApp con control total.
+1. Crea un usuario del sistema (basta el rol Empleado) y asígnale, con control total, tu app de Meta, tu cuenta de WhatsApp y la cuenta de mensajes («Messaging account»). Si falta una, la conexión no funciona.
 2. Genera un token que no caduque, con los permisos whatsapp_business_messaging y whatsapp_business_management.
 3. Copia el ID del número en Meta y el ID de la cuenta de WhatsApp Business.
 4. Pégalos en **Conexión manual** y pulsa **Conectar**. Se comprueban con Meta antes de guardarlos.
-5. Pulsa **Probar recepción** y envía un WhatsApp a tu número desde otro móvil.
+5. Si aparece **Falta registrar el número**, escribe un PIN de 6 cifras y pulsa **Registrar el número**. Si el número ya tenía un PIN de verificación en dos pasos, usa ese; si no, inventa uno y guárdalo. KiraRoom no lo guarda.
+6. Pulsa **Probar recepción** y envía un WhatsApp a tu número desde otro móvil.
 
 No uses el token temporal de «Configuración de la API»: caduca en 24 horas.
 

@@ -18,8 +18,12 @@ describe("accountLevelReason", () => {
     expect(accountLevelReason("meta_132015")).toMatch(/pausado la plantilla/);
     expect(accountLevelReason("meta_132016")).toMatch(/desactivado la plantilla/);
     expect(accountLevelReason("meta_132001")).toMatch(/ya no existe/);
-    for (const code of ["meta_368", "meta_131031", "meta_131048", "meta_131045", "meta_133010"]) {
+    for (const code of ["meta_368", "meta_131031", "meta_131048"]) {
       expect(accountLevelReason(code)).toMatch(/restringido o bloqueado/);
+    }
+    // Not blocked: it was never registered, and the salon can do it.
+    for (const code of ["meta_131045", "meta_133010"]) {
+      expect(accountLevelReason(code)).toMatch(/no está registrado en Meta/);
     }
   });
 

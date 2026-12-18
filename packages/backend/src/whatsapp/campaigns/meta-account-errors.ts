@@ -14,6 +14,7 @@ import { clientText as t } from "../../translations/client-texts";
 
 export const DISCONNECTED_REASON = t("whatsapp.reason.disconnected");
 export const TOKEN_EXPIRED_REASON = t("whatsapp.reason.tokenExpired");
+export const NOT_REGISTERED_REASON = t("whatsapp.reason.numberNotRegistered");
 
 const AUTH = new Set([
   0, // AuthException
@@ -26,9 +27,13 @@ const PAYMENT = new Set([131042]); // business eligibility: payment issue
 const RESTRICTED = new Set([
   368, // temporarily blocked for policy violations
   131031, // business account locked
-  131045, // phone number not registered (certificate)
   131048, // spam rate limit: number restricted
-  133010, // phone number not registered with the Cloud API
+]);
+// The number is not registered with the Cloud API: nothing to do with a
+// block, the salon registers it with a PIN in Ajustes → WhatsApp.
+const NOT_REGISTERED = new Set([
+  131045, // phone number registration error (certificate)
+  133010, // phone number not registered
 ]);
 
 function codeOf(reason: string | number | null | undefined): number | null {
@@ -59,6 +64,7 @@ export function accountLevelReason(reason: string | number | null | undefined): 
   if (code === 132001) {
     return t("whatsapp.reason.templateGone");
   }
+  if (NOT_REGISTERED.has(code)) return NOT_REGISTERED_REASON;
   if (RESTRICTED.has(code)) {
     return t("whatsapp.reason.numberRestricted");
   }

@@ -35,6 +35,12 @@ export class ManualWhatsAppConnectDto {
   displayName?: string;
 }
 
+/** The PIN to register the number with. Passed on to Meta, never stored. */
+export class RegisterWhatsAppNumberDto {
+  @Matches(/^\d{6}$/, { message: t("whatsapp.error.registerPinFormat") })
+  pin!: string;
+}
+
 /**
  * "Conectar con Meta" (OAuth) is switched off: it saved the token only, with
  * no WhatsApp Business account or number, so the panel said "Conectado"
@@ -107,6 +113,14 @@ export class WhatsAppController {
   @Throttle({ default: { ttl: 60_000, limit: 10 } })
   async check(@Req() req: AuthedRequest) {
     return this.whatsapp.checkConnection(req.user.tenantId);
+  }
+
+  /** Registers the number with Meta's Cloud API: until then it cannot send. */
+  @Post("connection/register")
+  @Roles(...SALON_MANAGERS)
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
+  async register(@Req() req: AuthedRequest, @Body() body: RegisterWhatsAppNumberDto) {
+    return this.whatsapp.registerNumber(req.user.tenantId, body.pin);
   }
 
   @Delete("connection")

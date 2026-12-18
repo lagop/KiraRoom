@@ -42,7 +42,7 @@ const TEMPLATE_STATUS_KEYS: Record<string, string> = {
 };
 
 /** The in-panel guide to the manual connection (D20), one translation key per step. */
-const GUIDE_STEPS = ["step1", "step2", "step3", "step4", "step5", "step6"];
+const GUIDE_STEPS = ["step1", "step2", "step3", "step4", "step5", "step6", "step7"];
 
 const EMPTY_MANUAL = { accessToken: "", wabaId: "", phoneNumberId: "", displayName: "" };
 
@@ -71,6 +71,9 @@ export default function WhatsAppSettingsPage() {
   const [checking, setChecking] = useState(false);
   // A new token for a connection Meta stopped accepting.
   const [newToken, setNewToken] = useState("");
+  // The PIN that registers the number with Meta; cleared once used.
+  const [pin, setPin] = useState("");
+  const [registering, setRegistering] = useState(false);
   // Disconnecting is confirmed in the panel's dialog.
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
@@ -168,6 +171,8 @@ export default function WhatsAppSettingsPage() {
       });
       if (saved?.webhookError) {
         toast({ title: t("whatsappSettings.webhookWarning"), description: saved.webhookError, variant: "destructive" });
+      } else if (saved?.needsRegistration) {
+        toast({ title: t("whatsappSettings.register.title"), description: t("whatsappSettings.register.toast") });
       } else {
         toast({ title: t("whatsappSettings.connected") });
       }
@@ -187,6 +192,8 @@ export default function WhatsAppSettingsPage() {
       const c = await apiClient.checkWhatsAppConnection();
       if (c?.webhookError) {
         toast({ title: t("whatsappSettings.webhookWarning"), description: c.webhookError, variant: "destructive" });
+      } else if (c?.needsRegistration) {
+        toast({ title: t("whatsappSettings.register.title"), description: t("whatsappSettings.register.toast"), variant: "destructive" });
       } else {
         toast({ title: t("whatsappSettings.checkOk") });
       }
@@ -195,6 +202,20 @@ export default function WhatsAppSettingsPage() {
     } finally {
       setChecking(false);
       await load();
+    }
+  }
+
+  async function registerNumber() {
+    setRegistering(true);
+    try {
+      await apiClient.registerWhatsAppNumber(pin);
+      setPin("");
+      toast({ title: t("whatsappSettings.register.done") });
+      await load();
+    } catch (err: any) {
+      toast({ title: t("whatsappSettings.register.error"), description: err?.message, variant: "destructive" });
+    } finally {
+      setRegistering(false);
     }
   }
 
@@ -247,7 +268,11 @@ export default function WhatsAppSettingsPage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <div className="font-semibold flex items-center gap-2">
-                {sendOnly ? (
+                {conn.needsRegistration ? (
+                  <>
+                    <AlertCircle className="w-4 h-4 text-amber-600" /> {t("whatsappSettings.register.title")}
+                  </>
+                ) : sendOnly ? (
                   <>
                     <AlertCircle className="w-4 h-4 text-amber-600" /> {t("whatsappSettings.sendOnlyTitle")}
                   </>
@@ -287,6 +312,40 @@ export default function WhatsAppSettingsPage() {
                 <p className="mt-1">{conn.accessProblem}</p>
               </div>
             </div>
+          )}
+          {conn.needsRegistration && !conn.accessProblem && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void registerNumber();
+              }}
+              className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+            >
+              <p>{t("whatsappSettings.register.intro")}</p>
+              <p className="mt-2">{t("whatsappSettings.register.pinHelp")}</p>
+              <div className="mt-3 flex flex-wrap items-end gap-2">
+                <div>
+                  <label htmlFor="whatsapp-pin" className="mb-1 block font-medium">
+                    {t("whatsappSettings.register.pinLabel")}
+                  </label>
+                  <input
+                    id="whatsapp-pin"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="w-32 rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-gray-900"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={registering || pin.length !== 6}
+                  className="rounded-lg bg-purple-600 px-4 py-2 text-white hover:bg-purple-700 disabled:opacity-50"
+                >
+                  {registering ? t("whatsappSettings.register.sending") : t("whatsappSettings.register.cta")}
+                </button>
+              </div>
+            </form>
           )}
           {sendOnly && setup?.receivingProblem && (
             <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
