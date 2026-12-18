@@ -105,6 +105,13 @@ export const SUB_PROCESSORS: SubProcessor[] = [
     onlyIf: "si el salón activa la integración con Holded",
   },
   {
+    // ops/backup/backup.sh: encrypted with age before the copy leaves the
+    // server, then sent to an R2 bucket with EU jurisdiction.
+    name: "Cloudflare (R2)",
+    purpose: "Almacenamiento de las copias de seguridad de la base de datos, que salen del servidor ya cifradas",
+    location: "Centros de datos de la Unión Europea",
+  },
+  {
     name: "Cloudflare (Turnstile)",
     purpose:
       "Comprobación contra robots al crear la cuenta, al recuperar la contraseña y tras varios intentos fallidos de inicio de sesión",

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         Política de Privacidad
       </h1>
       <p style={{ color: "#64748b", marginBottom: 16 }}>
-        Última actualización: 14 de noviembre de 2026
+        Última actualización: 18 de diciembre de 2026
       </p>
       {/* This page is the only source of the privacy policy: docs/privacy.md
           just points here. Keep it, the terms and SUB_PROCESSORS
@@ -214,7 +214,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>Copias de seguridad</strong>: guardamos una copia diaria
-          cifrada de la base de datos fuera del servidor. Las copias diarias
+          cifrada de la base de datos fuera del servidor, en Cloudflare (R2),
+          en centros de datos de la Unión Europea. Las copias diarias
           se conservan 35 días, y la del día 1 de cada mes, 400 días (unos
           13 meses). Un dato anonimizado o borrado puede seguir en esas copias
           hasta que caduquen; se usan solo para recuperar el servicio ante un
