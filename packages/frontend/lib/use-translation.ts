@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import apiClient, { getToken } from "./api";
 
 import { getTranslation, salonLanguage, translatorFor } from "./translate";
@@ -81,9 +81,13 @@ export function useTranslations() {
     loadLanguage();
   }, []);
 
-  const t = (key: string, params?: Record<string, any>) => {
-    return getTranslation(language, key, params);
-  };
+  // The same function until the language changes: screens list `t` in their
+  // effects' dependencies, and a new one on every render made them load
+  // again without end (Conversaciones asked the API 13 times a second).
+  const t = useCallback(
+    (key: string, params?: Record<string, any>) => getTranslation(language, key, params),
+    [language],
+  );
 
   return t;
 }
@@ -124,9 +128,10 @@ export function useTenantTranslations() {
     loadTenantLanguage();
   }, []);
 
-  const translate = (key: string, params?: Record<string, any>) => {
-    return getTranslation(tenantLanguage, key, params);
-  };
+  const translate = useCallback(
+    (key: string, params?: Record<string, any>) => getTranslation(tenantLanguage, key, params),
+    [tenantLanguage],
+  );
 
   return {
     language: tenantLanguage,
