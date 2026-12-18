@@ -29,6 +29,12 @@ exports[`WhatsApp forms, message by message ManualWhatsAppConnectDto 1`] = `
 ]
 `;
 
+exports[`WhatsApp forms, message by message RegisterWhatsAppNumberDto 1`] = `
+[
+  "El PIN son 6 cifras.",
+]
+`;
+
 exports[`WhatsApp forms, message by message UpdateWhatsAppCampaignDto 1`] = `
 [
   "body must be a string",
@@ -54,12 +60,12 @@ exports[`why a campaign is paused each account-level reason 1`] = `
   "meta_131005": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
   "meta_131031": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
   "meta_131042": "Meta no puede cobrar los mensajes: revisa el método de pago de tu cuenta de WhatsApp Business en Meta Business Suite y pulsa Reanudar.",
-  "meta_131045": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "meta_131045": "El número de WhatsApp del salón no está registrado en Meta y todavía no puede enviar mensajes. Regístralo en Ajustes → WhatsApp y pulsa Reanudar.",
   "meta_131048": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
   "meta_132001": "La plantilla de esta campaña ya no existe en tu cuenta de WhatsApp Business. Crea la campaña de nuevo.",
   "meta_132015": "Meta ha pausado la plantilla de esta campaña por su calidad (bloqueos o quejas de clientes). Cuando Meta la reactive, pulsa Reanudar.",
   "meta_132016": "Meta ha desactivado la plantilla de esta campaña por su calidad. No se podrá reanudar: crea una campaña nueva con otro texto.",
-  "meta_133010": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",
+  "meta_133010": "El número de WhatsApp del salón no está registrado en Meta y todavía no puede enviar mensajes. Regístralo en Ajustes → WhatsApp y pulsa Reanudar.",
   "meta_190": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
   "meta_200": "El acceso de KiraRoom a tu cuenta de WhatsApp Business ha caducado o ya no es válido. Vuelve a conectar el WhatsApp en Ajustes → WhatsApp y pulsa Reanudar.",
   "meta_368": "Meta ha restringido o bloqueado el número de WhatsApp del salón. Revisa el estado de la cuenta en Meta Business Suite y pulsa Reanudar cuando esté resuelto.",

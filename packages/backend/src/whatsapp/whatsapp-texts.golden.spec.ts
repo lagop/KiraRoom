@@ -94,6 +94,7 @@ describe("WhatsApp forms, message by message", () => {
     expect(classes.map(([name]) => name).sort()).toEqual([
       "CreateWhatsAppCampaignDto",
       "ManualWhatsAppConnectDto",
+      "RegisterWhatsAppNumberDto",
       "UpdateWhatsAppCampaignDto",
     ]);
   });

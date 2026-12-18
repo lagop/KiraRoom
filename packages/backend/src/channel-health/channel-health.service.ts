@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../common/prisma/prisma.service";
-import { TOKEN_EXPIRED_REASON, accountLevelReason } from "../whatsapp/campaigns/meta-account-errors";
+import { NOT_REGISTERED_REASON, TOKEN_EXPIRED_REASON, accountLevelReason } from "../whatsapp/campaigns/meta-account-errors";
 
 /** Graph API codes that mean a Page token is no longer valid (expired, revoked, password changed). */
 const PAGE_TOKEN_CODES = new Set([102, 190]);
@@ -13,6 +13,12 @@ export function isWhatsAppAuthError(code: number | string | null | undefined): b
   const n = Number(code);
   if (!Number.isFinite(n) || n < 0) return false;
   return accountLevelReason(n) === TOKEN_EXPIRED_REASON;
+}
+
+/** A Meta error code that means the salon's number is not registered with the Cloud API. */
+export function isNumberNotRegisteredError(code: number | string | null | undefined): boolean {
+  if (code === null || code === undefined || code === "") return false;
+  return accountLevelReason(Number(code)) === NOT_REGISTERED_REASON;
 }
 
 export function isPageTokenError(code: number | string | null | undefined): boolean {
@@ -45,6 +51,7 @@ export class ChannelHealthService {
 
   /** A WhatsApp Cloud API error. True when this call marked the connection. */
   async whatsAppError(tenantId: string, code: number | string | null | undefined): Promise<boolean> {
+    if (isNumberNotRegisteredError(code)) return this.markNotRegistered(tenantId);
     if (!isWhatsAppAuthError(code)) return false;
     try {
       const res = await this.prisma.whatsAppConnection.updateMany({
@@ -55,6 +62,21 @@ export class ChannelHealthService {
       return res.count > 0;
     } catch (err) {
       this.logger.error(`Could not mark the WhatsApp connection of tenant ${tenantId}: ${(err as Error).message}`);
+      return false;
+    }
+  }
+
+  /** The panel then asks for the PIN to register the number instead of saying "Conectado". */
+  private async markNotRegistered(tenantId: string): Promise<boolean> {
+    try {
+      const res = await this.prisma.whatsAppConnection.updateMany({
+        where: { tenantId, notRegisteredAt: null },
+        data: { notRegisteredAt: new Date() },
+      });
+      if (res.count > 0) this.logger.warn(`WhatsApp number of tenant ${tenantId} is not registered with the Cloud API`);
+      return res.count > 0;
+    } catch (err) {
+      this.logger.error(`Could not mark the WhatsApp number of tenant ${tenantId}: ${(err as Error).message}`);
       return false;
     }
   }

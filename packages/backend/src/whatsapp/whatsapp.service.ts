@@ -52,6 +52,8 @@ export function safeWhatsAppConnection(conn: WhatsAppConnection) {
     ...safe,
     /** Why Meta refuses the token, in Spanish, while authErrorAt is set. */
     accessProblem: conn.authErrorAt ? accountLevelReason(conn.authError ?? "meta_190") : null,
+    /** The number must be registered with a PIN (POST connection/register) before it can send. */
+    needsRegistration: !!conn.notRegisteredAt,
   };
 }
 
@@ -66,6 +68,25 @@ export const CONNECT_ERRORS = {
   wabaNotFound: t("whatsapp.error.wabaNotFound"),
   numberNotInWaba: t("whatsapp.error.numberNotInWaba"),
   unreachable: t("whatsapp.error.metaUnreachable"),
+};
+
+/** Why Meta did not register the number, in Spanish. */
+export const REGISTER_ERRORS = {
+  wrongPin: t("whatsapp.error.registerWrongPin"),
+  notVerified: t("whatsapp.error.registerNotVerified"),
+  tooManyTries: t("whatsapp.error.registerTooManyTries"),
+  wait: t("whatsapp.error.registerWait"),
+};
+
+/** Meta's registration error codes (Cloud API error reference). */
+const REGISTER_ERROR_OF: Record<number, string> = {
+  133004: REGISTER_ERRORS.wait, // server temporarily unavailable
+  133005: REGISTER_ERRORS.wrongPin, // two-step verification PIN mismatch
+  133006: REGISTER_ERRORS.notVerified, // the number must be verified first
+  133008: REGISTER_ERRORS.tooManyTries, // too many PIN guesses
+  133009: REGISTER_ERRORS.tooManyTries, // PIN guessed too fast
+  133015: REGISTER_ERRORS.wait, // deleted a moment ago
+  133016: REGISTER_ERRORS.tooManyTries, // 10 registrations in 72 hours
 };
 
 export function tokenExpiresSoon(date: Date): string {
@@ -194,7 +215,28 @@ export class WhatsAppService implements OnModuleInit {
       displayPhone: checked.displayPhone || input.displayPhone || "",
       displayName: input.displayName?.trim() || checked.verifiedName,
       qualityScore: checked.quality,
+      notRegistered: checked.registered === false,
     });
+  }
+
+  /**
+   * Registers the connected number with the Cloud API, which a number added
+   * in Meta needs before it can send (error 133010 otherwise). The PIN goes
+   * to Meta only: it is neither stored nor logged.
+   */
+  async registerNumber(tenantId: string, pin: string) {
+    const conn = await this.prisma.whatsAppConnection.findUnique({ where: { tenantId } });
+    if (!conn) throw new NotFoundException("No WhatsApp connection");
+    const res = await this.meta.registerPhoneNumber(this.meta.decryptToken(conn.accessTokenEnc), conn.phoneNumberId, pin);
+    if (!res.ok) {
+      const known = REGISTER_ERROR_OF[res.error?.code ?? 0];
+      this.logger.warn(`WhatsApp number of tenant ${tenantId} not registered: ${res.error?.code}`);
+      if (known) throw new BadRequestException(known);
+      if (!res.error?.network) await this.health?.whatsAppError(tenantId, res.error?.code);
+      throw this.checkError(res.error, "phone");
+    }
+    const saved = await this.prisma.whatsAppConnection.update({ where: { tenantId }, data: { notRegisteredAt: null } });
+    return safeWhatsAppConnection(saved);
   }
 
   /**
@@ -224,6 +266,10 @@ export class WhatsAppService implements OnModuleInit {
         ...(checked.displayPhone ? { displayPhone: checked.displayPhone } : {}),
         ...(checked.quality ? { qualityScore: checked.quality } : {}),
         tokenExpiresAt: checked.expiresAt,
+        // Unknown (Meta did not say): the mark stays as it was.
+        ...(checked.registered === undefined
+          ? {}
+          : { notRegisteredAt: checked.registered ? null : (conn.notRegisteredAt ?? new Date()) }),
       },
     });
     return safeWhatsAppConnection(await this.subscribeWebhook(tenantId, token, conn.wabaId));
@@ -234,7 +280,7 @@ export class WhatsAppService implements OnModuleInit {
     token: string,
     wabaId: string,
     phoneNumberId: string,
-  ): Promise<{ displayPhone?: string; verifiedName?: string; quality?: string; expiresAt: Date | null }> {
+  ): Promise<{ displayPhone?: string; verifiedName?: string; quality?: string; registered?: boolean; expiresAt: Date | null }> {
     const phone = await this.meta.getPhoneNumber(token, phoneNumberId);
     if (!phone.ok) throw this.checkError(phone.error, "phone");
     const numbers = await this.meta.listPhoneNumbers(token, wabaId);
@@ -256,10 +302,12 @@ export class WhatsAppService implements OnModuleInit {
       }
     }
     const quality = phone.data?.quality_rating;
+    const platform = phone.data?.platform_type;
     return {
       displayPhone: phone.data?.display_phone_number,
       verifiedName: phone.data?.verified_name,
       quality: quality === "GREEN" || quality === "YELLOW" || quality === "RED" ? quality : undefined,
+      registered: platform ? platform !== "NOT_APPLICABLE" : undefined,
       expiresAt,
     };
   }
@@ -313,6 +361,7 @@ export class WhatsAppService implements OnModuleInit {
       displayPhone: string;
       displayName?: string;
       qualityScore?: string;
+      notRegistered: boolean;
     },
   ) {
     // One salon per WhatsApp number: inbound messages are routed by this id,
@@ -348,6 +397,7 @@ export class WhatsAppService implements OnModuleInit {
       attentionNotifiedAt: null,
       webhookSubscribedAt: null,
       webhookError: null,
+      notRegisteredAt: input.notRegistered ? new Date() : null,
     };
     try {
       await this.prisma.whatsAppConnection.upsert({

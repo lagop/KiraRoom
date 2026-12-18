@@ -1688,9 +1688,9 @@ export class AppointmentsService {
     let whatsapp = false;
     if (appointment.client?.phone && (await this.notificationsService.shouldSendNotification(clientId, type, "whatsapp"))) {
       const conn = await (this.prisma as any).whatsAppConnection
-        ?.findUnique?.({ where: { tenantId: appointment.tenantId }, select: { isActive: true, phoneNumberId: true, authErrorAt: true } })
+        ?.findUnique?.({ where: { tenantId: appointment.tenantId }, select: { isActive: true, phoneNumberId: true, authErrorAt: true, notRegisteredAt: true } })
         .catch(() => null);
-      whatsapp = !!conn?.isActive && !!conn.phoneNumberId && !conn.authErrorAt;
+      whatsapp = !!conn?.isActive && !!conn.phoneNumberId && !conn.authErrorAt && !conn.notRegisteredAt;
     }
     return { email, sms, whatsapp };
   }
@@ -4654,12 +4654,15 @@ export class AppointmentsService {
             time: appointment.scheduledTime,
             salonName,
           };
-          await (extra.notConfirmed
+          const sent: any = await (extra.notConfirmed
             ? this.smsService.sendBookingNotConfirmed(smsData)
             : this.smsService.sendAppointmentCancellation(smsData, reasonWithLink));
-          this.logger.log(
-            `Sent cancellation SMS to client ${appointment.clientId}`,
-          );
+          // Failure comes back in the result, not as a throw.
+          if (sent?.success === false) {
+            this.logger.warn(`Cancellation SMS to client ${appointment.clientId} was not sent: ${sent.error}`);
+          } else {
+            this.logger.log(`Sent cancellation SMS to client ${appointment.clientId}`);
+          }
         } catch (error) {
           this.logger.error(
             `Failed to send cancellation SMS: ${error.message}`,
@@ -4882,7 +4885,7 @@ export class AppointmentsService {
       // Send rescheduled SMS to client
       if (appointment.client?.phone && canSendSms) {
         try {
-          await this.smsService.sendAppointmentRescheduled(
+          const sent: any = await this.smsService.sendAppointmentRescheduled(
             {
               clientName,
               clientPhone: appointment.client.phone,
@@ -4895,9 +4898,12 @@ export class AppointmentsService {
             oldDateStr,
             oldTime,
           );
-          this.logger.log(
-            `Sent rescheduled SMS to client ${appointment.clientId}`,
-          );
+          // Failure comes back in the result, not as a throw.
+          if (sent?.success === false) {
+            this.logger.warn(`Rescheduled SMS to client ${appointment.clientId} was not sent: ${sent.error}`);
+          } else {
+            this.logger.log(`Sent rescheduled SMS to client ${appointment.clientId}`);
+          }
         } catch (error) {
           this.logger.error(`Failed to send rescheduled SMS: ${error.message}`);
         }

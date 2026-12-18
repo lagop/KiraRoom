@@ -6,6 +6,7 @@ import { EmailService } from '../../notifications/services/email.service';
 import { AuditLogService } from '../../saas/audit-log.service';
 import { escapeHtml } from '../../common/html-escape';
 import { clientText as t } from '../../translations/client-texts';
+import { toPlainChatText } from '../channels/chat-text';
 
 /**
  * The receptionist's conversations in the panel (Conversaciones): read-only,
@@ -23,6 +24,11 @@ export type AttentionReason = 'client_asked_person' | 'assistant_could_not_answe
 
 export const INBOX_PAGE = '/dashboard/conversaciones';
 export const INBOX_PAGE_SIZE = 30;
+
+/** The last message in the list: the assistant's Markdown as plain text, the client's words as written. */
+export function previewOf(message: { role: string; content: string }): string {
+  return (message.role === 'user' ? message.content : toPlainChatText(message.content)).slice(0, 160);
+}
 
 export type InboxView = 'all' | 'attention' | 'paused';
 
@@ -142,7 +148,7 @@ export class ReceptionistInboxService {
         lastActivityAt: r.lastActivityAt,
         totalMessages: r.totalMessages,
         lastMessage: r.messages[0]
-          ? { role: r.messages[0].role, preview: r.messages[0].content.slice(0, 160), at: r.messages[0].createdAt }
+          ? { role: r.messages[0].role, preview: previewOf(r.messages[0]), at: r.messages[0].createdAt }
           : null,
         attention: r.attentionAt ? { reason: r.attentionReason, at: r.attentionAt } : null,
         paused: !!r.assistantPausedAt,

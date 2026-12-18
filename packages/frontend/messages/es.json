@@ -5351,6 +5351,17 @@
     "reconnect": "Guardar el token nuevo",
     "webhookWarning": "Conectado, pero Meta no envía los mensajes a KiraRoom",
     "sendOnlyTitle": "Conectado solo para enviar",
+    "register": {
+      "title": "Falta registrar el número",
+      "intro": "Los datos son correctos, pero Meta todavía no deja enviar mensajes desde este número: hay que registrarlo una vez con un PIN de 6 cifras.",
+      "pinHelp": "Si el número ya tenía un PIN de verificación en dos pasos, escribe ese. Si no, invéntate uno y guárdalo: Meta puede pedírtelo más adelante y KiraRoom no lo guarda.",
+      "pinLabel": "PIN de 6 cifras",
+      "cta": "Registrar el número",
+      "sending": "Registrando…",
+      "done": "Número registrado: ya puede enviar mensajes",
+      "error": "No se ha podido registrar el número",
+      "toast": "La conexión está guardada. Escribe un PIN de 6 cifras para que el número pueda enviar mensajes."
+    },
     "receptionTest": {
       "cta": "Probar recepción",
       "waiting": "Envía ahora un WhatsApp a tu número desde otro móvil (por ejemplo «hola»). Esperamos hasta 3 minutos a que Meta nos lo haga llegar.",
@@ -5362,11 +5373,12 @@
     "guide": {
       "title": "Cómo conseguir estos datos (unos 10 minutos)",
       "step1": "Entra en business.facebook.com con la cuenta que administra el WhatsApp Business del salón y abre «Configuración del negocio».",
-      "step2": "En «Usuarios» → «Usuarios del sistema», crea uno con rol de administrador (o usa el que ya tengas).",
-      "step3": "Pulsa «Asignar activos», elige tu cuenta de WhatsApp y dale control total.",
+      "step2": "En «Usuarios» → «Usuarios del sistema», crea uno (o usa el que ya tengas). Basta el rol Empleado: Meta solo deja tener un administrador.",
+      "step3": "Pulsa «Asignar activos» y dale control total a tres cosas: tu app de Meta, tu cuenta de WhatsApp y la cuenta de mensajes («Messaging account»). Meta las enseña por separado: si falta una, la conexión no funciona.",
       "step4": "Pulsa «Generar nuevo token», marca los permisos whatsapp_business_messaging y whatsapp_business_management y elige que no caduque. Copia el token: es el «Token de acceso».",
-      "step5": "En el Administrador de WhatsApp, en «Números de teléfono», copia el identificador del número («ID del número en Meta») y el de la cuenta de WhatsApp Business.",
-      "step6": "Pégalos aquí y pulsa «Conectar». Comprobamos los datos con Meta antes de guardarlos; después pulsa «Probar recepción» para ver que los mensajes llegan.",
+      "step5": "En el Administrador de WhatsApp, en «Números de teléfono», copia el identificador del número («ID del número en Meta») y el de la cuenta de WhatsApp Business. Meta puede llamar a esta última «Messaging account».",
+      "step6": "Pégalos aquí y pulsa «Conectar». Comprobamos los datos con Meta antes de guardarlos.",
+      "step7": "Si el número es nuevo en Meta, te pediremos un PIN de 6 cifras para registrarlo. Después pulsa «Probar recepción» para ver que los mensajes llegan.",
       "note": "No uses el token temporal de «Configuración de la API»: caduca en 24 horas. Si el token es de otra app de Meta, los envíos funcionan pero los mensajes recibidos van a esa app; te avisaremos al conectar."
     }
   },

@@ -5351,6 +5351,17 @@
     "reconnect": "Save the new token",
     "webhookWarning": "Connected, but Meta does not send the messages to KiraRoom",
     "sendOnlyTitle": "Connected for sending only",
+    "register": {
+      "title": "The number still has to be registered",
+      "intro": "The details are correct, but Meta does not let this number send messages yet: it has to be registered once with a 6-digit PIN.",
+      "pinHelp": "If the number already had a two-step verification PIN, type that one. Otherwise make one up and keep it: Meta may ask you for it later and KiraRoom does not store it.",
+      "pinLabel": "6-digit PIN",
+      "cta": "Register the number",
+      "sending": "Registering…",
+      "done": "Number registered: it can send messages now",
+      "error": "The number could not be registered",
+      "toast": "The connection is saved. Type a 6-digit PIN so the number can send messages."
+    },
     "receptionTest": {
       "cta": "Test reception",
       "waiting": "Now send a WhatsApp to your number from another phone (for example \"hola\"). We wait up to 3 minutes for Meta to deliver it to us.",
@@ -5362,11 +5373,12 @@
     "guide": {
       "title": "How to get these details (about 10 minutes)",
       "step1": "Go to business.facebook.com with the account that manages the salon's WhatsApp Business and open \"Business settings\".",
-      "step2": "Under \"Users\" → \"System users\", create one with the admin role (or use the one you have).",
-      "step3": "Press \"Assign assets\", choose your WhatsApp account and give it full control.",
+      "step2": "Under \"Users\" → \"System users\", create one (or use the one you have). The Employee role is enough: Meta only allows one admin.",
+      "step3": "Press \"Assign assets\" and give it full control of three things: your Meta app, your WhatsApp account and the \"Messaging account\". Meta lists them separately: if one is missing, the connection does not work.",
       "step4": "Press \"Generate new token\", tick the whatsapp_business_messaging and whatsapp_business_management permissions and choose that it never expires. Copy the token: it is the \"Access token\".",
-      "step5": "In WhatsApp Manager, under \"Phone numbers\", copy the number's id (\"Number id in Meta\") and the WhatsApp Business account id.",
-      "step6": "Paste them here and press \"Connect\". We check them with Meta before saving; then press \"Test reception\" to see that messages arrive.",
+      "step5": "In WhatsApp Manager, under \"Phone numbers\", copy the number's id (\"Number id in Meta\") and the WhatsApp Business account id. Meta may call the latter \"Messaging account\".",
+      "step6": "Paste them here and press \"Connect\". We check them with Meta before saving.",
+      "step7": "If the number is new in Meta, we will ask you for a 6-digit PIN to register it. Then press \"Test reception\" to see that messages arrive.",
       "note": "Do not use the temporary token from \"API Setup\": it expires in 24 hours. If the token belongs to another Meta app, sending works but received messages go to that app; we will tell you when you connect."
     }
   },
