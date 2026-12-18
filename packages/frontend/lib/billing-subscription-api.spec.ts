@@ -44,7 +44,7 @@ async function run() {
   const calls: Array<{ url: string; method: string; body?: string }> = [];
   (globalThis as any).fetch = async (url: string, init: any = {}) => {
     calls.push({ url, method: init.method ?? "GET", body: init.body });
-    return { status: 200, ok: true, json: async () => ({ blockers: [] }) };
+    return { status: 200, ok: true, json: async () => ({ blockers: [] }), text: async () => JSON.stringify({ blockers: [] }) };
   };
 
   console.log("API client");

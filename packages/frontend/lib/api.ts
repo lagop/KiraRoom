@@ -20,6 +20,7 @@ import type { ActivationFunnel } from "./console-activation";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
 import { apiErrorMessage } from "./api-error-message";
+import { readJsonBody } from "./response-body";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
 import type { HelpArticleFull, HelpArticleSummary, HelpIndex, SupportAssistantReply, SupportCaseProposal, SupportChatMessage } from "./help";
 
@@ -2847,7 +2848,7 @@ class ApiClient implements ApiClientInterface {
         typeof errorData.code === "string" ? errorData.code : undefined,
       );
     }
-    return response.json();
+    return readJsonBody<T>(response);
   }
 
   // Auth

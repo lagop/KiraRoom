@@ -42,7 +42,7 @@ function mockFetch(respond: (call: Call) => { status: number; body?: unknown }) 
     const call = { url, init };
     calls.push(call);
     const r = respond(call);
-    return { status: r.status, ok: r.status < 400, json: async () => r.body ?? {} };
+    return { status: r.status, ok: r.status < 400, json: async () => r.body ?? {}, text: async () => JSON.stringify(r.body ?? {}) };
   };
   return calls;
 }

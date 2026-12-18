@@ -82,6 +82,7 @@ async function run(): Promise<void> {
     status: 201,
     ok: true,
     json: async () => BACKEND_RESPONSE,
+    text: async () => JSON.stringify(BACKEND_RESPONSE),
   });
 
   const res = await apiClient.register({

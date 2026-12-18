@@ -36,7 +36,7 @@ function mockFetch(respond: (call: Call) => { status: number; body?: unknown }) 
   (globalThis as any).fetch = async (url: string, init: any) => {
     calls.push({ url, init });
     const r = respond({ url, init });
-    return { status: r.status, ok: r.status < 400, statusText: "", json: async () => r.body ?? {} };
+    return { status: r.status, ok: r.status < 400, statusText: "", json: async () => r.body ?? {}, text: async () => JSON.stringify(r.body ?? {}) };
   };
   return calls;
 }
