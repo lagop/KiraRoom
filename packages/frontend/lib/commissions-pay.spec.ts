@@ -38,7 +38,7 @@ async function run() {
   const calls: Array<{ url: string; body: any }> = [];
   (globalThis as any).fetch = async (url: string, init: any) => {
     calls.push({ url, body: init?.body ? JSON.parse(init.body) : null });
-    return { status: 200, ok: true, json: async () => ({ count: 4, totalAmount: 850 }) };
+    return { status: 200, ok: true, json: async () => ({ count: 4, totalAmount: 850 }), text: async () => JSON.stringify({ count: 4, totalAmount: 850 }) };
   };
 
   const out = await apiClient.payCommission("p1", { expectedAmount: 850 });
