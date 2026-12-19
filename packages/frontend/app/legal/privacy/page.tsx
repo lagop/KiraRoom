@@ -112,6 +112,16 @@ export default function PrivacyPage() {
             consentimiento.
           </li>
           <li>
+            <strong>Visitas a kiraroom.com</strong>: contamos las visitas
+            con Umami, sin cookies: la página, la hora, la web o la campaña
+            desde la que se llega, el tipo de dispositivo, navegador e
+            idioma, el tamaño de la pantalla, el país y la zona aproximada,
+            y si se pulsa en el registro, la demo o el kit. La IP se usa en
+            el momento para calcular la zona y distinguir una visita de
+            otra, y no se guarda en las estadísticas. No las unimos a tu
+            email ni a tu cuenta.
+          </li>
+          <li>
             <strong>Cómo nos conoció</strong>: al crear la cuenta se guarda
             el canal del enlace que se siguió (por ejemplo, Instagram), la
             respuesta a «¿Cómo nos conociste?» si se contesta, y qué salón
@@ -145,6 +155,7 @@ export default function PrivacyPage() {
           <li>Enviar comunicaciones operativas del servicio (no marketing sin consentimiento).</li>
           <li>Enviar el kit, consejos y la oferta de KiraRoom a quien los pide en nuestra web y confirma su email. Cada email lleva un enlace para darse de baja.</li>
           <li>Saber qué canales y qué recomendaciones traen salones, y aplicar el mes gratis por recomendar.</li>
+          <li>Saber cuántas visitas tiene nuestra web, qué páginas interesan y desde dónde llegan.</li>
         </ol>
       </Section>
 
@@ -162,9 +173,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Interés legítimo</strong> (Art. 6.1.f RGPD): detección
-            de fraude, seguridad del servicio, medir qué canales traen
-            salones y escribir al salón que ha probado el servicio sobre su
-            propia cuenta, con la opción de no recibir más emails de ese tipo.
+            de fraude, seguridad del servicio, medir las visitas de nuestra
+            web y qué canales traen salones, y escribir al salón que ha
+            probado el servicio sobre su propia cuenta, con la opción de no
+            recibir más emails de ese tipo.
           </li>
           <li>
             <strong>Consentimiento</strong> (Art. 6.1.a RGPD y Art. 21
@@ -195,6 +207,12 @@ export default function PrivacyPage() {
               <strong>{s.name}</strong>: {subProcessorText(s)}
             </li>
           ))}
+          <li>
+            <strong>Umami Software, Inc.</strong>: estadísticas de visitas
+            de kiraroom.com (Estados Unidos, con servidores allí y en la
+            Unión Europea). No recibe datos de los salones ni de sus
+            clientes.
+          </li>
         </ul>
         <p>
           Los mensajes que llegan por Telegram, WhatsApp, Messenger o
@@ -228,6 +246,7 @@ export default function PrivacyPage() {
             año más como prueba de la baja. Si no confirmas el email, se
             borra a los 30 días.
           </li>
+          <li>Estadísticas de visitas de kiraroom.com: 6 meses.</li>
           <li>Facturas y datos fiscales: <strong>4 años</strong> (Art. 66 RGGI).</li>
           <li>Registros fiscales de las facturas: mientras esté vigente la obligación fiscal.</li>
         </ul>
@@ -299,6 +318,15 @@ export default function PrivacyPage() {
           usan cookies de analítica ni de publicidad: solo guardan en el
           navegador lo necesario para funcionar (por ejemplo, la
           conversación del chat abierta).
+        </p>
+        <p>
+          <strong>kiraroom.com</strong> tampoco usa cookies. Guarda en el
+          navegador el modo día o noche, las casillas que marcas en las
+          guías y que ya confirmaste tu email para abrir el kit. Las visitas
+          se cuentan sin guardar nada en el navegador. Si no quieres que se
+          cuenten las tuyas, abre{" "}
+          <a href="https://kiraroom.com/?no-medir=1">kiraroom.com/?no-medir=1</a>{" "}
+          y ese navegador dejará de contar.
         </p>
         <p>
           En el panel de los salones (tras iniciar sesión) se usan las
