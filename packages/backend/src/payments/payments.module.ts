@@ -25,6 +25,8 @@ import { LoyaltyModule } from "../loyalty/loyalty.module";
 import { PlatformModule } from "../platform/platform.module";
 import { GiftCardsModule } from "../gift-cards/gift-cards.module";
 import { AuditLogService } from "../saas/audit-log.service";
+import { ReferralRewardsService } from "./services/referral-rewards.service";
+import { ReferralsController } from "./controllers/referrals.controller";
 
 @Module({
   imports: [
@@ -40,7 +42,7 @@ import { AuditLogService } from "../saas/audit-log.service";
     // KiraRoom's Stripe account, set in the platform console (else .env).
     PlatformModule,
   ],
-  controllers: [PaymentsController, WebhooksController, ConnectWebhooksController, AddOnsAdminController, TenantAddOnsController],
+  controllers: [PaymentsController, WebhooksController, ConnectWebhooksController, AddOnsAdminController, TenantAddOnsController, ReferralsController],
   providers: [
     PaymentsService,
     StripeService,
@@ -54,6 +56,7 @@ import { AuditLogService } from "../saas/audit-log.service";
     TrialExpiryScheduler,
     GracePeriodScheduler,
     ReadOnlyNoticeService,
+    ReferralRewardsService,
     // Wallet top-ups are audit-logged (WalletService.topUp).
     AuditLogService,
   ],

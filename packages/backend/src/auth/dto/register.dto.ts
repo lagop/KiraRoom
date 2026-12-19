@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Equals, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { NormalizeEmail } from '../email-normalize';
+import { DroppedUnlessText } from '../../growth/signup-origin';
 import { clientText as t } from '../../translations/client-texts';
 
 export class RegisterDto {
@@ -99,6 +100,33 @@ export class RegisterDto {
   })
   @Equals(true, { message: t('auth.form.termsNotAccepted') })
   acceptTerms!: boolean;
+
+  // Where the signup came from (growth/signup-origin.ts). Cleaned, never a
+  // reason to refuse the signup: anything odd is dropped.
+  @ApiProperty({ required: false, description: 'utm_source of the link she followed', example: 'instagram' })
+  @DroppedUnlessText()
+  @IsOptional()
+  utmSource?: string;
+
+  @ApiProperty({ required: false, description: 'utm_medium of the link' })
+  @DroppedUnlessText()
+  @IsOptional()
+  utmMedium?: string;
+
+  @ApiProperty({ required: false, description: 'utm_campaign of the link' })
+  @DroppedUnlessText()
+  @IsOptional()
+  utmCampaign?: string;
+
+  @ApiProperty({ required: false, description: 'Her answer to "¿Cómo nos conociste?"', example: 'instagram' })
+  @DroppedUnlessText()
+  @IsOptional()
+  heardFrom?: string;
+
+  @ApiProperty({ required: false, description: 'The code of the salon that recommends KiraRoom' })
+  @DroppedUnlessText()
+  @IsOptional()
+  referralCode?: string;
 
   /** Cloudflare Turnstile response, when the captcha is configured. */
   @ApiProperty({ required: false, description: 'Cloudflare Turnstile token' })

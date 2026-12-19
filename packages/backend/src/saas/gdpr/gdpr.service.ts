@@ -110,6 +110,8 @@ export const EXPORT_SECRET_LOOKALIKES_KEPT: Readonly<Record<string, string>> = {
 
 /** Tables with no link to a salon: platform configuration, sessions, catalogues. Not exported. */
 export const EXPORT_GLOBAL_MODELS = [
+  "MarketingLead", // who asked for the kit at kiraroom.com: KiraRoom's own list, not a salon's
+  "MarketingLeadEmail",
   "AddOn",
   "AuthSession",
   "MaintenanceTask",
@@ -212,6 +214,7 @@ export const TENANT_MODEL_ON_ERASURE: Readonly<Record<string, "deleted" | "clean
   MessageCreditWallet: "kept",
   TenantLlmUsage: "kept",
   CopilotUsageDay: "kept", // the Copilot's daily counts and cost, no personal data
+  ReferralReward: "kept", // the free month of "Recomienda un salón": two salon ids and an amount
   TrialNotificationLog: "kept",
   TenantLifecycleEmail: "kept", // which trial emails went (kind and date), no personal data
   // The salon's catalogue and settings.

@@ -260,6 +260,17 @@ export class ResendEventsService {
     });
 
     const to = Array.isArray(data.to) ? data.to[0] : data.to;
+    const gone = event.type === "email.bounced" && isPermanent(data.bounce?.type);
+    // Someone on the kit's list (kiraroom.com) who complains, or whose
+    // mailbox is gone, gets no more of it.
+    if (to && (gone || event.type === "email.complained")) {
+      const lead = await this.prisma.marketingLead.updateMany({
+        where: { email: to.toLowerCase(), unsubscribeReason: null },
+        data: { unsubscribedAt: eventTime(event), unsubscribeReason: gone ? "bounce" : "complaint" },
+      });
+      // Its complaint is about KiraRoom's own email: no salon to look for.
+      if (lead.count > 0 && event.type === "email.complained" && !tagValue(data.tags, "tenant_id")) return;
+    }
     if (event.type === "email.complained" && to) {
       const tenantId = await this.complaintTenant(data, to);
       if (tenantId) {

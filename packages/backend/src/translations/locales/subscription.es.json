@@ -99,5 +99,8 @@
     "receptionistWebWhatsapp": "Recepcionista IA en tu web y en WhatsApp: {messages} mensajes al mes, unas {conversations} conversaciones",
     "receptionistAllChannels": "Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: {messages} mensajes al mes, unas {conversations} conversaciones",
     "receptionistAllChannelsPerLocation": "Recepcionista IA en tu web, WhatsApp, Messenger, Instagram y Telegram: {messages} mensajes al mes por local, unas {conversations} conversaciones"
+  },
+  "referral": {
+    "creditLine": "Mes gratis por recomendar KiraRoom"
   }
 }

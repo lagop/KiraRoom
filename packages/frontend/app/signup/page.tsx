@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, Loader2, Check, Eye, EyeOff, Globe } from "lucide-react";
+import { AlertCircle, Loader2, Check, Eye, EyeOff, Gift, Globe } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
 import apiClient, { ApiError } from "@/lib/api";
 import { rememberDesiredPlan } from "@/lib/desired-plan";
+import { HEARD_FROM_OPTIONS, SignupOriginFields, signupOriginFromSearch } from "@/lib/signup-origin";
 import {
   EMAIL_ALREADY_REGISTERED_CODE,
   SALON_WEB_BASE,
@@ -47,6 +48,19 @@ export default function SignupPage() {
   const [captchaReset, setCaptchaReset] = useState(0);
   // The plan picked on the website (/signup?plan=pro): Facturación highlights it later (B12).
   useEffect(() => rememberDesiredPlan(window.location.search), []);
+  // Where she came from, and the salon that recommends KiraRoom to her.
+  const [origin, setOrigin] = useState<SignupOriginFields>({});
+  const [recommendedBy, setRecommendedBy] = useState<string | null>(null);
+  const [heardFrom, setHeardFrom] = useState("");
+  useEffect(() => {
+    const found = signupOriginFromSearch(window.location.search);
+    setOrigin(found);
+    if (!found.referralCode) return;
+    apiClient
+      .getReferrer(found.referralCode)
+      .then((r) => setRecommendedBy(r.salonName))
+      .catch(() => undefined); // An old or mistyped code: she signs up as anyone.
+  }, []);
 
   const webPreview = salonWebPreview(salonName);
   // D4: null = the address follows the name; a string = the one she typed.
@@ -108,6 +122,8 @@ export default function SignupPage() {
         // A first guess at the salon's zone; the server keeps it only when
         // it is one a salon can be in (Las Palmas signs up on Canary time).
         timezone: browserTimeZone(),
+        ...origin,
+        ...(heardFrom && { heardFrom }),
         ...(captchaToken && { turnstileToken: captchaToken }),
         ...(customSlug !== null && customSlug.replace(/-+$/, "") && { slug: customSlug.replace(/-+$/, "") }),
       });
@@ -154,6 +170,12 @@ export default function SignupPage() {
       <main className="mx-auto max-w-md px-6 py-10">
         <h1 className="text-2xl font-bold text-gray-900">{t("signup.title")}</h1>
         <p className="mt-1 text-sm text-gray-600">{t("signup.subtitle")}</p>
+        {recommendedBy && (
+          <p className="mt-4 flex items-start gap-2 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-sm text-violet-900">
+            <Gift className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+            <span>{t("signup.recommendedBy", { salon: recommendedBy })}</span>
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-3">
           <div>
@@ -278,6 +300,24 @@ export default function SignupPage() {
               <option value="en">{t("signup.languageEn")}</option>
             </select>
           </label>
+
+          {!recommendedBy && (
+            <label className="block">
+              <span className="text-xs font-medium text-gray-700">{t("signup.heardFrom.label")}</span>
+              <select
+                value={heardFrom}
+                onChange={(e) => setHeardFrom(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+              >
+                <option value="">{t("signup.heardFrom.none")}</option>
+                {HEARD_FROM_OPTIONS.map((o) => (
+                  <option key={o} value={o}>
+                    {t(`signup.heardFrom.options.${o}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <label className="flex items-start gap-2 pt-2 text-xs text-gray-600">
             <input

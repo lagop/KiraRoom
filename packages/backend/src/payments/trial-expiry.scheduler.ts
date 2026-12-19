@@ -7,8 +7,16 @@ import { appBaseUrl } from "../common/app-base-url";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { isSalonLocalHour } from "../common/salon-clock";
 import { TRIAL_GRACE_DAYS, trialAccessUntil } from "@kira/shared";
+import { AppointmentSource } from "@prisma/client";
+import { NOT_TEST_APPOINTMENT } from "../onboarding/test-booking";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Booked by the client herself, as in the activation funnel (CLIENT_BOOKING_SOURCES). */
+const BOOKED_BY_CLIENT: AppointmentSource[] = [
+  AppointmentSource.online,
+  AppointmentSource.widget,
+  AppointmentSource.instagram,
+];
 /** The hour, on the salon's clock, the T-3 and T-1 warnings go out. */
 export const TRIAL_WARNING_LOCAL_HOUR = 9;
 /**
@@ -245,6 +253,21 @@ export class TrialExpiryScheduler {
     return true;
   }
 
+  /** What the salon did in its trial, for the T-3 email. Best effort: without it the email still goes. */
+  private async trialFigures(tenantId: string): Promise<{ appointments: number; online: number } | undefined> {
+    const where = { tenantId, ...NOT_TEST_APPOINTMENT, status: { notIn: ["cancelled" as const] } };
+    try {
+      const [appointments, online] = await Promise.all([
+        this.prisma.appointment.count({ where }),
+        this.prisma.appointment.count({ where: { ...where, source: { in: BOOKED_BY_CLIENT } } }),
+      ]);
+      return { appointments, online };
+    } catch (err) {
+      this.logger.warn(`Trial figures of ${tenantId} not read: ${(err as Error).message}`);
+      return undefined;
+    }
+  }
+
   private async release(claimId: string): Promise<void> {
     await this.prisma.trialNotificationLog.delete({ where: { id: claimId } }).catch(() => undefined);
   }
@@ -347,6 +370,7 @@ export class TrialExpiryScheduler {
       upgradeUrl,
       trialDays: trialDaysOf(tenant.createdAt, tenant.trialEnd),
       timeZone: tenant.timezone || undefined,
+      figures: daysLeft === 3 ? await this.trialFigures(tenant.id) : undefined,
     });
 
     if (sent.skipped) {

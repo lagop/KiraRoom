@@ -38,6 +38,7 @@ import esNotice from "./locales/notice.es.json";
 import esCopilot from "./locales/copilot.es.json";
 import esHelp from "./locales/help.es.json";
 import esReceptionist from "./locales/receptionist.es.json";
+import esGrowth from "./locales/growth.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -138,6 +139,9 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // says to a salon's client when no model wrote the reply, and why connecting
   // a channel is refused. Its prompts stay in virtual-receptionist/prompts/;
   // the English replies of a salon set to English stay in the code for now.
+  // growth.es.json, under `growth.`: what KiraRoom's founder writes to whoever
+  // asked for the kit at kiraroom.com, and to a salon that left, that could
+  // recommend another or that has earned a free month.
   es: {
     ...esClient,
     owner: esOwner,
@@ -178,6 +182,7 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
     copilot: esCopilot,
     help: esHelp,
     receptionist: esReceptionist,
+    growth: esGrowth,
   },
 };
 

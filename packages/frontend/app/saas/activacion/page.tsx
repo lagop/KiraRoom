@@ -9,6 +9,7 @@ import { weeklyDate } from "@/lib/console-weekly";
 import {
   ACTIVATION_STEPS,
   ActivationFunnel,
+  channelLabel,
   formatSinceSignup,
   formatStepCount,
   recentTotals,
@@ -106,6 +107,76 @@ export default function SaasActivationPage() {
         </div>
       </Section>
 
+      <Section title={t("saas.activation.channels_title")} hint={t("saas.activation.channels_hint")}>
+        {funnel.channels.length === 0 ? (
+          <p className="text-sm text-gray-400">{t("saas.activation.recent_empty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead>
+                <tr className="text-left text-gray-500 border-b border-gray-200">
+                  <th className="py-2 pr-4 font-medium">{t("saas.activation.col_channel")}</th>
+                  <th className="py-2 pr-4 font-medium text-right">{t("saas.activation.col_signups")}</th>
+                  {ACTIVATION_STEPS.map((step) => (
+                    <th key={step} className="py-2 pr-4 font-medium text-right">
+                      {stepLabel(step)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {funnel.channels.map((c) => (
+                  <tr key={c.channel} className="border-b border-gray-100">
+                    <td className="py-2 pr-4 whitespace-nowrap">{channelLabel(c.channel, t)}</td>
+                    <td className="py-2 pr-4 text-right font-medium">{c.signups}</td>
+                    {ACTIVATION_STEPS.map((step) => (
+                      <td key={step} className="py-2 pr-4 text-right whitespace-nowrap">
+                        {formatStepCount(c.steps[step])}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
+
+      {funnel.leads && (
+        <Section title={t("saas.activation.leads_title")} hint={t("saas.activation.leads_hint")}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {(["total", "confirmed", "signedUp", "unsubscribed"] as const).map((k) => (
+              <div key={k} className="rounded-lg border border-gray-200 p-3">
+                <div className="text-sm text-gray-500">{t(`saas.activation.leads_${k}`)}</div>
+                <div className="text-xl font-bold text-gray-900 mt-1">{funnel.leads![k]}</div>
+              </div>
+            ))}
+          </div>
+          {funnel.leads.byPage.length > 0 && (
+            <div className="overflow-x-auto mt-4">
+              <table className="min-w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b border-gray-200">
+                    <th className="py-2 pr-4 font-medium">{t("saas.activation.leads_col_page")}</th>
+                    <th className="py-2 pr-4 font-medium text-right">{t("saas.activation.leads_total")}</th>
+                    <th className="py-2 pr-4 font-medium text-right">{t("saas.activation.leads_confirmed")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {funnel.leads.byPage.slice(0, 20).map((p) => (
+                    <tr key={p.page} className="border-b border-gray-100">
+                      <td className="py-2 pr-4">{p.page}</td>
+                      <td className="py-2 pr-4 text-right">{p.total}</td>
+                      <td className="py-2 pr-4 text-right">{p.confirmed}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Section>
+      )}
+
       <Section title={`${t("saas.activation.recent_title")} (${funnel.recent.length})`}>
         {funnel.recent.length === 0 ? (
           <p className="text-sm text-gray-400">{t("saas.activation.recent_empty")}</p>
@@ -115,6 +186,7 @@ export default function SaasActivationPage() {
               <thead>
                 <tr className="text-left text-gray-500 border-b border-gray-200">
                   <th className="py-2 pr-4 font-medium">{t("saas.activation.col_salon")}</th>
+                  <th className="py-2 pr-4 font-medium">{t("saas.activation.col_channel")}</th>
                   <th className="py-2 pr-4 font-medium">{t("saas.activation.col_signed_up")}</th>
                   <th className="py-2 pr-4 font-medium text-right">{t("saas.activation.col_days")}</th>
                   <th className="py-2 pr-4 font-medium">{t("saas.activation.col_last_login")}</th>
@@ -134,6 +206,7 @@ export default function SaasActivationPage() {
                         {r.name}
                       </Link>
                     </td>
+                    <td className="py-2 pr-4 whitespace-nowrap">{channelLabel(r.channel, t)}</td>
                     <td className="py-2 pr-4 whitespace-nowrap">{weeklyDate(r.createdAt)}</td>
                     <td className="py-2 pr-4 text-right">{r.daysSinceSignup}</td>
                     <td className="py-2 pr-4 whitespace-nowrap">
@@ -154,7 +227,7 @@ export default function SaasActivationPage() {
                   </tr>
                 ))}
                 <tr className="font-semibold">
-                  <td className="py-2 pr-4" colSpan={4}>
+                  <td className="py-2 pr-4" colSpan={5}>
                     {t("saas.activation.recent_total")}
                   </td>
                   {ACTIVATION_STEPS.map((step) => (

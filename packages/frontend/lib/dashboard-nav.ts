@@ -114,6 +114,8 @@ export const DASHBOARD_NAV: NavEntry[] = [
       link("loyalty", "/dashboard/loyalty", "nav.loyalty", "gift", { managers: true, pro: true }),
       link("reviews", "/dashboard/reviews", "nav.reviews", "star", { managers: true }),
       link("share", "/dashboard/compartir", "nav.share", "qr"),
+      // The free month goes to the subscription, so it is the owner's.
+      link("recommend", "/dashboard/recomendar", "nav.recommend", "handshake", { ownerOnly: true }),
     ],
   },
   link("analytics", "/dashboard/analytics", "nav.analytics", "chart", { managers: true }),

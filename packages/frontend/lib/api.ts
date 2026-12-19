@@ -17,6 +17,7 @@ import type { CreateClientPayload, UpdateClientPayload } from "./client-form";
 import type { RefundableSaleLine } from "./payments-format";
 import type { InvoiceIssuerStatus } from "./invoice-issuer";
 import type { ActivationFunnel } from "./console-activation";
+import type { MyReferral } from "./referral";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
 import { apiErrorMessage } from "./api-error-message";
@@ -3110,6 +3111,12 @@ class ApiClient implements ApiClientInterface {
     turnstileToken?: string;
     /** D4: the web address she chose; absent, the server makes one from the name. */
     slug?: string;
+    /** Where she came from (lib/signup-origin.ts). */
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    referralCode?: string;
+    heardFrom?: string;
   }): Promise<LoginResponse> {
     /*
      * Signing up did not log anyone in.
@@ -4783,6 +4790,16 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** The salon page address, name and logo, for sharing and printing (QrController.share). */
+  /** «Recomienda un salón»: the owner's link and how it has gone. */
+  async getMyReferral(): Promise<MyReferral> {
+    return this.request("/referrals/mine");
+  }
+
+  /** Who recommends with this code, for the signup form (public). */
+  async getReferrer(code: string): Promise<{ salonName: string }> {
+    return this.request(`/referrals/code/${encodeURIComponent(code)}`);
+  }
+
   async getShareInfo(): Promise<import("./share-page").ShareInfo> {
     return this.request("/qr/share");
   }
@@ -5641,6 +5658,18 @@ class ApiClient implements ApiClientInterface {
       method: "PATCH",
       body: JSON.stringify({ isInternal }),
     });
+  }
+
+  /** «Salón fundador»: Pro at the founder price. Audit-logged; 409 with a plan running or no seats. */
+  async setSaasTenantFounder(id: string, founder: boolean): Promise<{ id: string; founderPriceCents: number | null }> {
+    return this.request(`/saas/tenants/${id}/founder-price`, {
+      method: "PATCH",
+      body: JSON.stringify({ founder }),
+    });
+  }
+
+  async getFounderSeats(): Promise<{ taken: number; total: number; priceCents: number }> {
+    return this.request("/saas/founder-seats");
   }
 
   /** "Cerrar todas las sesiones": every session of this account ends, this one too. */

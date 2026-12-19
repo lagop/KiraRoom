@@ -115,7 +115,7 @@ for (const [label, src] of [
   check(`${label}: no European online-dispute platform`, /ec\.europa\.eu\/consumers\/odr|524\/2013/.test(src), false);
   // Terms: TERMS_VERSION (backend) is that date, and salons accept it again
   // when it changes. The privacy policy is information only (Copilot audit A4).
-  const date = label === "terms" ? "5 de noviembre de 2026" : "18 de diciembre de 2026";
+  const date = label === "terms" ? "5 de noviembre de 2026" : "19 de diciembre de 2026";
   check(`${label}: says ${date}`, src.includes(`Última actualización: ${date}`), true);
 }
 check("privacy: the rate limit is the real one (300)", /300 por minuto/.test(platform) && !/100 req/.test(platform), true);

@@ -7,6 +7,7 @@ import { cancelAtOf, checkoutTrialEnd, hasLivePlanSubscription, isAddOnItem, pla
 import { PlatformStripeConfigService } from '../../platform/platform-stripe-config.service';
 import { keyMode, livemodeOf, paymentsTestMode, sameStripeMode, TEST_MODE_PAYMENTS_REFUSED, testModeRefusesPayment } from '../../platform/stripe-settings';
 import { clientText as t } from '../../translations/client-texts';
+import { planPriceCents } from '../founder-price';
 
 /** A salon whose plan was contracted with the other Stripe mode's keys (P2). */
 export const OTHER_MODE_SUBSCRIPTION =
@@ -485,7 +486,9 @@ export class SubscriptionsService {
       addons: tenant.addons,
       stripeCustomerId: tenant.stripeCustomerId,
       stripeSubscriptionId: tenant.stripeSubscriptionId,
-      planDetails,
+      // What this salon pays: Pro at the founder price when it has it.
+      planDetails: { ...planDetails, price: planPriceCents(planDetails, tenant) },
+      founderPriceCents: tenant.founderPriceCents ?? null,
       // The plan the salon actually has: Pro during the trial and its
       // margin, whatever is stored (a new salon is saved as esencial).
       // inTrial is the trial's access (margin included); inGrace says the
@@ -730,7 +733,8 @@ export class SubscriptionsService {
                   ? `KiraRoom - Empresa (${quantity} locales)`
                   : `KiraRoom - ${planDetails.name} Plan`,
             },
-            unit_amount: planDetails.price,
+            // Pro at the founder price when the salon has it (founder-price.ts).
+            unit_amount: planPriceCents(planDetails, tenant),
             recurring: {
               interval: 'month',
             },
@@ -1231,7 +1235,7 @@ export class SubscriptionsService {
             id: planItem.id,
             price_data: {
               currency: PLATFORM_BILLING_CURRENCY,
-              unit_amount: planDetails.price,
+              unit_amount: planPriceCents(planDetails, tenant),
               recurring: { interval: 'month' },
               product: product.id,
             },

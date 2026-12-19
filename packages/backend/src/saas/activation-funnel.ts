@@ -3,6 +3,8 @@ import { addDays, salonToday } from "../analytics/analytics-metrics";
 import { salonInstant } from "../appointments/salon-time";
 import { CONSOLE_TIME_ZONE, percentOf } from "./platform-metrics";
 import { isoWeek } from "./weekly/weekly-digest.service";
+import { signupChannel } from "../growth/signup-origin";
+import type { LeadSummary } from "../growth/leads/leads.service";
 
 /**
  * The activation funnel in the console («Activación», GET /platform/activation):
@@ -64,6 +66,9 @@ export interface ActivationTenant {
   createdAt: Date;
   subscriptionStatus: string;
   lastLoginAt: Date | null;
+  /** Where it came from (growth/signup-origin.ts). */
+  signupSource?: string | null;
+  heardFrom?: string | null;
   steps: Record<ActivationStep, Date | null>;
 }
 
@@ -164,6 +169,32 @@ export function cohortTable(tenants: ActivationTenant[], weeks: CohortWeek[]): C
   });
 }
 
+export interface ChannelRow {
+  /** The link's channel, else her answer at signup, else "directo". */
+  channel: string;
+  signups: number;
+  steps: Record<ActivationStep, StepCount>;
+}
+
+/** Where the salons came from and how far each channel's got, the biggest first. */
+export function channelTable(tenants: ActivationTenant[]): ChannelRow[] {
+  const groups = new Map<string, ActivationTenant[]>();
+  for (const t of tenants) {
+    const channel = signupChannel(t);
+    groups.set(channel, [...(groups.get(channel) ?? []), t]);
+  }
+  return [...groups.entries()]
+    .map(([channel, group]) => {
+      const steps = {} as Record<ActivationStep, StepCount>;
+      for (const step of ACTIVATION_STEPS) {
+        const count = group.filter((t) => t.steps[step] !== null).length;
+        steps[step] = { count, percent: percentOf(count, group.length) };
+      }
+      return { channel, signups: group.length, steps };
+    })
+    .sort((a, b) => b.signups - a.signups || a.channel.localeCompare(b.channel));
+}
+
 /** The median of some numbers, or null when there are none. */
 export function median(values: number[]): number | null {
   if (values.length === 0) return null;
@@ -202,6 +233,7 @@ export interface RecentSalon {
   daysSinceSignup: number;
   lastLoginAt: string | null;
   subscriptionStatus: string;
+  channel: string;
   /** When each step was reached (ISO), or null. */
   steps: Record<ActivationStep, string | null>;
 }
@@ -222,6 +254,7 @@ export function recentSalons(tenants: ActivationTenant[], now: Date = new Date()
         daysSinceSignup: Math.max(0, Math.floor((now.getTime() - t.createdAt.getTime()) / DAY_MS)),
         lastLoginAt: t.lastLoginAt?.toISOString() ?? null,
         subscriptionStatus: t.subscriptionStatus,
+        channel: signupChannel(t),
         steps,
       };
     });
@@ -235,6 +268,10 @@ export interface ActivationFunnel {
   /** Over the salons that signed up in the cohort weeks. */
   medians: Record<ActivationStep, StepMedian>;
   recent: RecentSalon[];
+  /** The same salons, by where they came from. */
+  channels: ChannelRow[];
+  /** Who asked for the kit at kiraroom.com. */
+  leads?: LeadSummary;
 }
 
 /** The whole payload, from the salons that signed up since the oldest cohort week. */
@@ -248,6 +285,7 @@ export function buildActivationFunnel(tenants: ActivationTenant[], now: Date = n
     cohorts: cohortTable(inWindow, weeks),
     medians: stepMedians(inWindow),
     recent: recentSalons(inWindow, now),
+    channels: channelTable(inWindow),
   };
 }
 

@@ -9,7 +9,7 @@ import { UsageMeters } from "@/components/billing/UsageMeters";
 import { TrialBanner } from "@/components/billing/TrialBanner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PlanId } from "@/lib/plans";
-import { empresaLocations, planAction, paysSubscription, scheduledCancellation, subscribedInTrial } from "@/lib/billing-plan";
+import { empresaLocations, founderPlanPrice, planAction, paysSubscription, scheduledCancellation, subscribedInTrial } from "@/lib/billing-plan";
 import { getCurrentUser } from "@/lib/utils";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { isOwner } from "@/lib/dashboard-nav";
@@ -572,7 +572,8 @@ function BillingPageContent() {
   const planPriceText = (id: string) => {
     const p = planById(id);
     if (!p) return "";
-    const amount = t("landing.pricing.price", { amount: p.price / 100 });
+    // A «salón fundador» pays her own price for Pro.
+    const amount = t("landing.pricing.price", { amount: (founderPlanPrice(p, sub) ?? p.price) / 100 });
     return p.pricePerLocation ? `${amount} ${t("landing.pricing.perLocation")}` : amount;
   };
   const empresaPriceText = (() => {
@@ -841,11 +842,19 @@ function BillingPageContent() {
                   )}
                 </div>
                 <p className="mt-1 text-2xl font-bold text-gray-900">
-                  {t("landing.pricing.price", { amount: p.price / 100 })}
+                  {founderPlanPrice(p, sub) !== null && (
+                    <s className="mr-2 text-base font-normal text-gray-400">
+                      {t("landing.pricing.price", { amount: p.price / 100 })}
+                    </s>
+                  )}
+                  {t("landing.pricing.price", { amount: (founderPlanPrice(p, sub) ?? p.price) / 100 })}
                   <span className="ml-1 text-sm font-normal text-gray-500">
                     {t("landing.pricing.perMonth")}
                   </span>
                 </p>
+                {founderPlanPrice(p, sub) !== null && (
+                  <p className="text-xs font-medium text-violet-700">{t("billing.founder_price")}</p>
+                )}
                 {p.pricePerLocation && (
                   <p className="text-xs text-gray-500">
                     {t("landing.pricing.perLocation")}
