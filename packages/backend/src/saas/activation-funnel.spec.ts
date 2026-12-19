@@ -196,7 +196,7 @@ describe("ActivationFunnelService", () => {
 
   it("reads only countable salons, never test bookings, and dates each step", async () => {
     const prisma = fakePrisma();
-    const service = new ActivationFunnelService(prisma as any);
+    const service = new ActivationFunnelService(prisma as any, {} as any);
     const since = new Date("2026-09-14T22:00:00Z");
     const rows = await service.load(since);
 
@@ -224,7 +224,7 @@ describe("ActivationFunnelService", () => {
   it("no salons, no further queries", async () => {
     const prisma = fakePrisma();
     prisma.tenant.findMany.mockResolvedValue([]);
-    const service = new ActivationFunnelService(prisma as any);
+    const service = new ActivationFunnelService(prisma as any, {} as any);
     expect(await service.load(new Date())).toEqual([]);
     expect(prisma.appointment.groupBy).not.toHaveBeenCalled();
   });
