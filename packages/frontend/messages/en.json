@@ -752,7 +752,23 @@
     "passwordTooShort": "The password must be at least 8 characters.",
     "captchaRequired": "Please confirm you are not a robot and try again.",
     "emailTakenLogin": "Log in",
-    "emailTakenReset": "I forgot my password"
+    "emailTakenReset": "I forgot my password",
+    "recommendedBy": "{salon} recommends KiraRoom to you. If you stay, you each get a free month.",
+    "heardFrom": {
+      "label": "How did you hear about us? (optional)",
+      "none": "Choose an option",
+      "options": {
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "google": "Searching on Google",
+        "recomendacion": "Another salon recommended it",
+        "visita": "You visited my salon",
+        "gestoria": "My accountant, academy or supplier",
+        "otro": "Another way"
+      }
+    }
   },
   "billing": {
     "title": "Billing and plan",
@@ -1016,7 +1032,8 @@
       "title": "Billing",
       "text": "The KiraRoom plan, add-ons and card can only be changed by the salon's main account, the one that signed it up. Ask that person to go to Billing if you want to change plan or add something.",
       "back": "Back to the dashboard"
-    }
+    },
+    "founder_price": "Founding salon price, for as long as you stay subscribed"
   },
   "plans": {
     "esencial": "Esencial",
@@ -1630,7 +1647,33 @@
       "recent_total": "Total",
       "never": "Never",
       "definitions": "Wizard: the 3 setup steps. Link: copied or shared the link or QR, created a widget or got an online booking. First appointment: any non-test appointment, imported ones included. First online booking: made by a client (web, widget, receptionist or Instagram). First payment: first KiraRoom invoice paid.",
-      "excluded_note": "Deleted, internal and test salons do not count, nor do test appointments."
+      "excluded_note": "Deleted, internal and test salons do not count, nor do test appointments.",
+      "came_from": "Came from: {channel}",
+      "channels_title": "By channel (last 12 weeks)",
+      "channels_hint": "Where each salon came from: the link it followed or, without one, its answer when signing up.",
+      "col_channel": "Channel",
+      "channel_directo": "Unknown",
+      "channel_instagram": "Instagram",
+      "channel_instagram_dm": "Instagram message",
+      "channel_facebook": "Facebook",
+      "channel_tiktok": "TikTok",
+      "channel_youtube": "YouTube",
+      "channel_google": "Google",
+      "channel_bing": "Bing",
+      "channel_visita": "Visit",
+      "channel_email": "Kit email",
+      "channel_whatsapp": "WhatsApp",
+      "channel_recomendacion": "Recommendation",
+      "channel_gestoria": "Accountant or partner",
+      "channel_socio": "Accountant or partner",
+      "channel_otro": "Other",
+      "leads_title": "Salon kit",
+      "leads_hint": "Emails left at kiraroom.com. Only confirmed ones receive the series.",
+      "leads_total": "Asked for it",
+      "leads_confirmed": "Confirmed",
+      "leads_signedUp": "Have an account",
+      "leads_unsubscribed": "Unsubscribed",
+      "leads_col_page": "Page"
     },
     "weekly": {
       "title": "This week",
@@ -1958,6 +2001,21 @@
       "saved_on": "Salon marked as internal",
       "saved_off": "Salon marked as real",
       "failed": "Could not change it. Try again."
+    },
+    "founder_salon": {
+      "title": "Founding salon",
+      "on": "Pays {price} a month for Pro for as long as it stays subscribed.",
+      "off": "Pays the normal prices.",
+      "seats": "{taken} of {total} places given",
+      "mark": "Give the founder price",
+      "unmark": "Remove the founder price",
+      "confirm_mark": "Give this salon the founder price?",
+      "confirm_mark_body": "{name} will see Pro at {price} a month and pay it for as long as it stays subscribed. The other plans do not change. Do it before it chooses a plan. The change is logged.",
+      "confirm_unmark": "Remove this salon's founder price?",
+      "confirm_unmark_body": "{name} will see Pro at its normal price again. The change is logged.",
+      "saved_on": "Salon marked as founder",
+      "saved_off": "Founder price removed",
+      "failed": "It could not be changed"
     }
   },
   "dashboard": {
@@ -3486,7 +3544,8 @@
     "conversations": "Conversations",
     "pendingCount": "{label}: {count} pending",
     "help": "Help",
-    "bugReport": "Report bug"
+    "bugReport": "Report bug",
+    "recommend": "Recommend a salon"
   },
   "Failed to add points": "Failed to add points",
   "Failed to create professional": {
@@ -7003,5 +7062,29 @@
       "row": "Row",
       "errors": "Errors"
     }
+  },
+  "recommend": {
+    "title": "Recommend a salon",
+    "intro": "If another salon signs up with your link and stays, you each get a free month.",
+    "loading": "Loading…",
+    "loadError": "Your link could not be loaded. Reload to try again.",
+    "ownerOnly": "Only the salon's owner can see this page.",
+    "noPlan": "You can share your link now, but you need an active plan to earn the free month.",
+    "noPlanLink": "Choose a plan",
+    "linkTitle": "Your link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "whatsapp": "Send by WhatsApp",
+    "whatsappText": "I run my salon's diary with KiraRoom. If you sign up with my link and stay, we each get a free month: {url}",
+    "resultsTitle": "How it's going",
+    "signedUp": "Signed up",
+    "paying": "Stayed",
+    "monthsEarned": "Months you have earned",
+    "howTitle": "How it works",
+    "how1": "The free month arrives when the other salon pays its first invoice. We email you both.",
+    "how2": "It is one month of your plan: {amount} today. It is added as credit and taken off your next invoice. On the Empresa plan, it is the price of one location.",
+    "how3": "The other salon also earns a month of the plan it chooses.",
+    "how4": "You can earn up to {max} months a year while you have an active plan.",
+    "how5": "It does not apply to another salon of yours, and the credit cannot be exchanged for money."
   }
 }

@@ -105,6 +105,7 @@ export class SaasAnalyticsService {
         select: {
           plan: true,
           maxLocations: true,
+          founderPriceCents: true,
           // Paid add-ons only: a manual grant (no Stripe item) bills nothing.
           tenantAddOns: {
             where: { status: "active", stripeSubscriptionItemId: { not: null } },
@@ -151,6 +152,7 @@ export class SaasAnalyticsService {
           (t.tenantAddOns ?? [])
             .filter((a) => !a.addOn?.metered)
             .map((a) => a.monthlyPriceCents ?? a.addOn?.monthlyPriceCents ?? 0),
+          t.founderPriceCents,
         ),
       0,
     );

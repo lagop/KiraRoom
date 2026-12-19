@@ -26,6 +26,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { GrowthIndicator } from "../../components/metric-card";
 import { SharedIdentityNotice } from "../../components/shared-identity-notice";
 import { InternalSalonCard } from "../../components/internal-salon-card";
+import { FounderSalonCard } from "../../components/founder-salon-card";
+import { channelLabel, signupChannel } from "@/lib/console-activation";
 import type { SharedIdentityWarning } from "@/lib/shared-identity";
 import { saveBlob } from "@/lib/share-download";
 import type { TenantAction } from "@/lib/saas-tenant";
@@ -44,6 +46,10 @@ interface Tenant {
   name: string;
   slug: string;
   isInternal?: boolean;
+  founderPriceCents?: number | null;
+  signupSource?: string | null;
+  signupCampaign?: string | null;
+  heardFrom?: string | null;
   description: string | null;
   logo: string | null;
   website: string | null;
@@ -331,6 +337,18 @@ export default function TenantDetailPage() {
           onChange={(isInternal) => setTenant((cur) => (cur ? { ...cur, isInternal } : cur))}
         />
       )}
+      {!deleted && (
+        <FounderSalonCard
+          tenantId={tenant.id}
+          name={tenant.name}
+          founderPriceCents={tenant.founderPriceCents ?? null}
+          onChange={(founderPriceCents) => setTenant((cur) => (cur ? { ...cur, founderPriceCents } : cur))}
+        />
+      )}
+      <p className="text-sm text-gray-500">
+        {t("saas.activation.came_from", { channel: channelLabel(signupChannel(tenant), t) })}
+        {tenant.signupCampaign ? ` · ${tenant.signupCampaign}` : ""}
+      </p>
 
       {/* Stats with Growth */}
       {stats && (

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         Política de Privacidad
       </h1>
       <p style={{ color: "#64748b", marginBottom: 16 }}>
-        Última actualización: 18 de diciembre de 2026
+        Última actualización: 19 de diciembre de 2026
       </p>
       {/* This page is the only source of the privacy policy: docs/privacy.md
           just points here. Keep it, the terms and SUB_PROCESSORS
@@ -105,6 +105,20 @@ export default function PrivacyPage() {
             dirección para atender tu consulta.
           </li>
           <li>
+            <strong>Lista de correo de nuestra web</strong>: si pides el
+            «Kit del salón en orden», guardamos tu email, la página desde la
+            que lo pediste y el canal por el que llegaste, y la fecha, la IP
+            y la versión del texto que aceptaste, como prueba del
+            consentimiento.
+          </li>
+          <li>
+            <strong>Cómo nos conoció</strong>: al crear la cuenta se guarda
+            el canal del enlace que se siguió (por ejemplo, Instagram), la
+            respuesta a «¿Cómo nos conociste?» si se contesta, y qué salón
+            recomendó KiraRoom, si lo hay. A ese salón se le avisa, con el
+            nombre del salón nuevo, cuando los dos ganan su mes gratis.
+          </li>
+          <li>
             <strong>Datos de facturación</strong>: importes, fechas, NIF
             del receptor, número de serie de facturas. Conservados durante
             <strong>4 años</strong> conforme al Art. 66 del Reglamento
@@ -129,6 +143,8 @@ export default function PrivacyPage() {
           <li>Detectar y prevenir fraude o abuso del servicio, incluida la comprobación anti-robots del alta.</li>
           <li>Cumplir obligaciones legales (Art. 66 RGGI, Art. 24 LOPDGDD, LSSI).</li>
           <li>Enviar comunicaciones operativas del servicio (no marketing sin consentimiento).</li>
+          <li>Enviar el kit, consejos y la oferta de KiraRoom a quien los pide en nuestra web y confirma su email. Cada email lleva un enlace para darse de baja.</li>
+          <li>Saber qué canales y qué recomendaciones traen salones, y aplicar el mes gratis por recomendar.</li>
         </ol>
       </Section>
 
@@ -146,7 +162,14 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Interés legítimo</strong> (Art. 6.1.f RGPD): detección
-            de fraude, seguridad del servicio.
+            de fraude, seguridad del servicio, medir qué canales traen
+            salones y escribir al salón que ha probado el servicio sobre su
+            propia cuenta, con la opción de no recibir más emails de ese tipo.
+          </li>
+          <li>
+            <strong>Consentimiento</strong> (Art. 6.1.a RGPD y Art. 21
+            LSSI): la lista de correo de nuestra web. Se puede retirar en
+            cualquier momento desde el enlace de cada email.
           </li>
         </ul>
       </Section>
@@ -200,6 +223,11 @@ export default function PrivacyPage() {
           </li>
           <li>Versión aceptada, fecha e IP de la aceptación de los Términos: mientras dure la cuenta; al anonimizarla se borra la IP y queda constancia de la aceptación.</li>
           <li>Correos que nos envías: el tiempo necesario para atender tu consulta.</li>
+          <li>
+            Lista de correo de nuestra web: hasta que te das de baja, y un
+            año más como prueba de la baja. Si no confirmas el email, se
+            borra a los 30 días.
+          </li>
           <li>Facturas y datos fiscales: <strong>4 años</strong> (Art. 66 RGGI).</li>
           <li>Registros fiscales de las facturas: mientras esté vigente la obligación fiscal.</li>
         </ul>

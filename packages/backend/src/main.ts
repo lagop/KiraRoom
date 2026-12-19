@@ -18,6 +18,7 @@ import {
 import {
   parseAllowedOrigins,
   buildCorsOptions,
+  corsOptionsByRequest,
   corsRejectionHandler,
   salonOriginAllowed,
 } from "./common/cors";
@@ -102,9 +103,11 @@ async function bootstrap(): Promise<void> {
   // call the API for slots and bookings.
   const webDomains = app.get(WebDomainService);
   app.enableCors(
-    buildCorsOptions(parseAllowedOrigins(), logger, (origin) =>
-      salonOriginAllowed(origin, webDomains.subdomainBase(), (host) =>
-        webDomains.isVerifiedDomain(host),
+    corsOptionsByRequest(
+      buildCorsOptions(parseAllowedOrigins(), logger, (origin) =>
+        salonOriginAllowed(origin, webDomains.subdomainBase(), (host) =>
+          webDomains.isVerifiedDomain(host),
+        ),
       ),
     ),
   );

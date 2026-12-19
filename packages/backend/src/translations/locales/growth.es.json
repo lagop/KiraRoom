@@ -1,0 +1,109 @@
+{
+  "signature": "Orlando, de KiraRoom",
+  "senderName": "Orlando de KiraRoom",
+  "hello": "Hola, {name}:",
+  "helloNoName": "Hola:",
+  "lead": {
+    "emailInvalid": "Escribe un email válido.",
+    "emailDisposable": "Usa tu email habitual: a ese no podemos escribirte.",
+    "consentMissing": "Marca la casilla para que pueda enviarte el kit.",
+    "linkInvalid": "Este enlace no es válido o ha caducado. Vuelve a pedir el kit en kiraroom.com.",
+    "footer": "Recibes este email porque pediste el kit en kiraroom.com. KiraRoom, programa de citas para salones · info@kiraroom.com",
+    "unsubscribe": "Darme de baja",
+    "confirm": {
+      "subject": "Confirma tu email y te mando el kit",
+      "body": "Has pedido el «Kit del salón en orden» en kiraroom.com. Pulsa el botón para confirmar que este email es tuyo y te lo envío.",
+      "button": "Confirmar y recibir el kit",
+      "note": "Si no lo has pedido, no hagas nada: no te escribiré más."
+    },
+    "kit": {
+      "subject": "Aquí tienes tu kit",
+      "p1": "Aquí tienes el «Kit del salón en orden». Empieza por los mensajes de recordatorio, que es lo que antes se nota.",
+      "button": "Abrir el kit",
+      "p2": "Soy Orlando y he creado KiraRoom, un programa de citas para salones. Cada semana te mandaré un truco corto para llevar el tuyo con menos estrés.",
+      "p3": "Una pregunta, y contesta a este email con una frase: ¿qué es lo que más tiempo te quita en el salón?"
+    },
+    "noShows": {
+      "subject": "Haz esta cuenta con tus faltas",
+      "p1": "Dos faltas a la semana con un servicio de 25 euros son 200 euros al mes. Haz la cuenta con tus números: la calculadora está en la guía.",
+      "p2": "Lo que más ayuda es un recordatorio el día antes con un enlace para cancelar. Así, quien no puede venir te avisa a tiempo de llenar el hueco.",
+      "button": "Hacer mi cuenta"
+    },
+    "bookings": {
+      "subject": "Son las 23:00 y quieren reservar",
+      "p1": "Muchas clientas se acuerdan de pedir cita por la noche, cuando ya no contestas. Con un enlace de reservas eligen una hora libre y tú lo ves por la mañana.",
+      "p2": "En la guía te explico cómo ponerlo en Instagram, en Google y en WhatsApp.",
+      "button": "Ver cómo se pone"
+    },
+    "switching": {
+      "subject": "«Tengo a mis clientas en otro programa»",
+      "p1": "Es lo que más frena a la hora de cambiar. Por eso lo hago yo: me pasas el archivo de tu programa y te dejo dentro tus clientas, tus servicios y las próximas citas.",
+      "p2": "Si quieres ver cómo quedaría, son 20 minutos.",
+      "button": "Elegir día y hora"
+    },
+    "offer": {
+      "subject": "¿Te lo monto?",
+      "p1": "Busco 20 salones fundadores. Tienen el plan Pro a {price} al mes en vez de {list}, fijo mientras sigan suscritos, y se lo dejo montado yo. A cambio te pido 20 minutos de opinión al mes.",
+      "p2": "Si te interesa, elige hora con el botón. Si no es el momento, no pasa nada: seguirás recibiendo el truco de cada semana.",
+      "button": "Elegir día y hora"
+    },
+    "tip": {
+      "button": "Leer la guía",
+      "waitListSubject": "Qué hacer cuando te cancelan a última hora",
+      "waitList": "Apunta en una lista a quien te pide hora y no cabe. Cuando alguien cancele, escribe a las tres primeras a la vez y dale el hueco a quien conteste antes.",
+      "depositSubject": "Pide señal solo donde te duele",
+      "deposit": "No hace falta pedir señal para todo. Empieza por los servicios de más de dos horas y por quien ya ha faltado dos veces, y dilo antes de reservar, nunca después.",
+      "reviewsSubject": "El mejor momento para pedir una reseña",
+      "reviews": "Pídela el mismo día, cuando se acaba de ver en el espejo, y mándale el enlace directo. Al día siguiente ya casi nadie la escribe.",
+      "returnSubject": "La próxima cita se da hoy",
+      "returning": "Antes de que pague, propón una fecha concreta: «¿Te apunto el jueves 12 a la misma hora?». Es más fácil decir que sí a un día que a un «ya te llamaré».",
+      "cashSubject": "Diez minutos para cerrar la caja sin sustos",
+      "cash": "Cuenta el efectivo antes de mirar lo que debería haber. Si lo haces al revés, acabas buscando el número que esperas. Apunta la diferencia aunque sea de un euro.",
+      "commissionsSubject": "Escribe cómo se calculan las comisiones",
+      "commissions": "Casi todos los enfados vienen de lo mismo: si la comisión va sobre el precio con impuestos o sin ellos, y qué pasa con los descuentos. Déjalo en una hoja y que todo el equipo la tenga.",
+      "promotionsSubject": "Antes de poner un 20 % de descuento",
+      "promotions": "Si tu margen es del 40 %, un 20 % de descuento te quita la mitad de lo que ganas. Prueba a dar algo en vez de rebajar, y solo en las horas que tienes vacías.",
+      "remindersSubject": "Un recordatorio no es un anuncio",
+      "reminders": "Si al recordatorio de la cita le añades una oferta, pasa a ser publicidad y necesitas su permiso. Deja el recordatorio en dos líneas: día, hora y cómo avisar.",
+      "dataSubject": "La ficha de papel también cuenta",
+      "data": "Las alergias y los datos de salud de una ficha están tan protegidos en papel como en el ordenador. Guárdalas bajo llave y no las dejes en el mostrador.",
+      "chooseSubject": "Cinco preguntas antes de elegir programa",
+      "choose": "Pregunta esto: ¿cobra comisión por cita?, ¿puedo sacar mis datos?, ¿hay permanencia?, ¿quién me pasa las clientas? y ¿quién me contesta si algo falla?"
+    }
+  },
+  "rescue": {
+    "footer": "Te escribo porque probaste KiraRoom con tu salón.",
+    "unsubscribe": "No quiero más emails como este",
+    "why": {
+      "subject": "¿Qué te faltó?",
+      "p1": "Tu prueba ha terminado y no has seguido. No te escribo para insistir, sino para aprender. ¿Qué pasó?",
+      "options": "1. No tuve tiempo de montarlo\n2. Me faltaba algo\n3. Es caro para mí\n4. Sigo con lo que tenía",
+      "p2": "Contesta a este email solo con el número. Tus datos siguen guardados por si quieres volver."
+    },
+    "back": {
+      "subject": "Una semana más",
+      "p1": "Si hace un mes no era el momento, quizá ahora sí. Te abro la cuenta de {salon} otros 7 días, con todo como lo dejaste.",
+      "p2": "Contesta «sí» a este email y te la activo."
+    }
+  },
+  "recommend": {
+    "subject": "¿Conoces otro salón que siga con la agenda de papel?",
+    "p1": "Llevas un mes con KiraRoom y ya te han reservado {count} veces por internet.",
+    "p2": "Si recomiendas KiraRoom a otro salón y se queda, tenéis un mes gratis cada uno. Tu enlace está en el panel, listo para enviar por WhatsApp.",
+    "button": "Ver mi enlace"
+  },
+  "reward": {
+    "subject": "Tienes un mes gratis en KiraRoom",
+    "referrer": "{salon} se ha quedado con KiraRoom gracias a ti. Te hemos apuntado {amount} de saldo: se descuenta solo de tu próxima cuota.",
+    "referred": "Viniste por recomendación de {salon}, así que tienes un mes gratis. Te hemos apuntado {amount} de saldo: se descuenta solo de tu próxima cuota.",
+    "note": "No tienes que hacer nada. Lo verás en tu próxima factura.",
+    "button": "Ver mi plan",
+    "footer": "Este email es un aviso de tu cuenta de KiraRoom."
+  },
+  "trialFigures": {
+    "one": "En tu prueba has gestionado 1 cita.",
+    "many": "En tu prueba has gestionado {count} citas.",
+    "onlineOne": "1 la reservó una clienta sola, sin que tuvieras que contestar.",
+    "onlineMany": "{count} las reservaron tus clientas solas, sin que tuvieras que contestar."
+  }
+}

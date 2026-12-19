@@ -25,6 +25,7 @@ function fakePrisma() {
     deliveries: [] as Row[],
     tenants: [{ id: "tenant-a" }, { id: "tenant-b" }] as Row[],
     clients: [] as Row[],
+    leads: [] as Row[],
   };
 
   const matches = (row: Row, where: Row) =>
@@ -35,6 +36,13 @@ function fakePrisma() {
     });
 
   const prisma: any = {
+    marketingLead: {
+      updateMany: async ({ where, data }: any) => {
+        const hit = db.leads.filter((x) => matches(x, where));
+        hit.forEach((x) => Object.assign(x, data));
+        return { count: hit.length };
+      },
+    },
     emailCampaignRecipient: {
       findFirst: async ({ where }: any) => {
         const r = db.recipients.find((x) => matches(x, where));

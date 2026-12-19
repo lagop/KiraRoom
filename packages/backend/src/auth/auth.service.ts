@@ -64,6 +64,8 @@ import {
   type SupportSessionClaims,
 } from "./session-token";
 import { clientText as t } from "../translations/client-texts";
+import { signupChannel, signupOrigin } from "../growth/signup-origin";
+import { normalizeReferralCode, REFERRER_WHERE } from "../growth/referral-code";
 
 /** D4: the chosen web address cannot be used (the form shows the message next to it). */
 export const WEB_ADDRESS_UNAVAILABLE_CODE = "WEB_ADDRESS_UNAVAILABLE";
@@ -337,6 +339,25 @@ export class AuthService {
       }
     }
 
+    // Where she came from, and the salon that recommends KiraRoom to her when
+    // the link carries its code. An unknown code is simply not a referral.
+    const referralCode = normalizeReferralCode(registerDto.referralCode);
+    const referrer = referralCode
+      ? await this.prisma.tenant.findFirst({ where: { referralCode, ...REFERRER_WHERE }, select: { id: true } })
+      : null;
+    const origin = {
+      ...signupOrigin(
+        {
+          source: registerDto.utmSource,
+          medium: registerDto.utmMedium,
+          campaign: registerDto.utmCampaign,
+          heardFrom: registerDto.heardFrom,
+        },
+        { referred: !!referrer },
+      ),
+      referredByTenantId: referrer?.id ?? null,
+    };
+
     const lostRace = new Set<string>();
     let created: Awaited<ReturnType<typeof createTenantWithOwner>> | undefined;
     for (let attempt = 0; !created; attempt++) {
@@ -369,6 +390,7 @@ export class AuthService {
           // The terms (with the art. 28 processing agreement) and the privacy
           // policy, accepted on the form: recorded with the salon, atomically.
           legalAcceptance: { termsVersion: TERMS_VERSION, ip: context.ip ?? null, source: "signup" },
+          origin,
         });
       } catch (e: any) {
         if (e?.code !== "P2002") throw e;
@@ -391,6 +413,7 @@ export class AuthService {
     // measured relative to this event.
     this.events.record(PRODUCT_EVENTS.TENANT_SIGNED_UP, createdTenant.id, {
       language,
+      channel: signupChannel(origin),
     });
 
     // Welcome email with the verification link folded in (A3 + A4).

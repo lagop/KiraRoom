@@ -54,6 +54,11 @@ export const CONSOLE_TENANT_SELECT = {
   blockedReason: true,
   courtesyUntil: true,
   courtesyPlan: true,
+  founderPriceCents: true,
+  signupSource: true,
+  signupMedium: true,
+  signupCampaign: true,
+  heardFrom: true,
   // Only whether there is one (consoleTenantView): ids are not shown.
   stripeSubscriptionId: true,
   createdAt: true,

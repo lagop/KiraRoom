@@ -35,6 +35,7 @@ const SIDEBAR_PATHS = [
   '/dashboard/loyalty',
   '/dashboard/reviews',
   '/dashboard/compartir',
+  '/dashboard/recomendar',
   '/dashboard/analytics',
   '/dashboard/settings',
   '/dashboard/billing',

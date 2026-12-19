@@ -8,6 +8,7 @@ import { TestBookingCleanupService } from "./test-booking-cleanup.service";
 import { OnboardingNudgeService } from "./onboarding-nudge.service";
 import { OnboardingNudgeController } from "./onboarding-nudge.controller";
 import { TrialLifecycleEmailsService } from "./trial-lifecycle-emails.service";
+import { FounderLettersService } from "./founder-letters.service";
 import { NotificationsModule } from "../notifications/notifications.module";
 
 @Module({
@@ -21,6 +22,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
     TestBookingCleanupService,
     OnboardingNudgeService,
     TrialLifecycleEmailsService,
+    FounderLettersService,
   ],
   exports: [OnboardingDetectorService, OnboardingService],
 })

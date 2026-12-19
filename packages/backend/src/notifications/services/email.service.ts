@@ -9,7 +9,8 @@ import { EmailSettings, senderWithName } from "../../platform/email-settings";
 import { isPlaceholderEmail } from "../../common/placeholder-email";
 import { anonymizationDate } from "../../saas/retention/salon-retention";
 import { escapeHtml } from "../../common/html-escape";
-import { TRIAL_GRACE_DAYS } from "@kira/shared";
+import { letterEmail } from "./letter-email";
+import { formatMoneyCents, TRIAL_GRACE_DAYS } from "@kira/shared";
 
 /**
  * How long a send may take before the caller gives up on it. Resend's client
@@ -153,6 +154,20 @@ export function retentionSentence(readOnlyUntil: Date): string {
 
 /** `<strong>…</strong>` around a value that is already escaped. */
 const strong = (html: string | number) => `<strong>${html}</strong>`;
+
+/** Where the answers to the founder's letters go: a mailbox somebody reads. */
+const FOUNDER_REPLY_TO = "info@kiraroom.com";
+
+/** "En tu prueba has gestionado 12 citas. 5 las reservaron tus clientas solas…", or null with none. */
+function trialFiguresSentence(f: { appointments: number; online: number } | undefined): string | null {
+  if (!f || f.appointments < 1) return null;
+  const managed =
+    f.appointments === 1 ? t("growth.trialFigures.one") : t("growth.trialFigures.many", { count: f.appointments });
+  if (f.online < 1) return managed;
+  const online =
+    f.online === 1 ? t("growth.trialFigures.onlineOne") : t("growth.trialFigures.onlineMany", { count: f.online });
+  return `${managed} ${online}`;
+}
 
 /** "23 de noviembre de 2026", in Madrid time so a late-UTC instant shows the right day. */
 export function formatLongDateEs(date: Date, timeZone = "Europe/Madrid"): string {
@@ -1053,10 +1068,13 @@ export class EmailService {
     trialDays?: number;
     /** The salon's time zone, so a trial ending near midnight shows its own day. */
     timeZone?: string;
+    /** What the salon did in its trial; left out when there is nothing to show. */
+    figures?: { appointments: number; online: number };
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
+    const figures = trialFiguresSentence(data.figures);
 
     const subject =
       data.daysLeft === 1
@@ -1096,7 +1114,10 @@ export class EmailService {
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
             ${trialLength ? t("owner.trialExpiry.endsWithLength", { ...ends, length: strong(trialLength) }) : t("owner.trialExpiry.ends", ends)}
             ${data.daysLeft === 1 ? after : `${t("owner.trialExpiry.daysLeft", { days: data.daysLeft })} ${after}`}
-          </p>
+          </p>${figures ? `
+          <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
+            ${figures}
+          </p>` : ""}
           <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">
             ${t("owner.trialExpiry.addPayment")}
           </p>
@@ -1122,6 +1143,7 @@ export class EmailService {
       data.daysLeft === 1 ? t("owner.trialExpiry.endsTomorrowText") : t("owner.trialExpiry.endsDaysText", { days: data.daysLeft }),
       t("owner.trialExpiry.endDateText", { date: formattedDate }),
       ``,
+      ...(figures ? [figures, ``] : []),
       after,
       t("owner.trialExpiry.addPaymentText"),
       data.upgradeUrl,
@@ -1132,6 +1154,94 @@ export class EmailService {
       subject,
       html,
       text,
+    });
+  }
+
+  /**
+   * A letter from KiraRoom's founder to the owner of a salon: the two after
+   * a trial that went nowhere, and the one that suggests recommending it.
+   * Replies go to a mailbox that is read. TrialLifecycleEmailsService.
+   */
+  async sendFounderLetter(data: {
+    to: string;
+    firstName?: string | null;
+    tenantName: string;
+    kind: "rescue_why" | "rescue_return" | "recommend";
+    unsubscribeUrl: string;
+    headers: Record<string, string>;
+    /** recommend: bookings clients made themselves, and the page with the link. */
+    onlineBookings?: number;
+    recommendUrl?: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const content = {
+      rescue_why: () => ({
+        subject: t("growth.rescue.why.subject"),
+        paragraphs: [t("growth.rescue.why.p1"), t("growth.rescue.why.options"), t("growth.rescue.why.p2")],
+      }),
+      rescue_return: () => ({
+        subject: t("growth.rescue.back.subject"),
+        paragraphs: [t("growth.rescue.back.p1", { salon: data.tenantName }), t("growth.rescue.back.p2")],
+      }),
+      recommend: () => ({
+        subject: t("growth.recommend.subject"),
+        paragraphs: [
+          t("growth.recommend.p1", { count: data.onlineBookings ?? 0 }),
+          t("growth.recommend.p2"),
+        ],
+        button: { label: t("growth.recommend.button"), url: data.recommendUrl ?? "" },
+      }),
+    }[data.kind]();
+    const { subject, ...body } = content;
+    const letter = letterEmail({
+      hello: data.firstName ? t("growth.hello", { name: data.firstName }) : t("growth.helloNoName"),
+      ...body,
+      signature: t("growth.signature"),
+      footer: data.kind === "recommend" ? t("growth.reward.footer") : t("growth.rescue.footer"),
+      unsubscribe: { label: t("growth.rescue.unsubscribe"), url: data.unsubscribeUrl },
+    });
+    return this.sendEmail({
+      to: data.to,
+      subject,
+      ...letter,
+      fromName: t("growth.senderName"),
+      replyTo: FOUNDER_REPLY_TO,
+      headers: data.headers,
+    });
+  }
+
+  /** "Recomienda un salón": the free month is on the account. To both owners. */
+  async sendReferralReward(data: {
+    to: string;
+    firstName?: string | null;
+    kind: "referred" | "referrer";
+    /** The salon on the other side. */
+    otherSalon: string;
+    monthCents: number;
+    billingUrl: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const values = { salon: data.otherSalon, amount: formatMoneyCents(data.monthCents) };
+    const letter = letterEmail({
+      hello: data.firstName ? t("growth.hello", { name: data.firstName }) : t("growth.helloNoName"),
+      paragraphs: [
+        data.kind === "referrer" ? t("growth.reward.referrer", values) : t("growth.reward.referred", values),
+        t("growth.reward.note"),
+      ],
+      button: { label: t("growth.reward.button"), url: data.billingUrl },
+      signature: t("growth.signature"),
+      footer: t("growth.reward.footer"),
+    });
+    return this.sendEmail({
+      to: data.to,
+      subject: t("growth.reward.subject"),
+      ...letter,
+      fromName: t("growth.senderName"),
+      replyTo: FOUNDER_REPLY_TO,
     });
   }
 

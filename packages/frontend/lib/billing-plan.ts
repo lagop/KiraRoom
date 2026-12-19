@@ -94,3 +94,15 @@ export function formatSubscriptionAmount(cents: number, currency?: string | null
     return `${((cents || 0) / 100).toFixed(2).replace(".", ",")} ${code}`;
   }
 }
+
+/**
+ * «Salón fundador»: what this salon pays for Pro instead of the list price,
+ * in cents, or null for any other plan or salon (backend founder-price.ts).
+ */
+export function founderPlanPrice(
+  plan: { id: string; price: number } | null | undefined,
+  sub: { founderPriceCents?: number | null } | null | undefined,
+): number | null {
+  const founder = sub?.founderPriceCents;
+  return plan?.id === "pro" && typeof founder === "number" && founder > 0 && founder < plan.price ? founder : null;
+}

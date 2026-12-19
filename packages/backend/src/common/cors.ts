@@ -1,7 +1,8 @@
 import { Logger } from '@nestjs/common';
 import type { ErrorRequestHandler, Request, Response, NextFunction } from 'express';
-import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
+import type { CorsOptions, CorsOptionsDelegate } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { slugFromSalonSubdomain } from '@kira/shared';
+import { marketingSiteRequest } from '../growth/marketing-site';
 
 /**
  * CORS allow-list, and the 403 that a rejection should produce.
@@ -116,6 +117,20 @@ export function buildCorsOptions(
     },
     credentials: true,
   };
+}
+
+/**
+ * The general allow-list, plus kiraroom.com on its own routes (the kit's
+ * form). Those answer without cookies: that site has no session here.
+ */
+export function corsOptionsByRequest(general: CorsOptions): CorsOptionsDelegate<Request> {
+  return (req, cb) =>
+    cb(
+      null as unknown as Error,
+      marketingSiteRequest({ path: req.path, headers: req.headers })
+        ? { origin: true, credentials: false, methods: ['POST'] }
+        : general,
+    );
 }
 
 /**

@@ -12,6 +12,8 @@ import { BugReportAdminController } from "./bug-report-admin.controller";
 import { TenantInternalController } from "./tenant-internal.controller";
 import { ActivationFunnelController } from "./activation-funnel.controller";
 import { ActivationFunnelService } from "./activation-funnel.service";
+import { TenantFounderController } from "./tenant-founder.controller";
+import { GrowthModule } from "../growth/growth.module";
 import { WeeklyDigestService } from "./weekly/weekly-digest.service";
 import { WeeklyDigestScheduler } from "./weekly/weekly-digest.scheduler";
 import { WeeklyDigestController } from "./weekly/weekly-digest.controller";
@@ -32,6 +34,8 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     PlatformModule,
     // The set-password email for an owner created without a password.
     NotificationsModule,
+    // Who asked for the kit, for «Activación».
+    GrowthModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -59,6 +63,7 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     AuditLogAdminController,
     WeeklyDigestController,
     TenantInternalController,
+    TenantFounderController,
     ActivationFunnelController,
   ],
   exports: [SaasService, AuditLogService],

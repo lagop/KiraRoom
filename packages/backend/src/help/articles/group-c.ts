@@ -35,6 +35,37 @@ Ponlo en tu perfil de Instagram, en tu ficha de Google y en tu estado de WhatsAp
 Solo los servicios activos que tienen **Reservable online** activado en [Servicios](/dashboard/services). Si quieres que las reservas online entren ya confirmadas, activa **Confirmar automáticamente las reservas online** en [Ajustes](/dashboard/settings), pestaña Servicios; si no, entran como pendientes hasta que las confirmes.`,
   },
   {
+    slug: 'recomendar-kiraroom-a-otro-salon',
+    category: 'cuenta',
+    title: 'Cómo recomendar KiraRoom y ganar un mes gratis',
+    summary: 'Dónde está tu enlace para recomendar KiraRoom a otro salón, cuándo llega el mes gratis y cuánto vale.',
+    pages: ['/dashboard/recomendar'],
+    keywords: ['recomendar', 'mes gratis', 'recomendación', 'invitar a otro salón', 'saldo', 'descuento', 'amiga', 'código'],
+    audience: 'owner',
+    body: `Si otro salón se da de alta con tu enlace y se queda, tenéis un mes gratis cada uno. El enlace está en Marketing > [Recomienda un salón](/dashboard/recomendar), que solo ve la persona propietaria.
+
+1. Abre [Recomienda un salón](/dashboard/recomendar).
+2. Pulsa **Copiar enlace** o **Enviar por WhatsApp**.
+3. El otro salón tiene que crear su cuenta con ese enlace: al abrirlo verá que lo recomiendas tú.
+
+## Cuándo llega el mes gratis
+
+Cuando el otro salón paga su primera factura, no al darse de alta. Os llega un email a los dos y se apunta solo: no tienes que pedirlo.
+
+## Cuánto vale
+
+Es una cuota de tu propio plan; en Empresa, la de un local. Se apunta como saldo y se descuenta de tu próxima factura. El otro salón gana una cuota del plan que elija.
+
+## Condiciones
+
+- Necesitas un plan activo cuando el otro salón paga.
+- Puedes ganar hasta 12 meses al año.
+- No vale para otro salón tuyo: si coinciden el NIF, el email o el teléfono, no se aplica.
+- El saldo no se cambia por dinero.
+
+En la misma pantalla ves cuántos salones se han dado de alta con tu enlace, cuántos se han quedado y los meses que has ganado.`,
+  },
+  {
     slug: 'widget-de-reservas-en-tu-web',
     category: 'reservas-online',
     title: 'Cómo poner la reserva en tu propia web',

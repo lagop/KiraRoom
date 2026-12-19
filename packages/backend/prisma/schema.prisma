@@ -143,6 +143,21 @@ model Tenant {
   /// (countableTenantWhere) and allowed to use Stripe test mode. Set from
   /// the console, audit-logged.
   isInternal             Boolean            @default(false)
+  /// Where the signup came from (growth/signup-origin.ts): the channel of the
+  /// link she followed (utm_source, "recomendacion" for a referral link) with
+  /// its medium and campaign, and her own answer to "¿Cómo nos conociste?".
+  signupSource           String?            @db.VarChar(40)
+  signupMedium           String?            @db.VarChar(40)
+  signupCampaign         String?            @db.VarChar(60)
+  heardFrom              String?            @db.VarChar(40)
+  /// The salon's own "Recomienda un salón" code, made the first time its
+  /// owner opens that page, and the salon whose code it signed up with.
+  referralCode           String?            @unique @db.VarChar(16)
+  referredByTenantId     String?
+  /// "Salón fundador": what this salon pays for Pro a month, in cents,
+  /// instead of the list price. Null: the list price. Set from the console
+  /// before it contracts a plan, audit-logged.
+  founderPriceCents      Int?
   /// P2A-ia-fairuse - virtual receptionist usage counter (Esencial cap)
   /// Messages in `aiConversationsPeriod` (YYYY-MM, UTC); another month reads as 0.
   aiConversationsUsed    Int                @default(0)
@@ -312,6 +327,8 @@ model Tenant {
   lifecycleEmails      TenantLifecycleEmail[]
   /// Terms (with the art. 28 GDPR processing agreement) and privacy policy acceptances.
   legalAcceptances     LegalAcceptance[]
+  /// The reward for having been recommended by another salon (one at most).
+  referralReward       ReferralReward?
   slugRedirects        TenantSlugRedirect[]
   /// The team's phones and browsers that get appointment notices (web push).
   pushSubscriptions    PushSubscription[]
@@ -321,6 +338,7 @@ model Tenant {
   @@index([subscriptionStatus, deletedAt])
   @@index([deletedAt, plan])
   @@index([deletedAt, country])
+  @@index([referredByTenantId])
   @@map("tenants")
   subscriptionInvoices SubscriptionInvoice[]
 }
@@ -3227,6 +3245,74 @@ model TenantLifecycleEmail {
 
   @@unique([tenantId, kind])
   @@map("tenant_lifecycle_emails")
+}
+
+/// "Recomienda un salón" (growth/referral-rewards.service.ts): one row per
+/// recommended salon that has paid, with the free month each side got as
+/// credit on its Stripe customer. tenantId is the recommended salon.
+model ReferralReward {
+  id                 String    @id @default(uuid())
+  tenantId           String    @unique
+  /// The salon that recommended it. Not a relation: the row outlives it.
+  referrerTenantId   String
+  /// pending (being credited), done, rejected (the same business on both sides).
+  status             String    @default("pending") @db.VarChar(12)
+  /// Why it was rejected, or why the recommending salon got nothing.
+  reason             String?   @db.VarChar(60)
+  /// Credited cents and the Stripe balance transaction of each side.
+  referredCents      Int?
+  referredCreditId   String?
+  referrerCents      Int?
+  referrerCreditId   String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  tenant             Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([referrerTenantId, createdAt])
+  @@index([status])
+  @@map("referral_rewards")
+}
+
+/// Someone who left her email on kiraroom.com for the "Kit del salón en
+/// orden" (growth/leads). Nothing but the confirmation goes out until she
+/// confirms (confirmedAt), and nothing after she unsubscribes or signs up.
+model MarketingLead {
+  id                 String               @id @default(uuid())
+  /// Lower case.
+  email              String               @unique
+  /// Where the form was (the page's path) and the channel she came from.
+  page               String?              @db.VarChar(120)
+  source             String?              @db.VarChar(40)
+  /// The consent she gave: the version of the sentence next to the form.
+  consentVersion     String               @db.VarChar(20)
+  consentAt          DateTime             @default(now())
+  consentIp          String?              @db.VarChar(64)
+  /// The last confirmation email: not sent again within a few hours.
+  confirmationSentAt DateTime?
+  confirmedAt        DateTime?
+  unsubscribedAt     DateTime?
+  /// Why it ended: link, bounce or complaint.
+  unsubscribeReason  String?              @db.VarChar(20)
+  /// When an account with this email was found: the series stops.
+  signedUpAt         DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  emails             MarketingLeadEmail[]
+
+  @@index([confirmedAt])
+  @@map("marketing_leads")
+}
+
+/// One row per email of the series already sent to a lead (unique: the claim).
+model MarketingLeadEmail {
+  id     String        @id @default(uuid())
+  leadId String
+  kind   String        @db.VarChar(40)
+  sentAt DateTime      @default(now())
+  lead   MarketingLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, kind])
+  @@map("marketing_lead_emails")
 }
 
 // Catalog of onboarding steps. Tenant-independent; seeded idempotently.

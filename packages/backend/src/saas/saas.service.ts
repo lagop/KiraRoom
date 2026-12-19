@@ -41,6 +41,7 @@ import { EmailService } from "../notifications/services/email.service";
 import { ConfigService } from "@nestjs/config";
 import { moveTenantSlug, webAddressTaken } from "../web-address/web-address.service";
 import { COURTESY_MESSAGES, courtesyUntilProblem } from "./retention/courtesy";
+import { planPriceCents } from "../payments/founder-price";
 import {
   CONSOLE_EDIT_MESSAGES,
   CONSOLE_TENANT_SELECT,
@@ -995,9 +996,11 @@ export function monthlyPlanRevenue(
   plan: string,
   locations: number | null | undefined,
   addOnMonthlyCents: ReadonlyArray<number | null | undefined> = [],
+  /** Tenant.founderPriceCents: what a "salón fundador" pays for Pro. */
+  founderPriceCents?: number | null,
 ): number {
   const id = (LEGACY_PLAN[plan] ?? plan) as keyof typeof PLAN_PRICES;
-  const price = PLAN_PRICES[id] ?? 0;
+  const price = planPriceCents({ id, price: Math.round((PLAN_PRICES[id] ?? 0) * 100) }, { founderPriceCents }) / 100;
   const planRevenue = id === "empresa" ? price * Math.max(1, locations ?? 1) : price;
   const addOnCents = addOnMonthlyCents.reduce<number>(
     (sum, cents) => sum + (Number.isFinite(cents) && (cents as number) > 0 ? (cents as number) : 0),

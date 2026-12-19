@@ -5,6 +5,7 @@ import { runUnscoped } from "../common/tenancy/tenant.context";
 import { PRODUCT_EVENTS } from "../common/telemetry/product-events.service";
 import { NOT_TEST_APPOINTMENT } from "../onboarding/test-booking";
 import { countableTenantWhere } from "./saas.constants";
+import { LeadsService } from "../growth/leads/leads.service";
 import {
   ActivationFunnel,
   ActivationTenant,
@@ -30,11 +31,14 @@ function firstByTenant(rows: MinRow[]): Map<string, Date> {
 /** The console's activation funnel (activation-funnel.ts has the rules). */
 @Injectable()
 export class ActivationFunnelService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly leads: LeadsService,
+  ) {}
 
   async build(now: Date = new Date()): Promise<ActivationFunnel> {
-    const tenants = await this.load(activationWindowStart(now));
-    return buildActivationFunnel(tenants, now);
+    const [tenants, leads] = await Promise.all([this.load(activationWindowStart(now)), this.leads.summary()]);
+    return { ...buildActivationFunnel(tenants, now), leads };
   }
 
   /** The salons that signed up since `since`, each with the date it reached every step. */
@@ -48,6 +52,8 @@ export class ActivationFunnelService {
           createdAt: true,
           subscriptionStatus: true,
           firstPaidAt: true,
+          signupSource: true,
+          heardFrom: true,
           onboardingState: { select: { finishedAt: true } },
         },
       });
@@ -95,6 +101,8 @@ export class ActivationFunnelService {
         createdAt: t.createdAt,
         subscriptionStatus: String(t.subscriptionStatus),
         lastLoginAt: lastLogin.get(t.id) ?? null,
+        signupSource: t.signupSource,
+        heardFrom: t.heardFrom,
         steps: activationSteps({
           wizardFinishedAt: t.onboardingState?.finishedAt ?? null,
           linkSharedEventAt: sharedAt.get(t.id) ?? null,

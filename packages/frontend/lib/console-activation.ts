@@ -31,7 +31,24 @@ export interface ActivationRecentSalon {
   daysSinceSignup: number;
   lastLoginAt: string | null;
   subscriptionStatus: string;
+  channel: string;
   steps: Record<ActivationStep, string | null>;
+}
+
+export interface ActivationChannel {
+  channel: string;
+  signups: number;
+  steps: Record<ActivationStep, StepCount>;
+}
+
+/** Who asked for the kit at kiraroom.com. */
+export interface ActivationLeads {
+  total: number;
+  confirmed: number;
+  unsubscribed: number;
+  signedUp: number;
+  bySource: Array<{ source: string; total: number; confirmed: number; signedUp: number }>;
+  byPage: Array<{ page: string; total: number; confirmed: number }>;
 }
 
 export interface ActivationFunnel {
@@ -40,6 +57,20 @@ export interface ActivationFunnel {
   cohorts: ActivationCohort[];
   medians: Record<ActivationStep, ActivationMedian>;
   recent: ActivationRecentSalon[];
+  channels: ActivationChannel[];
+  leads?: ActivationLeads;
+}
+
+/** The channel of a salon: the link's, else her answer at signup (backend growth/signup-origin.ts). */
+export function signupChannel(t: { signupSource?: string | null; heardFrom?: string | null }): string {
+  return t.signupSource || t.heardFrom || "directo";
+}
+
+/** A known channel by its name; a partner's own label as it came. */
+export function channelLabel(channel: string, t: (key: string) => string): string {
+  const key = `saas.activation.channel_${channel.replace(/-/g, "_")}`;
+  const label = t(key);
+  return label === key ? channel : label;
 }
 
 const decimal = (n: number) => (Math.round(n * 10) / 10).toString().replace(".", ",");

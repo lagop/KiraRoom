@@ -42,6 +42,7 @@ export const PANEL_SCREENS: ReadonlyArray<readonly [string, string]> = [
   ["/dashboard/loyalty", "Fidelización"],
   ["/dashboard/reviews", "Reseñas"],
   ["/dashboard/compartir", "Comparte tu página"],
+  ["/dashboard/recomendar", "Recomienda un salón"],
   ["/dashboard/analytics", "Analítica"],
   ["/dashboard/multi-location", "Multi-local"],
   ["/dashboard/notifications", "Notificaciones"],

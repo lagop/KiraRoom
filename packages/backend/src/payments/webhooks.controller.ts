@@ -17,6 +17,7 @@ import { creditEmailPackFromCheckout, isEmailPackSession } from '../email-campai
 import { appBaseUrl } from '../common/app-base-url';
 import { livemodeOf, webhookSecretsFor } from '../platform/stripe-settings';
 import { PRODUCT_EVENTS, ProductEventsService } from '../common/telemetry/product-events.service';
+import { ReferralRewardsService } from './services/referral-rewards.service';
 
 /**
  * The event's `livemode` read from the payload before it is verified: only
@@ -57,6 +58,8 @@ export class WebhooksController {
     private readonly platformStripe: PlatformStripeConfigService,
     // The activation funnel's last step (TelemetryModule is global).
     @Optional() private readonly events?: ProductEventsService,
+    // "Recomienda un salón": the free month of both salons.
+    @Optional() private readonly referrals?: ReferralRewardsService,
   ) {}
 
   // Public: Stripe never has a session. It required one, so every event got
@@ -646,6 +649,11 @@ export class WebhooksController {
           currency: invoice.currency,
         });
       }
+      // Its first payment also earns the free month of the salon that
+      // recommended it. Never holds up the event: the hourly sweep repeats it.
+      await this.referrals?.settle(tenant.id).catch((err: Error) =>
+        this.logger.error(`Referral reward of ${tenant.id} left for the sweep: ${err.message}`),
+      );
     }
 
     // Sprint 2 / 2.2 — a successful payment after past_due /
