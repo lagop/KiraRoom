@@ -85,7 +85,8 @@ for (const rel of [
   check(`${rel}: no MiniMax`, /minimax/i.test(src), false);
 }
 const platform = fs.readFileSync(path.join(ROOT, "app/legal/privacy/page.tsx"), "utf8");
-check("/legal/privacy: kiraroom.net, not .com", /kiraroom\.com/.test(platform), false);
+// kiraroom.com is the marketing site: the page names it for its visit statistics, never as the app or a mailbox.
+check("/legal/privacy: the app is kiraroom.net, not .com", /(?:@|\b(?:app|api|www)\.)kiraroom\.com/.test(platform), false);
 check("/legal/privacy: no API endpoints to exercise rights", /\/api\/v1\//.test(platform), false);
 check("/legal/privacy: no 'no transfers' claim", /No se realizan transferencias/i.test(platform), false);
 const terms = fs.readFileSync(path.join(ROOT, "app/legal/terms/page.tsx"), "utf8");
