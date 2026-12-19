@@ -5,6 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createUsageAccumulator } from './usage-totals';
 import {
   maxTokensFor,
+  residencyParams,
   samplingParams,
   thinkingParams,
   withCacheBreakpoints,
@@ -122,6 +123,7 @@ export class AnthropicProvider {
         max_tokens: maxTokensFor(config.model, config.maxTokens),
         ...samplingParams(config.model, config.temperature, config.topP),
         ...thinkingParams(config.model, this.configService.get('LLM_EFFORT')),
+        ...residencyParams(config.model),
       };
 
       // Prompt caching. The system prompt is the largest part of the input
@@ -364,6 +366,7 @@ export class AnthropicProvider {
         messages: [{ role: 'user', content: 'Hello, world!' }],
         max_tokens: maxTokensFor(testModel, 10),
         ...thinkingParams(testModel, 'low'),
+        ...residencyParams(testModel),
       } as any);
       const text = (response.content ?? []).find((b: any) => b.type === 'text');
 

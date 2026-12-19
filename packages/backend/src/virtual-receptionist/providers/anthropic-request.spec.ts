@@ -3,6 +3,7 @@ import { AnthropicProvider } from "./anthropic.provider";
 import {
   isAdaptiveThinkingModel,
   maxTokensFor,
+  residencyParams,
   samplingParams,
   thinkingParams,
   withCacheBreakpoints,
@@ -42,6 +43,20 @@ describe("model rules", () => {
     expect(maxTokensFor("claude-haiku-5-5", 1500)).toBe(4096);
     expect(maxTokensFor("claude-haiku-5-5", 8000)).toBe(8000);
     expect(maxTokensFor("claude-haiku-4-5", 1500)).toBe(1500);
+  });
+});
+
+describe("residencyParams", () => {
+  it("keeps inference in the United States on every model that takes it, unknown ids included", () => {
+    for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-sonnet-4-6", "claude-opus-4-8", "claude-next"]) {
+      expect(residencyParams(model)).toEqual({ inference_geo: "us" });
+    }
+  });
+
+  it("sends nothing to models before 4.6, which answer 400", () => {
+    for (const model of ["claude-haiku-4-5", "claude-haiku-4-5-20251001", "claude-opus-4-5-20251101", "claude-sonnet-4-20250514", "claude-3-5-haiku-20241022"]) {
+      expect(residencyParams(model)).toEqual({});
+    }
   });
 });
 
@@ -145,6 +160,8 @@ describe("AnthropicProvider requests", () => {
       expect(req.top_p).toBeUndefined();
       expect(req.output_config).toEqual({ effort: "low" });
       expect(req.max_tokens).toBe(4096);
+      // Both requests, the one after the tool too: the privacy policy says so.
+      expect(req.inference_geo).toBe("us");
     }
     const second = create.mock.calls[1][0];
     const assistantTurn = second.messages[3];
@@ -166,6 +183,7 @@ describe("AnthropicProvider requests", () => {
     expect(first.temperature).toBe(0.7);
     expect(first.max_tokens).toBe(1500);
     expect(first.output_config).toBeUndefined();
+    expect(first).not.toHaveProperty("inference_geo");
   });
 
   it("caches the system prompt, the end of the history and the last message, never more than 4 breakpoints", async () => {

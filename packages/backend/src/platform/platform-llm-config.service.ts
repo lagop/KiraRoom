@@ -7,6 +7,7 @@ import { EncryptionService } from "../common/encryption/encryption.service";
 import { AuditLogService } from "../saas/audit-log.service";
 import { CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from "../virtual-receptionist/providers/anthropic-models";
 import { buildClient } from "../virtual-receptionist/providers/anthropic.provider";
+import { residencyParams } from "../virtual-receptionist/providers/anthropic-request";
 
 /**
  * P2A-platform-llm: platform-wide LLM configuration.
@@ -344,6 +345,9 @@ export class PlatformLlmConfigService implements OnApplicationBootstrap {
       const res = await client.messages.create({
         model,
         max_tokens: 16,
+        // The same limit as a real request, so the check fails here if the
+        // workspace does not allow it.
+        ...residencyParams(model),
         messages: [{ role: "user", content: "ping" }],
       });
       return {
