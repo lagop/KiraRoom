@@ -12,12 +12,20 @@
  * Haiku 5.5 charges more above 100K prompt tokens ($0.50 / $2.50); a
  * receptionist prompt is far below that, so only the base price is kept.
  *
+ * Every request runs with `inference_geo: "us"` (residencyParams), which costs
+ * 1.1 times the prices in the table, cache included; `priceFor` applies it.
+ *
  * The message-credit wallet charges one credit per message whatever the
  * model; these prices are for estimating what a model costs the platform.
  * A model not in this table (a new id typed in the console, a gateway's own
  * name) has no price: `priceFor` returns null and the estimate is null,
  * never a crash or a made-up number.
  */
+
+import { supportsInferenceGeo } from './anthropic-request';
+
+/** What US-only inference costs over the list price, on every token category. */
+export const US_INFERENCE_MULTIPLIER = 1.1;
 
 export const DEFAULT_CLAUDE_MODEL = 'claude-haiku-5-5';
 
@@ -64,7 +72,7 @@ export interface ModelPrice {
 }
 
 /**
- * Per-MTok prices for a model id, or null when unknown. A dated snapshot
+ * Per-MTok prices we pay for a model id, or null when unknown. A dated snapshot
  * ("claude-haiku-4-5-20251001") is priced as its alias.
  */
 export function priceFor(model: string | null | undefined): ModelPrice | null {
@@ -74,11 +82,12 @@ export function priceFor(model: string | null | undefined): ModelPrice | null {
     .replace(/-\d{8}$/, '');
   const info = CLAUDE_MODELS.find((m) => m.id === id);
   if (!info) return null;
+  const geo = supportsInferenceGeo(id) ? US_INFERENCE_MULTIPLIER : 1;
   return {
-    input: info.inputPerMTok,
-    output: info.outputPerMTok,
-    cacheRead: info.cacheReadPerMTok ?? info.inputPerMTok * 0.1,
-    cacheWrite: info.inputPerMTok * 1.25,
+    input: info.inputPerMTok * geo,
+    output: info.outputPerMTok * geo,
+    cacheRead: (info.cacheReadPerMTok ?? info.inputPerMTok * 0.1) * geo,
+    cacheWrite: info.inputPerMTok * 1.25 * geo,
   };
 }
 

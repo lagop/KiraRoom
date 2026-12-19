@@ -14,12 +14,16 @@ describe('Claude models and prices', () => {
     expect(ids.some((id) => id.startsWith('claude-3'))).toBe(false);
   });
 
-  it('prices Haiku 5.5 at $0.10 / $0.50 per MTok, cache read 10 % and write 125 % of input', () => {
+  it('prices Haiku 5.5 at $0.10 / $0.50 per MTok plus 10 % for US-only inference, cache included', () => {
     const p = priceFor('claude-haiku-5-5')!;
-    expect(p.input).toBeCloseTo(0.1);
-    expect(p.output).toBeCloseTo(0.5);
-    expect(p.cacheRead).toBeCloseTo(0.01);
-    expect(p.cacheWrite).toBeCloseTo(0.125);
+    expect(p.input).toBeCloseTo(0.11, 6);
+    expect(p.output).toBeCloseTo(0.55, 6);
+    expect(p.cacheRead).toBeCloseTo(0.011, 6);
+    expect(p.cacheWrite).toBeCloseTo(0.1375, 6);
+  });
+
+  it('adds nothing to Haiku 4.5, which has no US-only inference', () => {
+    expect(priceFor('claude-haiku-4-5')).toMatchObject({ input: 1, output: 5 });
   });
 
   it('estimates the cost of a message from its four counters', () => {
@@ -30,8 +34,8 @@ describe('Claude models and prices', () => {
       cachedInputTokens: 1_000_000,
       cacheWriteTokens: 1_000_000,
     });
-    expect(usd).toBeCloseTo(0.1 + 0.5 + 0.01 + 0.125);
-    // Haiku 4.5 is ten times that.
+    expect(usd).toBeCloseTo((0.1 + 0.5 + 0.01 + 0.125) * 1.1, 6);
+    // Haiku 4.5 at its list price.
     expect(estimateCostUsd('claude-haiku-4-5', { promptTokens: 1_000_000, completionTokens: 1_000_000 })).toBeCloseTo(6);
   });
 

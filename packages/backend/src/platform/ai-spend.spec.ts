@@ -24,17 +24,18 @@ function row(over: Partial<AiSpendRow>): AiSpendRow {
 
 describe("aiSpendTotals", () => {
   it("prices every counter, per model and per salon, and leaves out models with no price", () => {
-    // Haiku 5.5: 0,10 $ in, 0,50 $ out, cache read 0,01 $, cache write 0,125 $ per M tokens.
+    // Haiku 5.5: 0,10 $ in, 0,50 $ out, cache read 0,01 $, cache write 0,125 $ per M tokens,
+    // and 10 % more on all of them for US-only inference.
     const t = aiSpendTotals([
-      row({ tenantId: "t1", calls: 3, inputTokens: 1_000_000, outputTokens: 1_000_000 }), // 0,60 $
-      row({ tenantId: "t2", calls: 2, cachedInputTokens: 10_000_000, cacheWriteTokens: 8_000_000 }), // 0,10 + 1,00 $
+      row({ tenantId: "t1", calls: 3, inputTokens: 1_000_000, outputTokens: 1_000_000 }), // 0,66 $
+      row({ tenantId: "t2", calls: 2, cachedInputTokens: 10_000_000, cacheWriteTokens: 8_000_000 }), // 0,11 + 1,10 $
       row({ tenantId: "t2", model: "some-gateway-model", calls: 5, inputTokens: 999 }),
     ]);
-    expect(t.spentUsd).toBeCloseTo(1.7);
+    expect(t.spentUsd).toBeCloseTo(1.87);
     expect(t.calls).toBe(10);
     expect(t.byTenant).toEqual([
-      { tenantId: "t2", usd: expect.closeTo(1.1) },
-      { tenantId: "t1", usd: expect.closeTo(0.6) },
+      { tenantId: "t2", usd: expect.closeTo(1.21) },
+      { tenantId: "t1", usd: expect.closeTo(0.66) },
     ]);
     expect(t.unpricedModels).toEqual(["some-gateway-model"]);
     expect(t.byModel.find((m) => m.model === "some-gateway-model")?.usd).toBeNull();
@@ -121,8 +122,8 @@ function make(opts: { rows?: AiSpendRow[]; limit?: number | null; sendOk?: boole
   return { service, prisma, redis, alerts, auditLog, store };
 }
 
-/** Output tokens on Haiku 5.5 that cost `usd` dollars. */
-const spend = (usd: number) => row({ outputTokens: usd * 2_000_000 });
+/** Output tokens on Haiku 5.5 that cost `usd` dollars (0,55 $ per M, US-only inference included). */
+const spend = (usd: number) => row({ outputTokens: Math.round((usd * 1_000_000) / 0.55) });
 
 describe("AiSpendService", () => {
   it("uses 50 $ until the limit is typed in the console, and reads this month only", async () => {

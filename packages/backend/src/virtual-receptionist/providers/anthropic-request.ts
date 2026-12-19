@@ -67,6 +67,31 @@ export function maxTokensFor(model: string, configured: number): number {
   return isAdaptiveThinkingModel(model) ? Math.max(configured, 4096) : configured;
 }
 
+/**
+ * Claude models before 4.6 answer 400 to `inference_geo`. Only these are left
+ * out: a model we do not know gets the limit, so a new id fails loudly rather
+ * than running somewhere we said it would not.
+ */
+export function supportsInferenceGeo(model: string | null | undefined): boolean {
+  const id = String(model ?? '').trim().toLowerCase();
+  return !/^claude-(3|instant|2|(haiku|sonnet|opus)-4(-[0-5])?(-\d{8})?$)/.test(id);
+}
+
+/**
+ * Keeps inference in the United States. Without it Anthropic may run a
+ * request in any region ("global" is the default), while the privacy policy
+ * (SUB_PROCESSORS in the frontend's lib/salon-legal.ts) and the data-handling
+ * answers given to Meta say United States. Not configurable on purpose: to
+ * change it, change those statements too. It costs 10 % more per token
+ * (US_INFERENCE_MULTIPLIER in anthropic-models.ts).
+ *
+ * Haiku 4.5, the legacy option, does not take it: with that model the
+ * statement above is not guaranteed.
+ */
+export function residencyParams(model: string | null | undefined): { inference_geo?: 'us' } {
+  return supportsInferenceGeo(model) ? { inference_geo: 'us' } : {};
+}
+
 type Block = { type: string; text?: string; cache_control?: { type: 'ephemeral' }; [k: string]: unknown };
 type Message = { role: 'user' | 'assistant'; content: string | Block[] };
 

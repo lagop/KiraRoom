@@ -173,10 +173,11 @@ describe('AssistantTierService (L-4)', () => {
     it('records the real cost from the tokens and the model price', async () => {
       const prisma = makePrisma();
       const svc = svcWith(prisma);
-      // Haiku 5.5: 0,10 $ / M input, 0,50 $ / M output → 10 000 in + 2 000 out = 0,002 $.
+      // Haiku 5.5: 0,10 $ / M input, 0,50 $ / M output → 10 000 in + 2 000 out = 0,002 $,
+      // and 10 % more because inference is kept in the United States.
       await svc.recordCost('t-1', 'claude-haiku-5-5', { promptTokens: 10_000, completionTokens: 2_000 }, NOW);
-      expect(prisma.rows[0].costMicroUsd).toBe(2000n);
-      expect(await svc.costThisMonthUsd('t-1', NOW)).toBeCloseTo(0.002);
+      expect(prisma.rows[0].costMicroUsd).toBe(2200n);
+      expect(await svc.costThisMonthUsd('t-1', NOW)).toBeCloseTo(0.0022, 6);
     });
 
     it('stops at the month cost cap, counting only this month', async () => {
