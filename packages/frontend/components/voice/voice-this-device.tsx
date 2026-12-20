@@ -15,7 +15,7 @@ import {
 } from "@/lib/voice/preferences";
 import { speak, speechSupported } from "@/lib/voice/speak";
 import { playTone } from "@/lib/voice/tone";
-import { buildWakeProfile, sampleProblem, WAKE_SAMPLES_NEEDED } from "@/lib/voice/wake-word";
+import { buildWakeProfile, outlierTake, sampleProblem, WAKE_SAMPLES_NEEDED } from "@/lib/voice/wake-word";
 
 const card = "bg-white rounded-xl border border-gray-200 p-6 space-y-4";
 const secondary =
@@ -165,13 +165,19 @@ function WakePhrase({
       chunks = [];
       end = new EndpointDetector({ noSpeechMs: 12_000, endSilenceMs: 700, maxMs: 4_000 }, floor);
       if (state === "no_speech") return finish(t("voice.wake.nothing"));
-      const problem = sampleProblem(audio, taken);
+      const problem = sampleProblem(audio);
       if (problem) {
         playTone("error");
         return setMessage(t(`voice.wake.${problem}`));
       }
       taken.push(audio);
+      const odd = taken.length >= WAKE_SAMPLES_NEEDED ? outlierTake(taken) : null;
+      if (odd !== null) taken.splice(odd, 1);
       setDone(taken.length);
+      if (odd !== null) {
+        playTone("error");
+        return setMessage(t("voice.wake.different"));
+      }
       playTone("end");
       if (taken.length < WAKE_SAMPLES_NEEDED) return setMessage(t("voice.wake.again"));
       onSave({ ...prefs, wake: buildWakeProfile(taken) });

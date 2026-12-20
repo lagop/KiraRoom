@@ -7173,7 +7173,7 @@
       "progress": "{done} of {total}",
       "too_short": "That was too short. Say the whole «Oye Kira».",
       "too_long": "That was too long. Say only «Oye Kira».",
-      "different": "That sounded different from the others. Say it the same way.",
+      "different": "One of the takes sounded different from the others. Say it once more.",
       "nothing": "Nothing was heard. Check the microphone and start again.",
       "learnt": "Learnt.",
       "howToUse": "Open the Copilot and tap Listen for «Oye Kira»."

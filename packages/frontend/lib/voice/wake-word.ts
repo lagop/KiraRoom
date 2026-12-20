@@ -165,7 +165,15 @@ export function warpedDistance(a: Float32Array[], b: Float32Array[]): number {
   return prev[m] / (n + m);
 }
 
-/** The part of a recording with the voice in it. */
+/** Silences shorter than this are inside the phrase («Oye… Kira»). */
+const JOIN_FRAMES = 30;
+
+/**
+ * The part of a recording with the voice in it. When there are several
+ * stretches of sound, it keeps the loudest: on a phone, the tap on the button
+ * is heard just before the phrase, and keeping it made every take look
+ * different from the others.
+ */
 export function trimSilence(samples: Float32Array): Float32Array {
   const levels: number[] = [];
   for (let at = 0; at + HOP <= samples.length; at += HOP) levels.push(levelDb(samples.subarray(at, at + HOP)));
@@ -174,10 +182,18 @@ export function trimSilence(samples: Float32Array): Float32Array {
   const floor = sorted[Math.floor(sorted.length * 0.1)];
   const peak = sorted[sorted.length - 1];
   const gate = Math.max(floor + 8, peak - 30);
-  const first = levels.findIndex((l) => l > gate);
-  if (first < 0) return new Float32Array(0);
-  let last = levels.length - 1;
-  while (last > first && levels[last] <= gate) last--;
+  const stretches: { first: number; last: number; energy: number }[] = [];
+  levels.forEach((level, i) => {
+    if (level <= gate) return;
+    const open = stretches[stretches.length - 1];
+    const energy = 10 ** (level / 10);
+    if (open && i - open.last <= JOIN_FRAMES) {
+      open.last = i;
+      open.energy += energy;
+    } else stretches.push({ first: i, last: i, energy });
+  });
+  if (stretches.length === 0) return new Float32Array(0);
+  const { first, last } = stretches.reduce((a, b) => (b.energy > a.energy ? b : a));
   return samples.slice(Math.max(0, first - 2) * HOP, Math.min(samples.length, (last + 3) * HOP));
 }
 
@@ -190,20 +206,55 @@ export interface WakeProfile {
   createdAt: string;
 }
 
-export type WakeSampleProblem = "too_short" | "too_long" | "different";
+export type WakeSampleProblem = "too_short" | "too_long";
 
 const restore = (rows: number[][]) => rows.map((r) => Float32Array.from(r));
 
-/** Why a recording cannot be one of the samples, or null. */
-export function sampleProblem(samples: Float32Array, earlier: Float32Array[]): WakeSampleProblem | null {
-  const voice = trimSilence(samples);
-  const ms = (voice.length / VOICE_SAMPLE_RATE) * 1000;
+/**
+ * Why a recording cannot be one of the samples, or null. Only its length:
+ * a person never says the phrase twice the same way, so one take is not
+ * compared with the one before (see outlierTake).
+ */
+export function sampleProblem(samples: Float32Array): WakeSampleProblem | null {
+  const ms = (trimSilence(samples).length / VOICE_SAMPLE_RATE) * 1000;
   if (ms < WAKE_SAMPLE_MIN_MS) return "too_short";
   if (ms > WAKE_SAMPLE_MAX_MS) return "too_long";
-  if (earlier.length === 0) return null;
-  const mine = normalised(features(voice));
-  const nearest = Math.min(...earlier.map((e) => warpedDistance(mine, normalised(features(trimSilence(e))))));
-  return nearest > DIFFERENT ? "different" : null;
+  return null;
+}
+
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+/** Distance between every two takes. */
+function takeDistances(recordings: Float32Array[]): number[][] {
+  const takes = recordings.map((r) => normalised(features(trimSilence(r))));
+  const out = takes.map(() => takes.map(() => 0));
+  for (let i = 0; i < takes.length; i++)
+    for (let j = i + 1; j < takes.length; j++) out[i][j] = out[j][i] = warpedDistance(takes[i], takes[j]);
+  return out;
+}
+
+/** How far each take is from the others (the median), for the test page. */
+export function takeSpread(recordings: Float32Array[]): number[] {
+  const d = takeDistances(recordings);
+  return d.map((row, i) => median(row.filter((_, j) => j !== i)));
+}
+
+/**
+ * The take that does not sound like the rest (said wrong, a cough, someone
+ * else talking), to be said again; null when they agree, even if loosely.
+ */
+export function outlierTake(recordings: Float32Array[]): number | null {
+  if (recordings.length < 3) return null;
+  const d = takeDistances(recordings);
+  const spread = d.map((row, i) => median(row.filter((_, j) => j !== i)));
+  const worst = spread.indexOf(Math.max(...spread));
+  const rest: number[] = [];
+  for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) if (i !== worst && j !== worst) rest.push(d[i][j]);
+  return spread[worst] > Math.max(DIFFERENT, median(rest) * 1.6) ? worst : null;
 }
 
 /**
@@ -215,12 +266,17 @@ export function sampleProblem(samples: Float32Array, earlier: Float32Array[]): W
  *   noise 15 dB below      1,4 - 2,4      2,4 or more
  *   noise 8 dB below       1,9 - 2,7      2,5 or more
  *
+ * A synthetic voice says it almost the same each time (0,4 - 1,2 between
+ * takes); the same phrase in another voice is 2,3 - 3,7 away. A person is in
+ * between, so the threshold grows with how far apart their own takes are.
  * A real salon still has to be measured (tools/voice-lab).
  */
 const STRICT_THRESHOLD = 1.9;
 const LOOSE_THRESHOLD = 2.6;
-/** Two recordings further apart than this are not the same phrase. */
-const DIFFERENT = 2.2;
+/** The most room a person who varies a lot gets. */
+const WIDEST_THRESHOLD = 3.1;
+/** A take this far from the others, while they agree, was not the phrase. */
+const DIFFERENT = 2.0;
 
 /** Builds the profile from the recordings of the phrase. `sensitivity`: 0 strict, 1 hears too much. */
 export function buildWakeProfile(recordings: Float32Array[], sensitivity = 0.5, now: Date = new Date()): WakeProfile {
@@ -229,9 +285,11 @@ export function buildWakeProfile(recordings: Float32Array[], sensitivity = 0.5, 
   for (let i = 0; i < samples.length; i++)
     for (let j = i + 1; j < samples.length; j++) distances.push(warpedDistance(samples[i], samples[j]));
   const spread = distances.length ? distances.reduce((a, b) => a + b, 0) / distances.length : 0;
-  // Someone who says it differently each time needs more room.
+  // Someone who says it differently each time needs more room. It may then
+  // hear other things too: the server throws away what does not start with
+  // the phrase, at the cost of one transcription.
   const room = STRICT_THRESHOLD + (LOOSE_THRESHOLD - STRICT_THRESHOLD) * Math.min(1, Math.max(0, sensitivity));
-  const threshold = Math.min(LOOSE_THRESHOLD, Math.max(room, spread * 1.5));
+  const threshold = Math.min(WIDEST_THRESHOLD, Math.max(room, spread * 1.3));
   return {
     version: 1,
     samples: samples.map((s) => s.map((f) => Array.from(f, (v) => Math.round(v * 100) / 100))),

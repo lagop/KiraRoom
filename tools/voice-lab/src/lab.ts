@@ -2,7 +2,7 @@ import { AudioHistory, encodeWav, joinSamples, levelDb } from "./audio";
 import { EndpointDetector } from "./endpoint";
 import { Microphone, MicError, listMicrophones } from "./mic";
 import { speak, unlockSpeech } from "./speak";
-import { WAKE_SAMPLES_NEEDED, WakeWordDetector, buildWakeProfile, sampleProblem } from "./wake-word";
+import { WAKE_SAMPLES_NEEDED, WakeWordDetector, buildWakeProfile, outlierTake, sampleProblem, takeSpread } from "./wake-word";
 import { plainSpeech } from "./voice";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -44,6 +44,8 @@ let listening = false;
 let heardMs = 0;
 let noiseDb: number | null = null;
 let closest: number | null = null;
+/** What the teaching measured, for the summary: how far apart the takes were and the threshold. */
+let taught = "";
 let capture: Capture | null = null;
 let providers: string[] = [];
 const counts = { hits: 0, false: 0, missed: 0 };
@@ -73,6 +75,7 @@ function paint(): void {
     `Fecha: ${new Date().toLocaleString("es-ES")}`,
     `Dispositivo: ${navigator.userAgent}`,
     `Micrófono: ${mic?.label || "apagado"}`,
+    `Oye Kira aprendida: ${taught || "todavía no"}`,
     `Oye Kira: ha saltado ${counts.hits} veces en ${(heardMs / 60_000).toFixed(1)} min; sola ${counts.false}; no oída ${counts.missed}; ruido ${noiseDb === null ? "?" : Math.round(noiseDb)} dB`,
     `Hablar al abrir: ${spoken.load}. Tras un toque: ${spoken.afterTap}`,
     ...tests,
@@ -168,22 +171,31 @@ $("devices").addEventListener("change", (e) => void openMic((e.target as HTMLSel
 $("teach").addEventListener("click", async () => {
   say("teach-note", "Di «Oye Kira»…");
   const audio = await record();
-  const problem = audio ? sampleProblem(audio, recordings) : null;
+  const problem = audio ? sampleProblem(audio) : null;
   if (!audio) say("teach-note", "No se ha oído nada. Prueba otra vez.");
   else if (problem === "too_short") say("teach-note", "Demasiado corta. Di «Oye Kira» entera.");
   else if (problem === "too_long") say("teach-note", "Demasiado larga. Di solo «Oye Kira».");
-  else if (problem === "different") say("teach-note", "Ha sonado distinta de las otras. Repítela igual.");
   else {
     recordings.push(audio);
-    const ready = recordings.length >= WAKE_SAMPLES_NEEDED;
-    say("teach-note", ready ? "Aprendida. Toca Escuchar." : "Bien. Otra vez.");
-    if (ready) detector = new WakeWordDetector(buildWakeProfile(recordings));
+    const odd = recordings.length >= WAKE_SAMPLES_NEEDED ? outlierTake(recordings) : null;
+    const spread = takeSpread(recordings).map((d) => d.toFixed(1).replace(".", ",")).join(" · ");
+    if (odd !== null) {
+      recordings.splice(odd, 1);
+      say("teach-note", `La vez ${odd + 1} ha sonado distinta de las demás (distancias ${spread}). Dila una vez más.`);
+    } else if (recordings.length < WAKE_SAMPLES_NEEDED) say("teach-note", "Bien. Otra vez.");
+    else {
+      const profile = buildWakeProfile(recordings);
+      detector = new WakeWordDetector(profile);
+      taught = `distancias entre las veces ${spread}; umbral ${profile.threshold.toFixed(2).replace(".", ",")}`;
+      say("teach-note", `Aprendida (${taught}). Toca Escuchar.`);
+    }
   }
   paint();
 });
 $("forget").addEventListener("click", () => {
   recordings = [];
   detector = null;
+  taught = "";
   listening = false;
   say("teach-note", "");
   paint();

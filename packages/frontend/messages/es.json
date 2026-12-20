@@ -7173,7 +7173,7 @@
       "progress": "{done} de {total}",
       "too_short": "Ha sido muy corto. Di «Oye Kira» entero.",
       "too_long": "Ha sido muy largo. Di solo «Oye Kira».",
-      "different": "Ha sonado distinto de las otras veces. Repítelo igual.",
+      "different": "Una de las veces ha sonado distinta de las demás. Dilo una vez más.",
       "nothing": "No se ha oído nada. Comprueba el micrófono y vuelve a empezar.",
       "learnt": "Aprendido.",
       "howToUse": "Abre el Copiloto y toca Escuchar «Oye Kira»."
