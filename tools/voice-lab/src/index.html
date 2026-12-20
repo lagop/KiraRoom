@@ -52,6 +52,7 @@
     <meter id="level" min="0" max="60" value="0" aria-label="Volumen"></meter>
     <label class="soft" for="devices">Cambiar de micrófono</label>
     <select id="devices" disabled><option>Enciende el micrófono para verlos</option></select>
+    <label class="soft"><input type="checkbox" id="raw"> Sin los filtros del navegador (eco, ruido y volumen). Si lo cambias, vuelve a grabar «Oye Kira».</label>
   </section>
 
   <section>
@@ -75,6 +76,7 @@
       <dt>Ha saltado sola</dt><dd id="w-false">0</dd>
       <dt>No me ha oído</dt><dd id="w-missed">0</dd>
       <dt>Margen de la última vez</dt><dd id="w-near">—</dd>
+      <dt>Lo más cerca en los últimos 6 s</dt><dd id="w-recent">—</dd>
       <dt>Ruido del sitio</dt><dd id="w-noise">—</dd>
     </dl>
   </section>

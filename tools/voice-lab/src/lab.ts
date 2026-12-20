@@ -49,7 +49,12 @@ let closest: number | null = null;
 let taught = "";
 let capture: Capture | null = null;
 let providers: string[] = [];
-const counts = { hits: 0, false: 0, missed: 0 };
+const counts = { hits: 0, false: 0, missed: 0, repeated: 0 };
+/** Each hit and each miss, with how far it was, for the summary. */
+const events: string[] = [];
+const num = (d: number) => (Number.isFinite(d) ? d.toFixed(2).replace(".", ",") : "—");
+let threshold = 0;
+let shownAt = 0;
 const history = new AudioHistory(2);
 const tests: string[] = [];
 const spoken = { load: "probando", afterTap: "sin probar" };
@@ -67,7 +72,8 @@ function paint(): void {
   button("false").disabled = counts.hits <= counts.false;
   button("record").disabled = !on || capture !== null || providers.length === 0;
   say("w-time", `${(heardMs / 60_000).toFixed(1)} min`);
-  say("w-hits", String(counts.hits));
+  say("w-hits", counts.repeated ? `${counts.hits} (${counts.repeated} a la segunda)` : String(counts.hits));
+  say("w-recent", detector && listening ? `${num(detector.recentBest)} (salta por debajo de ${num(threshold)})` : "—");
   say("w-false", String(counts.false));
   say("w-missed", String(counts.missed));
   say("w-near", closest === null ? "—" : `${Math.round((1 - closest) * 100)} % (0 % = por los pelos)`);
@@ -75,8 +81,9 @@ function paint(): void {
   $<HTMLTextAreaElement>("summary").value = [
     `Fecha: ${new Date().toLocaleString("es-ES")}`,
     `Dispositivo: ${navigator.userAgent}`,
-    `Micrófono: ${mic?.label || "apagado"}`,
+    `Micrófono: ${mic?.label || "apagado"}${mic ? ` (filtros: ${mic.filters})` : ""}`,
     `Oye Kira aprendida: ${taught || "todavía no"}`,
+    `Oye Kira, cada vez: ${events.join(" · ") || "nada aún"}`,
     `Oye Kira: ha saltado ${counts.hits} veces en ${(heardMs / 60_000).toFixed(1)} min; sola ${counts.false}; no oída ${counts.missed}; ruido ${noiseDb === null ? "?" : Math.round(noiseDb)} dB`,
     `Hablar al abrir: ${spoken.load}. Tras un toque: ${spoken.afterTap}`,
     ...tests,
@@ -102,9 +109,16 @@ function onSamples(samples: Float32Array): void {
   if (!listening || !detector) return;
   heardMs += (samples.length / 16_000) * 1000;
   const hit = detector.push(samples);
-  if (!hit) return;
+  if (!hit) {
+    if (performance.now() - shownAt < 300) return;
+    shownAt = performance.now();
+    say("w-recent", `${num(detector.recentBest)} (salta por debajo de ${num(threshold)})`);
+    return;
+  }
   counts.hits += 1;
+  if (hit.repeated) counts.repeated += 1;
   closest = hit.closeness;
+  events.push(`oída ${num(hit.distance)}${hit.repeated ? " a la segunda" : ""}`);
   // One sound for the whole visit, started by the tap on Escuchar: a desktop
   // browser keeps quiet a sound that no tap started.
   playTone("end");
@@ -141,6 +155,7 @@ async function openMic(deviceId: string | null): Promise<void> {
     mic = await Microphone.open({
       deviceId,
       workletUrl: "capture-worklet.js",
+      filters: !$<HTMLInputElement>("raw").checked,
       onSamples,
       onLost: () => {
         closeMic();
@@ -164,6 +179,9 @@ $("mic-off").addEventListener("click", () => {
   say("mic-name", "Apagado.");
 });
 $("devices").addEventListener("change", (e) => void openMic((e.target as HTMLSelectElement).value));
+$("raw").addEventListener("change", () => {
+  if (mic) void openMic($<HTMLSelectElement>("devices").value || null);
+});
 
 $("teach").addEventListener("click", async () => {
   say("teach-note", "Di «Oye Kira»…");
@@ -183,6 +201,7 @@ $("teach").addEventListener("click", async () => {
     else {
       const profile = buildWakeProfile(recordings);
       detector = new WakeWordDetector(profile);
+      threshold = profile.threshold;
       taught = `distancias entre las veces ${spread}; umbral ${profile.threshold.toFixed(2).replace(".", ",")}`;
       say("teach-note", `Aprendida (${taught}). Toca Escuchar.`);
     }
@@ -206,10 +225,12 @@ $("listen").addEventListener("click", () => {
 });
 $("missed").addEventListener("click", () => {
   counts.missed += 1;
+  events.push(`no oída, lo más cerca ${num(detector?.recentBest ?? Infinity)}`);
   paint();
 });
 $("false").addEventListener("click", () => {
   counts.false += 1;
+  events.push("la anterior saltó sola");
   paint();
 });
 
@@ -217,7 +238,7 @@ $("speak").addEventListener("click", () => {
   say("speak-note", "Espera cinco segundos sin tocar nada…");
   unlockSpeech();
   setTimeout(async () => {
-    const ok = await speak("Hola. Tu próxima clienta es Carmen, a las cinco y media.");
+    const ok = await speak("Hola. Tu próxima clienta es Carmen, a las cinco y media.", "es-ES");
     spoken.afterTap = ok ? "sí" : "no";
     say("speak-note", ok ? "El navegador dice que ha hablado. ¿Lo has oído?" : "El navegador no ha dejado hablar a la página.");
     paint();
@@ -301,7 +322,7 @@ void fetch("providers")
     paint();
   })
   .catch(() => say("providers", "No hay conexión con la página de prueba."));
-void speak("Prueba de voz.").then((ok) => {
+void speak("Prueba de voz.", "es-ES").then((ok) => {
   spoken.load = ok ? "sí" : "no";
   say("speak-load", ok ? "ha podido" : "no ha podido, hace falta un toque");
   paint();

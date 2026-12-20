@@ -43,6 +43,11 @@ export interface MicOptions {
   /** The microphone went away: headset off, a call came in, the permission was withdrawn. */
   onLost?: () => void;
   workletUrl?: string;
+  /**
+   * The browser's own echo cancelling, noise suppression and volume levelling
+   * (on unless false). The test page turns them off to see what they change.
+   */
+  filters?: boolean;
 }
 
 /**
@@ -64,11 +69,12 @@ export class Microphone {
     const context = new AudioContext();
     let stream: MediaStream | null = null;
     try {
+      const filters = options.filters !== false;
       const audio: MediaTrackConstraints = {
         channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
+        echoCancellation: filters,
+        noiseSuppression: filters,
+        autoGainControl: filters,
       };
       if (options.deviceId) {
         try {
@@ -104,6 +110,13 @@ export class Microphone {
   /** The microphone really in use («AirPods de Laura», «Micrófono del iPhone»). */
   get label(): string {
     return this.stream.getAudioTracks()[0]?.label ?? "";
+  }
+
+  /** Which of the browser's filters are really on (some browsers ignore the request). */
+  get filters(): string {
+    const s = this.stream.getAudioTracks()[0]?.getSettings?.() ?? {};
+    const on = (v: unknown) => (v === true ? "sí" : v === false ? "no" : "?");
+    return `eco ${on(s.echoCancellation)}, ruido ${on(s.noiseSuppression)}, volumen ${on(s.autoGainControl)}`;
   }
 
   close(): void {

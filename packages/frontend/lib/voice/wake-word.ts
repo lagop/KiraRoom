@@ -336,7 +336,23 @@ export function buildWakeProfile(recordings: Float32Array[], sensitivity = 0.5, 
 export interface WakeHit {
   /** 0 = identical, 1 = just inside the threshold. */
   closeness: number;
+  /** How far it was (the test page shows it). */
+  distance: number;
+  /** Heard on the second try: twice close, a moment apart. */
+  repeated: boolean;
 }
+
+/**
+ * Close enough that, said again within a few seconds, it counts. Synthetic
+ * set: with noise 8 dB below, the phrase said twice is heard 12/18 (8/18
+ * once); half a phrase said twice in quiet gets in 1/90 (13/90 at 1,07).
+ */
+const NEAR = 1.04;
+/** The second try: after the first one ended (0,5 s) and within 4 s. */
+const REPEAT_AFTER = 50;
+const REPEAT_WITHIN = 400;
+/** The checks of the last 6 seconds, for the closest one. */
+const RECENT_CHECKS = 75;
 
 export class WakeWordDetector {
   private readonly samples: Float32Array[][];
@@ -348,6 +364,9 @@ export class WakeWordDetector {
   private quiet = 0;
   /** The closest the last comparisons came, for the test page. */
   lastDistance = Infinity;
+  private frames = 0;
+  private nearAt = -Infinity;
+  private recent: number[] = [];
 
   constructor(profile: WakeProfile) {
     this.samples = profile.samples.map(restore);
@@ -360,6 +379,14 @@ export class WakeWordDetector {
     this.sinceCheck = 0;
     this.quiet = 0;
     this.lastDistance = Infinity;
+    this.frames = 0;
+    this.nearAt = -Infinity;
+    this.recent = [];
+  }
+
+  /** The closest it came in the last 6 seconds: how near a miss was. */
+  get recentBest(): number {
+    return this.recent.length ? Math.min(...this.recent) : Infinity;
   }
 
   push(chunk: Float32Array): WakeHit | null {
@@ -370,6 +397,7 @@ export class WakeWordDetector {
     let hit: WakeHit | null = null;
     for (; at + FRAME <= all.length; at += HOP) {
       this.history.push(mfcc(all.subarray(at, at + FRAME)));
+      this.frames++;
       if (this.history.length > HISTORY_FRAMES) this.history.shift();
       if (this.quiet > 0) {
         this.quiet--;
@@ -394,8 +422,20 @@ export class WakeWordDetector {
       }
     }
     this.lastDistance = best;
-    if (best > this.threshold) return null;
+    this.recent.push(best);
+    if (this.recent.length > RECENT_CHECKS) this.recent.shift();
+    if (best <= this.threshold) return this.hit(best, false);
+    if (best > this.threshold * NEAR) return null;
+    // Not heard, the person says it again: two near misses a moment apart.
+    const since = this.frames - this.nearAt;
+    if (since > REPEAT_AFTER && since < REPEAT_WITHIN) return this.hit(best, true);
+    this.nearAt = this.frames;
+    return null;
+  }
+
+  private hit(distance: number, repeated: boolean): WakeHit {
     this.quiet = 100;
-    return { closeness: best / this.threshold };
+    this.nearAt = -Infinity;
+    return { closeness: Math.min(1, distance / this.threshold), distance, repeated };
   }
 }
