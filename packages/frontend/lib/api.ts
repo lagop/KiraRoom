@@ -1,6 +1,13 @@
 ﻿// Next.js API Client for Kira Room
 
-import type { PageContext, TaxRegime } from "@kira/shared";
+import type {
+  PageContext,
+  TaxRegime,
+  VoiceDecisionResult,
+  VoiceKeyPublic,
+  VoiceOrderResult,
+  VoiceStatus,
+} from "@kira/shared";
 import { isStandaloneApp } from "./installed-app";
 import type { PublicSalonPage } from "./salon-seo";
 import type { WorkingHoursEntry } from "./weekly-schedule";
@@ -2727,7 +2734,8 @@ class ApiClient implements ApiClientInterface {
     const token = getToken();
 
     const headers: HeadersInit = {
-      "Content-Type": "application/json",
+      // A form with a file sets its own, with the boundary in it.
+      ...(typeof FormData !== "undefined" && options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     };
@@ -6928,6 +6936,53 @@ class ApiClient implements ApiClientInterface {
       body: JSON.stringify(body),
     });
   }
+
+  // ---- «Copiloto por voz» ----
+
+  async getVoiceStatus(): Promise<VoiceStatus> {
+    return this.request('/voice/status');
+  }
+
+  /** One spoken order: its words come back, to be sent with sendAssistantMessage. */
+  async sendVoiceOrder(wav: ArrayBuffer, opts: { source: 'tap' | 'wake'; phrase: boolean }): Promise<VoiceOrderResult> {
+    const form = audioForm(wav);
+    form.append('source', opts.source);
+    form.append('phrase', String(opts.phrase));
+    return this.request('/voice/orders', { method: 'POST', body: form });
+  }
+
+  /** The spoken answer to a card. */
+  async sendVoiceDecision(approvalId: string, wav: ArrayBuffer): Promise<VoiceDecisionResult> {
+    return this.request(`/voice/approvals/${approvalId}/decision`, { method: 'POST', body: audioForm(wav) });
+  }
+
+  async buyVoicePack(): Promise<{ url: string }> {
+    return this.request('/voice/pack-checkout', { method: 'POST' });
+  }
+
+  async listVoiceKeys(): Promise<{ keys: VoiceKeyPublic[] }> {
+    return this.request('/voice/keys');
+  }
+
+  /** `key` is told here and never again. */
+  async createVoiceKey(name: string): Promise<VoiceKeyPublic & { key: string }> {
+    return this.request('/voice/keys', { method: 'POST', body: JSON.stringify({ name }) });
+  }
+
+  async revokeVoiceKey(id: string): Promise<void> {
+    return this.request(`/voice/keys/${id}`, { method: 'DELETE' });
+  }
+}
+
+function audioForm(wav: ArrayBuffer): FormData {
+  const form = new FormData();
+  form.append('audio', new Blob([wav], { type: 'audio/wav' }), 'orden.wav');
+  return form;
+}
+
+/** The address a Siri shortcut sends what was said to. */
+export function voiceSiriUrl(): string {
+  return `${API_BASE_URL}/voice/siri`;
 }
 const apiClient = new ApiClient();
 export default apiClient;
@@ -7121,6 +7176,8 @@ export interface AssistantSendResponse {
     toolName: string;
     preview: string | null;
     expiresAt: string;
+    /** Asked for by voice: whether «sí, confirma» is enough (else, the button). */
+    byVoice?: boolean;
   }>;
   toolsExecuted: Array<{
     name: string;
@@ -7140,6 +7197,8 @@ export interface SendAssistantMessageDto {
   conversationId?: string;
   /** The screen the question is asked from (the «?» panel): a hint for the Copilot, never access. */
   pageContext?: PageContext;
+  /** Said aloud: the order of POST /voice/orders. */
+  voiceOrderId?: string;
 }
 
 export interface CreateAssistantConversationDto {

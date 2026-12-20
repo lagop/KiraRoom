@@ -5133,7 +5133,9 @@
       "doneNoShow": "Marcada como no presentada",
       "pendingCoupon": "Pendiente: crear cupón",
       "doneCoupon": "Cupón creado",
-      "pendingOther": "Acción pendiente"
+      "pendingOther": "Acción pendiente",
+      "pendingAnnotate": "Pendiente: apuntar en la ficha",
+      "doneAnnotate": "Apuntado en la ficha"
     },
     "briefing": {
       "loading": "Preparando tu briefing…",
@@ -6423,7 +6425,8 @@
       "api_access": "API",
       "white_label": "White-label",
       "custom_branding": "Branding",
-      "web_domain": "Web con dominio propio"
+      "web_domain": "Web con dominio propio",
+      "copilot_voice": "Copiloto por voz"
     }
   },
   "bookingAlerts": {
@@ -7086,5 +7089,120 @@
     "how3": "El otro salón gana también una cuota del plan que elija.",
     "how4": "Puedes ganar hasta {max} meses al año, mientras tengas un plan activo.",
     "how5": "No vale para otro salón tuyo, y el saldo no se cambia por dinero."
+  },
+  "voice": {
+    "button": {
+      "talk": "Hablar con Kira",
+      "finish": "Terminar y enviar",
+      "cancel": "Cancelar",
+      "settings": "Ajustes de voz",
+      "handsFreeOn": "Escuchar «Oye Kira»",
+      "handsFreeOff": "Dejar de escuchar «Oye Kira»"
+    },
+    "phase": {
+      "opening": "Abriendo el micrófono…",
+      "armed": "Di «Oye Kira» y lo que necesitas",
+      "listening": "Te escucho…",
+      "thinking": "Un momento…",
+      "speaking": "Kira está hablando",
+      "confirming": "Di «sí, confirma» o «no»"
+    },
+    "notice": {
+      "not_heard": "No te he oído. Prueba otra vez.",
+      "not_confirmed": "Sin confirmar. Puedes aprobarlo en la pantalla.",
+      "mic_lost": "El micrófono se ha desconectado."
+    },
+    "mic": {
+      "denied": "El navegador no tiene permiso para usar el micrófono. Actívalo en los ajustes del navegador para esta página.",
+      "missing": "No se encuentra ningún micrófono.",
+      "busy": "Otra aplicación está usando el micrófono.",
+      "unsupported": "Este navegador no puede usar el micrófono. Prueba con Chrome, Edge o Safari actualizados.",
+      "insecure": "El micrófono solo funciona en una página segura (https).",
+      "failed": "No se ha podido abrir el micrófono."
+    },
+    "say": {
+      "confirm": "¿Lo confirmo? Di: sí, confirma.",
+      "again": "No te he entendido. Di: sí, confirma. O di: no.",
+      "screen": "Apruébalo en la pantalla."
+    },
+    "access": {
+      "off": "El Copiloto por voz todavía no está disponible.",
+      "not_in_plan": "El Copiloto por voz necesita el plan Pro o Empresa.",
+      "no_addon": "El Copiloto por voz es un complemento y este salón no lo tiene activo. Lo que sí puedes usar es la lectura de las respuestas en voz alta."
+    },
+    "settings": {
+      "title": "Copiloto por voz",
+      "intro": "Habla con el Copiloto mientras trabajas: pregunta por la agenda, mueve una cita o apunta una fórmula.",
+      "loadFailed": "No se ha podido cargar. Recarga la página."
+    },
+    "usage": {
+      "title": "Órdenes de voz",
+      "month": "{used} de {monthly} este mes, entre todo el salón. Vuelven a empezar el {day}.",
+      "pack": "Además, {left} órdenes de bono. No caducan.",
+      "spent": "El salón ha usado todas las órdenes de voz de este mes. El Copiloto escrito sigue igual.",
+      "low": "Quedan {left} órdenes de voz este mes.",
+      "see": "Ver",
+      "buy": "Comprar {orders} órdenes más por {price}",
+      "bought": "Pago recibido. Las órdenes del bono aparecen aquí en un momento; si no las ves, recarga la página.",
+      "buyFailed": "No se ha podido abrir el pago"
+    },
+    "device": {
+      "title": "En este dispositivo",
+      "body": "Se guarda solo en este navegador. En otro móvil u ordenador se elige aparte.",
+      "notSaved": "El navegador no ha dejado guardar el cambio.",
+      "readAloud": "Leer las respuestas en voz alta",
+      "read_voice": "Solo cuando hablo",
+      "read_always": "Siempre, también cuando escribo",
+      "read_never": "Nunca",
+      "hearSample": "Escuchar cómo suena",
+      "sampleSentence": "Tu próxima cita es a las cinco y media.",
+      "cannotSpeak": "Este navegador no puede leer en voz alta.",
+      "microphone": "Micrófono",
+      "defaultMicrophone": "El que elija el dispositivo"
+    },
+    "wake": {
+      "title": "Manos libres: «Oye Kira»",
+      "body": "Enséñale a reconocer tu voz diciendo «Oye Kira» cuatro veces. Después, enciéndelo en el Copiloto cuando lo necesites. Funciona con el Copiloto abierto y la pantalla encendida.",
+      "privacy": "Mientras espera «Oye Kira», el sonido no sale de este dispositivo. Cuando lo oye, se envía lo que dices para convertirlo en texto, y el audio no se guarda.",
+      "teach": "Enseñar «Oye Kira»",
+      "teachAgain": "Enseñarlo otra vez",
+      "forget": "Olvidar mi voz",
+      "forgotten": "Tu voz se ha borrado de este dispositivo.",
+      "say": "Di «Oye Kira», como lo dirías trabajando.",
+      "again": "Bien. Otra vez.",
+      "progress": "{done} de {total}",
+      "too_short": "Ha sido muy corto. Di «Oye Kira» entero.",
+      "too_long": "Ha sido muy largo. Di solo «Oye Kira».",
+      "different": "Ha sonado distinto de las otras veces. Repítelo igual.",
+      "nothing": "No se ha oído nada. Comprueba el micrófono y vuelve a empezar.",
+      "learnt": "Aprendido.",
+      "howToUse": "Abre el Copiloto y toca Escuchar «Oye Kira»."
+    },
+    "siri": {
+      "title": "Atajo de Siri",
+      "body": "En un iPhone puedes decir «Oye Siri, Kira» sin abrir KiraRoom. El atajo lleva una clave tuya: habla por ti, así que no lo compartas.",
+      "name": "Nombre del dispositivo",
+      "namePlaceholder": "Mi iPhone",
+      "create": "Crear clave",
+      "once": "Copia la clave ahora: no se vuelve a mostrar.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se ha podido copiar",
+      "endsIn": "Termina en {hint}",
+      "lastUsed": "Usada por última vez el {date}",
+      "neverUsed": "Sin usar",
+      "revoke": "Revocar",
+      "revokeTitle": "¿Revocar «{name}»?",
+      "revokeBody": "El atajo que la usa dejará de funcionar.",
+      "failed": "No se ha podido hacer",
+      "step1": "En el iPhone, abre la app Atajos, crea un atajo nuevo y llámalo Kira.",
+      "step2": "Añade la acción «Dictar texto».",
+      "step3": "Añade «Obtener contenido de URL» con esta dirección:",
+      "step4": "En esa acción elige el método POST. Añade una cabecera llamada Authorization con el valor de abajo y, en el cuerpo JSON, un campo de texto llamado text con el texto dictado.",
+      "step5": "Añade «Obtener valor del diccionario» con la clave reply.",
+      "step6": "Añade «Leer texto» con ese valor.",
+      "step7": "Di «Oye Siri, Kira» y, cuando te escuche, tu orden. Para aprobar algo, vuelve a abrirlo y di «sí, confirma».",
+      "limits": "Por seguridad, lo que mueve dinero y los mensajes a clientas no se pueden aprobar con Siri. La clave deja de valer si cambias la contraseña o cierras todas tus sesiones."
+    }
   }
 }

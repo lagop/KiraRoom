@@ -5133,7 +5133,9 @@
       "doneNoShow": "Marked as no-show",
       "pendingCoupon": "Pending: create coupon",
       "doneCoupon": "Coupon created",
-      "pendingOther": "Pending action"
+      "pendingOther": "Pending action",
+      "pendingAnnotate": "Pending: add to the client's file",
+      "doneAnnotate": "Added to the client's file"
     },
     "briefing": {
       "loading": "Preparing your briefing…",
@@ -6423,7 +6425,8 @@
       "api_access": "API",
       "white_label": "White-label",
       "custom_branding": "Branding",
-      "web_domain": "Website with your own domain"
+      "web_domain": "Website with your own domain",
+      "copilot_voice": "Voice Copilot"
     }
   },
   "bookingAlerts": {
@@ -7086,5 +7089,120 @@
     "how3": "The other salon also earns a month of the plan it chooses.",
     "how4": "You can earn up to {max} months a year while you have an active plan.",
     "how5": "It does not apply to another salon of yours, and the credit cannot be exchanged for money."
+  },
+  "voice": {
+    "button": {
+      "talk": "Talk to Kira",
+      "finish": "Finish and send",
+      "cancel": "Cancel",
+      "settings": "Voice settings",
+      "handsFreeOn": "Listen for «Oye Kira»",
+      "handsFreeOff": "Stop listening for «Oye Kira»"
+    },
+    "phase": {
+      "opening": "Opening the microphone…",
+      "armed": "Say «Oye Kira» and what you need",
+      "listening": "Listening…",
+      "thinking": "One moment…",
+      "speaking": "Kira is talking",
+      "confirming": "Say «sí, confirma» or «no»"
+    },
+    "notice": {
+      "not_heard": "I didn't hear you. Try again.",
+      "not_confirmed": "Not confirmed. You can approve it on the screen.",
+      "mic_lost": "The microphone was disconnected."
+    },
+    "mic": {
+      "denied": "The browser has no permission to use the microphone. Turn it on for this page in the browser's settings.",
+      "missing": "No microphone was found.",
+      "busy": "Another app is using the microphone.",
+      "unsupported": "This browser cannot use the microphone. Try an up-to-date Chrome, Edge or Safari.",
+      "insecure": "The microphone only works on a secure page (https).",
+      "failed": "The microphone could not be opened."
+    },
+    "say": {
+      "confirm": "¿Lo confirmo? Di: sí, confirma.",
+      "again": "No te he entendido. Di: sí, confirma. O di: no.",
+      "screen": "Apruébalo en la pantalla."
+    },
+    "access": {
+      "off": "The voice Copilot is not available yet.",
+      "not_in_plan": "The voice Copilot needs the Pro or Empresa plan.",
+      "no_addon": "The voice Copilot is an add-on and this salon does not have it. You can still have the replies read aloud."
+    },
+    "settings": {
+      "title": "Voice Copilot",
+      "intro": "Talk to the Copilot while you work: ask about the diary, move an appointment or note down a formula.",
+      "loadFailed": "It could not be loaded. Reload the page."
+    },
+    "usage": {
+      "title": "Voice orders",
+      "month": "{used} of {monthly} this month, for the whole salon. They start again on {day}.",
+      "pack": "Plus {left} bought orders. They do not expire.",
+      "spent": "The salon has used all of this month's voice orders. The written Copilot works as usual.",
+      "low": "{left} voice orders left this month.",
+      "see": "See",
+      "buy": "Buy {orders} more orders for {price}",
+      "bought": "Payment received. The bought orders show up here in a moment; if you don't see them, reload the page.",
+      "buyFailed": "The payment page could not be opened"
+    },
+    "device": {
+      "title": "On this device",
+      "body": "Saved in this browser only. Another phone or computer is set up on its own.",
+      "notSaved": "The browser did not let the change be saved.",
+      "readAloud": "Read the replies aloud",
+      "read_voice": "Only when I talk",
+      "read_always": "Always, also when I type",
+      "read_never": "Never",
+      "hearSample": "Hear how it sounds",
+      "sampleSentence": "Tu próxima cita es a las cinco y media.",
+      "cannotSpeak": "This browser cannot read aloud.",
+      "microphone": "Microphone",
+      "defaultMicrophone": "The one the device chooses"
+    },
+    "wake": {
+      "title": "Hands-free: «Oye Kira»",
+      "body": "Teach it your voice by saying «Oye Kira» four times. Then turn it on in the Copilot when you need it. It works with the Copilot open and the screen on.",
+      "privacy": "While it waits for «Oye Kira», the sound does not leave this device. Once it hears it, what you say is sent to be turned into text, and the audio is not kept.",
+      "teach": "Teach «Oye Kira»",
+      "teachAgain": "Teach it again",
+      "forget": "Forget my voice",
+      "forgotten": "Your voice was deleted from this device.",
+      "say": "Say «Oye Kira», the way you would while working.",
+      "again": "Good. Once more.",
+      "progress": "{done} of {total}",
+      "too_short": "That was too short. Say the whole «Oye Kira».",
+      "too_long": "That was too long. Say only «Oye Kira».",
+      "different": "That sounded different from the others. Say it the same way.",
+      "nothing": "Nothing was heard. Check the microphone and start again.",
+      "learnt": "Learnt.",
+      "howToUse": "Open the Copilot and tap Listen for «Oye Kira»."
+    },
+    "siri": {
+      "title": "Siri shortcut",
+      "body": "On an iPhone you can say «Oye Siri, Kira» without opening KiraRoom. The shortcut carries a key of yours: it speaks for you, so do not share it.",
+      "name": "Device name",
+      "namePlaceholder": "My iPhone",
+      "create": "Create key",
+      "once": "Copy the key now: it is not shown again.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "It could not be copied",
+      "endsIn": "Ends in {hint}",
+      "lastUsed": "Last used on {date}",
+      "neverUsed": "Not used yet",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke «{name}»?",
+      "revokeBody": "The shortcut that uses it will stop working.",
+      "failed": "It could not be done",
+      "step1": "On the iPhone, open the Shortcuts app, create a new shortcut and call it Kira.",
+      "step2": "Add the action «Dictate Text».",
+      "step3": "Add «Get Contents of URL» with this address:",
+      "step4": "In that action choose the POST method. Add a header called Authorization with the value below and, in the JSON body, a text field called text with the dictated text.",
+      "step5": "Add «Get Dictionary Value» with the key reply.",
+      "step6": "Add «Speak Text» with that value.",
+      "step7": "Say «Oye Siri, Kira» and, when it listens, your order. To approve something, open it again and say «sí, confirma».",
+      "limits": "For safety, anything that moves money and messages to clients cannot be approved with Siri. The key stops working if you change your password or sign out everywhere."
+    }
   }
 }

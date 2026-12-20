@@ -13,6 +13,8 @@ import { DEFAULT_LOCALE } from "@/lib/date-format";
 import { X, Send, Loader2, Sparkles, AlertCircle, MessageSquarePlus, Lock } from "lucide-react";
 import type { AssistantConversation } from "@/lib/api";
 import { useCopilotConversation } from "./use-copilot-conversation";
+import { useVoiceCopilot } from "./use-voice-copilot";
+import { VoiceBar, VoiceButton } from "./voice-bar";
 import { BriefingCard } from "./briefing-card";
 import { ApprovalChip } from "./approval-chip";
 import { UpgradePrompt } from "./upgrade-prompt";
@@ -59,6 +61,11 @@ export function CopilotPanel({
   const dateLocale = useSalonDateLocale();
   const { state, send, clear, refresh, openConversation, conversations, tier, costCapReached } =
     useCopilotConversation(pageContext);
+  const voice = useVoiceCopilot(send, refresh);
+  const sendTyped = async (text: string) => {
+    const reply = await send(text);
+    if (reply) voice.readReply(reply.message.content);
+  };
   // Read after mount, as in the dashboard header: the server has no
   // localStorage, and /dashboard/copilot is rendered there first.
   const [user, setUser] = useState<ReturnType<typeof getCurrentUser>>(null);
@@ -239,7 +246,10 @@ export function CopilotPanel({
                     expiresAt: new Date(new Date(m.createdAt).getTime() + 5 * 60 * 1000).toISOString(),
                   }
                 }
-                onResolved={refresh}
+                onResolved={() => {
+                  voice.cardAnswered();
+                  refresh();
+                }}
               />
             );
           }
@@ -266,7 +276,7 @@ export function CopilotPanel({
           if (state.sending || !input.trim()) return;
           const value = input;
           setInput("");
-          send(value);
+          void sendTyped(value);
         }}
         className={
           compact
@@ -274,12 +284,13 @@ export function CopilotPanel({
             : "border-t border-gray-200 p-4 bg-white"
         }
       >
+        <VoiceBar voice={voice} />
         {quickPrompts && (
           <QuickPrompts
             disabled={state.sending || state.loading}
             onPick={(text) => {
               if (state.sending) return;
-              send(text);
+              void sendTyped(text);
             }}
           />
         )}
@@ -302,6 +313,7 @@ export function CopilotPanel({
               compact ? "text-base min-h-[44px]" : "text-sm"
             } focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50`}
           />
+          <VoiceButton voice={voice} compact={compact} disabled={state.sending || state.loading} />
           <button
             type="submit"
             disabled={state.sending || !input.trim()}
