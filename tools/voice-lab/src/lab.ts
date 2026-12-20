@@ -55,7 +55,14 @@ const events: string[] = [];
 const num = (d: number) => (Number.isFinite(d) ? d.toFixed(2).replace(".", ",") : "—");
 let threshold = 0;
 let shownAt = 0;
-const history = new AudioHistory(2);
+const history = new AudioHistory(6);
+/** What was heard around each hit and miss, to download with the takes. */
+const clips: { name: string; audio: Float32Array }[] = [];
+const MAX_CLIPS = 30;
+function keepClip(name: string): void {
+  if (clips.length >= MAX_CLIPS) return;
+  clips.push({ name: `${String(clips.length + 1).padStart(2, "0")}-${name}.wav`, audio: history.last(6) });
+}
 const tests: string[] = [];
 const spoken = { load: "probando", afterTap: "sin probar" };
 
@@ -66,6 +73,7 @@ function paint(): void {
   button("teach").disabled = !on || capture !== null || recordings.length >= WAKE_SAMPLES_NEEDED;
   say("teach", `Grabar «Oye Kira» (${recordings.length} de ${WAKE_SAMPLES_NEEDED})`);
   button("forget").disabled = recordings.length === 0;
+  button("download").disabled = recordings.length === 0 && clips.length === 0;
   button("listen").disabled = !on || !detector;
   say("listen", listening ? "Dejar de escuchar" : "Escuchar");
   button("missed").disabled = !listening;
@@ -119,6 +127,7 @@ function onSamples(samples: Float32Array): void {
   if (hit.repeated) counts.repeated += 1;
   closest = hit.closeness;
   events.push(`oída ${num(hit.distance)}${hit.repeated ? " a la segunda" : ""}`);
+  setTimeout(() => keepClip(`oida-${num(hit.distance)}`), 400);
   // One sound for the whole visit, started by the tap on Escuchar: a desktop
   // browser keeps quiet a sound that no tap started.
   playTone("end");
@@ -208,8 +217,79 @@ $("teach").addEventListener("click", async () => {
   }
   paint();
 });
+$("download").addEventListener("click", () => {
+  const files = [
+    ...recordings.map((audio, i) => ({ name: `vez-${i + 1}.wav`, data: new Uint8Array(encodeWav(audio)) })),
+    ...clips.map((c) => ({ name: c.name, data: new Uint8Array(encodeWav(c.audio)) })),
+    { name: "resumen.txt", data: new TextEncoder().encode($<HTMLTextAreaElement>("summary").value) },
+  ];
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([zip(files)], { type: "application/zip" }));
+  link.download = `oye-kira-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.zip`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+});
+
+/** A .zip without compression: what the download needs and nothing more. */
+function zip(files: { name: string; data: Uint8Array }[]): Uint8Array {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (data: Uint8Array) => {
+    let c = 0xffffffff;
+    for (const byte of data) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const parts: Uint8Array[] = [];
+  const central: Uint8Array[] = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = new TextEncoder().encode(file.name);
+    const crc = crc32(file.data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    head.setUint16(4, 20, true);
+    head.setUint16(6, 0x0800, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, file.data.length, true);
+    head.setUint32(22, file.data.length, true);
+    head.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(head.buffer), name, file.data);
+    const entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint16(8, 0x0800, true);
+    entry.setUint32(16, crc, true);
+    entry.setUint32(20, file.data.length, true);
+    entry.setUint32(24, file.data.length, true);
+    entry.setUint16(28, name.length, true);
+    entry.setUint32(42, offset, true);
+    central.push(new Uint8Array(entry.buffer), name);
+    offset += 30 + name.length + file.data.length;
+  }
+  const size = central.reduce((n, p) => n + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, size, true);
+  end.setUint32(16, offset, true);
+  const all = [...parts, ...central, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of all) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
 $("forget").addEventListener("click", () => {
   recordings = [];
+  clips.length = 0;
   detector = null;
   taught = "";
   listening = false;
@@ -226,6 +306,7 @@ $("listen").addEventListener("click", () => {
 $("missed").addEventListener("click", () => {
   counts.missed += 1;
   events.push(`no oída, lo más cerca ${num(detector?.recentBest ?? Infinity)}`);
+  keepClip(`no-oida-${num(detector?.recentBest ?? Infinity)}`);
   paint();
 });
 $("false").addEventListener("click", () => {

@@ -88,6 +88,9 @@ function wakeWord() {
   // The tap on the button, heard 0.6 s before the phrase.
   const tapped = joinSamples([quiet(0.1), said(0.03, OTHER), quiet(0.6), said(0.8, PHRASE), quiet(0.6)]);
   check("the tap before is left out", Math.round(trimSilence(tapped).length / 1600), Math.round(trimSilence(take(0.8)).length / 1600));
+  // «Oye… Kira», with a pause in the middle: both words stay.
+  const paused = joinSamples([quiet(0.3), said(0.35, PHRASE), quiet(0.5), said(0.35, OTHER), quiet(0.6)]);
+  check("a pause inside the phrase keeps both words", Math.round(trimSilence(paused).length / 1600), 12);
   check("four takes that agree", outlierTake(takes), null);
   const other = joinSamples([quiet(0.3), said(0.8, OTHER), quiet(0.6)]);
   check("the one that was something else", outlierTake([takes[0], takes[1], other, takes[3]]), 2);

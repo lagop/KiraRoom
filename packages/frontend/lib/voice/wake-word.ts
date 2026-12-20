@@ -198,14 +198,18 @@ export function warpedDistance(a: Float32Array[], b: Float32Array[]): number {
   return Math.max(sum[0] / Math.max(1, count[0]), sum[1] / Math.max(1, count[1]));
 }
 
-/** Silences shorter than this are inside the phrase («Oye… Kira»). */
-const JOIN_FRAMES = 30;
+/** A sound shorter than this on its own is a click (the tap on the button), not a word. */
+const CLICK_FRAMES = 8;
+/**
+ * Silences shorter than this are inside the phrase. People pause in «Oye…
+ * Kira»: at 0,3 s some takes kept only «Kira» and the four looked like four
+ * different people (the first real test: 3,0 - 3,7 apart).
+ */
+const JOIN_FRAMES = 70;
 
 /**
- * The part of a recording with the voice in it. When there are several
- * stretches of sound, it keeps the loudest: on a phone, the tap on the button
- * is heard just before the phrase, and keeping it made every take look
- * different from the others.
+ * The part of a recording with the voice in it: clicks left out, the sounds
+ * a short pause apart joined, and of what is left the loudest stretch.
  */
 export function trimSilence(samples: Float32Array): Float32Array {
   const levels: number[] = [];
@@ -215,18 +219,29 @@ export function trimSilence(samples: Float32Array): Float32Array {
   const floor = sorted[Math.floor(sorted.length * 0.1)];
   const peak = sorted[sorted.length - 1];
   const gate = Math.max(floor + 8, peak - 30);
-  const stretches: { first: number; last: number; energy: number }[] = [];
+  type Stretch = { first: number; last: number; energy: number };
+  const sounds: Stretch[] = [];
   levels.forEach((level, i) => {
     if (level <= gate) return;
-    const open = stretches[stretches.length - 1];
+    const open = sounds[sounds.length - 1];
     const energy = 10 ** (level / 10);
-    if (open && i - open.last <= JOIN_FRAMES) {
+    if (open && i - open.last <= 3) {
       open.last = i;
       open.energy += energy;
-    } else stretches.push({ first: i, last: i, energy });
+    } else sounds.push({ first: i, last: i, energy });
   });
-  if (stretches.length === 0) return new Float32Array(0);
-  const { first, last } = stretches.reduce((a, b) => (b.energy > a.energy ? b : a));
+  const words = sounds.filter((x) => x.last - x.first + 1 >= CLICK_FRAMES);
+  const kept = words.length ? words : sounds;
+  if (kept.length === 0) return new Float32Array(0);
+  const groups: Stretch[] = [];
+  for (const sound of kept) {
+    const open = groups[groups.length - 1];
+    if (open && sound.first - open.last <= JOIN_FRAMES) {
+      open.last = sound.last;
+      open.energy += sound.energy;
+    } else groups.push({ ...sound });
+  }
+  const { first, last } = groups.reduce((x, y) => (y.energy > x.energy ? y : x));
   return samples.slice(Math.max(0, first - 2) * HOP, Math.min(samples.length, (last + 3) * HOP));
 }
 
