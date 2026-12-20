@@ -2,6 +2,7 @@ import { AudioHistory, encodeWav, joinSamples, levelDb } from "./audio";
 import { EndpointDetector } from "./endpoint";
 import { Microphone, MicError, listMicrophones } from "./mic";
 import { speak, unlockSpeech } from "./speak";
+import { playTone, unlockTones } from "./tone";
 import { WAKE_SAMPLES_NEEDED, WakeWordDetector, buildWakeProfile, outlierTake, sampleProblem, takeSpread } from "./wake-word";
 import { plainSpeech } from "./voice";
 
@@ -82,17 +83,6 @@ function paint(): void {
   ].join("\n");
 }
 
-function beep(): void {
-  const context = new AudioContext();
-  const tone = context.createOscillator();
-  const volume = context.createGain();
-  volume.gain.value = 0.15;
-  tone.frequency.value = 880;
-  tone.connect(volume).connect(context.destination);
-  tone.start();
-  tone.stop(context.currentTime + 0.12);
-  tone.onended = () => void context.close();
-}
 
 function onSamples(samples: Float32Array): void {
   const db = levelDb(samples);
@@ -115,8 +105,15 @@ function onSamples(samples: Float32Array): void {
   if (!hit) return;
   counts.hits += 1;
   closest = hit.closeness;
-  beep();
+  // One sound for the whole visit, started by the tap on Escuchar: a desktop
+  // browser keeps quiet a sound that no tap started.
+  playTone("end");
   navigator.vibrate?.(80);
+  const heard = $("heard");
+  heard.textContent = `Te ha oído (${new Date().toLocaleTimeString("es-ES")})`;
+  heard.classList.remove("flash");
+  void heard.offsetWidth;
+  heard.classList.add("flash");
   paint();
 }
 
@@ -202,6 +199,8 @@ $("forget").addEventListener("click", () => {
 });
 $("listen").addEventListener("click", () => {
   listening = !listening;
+  unlockTones();
+  if (listening) playTone("start");
   detector?.reset();
   paint();
 });

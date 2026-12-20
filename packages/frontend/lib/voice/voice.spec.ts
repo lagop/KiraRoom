@@ -320,6 +320,7 @@ async function conversation(profile: ReturnType<typeof buildWakeProfile>) {
   await notForKira.session.startHandsFree(profile);
   await notForKira.play(quiet(1));
   await notForKira.play(said(0.8, PHRASE));
+  await notForKira.play(said(0.8, OTHER));
   await notForKira.play(quiet(1.5));
   check("not for Kira: not a word, still waiting", [notForKira.log, notForKira.phases.slice(-1), notForKira.notice()], [["mic on", "order wake true"], ["armed"], null]);
 }

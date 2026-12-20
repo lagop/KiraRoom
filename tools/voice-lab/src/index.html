@@ -9,6 +9,9 @@
 <style>
   :root { color-scheme: light; --ink: #1f1633; --soft: #6b6280; --line: #e3deee; --accent: #6d28d9; --ok: #166534; --bad: #b42318; }
   * { box-sizing: border-box; }
+  #heard { min-height: 1.5em; font-weight: 600; color: var(--ok); }
+  #heard.flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: #dcfce7; } to { background: transparent; } }
   body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: #f7f5fb; }
   main { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; }
   h1 { font-size: 1.5rem; margin: 0 0 4px; }
@@ -53,7 +56,8 @@
 
   <section>
     <h2>2. «Oye Kira»</h2>
-    <p class="soft">Enséñale tu voz: toca, di «Oye Kira» y espera. Cuatro veces. Después déjala escuchando mientras trabajas.</p>
+    <p class="soft">Enséñale tu voz: toca, di «Oye Kira» y espera. Cuatro veces.</p>
+    <p class="soft">Después toca Escuchar y deja la página abierta mientras trabajas. Di «Oye Kira» de vez en cuando: si te oye, pita y aparece «Te ha oído». Si la dices y no te oye, o salta sin que nadie la diga, apúntalo con los botones.</p>
     <div class="row">
       <button id="teach" disabled>Grabar «Oye Kira» (0 de 4)</button>
       <button id="forget" class="plain" disabled>Empezar de nuevo</button>
@@ -64,6 +68,7 @@
       <button id="missed" class="plain" disabled>La he dicho y no me ha oído</button>
       <button id="false" class="plain" disabled>Ha saltado sola</button>
     </div>
+    <p id="heard" role="status" aria-live="polite"></p>
     <dl>
       <dt>Tiempo escuchando</dt><dd id="w-time">0 min</dd>
       <dt>Veces que ha saltado</dt><dd id="w-hits">0</dd>

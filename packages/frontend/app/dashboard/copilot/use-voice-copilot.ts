@@ -17,7 +17,7 @@ import {
 } from "@/lib/voice/preferences";
 import { VoiceSession, type VoiceNotice, type VoicePhase } from "@/lib/voice/session";
 import { speak, speechSupported, stopSpeaking, unlockSpeech } from "@/lib/voice/speak";
-import { playTone } from "@/lib/voice/tone";
+import { playTone, unlockTones } from "@/lib/voice/tone";
 
 type Send = (content: string, opts?: { voiceOrderId?: string }) => Promise<AssistantSendResponse | null>;
 
@@ -139,6 +139,7 @@ export function useVoiceCopilot(send: Send, refresh: () => void): VoiceCopilot {
 
   const tap = useCallback(() => {
     unlockSpeech();
+    unlockTones();
     void session.current?.tap();
   }, []);
   const cancel = useCallback(() => session.current?.cancel(), []);
@@ -152,6 +153,7 @@ export function useVoiceCopilot(send: Send, refresh: () => void): VoiceCopilot {
     const current = live.current.preferences;
     if (!current.wake) return;
     unlockSpeech();
+    unlockTones();
     const on = !current.handsFree || view.phase === "off";
     saveVoicePreferences(userId.current, { ...current, handsFree: on });
     setPreferences({ ...current, handsFree: on });

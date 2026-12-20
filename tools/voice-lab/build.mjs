@@ -15,6 +15,7 @@ const modules = {
   "wake-word": "packages/frontend/lib/voice/wake-word.ts",
   mic: "packages/frontend/lib/voice/mic.ts",
   speak: "packages/frontend/lib/voice/speak.ts",
+  tone: "packages/frontend/lib/voice/tone.ts",
   voice: "packages/shared/src/types/voice.ts",
   lab: "tools/voice-lab/src/lab.ts",
 };

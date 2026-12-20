@@ -7,6 +7,21 @@ const TONES = {
 
 let context: AudioContext | null = null;
 
+/**
+ * To call from a tap. A desktop browser keeps quiet a sound that no tap
+ * started, so the tone heard later, when «Oye Kira» is heard, needs the
+ * sound to have been started by the tap that turned listening on.
+ */
+export function unlockTones(): void {
+  if (typeof AudioContext === "undefined") return;
+  try {
+    context = context ?? new AudioContext();
+    if (context.state === "suspended") void context.resume();
+  } catch {
+    // Nothing to unlock.
+  }
+}
+
 export function playTone(kind: keyof typeof TONES): void {
   if (typeof AudioContext === "undefined") return;
   try {

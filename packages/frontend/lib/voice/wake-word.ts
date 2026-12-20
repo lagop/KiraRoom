@@ -142,27 +142,60 @@ function frameDistance(a: Float32Array, b: Float32Array): number {
   return Math.sqrt(sum);
 }
 
-/** Average distance along the best alignment of two recordings. */
+/**
+ * How far apart two recordings are, along their best alignment (time
+ * stretched as needed). The first one is cut in two halves, «Oye» and «Kira»,
+ * and the answer is the worse of the two: an average over the whole phrase
+ * let «Oye» followed by any word, or any word followed by «Kira», come close.
+ */
 export function warpedDistance(a: Float32Array[], b: Float32Array[]): number {
   const n = a.length;
   const m = b.length;
   if (n === 0 || m === 0) return Infinity;
   const band = Math.max(Math.abs(n - m), Math.ceil(Math.max(n, m) * 0.25)) + 1;
-  let prev = new Float64Array(m + 1).fill(Infinity);
-  prev[0] = 0;
+  const width = m + 1;
+  const total = new Float64Array((n + 1) * width).fill(Infinity);
+  const cell = new Float64Array((n + 1) * width);
+  /** 0: from both, 1: from the row above, 2: from the left. */
+  const step = new Uint8Array((n + 1) * width);
+  total[0] = 0;
   for (let i = 1; i <= n; i++) {
-    const row = new Float64Array(m + 1).fill(Infinity);
     const centre = (i * m) / n;
     const from = Math.max(1, Math.floor(centre - band));
     const to = Math.min(m, Math.ceil(centre + band));
     for (let j = from; j <= to; j++) {
+      const at = i * width + j;
       const d = frameDistance(a[i - 1], b[j - 1]);
       // A diagonal step moves in both recordings, so it counts double.
-      row[j] = Math.min(prev[j - 1] + 2 * d, prev[j] + d, row[j - 1] + d);
+      const both = total[at - width - 1] + 2 * d;
+      const up = total[at - width] + d;
+      const left = total[at - 1] + d;
+      cell[at] = d;
+      if (both <= up && both <= left) {
+        total[at] = both;
+        step[at] = 0;
+      } else if (up <= left) {
+        total[at] = up;
+        step[at] = 1;
+      } else {
+        total[at] = left;
+        step[at] = 2;
+      }
     }
-    prev = row;
   }
-  return prev[m] / (n + m);
+  if (!Number.isFinite(total[n * width + m])) return Infinity;
+  const sum = [0, 0];
+  const count = [0, 0];
+  for (let i = n, j = m; i > 0 && j > 0; ) {
+    const at = i * width + j;
+    const half = i - 1 < n / 2 ? 0 : 1;
+    sum[half] += cell[at];
+    count[half] += 1;
+    const s = step[at];
+    if (s !== 2) i--;
+    if (s !== 1) j--;
+  }
+  return Math.max(sum[0] / Math.max(1, count[0]), sum[1] / Math.max(1, count[1]));
 }
 
 /** Silences shorter than this are inside the phrase («Oye… Kira»). */
@@ -258,23 +291,25 @@ export function outlierTake(recordings: Float32Array[]): number | null {
 }
 
 /**
- * Measured on 2026-12-20 with three synthetic Spanish voices, saying the
- * phrase alone and followed by an order, against nine other sentences:
+ * Measured on 2026-12-20 with three synthetic Spanish voices (worse half of
+ * the phrase, see warpedDistance):
  *
- *                          the phrase     anything else
- *   quiet room             0,7 - 1,5      1,9 or more
- *   noise 15 dB below      1,4 - 2,4      2,4 or more
- *   noise 8 dB below       1,9 - 2,7      2,5 or more
+ *   the phrase again, same voice            0,4 - 1,4
+ *   the same phrase, another voice          2,4 or more
+ *   another sentence                        3,1 or more
+ *   «Oye» or «Kira» alone                   2,9 or more
+ *   «Oye» + another word, «Hola, Kira»      2,4 or more («Oye, tira»: 1,9)
  *
- * A synthetic voice says it almost the same each time (0,4 - 1,2 between
- * takes); the same phrase in another voice is 2,3 - 3,7 away. A person is in
- * between, so the threshold grows with how far apart their own takes are.
- * A real salon still has to be measured (tools/voice-lab).
+ * With the threshold at 2,3 - 2,35 none of the 195 half phrases and other
+ * sentences set it off, quiet or with noise, while the phrase is heard 63/63
+ * in quiet, 61/63 with noise 15 dB below and 26/63 with noise 8 dB below (a
+ * headset there). Before, a threshold of 3 let all of them in. A real salon
+ * still has to be measured (tools/voice-lab).
  */
-const STRICT_THRESHOLD = 1.9;
-const LOOSE_THRESHOLD = 2.6;
-/** The most room a person who varies a lot gets. */
-const WIDEST_THRESHOLD = 3.1;
+const STRICT_THRESHOLD = 2.3;
+const LOOSE_THRESHOLD = 2.35;
+/** The most room a person who varies a lot gets: half the phrase stays out. */
+const WIDEST_THRESHOLD = 2.35;
 /** A take this far from the others, while they agree, was not the phrase. */
 const DIFFERENT = 2.0;
 
