@@ -187,6 +187,12 @@ model Tenant {
   /// Bought marketing emails ("bono de emails") not used yet.
   emailCreditWallet   EmailCreditWallet?
   emailPackPurchases  EmailPackPurchase[]
+  /// «Copiloto por voz»: orders, the month's count, the bonos and the Siri keys.
+  voiceOrders         VoiceOrder[]
+  voiceUsageMonths    VoiceUsageMonth[]
+  voiceCreditWallet   VoiceCreditWallet?
+  voicePackPurchases  VoicePackPurchase[]
+  voiceKeys           VoiceKey[]
 
   addons                        Json                     @default("{}")
   maxLocations                  Int                      @default(1)
@@ -687,6 +693,8 @@ model User {
   assistantConversations   AssistantConversation[]
   actionApprovalsCreated   ActionApproval[]        @relation("ActionApprovalCreator")
   actionApprovalsResolved  ActionApproval[]        @relation("ActionApprovalResolver")
+  voiceOrders              VoiceOrder[]
+  voiceKeys                VoiceKey[]
   copilotFeedbackAuthored  CopilotFeedback[]       @relation("CopilotFeedbackAuthor")
   pushSubscriptions        PushSubscription[]
 
@@ -4043,6 +4051,9 @@ model ActionApproval {
   resolvedAt     DateTime?
   resultSnapshot Json? // tool result if executed
   resolvedById   String? // user who approved/rejected (null if expired)
+  /// Asked for by voice: in a plan without written actions, the voice add-on
+  /// is what lets it be approved.
+  viaVoice       Boolean              @default(false)
 
   tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user       User               @relation("ActionApprovalCreator", fields: [userId], references: [id], onDelete: Cascade)
@@ -4164,6 +4175,106 @@ model CopilotUsageDay {
   @@id([tenantId, day])
   @@index([day])
   @@map("copilot_usage_days")
+}
+
+// ---- «Copiloto por voz» -----------------------------------------------------
+
+/// One order given by voice. Neither the audio nor the words are kept here:
+/// the audio is nowhere, and the text is the Copilot message it became.
+model VoiceOrder {
+  id           String    @id @default(cuid())
+  tenantId     String
+  userId       String
+  /// "tap" | "wake" | "siri"
+  source       String
+  /// The transcription provider; null when the text came already written (Siri).
+  provider     String?
+  audioMs      Int       @default(0)
+  costMicroUsd Int       @default(0)
+  /// "plan" | "pack": what paid for it.
+  paidBy       String
+  createdAt    DateTime  @default(now())
+  /// When the Copilot took it. Once only.
+  usedAt       DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("voice_orders")
+}
+
+/// Voice orders in a calendar month of the salon's timezone: `planUsed`
+/// against the add-on's monthly orders, `packUsed` paid from the bono.
+model VoiceUsageMonth {
+  tenantId  String
+  /// "YYYY-MM" in the salon's timezone.
+  month     String
+  planUsed  Int      @default(0)
+  packUsed  Int      @default(0)
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, month])
+  @@map("voice_usage_months")
+}
+
+/// Voice orders bought in bonos, used once the month's are gone. They do not expire.
+model VoiceCreditWallet {
+  tenantId              String    @id
+  creditsRemaining      Int       @default(0)
+  creditsPurchasedTotal Int       @default(0)
+  creditsUsedTotal      Int       @default(0)
+  lastTopupAt           DateTime?
+  updatedAt             DateTime  @updatedAt
+  tenant                Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("voice_credit_wallet")
+}
+
+/// One bono de voz paid. The Stripe Checkout session id is unique, so a
+/// webhook delivered twice credits it once.
+model VoicePackPurchase {
+  id                      String   @id @default(uuid())
+  createdAt               DateTime @default(now())
+  tenantId                String
+  orders                  Int
+  priceCents              Int
+  /// "stripe" | "manual"
+  source                  String   @default("stripe")
+  stripeCheckoutSessionId String?  @unique
+  tenant                  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@map("voice_pack_purchases")
+}
+
+/// The personal key of someone's Siri shortcut. Only its hash is kept. It
+/// opens one route, /voice/siri, and stops with its owner's password,
+/// account or a tap on «Revocar».
+model VoiceKey {
+  id           String    @id @default(cuid())
+  tenantId     String
+  userId       String
+  /// "iPhone de Laura": for the person to recognise it.
+  name         String
+  keyHash      String    @unique
+  /// Its last characters, shown in the list.
+  hint         String
+  /// User.tokenVersion when it was made: a new password or a logout everywhere ends it.
+  tokenVersion Int
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+  revokedAt    DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tenantId])
+  @@map("voice_keys")
 }
 
 // ---- VERI*FACTU (RD 1007/2023, Orden HAC/1177/2024) -------------------------

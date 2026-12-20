@@ -162,7 +162,8 @@ export const COPILOT_TOOLS = [
       "Return a client's file: name, allergies, whether she has an email / a phone on file (not the contact itself), " +
       "and her recent visits (date, time, services as booked, professional, status; each visit's total in euros for non-staff). " +
       "For owner / admin / manager / reception also her completed visits in the last year and her total spend in euros. " +
-      "It does NOT return notes, products bought, payment methods, contact details or birth date: never claim them. " +
+      "technicalNotes are the colour formulas and notes added from the copilot, newest first; the other notes of the " +
+      "file are NOT returned. It does NOT return products bought, payment methods, contact details or birth date: never claim them. " +
       "Crucial use case: '¿qué le hice a Carmen la última vez?'. " +
       "A `staff` user only reaches clients she has attended, only sees her own visits with them, and never any amount.",
     input_schema: {
@@ -528,6 +529,26 @@ export const COPILOT_TOOLS = [
       required: ['serviceId', 'windowStart', 'windowEnd'],
     },
   },
+
+  {
+    name: 'annotate_client',
+    description:
+      "Add ONE dated technical note to a client's file: the colour formula just used, or another note about the work " +
+      "('apunta la fórmula de Nerea: 6.3 con 7.1, 20 volúmenes, 35 minutos'). It is added under what the file already " +
+      'has and replaces nothing. Get the clientId from find_client or get_current_client. Write the text as the ' +
+      'professional would read it next time (figures and units: "6.3 + 7.1, 20 vol, 35 min") with EVERYTHING that was ' +
+      'said and nothing that was not. Not for allergies or health: those have their own field in the file, so say to ' +
+      'write them there. A `staff` user only reaches clients she has attended. Always goes through human approval.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        clientId: { type: 'string', description: 'The clientId from find_client (never ask the user for it).' },
+        kind: { type: 'string', enum: ['color_formula', 'note'], description: 'color_formula, or note for anything else.' },
+        text: { type: 'string', description: 'The note itself, up to 500 characters, with no date and no client name.' },
+      },
+      required: ['clientId', 'kind', 'text'],
+    },
+  },
 ] as const;
 
 /**
@@ -543,6 +564,7 @@ export const COPILOT_WRITE_TOOLS = [
   'mark_no_show',
   'create_coupon',
   'close_waitlist_slot',
+  'annotate_client',
 ] as const;
 
 /* -------------------------------------------------------------------------- */
@@ -655,6 +677,22 @@ const ANYONE = new Set(['cualquiera', 'cualquier', 'cualquier profesional', 'qui
 const MAX_BOOKING_CANDIDATES = 12;
 const MAX_SLOT_TRIES = 12;
 
+/** What annotate_client writes before the text, and how it is found again. */
+const NOTE_LABEL = { color_formula: 'Fórmula de color', note: 'Nota' } as const;
+type NoteKind = keyof typeof NOTE_LABEL;
+const NOTE_MAX_CHARS = 500;
+const TECHNICAL_NOTE = /^\d{2}\/\d{2}\/\d{4} · (?:Fórmula de color|Nota) \([^)]*\): /;
+const TECHNICAL_NOTES_SHOWN = 10;
+
+/** The copilot's own lines in a client's notes, newest first. What anyone typed by hand is left out. */
+export function technicalNotesOf(notes: string | null | undefined): string[] {
+  return (notes ?? '')
+    .split(/\r?\n/)
+    .filter((line) => TECHNICAL_NOTE.test(line))
+    .reverse()
+    .slice(0, TECHNICAL_NOTES_SHOWN);
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
@@ -720,6 +758,8 @@ export class SalonCopilotToolsService {
         return this.createCoupon(args, ctx);
       case 'close_waitlist_slot':
         return this.closeWaitlistSlot(args, ctx);
+      case 'annotate_client':
+        return this.annotateClient(args, ctx);
       default:
         return { error: `unknown_tool:${name}` };
     }
@@ -752,6 +792,10 @@ export class SalonCopilotToolsService {
       const id = (input as { appointmentId?: unknown } | null)?.appointmentId;
       return typeof id === 'string' ? this.noShowRefusal(id, ctx) : null;
     }
+    if (name === 'annotate_client') {
+      const note = await this.noteToAdd((input ?? {}) as Record<string, unknown>, ctx);
+      return 'error' in note ? note : null;
+    }
     if (name !== 'send_message') return null;
     const checked = await this.sendMessageCheck((input ?? {}) as Record<string, unknown>, ctx);
     return 'error' in checked ? checked : null;
@@ -782,6 +826,11 @@ export class SalonCopilotToolsService {
           return await this.bookingCard(i, ctx);
         case 'cancel_appointment':
           return await this.cancellationCard(i, ctx);
+        case 'annotate_client': {
+          const note = await this.noteToAdd(i, ctx);
+          if ('error' in note) return `No se apuntará nada: ${note.message ?? note.error}`;
+          return `Apuntar en la ficha de ${note.who}: «${NOTE_LABEL[note.kind]}: ${note.text}»`;
+        }
         case 'send_message': {
           const client = await this.previewClient(i.clientId, ctx, true);
           if (!client) return 'Clienta no encontrada en tu salón: no se enviará nada.';
@@ -1054,6 +1103,9 @@ export class SalonCopilotToolsService {
           // The lifetime spend, in euros (as Clientas shows it); only
           // returned below to the roles that see money.
           totalSpent: true,
+          // Read only for the technical notes the copilot itself wrote
+          // (technicalNotes below); the rest of the notes never leaves here.
+          notes: true,
         },
       }),
       this.prisma.appointment.findMany({
@@ -1144,6 +1196,7 @@ export class SalonCopilotToolsService {
       hasEmail: !!client.email?.trim(),
       hasPhone: !!client.phone?.trim(),
       allergies: client.allergies,
+      technicalNotes: technicalNotesOf(client.notes),
       visits: allVisits,
       stats,
     };
@@ -2505,6 +2558,83 @@ private async rescheduleAppointment(
         `${created.professional?.firstName ? ` con ${created.professional.firstName}` : ''}.` +
         (created.status === 'pending' ? ' Queda pendiente de confirmar.' : ''),
     };
+  }
+
+  // ------------------------------------------------------------------
+  //  annotate_client, and what may be confirmed aloud
+  // ------------------------------------------------------------------
+
+  /** The note as it will be written, or why not. */
+  private async noteToAdd(
+    args: Record<string, unknown>,
+    ctx: CopilotToolContext,
+  ): Promise<{ clientId: string; who: string; kind: NoteKind; text: string } | CopilotRefusal> {
+    const clientId = text(args.clientId);
+    if (!clientId) return { error: 'missing_clientId' };
+    const kind: NoteKind = args.kind === 'color_formula' ? 'color_formula' : 'note';
+    // One line: the file is read line by line.
+    const body = text(args.text).replace(/\s+/g, ' ').trim();
+    if (!body) return { error: 'missing_text', message: 'Falta lo que hay que apuntar.' };
+    if (body.length > NOTE_MAX_CHARS) {
+      return { error: 'invalid_input', message: `La nota es demasiado larga: ${NOTE_MAX_CHARS} caracteres como mucho.` };
+    }
+    let reach = {};
+    if (ctx.role === 'staff') {
+      const professionalId = await this.findStaffProfessionalId(ctx);
+      if (!professionalId) return STAFF_NOT_LINKED;
+      reach = clientReachWhere({ professionalId });
+    }
+    const client = await this.prisma.client.findFirst({
+      where: { id: clientId, tenantId: ctx.tenantId, ...reach },
+      select: { firstName: true, lastName: true },
+    });
+    if (!client) {
+      return ctx.role === 'staff'
+        ? { error: 'forbidden', message: 'Solo puedes apuntar en la ficha de clientas que hayas atendido.' }
+        : { error: 'client_not_found', message: 'Esa clienta no está en tu salón.' };
+    }
+    return { clientId, who: `${client.firstName} ${client.lastName}`.trim(), kind, text: body };
+  }
+
+  /** annotate_client, approved: one line at the end of her notes. */
+  private async annotateClient(args: Record<string, unknown>, ctx: CopilotToolContext) {
+    const note = await this.noteToAdd(args, ctx);
+    if ('error' in note) return note;
+    const author = await this.prisma.user.findUnique({ where: { id: ctx.userId }, select: { firstName: true } });
+    const [year, month, day] = (await this.salonDay(ctx)).split('-');
+    const by = (author?.firstName ?? 'equipo').replace(/[()\n]/g, ' ').trim();
+    const line = `${day}/${month}/${year} · ${NOTE_LABEL[note.kind]} (${by}): ${note.text}`;
+    // Added in the database, in one statement: reading the notes and writing
+    // them back would lose what a colleague saved in between. Raw SQL is not
+    // covered by the tenant filter, so it carries the salon itself.
+    const updated = await this.prisma.$executeRaw`
+      UPDATE "clients"
+      SET "notes" = CASE WHEN COALESCE("notes", '') = '' THEN ${line} ELSE "notes" || E'\\n' || ${line} END,
+          "updatedAt" = NOW()
+      WHERE "id" = ${note.clientId} AND "tenantId" = ${ctx.tenantId}`;
+    if (updated !== 1) return { error: 'client_not_found', message: 'Esa clienta no está en tu salón.' };
+    return { success: true, clientId: note.clientId, message: `Apuntado en la ficha de ${note.who}.` };
+  }
+
+  /**
+   * Whether a card may be answered aloud. Never one that moves money or
+   * writes to someone by itself: those take a look and a tap.
+   */
+  async canConfirmByVoice(name: string, input: unknown, ctx: CopilotToolContext): Promise<boolean> {
+    const args = (input ?? {}) as Record<string, unknown>;
+    if (name === 'annotate_client' || name === 'reschedule_appointment' || name === 'mark_no_show') return true;
+    if (name === 'create_appointment') return !args.depositEuros;
+    if (name !== 'cancel_appointment' || !this.appointments) return false;
+    const cancel = await this.cancelArgs(args);
+    if ('error' in cancel) return false;
+    try {
+      const p = await this.appointments.previewCancellation(this.panelUser(ctx), cancel.id, {
+        keepOnlinePayment: cancel.keepOnlinePayment,
+      });
+      return p.onlinePaidCents === 0 && p.refundCents === 0;
+    } catch {
+      return false;
+    }
   }
 
   /** cancel_appointment's input, checked as the cancel route checks its body. */

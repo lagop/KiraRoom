@@ -23,6 +23,7 @@ import { NotificationsModule } from "./notifications/notifications.module";
 import { VirtualReceptionistModule } from "./virtual-receptionist/virtual-receptionist.module";
 import { PlatformModule } from "./platform/platform.module";
 import { AssistantModule } from "./assistant/assistant.module";
+import { VoiceModule } from "./voice/voice.module";
 import { WaitListModule } from "./wait-list/wait-list.module";
 import { UpsellModule } from "./upsell/upsell.module";
 import { MessageBundlesModule } from "./message-bundles/message-bundles.module";
@@ -181,6 +182,8 @@ import { OpsAlertsModule } from "./common/ops-alerts/ops-alerts.module";
     VirtualReceptionistModule,
     PlatformModule,
     AssistantModule,
+    // «Copiloto por voz»: off without VOICE_ENABLED.
+    VoiceModule,
     // P2A-receptionist-advanced -- virtual wait-list and service upsell.
     WaitListModule,
     UpsellModule,
