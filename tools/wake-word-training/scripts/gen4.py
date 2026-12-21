@@ -134,7 +134,7 @@ def real_jobs(args):
     """The user's own clips 01-16: the phrase (oida) and what set it off by itself (sola)."""
     path, kind, copies, seed = args
     import onnxruntime as ort
-    model = ort.InferenceSession("/w/data/oye_kira_v1.onnx", providers=["CPUExecutionProvider"])
+    model = ort.InferenceSession(os.environ.get("PEAK_MODEL", "/w/data/oye_kira_v1.onnx"), providers=["CPUExecutionProvider"])
     nrng = np.random.default_rng(seed)
     x = load(path)
     e = feats.embeddings(np.concatenate([np.zeros(SR, np.float32), x])).astype(np.float32)

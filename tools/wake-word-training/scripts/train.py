@@ -24,14 +24,14 @@ if long_parts:
 varied_parts = sorted(glob.glob("/w/data/neg3/*.npy"))
 if varied_parts:
     parts.append(("varied", np.concatenate([np.load(f) for f in varied_parts])))
-for name, f in (("hard", "hard_neg"), ("noisy", "neg4"), ("near4", "neg4_near")):
+for name, f in (("hard", "hard_neg"), ("noisy", "neg4"), ("near4", "neg4_near"), ("hard3", "hard_neg3")):
     try:
         parts.append((name, np.load(f"/w/data/{f}.npy")))
     except FileNotFoundError:
         pass
 # The phrase: synthetic (round 1), synthetic with real noise and distance (round 2), the user's own takes.
 pos_parts = [("synth", np.load("/w/data/pos.npy"))]
-for name, f in (("noisy", "pos4"), ("real", "pos_real")):
+for name, f in (("noisy", "pos4"), ("real", "pos_real"), ("real3", "pos_real3")):
     try:
         pos_parts.append((name, np.load(f"/w/data/{f}.npy")))
     except FileNotFoundError:
@@ -52,8 +52,8 @@ for name, x in parts:
     neg_tr[name], neg_va[name] = split(x)
 print("pos", {k: len(v) for k, v in pos_tr.items()}, {k: len(v) for k, v in neg_tr.items()}, flush=True)
 # How often each kind is drawn: the near phrases are the hardest.
-share = {"near": 0.15, "short": 0.07, "long": 0.2, "varied": 0.23, "hard": 0.1, "noisy": 0.17, "near4": 0.08}
-pos_share = {"synth": 0.4, "noisy": 0.45, "real": 0.15}
+share = {"near": 0.17, "short": 0.05, "long": 0.16, "varied": 0.17, "hard": 0.08, "noisy": 0.12, "near4": 0.12, "hard3": 0.13}
+pos_share = {"synth": 0.4, "noisy": 0.38, "real": 0.11, "real3": 0.11}
 pos_names = [n for n in pos_share if n in pos_tr]
 pos_p = np.array([pos_share[n] for n in pos_names])
 pos_p /= pos_p.sum()

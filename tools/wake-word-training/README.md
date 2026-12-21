@@ -35,6 +35,7 @@ docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen2.py 30   # ~1,5 h: 
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen3.py 24   # ~40 min: built sentences and made-up words
 node tools/wake-word-training/scripts/get-noise.mjs "$W/noise"           # ~160 MB of CC0 sounds from Freesound
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen4.py 1    # ~1 h: real noise, from further away, the test page clips
+docker run --rm -e PEAK_MODEL=/w/data/oye_kira_v2.onnx -v "$W:/w" kr-wakeword python /w/scripts/gen5.py
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/train.py 12000
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/evaluate.py 0.8 2   # threshold, steps in a row (HI=0.95 in the environment: or one step that high)
 cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
@@ -47,19 +48,30 @@ cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
 | `feats.py` | The openWakeWord front end, as the browser runs it |
 | `gen.py`, `gen2.py`, `gen3.py` | The training examples, as features |
 | `get-noise.mjs` | Real noise (vacuum cleaners, hairdryers, people talking), CC0 only, with a `manifest.json` of where each came from |
+| `gen5.py` | Round 3: the second real test (`eval/real3`), even clips; what went off by itself becomes a negative |
+| `eval3.py`, `grid.py` | The real tests the model never saw, and several rules side by side |
 | `gen4.py` | Round 2: the phrase and the rest over real noise and from 1-2 m; the test page clips 01-16 of `eval/real2` (17-30 stay for testing) |
 | `train.py` | The classifier; exports `data/oye_kira.onnx` |
 | `evaluate.py` | Each recording as a stream, as the browser hears it: reached the threshold or not |
 
 `lib/voice/wake-model.ts` must keep computing the features the same way as `feats.py`.
 
-## Where it stands (21 December 2026, round 2)
+## Where it stands (21 December 2026, round 3)
 
-Threshold 0,8 for two steps in a row, or one step at 0,95 (`lib/voice/wake-model.ts`).
-One person's real test with a vacuum cleaner and people talking (clips 17-30, never trained on),
-through the browser code: 9 of 13 heard (8 with round 1); the clip that went off by itself no
-longer does. 15/15 quiet real takes. Synthetic sentences that are not the phrase: 0 of 195 set it
-off (7 with round 1). Windows' voices: 27 of 90 heard (20 with round 1).
+Threshold 0,8 for two steps in a row (`lib/voice/wake-model.ts`). A single very high step also
+counting was tried and dropped: in a real test it doubled the false alarms.
 
-Still weak: the phrase under loud conversation (2 of the 13 never score), and other people's voices.
-Next: recordings from 3-5 more people with the test page, in a real salon, and the `-sola-` clips.
+Two real tests by one person, wired headset, vacuum cleaner and people talking. On the clips no
+round trained on (28 with the phrase, 4 that went off by itself; average of 3 step alignments):
+
+| Round | Heard | Went off by itself |
+| --- | --- | --- |
+| 1 (synthetic only) | 16,7 of 28 | 2 of 4 |
+| 2 (+ real noise) | 22 of 28 | 2 of 4 |
+| 3 (+ the user's false alarms) | 23,7 of 28 | 1 of 4 |
+
+Synthetic sentences that are not the phrase: 0 of 195 set it off; quiet real takes 15/15.
+Weak: the phrase under loud conversation, «Oye, mira» and the like said nearby, other voices
+(Windows' voices: 8 of 90). Numbers this small only show a direction.
+
+Next: recordings from 3-5 more people with the test page, in a real salon, phrase and near phrases.
