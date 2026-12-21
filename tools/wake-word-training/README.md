@@ -49,6 +49,7 @@ cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
 | `gen.py`, `gen2.py`, `gen3.py` | The training examples, as features |
 | `get-noise.mjs` | Real noise (vacuum cleaners, hairdryers, people talking), CC0 only, with a `manifest.json` of where each came from |
 | `gen5.py` | Round 3: the second real test (`eval/real3`), even clips; what went off by itself becomes a negative |
+| `margin.py` | How much louder each real phrase and false alarm was than the 2 s before it (the near-voice check) |
 | `eval3.py`, `grid.py` | The real tests the model never saw, and several rules side by side |
 | `gen4.py` | Round 2: the phrase and the rest over real noise and from 1-2 m; the test page clips 01-16 of `eval/real2` (17-30 stay for testing) |
 | `train.py` | The classifier; exports `data/oye_kira.onnx` |
@@ -71,7 +72,18 @@ round trained on (28 with the phrase, 4 that went off by itself; average of 3 st
 | 3 (+ the user's false alarms) | 23,7 of 28 | 1 of 4 |
 
 Synthetic sentences that are not the phrase: 0 of 195 set it off; quiet real takes 15/15.
-Weak: the phrase under loud conversation, «Oye, mira» and the like said nearby, other voices
-(Windows' voices: 8 of 90). Numbers this small only show a direction.
+Every miss and false alarm happened with loud noise: a hairdryer or loud conversation. The false
+alarms came from other voices over that noise, not from «Oye», «Mira» and the like (the user's
+correction). Other voices are also heard poorly (Windows' voices: 8 of 90). Numbers this small
+only show a direction.
+
+The near-voice check in `wake-model.ts` (the phrase must be louder than the 2 s before it) is
+built but off: without a headset the user's voice and the voices around reach the microphone at
+much the same level, so it cost 3 of 61 real phrases and stopped nothing the model let through.
+With a headset microphone the wearer should stand far above everything else; the test page
+writes the margin of each hit, to choose the threshold from such a test.
+
+For the salon: a headset microphone for hands-free use, and the hairdryer off for a moment (or a
+tap on the microphone button) when it is loud.
 
 Next: recordings from 3-5 more people with the test page, in a real salon, phrase and near phrases.

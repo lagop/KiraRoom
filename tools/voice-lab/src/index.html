@@ -64,12 +64,14 @@
       <button id="false" class="plain" disabled>Ha saltado sola</button>
       <button id="download-heard" class="plain" disabled>Descargar lo que ha oído</button>
     </div>
+    <label class="soft"><input type="checkbox" id="near"> Solo voz cercana (en pruebas): no cuenta si la frase no suena al menos 4 dB más fuerte que el ruido de alrededor. Pensado para un micrófono de diadema. Esté o no marcado, cada aviso apunta cuánto destacaba tu voz.</label>
     <p id="heard" role="status" aria-live="polite"></p>
     <dl>
       <dt>Tiempo escuchando</dt><dd id="w-time">0 min</dd>
       <dt>Veces que ha saltado</dt><dd id="w-hits">0</dd>
       <dt>Ha saltado sola</dt><dd id="w-false">0</dd>
       <dt>No me ha oído</dt><dd id="w-missed">0</dd>
+      <dt>No contó por lejana</dt><dd id="w-ignored">0</dd>
       <dt>Puntuación de la última vez</dt><dd id="w-near">—</dd>
       <dt>Lo más alto en los últimos 6 s</dt><dd id="w-recent">—</dd>
       <dt>Ruido del sitio</dt><dd id="w-noise">—</dd>

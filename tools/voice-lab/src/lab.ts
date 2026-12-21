@@ -3,7 +3,7 @@ import { EndpointDetector } from "./endpoint";
 import { Microphone, MicError, listMicrophones } from "./mic";
 import { speak, unlockSpeech } from "./speak";
 import { playTone, unlockTones } from "./tone";
-import { WAKE_MODEL_THRESHOLD, WakeModel } from "./wake-model";
+import { NEAR_VOICE_DB, WAKE_MODEL_THRESHOLD, WakeModel } from "./wake-model";
 import { plainSpeech } from "./voice";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -50,7 +50,7 @@ let noiseDb: number | null = null;
 let closest: number | null = null;
 let capture: Capture | null = null;
 let providers: string[] = [];
-const counts = { hits: 0, false: 0, missed: 0 };
+const counts = { hits: 0, false: 0, missed: 0, ignored: 0 };
 /** Each hit and each miss, with how far it was, for the summary. */
 const events: string[] = [];
 const num = (d: number) => (Number.isFinite(d) ? d.toFixed(2).replace(".", ",") : "—");
@@ -85,6 +85,7 @@ function paint(): void {
   say("w-recent", detector && listening ? recentText() : "—");
   say("w-false", String(counts.false));
   say("w-missed", String(counts.missed));
+  say("w-ignored", String(counts.ignored));
   say("w-near", closest === null ? "—" : num(closest));
   say("w-noise", noiseDb === null ? "—" : `${Math.round(noiseDb)} dB`);
   $<HTMLTextAreaElement>("summary").value = [
@@ -93,7 +94,7 @@ function paint(): void {
     `Micrófono: ${mic?.label || "apagado"}${mic ? ` (filtros: ${mic.filters})` : ""}`,
     `Oye Kira grabada para entrenar: ${recordings.length} veces`,
     `Oye Kira, cada vez: ${events.join(" · ") || "nada aún"}`,
-    `Oye Kira: ha saltado ${counts.hits} veces en ${(heardMs / 60_000).toFixed(1)} min; sola ${counts.false}; no oída ${counts.missed}; ruido ${noiseDb === null ? "?" : Math.round(noiseDb)} dB`,
+    `Oye Kira: ha saltado ${counts.hits} veces en ${(heardMs / 60_000).toFixed(1)} min; sola ${counts.false}; no oída ${counts.missed}; no contó por lejana ${counts.ignored} (voz cercana: ${$<HTMLInputElement>("near").checked ? `sí, ${NEAR_VOICE_DB} dB` : "no"}); ruido ${noiseDb === null ? "?" : Math.round(noiseDb)} dB`,
     `Hablar al abrir: ${spoken.load}. Tras un toque: ${spoken.afterTap}`,
     ...tests,
   ].join("\n");
@@ -103,12 +104,24 @@ function paint(): void {
 const recentText = () => `${num(detector?.recentBest ?? 0)} (salta a partir de ${num(WAKE_MODEL_THRESHOLD)})`;
 
 /** A hit, from the model a moment after the audio. */
-function onHit(score: number): void {
+const db = (d: number | null) => (d === null ? "?" : `${d >= 0 ? "+" : ""}${Math.round(d)}`);
+
+/** It sounded like the phrase, but not louder than the background: someone else, or too far. */
+function onIgnored(score: number, nearDb: number | null): void {
+  if (!listening) return;
+  counts.ignored += 1;
+  events.push(`no contó por lejana ${num(score)} (voz ${db(nearDb)} dB)`);
+  setTimeout(() => keepClip(`lejana-${num(score)}-${db(nearDb)}dB`), 400);
+  say("heard", `Algo parecido, pero lejos o tapado por el ruido: no cuenta (${new Date().toLocaleTimeString("es-ES")})`);
+  paint();
+}
+
+function onHit(score: number, nearDb: number | null = null): void {
   if (!listening) return;
   counts.hits += 1;
   closest = score;
-  events.push(`oída ${num(score)}`);
-  setTimeout(() => keepClip(`oida-${num(score)}`), 400);
+  events.push(`oída ${num(score)} (voz ${db(nearDb)} dB)`);
+  setTimeout(() => keepClip(`oida-${num(score)}-${db(nearDb)}dB`), 400);
   // One sound for the whole visit, started by the tap on Escuchar: a desktop
   // browser keeps quiet a sound that no tap started.
   playTone("end");
@@ -294,8 +307,10 @@ $("listen").addEventListener("click", async () => {
     loading = true;
     paint();
     try {
-      detector = await WakeModel.load({ base: new URL(".", location.href).href });
-      detector.onHit = (hit) => onHit(hit.score);
+      const near = $<HTMLInputElement>("near").checked;
+      detector = await WakeModel.load({ base: new URL(".", location.href).href }, WAKE_MODEL_THRESHOLD, near ? NEAR_VOICE_DB : null);
+      detector.onHit = (hit) => onHit(hit.score, hit.nearDb ?? null);
+      detector.onIgnored = (hit) => onIgnored(hit.score, hit.nearDb ?? null);
     } catch {
       say("heard", "No se ha podido preparar «Oye Kira». Recarga la página.");
     }
@@ -306,6 +321,13 @@ $("listen").addEventListener("click", async () => {
     listening = true;
     playTone("start");
   }
+  paint();
+});
+// Changing it loads the detector again, with or without the near-voice check.
+$("near").addEventListener("change", () => {
+  detector?.close();
+  detector = null;
+  listening = false;
   paint();
 });
 $("missed").addEventListener("click", () => {

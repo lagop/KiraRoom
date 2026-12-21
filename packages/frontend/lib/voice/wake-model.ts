@@ -33,9 +33,25 @@ const QUIET_STEPS = 19;
 const MAX_BACKLOG = 6;
 /** The scores of the last 6 seconds, for the test page. */
 const RECENT_STEPS = 75;
+/**
+ * A near voice: the phrase must be this much louder than the loud moments of
+ * the 2 s before it. Whoever wears a headset microphone is much louder than the
+ * people and machines around; a voice from across the room is not.
+ * Off by default: on one person's noisy tests without a headset (21 December
+ * 2026) it cost 3 of 61 real phrases and stopped no false alarm that the model
+ * itself let through. To be set from a test with a headset; the test page
+ * shows the margin of every hit.
+ */
+export const NEAR_VOICE_DB = 4;
+/** Loudness every 20 ms: 4 per step. */
+const LEVEL_FRAME = 320;
+const PHRASE_FRAMES = 64; // 1,28 s: what the model looks at
+const BEFORE_FRAMES = 100; // the 2 s before it
 
 export interface WakeModelHit {
   score: number;
+  /** How much louder than the background it was, in dB (null: not enough heard yet). */
+  nearDb?: number | null;
 }
 
 export interface WakeModelFiles {
@@ -72,6 +88,8 @@ function loadRuntime(base: string): Promise<typeof Ort> {
 export class WakeModel {
   /** Called with each hit. */
   onHit: ((hit: WakeModelHit) => void) | null = null;
+  /** A phrase that was not near enough to count (the test page shows it). */
+  onIgnored: ((hit: WakeModelHit) => void) | null = null;
   /** The last score, 0 to 1 (the test page shows it). */
   lastScore = 0;
 
@@ -84,6 +102,7 @@ export class WakeModel {
   private quiet = 0;
   private above = 0;
   private recent: number[] = [];
+  private levels: number[] = [];
   private generation = 0;
   private closed = false;
 
@@ -93,15 +112,17 @@ export class WakeModel {
     private readonly embeddingModel: Session,
     private readonly wakeModel: Session,
     private readonly threshold: number,
+    private readonly nearVoiceDb: number | null,
   ) {}
 
-  static async load(files: WakeModelFiles, threshold = WAKE_MODEL_THRESHOLD): Promise<WakeModel> {
+  /** nearVoiceDb null: any voice counts, however far. */
+  static async load(files: WakeModelFiles, threshold = WAKE_MODEL_THRESHOLD, nearVoiceDb: number | null = null): Promise<WakeModel> {
     const ort = await loadRuntime(files.base);
     const read = files.bytes ?? fetchBytes;
     const open = async (name: string) =>
       ort.InferenceSession.create(await read(`${files.base}${name}`), { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
     const [mel, embedding, wake] = await Promise.all([open("melspectrogram.onnx"), open("embedding_model.onnx"), open("oye-kira.onnx")]);
-    return new WakeModel(ort, mel, embedding, wake, threshold);
+    return new WakeModel(ort, mel, embedding, wake, threshold, nearVoiceDb);
   }
 
   /** The highest score of the last 6 seconds: how near a miss was. */
@@ -132,6 +153,7 @@ export class WakeModel {
     this.quiet = 0;
     this.above = 0;
     this.recent = [];
+    this.levels = [];
     this.lastScore = 0;
   }
 
@@ -164,6 +186,7 @@ export class WakeModel {
     try {
       for (let step = this.takeStep(); step && !this.closed; step = this.takeStep()) {
         const generation = this.generation;
+        this.keepLevels(step);
         const score = await this.score(step);
         if (generation !== this.generation || score === null) continue;
         this.lastScore = score;
@@ -177,12 +200,31 @@ export class WakeModel {
         if (this.above >= STEPS_IN_A_ROW) {
           this.above = 0;
           this.quiet = QUIET_STEPS;
-          this.onHit?.({ score });
+          const nearDb = this.nearDb();
+          const near = this.nearVoiceDb === null || nearDb === null || nearDb >= this.nearVoiceDb;
+          (near ? this.onHit : this.onIgnored)?.({ score, nearDb });
         }
       }
     } finally {
       this.busy = false;
     }
+  }
+
+  private keepLevels(step: Float32Array): void {
+    for (let at = 0; at + LEVEL_FRAME <= step.length; at += LEVEL_FRAME) {
+      let sum = 0;
+      for (let i = at; i < at + LEVEL_FRAME; i++) sum += step[i] * step[i];
+      this.levels.push(10 * Math.log10(sum / LEVEL_FRAME + 1e-12));
+    }
+    const keep = PHRASE_FRAMES + BEFORE_FRAMES;
+    if (this.levels.length > keep) this.levels.splice(0, this.levels.length - keep);
+  }
+
+  /** The phrase's loud frames against the loud frames of the 2 s before; null without 1 s of before. */
+  nearDb(): number | null {
+    const before = this.levels.slice(0, -PHRASE_FRAMES);
+    if (before.length < BEFORE_FRAMES / 2) return null;
+    return percentile(this.levels.slice(-PHRASE_FRAMES), 0.9) - percentile(before, 0.8);
   }
 
   /** One 80 ms step: new mel frames, a new embedding, and the score once there are 16. */
@@ -221,4 +263,9 @@ export class WakeModel {
     const out = await this.wakeModel.run({ features: new Tensor("float32", features, [1, EMBEDDINGS, 96]) });
     return (out.score.data as Float32Array)[0];
   }
+}
+
+function percentile(values: number[], p: number): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
 }
