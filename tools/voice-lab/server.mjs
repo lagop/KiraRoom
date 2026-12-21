@@ -16,7 +16,15 @@ const MAX_BYTES = 1_100_000; // 30 s of 16 kHz mono WAV and a bit
 const MAX_RUNS = 300;
 let runs = 0;
 
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".onnx": "application/octet-stream",
+};
+// The «Oye Kira» runtime and models (15 MB) are kept by the browser; the page itself never.
+const kept = new Set([".mjs", ".wasm", ".onnx"]);
 
 const digest = (text) => crypto.createHash("sha256").update(text).digest();
 const authorised = (req) => {
@@ -132,13 +140,13 @@ const server = http.createServer(async (req, res) => {
     if (!types[path.extname(name)] || !fs.existsSync(file)) return json(res, 404, { error: "No existe." });
     res.writeHead(200, {
       "Content-Type": types[path.extname(name)],
-      "Cache-Control": "no-store",
+      "Cache-Control": kept.has(path.extname(name)) ? "private, max-age=86400" : "no-store",
       "X-Robots-Tag": "noindex, nofollow",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
       "Content-Security-Policy":
-        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     });
     fs.createReadStream(file).pipe(res);
   } catch {

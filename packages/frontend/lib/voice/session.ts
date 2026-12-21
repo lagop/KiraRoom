@@ -1,6 +1,14 @@
 import { AudioHistory, VOICE_SAMPLE_RATE, encodeWav, joinSamples, levelDb } from "./audio";
 import { EndpointDetector, type EndpointOptions } from "./endpoint";
-import { WakeWordDetector, type WakeProfile } from "./wake-word";
+
+/** What listens for «Oye Kira» on this device (lib/voice/wake-model.ts). */
+export interface WakeListener {
+  /** Called when it heard the phrase; may come a few milliseconds after the audio. */
+  onHit: ((hit: { score: number }) => void) | null;
+  push(samples: Float32Array): void;
+  /** Forgets what was heard. */
+  reset(): void;
+}
 
 /**
  * A conversation by voice, from the tap or «Oye Kira» to the spoken reply.
@@ -80,7 +88,7 @@ export class VoiceSession {
   private history = new AudioHistory(3);
   private floor: number | null = null;
   private recording: Recording | null = null;
-  private detector: WakeWordDetector | null = null;
+  private detector: WakeListener | null = null;
   private handsFree = false;
   /** Goes up whenever what was going on is dropped: late answers look at it and leave. */
   private turn = 0;
@@ -101,10 +109,26 @@ export class VoiceSession {
     await this.takeOrder(turn, { source: "tap", phrase: false, before: TAP_SECONDS });
   }
 
-  /** «Oye Kira», with the voice taught on this device. */
-  async startHandsFree(profile: WakeProfile): Promise<boolean> {
+  /** «Oye Kira». `load` brings the detector (the first time, a few MB). */
+  async startHandsFree(load: () => Promise<WakeListener>): Promise<boolean> {
     const turn = this.drop();
-    this.detector = new WakeWordDetector(profile);
+    this.forgetDetector();
+    this.set("opening");
+    let detector: WakeListener;
+    try {
+      detector = await load();
+    } catch (error) {
+      if (turn === this.turn) this.stop(this.deps.explain(error));
+      return false;
+    }
+    if (turn !== this.turn) return false;
+    detector.reset();
+    detector.onHit = () => {
+      // Only while waiting for it: not over an order, nor over Kira's own voice.
+      if (this.detector !== detector || this.phase !== "armed") return;
+      void this.takeOrder(this.drop(), { source: "wake", phrase: true, before: PHRASE_SECONDS });
+    };
+    this.detector = detector;
     this.handsFree = true;
     if (!(await this.ensureMic(turn))) return false;
     this.rest(turn);
@@ -119,10 +143,16 @@ export class VoiceSession {
   /** Everything off, hands-free included. */
   stop(notice: VoiceNotice | null = null): void {
     this.handsFree = false;
-    this.detector = null;
+    this.forgetDetector();
     this.drop();
     this.closeMic();
     this.set("off", notice);
+  }
+
+  /** The detector is kept by whoever loaded it (the page reuses it); here it only stops listening. */
+  private forgetDetector(): void {
+    if (this.detector) this.detector.onHit = null;
+    this.detector = null;
   }
 
   /** The card was answered with the button: nothing more to listen to. */
@@ -284,10 +314,8 @@ export class VoiceSession {
       open.done(state === "no_speech" ? null : joinSamples(open.chunks));
       return;
     }
-    if (this.phase !== "armed" || !this.detector) return;
-    if (this.detector.push(samples)) {
-      void this.takeOrder(this.drop(), { source: "wake", phrase: true, before: PHRASE_SECONDS });
-    }
+    // A hit comes back through onHit (see startHandsFree).
+    if (this.phase === "armed") this.detector?.push(samples);
   }
 
   private set(phase: VoicePhase, notice: VoiceNotice | null = null): void {

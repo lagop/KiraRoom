@@ -38,7 +38,7 @@ export function VoiceButton({ voice, compact, disabled }: { voice: VoiceCopilot;
 /** Above the input: what Kira is doing, hands-free, and the month's orders when few are left. */
 export function VoiceBar({ voice }: { voice: VoiceCopilot }) {
   const t = useTranslations();
-  const { phase, preferences, status } = voice;
+  const { phase, status } = voice;
   const settings = (
     <Link
       href="/dashboard/settings/copiloto-voz"
@@ -94,18 +94,16 @@ export function VoiceBar({ voice }: { voice: VoiceCopilot }) {
       )}
       {(phase === "off" || phase === "armed") && (
         <div className="flex flex-wrap items-center gap-x-3">
-      {preferences.wake && (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={phase === "armed"}
-          onClick={voice.toggleHandsFree}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
-        >
-          <Ear className="w-4 h-4" aria-hidden="true" />
-          {phase === "armed" ? t("voice.button.handsFreeOff") : t("voice.button.handsFreeOn")}
-        </button>
-      )}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={phase === "armed"}
+            onClick={voice.toggleHandsFree}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+          >
+            <Ear className="w-4 h-4" aria-hidden="true" />
+            {phase === "armed" ? t("voice.button.handsFreeOff") : t("voice.button.handsFreeOn")}
+          </button>
           {settings}
         </div>
       )}

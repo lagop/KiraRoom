@@ -8,12 +8,11 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import { AudioHistory, encodeWav, joinSamples, Resampler, VOICE_SAMPLE_RATE } from "./audio";
+import { AudioHistory, encodeWav, Resampler, VOICE_SAMPLE_RATE } from "./audio";
 import { EndpointDetector } from "./endpoint";
 import { DEFAULT_VOICE_PREFERENCES, readVoicePreferences, saveVoicePreferences } from "./preferences";
-import { VoiceSession, type VoiceNotice, type VoicePhase, type VoiceReply, type VoiceSessionDeps } from "./session";
+import { VoiceSession, type VoiceNotice, type VoicePhase, type VoiceReply, type VoiceSessionDeps, type WakeListener } from "./session";
 import { pickVoice, speechPieces, spokenText } from "./speak";
-import { buildWakeProfile, outlierTake, sampleProblem, trimSilence, WakeWordDetector } from "./wake-word";
 
 let fail = 0;
 let pass = 0;
@@ -78,31 +77,26 @@ function audioAndEndpoint() {
   check("too long", endless.state, "too_long");
 }
 
-function wakeWord() {
-  /** As it is recorded: with the room around it. */
-  const take = (seconds: number) => joinSamples([quiet(0.3), said(seconds, PHRASE), quiet(0.6)]);
-  const takes = [1, 2, 3, 4].map(() => take(0.8));
-  check("a short noise is not a sample", sampleProblem(take(0.15)), "too_short");
-  check("a sentence is not a sample", sampleProblem(take(2.5)), "too_long");
-  check("the phrase is", sampleProblem(takes[1]), null);
-  // The tap on the button, heard 0.6 s before the phrase.
-  const tapped = joinSamples([quiet(0.1), said(0.03, OTHER), quiet(0.6), said(0.8, PHRASE), quiet(0.6)]);
-  check("the tap before is left out", Math.round(trimSilence(tapped).length / 1600), Math.round(trimSilence(take(0.8)).length / 1600));
-  // «Oye… Kira», with a pause in the middle: both words stay.
-  const paused = joinSamples([quiet(0.3), said(0.35, PHRASE), quiet(0.5), said(0.35, OTHER), quiet(0.6)]);
-  check("a pause inside the phrase keeps both words", Math.round(trimSilence(paused).length / 1600), 12);
-  check("four takes that agree", outlierTake(takes), null);
-  const other = joinSamples([quiet(0.3), said(0.8, OTHER), quiet(0.6)]);
-  check("the one that was something else", outlierTake([takes[0], takes[1], other, takes[3]]), 2);
-  const profile = buildWakeProfile(takes);
-  const heard = (audio: Float32Array) => {
-    const detector = new WakeWordDetector(JSON.parse(JSON.stringify(profile)));
-    feed((s) => detector.push(s), quiet(1));
-    return feed((s) => detector.push(s), audio).filter(Boolean).length;
-  };
-  check("hears the phrase once", heard(said(0.8, PHRASE)), 1);
-  check("not another one", heard(said(0.8, OTHER)), 0);
-  return profile;
+/**
+ * Stands in for the model (lib/voice/wake-model.ts, measured with real and
+ * synthetic voices in tools/wake-word-training): the test says when it heard
+ * the phrase.
+ */
+class FakeWake implements WakeListener {
+  onHit: ((hit: { score: number }) => void) | null = null;
+  heard = 0;
+  resets = 0;
+  push(samples: Float32Array): void {
+    this.heard += samples.length;
+  }
+  reset(): void {
+    this.resets++;
+  }
+  /** As the model does: a moment after the audio. */
+  hit(): Promise<void> {
+    this.onHit?.({ score: 0.97 });
+    return new Promise((r) => setTimeout(r, 0));
+  }
 }
 
 function speech() {
@@ -120,7 +114,7 @@ function speech() {
   check("no voice in the language", pickVoice([voices[0]], "es-ES"), null);
 }
 
-function preferences(profile: ReturnType<typeof buildWakeProfile>) {
+function preferences() {
   const data = new Map<string, string>();
   const store = {
     getItem: (k: string) => data.get(k) ?? null,
@@ -129,11 +123,13 @@ function preferences(profile: ReturnType<typeof buildWakeProfile>) {
   };
   check("everything off by default", readVoicePreferences("u-1", store), DEFAULT_VOICE_PREFERENCES);
   check("off", DEFAULT_VOICE_PREFERENCES.handsFree, false);
-  saveVoicePreferences("u-1", { readAloud: "always", handsFree: true, micId: "m", wake: profile }, store);
-  check("kept", readVoicePreferences("u-1", store).handsFree, true);
+  saveVoicePreferences("u-1", { readAloud: "always", handsFree: true, micId: "m" }, store);
+  check("kept", readVoicePreferences("u-1", store), { readAloud: "always", handsFree: true, micId: "m" });
   check("not another person's on the same device", readVoicePreferences("u-2", store), DEFAULT_VOICE_PREFERENCES);
-  data.set("kira_voice:u-1", JSON.stringify({ handsFree: true, wake: { version: 1, samples: "?" } }));
-  check("no hands-free without a good phrase", readVoicePreferences("u-1", store).handsFree, false);
+  // Earlier versions kept a taught «Oye Kira» here: the next save drops it.
+  data.set("kira_voice:u-1", JSON.stringify({ readAloud: "never", handsFree: true, micId: null, wake: { version: 1, samples: [[[1]]] } }));
+  saveVoicePreferences("u-1", readVoicePreferences("u-1", store), store);
+  check("a taught voice from before is not kept", JSON.parse(data.get("kira_voice:u-1") ?? "{}").wake, undefined);
   data.set("kira_voice:u-1", "{");
   check("broken storage", readVoicePreferences("u-1", store), DEFAULT_VOICE_PREFERENCES);
 }
@@ -214,7 +210,7 @@ function makeSession(opts: {
 
 const CARD = { id: "a-1", preview: "Mover a Iris.", byVoice: true };
 
-async function conversation(profile: ReturnType<typeof buildWakeProfile>) {
+async function conversation() {
   // tap() resolves when the order is over, so it is fed without waiting for it.
   const run = async (s: ReturnType<typeof makeSession>, steps: () => Promise<void>) => {
     void s.session.tap();
@@ -302,30 +298,52 @@ async function conversation(profile: ReturnType<typeof buildWakeProfile>) {
   check("answered with the button: stops listening", button.phases[button.phases.length - 1], "off");
 
   // Hands-free
+  const model = new FakeWake();
   const wake = makeSession({ replies: [{ text: "¿Qué Carmen?", cards: [] }, { text: "Hecho.", cards: [] }] });
-  await wake.session.startHandsFree(profile);
+  await wake.session.startHandsFree(async () => model);
   await wake.play(quiet(1));
   await wake.play(said(0.8, OTHER));
   await wake.play(quiet(0.5));
   check("armed: other talk stays on the device", [wake.log, wake.phases], [["mic on"], ["opening", "armed"]]);
+  check("and the model hears it all", model.heard, samples(2.3));
   await wake.play(said(0.8, PHRASE));
+  await model.hit();
+  const heardBefore = model.heard;
   await wake.play(said(0.8, OTHER));
+  check("while the order is recorded, the model hears nothing", model.heard, heardBefore);
   await wake.play(quiet(1.5));
   check("«Oye Kira» sends the order, with the phrase to be checked", wake.log.slice(1, 4), ["order wake true", "ask qué tengo o-1", "say ¿Qué Carmen?"]);
   check("the phrase itself is in the recording", wake.orderBytes() > samples(2.4) * 2, true);
   check("a question back is answered without the phrase", wake.phases[wake.phases.length - 1], "listening");
   await wake.speakOrder();
   check("and it goes back to waiting", [wake.log.slice(4), wake.phases[wake.phases.length - 1]], [["order wake false", "ask qué tengo o-1", "say Hecho."], "armed"]);
+  check("what Kira said is forgotten before listening again", model.resets >= 2, true);
   wake.session.stop();
   check("off closes the microphone", [wake.log[wake.log.length - 1], wake.phases[wake.phases.length - 1]], ["mic off", "off"]);
+  const logged = wake.log.length;
+  await model.hit();
+  check("a late hit after off does nothing", wake.log.length, logged);
 
   const notForKira = makeSession({ forKira: false });
-  await notForKira.session.startHandsFree(profile);
+  // The page keeps one model and lends it to each start.
+  await notForKira.session.startHandsFree(async () => model);
   await notForKira.play(quiet(1));
   await notForKira.play(said(0.8, PHRASE));
+  await model.hit();
   await notForKira.play(said(0.8, OTHER));
   await notForKira.play(quiet(1.5));
   check("not for Kira: not a word, still waiting", [notForKira.log, notForKira.phases.slice(-1), notForKira.notice()], [["mic on", "order wake true"], ["armed"], null]);
+
+  const offline = makeSession({});
+  const started = await offline.session.startHandsFree(async () => {
+    throw new Error("No se ha podido preparar «Oye Kira».");
+  });
+  check("the model could not be loaded: off, and why", [started, offline.log, offline.phases.slice(-1), offline.notice()], [
+    false,
+    [],
+    ["off"],
+    { text: "No se ha podido preparar «Oye Kira»." },
+  ]);
 }
 
 function wiring() {
@@ -343,11 +361,10 @@ function wiring() {
 
 async function main() {
   audioAndEndpoint();
-  const profile = wakeWord();
   speech();
-  preferences(profile);
+  preferences();
   wiring();
-  await conversation(profile);
+  await conversation();
   console.log(`voice: ${pass} passed, ${fail} failed`);
   if (fail) process.exit(1);
 }

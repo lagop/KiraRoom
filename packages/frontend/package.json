@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-wake-runtime.mjs",
     "dev": "next dev -p 3000",
+    "prebuild": "node scripts/copy-wake-runtime.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -48,6 +50,7 @@
     "lucide-react": "^0.294.0",
     "next": "14.2.35",
     "next-intl": "3.5.0",
+    "onnxruntime-web": "1.31.1",
     "qrcode": "^1.5.4",
     "react": "^18.2.0",
     "react-day-picker": "^8.9.1",

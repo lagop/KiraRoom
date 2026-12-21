@@ -18,6 +18,20 @@ import {
 import { VoiceSession, type VoiceNotice, type VoicePhase } from "@/lib/voice/session";
 import { speak, speechSupported, stopSpeaking, unlockSpeech } from "@/lib/voice/speak";
 import { playTone, unlockTones } from "@/lib/voice/tone";
+import { WakeModel } from "@/lib/voice/wake-model";
+
+/** Served from public/voice/wake/ (scripts/copy-wake-runtime.mjs adds onnxruntime-web there). */
+const WAKE_FILES = { base: "/voice/wake/" };
+let wakeModel: Promise<WakeModel> | null = null;
+
+/** Loaded the first time hands-free is switched on, then kept for the page. */
+function loadWakeModel(failed: string): Promise<WakeModel> {
+  wakeModel ??= WakeModel.load(WAKE_FILES).catch(() => {
+    wakeModel = null;
+    throw new Error(failed);
+  });
+  return wakeModel;
+}
 
 type Send = (content: string, opts?: { voiceOrderId?: string }) => Promise<AssistantSendResponse | null>;
 
@@ -151,13 +165,12 @@ export function useVoiceCopilot(send: Send, refresh: () => void): VoiceCopilot {
 
   const toggleHandsFree = useCallback(() => {
     const current = live.current.preferences;
-    if (!current.wake) return;
     unlockSpeech();
     unlockTones();
     const on = !current.handsFree || view.phase === "off";
     saveVoicePreferences(userId.current, { ...current, handsFree: on });
     setPreferences({ ...current, handsFree: on });
-    if (on) void session.current?.startHandsFree(current.wake);
+    if (on) void session.current?.startHandsFree(() => loadWakeModel(live.current.t("voice.wake.loadFailed")));
     else session.current?.stop();
   }, [view.phase]);
 

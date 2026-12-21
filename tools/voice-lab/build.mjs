@@ -12,7 +12,7 @@ const out = path.join(here, "dist");
 const modules = {
   audio: "packages/frontend/lib/voice/audio.ts",
   endpoint: "packages/frontend/lib/voice/endpoint.ts",
-  "wake-word": "packages/frontend/lib/voice/wake-word.ts",
+  "wake-model": "packages/frontend/lib/voice/wake-model.ts",
   mic: "packages/frontend/lib/voice/mic.ts",
   speak: "packages/frontend/lib/voice/speak.ts",
   tone: "packages/frontend/lib/voice/tone.ts",
@@ -30,4 +30,11 @@ for (const [name, file] of Object.entries(modules)) {
 }
 fs.copyFileSync(path.join(here, "src/index.html"), path.join(out, "index.html"));
 fs.copyFileSync(path.join(root, "packages/frontend/public/voice/capture-worklet.js"), path.join(out, "capture-worklet.js"));
+// «Oye Kira»: the models and onnxruntime-web, as the panel serves them from public/voice/wake/.
+const wake = path.join(root, "packages/frontend/public/voice/wake");
+if (!fs.existsSync(path.join(wake, "ort.wasm.min.mjs"))) {
+  console.error("Run node packages/frontend/scripts/copy-wake-runtime.mjs first.");
+  process.exit(1);
+}
+for (const file of fs.readdirSync(wake)) if (/\.(onnx|mjs|wasm)$/.test(file)) fs.copyFileSync(path.join(wake, file), path.join(out, file));
 console.log(`Built ${Object.keys(modules).length} modules into ${path.relative(root, out)}`);

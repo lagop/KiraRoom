@@ -52,20 +52,12 @@
     <meter id="level" min="0" max="60" value="0" aria-label="Volumen"></meter>
     <label class="soft" for="devices">Cambiar de micrófono</label>
     <select id="devices" disabled><option>Enciende el micrófono para verlos</option></select>
-    <label class="soft"><input type="checkbox" id="raw"> Sin los filtros del navegador (eco, ruido y volumen). Si lo cambias, vuelve a grabar «Oye Kira».</label>
+    <label class="soft"><input type="checkbox" id="raw"> Sin los filtros del navegador (eco, ruido y volumen).</label>
   </section>
 
   <section>
     <h2>2. «Oye Kira»</h2>
-    <p class="soft">Enséñale tu voz: toca, di «Oye Kira» y espera. Cuatro veces.</p>
-    <p class="soft">Después toca Escuchar y deja la página abierta mientras trabajas. Di «Oye Kira» de vez en cuando: si te oye, pita y aparece «Te ha oído». Si la dices y no te oye, o salta sin que nadie la diga, apúntalo con los botones.</p>
-    <div class="row">
-      <button id="teach" disabled>Grabar «Oye Kira» (0 de 4)</button>
-      <button id="forget" class="plain" disabled>Empezar de nuevo</button>
-      <button id="download" class="plain" disabled>Descargar mis grabaciones</button>
-    </div>
-    <p class="soft">La descarga guarda en tu ordenador las cuatro veces que la enseñaste y lo que oyó en cada acierto y en cada «no me ha oído» (6 s). No se envía a ningún sitio.</p>
-    <p id="teach-note" role="status"></p>
+    <p class="soft">No hace falta enseñarle tu voz. Toca Escuchar y deja la página abierta mientras trabajas; la primera vez tarda unos segundos en prepararse. Di «Oye Kira» de vez en cuando: si te oye, pita y aparece «Te ha oído». Si la dices y no te oye, o salta sin que nadie la diga, apúntalo con los botones.</p>
     <div class="row">
       <button id="listen" disabled>Escuchar</button>
       <button id="missed" class="plain" disabled>La he dicho y no me ha oído</button>
@@ -77,10 +69,22 @@
       <dt>Veces que ha saltado</dt><dd id="w-hits">0</dd>
       <dt>Ha saltado sola</dt><dd id="w-false">0</dd>
       <dt>No me ha oído</dt><dd id="w-missed">0</dd>
-      <dt>Margen de la última vez</dt><dd id="w-near">—</dd>
-      <dt>Lo más cerca en los últimos 6 s</dt><dd id="w-recent">—</dd>
+      <dt>Puntuación de la última vez</dt><dd id="w-near">—</dd>
+      <dt>Lo más alto en los últimos 6 s</dt><dd id="w-recent">—</dd>
       <dt>Ruido del sitio</dt><dd id="w-noise">—</dd>
     </dl>
+  </section>
+
+  <section>
+    <h2>Grabaciones para mejorar «Oye Kira»</h2>
+    <p class="soft">Para entrenarlo con voces de verdad. Toca, di «Oye Kira» y espera; repítelo unas 20 veces, cada una un poco distinta: más alto, más bajo, más deprisa, desde más lejos. Pide permiso antes de grabar a otra persona.</p>
+    <div class="row">
+      <button id="teach" disabled>Grabar «Oye Kira» (0)</button>
+      <button id="forget" class="plain" disabled>Borrar las grabaciones</button>
+      <button id="download" class="plain" disabled>Descargar mis grabaciones</button>
+    </div>
+    <p id="teach-note" role="status"></p>
+    <p class="soft">La descarga guarda en tu ordenador estas veces y lo que oyó en cada acierto, en cada «no me ha oído» y en cada vez que saltó sola (6 s). No se envía a ningún sitio.</p>
   </section>
 
   <section>

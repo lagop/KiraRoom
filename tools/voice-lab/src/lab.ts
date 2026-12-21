@@ -3,7 +3,7 @@ import { EndpointDetector } from "./endpoint";
 import { Microphone, MicError, listMicrophones } from "./mic";
 import { speak, unlockSpeech } from "./speak";
 import { playTone, unlockTones } from "./tone";
-import { WAKE_SAMPLES_NEEDED, WakeWordDetector, buildWakeProfile, outlierTake, sampleProblem, takeSpread } from "./wake-word";
+import { WAKE_MODEL_THRESHOLD, WakeModel } from "./wake-model";
 import { plainSpeech } from "./voice";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -39,21 +39,21 @@ interface Capture {
 }
 
 let mic: Microphone | null = null;
+/** Takes recorded on purpose, for training: the person's own «Oye Kira». */
 let recordings: Float32Array[] = [];
-let detector: WakeWordDetector | null = null;
+const MAX_TAKES = 40;
+let detector: WakeModel | null = null;
+let loading = false;
 let listening = false;
 let heardMs = 0;
 let noiseDb: number | null = null;
 let closest: number | null = null;
-/** What the teaching measured, for the summary: how far apart the takes were and the threshold. */
-let taught = "";
 let capture: Capture | null = null;
 let providers: string[] = [];
-const counts = { hits: 0, false: 0, missed: 0, repeated: 0 };
+const counts = { hits: 0, false: 0, missed: 0 };
 /** Each hit and each miss, with how far it was, for the summary. */
 const events: string[] = [];
 const num = (d: number) => (Number.isFinite(d) ? d.toFixed(2).replace(".", ",") : "—");
-let threshold = 0;
 let shownAt = 0;
 const history = new AudioHistory(6);
 /** What was heard around each hit and miss, to download with the takes. */
@@ -70,27 +70,27 @@ function paint(): void {
   const on = mic !== null;
   button("mic").disabled = on;
   button("mic-off").disabled = !on;
-  button("teach").disabled = !on || capture !== null || recordings.length >= WAKE_SAMPLES_NEEDED;
-  say("teach", `Grabar «Oye Kira» (${recordings.length} de ${WAKE_SAMPLES_NEEDED})`);
-  button("forget").disabled = recordings.length === 0;
+  button("teach").disabled = !on || capture !== null || listening || recordings.length >= MAX_TAKES;
+  say("teach", `Grabar «Oye Kira» (${recordings.length})`);
+  button("forget").disabled = recordings.length === 0 && clips.length === 0;
   button("download").disabled = recordings.length === 0 && clips.length === 0;
-  button("listen").disabled = !on || !detector;
-  say("listen", listening ? "Dejar de escuchar" : "Escuchar");
+  button("listen").disabled = !on || loading || capture !== null;
+  say("listen", loading ? "Preparando…" : listening ? "Dejar de escuchar" : "Escuchar");
   button("missed").disabled = !listening;
   button("false").disabled = counts.hits <= counts.false;
   button("record").disabled = !on || capture !== null || providers.length === 0;
   say("w-time", `${(heardMs / 60_000).toFixed(1)} min`);
-  say("w-hits", counts.repeated ? `${counts.hits} (${counts.repeated} a la segunda)` : String(counts.hits));
-  say("w-recent", detector && listening ? `${num(detector.recentBest)} (salta por debajo de ${num(threshold)})` : "—");
+  say("w-hits", String(counts.hits));
+  say("w-recent", detector && listening ? recentText() : "—");
   say("w-false", String(counts.false));
   say("w-missed", String(counts.missed));
-  say("w-near", closest === null ? "—" : `${Math.round((1 - closest) * 100)} % (0 % = por los pelos)`);
+  say("w-near", closest === null ? "—" : num(closest));
   say("w-noise", noiseDb === null ? "—" : `${Math.round(noiseDb)} dB`);
   $<HTMLTextAreaElement>("summary").value = [
     `Fecha: ${new Date().toLocaleString("es-ES")}`,
     `Dispositivo: ${navigator.userAgent}`,
     `Micrófono: ${mic?.label || "apagado"}${mic ? ` (filtros: ${mic.filters})` : ""}`,
-    `Oye Kira aprendida: ${taught || "todavía no"}`,
+    `Oye Kira grabada para entrenar: ${recordings.length} veces`,
     `Oye Kira, cada vez: ${events.join(" · ") || "nada aún"}`,
     `Oye Kira: ha saltado ${counts.hits} veces en ${(heardMs / 60_000).toFixed(1)} min; sola ${counts.false}; no oída ${counts.missed}; ruido ${noiseDb === null ? "?" : Math.round(noiseDb)} dB`,
     `Hablar al abrir: ${spoken.load}. Tras un toque: ${spoken.afterTap}`,
@@ -98,6 +98,27 @@ function paint(): void {
   ].join("\n");
 }
 
+
+const recentText = () => `${num(detector?.recentBest ?? 0)} (salta a partir de ${num(WAKE_MODEL_THRESHOLD)})`;
+
+/** A hit, from the model a moment after the audio. */
+function onHit(score: number): void {
+  if (!listening) return;
+  counts.hits += 1;
+  closest = score;
+  events.push(`oída ${num(score)}`);
+  setTimeout(() => keepClip(`oida-${num(score)}`), 400);
+  // One sound for the whole visit, started by the tap on Escuchar: a desktop
+  // browser keeps quiet a sound that no tap started.
+  playTone("end");
+  navigator.vibrate?.(80);
+  const heard = $("heard");
+  heard.textContent = `Te ha oído (${new Date().toLocaleTimeString("es-ES")})`;
+  heard.classList.remove("flash");
+  void heard.offsetWidth;
+  heard.classList.add("flash");
+  paint();
+}
 
 function onSamples(samples: Float32Array): void {
   const db = levelDb(samples);
@@ -116,28 +137,10 @@ function onSamples(samples: Float32Array): void {
   }
   if (!listening || !detector) return;
   heardMs += (samples.length / 16_000) * 1000;
-  const hit = detector.push(samples);
-  if (!hit) {
-    if (performance.now() - shownAt < 300) return;
-    shownAt = performance.now();
-    say("w-recent", `${num(detector.recentBest)} (salta por debajo de ${num(threshold)})`);
-    return;
-  }
-  counts.hits += 1;
-  if (hit.repeated) counts.repeated += 1;
-  closest = hit.closeness;
-  events.push(`oída ${num(hit.distance)}${hit.repeated ? " a la segunda" : ""}`);
-  setTimeout(() => keepClip(`oida-${num(hit.distance)}`), 400);
-  // One sound for the whole visit, started by the tap on Escuchar: a desktop
-  // browser keeps quiet a sound that no tap started.
-  playTone("end");
-  navigator.vibrate?.(80);
-  const heard = $("heard");
-  heard.textContent = `Te ha oído (${new Date().toLocaleTimeString("es-ES")})`;
-  heard.classList.remove("flash");
-  void heard.offsetWidth;
-  heard.classList.add("flash");
-  paint();
+  detector.push(samples);
+  if (performance.now() - shownAt < 300) return;
+  shownAt = performance.now();
+  say("w-recent", recentText());
 }
 
 const record = (noSpeechMs = 5000) =>
@@ -195,25 +198,10 @@ $("raw").addEventListener("change", () => {
 $("teach").addEventListener("click", async () => {
   say("teach-note", "Di «Oye Kira»…");
   const audio = await record();
-  const problem = audio ? sampleProblem(audio) : null;
   if (!audio) say("teach-note", "No se ha oído nada. Prueba otra vez.");
-  else if (problem === "too_short") say("teach-note", "Demasiado corta. Di «Oye Kira» entera.");
-  else if (problem === "too_long") say("teach-note", "Demasiado larga. Di solo «Oye Kira».");
   else {
     recordings.push(audio);
-    const odd = recordings.length >= WAKE_SAMPLES_NEEDED ? outlierTake(recordings) : null;
-    const spread = takeSpread(recordings).map((d) => d.toFixed(1).replace(".", ",")).join(" · ");
-    if (odd !== null) {
-      recordings.splice(odd, 1);
-      say("teach-note", `La vez ${odd + 1} ha sonado distinta de las demás (distancias ${spread}). Dila una vez más.`);
-    } else if (recordings.length < WAKE_SAMPLES_NEEDED) say("teach-note", "Bien. Otra vez.");
-    else {
-      const profile = buildWakeProfile(recordings);
-      detector = new WakeWordDetector(profile);
-      threshold = profile.threshold;
-      taught = `distancias entre las veces ${spread}; umbral ${profile.threshold.toFixed(2).replace(".", ",")}`;
-      say("teach-note", `Aprendida (${taught}). Toca Escuchar.`);
-    }
+    say("teach-note", `Grabada (${recordings.length}). Otra vez, si quieres: cada una un poco distinta, más alto, más bajo, más deprisa.`);
   }
   paint();
 });
@@ -290,28 +278,45 @@ function zip(files: { name: string; data: Uint8Array }[]): Uint8Array {
 $("forget").addEventListener("click", () => {
   recordings = [];
   clips.length = 0;
-  detector = null;
-  taught = "";
-  listening = false;
   say("teach-note", "");
   paint();
 });
-$("listen").addEventListener("click", () => {
-  listening = !listening;
+$("listen").addEventListener("click", async () => {
   unlockTones();
-  if (listening) playTone("start");
-  detector?.reset();
+  if (listening) {
+    listening = false;
+    return paint();
+  }
+  if (!detector) {
+    loading = true;
+    paint();
+    try {
+      detector = await WakeModel.load({ base: new URL(".", location.href).href });
+      detector.onHit = (hit) => onHit(hit.score);
+    } catch {
+      say("heard", "No se ha podido preparar «Oye Kira». Recarga la página.");
+    }
+    loading = false;
+  }
+  if (detector) {
+    detector.reset();
+    listening = true;
+    playTone("start");
+  }
   paint();
 });
 $("missed").addEventListener("click", () => {
   counts.missed += 1;
-  events.push(`no oída, lo más cerca ${num(detector?.recentBest ?? Infinity)}`);
-  keepClip(`no-oida-${num(detector?.recentBest ?? Infinity)}`);
+  events.push(`no oída, lo más alto ${num(detector?.recentBest ?? 0)}`);
+  keepClip(`no-oida-${num(detector?.recentBest ?? 0)}`);
   paint();
 });
 $("false").addEventListener("click", () => {
   counts.false += 1;
   events.push("la anterior saltó sola");
+  // What it heard that time is just what the training needs: something that is not the phrase.
+  const last = [...clips].reverse().find((c) => c.name.includes("-oida-"));
+  if (last) last.name = last.name.replace("-oida-", "-sola-");
   paint();
 });
 

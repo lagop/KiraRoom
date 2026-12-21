@@ -7162,21 +7162,10 @@
     },
     "wake": {
       "title": "Manos libres: «Oye Kira»",
-      "body": "Enséñale a reconocer tu voz diciendo «Oye Kira» cuatro veces. Después, enciéndelo en el Copiloto cuando lo necesites. Funciona con el Copiloto abierto y la pantalla encendida.",
+      "body": "Enciéndelo en el Copiloto y di «Oye Kira» y lo que necesitas. Reconoce cualquier voz: no hace falta enseñarle la tuya. Funciona con el Copiloto abierto y la pantalla encendida; la primera vez tarda unos segundos en prepararse.",
       "privacy": "Mientras espera «Oye Kira», el sonido no sale de este dispositivo. Cuando lo oye, se envía lo que dices para convertirlo en texto, y el audio no se guarda.",
-      "teach": "Enseñar «Oye Kira»",
-      "teachAgain": "Enseñarlo otra vez",
-      "forget": "Olvidar mi voz",
-      "forgotten": "Tu voz se ha borrado de este dispositivo.",
-      "say": "Di «Oye Kira», como lo dirías trabajando.",
-      "again": "Bien. Otra vez.",
-      "progress": "{done} de {total}",
-      "too_short": "Ha sido muy corto. Di «Oye Kira» entero.",
-      "too_long": "Ha sido muy largo. Di solo «Oye Kira».",
-      "different": "Una de las veces ha sonado distinta de las demás. Dilo una vez más.",
-      "nothing": "No se ha oído nada. Comprueba el micrófono y vuelve a empezar.",
-      "learnt": "Aprendido.",
-      "howToUse": "Abre el Copiloto y toca Escuchar «Oye Kira»."
+      "howToUse": "Abre el Copiloto y toca Escuchar «Oye Kira».",
+      "loadFailed": "No se ha podido preparar «Oye Kira». Comprueba la conexión y vuelve a intentarlo."
     },
     "siri": {
       "title": "Atajo de Siri",
