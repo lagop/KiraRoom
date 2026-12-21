@@ -21,11 +21,16 @@ const EMBEDDINGS = 16;
 export const WAKE_MODEL_THRESHOLD = 0.8;
 /**
  * Two steps in a row (160 ms): the real phrase keeps a high score for a
- * moment, a word that only sounds like it rarely does. Measured through this
- * file (December 2026): 15/15 real takes heard; 3 of 195 synthetic sentences
- * that are not the phrase set it off.
+ * moment, a word that only sounds like it rarely does.
  */
 const STEPS_IN_A_ROW = 2;
+/**
+ * Or one step this high: with noise the phrase can land between two steps and
+ * peak only once. Measured (21 December 2026, model trained with real noise):
+ * a real test with a vacuum and people talking went from 5 to 11 of 13 heard;
+ * 1 false alarm in 11 minutes of synthetic talk without the phrase.
+ */
+const SURE = 0.95;
 /** After a hit, 1,5 s without another. */
 const QUIET_STEPS = 19;
 /** Steps waiting to be scored: past this, a slow device drops the oldest. */
@@ -173,7 +178,7 @@ export class WakeModel {
           continue;
         }
         this.above = score >= this.threshold ? this.above + 1 : 0;
-        if (this.above >= STEPS_IN_A_ROW) {
+        if (this.above >= STEPS_IN_A_ROW || score >= Math.max(SURE, this.threshold)) {
           this.above = 0;
           this.quiet = QUIET_STEPS;
           this.onHit?.({ score });

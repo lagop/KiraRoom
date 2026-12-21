@@ -20,12 +20,17 @@ TH = float(sys.argv[1]) if len(sys.argv) > 1 else 0.5
 RUN = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 
 
+# Or one step at least this high (HI=0.95), on top of RUN in a row.
+HI = float(os.environ.get("HI", "2"))
+
+
 def reached(s):
-    """The highest score held for RUN steps in a row."""
+    """The highest score held for RUN steps in a row (or reached once above HI)."""
     if RUN == 1:
         return s
-    return np.array([s[i:i + RUN].min() for i in range(max(1, len(s) - RUN + 1))])
-MODEL = ort.InferenceSession("/w/data/oye_kira.onnx", providers=["CPUExecutionProvider"])
+    r = np.array([s[i:i + RUN].min() for i in range(max(1, len(s) - RUN + 1))])
+    return np.maximum(r, np.where(s[:len(r)] >= HI, 1.0, 0.0))
+MODEL = ort.InferenceSession(os.environ.get("MODEL", "/w/data/oye_kira.onnx"), providers=["CPUExecutionProvider"])
 
 
 def load(path):
@@ -80,3 +85,41 @@ for f in talk:
             alarms += 1
             last = i
 print(f"Conversación sin la frase ({seconds / 60:.1f} min): {alarms} falsos avisos")
+
+
+# The noisy real test, clips 17-30 (never trained on): every one but the 'sola' ones holds the phrase.
+late = [f for f in sorted(glob.glob("/w/eval/real2/*.wav")) if int(os.path.basename(f)[:2]) >= 17]
+for name, want, fs_ in (("Prueba con ruido 17-30: con la frase", True, [f for f in late if "-sola-" not in f]),
+                        ("Prueba con ruido 17-30: saltó sola", False, [f for f in late if "-sola-" in f])):
+    best = [float(reached(scores(load(f))).max()) for f in fs_]
+    ok = [(b > TH) == want for b in best]
+    print(f"{name}: {sum(ok)}/{len(fs_)}", [(os.path.basename(f)[:9], round(b, 2)) for f, b, o in zip(fs_, best, ok) if not o])
+
+# Windows voices over real noise the model never heard (one noise file in five), at 5 dB.
+sys.argv = sys.argv[:1]
+import gen4
+rng = np.random.default_rng(7)
+bank = {}
+for f in gen4.noise_files(held_out=True):
+    x = load(f)
+    bank.setdefault(os.path.basename(f).split("-")[0], []).append(x / (np.std(x) + 1e-9))
+def noisy(x, snr):
+    kind = rng.choice(list(bank))
+    nz = bank[kind][rng.integers(len(bank[kind]))]
+    nz = np.tile(nz, len(x) // len(nz) + 2)
+    s = rng.integers(0, len(nz) - len(x))
+    return np.clip(gen4.augment.mix(x, nz[s:s + len(x)], snr), -1, 1).astype(np.float32)
+for snr in (10, 3):
+    wake = sorted(glob.glob("/w/eval/tts/*-wake-*.wav")) + sorted(glob.glob("/w/eval/real/*.wav"))
+    hit = [float(reached(scores(noisy(load(f), snr))).max()) > TH for f in wake]
+    alarms, seconds = 0, 0.0
+    for f in talk:
+        x = noisy(load(f), snr)
+        seconds += len(x) / 16000
+        last = -100
+        for i, v in enumerate(reached(scores(x))):
+            if v > TH and i - last > 25:
+                alarms += 1
+                last = i
+    real_hits = sum(hit[-15:])
+    print(f"Ruido real a {snr} dB: tu voz (20 dic) {real_hits}/15, Windows {sum(hit[:-15])}/{len(hit) - 15}, falsos avisos {alarms} en {seconds / 60:.1f} min")

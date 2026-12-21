@@ -14,7 +14,6 @@ torch.manual_seed(0)
 torch.set_num_threads(6)
 rng = np.random.default_rng(0)
 
-pos = np.load("/w/data/pos.npy")
 parts = [("near", np.load("/w/data/neg.npy")[np.load("/w/data/neg_kind.npy") == 0]),
          ("short", np.load("/w/data/neg.npy")[np.load("/w/data/neg_kind.npy") != 0])]
 import glob
@@ -25,10 +24,18 @@ if long_parts:
 varied_parts = sorted(glob.glob("/w/data/neg3/*.npy"))
 if varied_parts:
     parts.append(("varied", np.concatenate([np.load(f) for f in varied_parts])))
-try:
-    parts.append(("hard", np.load("/w/data/hard_neg.npy")))
-except FileNotFoundError:
-    pass
+for name, f in (("hard", "hard_neg"), ("noisy", "neg4"), ("near4", "neg4_near")):
+    try:
+        parts.append((name, np.load(f"/w/data/{f}.npy")))
+    except FileNotFoundError:
+        pass
+# The phrase: synthetic (round 1), synthetic with real noise and distance (round 2), the user's own takes.
+pos_parts = [("synth", np.load("/w/data/pos.npy"))]
+for name, f in (("noisy", "pos4"), ("real", "pos_real")):
+    try:
+        pos_parts.append((name, np.load(f"/w/data/{f}.npy")))
+    except FileNotFoundError:
+        pass
 
 
 def split(x):
@@ -37,13 +44,19 @@ def split(x):
     return x[i[k:]], x[i[:k]]
 
 
-pos_tr, pos_va = split(pos)
+pos_tr, pos_va = {}, {}
+for name, x in pos_parts:
+    pos_tr[name], pos_va[name] = split(x)
 neg_tr, neg_va = {}, {}
 for name, x in parts:
     neg_tr[name], neg_va[name] = split(x)
-print("pos", len(pos_tr), {k: len(v) for k, v in neg_tr.items()}, flush=True)
+print("pos", {k: len(v) for k, v in pos_tr.items()}, {k: len(v) for k, v in neg_tr.items()}, flush=True)
 # How often each kind is drawn: the near phrases are the hardest.
-share = {"near": 0.25, "short": 0.1, "long": 0.3, "varied": 0.35, "hard": 0.1}
+share = {"near": 0.15, "short": 0.07, "long": 0.2, "varied": 0.23, "hard": 0.1, "noisy": 0.17, "near4": 0.08}
+pos_share = {"synth": 0.4, "noisy": 0.45, "real": 0.15}
+pos_names = [n for n in pos_share if n in pos_tr]
+pos_p = np.array([pos_share[n] for n in pos_names])
+pos_p /= pos_p.sum()
 names = [n for n in share if n in neg_tr]
 p = np.array([share[n] for n in names])
 p /= p.sum()
@@ -81,7 +94,8 @@ w = torch.cat([torch.ones(128, 1), torch.full((384, 1), 2.0)])
 for step in range(STEPS):
     model.train()
     counts = rng.multinomial(384, p)
-    xb = torch.cat([draw(pos_tr, 128)] + [draw(neg_tr[n], c) for n, c in zip(names, counts)])
+    pc = rng.multinomial(128, pos_p)
+    xb = torch.cat([draw(pos_tr[n], c) for n, c in zip(pos_names, pc)] + [draw(neg_tr[n], c) for n, c in zip(names, counts)])
     out = model(jitter(xb))
     loss = (nn.functional.binary_cross_entropy(out, y, reduction="none") * w).mean()
     opt.zero_grad()
@@ -91,9 +105,9 @@ for step in range(STEPS):
     if (step + 1) % 1000 == 0:
         model.eval()
         with torch.no_grad():
-            hit = (model(torch.tensor(pos_va.astype(np.float32))) > 0.5).float().mean().item()
+            hit = {n: round((model(torch.tensor(v.astype(np.float32))) > 0.5).float().mean().item(), 3) for n, v in pos_va.items()}
             fa = {n: round((model(torch.tensor(v.astype(np.float32))) > 0.5).float().mean().item(), 4) for n, v in neg_va.items()}
-        print(f"step {step + 1} loss {loss.item():.4f} hit {hit:.3f} false {fa}", flush=True)
+        print(f"step {step + 1} loss {loss.item():.4f} hit {hit} false {fa}", flush=True)
 
 model.eval()
 torch.save(model.state_dict(), "/w/data/oye_kira.pt")

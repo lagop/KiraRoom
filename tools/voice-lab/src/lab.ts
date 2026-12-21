@@ -55,13 +55,13 @@ const counts = { hits: 0, false: 0, missed: 0 };
 const events: string[] = [];
 const num = (d: number) => (Number.isFinite(d) ? d.toFixed(2).replace(".", ",") : "—");
 let shownAt = 0;
-const history = new AudioHistory(6);
+const history = new AudioHistory(8);
 /** What was heard around each hit and miss, to download with the takes. */
 const clips: { name: string; audio: Float32Array }[] = [];
-const MAX_CLIPS = 30;
+const MAX_CLIPS = 80;
 function keepClip(name: string): void {
   if (clips.length >= MAX_CLIPS) return;
-  clips.push({ name: `${String(clips.length + 1).padStart(2, "0")}-${name}.wav`, audio: history.last(6) });
+  clips.push({ name: `${String(clips.length + 1).padStart(2, "0")}-${name}.wav`, audio: history.last(8) });
 }
 const tests: string[] = [];
 const spoken = { load: "probando", afterTap: "sin probar" };
@@ -74,6 +74,7 @@ function paint(): void {
   say("teach", `Grabar «Oye Kira» (${recordings.length})`);
   button("forget").disabled = recordings.length === 0 && clips.length === 0;
   button("download").disabled = recordings.length === 0 && clips.length === 0;
+  button("download-heard").disabled = clips.length === 0;
   button("listen").disabled = !on || loading || capture !== null;
   say("listen", loading ? "Preparando…" : listening ? "Dejar de escuchar" : "Escuchar");
   button("missed").disabled = !listening;
@@ -205,7 +206,7 @@ $("teach").addEventListener("click", async () => {
   }
   paint();
 });
-$("download").addEventListener("click", () => {
+function download(): void {
   const files = [
     ...recordings.map((audio, i) => ({ name: `vez-${i + 1}.wav`, data: new Uint8Array(encodeWav(audio)) })),
     ...clips.map((c) => ({ name: c.name, data: new Uint8Array(encodeWav(c.audio)) })),
@@ -216,7 +217,9 @@ $("download").addEventListener("click", () => {
   link.download = `oye-kira-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}.zip`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-});
+}
+$("download").addEventListener("click", download);
+$("download-heard").addEventListener("click", download);
 
 /** A .zip without compression: what the download needs and nothing more. */
 function zip(files: { name: string; data: Uint8Array }[]): Uint8Array {

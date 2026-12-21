@@ -33,8 +33,10 @@ docker build -t kr-wakeword tools/wake-word-training
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen.py 1     # ~1 h: phrases, near phrases, short talk, noise
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen2.py 30   # ~1,5 h: long salon talk, every window
 docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen3.py 24   # ~40 min: built sentences and made-up words
-docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/train.py 10000
-docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/evaluate.py 0.8 2   # threshold, steps in a row
+node tools/wake-word-training/scripts/get-noise.mjs "$W/noise"           # ~160 MB of CC0 sounds from Freesound
+docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/gen4.py 1    # ~1 h: real noise, from further away, the test page clips
+docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/train.py 12000
+docker run --rm -v "$W:/w" kr-wakeword python /w/scripts/evaluate.py 0.8 2   # threshold, steps in a row (HI=0.95 in the environment: or one step that high)
 cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
 ```
 
@@ -44,18 +46,20 @@ cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
 | `augment.py` | A clean voice made to sound like a salon: another microphone, a room, a hairdryer, music, people talking |
 | `feats.py` | The openWakeWord front end, as the browser runs it |
 | `gen.py`, `gen2.py`, `gen3.py` | The training examples, as features |
+| `get-noise.mjs` | Real noise (vacuum cleaners, hairdryers, people talking), CC0 only, with a `manifest.json` of where each came from |
+| `gen4.py` | Round 2: the phrase and the rest over real noise and from 1-2 m; the test page clips 01-16 of `eval/real2` (17-30 stay for testing) |
 | `train.py` | The classifier; exports `data/oye_kira.onnx` |
 | `evaluate.py` | Each recording as a stream, as the browser hears it: reached the threshold or not |
 
 `lib/voice/wake-model.ts` must keep computing the features the same way as `feats.py`.
 
-## Where it stands (21 December 2026)
+## Where it stands (21 December 2026, round 2)
 
-Threshold 0,8 for two steps in a row (`WAKE_MODEL_THRESHOLD` in `lib/voice/wake-model.ts`).
-Through the browser code: 15/15 real takes of one person heard; 3 of 195 synthetic sentences
-that are not the phrase set it off. The phrase said by Windows' voices, which differ a lot
-from the training voices, is heard only 7 times out of 90.
+Threshold 0,8 for two steps in a row, or one step at 0,95 (`lib/voice/wake-model.ts`).
+One person's real test with a vacuum cleaner and people talking (clips 17-30, never trained on),
+through the browser code: 9 of 13 heard (8 with round 1); the clip that went off by itself no
+longer does. 15/15 quiet real takes. Synthetic sentences that are not the phrase: 0 of 195 set it
+off (7 with round 1). Windows' voices: 27 of 90 heard (20 with round 1).
 
-Next: real recordings from more people (the phrase, and an hour of ordinary talk), and the
-clips the test page keeps when it went off on its own (`-sola-`), as more negatives
-(`data/hard_neg.npy`, read by `train.py`).
+Still weak: the phrase under loud conversation (2 of the 13 never score), and other people's voices.
+Next: recordings from 3-5 more people with the test page, in a real salon, and the `-sola-` clips.
