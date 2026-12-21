@@ -49,6 +49,8 @@ cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
 | `gen.py`, `gen2.py`, `gen3.py` | The training examples, as features |
 | `get-noise.mjs` | Real noise (vacuum cleaners, hairdryers, people talking), CC0 only, with a `manifest.json` of where each came from |
 | `gen5.py` | Round 3: the second real test (`eval/real3`), even clips; what went off by itself becomes a negative |
+| `gen6.py` | Round 4 (tried, not kept): «Oye» + names like «Pilar», and the evening tests (`eval/real4`, `eval/real5`), even clips |
+| `grid2.py` | Rules side by side on `eval/real4` and `eval/real5` (`ODD=1`: only the clips no round trained on) |
 | `margin.py` | How much louder each real phrase and false alarm was than the 2 s before it (the near-voice check) |
 | `eval3.py`, `grid.py` | The real tests the model never saw, and several rules side by side |
 | `gen4.py` | Round 2: the phrase and the rest over real noise and from 1-2 m; the test page clips 01-16 of `eval/real2` (17-30 stay for testing) |
@@ -57,9 +59,19 @@ cp "$W/data/oye_kira.onnx" packages/frontend/public/voice/wake/oye-kira.onnx
 
 `lib/voice/wake-model.ts` must keep computing the features the same way as `feats.py`.
 
-## Where it stands (21 December 2026, round 3)
+## Where it stands (21 December 2026, evening)
 
-Threshold 0,8 for two steps in a row (`lib/voice/wake-model.ts`). A single very high step also
+Model round 3, threshold 0,95 for three steps in a row. Two more tests the same evening (computer,
+and an Android phone; a salon video from YouTube playing behind): at 0,8 for two steps the model
+went off by itself about once a minute, from other voices over the noise and from «Oye, Pilar».
+On the clips no round trained on (47 phrases, 13 false alarms): 0,8 x2 hears 42 and lets 8 through;
+0,95 x3 hears 37 and lets 4 through; quiet takes stay 15/15. Round 4 (more false alarms, «Oye» +
+names) did no better (37 and 3 at 0,8 x2) and was less sure in quiet (3 of 15 takes at 0,73-0,82),
+so it was not kept. The phrase said by other voices is now rarely heard (Windows voices: 0 of 15).
+
+## Earlier (21 December 2026, round 3)
+
+At the time: threshold 0,8 for two steps in a row. A single very high step also
 counting was tried and dropped: in a real test it doubled the false alarms.
 
 Two real tests by one person, wired headset, vacuum cleaner and people talking. On the clips no

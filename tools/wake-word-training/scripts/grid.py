@@ -7,7 +7,7 @@ import eval3
 held = [f for f in eval3.files if any(k(f) for k in eval3.SETS.values())]
 tts_wake = sorted(glob.glob("/w/eval/tts/*-wake-*.wav"))[::3]
 tts_not = sorted(glob.glob("/w/eval/tts/*-n[0-9]*.wav")) + sorted(glob.glob("/w/eval/tts/*-h[0-9]*.wav"))
-RULES = [(0.8, 2, 0.95), (0.8, 2, 2), (0.9, 2, 0.97), (0.9, 2, 2), (0.9, 3, 2), (0.95, 2, 2), (0.8, 3, 0.98)]
+RULES = [(0.8, 2, 2), (0.8, 3, 2), (0.95, 3, 2)]
 def fires(s, th, run, sure):
     return any(s[i:i + run].min() >= th for i in range(len(s) - run + 1)) or s.max() >= sure
 def tts_scores(m, f):

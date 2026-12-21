@@ -18,15 +18,18 @@ const MEL_OVERLAP = 480; // three 10 ms frames of context for the next step
 const MEL_WINDOW = 76;
 const EMBEDDINGS = 16;
 /** At or above this, for STEPS_IN_A_ROW steps, it was the phrase. */
-export const WAKE_MODEL_THRESHOLD = 0.8;
+export const WAKE_MODEL_THRESHOLD = 0.95;
 /**
- * Two steps in a row (160 ms): the real phrase keeps a high score for a
- * moment, a word that only sounds like it rarely does. A single very high step
- * is not enough: in a real test with noise it doubled the false alarms.
- * Measured (21 December 2026, model round 3) on 28 real noisy takes and 4
- * false alarms it never trained on: 24 of 28 heard, 1 of 4 still goes off.
+ * Three steps in a row (240 ms) at 0,95: the real phrase holds a high score for
+ * a moment; other voices over loud noise reach it only briefly. A single very
+ * high step is not enough: in a real test it doubled the false alarms.
+ * Measured (21 December 2026, model round 3) on one person's real tests with
+ * noise that no round trained on (computer and Android phone; 47 phrases, 13
+ * false alarms): 37 heard and 4 false alarms, against 42 and 8 at 0,8 for two
+ * steps. Quiet takes: 15 of 15. A round 4 trained on more false alarms
+ * («Oye, Pilar») did no better and was less sure in quiet, so it was not kept.
  */
-const STEPS_IN_A_ROW = 2;
+const STEPS_IN_A_ROW = 3;
 /** After a hit, 1,5 s without another. */
 const QUIET_STEPS = 19;
 /** Steps waiting to be scored: past this, a slow device drops the oldest. */
