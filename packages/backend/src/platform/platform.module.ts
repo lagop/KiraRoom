@@ -16,6 +16,6 @@ import { CommonModule } from "../common/common.module";
   imports: [CommonModule],
   controllers: [PlatformLlmConfigController, PlatformEmailConfigController, PlatformStripeConfigController, PlatformRetentionConfigController, AiSpendController],
   providers: [PlatformLlmConfigService, PlatformEmailConfigService, PlatformStripeConfigService, PlatformRetentionConfigService, AuditLogService, AiSpendService],
-  exports: [PlatformLlmConfigService, PlatformEmailConfigService, PlatformStripeConfigService, PlatformRetentionConfigService],
+  exports: [PlatformLlmConfigService, PlatformEmailConfigService, PlatformStripeConfigService, PlatformRetentionConfigService, AiSpendService],
 })
 export class PlatformModule {}

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { UserRole } from "@prisma/client";
+import { Prisma, UserRole } from "@prisma/client";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { runUnscoped } from "../common/tenancy/tenant.context";
 import { PRODUCT_EVENTS } from "../common/telemetry/product-events.service";
@@ -43,9 +43,14 @@ export class ActivationFunnelService {
 
   /** The salons that signed up since `since`, each with the date it reached every step. */
   async load(since: Date): Promise<ActivationTenant[]> {
+    return this.loadWhere({ createdAt: { gte: since } });
+  }
+
+  /** The counted salons that match `where`, each with the date it reached every step. */
+  async loadWhere(where: Prisma.TenantWhereInput): Promise<ActivationTenant[]> {
     return runUnscoped(async () => {
       const rows = await this.prisma.tenant.findMany({
-        where: countableTenantWhere({ createdAt: { gte: since } }),
+        where: countableTenantWhere(where),
         select: {
           id: true,
           name: true,

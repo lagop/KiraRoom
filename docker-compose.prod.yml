@@ -272,6 +272,8 @@ services:
       OPS_ALERT_EMAIL: ${OPS_ALERT_EMAIL:-}
       OPS_ALERT_BOUNCES_PER_DAY: ${OPS_ALERT_BOUNCES_PER_DAY:-}
       OPS_ALERT_COMPLAINTS_PER_DAY: ${OPS_ALERT_COMPLAINTS_PER_DAY:-}
+      # The daily briefing email (docs/saas-admin-runbook.md). Off unless "true".
+      OWNER_BRIEFING_ENABLED: ${OWNER_BRIEFING_ENABLED:-}
 
       # Salons' own domains (docs/custom-domains.md)
       CUSTOM_DOMAIN_TARGET: ${CUSTOM_DOMAIN_TARGET:-}
