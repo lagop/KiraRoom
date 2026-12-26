@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { addressKey, clientIp } from '../client-ip';
 
 /**
  * The global rate limit, counted per client address.
@@ -11,13 +12,14 @@ import { ThrottlerGuard } from '@nestjs/throttler';
  * up the AI bill without a brake.
  *
  * The address is `req.ip`, which Express derives from X-Forwarded-For only
- * for the proxies listed in TRUSTED_PROXIES (Traefik, on the Docker network).
+ * for the proxies listed in TRUSTED_PROXIES (Traefik, on the Docker network);
+ * an IPv6 customer's whole /64 counts as one (addressKey).
  * Counters live in this process's memory: right for the single API
  * instance there is today; a second instance would need a shared store.
  */
 @Injectable()
 export class ThrottlerBehindProxyGuard extends ThrottlerGuard {
   protected async getTracker(req: Record<string, any>): Promise<string> {
-    return req.ip ?? req.socket?.remoteAddress ?? 'unknown';
+    return addressKey(clientIp(req)) || 'unknown';
   }
 }

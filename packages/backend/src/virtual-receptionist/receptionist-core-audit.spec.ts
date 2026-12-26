@@ -306,6 +306,22 @@ describe("the public chat (V2, V7)", () => {
     );
   });
 
+  it("counts the address in Redis, so a deploy does not start it again", async () => {
+    let n = 0;
+    const redis = { increment: jest.fn(async (_key: string, _ttl: number) => ++n) };
+    const build = () => new PublicChatAccessService({ chatMessage: { count: async () => 0 } } as any, redis as any);
+    const now = new Date("2026-11-04T10:00:00Z");
+    for (let i = 0; i < PUBLIC_CHAT_IP_DAILY_MESSAGES; i++) {
+      const svc = build();
+      await svc.assertWithinDailyLimit(svc.identify({ salonId: SALON_ID }), SALON_ID, now, "203.0.113.7");
+    }
+    const svc = build();
+    await expect(
+      svc.assertWithinDailyLimit(svc.identify({ salonId: SALON_ID }), SALON_ID, now, "203.0.113.7"),
+    ).rejects.toBeInstanceOf(ChatDailyLimitException);
+    expect(redis.increment.mock.calls[0][0]).not.toContain("203.0.113.7");
+  });
+
   it("answers only what the widget needs", () => {
     const out = publicChatReply(
       {

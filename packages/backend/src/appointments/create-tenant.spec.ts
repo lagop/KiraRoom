@@ -166,6 +166,7 @@ function build({
     appointment: {
       // The professional's other appointments that day: none here.
       findMany: jest.fn(async () => []),
+      count: jest.fn(async () => 0),
       create: jest.fn(async ({ data }: any) => {
         created.push(data);
         return { id: "apt-1", ...data };
