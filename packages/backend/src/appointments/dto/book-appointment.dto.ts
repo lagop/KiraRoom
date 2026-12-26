@@ -46,6 +46,9 @@ const PHONE_INVALID = t("appointment.form.phoneInvalid");
 const PHONE_TOO_LONG = t("appointment.form.phoneTooLong");
 const EMAIL_INVALID = t("appointment.form.emailInvalid");
 
+/** No web address: "https:", "//", "www." or a common ending ("oferta.com"). "M.Carmen" is a name. */
+const NO_LINK = /^(?!.*(https?:|\/\/|www\.|[\w-]{2,}\.(com|net|org|es|eu|cat|info|io|co|ru|cn|xyz|top|link|click|me|ly|gl|app|dev|site|online|shop|store|biz|club)(?![a-záéíóúñü]))).*$/is;
+
 class ClientNameDto {
   @ApiProperty()
   @IsString({ message: t("appointment.form.firstNameMissing") })
@@ -84,6 +87,22 @@ export class BookingClientInfoDto extends ClientNameDto {
  * addresses came out incomplete ("irene.ensayo@").
  */
 export class OnlineClientInfoDto extends ClientNameDto {
+  // The confirmation email greets with it, to whatever address was typed: a
+  // name with a link in it made the salon's email carry someone else's advert.
+  // Redeclaring a field drops the rules it inherits, so they are repeated.
+  @ApiProperty()
+  @IsString({ message: t("appointment.form.firstNameMissing") })
+  @MinLength(1, { message: t("appointment.form.firstNameMissing") })
+  @MaxLength(100, { message: t("appointment.form.firstNameTooLong", { max: 100 }) })
+  @Matches(NO_LINK, { message: t("appointment.form.nameHasLink") })
+  declare firstName: string;
+
+  @ApiProperty()
+  @IsString({ message: t("appointment.form.lastNameInvalid") })
+  @MaxLength(100, { message: t("appointment.form.lastNameTooLong", { max: 100 }) })
+  @Matches(NO_LINK, { message: t("appointment.form.nameHasLink") })
+  declare lastName: string;
+
   @ApiProperty()
   @IsDefined({ message: t("appointment.form.phoneRequired") })
   @Matches(PHONE_PATTERN, { message: PHONE_INVALID })

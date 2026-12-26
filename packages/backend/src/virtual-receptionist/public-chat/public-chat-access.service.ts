@@ -1,8 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable, Optional } from "@nestjs/common";
 import { createHmac } from "crypto";
 import { PrismaService } from "../../common/prisma/prisma.service";
 import { issueVisitorToken, legacyVisitorUuid, readVisitorToken, visitorKey } from "./visitor-token";
 import { clientText as t } from "../../translations/client-texts";
+import { addressKey } from "../../common/client-ip";
+import { RedisService } from "../../common/cache/redis.service";
 
 /**
  * Messages a day one person can send to a salon's receptionist from its
@@ -51,14 +53,17 @@ export class ChatDailyLimitException extends HttpException {
 export class PublicChatAccessService {
   /**
    * Messages of the last 24 hours per (salon, address), keyed by a keyed
-   * hash so no address is held as such. In this process's memory, like the
-   * per-minute rate limit (ThrottlerBehindProxyGuard): right for the single
-   * API instance there is today; a restart starts the count again.
+   * hash so no address is held as such. Only without RedisService (specs);
+   * with it the count is in Redis, per UTC day, and a deploy no longer
+   * starts it again.
    */
   private readonly byAddress = new Map<string, number[]>();
   private lastSweep = 0;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly redis?: RedisService,
+  ) {}
 
   private secret(): string {
     const s = process.env.JWT_SECRET;
@@ -91,12 +96,18 @@ export class PublicChatAccessService {
       },
     });
     if (sent >= VISITOR_DAILY_MESSAGES) throw new ChatDailyLimitException(VISITOR_DAILY_MESSAGES);
-    if (ip) this.takeAddressAllowance(ip, tenantId, now.getTime());
+    if (ip) await this.takeAddressAllowance(addressKey(ip), tenantId, now.getTime());
   }
 
-  private takeAddressAllowance(ip: string, tenantId: string, now: number): void {
-    this.sweep(now);
+  private async takeAddressAllowance(ip: string, tenantId: string, now: number): Promise<void> {
     const key = createHmac("sha256", this.secret()).update(`chat-ip|${tenantId}|${ip}`).digest("base64url");
+    if (this.redis) {
+      const day = new Date(now).toISOString().slice(0, 10);
+      const sent = await this.redis.increment(`chat-ip:${day}:${key}`, 90_000);
+      if (sent > PUBLIC_CHAT_IP_DAILY_MESSAGES) throw new ChatDailyLimitException(PUBLIC_CHAT_IP_DAILY_MESSAGES);
+      return;
+    }
+    this.sweep(now);
     const since = now - DAY_MS;
     const times = (this.byAddress.get(key) ?? []).filter((at) => at > since);
     if (times.length >= PUBLIC_CHAT_IP_DAILY_MESSAGES) {
