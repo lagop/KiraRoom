@@ -59,6 +59,17 @@ The platform overview at `/saas` shows:
 
 Time-series charts at `/saas/analytics/growth?months=6` and per-salon at `/saas/tenants/:id/growth?months=6`. Both compute revenue from `Payment`/`Appointment` rows where `paymentStatus='paid'`.
 
+### The daily briefing email
+
+A morning email to the platform owner (08:10 Europe/Madrid, same address as the ops alerts: `OPS_ALERT_EMAIL`) with up to three things to do today, each with a draft email or a call script. Code in `packages/backend/src/saas/briefing/`.
+
+- **Switch**: `OWNER_BRIEFING_ENABLED=true` on the server, then recreate the backend container. Anything else is off, and off is the default.
+- **It proposes, nothing more**: it writes to no salon and changes nothing. "Abrir el borrador" is a `mailto:` link.
+- **Which salons**: fixed rules (`briefing-signals.ts`): failed payment, support case unopened for a day, trial ending in 3 days or in its margin, cancellation scheduled, paying but unused for 14 days, stuck at the start. The same salon and reason is not proposed again for 3 days; it stays under "También".
+- **The model** picks among them and writes the drafts. It gets codes and figures, never a salon's name, email or anything about its clients. Its calls are recorded on the Platform account and stop at 2 USD a month (`BRIEFING_MONTHLY_CAP_USD`); past that, or if the model fails, the texts are templates.
+- **Not in it yet**: SMS and WhatsApp spend (not recorded per salon and month), Uptime Kuma, the mailboxes.
+- `GET /saas/briefing` returns the same figures and signals, with no model call.
+
 ---
 
 ## 5. Entering a salon as support (impersonation)
