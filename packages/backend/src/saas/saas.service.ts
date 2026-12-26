@@ -1033,6 +1033,7 @@ export const CONSOLE_USER_SELECT = {
   isActive: true,
   createdAt: true,
   lastLoginAt: true,
+  twoFactorEnabled: true,
   tenantId: true,
   tenant: { select: { id: true, name: true, slug: true } },
 } as const;
