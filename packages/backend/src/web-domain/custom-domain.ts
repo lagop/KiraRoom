@@ -63,9 +63,11 @@ export function isPlatformDomain(domain: string, target: string): boolean {
     domain === target ||
     domain === root ||
     domain.endsWith(`.${root}`) ||
-    // The production domain, whatever the target is in this environment.
+    // The production domains (panel and public site), whatever the target is in this environment.
     domain === "kiraroom.net" ||
     domain.endsWith(".kiraroom.net") ||
+    domain === "kiraroom.com" ||
+    domain.endsWith(".kiraroom.com") ||
     domain === "localhost" ||
     domain.endsWith(".localhost")
   );

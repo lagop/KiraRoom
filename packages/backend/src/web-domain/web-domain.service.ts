@@ -300,26 +300,32 @@ export class WebDomainService {
     { manual }: { manual: boolean },
   ): Promise<void> {
     const now = new Date();
-    const result = await checkDomainDns(this.dns, row.domain, row.verificationToken, this.target());
+    // The answer is about the domain and token looked up here. The lookups
+    // take seconds, and saving another domain meanwhile keeps the row (one per
+    // salon): writing by id alone marked that other domain verified, whoever
+    // owned it. If either changed, this answer is about nothing: no write.
+    const checked = { id: row.id, domain: row.domain, verificationToken: row.verificationToken };
+    const result = await checkDomainDns(this.dns, checked.domain, checked.verificationToken, this.target());
 
     if (result.ok) {
       // Cross-tenant on purpose: whoever proves ownership now takes the
       // domain from any other salon that had verified it before.
       await runUnscoped(() =>
-        this.prisma.$transaction([
-          this.prisma.customDomain.updateMany({
+        this.prisma.$transaction(async (tx) => {
+          const { count } = await tx.customDomain.updateMany({
+            where: checked,
+            data: { verifiedAt: row.verifiedAt ?? now, lastCheckedAt: now, lastCheckError: null },
+          });
+          if (count === 0) return;
+          await tx.customDomain.updateMany({
             where: { domain: row.domain, id: { not: row.id }, verifiedAt: { not: null } },
             data: {
               verifiedAt: null,
               lastCheckedAt: now,
               lastCheckError: t("webdomain.reason.takenByAnotherSalon"),
             },
-          }),
-          this.prisma.customDomain.update({
-            where: { id: row.id },
-            data: { verifiedAt: row.verifiedAt ?? now, lastCheckedAt: now, lastCheckError: null },
-          }),
-        ]),
+          });
+        }),
       );
       return;
     }
@@ -327,8 +333,8 @@ export class WebDomainService {
     const failedBefore = row.lastCheckError !== null;
     const unverify = row.verifiedAt !== null && !manual && failedBefore;
     await runUnscoped(() =>
-      this.prisma.customDomain.update({
-        where: { id: row.id },
+      this.prisma.customDomain.updateMany({
+        where: checked,
         data: {
           lastCheckedAt: now,
           lastCheckError: result.error ?? t("webdomain.reason.checkFailed"),

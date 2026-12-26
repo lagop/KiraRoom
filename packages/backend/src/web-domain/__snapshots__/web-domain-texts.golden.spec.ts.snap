@@ -64,23 +64,23 @@ exports[`what a salon reads about its own domain (golden, taken before the move 
   "failing": [
     {
       "lastCheckError": "No encontramos el registro TXT en _kiraroom.reservas.misalon.com. Si acabas de crearlo, la propagación puede tardar hasta unas horas.",
-      "op": "update",
+      "op": "updateMany",
     },
   ],
   "passing": [
     {
-      "lastCheckError": "Otro salón ha demostrado ser el titular de este dominio.",
+      "lastCheckError": null,
       "op": "updateMany",
     },
     {
-      "lastCheckError": null,
-      "op": "update",
+      "lastCheckError": "Otro salón ha demostrado ser el titular de este dominio.",
+      "op": "updateMany",
     },
   ],
   "silent": [
     {
       "lastCheckError": "La comprobación DNS falló.",
-      "op": "update",
+      "op": "updateMany",
     },
   ],
 }
