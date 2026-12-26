@@ -62,11 +62,20 @@
 #      answers 404 with a self-signed cert. See docs/runbook.md.
 #   No need to change this file.
 #
+# Limits: each service has a memory and a process ceiling, so one that runs
+# away is restarted alone instead of taking the server's memory, which other
+# projects share. They are ceilings, well above normal use, not reservations:
+# compare with `docker stats` before lowering one.
+#
 services:
   # PostgreSQL
   postgres:
     image: postgres:15-alpine
     container_name: kiraroom-postgres-prod
+    mem_limit: 2g
+    pids_limit: 300
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: kiraroom
       POSTGRES_USER: kiraroom
@@ -97,6 +106,10 @@ services:
     build:
       context: ./ops/backup
     container_name: kiraroom-postgres-backup-prod
+    mem_limit: 1g
+    pids_limit: 100
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       postgres:
         condition: service_healthy
@@ -125,9 +138,18 @@ services:
   redis:
     image: redis:7-alpine
     container_name: kiraroom-redis-prod
+    # Twice maxmemory: rewriting the append-only file forks the process.
+    mem_limit: 768m
+    pids_limit: 100
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    # REDIS_PASSWORD empty: no password, as before. redis-cli (the health
+    # check) reads it from REDISCLI_AUTH.
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass "${REDIS_PASSWORD:-}"
     networks:
       - kiraroom-network
     restart: unless-stopped
@@ -146,6 +168,12 @@ services:
   backend:
     image: kiraroom-backend:local
     container_name: kiraroom-backend-prod
+    mem_limit: 2g
+    pids_limit: 300
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     # Every variable the backend reads must be listed here. A value set in
     # Hostinger's "Environments" section reaches this container ONLY if it
     # appears below -- compose does not pass the deploy environment through.
@@ -172,7 +200,10 @@ services:
       NODE_ENV: production
       PORT: 3001
       DATABASE_URL: postgresql://kiraroom:${POSTGRES_PASSWORD}@postgres:5432/kiraroom
-      REDIS_URL: redis://redis:6379
+      # Hexadecimal password (openssl rand -hex 24): it goes inside a URL.
+      REDIS_URL: redis://${REDIS_PASSWORD:+:${REDIS_PASSWORD}@}redis:6379
+      # Whose X-Forwarded-For is believed (common/http-hardening.ts).
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
 
       # Public URLs. The code reads three different names for "the app's
@@ -316,6 +347,12 @@ services:
   frontend:
     image: kiraroom-frontend:local
     container_name: kiraroom-frontend-prod
+    mem_limit: 1g
+    pids_limit: 200
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
       NODE_ENV: production
       # Server-side renders (salon pages, sitemap, custom-domain lookups)
@@ -349,6 +386,10 @@ services:
   uptime-kuma:
     image: louislam/uptime-kuma:2
     container_name: kiraroom-uptime-kuma
+    mem_limit: 768m
+    pids_limit: 200
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     ports:
       - "127.0.0.1:3002:3001"
@@ -364,6 +405,10 @@ services:
   kiraroom-redirector:
     image: nginx:1.27-alpine
     container_name: kiraroom-redirector
+    mem_limit: 64m
+    pids_limit: 50
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     command:
       - sh
@@ -390,8 +435,8 @@ services:
         }
         EOF
         nginx -g 'daemon off;'
+    # Only Traefik's network: it never talks to the database or the API.
     networks:
-      kiraroom-network:
       root_default:
     labels:
       - "traefik.enable=true"
