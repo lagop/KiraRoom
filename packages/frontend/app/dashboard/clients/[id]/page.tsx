@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   useQuery,
   useMutation,
@@ -46,16 +46,10 @@ const TAX_ID_TYPE_LABEL: Record<string, string> = {
   other: "clients.taxIdTypes.otherLabel",
 };
 
-// Next 14: `params` is a plain object. Unwrapping it with React's `use` is
-// Next 15's promise form, and threw here.
-export default function ClientDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
+export default function ClientDetailPage() {
   const t = useTranslations();
   const dateLocale = useSalonDateLocale();
-  const { id } = params;
+  const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const router = useRouter();
   const [merges, setMerges] = useState(0);

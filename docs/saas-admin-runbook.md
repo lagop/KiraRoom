@@ -148,7 +148,7 @@ Source of truth: `packages/backend/src/saas/saas.constants.ts` (`PLAN_PRICES`). 
 ## 9. Common gotchas
 
 - **`/saas/tenants?includeDeleted=true`** is opt-in. SaaS listings default to active tenants only.
-- **Middleware**: `packages/frontend/middleware.ts` is intentionally permissive for SaaS routes — authentication is enforced by the backend `SaasOwnerGuard`. The dashboard layout's `useEffect` is a UX redirect, not a security gate.
+- **Proxy**: `packages/frontend/proxy.ts` is intentionally permissive for SaaS routes — authentication is enforced by the backend `SaasOwnerGuard`. The dashboard layout's `useEffect` is a UX redirect, not a security gate.
 - **Soft-deleted tenants still own active subscriptions** in Stripe. If the SaaS owner wants to fully stop billing, cancel the subscription in Stripe separately. (Future enhancement: cancel Stripe sub on `soft_delete`.)
 - **`AuditLog.actorId` is a hard FK to `User` with `onDelete: Restrict`** — deleting a SaaS owner user will fail if they have audit entries. This is intentional: the audit trail must never dangle.
 

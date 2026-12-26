@@ -12,16 +12,18 @@ import { LegalSection, SalonLegalLayout } from "../components/legal-layout";
  */
 export const revalidate = 300;
 
-type Props = { params: { salonName: string } };
+type Props = { params: Promise<{ salonName: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const legal = await fetchSalonLegal(params.salonName);
+  const { salonName } = await params;
+  const legal = await fetchSalonLegal(salonName);
   if (!legal) return { title: "Salón no encontrado", robots: { index: false } };
   return { title: `Aviso legal · ${legal.name}`, robots: { index: false, follow: true } };
 }
 
 export default async function SalonLegalNoticePage({ params }: Props) {
-  const legal = await fetchSalonLegal(params.salonName);
+  const { salonName } = await params;
+  const legal = await fetchSalonLegal(salonName);
   if (!legal) notFound();
 
   const address = legalAddressLine(legal.address);

@@ -61,7 +61,8 @@ RUN cd /repo/packages/frontend && \
       echo "       packages/frontend/package.json present." >&2; \
       exit 1; \
     fi && \
-    npm run build
+    npm run build && \
+    rm -rf .next/cache
 
 # Production stage: only .next + node_modules (for `next start`).
 FROM node:22-alpine AS production
@@ -71,6 +72,9 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001
 WORKDIR /app
 
 COPY --from=builder /repo/packages/frontend/.next ./.next
+# next start keeps its answers from the API (fetch revalidate) here; the rest
+# of .next stays read-only for the app's user.
+RUN mkdir -p .next/cache && chown nodejs:nodejs .next/cache
 COPY --from=builder /repo/packages/frontend/package.json ./package.json
 # Runtime settings (poweredByHeader, images) are read by next start from
 # next.config.js; without it the defaults apply and X-Powered-By is sent.

@@ -30,10 +30,11 @@ import SalonBookingPage from "./salon-booking-page";
 // SALON_PAGE_REVALIDATE_SECONDS, which the fetch itself uses.
 export const revalidate = 300;
 
-type Props = { params: { salonName: string } };
+type Props = { params: Promise<{ salonName: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = await fetchPublicSalonPage(params.salonName);
+  const { salonName } = await params;
+  const page = await fetchPublicSalonPage(salonName);
   if (!page) return { title: t("publicPages.common.salonNotFound"), robots: { index: false } };
 
   // The salon's language, as its page speaks it (salon-booking-page.tsx).
@@ -74,7 +75,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SalonPage({ params }: Props) {
-  const page = await fetchPublicSalonPage(params.salonName);
+  const { salonName } = await params;
+  const page = await fetchPublicSalonPage(salonName);
   if (!page) notFound();
 
   const jsonLd = serializeJsonLd(salonJsonLd(page, canonicalUrl(page), undefined, translatorFor(page.language)));
@@ -87,7 +89,7 @@ export default async function SalonPage({ params }: Props) {
         // Escaped by serializeJsonLd: salon text cannot close the tag.
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <SalonBookingPage salonName={params.salonName} initialData={page} initialReviews={reviews} />
+      <SalonBookingPage salonName={salonName} initialData={page} initialReviews={reviews} />
     </>
   );
 }
