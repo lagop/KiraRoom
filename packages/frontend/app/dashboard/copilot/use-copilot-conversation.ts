@@ -167,19 +167,20 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
    * Send a user message. The backend returns the assistant's
    * immediate response (with `toolsExecuted` etc.) and we
    * optimistically append the user message + the reply to the local
-   * list. The polling loop catches any further tool calls.
+   * list. The polling loop catches any further tool calls. Returns the
+   * reply, or null when there is none (the error is in the state).
    */
   const send = useCallback(
-    async (content: string) => {
+    async (content: string, opts: { voiceOrderId?: string } = {}): Promise<AssistantSendResponse | null> => {
       const trimmed = content.trim();
-      if (!trimmed) return;
+      if (!trimmed) return null;
       if (costCapReached) {
         setState((s) => ({ ...s, error: tRef.current("copilot.monthlyLimit") }));
-        return;
+        return null;
       }
       if (!state.conversation) {
         setState((s) => ({ ...s, error: tRef.current("copilot.not_ready") }));
-        return;
+        return null;
       }
       setState((s) => ({ ...s, sending: true, error: null }));
       // Optimistic user message so the UI feels instant.
@@ -196,7 +197,11 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
       }));
       try {
         const screen = pageContextRef.current;
-        const dto: SendAssistantMessageDto = screen ? { content: trimmed, pageContext: screen } : { content: trimmed };
+        const dto: SendAssistantMessageDto = {
+          content: trimmed,
+          ...(screen ? { pageContext: screen } : {}),
+          ...(opts.voiceOrderId ? { voiceOrderId: opts.voiceOrderId } : {}),
+        };
         const reply: AssistantSendResponse =
           await apiClient.sendAssistantMessage(state.conversation.id, dto);
         if ((reply as any).costCapReached) {
@@ -227,6 +232,7 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
           startPolling(reply.conversation.id);
           setTimeout(() => stopPolling(), 2500);
         }
+        return reply;
       } catch (err) {
         setState((s) => ({
           ...s,
@@ -234,6 +240,7 @@ export function useCopilotConversation(pageContext?: PageContext | null) {
           error: (err as Error)?.message ?? "Error sending",
           messages: s.messages.filter((m) => m.id !== optimisticUser.id),
         }));
+        return null;
       }
     },
     [state.conversation, startPolling, stopPolling, costCapReached],

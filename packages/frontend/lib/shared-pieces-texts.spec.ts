@@ -157,7 +157,9 @@ check(
 );
 
 console.log("\n=== the Spanish is what the screens said before ===");
-const moved = Object.keys(esTexts);
+/** Written after the move: no screen said them before. */
+const NEW_SINCE = ["upgradeCta.features.copilot_voice"];
+const moved = Object.keys(esTexts).filter((k) => !NEW_SINCE.includes(k));
 check("the move added sentences", moved.length > 250, true);
 check("every listed sentence is in the catalogue", MOVED_KEYS.filter((k) => !(k in esAll)), []);
 

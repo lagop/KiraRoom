@@ -17,11 +17,15 @@ describe('CopilotRetentionScheduler (Copilot audit M4)', () => {
         findMany: jest.fn(async () => [{ id: 'a-old' }, { id: 'a-older' }]),
         deleteMany: jest.fn(async () => ({ count: 2 })),
       },
+      voiceOrder: { deleteMany: jest.fn(async () => ({ count: 4 })) },
     };
     const res = await new CopilotRetentionScheduler(prisma).purge(NOW);
     expect(res).toEqual({ conversations: 1, actions: 2 });
     expect(prisma.assistantConversation.findMany.mock.calls[0][0].where).toEqual({
       updatedAt: { lt: new Date('2026-08-16T03:50:00Z') },
+    });
+    expect(prisma.voiceOrder.deleteMany).toHaveBeenCalledWith({
+      where: { createdAt: { lt: new Date('2026-08-16T03:50:00Z') } },
     });
     expect(prisma.actionApproval.findMany.mock.calls[0][0].where).toEqual({
       createdAt: { lt: new Date('2025-11-14T03:50:00Z') },

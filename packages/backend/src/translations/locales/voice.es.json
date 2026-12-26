@@ -1,0 +1,37 @@
+{
+  "error": {
+    "notAvailable": "El Copiloto por voz no está activo en este salón.",
+    "transcriptionFailed": "No he podido entender el audio: el servicio de voz ha fallado. Prueba otra vez o escríbelo. Esta orden no cuenta.",
+    "noOrdersLeft": "El salón ha usado todas las órdenes de voz de este mes. Puedes seguir escribiendo al Copiloto.",
+    "noOrdersLeftPack": "El salón ha usado todas las órdenes de voz de este mes. Puedes comprar un bono en Ajustes, Copiloto por voz, o seguir escribiendo al Copiloto.",
+    "cardClosed": "Esa acción ya no está pendiente. Vuelve a pedirla.",
+    "screenOnly": "Esta acción se aprueba en la pantalla.",
+    "useButton": "No te he entendido bien. Apruébalo o recházalo en la pantalla.",
+    "packNotOnSale": "El bono de órdenes de voz no está a la venta.",
+    "audio": {
+      "invalid": "No se ha podido leer la grabación. Recarga la página y prueba otra vez.",
+      "too_short": "La grabación es demasiado corta.",
+      "too_long": "La grabación es demasiado larga: {max} segundos como mucho."
+    },
+    "orderExpired": "Esa orden de voz ya se ha usado o ha caducado. Repítela."
+  },
+  "reply": {
+    "done": "Hecho.",
+    "notDone": "No se ha podido hacer.",
+    "rejected": "De acuerdo, no lo hago."
+  },
+  "key": {
+    "defaultName": "Atajo de Siri",
+    "tooMany": "Ya tienes {max} claves. Revoca alguna antes de crear otra.",
+    "notFound": "Esa clave ya no existe.",
+    "invalid": "Este atajo ya no tiene permiso. Crea una clave nueva en KiraRoom, en Ajustes, Copiloto por voz."
+  },
+  "siri": {
+    "nothingHeard": "No te he oído. Prueba otra vez.",
+    "nothingPending": "No hay nada pendiente de confirmar.",
+    "done": "Hecho.",
+    "howToConfirm": "¿Lo hago? Vuelve a abrir el atajo y di: sí, confirma.",
+    "screenOnly": "Esto no se puede confirmar con Siri. Pídelo en el Copiloto, en KiraRoom.",
+    "failed": "Ahora mismo no puedo responder. Prueba otra vez en un minuto."
+  }
+}

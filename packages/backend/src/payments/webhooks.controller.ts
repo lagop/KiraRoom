@@ -14,6 +14,7 @@ import { activationFromCheckout, activationFromSubscription, liveStatusFor, Plan
 import { ReadOnlyNoticeService } from './read-only-notice.service';
 import { PlatformStripeConfigService } from '../platform/platform-stripe-config.service';
 import { creditEmailPackFromCheckout, isEmailPackSession } from '../email-campaigns/email-packs.service';
+import { creditVoicePackFromCheckout, isVoicePackSession } from '../voice/voice-packs.service';
 import { appBaseUrl } from '../common/app-base-url';
 import { livemodeOf, webhookSecretsFor } from '../platform/stripe-settings';
 import { PRODUCT_EVENTS, ProductEventsService } from '../common/telemetry/product-events.service';
@@ -222,6 +223,12 @@ export class WebhooksController {
         if (isEmailPackSession(session)) {
           const result = await creditEmailPackFromCheckout(this.prisma, session);
           this.logger.log(`Bono de emails checkout ${session.id}: ${result}`);
+          break;
+        }
+        // The same for a bono de voz.
+        if (isVoicePackSession(session)) {
+          const result = await creditVoicePackFromCheckout(this.prisma, session);
+          this.logger.log(`Bono de voz checkout ${session.id}: ${result}`);
           break;
         }
         await this.activatePlan(activationFromCheckout(session));

@@ -87,8 +87,12 @@ export function quotaSummary(q: EmailMarketingQuota, t: Translate = es): { title
 
 /** "Bono de 1.000 emails por 15,00 €": the bono as the page offers it (a final price: KiraRoom adds no VAT, D6). */
 export function packOfferText(pack: { emails: number; priceCents: number }, t: Translate = es): string {
-  const price = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(pack.priceCents / 100);
-  return t("libTexts.emailCampaigns.packOffer", { count: formatCount(pack.emails), price });
+  return t("libTexts.emailCampaigns.packOffer", { count: formatCount(pack.emails), price: packPrice(pack.priceCents) });
+}
+
+/** A bono's price, in what KiraRoom charges salons in. */
+export function packPrice(cents: number): string {
+  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
 /**

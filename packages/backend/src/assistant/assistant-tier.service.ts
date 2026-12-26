@@ -4,6 +4,7 @@ import { PrismaService } from '../common/prisma/prisma.service';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { estimateCostUsd, type TokenCounts } from '../virtual-receptionist/providers/anthropic-models';
 import { hasTrialAccess } from '@kira/shared';
+import { VoiceUsageService } from '../voice/voice-usage.service';
 import { clientText as t } from '../translations/client-texts';
 
 /**
@@ -26,6 +27,19 @@ import { clientText as t } from '../translations/client-texts';
  */
 
 export type CopilotTier = 'free' | 'pro' | 'premium';
+
+/**
+ * What a Pro salon may also ask for aloud with «Copiloto por voz»: the
+ * diary and the client's file, which is what hands full of dye cannot do.
+ * Messages, coupons and the wait list stay in Empresa.
+ */
+export const VOICE_WRITE_TOOLS = [
+  'reschedule_appointment',
+  'create_appointment',
+  'cancel_appointment',
+  'mark_no_show',
+  'annotate_client',
+] as const;
 
 /** Questions a salon may ask the Copilot per UTC day (D4: fewer in the trial). */
 export const COPILOT_DAILY_QUESTIONS = 300;
@@ -66,6 +80,8 @@ export class AssistantTierService {
     private readonly prisma: PrismaService,
     private readonly flags: FeatureFlagService,
     private readonly config: ConfigService,
+    // Optional only for the specs that build the service by hand.
+    private readonly voice?: VoiceUsageService,
   ) {}
 
   /**
@@ -127,10 +143,12 @@ export class AssistantTierService {
 
   /**
    * Returns the subset of write tools the tenant can use. Only Premium
-   * gets write tools. Manager/owner-of-free still cannot write.
+   * gets write tools. Manager/owner-of-free still cannot write. An order
+   * given by voice opens some of them to Pro (VOICE_WRITE_TOOLS).
    */
-  async allowedWriteTools(tenantId: string): Promise<string[]> {
+  async allowedWriteTools(tenantId: string, opts: { voice?: boolean } = {}): Promise<string[]> {
     const tier = await this.resolveTier(tenantId);
+    if (tier === 'pro' && opts.voice) return [...VOICE_WRITE_TOOLS];
     if (tier !== 'premium') return [];
     const all = [
       'send_message',
@@ -140,8 +158,30 @@ export class AssistantTierService {
       'mark_no_show',
       'create_coupon',
       'close_waitlist_slot',
+      'annotate_client',
     ];
     return all;
+  }
+
+  /**
+   * Whether this card may be approved: the plan's own written actions, or
+   * one asked for by voice while the salon still has the voice add-on.
+   */
+  async mayResolve(tenantId: string, card: { viaVoice?: boolean }): Promise<boolean> {
+    if (await this.flags.isEnabled(tenantId, 'copilot_write')) return true;
+    return card.viaVoice === true && (await this.voice?.access(tenantId)) === 'ready';
+  }
+
+  /** The voice order this question came from, taken once; false when it is not the person's, old or already used. */
+  async takeVoiceOrder(id: string, user: { id: string; tenantId: string }): Promise<boolean> {
+    return (await this.voice?.useOrder(id, user)) ?? false;
+  }
+
+  /** The model failed: the voice order goes back. */
+  async refundVoiceOrder(id: string, tenantId: string): Promise<void> {
+    await this.voice
+      ?.refundOrder(id, tenantId)
+      .catch((err: Error) => this.logger.warn(`Voice order not given back: ${err.message}`));
   }
 
   // ------------------------------------------------------------------
@@ -239,7 +279,12 @@ export class AssistantTierService {
       this.logger.warn(`Copilot cost not counted: no price for model ${model ?? '(none)'}`);
       return;
     }
-    const micro = BigInt(Math.max(0, Math.round(usd * 1_000_000)));
+    await this.recordMicroCost(tenantId, Math.round(usd * 1_000_000), now);
+  }
+
+  /** Adds a cost already in millionths of a dollar (a transcription). */
+  async recordMicroCost(tenantId: string, microUsd: number, now: Date = new Date()): Promise<void> {
+    const micro = BigInt(Math.max(0, Math.round(microUsd)));
     if (micro === 0n) return;
     const day = copilotUsageDay(now);
     await this.prisma.copilotUsageDay
@@ -256,8 +301,13 @@ export class AssistantTierService {
    * reaches the cap. It used to estimate 0,02 € a message against 3 × 99 €
    * (about 7,400 questions whatever the model): a pricier model in the
    * console did not move it.
+   *
+   * A salon with voice has more room, by the orders it pays for.
    */
   async isOverCostCap(tenantId: string, now: Date = new Date()): Promise<boolean> {
-    return (await this.costThisMonthUsd(tenantId, now)) >= this.monthlyCostCapUsd();
+    const spent = await this.costThisMonthUsd(tenantId, now);
+    const cap = this.monthlyCostCapUsd();
+    if (spent < cap) return false;
+    return spent >= cap + ((await this.voice?.extraAiBudgetUsd(tenantId, now)) ?? 0);
   }
 }

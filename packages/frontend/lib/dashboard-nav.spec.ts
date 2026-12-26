@@ -145,6 +145,7 @@ console.log("management pages a professional opens by their address");
     "/dashboard/pos",
     "/dashboard/compartir",
     "/dashboard/settings/seguridad",
+    "/dashboard/settings/copiloto-voz",
     "/dashboard/notifications",
     "/dashboard/copilot",
     // "Ver perfil" from an appointment: a professional's profile.

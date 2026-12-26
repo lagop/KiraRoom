@@ -32,8 +32,8 @@ const API = "https://api.kiraroom.net/api/v1";
 const prod = directives(buildCsp({ apiUrl: API }));
 
 check(
-  "scripts only from the app (inline kept for Next.js) and the Turnstile captcha",
-  prod["script-src"].join(" ") === "'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "scripts only from the app (inline kept for Next.js), WebAssembly for «Oye Kira», and the Turnstile captcha",
+  prod["script-src"].join(" ") === "'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
   prod["script-src"],
 );
 check("frames only from the app and the Turnstile captcha", prod["frame-src"].join(" ") === "'self' https://challenges.cloudflare.com", prod["frame-src"]);

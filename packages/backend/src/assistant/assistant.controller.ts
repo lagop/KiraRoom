@@ -12,6 +12,7 @@ import { ActionApprovalService } from './action-approval.service';
 import { AssistantTierService } from './assistant-tier.service';
 import { NotDuringSupport } from '../common/decorators/not-during-support.decorator';
 import { aiUsageThisMonth } from '../common/ai-usage/ai-monthly-usage';
+import { clientText as t } from '../translations/client-texts';
 import {
   SendAssistantMessageSchema,
   CreateAssistantConversationSchema,
@@ -284,7 +285,9 @@ export class AssistantController {
   // D7 (Copilot audit): support may read the salon's copilot, never approve
   // an action that would run in the owner's name.
   @NotDuringSupport()
-  @Feature('copilot_write' as any)
+  // copilot_write, checked below: a Pro salon may approve what it asked for
+  // by voice, and anyone may reject.
+  @Feature('copilot_read' as any)
   // Sprint 15: 5 actions / minute / user (RFC §10.2).
   @Throttle({ default: { ttl: 60_000, limit: 5 } })
   @ApiOperation({ summary: 'Approve or reject a pending action' })
@@ -294,6 +297,14 @@ export class AssistantController {
     @Body(new ValidationPipe()) body: ApprovalActionDto,
   ) {
     if (body.action === 'approve') {
+      const card = await this.approvals.getForUser(id, req.user.id);
+      if (!(await this.tiers.mayResolve(req.user.tenantId, card))) {
+        throw new ForbiddenException({
+          code: 'FEATURE_NOT_IN_PLAN',
+          message: t('copilot.error.writeNotInPlan'),
+          upgradeUrl: '/dashboard/billing',
+        });
+      }
       return this.approvals.approveAndExecute(id, req.user.id, {
         tenantId: req.user.tenantId,
         userId: req.user.id,
