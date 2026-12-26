@@ -1,3 +1,4 @@
+import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
 import { appBaseUrl } from "../../common/app-base-url";
 import { escapeHtml } from "../../common/html-escape";
 import { formatUsd } from "../../platform/ai-spend";
@@ -29,7 +30,7 @@ function contactLine(a: BriefingAction, contact: BriefingContact | undefined): {
 }
 
 const longDay = (day: string) =>
-  new Date(`${day}T12:00:00.000Z`).toLocaleDateString("es-ES", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+  new Date(`${day}T12:00:00.000Z`).toLocaleDateString(DEFAULT_COUNTRY_PACK.locale, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 
 /**
  * Subject, HTML and text of the daily briefing. Everything from the

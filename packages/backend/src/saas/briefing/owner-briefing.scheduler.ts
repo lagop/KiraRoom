@@ -24,7 +24,7 @@ export const ownerBriefingTask = (day: string) => `owner-briefing:${day}`;
  * the draft ready. It proposes and nothing else: no salon is written to,
  * charged or changed from here.
  *
- * 08:10 Europe/Madrid, to the same address as the ops alerts. Once a day:
+ * 08:10 on the console's clock, to the same address as the ops alerts. Once a day:
  * the run claims a maintenance_tasks row (unique), as the Monday digest
  * does. It fires every hour until 14:10, so a missed or failed 08:10 run is
  * caught up the same morning.
