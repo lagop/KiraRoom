@@ -166,7 +166,7 @@ export function briefingFrom(input: unknown, candidates: { ref: string; signal: 
 const defaultHeadline = (n: number) =>
   n === 0 ? "Hoy no hay nada urgente." : n === 1 ? "Hoy hay un salón que necesita atención." : `Hoy hay ${n} salones que necesitan atención.`;
 
-const count = (n: unknown, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export const count = (n: unknown, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The signal's reason in words, from its figures. */
 export function describeSignal(s: BriefingSignal): string {

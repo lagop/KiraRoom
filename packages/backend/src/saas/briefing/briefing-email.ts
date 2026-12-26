@@ -3,7 +3,7 @@ import { escapeHtml } from "../../common/html-escape";
 import { formatUsd } from "../../platform/ai-spend";
 import type { BriefingContact, BriefingFacts } from "./owner-briefing-data.service";
 import type { SignalKind } from "./briefing-signals";
-import { describeSignal, KIND_LABEL, type BriefingAction, type WrittenBriefing } from "./briefing-writer";
+import { count, describeSignal, KIND_LABEL, type BriefingAction, type WrittenBriefing } from "./briefing-writer";
 
 /** Reasons about the salon's own account: they can be written to whatever they chose about tips. */
 const ACCOUNT_KINDS: ReadonlySet<SignalKind> = new Set<SignalKind>(["payment_failed", "support_waiting"]);
@@ -49,8 +49,8 @@ export function renderBriefingEmail(
   const y = facts.yesterday;
   const t = facts.totals;
   const figures = [
-    `Ayer: ${y.signups} altas, ${y.firstPayments} primeros pagos, ${y.cancellations} bajas de pago, ${y.confirmedLeads} contactos nuevos de la web.`,
-    `Ahora: ${t.paying} salones pagan, ${t.trialing} en prueba, ${t.pastDue} con pago fallido, ${t.supportOpen} casos de soporte sin abrir.`,
+    `Ayer: ${count(y.signups, "alta", "altas")}, ${count(y.firstPayments, "primer pago", "primeros pagos")}, ${count(y.cancellations, "baja de pago", "bajas de pago")}, ${count(y.confirmedLeads, "contacto nuevo", "contactos nuevos")} de la web.`,
+    `Ahora: ${count(t.paying, "salón paga", "salones pagan")}, ${t.trialing} en prueba, ${t.pastDue} con pago fallido, ${count(t.supportOpen, "caso", "casos")} de soporte sin abrir.`,
     `IA en ${facts.aiSpend.period}: ${formatUsd(facts.aiSpend.spentUsd)} $ de ${facts.aiSpend.limitUsd} $ (${Math.floor(facts.aiSpend.percent)} %).`,
   ];
 

@@ -249,6 +249,7 @@ describe("the email", () => {
     const mail = renderBriefingEmail(quiet, briefingFromRules([]), new Map());
     expect(mail.subject).toBe("[KiraRoom] Hoy: nada urgente");
     expect(mail.html).not.toContain("También");
+    expect(mail.text).toContain("Ayer: 2 altas, 1 primer pago, 0 bajas de pago, 3 contactos nuevos de la web.");
   });
 });
 

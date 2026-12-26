@@ -87,7 +87,7 @@ export class OwnerBriefingDataService {
           this.prisma.bugReport.count({ where: { status: "open" } }),
           this.prisma.tenant.count({ where: PAYING_TENANT_WHERE }),
           this.prisma.tenant.count({ where: { ...COUNTABLE_TENANT_WHERE, subscriptionStatus: "trialing" } }),
-          this.prisma.tenant.count({ where: { ...COUNTABLE_TENANT_WHERE, subscriptionStatus: "past_due" } }),
+          this.prisma.tenant.count({ where: { ...COUNTABLE_TENANT_WHERE, blockedAt: null, subscriptionStatus: "past_due" } }),
           this.prisma.tenant.count({ where: { ...COUNTABLE_TENANT_WHERE, createdAt: yesterday } }),
           this.prisma.tenant.count({ where: { ...COUNTABLE_TENANT_WHERE, firstPaidAt: yesterday } }),
           // A trial that ran out is not a cancellation: only salons that had paid.
