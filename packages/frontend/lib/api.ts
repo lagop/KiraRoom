@@ -2072,7 +2072,7 @@ export interface Invoice {
 }
 
 /** What a 0 % line is for the AEAT (backend: verifactu/zero-rate.ts). */
-export type ZeroRateTreatment = "none" | "S1" | "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "N1" | "N2";
+export type ZeroRateTreatment = "none" | "S1" | "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7" | "E8" | "N1" | "N2";
 
 /** The salon's VERI*FACTU queue (GET /verifactu/status). */
 export interface VerifactuStatus {

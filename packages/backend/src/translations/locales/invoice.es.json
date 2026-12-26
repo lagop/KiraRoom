@@ -22,6 +22,7 @@
     "defaultRateMin": "El tipo impositivo no puede ser negativo.",
     "defaultRateMax": "El tipo impositivo no puede pasar del 100 %.",
     "zeroRateChoice": "Elige una de las opciones para el 0 %.",
+    "zeroRateRegime": "Esa opción para el 0 % solo existe con IGIC. Elige la que corresponde a tu régimen fiscal.",
     "taxIdText": "El NIF tiene que ser un texto.",
     "taxIdMax": "El NIF no puede tener más de 20 caracteres.",
     "legalNameText": "La razón social tiene que ser un texto.",
@@ -100,6 +101,34 @@
     "fiscalHash": "Huella:",
     "qr": "QR tributario:",
     "qrAlt": "QR tributario",
+    "exempt": {
+      "iva": {
+        "E1": "Operación exenta de IVA según el artículo 20 de la Ley 37/1992.",
+        "E2": "Operación exenta de IVA según el artículo 21 de la Ley 37/1992.",
+        "E3": "Operación exenta de IVA según el artículo 22 de la Ley 37/1992.",
+        "E4": "Operación exenta de IVA según los artículos 23 y 24 de la Ley 37/1992.",
+        "E5": "Operación exenta de IVA según el artículo 25 de la Ley 37/1992.",
+        "E6": "Operación exenta de IVA."
+      },
+      "igic": {
+        "E1": "Operación exenta de IGIC según el Decreto Legislativo 1/2025 de Canarias (exenciones interiores).",
+        "E2": "Operación exenta de IGIC según el artículo 11 de la Ley 20/1991.",
+        "E3": "Operación exenta de IGIC según el artículo 12 de la Ley 20/1991.",
+        "E4": "Operación exenta de IGIC según el artículo 13 de la Ley 20/1991.",
+        "E5": "Operación exenta de IGIC según el artículo 25 de la Ley 19/1994.",
+        "E6": "Operación exenta de IGIC según el artículo 47 de la Ley 19/1994.",
+        "E7": "Exención franquicia fiscal",
+        "E8": "Operación exenta de IGIC según la Ley 20/1991."
+      },
+      "ipsi": {
+        "E1": "Operación exenta de IPSI según el artículo 7 de la Ley 8/1991.",
+        "E2": "Operación exenta de IPSI según el artículo 8 de la Ley 8/1991.",
+        "E3": "Operación exenta de IPSI según el artículo 8 de la Ley 8/1991.",
+        "E4": "Operación exenta de IPSI según los artículos 9 y 10 de la Ley 8/1991.",
+        "E5": "Operación exenta de IPSI según el artículo 8 de la Ley 8/1991.",
+        "E6": "Operación exenta de IPSI según la Ley 8/1991."
+      }
+    },
     "page": "Página {page} de {total}",
     "continued": "{title} {number} (continuación)"
   }

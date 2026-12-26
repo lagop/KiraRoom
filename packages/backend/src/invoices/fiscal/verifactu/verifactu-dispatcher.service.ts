@@ -9,7 +9,7 @@ import { fiscalSubmissionAvailable } from "../fiscal-availability";
 import { INITIAL_WAIT_SECONDS, MAX_RECORDS_PER_SUBMISSION, endpoint } from "./config";
 import * as format from "./format";
 import { AeatResponse, ResponseLine, parseResponse } from "./response";
-import { Credentials, VerifactuTransport } from "./transport";
+import { certificateRefused, Credentials, TransportReply, VerifactuTransport } from "./transport";
 import { envelope } from "./xml";
 
 /** Retry after a failed submission: 1, 2, 4... minutes, at most an hour (the rule is "at least once an hour"). */
@@ -153,7 +153,7 @@ export class VerifactuDispatcher {
       data: { attempts: { increment: 1 } },
     });
 
-    let reply: { status: number; body: string };
+    let reply: TransportReply;
     try {
       reply = await this.transport.post(url, body, credentials, { ca: process.env.VERIFACTU_EXTRA_CA_PEM || undefined });
     } catch (err) {
@@ -161,6 +161,16 @@ export class VerifactuDispatcher {
       await this.log(tenantId, url, records.length, incidencia, { error: message });
       await this.failed(tenantId, chain.failedAttempts, `No se ha podido conectar con la AEAT: ${message}`, true);
       return { kind: "unreachable", message };
+    }
+
+    if (certificateRefused(reply)) {
+      // Not an outage: nothing changes until the salon uploads another
+      // certificate, so no incident is opened. Tried again hourly.
+      const message = "La AEAT no admite el certificado electrónico. Comprueba que está vigente y que es un certificado cualificado.";
+      await this.log(tenantId, url, records.length, incidencia, { httpStatus: reply.status, error: `${message} ${reply.location ?? ""}`.trim() });
+      await this.failed(tenantId, chain.failedAttempts, message, false);
+      await this.alert(tenantId, "certificado no admitido por la AEAT", `HTTP ${reply.status} ${reply.location ?? ""}`.trim());
+      return { kind: "not-prepared", message };
     }
 
     let parsed: AeatResponse;

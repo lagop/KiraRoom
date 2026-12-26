@@ -39,6 +39,7 @@ import {
 import type { InvoiceLineInput } from "./invoice-calculator.service";
 import { ISSUER_SELECT, IssuerIncompleteException, issuerProblem, issuerStatus, type IssuerField } from "./invoice-issuer";
 import { clientText as t } from "../translations/client-texts";
+import { exemptionNote } from "./fiscal/verifactu/zero-rate";
 
 interface CreateInvoiceInput {
   tenantId: string;
@@ -258,6 +259,11 @@ export class InvoiceService {
       fiscalMode: tenant.fiscalMode,
       issuer,
       currency: salonCurrency(tenant),
+      exemptionNote: exemptionNote(
+        settings,
+        taxRegimeOf(settings),
+        computation.taxBreakdown.map((row) => Number(row.rate)),
+      ),
     };
   }
 
@@ -295,7 +301,7 @@ export class InvoiceService {
     input: CreateInvoiceInput,
     prepared: Awaited<ReturnType<InvoiceService["prepare"]>>,
   ): Promise<IssuedInvoice & { series: string; number: string }> {
-    const { computation, series, issueDate, year, fiscalMode, issuer, currency } = prepared;
+    const { computation, series, issueDate, year, fiscalMode, issuer, currency, exemptionNote } = prepared;
     const withRecords = this.recordsVerifactu(fiscalMode) && (await this.verifactu!.isActivated(tx, input.tenantId));
     // The salon's chain before the number: always in this order, so two
     // invoices (or a sale with an invoice and a rectificativa) cannot wait for
@@ -327,6 +333,7 @@ export class InvoiceService {
         rectifiesInvoiceId: input.rectifiesInvoiceId,
         issuerNameAtIssue: issuer.name,
         issuerTaxIdAtIssue: issuer.taxId,
+        exemptionNote,
         lines: {
           create: computation.lines.map((l) => ({
             description: l.description,

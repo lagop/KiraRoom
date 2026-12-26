@@ -405,6 +405,14 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   pages.right(tx.value, ty, doc.totals.total, 12, "F2", PURPLE);
   pages.y = Math.min(ty, blockTop - breakdownH) - 20;
 
+  // ---- Exemption ----
+  if (doc.exemptionNote) {
+    const noteLines = wrapText(doc.exemptionNote, CONTENT_W - 20, 9.5);
+    pages.ensure(noteLines.length * 13 + 8);
+    noteLines.forEach((line, i) => pages.text(MARGIN + 4, pages.y - 10 - i * 13, line, 9.5));
+    pages.y -= noteLines.length * 13 + 8;
+  }
+
   // ---- Fiscal reference ----
   const fiscal = [
     doc.fiscal.reference ? `${t("invoice.pdf.fiscalReference")} ${doc.fiscal.reference}` : "",

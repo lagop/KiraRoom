@@ -17,8 +17,10 @@ import {
   changedFiscalFields,
   fiscalChangeSummary,
   issuerFieldsFromSettings,
-  ZERO_RATE_TREATMENTS,
+  asksZeroRate,
   zeroRateMissing,
+  zeroRateOptionKey,
+  zeroRateOptionsFor,
   zeroRateTreatmentFrom,
   type TaxIdType,
 } from "@/lib/fiscal-settings-form";
@@ -355,7 +357,7 @@ export default function FiscalSettingsPage() {
             )}
           </div>
 
-          {draft.fiscalMode === "verifactu" && (
+          {asksZeroRate(draft) && (
             <div>
               <label htmlFor="zero-rate" className="text-sm font-medium text-gray-900">
                 {t("invoices.fiscalSettings.zeroRateLabel")}
@@ -374,14 +376,25 @@ export default function FiscalSettingsPage() {
                 <option value="" disabled>
                   {t("invoices.fiscalSettings.zeroRateChoose")}
                 </option>
-                {ZERO_RATE_TREATMENTS.map((option) => (
+                {zeroRateOptionsFor(draft.taxRegime).map((option) => (
                   <option key={option} value={option}>
-                    {t(`invoices.fiscalSettings.zeroRateOption.${option}`)}
+                    {t(zeroRateOptionKey(draft.taxRegime, option))}
                   </option>
                 ))}
               </select>
               <p className="mt-1 text-xs text-gray-500">
-                {t("invoices.fiscalSettings.zeroRateHint")}
+                {t(
+                  draft.fiscalMode === "verifactu"
+                    ? "invoices.fiscalSettings.zeroRateHint"
+                    : "invoices.fiscalSettings.zeroRateNoteHint",
+                )}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                {t(
+                  draft.taxRegime === "igic"
+                    ? "invoices.fiscalSettings.zeroRateHintIgic"
+                    : "invoices.fiscalSettings.zeroRateAskAdviser",
+                )}
               </p>
               {zeroRateMissing(draft) && (
                 <p className="mt-1 text-xs text-red-600">{t("invoices.fiscalSettings.zeroRateMissing")}</p>
@@ -421,6 +434,11 @@ export default function FiscalSettingsPage() {
                   setDraft((d) => ({
                     ...d,
                     taxRegime: regime,
+                    // A choice that the new regime does not have is asked again.
+                    zeroRateTreatment:
+                      d.zeroRateTreatment && zeroRateOptionsFor(regime).includes(d.zeroRateTreatment)
+                        ? d.zeroRateTreatment
+                        : undefined,
                     defaultTaxRate: TAX_REGIME_DEFAULT_RATE[regime],
                   }));
                 }}

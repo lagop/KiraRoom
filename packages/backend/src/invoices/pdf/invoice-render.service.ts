@@ -88,6 +88,7 @@ export class InvoiceRenderService {
         fiscalQrUrl: invoice.fiscalQrUrl,
         issuerNameAtIssue: invoice.issuerNameAtIssue,
         issuerTaxIdAtIssue: invoice.issuerTaxIdAtIssue,
+        exemptionNote: invoice.exemptionNote,
       },
       // Prisma Decimals arrive as objects: numbers for the PDF.
       lines: invoice.lines.map((l) => ({

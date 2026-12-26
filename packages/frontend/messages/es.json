@@ -220,8 +220,31 @@
       "confirmZeroRate": "Cambia lo que se declara a la AEAT por las líneas al 0 % de las facturas nuevas. Las ya registradas no cambian.",
       "zeroRateLabel": "Qué significa el 0 % en tus facturas",
       "zeroRateChoose": "Elige una opción",
-      "zeroRateHint": "Hace falta para activar Verifactu y solo afecta a las líneas al 0 %: las demás siguen igual. Si no cobras impuesto porque tu negocio está en franquicia por volumen de ventas, pregunta a tu gestoría cuál de las opciones «Exenta» te corresponde. KiraRoom no puede decidirlo por ti.",
+      "zeroRateHint": "Hace falta para activar Verifactu y solo afecta a las líneas al 0 %: las demás siguen igual.",
+      "zeroRateNoteHint": "Tus facturas nuevas al 0 % llevarán la mención de la exención que elijas. Las ya emitidas no cambian.",
+      "zeroRateHintIgic": "Si no cobras IGIC por estar en el régimen del pequeño empresario o profesional (REPEP), la opción es la de la franquicia fiscal. Confírmalo con tu gestoría: KiraRoom no puede decidirlo por ti.",
+      "zeroRateAskAdviser": "Pregunta a tu gestoría cuál te corresponde. KiraRoom no puede decidirlo por ti.",
       "zeroRateMissing": "Elige una opción para poder activar Verifactu. Si no usas el 0 %, elige «No uso el 0 %».",
+      "zeroRateOptionIgic": {
+        "E1": "Exenta: exenciones interiores del IGIC (sanidad, enseñanza y otras)",
+        "E2": "Exenta: artículo 11 de la Ley 20/1991 (exportaciones)",
+        "E3": "Exenta: artículo 12 de la Ley 20/1991 (operaciones asimiladas a exportaciones)",
+        "E4": "Exenta: artículo 13 de la Ley 20/1991 (zonas y regímenes aduaneros)",
+        "E5": "Exenta: artículo 25 de la Ley 19/1994",
+        "E6": "Exenta: artículo 47 de la Ley 19/1994 (Zona Especial Canaria)",
+        "E7": "Exenta: régimen del pequeño empresario o profesional (franquicia fiscal, REPEP)",
+        "E8": "Exenta: por otra causa de la Ley 20/1991",
+        "N1": "No sujeta: artículo 9 de la Ley 20/1991 u otros"
+      },
+      "zeroRateOptionIpsi": {
+        "E1": "Exenta: artículo 7 de la Ley 8/1991",
+        "E2": "Exenta: artículo 8 de la Ley 8/1991 (exportaciones)",
+        "E3": "Exenta: artículo 8 de la Ley 8/1991 (operaciones asimiladas)",
+        "E4": "Exenta: artículos 9 y 10 de la Ley 8/1991",
+        "E5": "Exenta: artículo 8 de la Ley 8/1991 (otras entregas)",
+        "E6": "Exenta: por otra causa de la Ley 8/1991",
+        "N1": "No sujeta: artículo 6 de la Ley 8/1991 u otros"
+      },
       "zeroRateOption": {
         "none": "No uso el 0 %: todas mis líneas llevan impuesto",
         "S1": "Sujeta al 0 %: la operación tributa, a tipo 0 %",

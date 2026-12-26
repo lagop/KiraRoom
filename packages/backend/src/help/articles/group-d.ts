@@ -261,7 +261,7 @@ Si dudas entre rectificar o anular, consúltalo con tu gestoría.`,
 2. **Razón social**: el nombre legal del salón o de la persona titular.
 3. **Serie por defecto**: de 1 a 4 letras o números (si no pones nada, A). La R y la T están reservadas.
 4. **Régimen fiscal del territorio**: IVA en península y Baleares, IGIC en Canarias, IPSI en Ceuta y Melilla. Al cambiarlo se ajusta el tipo por defecto.
-5. **Tipo de IVA por defecto** (o de IGIC o IPSI, según tu régimen).
+5. **Tipo de IVA por defecto** (o de IGIC o IPSI, según tu régimen). Si es el 0 %, aparece **Qué significa el 0 % en tus facturas**: la exención que elijas sale escrita en las facturas nuevas. Pregunta a tu gestoría cuál es la tuya.
 6. **Mis precios ya incluyen el impuesto**: se aplica a las facturas de citas y de caja. Ojo: cambiarlo cambia lo que pagan tus clientas, y el aviso de confirmación te muestra el antes y el después.
 7. **Generar factura automáticamente al completar citas**.
 8. Pulsa **Guardar**. Si cambias el NIF, la serie, el régimen o los precios con impuesto, te pide confirmarlo con **Guardar cambios**.

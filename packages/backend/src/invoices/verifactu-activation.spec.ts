@@ -112,11 +112,27 @@ describe("switching the fiscal mode", () => {
     expect(auditLog.record).toHaveBeenCalledTimes(1);
   });
 
+  it("E7 and E8 are IGIC's: refused elsewhere, and forgotten when the salon leaves it", async () => {
+    const iva = setup({ fiscalSettings: { taxRegime: "iva" } });
+    await expect(iva.controller.updateFiscalSettings(iva.req, { zeroRateTreatment: "E7" } as any)).rejects.toThrow(/solo existe con IGIC/);
+    expect(iva.prisma.tenant.update).not.toHaveBeenCalled();
+
+    const igic = setup({ fiscalSettings: { taxRegime: "igic", defaultTaxRate: 0 } });
+    await igic.controller.updateFiscalSettings(igic.req, { zeroRateTreatment: "E7" } as any);
+    expect(igic.stored.fiscalSettings).toMatchObject({ zeroRateTreatment: "E7" });
+    await igic.controller.updateFiscalSettings(igic.req, { taxRegime: "iva" } as any);
+    expect(igic.stored.fiscalSettings).not.toHaveProperty("zeroRateTreatment");
+
+    // With Verifactu on, the 0 % always needs an answer: not dropped in silence.
+    const on = setup({ fiscalMode: "verifactu", fiscalSettings: { taxRegime: "igic", zeroRateTreatment: "E7" } });
+    await expect(on.controller.updateFiscalSettings(on.req, { taxRegime: "iva" } as any)).rejects.toThrow(/solo existe con IGIC/);
+  });
+
   it("the 0 % setting only takes the codes of the schema", async () => {
     const check = (zeroRateTreatment: string) =>
       validate(plainToInstance(UpdateTenantFiscalSettingsDto, { zeroRateTreatment }));
-    for (const ok of ["none", "S1", "E1", "E6", "N1", "N2"]) expect(await check(ok)).toEqual([]);
-    for (const bad of ["E7", "S2", "exento", ""]) expect(await check(bad)).toHaveLength(1);
+    for (const ok of ["none", "S1", "E1", "E6", "E7", "E8", "N1", "N2"]) expect(await check(ok)).toEqual([]);
+    for (const bad of ["E9", "S2", "exento", ""]) expect(await check(bad)).toHaveLength(1);
   });
 
   it("once it has records this year it stays on until 31 December; with none it can go off", async () => {
