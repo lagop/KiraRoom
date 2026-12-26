@@ -20,7 +20,7 @@ const PAGE_CSP: string = buildCsp({
 });
 
 // All authentication for `/saas/*` is enforced server-side by the NestJS
-// `SaasOwnerGuard` on the corresponding API endpoints. This middleware is
+// `SaasOwnerGuard` on the corresponding API endpoints. This proxy is
 // intentionally permissive for SaaS routes because we cannot read JWT or
 // localStorage here; the UX-level redirect happens in `app/saas/layout.tsx`'s
 // `useEffect` after first paint. The backend guard remains the source of truth.
@@ -28,7 +28,7 @@ const PAGE_CSP: string = buildCsp({
 // route does not exist -- it answers 404. The sign-up page is `/signup`, and
 // it was not listed at all.
 //
-// The middleware now also serves salons' own domains and their free
+// The proxy (Next 16's name for the middleware) now also serves salons' own domains and their free
 // subdomains (see lib/custom-domain-host.ts), which is why the matcher covers
 // every page.
 
@@ -211,7 +211,7 @@ function clientAreaRedirect(request: NextRequest, onSalonHost: boolean): NextRes
   return NextResponse.redirect(url, 307);
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const host = bareHost(request.headers.get("host"));
 
   // /embed/<token>: the salon's booking widget, framed on its own site.

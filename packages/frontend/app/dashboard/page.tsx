@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Calendar,
@@ -363,7 +364,7 @@ export default function DashboardPage() {
             {t("dashboard.quick_actions")}
           </h2>
           <div className="grid grid-cols-2 gap-4">
-            <a
+            <Link
               href="/dashboard/appointments?new=true"
               className="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors"
             >
@@ -371,8 +372,8 @@ export default function DashboardPage() {
               <span className="font-medium text-purple-900 text-center">
                 {t("dashboard.new_appointment")}
               </span>
-            </a>
-            <a
+            </Link>
+            <Link
               href="/dashboard/clients?new=true"
               className="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
             >
@@ -380,10 +381,10 @@ export default function DashboardPage() {
               <span className="font-medium text-green-900 text-center">
                 {t("dashboard.add_client")}
               </span>
-            </a>
+            </Link>
             {/* The team and the catalogue are the managers' (staff are answered 403). */}
             {salonFigures && (
-              <a
+              <Link
                 href="/dashboard/professionals?new=true"
                 className="flex flex-col items-center p-4 bg-violet-50 rounded-lg hover:bg-violet-100 transition-colors"
               >
@@ -391,10 +392,10 @@ export default function DashboardPage() {
                 <span className="font-medium text-violet-900 text-center">
                   {t("dashboard.add_professional")}
                 </span>
-              </a>
+              </Link>
             )}
             {salonFigures && (
-              <a
+              <Link
                 href="/dashboard/services?new=true"
                 className="flex flex-col items-center p-4 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors"
               >
@@ -402,7 +403,7 @@ export default function DashboardPage() {
                 <span className="font-medium text-amber-900 text-center">
                   {t("dashboard.add_service")}
                 </span>
-              </a>
+              </Link>
             )}
           </div>
         </div>

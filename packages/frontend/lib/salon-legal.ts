@@ -264,7 +264,7 @@ export function closedRangeText(range: { from: string; to: string }, lang: strin
 }
 
 /**
- * The salon a /sites/<slug>/... path is about (after the middleware's
+ * The salon a /sites/<slug>/... path is about (after the proxy's
  * rewrite of a salon's own host), or null.
  */
 export function sitePathSlug(pathname: string): string | null {

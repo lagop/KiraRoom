@@ -1,7 +1,7 @@
 /**
  * The booking widget's page (/embed/<token>) says which sites may show it
  * in an iframe: `Content-Security-Policy: frame-ancestors`, from the
- * widget's allowed origins (middleware.ts, asking the API). Pure, tested in
+ * widget's allowed origins (proxy.ts, asking the API). Pure, tested in
  * embed-frame.spec.ts.
  */
 

@@ -20,7 +20,7 @@ en `packages/backend/src/payments/services/addons.service.ts`).
    salón lo tenía verificado, lo pierde (quien demuestra la titularidad ahora gana).
 4. Cada día a las 04:00 se vuelven a comprobar los dominios verificados; tras **dos**
    fallos seguidos se desverifican (uno solo puede ser un fallo del resolvedor).
-5. El middleware del frontend (`packages/frontend/middleware.ts`) mira el `Host` de
+5. El proxy del frontend (`packages/frontend/proxy.ts`) mira el `Host` de
    cada petición. Si no es de la plataforma, pregunta a
    `GET /public-site/domain/:host` (con caché en memoria: 5 min aciertos, 1 min fallos)
    y reescribe la ruta a `/sites/<slug>` (la URL que ve el visitante no cambia).

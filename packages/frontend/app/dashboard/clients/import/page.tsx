@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download, Upload, Check, AlertTriangle, FileText } from "lucide-react";
 import apiClient, { ImportPreviewRow, ImportPreviewResult, ImportCommitResult, ImportRowError, ImportUpload } from "@/lib/api";
@@ -465,9 +466,9 @@ function ImportPageContent() {
                 : commit.newClients
                   ? " " + t("clients.import.createdClientsMany", { count: commit.newClients })
                   : ""}{" "}
-              <a href="/dashboard/appointments" className="text-purple-600 hover:underline">
+              <Link href="/dashboard/appointments" className="text-purple-600 hover:underline">
                 {t("clients.import.seeCalendar")}
-              </a>
+              </Link>
             </p>
           )}
           {kind === "clients" && !!commit.marketingRefusals && (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import apiClient from "@/lib/api";
 import { HelpArticleFull } from "@/lib/help";
@@ -10,7 +11,8 @@ import { useTranslations } from "@/lib/use-translation";
 import { RichText } from "@/components/rich-text";
 
 /** One help article, its sections, who has it, and the articles next to it. */
-export default function HelpArticlePage({ params }: { params: { slug: string } }) {
+export default function HelpArticlePage() {
+  const params = useParams<{ slug: string }>();
   const t = useTranslations();
   const [article, setArticle] = useState<HelpArticleFull | null>(null);
   const [missing, setMissing] = useState(false);

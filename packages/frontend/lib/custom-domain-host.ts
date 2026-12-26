@@ -2,7 +2,7 @@
  * Serving a salon's page on the salon's own domain.
  *
  * A request for reservas.misalon.com reaches the same Next server as the
- * app. The middleware asks the API which salon verified that host and
+ * app. The proxy asks the API which salon verified that host and
  * rewrites the path under /sites/<slug>, so the visitor stays on their URL
  * and sees the salon's page. These are the decisions it makes, kept pure so
  * lib/custom-domain-host.spec.ts can check them without a server.

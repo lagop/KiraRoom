@@ -23,7 +23,7 @@ export const SALON_PAGE_REVALIDATE_SECONDS = 300;
 
 /**
  * The salon's page data, or null when there is no such salon, or it is gone
- * (410: past its read-only period). The middleware answers 410 itself for a
+ * (410: past its read-only period). The proxy answers 410 itself for a
  * gone salon (salonGone); this is the fallback if it could not ask.
  */
 export async function fetchPublicSalonPage(slug: string): Promise<PublicSalonPage | null> {
