@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   Calendar,
   Clock,
@@ -49,7 +49,8 @@ import { useToast } from '@/components/ui/use-toast';
  * agenda's drawer (it reuses the drawer's cards), in Spanish, with euros.
  * "Editar" opens it in the drawer.
  */
-export default function AppointmentDetailPage({ params }: { params: { id: string } }) {
+export default function AppointmentDetailPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
   const [updating, setUpdating] = useState(false);
   const [appointment, setAppointment] = useState<Appointment | null>(null);

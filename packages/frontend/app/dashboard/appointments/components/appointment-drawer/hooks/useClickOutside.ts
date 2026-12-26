@@ -9,7 +9,7 @@ import { useEffect, type RefObject } from "react";
  * in `appointment-drawer.tsx:678-691`.
  */
 export function useClickOutside<T extends HTMLElement>(
-  ref: RefObject<T>,
+  ref: RefObject<T | null>,
   handler: () => void,
 ): void {
   useEffect(() => {

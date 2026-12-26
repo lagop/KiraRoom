@@ -80,9 +80,9 @@ function buildCsp({ apiUrl, dev = false } = {}) {
 
 /**
  * The headers next.config.js adds: `policy` to every page but the booking
- * widget (/embed/*), whose policy middleware.ts sends together with the
+ * widget (/embed/*), whose policy proxy.ts sends together with the
  * widget's own frame-ancestors (two enforced policies on one page would both
- * apply, and which of next.config and middleware wins on the same header is
+ * apply, and which of next.config and the proxy wins on the same header is
  * not ours to pick); `reporting` to every page.
  */
 function cspHeaders({ apiUrl, dev = false } = {}) {

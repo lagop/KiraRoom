@@ -72,19 +72,19 @@ check(
 );
 check("a widget any site may frame gets the page policy alone", withFrameAncestors(page, null) === page);
 
-// next.config.js leaves /embed/* out of its policy, and middleware.ts sets the widget's.
+// next.config.js leaves /embed/* out of its policy, and proxy.ts sets the widget's.
 {
   const fs = require("fs");
   const path = require("path");
   const config: string = fs.readFileSync(path.join(__dirname, "next.config.js"), "utf8");
-  const middleware: string = fs.readFileSync(path.join(__dirname, "middleware.ts"), "utf8");
+  const proxy: string = fs.readFileSync(path.join(__dirname, "proxy.ts"), "utf8");
   check(
     "next.config.js sends the policy only outside /embed/",
     /source:\s*'\/\(\(\?!embed\/\)\.\*\)'[^\n]*csp\.policy/.test(config) && !/'\/:path\*'[^\n]*csp\.policy/.test(config),
   );
   check(
-    "middleware.ts sends the widget's policy with its frame-ancestors",
-    /Content-Security-Policy",\s*withFrameAncestors\(PAGE_CSP, frameAncestors\)/.test(middleware),
+    "proxy.ts sends the widget's policy with its frame-ancestors",
+    /Content-Security-Policy",\s*withFrameAncestors\(PAGE_CSP, frameAncestors\)/.test(proxy),
   );
 }
 

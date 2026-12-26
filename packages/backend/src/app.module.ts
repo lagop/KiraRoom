@@ -40,6 +40,7 @@ import { EmailCampaignsModule } from "./email-campaigns/email-campaigns.module";
 import { SocialIntegrationsModule } from "./social-integrations/social-integrations.module";
 import { AppointmentsModule } from "./appointments/appointments.module";
 import { SaasModule } from "./saas/saas.module";
+import { OwnerBriefingModule } from "./saas/briefing/owner-briefing.module";
 import { AuditLogService } from "./saas/audit-log.service";
 import { MultiLocationModule } from "./multi-location/multi-location.module";
 import { WebDomainModule } from "./web-domain/web-domain.module";
@@ -224,6 +225,7 @@ import { OpsAlertsModule } from "./common/ops-alerts/ops-alerts.module";
 
     // SaaS Owner module
     SaasModule,
+    OwnerBriefingModule,
     // Audit 7 D7: the retention job (warn, then anonymise, a salon that left).
     SalonRetentionModule,
 

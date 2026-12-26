@@ -66,6 +66,6 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     TenantFounderController,
     ActivationFunnelController,
   ],
-  exports: [SaasService, AuditLogService],
+  exports: [SaasService, AuditLogService, ActivationFunnelService],
 })
 export class SaasModule {}
