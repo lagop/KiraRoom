@@ -3499,6 +3499,10 @@ model Invoice {
   issuerNameAtIssue    String?
   /// Rectificativas: the invoice this one corrects (FacturasRectificadas).
   rectifiesInvoiceId   String?
+  /// Why its 0 % lines carry no tax (RD 1619/2012 art. 6.1.j), as printed.
+  /// Written when it is issued: a later change of the salon's setting does not
+  /// touch it. Null: nothing to mention, or issued before this column.
+  exemptionNote        String?
 
   /// Metadata. What the invoice was issued for: an appointment's invoice has
   /// sourceType "appointment" and sourceId = the appointment's id. One live

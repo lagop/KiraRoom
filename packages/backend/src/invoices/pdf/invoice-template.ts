@@ -186,7 +186,9 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
       <table class="breakdown">
         <thead><tr><th>${t("invoice.pdf.colTax")}</th><th class="num">${t("invoice.pdf.colBase")}</th><th class="num">${t("invoice.pdf.colRate")}</th><th class="num">${t("invoice.pdf.colAmount")}</th></tr></thead>
         <tbody>${breakdownRows}</tbody>
-      </table>
+      </table>${
+        doc.exemptionNote ? `<p style="margin: 8px 6px 0; font-size: 9.5pt">${escapeHtml(doc.exemptionNote)}</p>` : ""
+      }
     </div>
     <table class="totals">
       <tbody>

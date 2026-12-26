@@ -22,6 +22,9 @@
     "db:seed": "ts-node prisma/seed.ts",
     "db:seed:saas": "ts-node prisma/seed-saas-owner.ts",
     "db:reset": "prisma migrate reset --force && npm run db:seed && npm run db:seed:saas",
+    "verifactu:prueba": "node -r ts-node/register/transpile-only src/scripts/verifactu-aeat-trial.ts",
+    "verifactu:prueba:sello": "node -r ts-node/register/transpile-only src/scripts/verifactu-aeat-trial.ts --sello",
+    "verifactu:ensayo": "node -r ts-node/register/transpile-only src/scripts/verifactu-aeat-trial.ts --simulado",
     "seed:owner": "node dist/scripts/seed-saas-owner.js"
   },
   "prisma": {

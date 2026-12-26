@@ -220,8 +220,31 @@
       "confirmZeroRate": "This changes what is declared to the AEAT for the 0 % lines of new invoices. The ones already recorded do not change.",
       "zeroRateLabel": "What 0 % means on your invoices",
       "zeroRateChoose": "Choose an option",
-      "zeroRateHint": "Needed to activate Verifactu, and it only affects 0 % lines: the others stay as they are. If you charge no tax because your business is under the small-business scheme for its sales volume, ask your adviser which of the \"Exempt\" options applies. KiraRoom cannot decide it for you.",
+      "zeroRateHint": "Needed to activate Verifactu, and it only affects 0 % lines: the others stay as they are.",
+      "zeroRateNoteHint": "Your new 0 % invoices will state the exemption you choose. The ones already issued do not change.",
+      "zeroRateHintIgic": "If you charge no IGIC because you are in the small-business scheme (REPEP), the option is the «franquicia fiscal» one. Check it with your adviser: KiraRoom cannot decide it for you.",
+      "zeroRateAskAdviser": "Ask your adviser which one applies to you. KiraRoom cannot decide it for you.",
       "zeroRateMissing": "Choose an option to activate Verifactu. If you do not use 0 %, choose \"I do not use 0 %\".",
+      "zeroRateOptionIgic": {
+        "E1": "Exempt: domestic IGIC exemptions (health, education and others)",
+        "E2": "Exempt: article 11 of Law 20/1991 (exports)",
+        "E3": "Exempt: article 12 of Law 20/1991 (treated as exports)",
+        "E4": "Exempt: article 13 of Law 20/1991 (customs areas and regimes)",
+        "E5": "Exempt: article 25 of Law 19/1994",
+        "E6": "Exempt: article 47 of Law 19/1994 (Canary Islands Special Zone)",
+        "E7": "Exempt: small-business scheme (franquicia fiscal, REPEP)",
+        "E8": "Exempt: another cause under Law 20/1991",
+        "N1": "Not subject: article 9 of Law 20/1991 or others"
+      },
+      "zeroRateOptionIpsi": {
+        "E1": "Exempt: article 7 of Law 8/1991",
+        "E2": "Exempt: article 8 of Law 8/1991 (exports)",
+        "E3": "Exempt: article 8 of Law 8/1991 (treated as exports)",
+        "E4": "Exempt: articles 9 and 10 of Law 8/1991",
+        "E5": "Exempt: article 8 of Law 8/1991 (other supplies)",
+        "E6": "Exempt: another cause under Law 8/1991",
+        "N1": "Not subject: article 6 of Law 8/1991 or others"
+      },
       "zeroRateOption": {
         "none": "I do not use 0 %: all my lines carry tax",
         "S1": "Subject at 0 %: the operation is taxed, at a 0 % rate",

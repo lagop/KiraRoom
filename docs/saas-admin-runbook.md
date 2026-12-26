@@ -289,6 +289,8 @@ El e2e/07-fiscal-happy-path.spec.ts corre ambos modos y valida la cadena complet
 
 ## Cutover to AEAT sandbox (P2A Phase 1)
 
+> Obsolete for Verifactu: see [verifactu.md](verifactu.md). The variables and addresses below no longer exist in the code.
+
 End-to-end procedure to switch from FISCAL_E2E_MODE=stub to the AEAT pre-production portal. Do this only after the production-readiness sprint has shipped (which is the case as of 2026-07-16).
 
 ### Pre-requisitos

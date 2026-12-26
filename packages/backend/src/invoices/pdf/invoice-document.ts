@@ -77,6 +77,8 @@ export interface InvoicePdfInput {
     /** Issuer as it was when the invoice was issued: wins over the salon's current data. */
     issuerNameAtIssue?: string | null;
     issuerTaxIdAtIssue?: string | null;
+    /** Why its 0 % lines carry no tax, as written when it was issued. */
+    exemptionNote?: string | null;
   };
   lines: InvoiceLine[];
   taxBreakdown: Array<{ rate: number; baseCents: number; taxCents: number }>;
@@ -120,6 +122,8 @@ export interface InvoiceDocument {
   /** One row per rate: "IVA 21 %", base, rate, cuota. */
   taxBreakdown: Array<{ label: string; rate: string; base: string; tax: string }>;
   totals: { base: string; taxes: Array<{ label: string; amount: string }>; total: string };
+  /** The exemption that applies to its 0 % lines, when it has one. */
+  exemptionNote?: string;
   /** Only on a rectificativa. */
   rectification: { original: string | null; originalDate: string | null; reason: string | null } | null;
   fiscal: { reference: string | null; hash: string | null };
@@ -291,6 +295,7 @@ export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
       taxes: taxBreakdown.map((row) => ({ label: row.label, amount: row.tax })),
       total: formatMoney(invoice.totalCents, currency),
     },
+    ...(invoice.exemptionNote ? { exemptionNote: invoice.exemptionNote } : {}),
     rectification,
     fiscal: { reference: invoice.fiscalReference ?? null, hash: invoice.fiscalHash ?? null },
   };

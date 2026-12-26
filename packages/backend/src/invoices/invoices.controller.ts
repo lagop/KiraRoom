@@ -20,7 +20,7 @@
 import { fiscalSubmissionAvailable, FISCAL_SUBMISSION_UNAVAILABLE } from "./fiscal/fiscal-availability";
 import { nif as normaliseNif } from "./fiscal/verifactu/format";
 import { NS } from "./fiscal/verifactu/xml";
-import { zeroRateTreatmentOf } from "./fiscal/verifactu/zero-rate";
+import { zeroRateFitsRegime, zeroRateTreatmentOf } from "./fiscal/verifactu/zero-rate";
 import { installationNumberFor } from "./fiscal/verifactu/verifactu-records.service";
 import type { Response } from "express";
 import { Request } from "express";
@@ -50,6 +50,7 @@ import { PlatformStripeConfigService } from "../platform/platform-stripe-config.
 import { livemodeOf, sameStripeMode } from "../platform/stripe-settings";
 import { BILLING_IDENTITY_SELECT, syncBillingCustomer } from "../payments/billing-customer";
 import { taxLabelOf, taxRegimeOf, TAX_REGIME_DEFAULT_RATE } from "@kira/shared";
+import { clientText as t } from "../translations/client-texts";
 import { territoryTaxRegime } from "./salon-tax-settings";
 import { NotDuringSupport } from "../common/decorators/not-during-support.decorator";
 
@@ -350,6 +351,18 @@ export class InvoicesController {
     ) {
       (merged as Record<string, unknown>).defaultTaxRate =
         TAX_REGIME_DEFAULT_RATE[dto.taxRegime];
+    }
+
+    // E7 and E8 exist only under IGIC. Chosen for another regime: refused.
+    // Left over from when the salon was under IGIC: forgotten, unless
+    // Verifactu is on, where the 0 % always needs an answer.
+    const regime = taxRegimeOf(merged);
+    const treatment = zeroRateTreatmentOf(merged);
+    if (treatment && !zeroRateFitsRegime(treatment, regime)) {
+      if (dto.zeroRateTreatment !== undefined || (dto.fiscalMode ?? current?.fiscalMode) === FiscalMode.verifactu) {
+        throw new BadRequestException(t("invoice.form.zeroRateRegime"));
+      }
+      delete (merged as Record<string, unknown>).zeroRateTreatment;
     }
 
     // fiscalSettings.tenantNif feeds the VERI*FACTU / TicketBAI blocks; the
