@@ -62,6 +62,7 @@ const NOT_BACKEND_CONFIG: Record<string, string> = {
 
   // Consumed by other services in the same compose file.
   POSTGRES_PASSWORD: 'used to build DATABASE_URL; postgres service reads it directly',
+  REDIS_PASSWORD: 'used to build REDIS_URL; the redis service reads it directly',
   BACKUP_RETENTION_DAYS: 'read by the postgres-backup service',
 
   // Documented but read by no backend source file. Left documented
