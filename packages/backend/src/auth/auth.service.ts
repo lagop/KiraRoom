@@ -50,6 +50,7 @@ import {
   workingHoursProblem,
 } from "../professionals/working-hours-input";
 import { TwoFactorService } from "./two-factor/two-factor.service";
+import { failedAttemptUpdate, lockedMessage } from "./account-lock";
 import { sessionRevocations } from "./sessions/session-revocations";
 import { forgetPushForSession } from "../push/push-sessions";
 import { SALON_BLOCKED_MESSAGE, SALON_DELETED_MESSAGE } from "./salon-deleted";
@@ -73,8 +74,6 @@ export const WEB_ADDRESS_UNAVAILABLE_CODE = "WEB_ADDRESS_UNAVAILABLE";
 /** Audience of the short-lived token that stands between password and code. */
 const TWO_FACTOR_AUDIENCE = "kira-2fa-login";
 const TWO_FACTOR_CHALLENGE_SECONDS = 5 * 60;
-const MAX_LOGIN_ATTEMPTS = 5;
-const LOCKOUT_MS = 30 * 60 * 1000;
 /**
  * Wrong passwords lock the address they come from after 5 (the account's
  * owner still gets in elsewhere). The account itself locks only at this many,
@@ -227,33 +226,6 @@ export const EMAIL_ALREADY_REGISTERED = t("auth.error.emailAlreadyRegistered");
 /** Machine-readable code with EMAIL_ALREADY_REGISTERED, for the form's links. */
 export const EMAIL_ALREADY_REGISTERED_CODE = "EMAIL_ALREADY_REGISTERED";
 
-export function lockedMessage(lockedUntil: Date, now: number = Date.now()): string {
-  const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - now) / 60000));
-  // One sentence for a single minute and one for several: a plural is not the same letter in every language.
-  if (minutes === 1) return t("auth.error.lockedOneMinute", { minutes });
-  return t("auth.error.lockedMinutes", { minutes });
-}
-
-/**
- * The write for one more failed attempt (password or code). A lock that has
- * already run out starts the count again; otherwise the attempts stayed at 5
- * after the 30 minutes and the next slip locked the account straight away.
- */
-export function failedAttemptUpdate(
-  user: { loginAttempts: number; lockedUntil: Date | null },
-  now: number = Date.now(),
-  maxAttempts: number = MAX_LOGIN_ATTEMPTS,
-): { loginAttempts: number | { increment: number }; lockedUntil: Date | null } {
-  const lockExpired = Boolean(user.lockedUntil && user.lockedUntil.getTime() <= now);
-  const before = lockExpired ? 0 : user.loginAttempts;
-  return {
-    // An increment, so two wrong passwords at once both count; after an
-    // expired lock the count starts again at this one.
-    loginAttempts: lockExpired ? 1 : { increment: 1 },
-    lockedUntil: before >= maxAttempts - 1 ? new Date(now + LOCKOUT_MS) : null,
-  };
-}
-
 function emailAlreadyRegistered(): ConflictException {
   return new ConflictException({
     statusCode: 409,
@@ -263,7 +235,7 @@ function emailAlreadyRegistered(): ConflictException {
 }
 
 // Kept exported from here for the callers and specs that import it.
-export { hashVerificationToken };
+export { hashVerificationToken, failedAttemptUpdate, lockedMessage };
 
 /**
  * A bcrypt hash with the configured cost, for a sign-in with an unknown

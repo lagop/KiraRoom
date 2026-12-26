@@ -24,7 +24,8 @@ import { clientText as t } from "../translations/client-texts";
  * Node ran out of heap, for every salon. Now:
  *   1. the zip is checked first (checkZip): every entry is inflated with a
  *      hard output cap, so an entry over MAX_ENTRY_BYTES or a total over
- *      MAX_TOTAL_BYTES refuses the file whatever its headers claim;
+ *      MAX_TOTAL_BYTES refuses the file whatever its headers claim; the
+ *      reader then gets a zip rebuilt from what was checked (rebuildZip);
  *   2. the sheet is read with ExcelJS's streaming reader, row by row,
  *      stopping past MAX_ROWS;
  *   3. every cell is cut to MAX_CELL_CHARS.
@@ -51,7 +52,7 @@ export async function readXlsxRows(buffer: Buffer): Promise<Record<string, strin
   // before the sheets. When a sheet comes first in the zip (ExcelJS itself
   // writes them so) it parks it in a temporary file and, intermittently,
   // reads it back with its text cells unresolved. So the sheets go last.
-  const reader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([sheetsLast(buffer, entries)]), {
+  const reader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([rebuildZip(entries)]), {
     sharedStrings: "cache",
     // Styles tell a date cell from a number (its format).
     styles: "cache",
@@ -124,6 +125,9 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
   // ZIP64 markers: no export of a salon's clients needs a 4 GB zip.
   if (count === 0xffff || cdOffset === 0xffffffff) throw new SpreadsheetError(tooBig());
   if (count > MAX_ENTRIES) throw new SpreadsheetError(tooBig());
+  // The reader goes by the local headers: a zip that lists no entries can
+  // still carry them, unchecked.
+  if (count === 0) throw new SpreadsheetError(unreadable());
 
   const entries: ZipEntry[] = [];
   let declaredTotal = 0;
@@ -133,7 +137,9 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
     if (p + 46 > buffer.length || buffer.readUInt32LE(p) !== 0x02014b50) throw new SpreadsheetError(unreadable());
     const centralStart = p;
     const flags = buffer.readUInt16LE(p + 8);
+    if (flags & 0x01) throw new SpreadsheetError(unreadable()); // encrypted
     const method = buffer.readUInt16LE(p + 10);
+    const crc = buffer.readUInt32LE(p + 16);
     const compressedSize = buffer.readUInt32LE(p + 20);
     const declared = buffer.readUInt32LE(p + 24);
     const nameLength = buffer.readUInt16LE(p + 28);
@@ -141,7 +147,7 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
     const commentLength = buffer.readUInt16LE(p + 32);
     const localOffset = buffer.readUInt32LE(p + 42);
     p += 46 + nameLength + extraLength + commentLength;
-    const name = buffer.toString("utf8", centralStart + 46, centralStart + 46 + nameLength);
+    const name = buffer.subarray(centralStart + 46, centralStart + 46 + nameLength);
 
     if (compressedSize === 0xffffffff || declared === 0xffffffff || localOffset === 0xffffffff) {
       throw new SpreadsheetError(tooBig());
@@ -156,6 +162,7 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
     }
     const dataStart =
       localOffset + 30 + buffer.readUInt16LE(localOffset + 26) + buffer.readUInt16LE(localOffset + 28);
+    if (dataStart + compressedSize > buffer.length) throw new SpreadsheetError(unreadable());
     const data = buffer.subarray(dataStart, dataStart + compressedSize);
     let real: number;
     if (method === 0) {
@@ -176,39 +183,60 @@ export function checkZip(buffer: Buffer): ZipEntry[] {
     }
     realTotal += real;
     if (real > MAX_ENTRY_BYTES || realTotal > MAX_TOTAL_BYTES) throw new SpreadsheetError(tooBig());
-
-    // Where the entry ends: after its data, and its data descriptor when
-    // the flags say one follows (with or without its signature).
-    let localEnd = dataStart + compressedSize;
-    if (flags & 0x08) localEnd += buffer.readUInt32LE(localEnd) === 0x08074b50 ? 16 : 12;
-    if (localEnd > buffer.length) throw new SpreadsheetError(unreadable());
-    entries.push({ name, local: buffer.subarray(localOffset, localEnd), central: buffer.subarray(centralStart, p) });
+    entries.push({ name, method, crc, data, size: real });
   }
   return entries;
 }
 
+/** One file of the zip, as checkZip read it. */
 interface ZipEntry {
-  name: string;
-  /** Local header, data and data descriptor, as in the file. */
-  local: Buffer;
-  /** The central directory record. */
-  central: Buffer;
+  name: Buffer;
+  /** 0 stored, 8 deflated. */
+  method: number;
+  crc: number;
+  /** Its bytes in the zip. */
+  data: Buffer;
+  /** What they really unpack to. */
+  size: number;
 }
 
-/** The same zip with the worksheets after every other entry (see readXlsxRows). */
-function sheetsLast(buffer: Buffer, entries: ZipEntry[]): Buffer {
-  const isSheet = (e: ZipEntry) => /^xl\/worksheets\/sheet\d+\.xml$/.test(e.name);
-  if (entries.length === 0) return buffer;
+/**
+ * A new zip with the checked entries only, the worksheets last (see
+ * readXlsxRows). Its headers are written here: ExcelJS's streaming reader
+ * goes by each entry's local header and never looks at the central directory,
+ * so passing the original ones on let a file say "stored, 3 MB" in the
+ * directory checkZip reads and "deflated" in the header the reader obeys,
+ * and unpack without a limit (security audit 2026-12-26).
+ */
+function rebuildZip(entries: ZipEntry[]): Buffer {
+  const isSheet = (e: ZipEntry) => /^xl\/worksheets\/sheet\d+\.xml$/.test(e.name.toString("utf8"));
   const ordered = [...entries.filter((e) => !isSheet(e)), ...entries.filter(isSheet)];
   const parts: Buffer[] = [];
   const centrals: Buffer[] = [];
   let offset = 0;
   for (const e of ordered) {
-    parts.push(e.local);
-    const central = Buffer.from(e.central);
+    // The fields both headers share, from "version needed" to the name length.
+    const common = Buffer.alloc(24);
+    common.writeUInt16LE(20, 0);
+    common.writeUInt16LE(0x0800, 2); // names in UTF-8, sizes in the header
+    common.writeUInt16LE(e.method, 4);
+    common.writeUInt32LE(e.crc, 10);
+    common.writeUInt32LE(e.data.length, 14);
+    common.writeUInt32LE(e.size, 18);
+    common.writeUInt16LE(e.name.length, 22);
+
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    common.copy(local, 4);
+    parts.push(local, e.name, e.data);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    common.copy(central, 6);
     central.writeUInt32LE(offset, 42);
-    centrals.push(central);
-    offset += e.local.length;
+    centrals.push(central, e.name);
+    offset += local.length + e.name.length + e.data.length;
   }
   const cd = Buffer.concat(centrals);
   const end = Buffer.alloc(22);

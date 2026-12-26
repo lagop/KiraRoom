@@ -55,11 +55,12 @@ function makePrisma(rows: Row[]) {
       return { count };
     }),
   };
-  return {
+  const db: any = {
     customDomain,
     tenant: { findUnique: jest.fn(async ({ where }: any) => ({ slug: `slug-${where.id}` })) },
-    $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
   };
+  db.$transaction = jest.fn(async (fn: (tx: any) => Promise<unknown>) => fn(db));
+  return db;
 }
 
 const TARGET = "app.kiraroom.net";
@@ -135,6 +136,43 @@ describe("WebDomainService", () => {
     const ok = makeService(rows, pointed("misalon.com", rows[0].verificationToken));
     const s = await ok.svc.verify("t1");
     expect(s.domain).toMatchObject({ verified: true, lastCheckError: null, active: false });
+  });
+
+  // Security audit 2026-12-26: the write went by row id alone, so a salon could
+  // start checking a domain of its own on a slow DNS server, save someone
+  // else's meanwhile, and have that one marked verified.
+  it("does not verify a domain saved while the lookups of the previous one were running", async () => {
+    const rows: Row[] = [];
+    const first = makeService(rows, {});
+    await first.svc.setDomain("t1", "propio.com");
+    const records = pointed("propio.com", rows[0].verificationToken);
+    rows.push({ ...rows[0], id: "cd-victim", tenantId: "t2", domain: "ajeno.com", verificationToken: "v", verifiedAt: new Date() });
+
+    const { svc } = makeService(rows, records);
+    let answer!: () => void;
+    const slow = new Promise<void>((r) => (answer = r));
+    const dns = (svc as any).dns as DnsResolver;
+    const resolveTxt = dns.resolveTxt;
+    dns.resolveTxt = async (n) => (await slow, resolveTxt(n));
+
+    const checking = svc.verify("t1");
+    await new Promise((r) => setImmediate(r));
+    await svc.setDomain("t1", "ajeno.com");
+    answer();
+    await checking;
+
+    expect(rows[0]).toMatchObject({ domain: "ajeno.com", verifiedAt: null, lastCheckedAt: null });
+    expect(rows[1].verifiedAt).toBeInstanceOf(Date);
+  });
+
+  it("does not write a failed check on a domain saved meanwhile either", async () => {
+    const rows: Row[] = [];
+    const { svc } = makeService(rows, {});
+    await svc.setDomain("t1", "propio.com");
+    const old = { ...rows[0] };
+    await svc.setDomain("t1", "otro.com");
+    await (svc as any).check(old, { manual: true });
+    expect(rows[0]).toMatchObject({ domain: "otro.com", lastCheckedAt: null, lastCheckError: null });
   });
 
   it("a verified domain is active only once HTTPS for customer domains is enabled", async () => {

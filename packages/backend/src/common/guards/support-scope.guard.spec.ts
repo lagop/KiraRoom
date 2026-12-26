@@ -42,6 +42,7 @@ const BLOCKED_DURING_SUPPORT = [
   "POST /auth/2fa/enable",
   "POST /auth/2fa/disable",
   "POST /auth/2fa/recovery-codes",
+  "POST /auth/2fa/reset",
   "POST /auth/terms/accept",
   "POST /auth/resend-verification",
   // The team's notices on their own devices: support never takes them

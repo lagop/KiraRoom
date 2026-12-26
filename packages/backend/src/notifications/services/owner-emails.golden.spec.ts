@@ -384,6 +384,9 @@ const EMAILS: Array<[string, (s: EmailService) => Promise<unknown>]> = [
     "password reset, a salon's client, no name",
     (s) => s.sendPasswordReset({ to: "ana@example.test", salon: SALON, resetUrl: "https://app.example/reset?token=abc" }),
   ],
+  ["two-step verification on", (s) => s.sendTwoFactorChanged({ to: TO, name: "Lucía", change: "on" })],
+  ["two-step verification off, no name", (s) => s.sendTwoFactorChanged({ to: TO, change: "off" })],
+  ["two-step verification removed by KiraRoom", (s) => s.sendTwoFactorChanged({ to: TO, name: "Lucía", change: "reset" })],
 ];
 
 describe("KiraRoom's emails to the salon's owner, word by word", () => {

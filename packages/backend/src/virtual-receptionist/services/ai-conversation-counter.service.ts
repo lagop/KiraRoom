@@ -240,6 +240,30 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
 
 
   /**
+   * Whether the web chat has spent its share of the day. Anyone can write on
+   * it, from as many addresses as they like, and the day's allowance is one
+   * for every channel: a few people could leave a salon's WhatsApp without
+   * answers all day (security audit 2026-12-26). So half is kept for the
+   * others, but only in a salon where they are in use.
+   */
+  private async webShareSpent(tenantId: string, dailyCap: number): Promise<boolean> {
+    const midnight = new Date(`${currentDay()}T00:00:00.000Z`);
+    const answered = await this.prisma.chatMessage.count({
+      where: { role: 'assistant', createdAt: { gte: midnight }, conversation: { tenantId, channel: 'web' } },
+    });
+    if (answered < Math.ceil(dailyCap / 2)) return false;
+    const other = await this.prisma.chatConversation.findFirst({
+      where: {
+        tenantId,
+        channel: { not: 'web' },
+        lastActivityAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+      },
+      select: { id: true },
+    });
+    return other !== null;
+  }
+
+  /**
    * The gate called before any LLM invocation.
    *
    * - allowed=true  -> orchestrator proceeds with the LLM call
@@ -250,7 +274,7 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
    *   * notify  -> allow the LLM this once, mark ai_fair_use_alert.
    *   * allow   -> allow without surfacing anything to the tenant.
    */
-  async evaluate(tenantId: string): Promise<FairUseDecision> {
+  async evaluate(tenantId: string, channel?: string): Promise<FairUseDecision> {
     const cap = await this.getEffectiveCap(tenantId);
     if (cap === null) {
       this.metrics.counter(COUNTERS.AI_CALLS, 'AI conversation outcomes by status').inc({ status: 'unlimited' });
@@ -268,6 +292,11 @@ export class AiConversationCounterService implements OnModuleInit, OnModuleDestr
     const dailyCap = aiDailyCap(cap);
     const action = await this.getFairUseAction(tenantId);
     const reason = used >= cap ? 'cap_exceeded' : 'daily_cap_exceeded';
+
+    if (action !== 'allow' && channel === 'web' && used < cap && today < dailyCap && (await this.webShareSpent(tenantId, dailyCap))) {
+      // Not the salon's cap: its other channels go on, so nobody is told it was reached.
+      return { allowed: false, reason: 'daily_cap_exceeded', capSource: 'plan', cap, used, fairUseAction: action };
+    }
 
     if (used < cap && today < dailyCap) {
       this.metrics.counter(COUNTERS.AI_CALLS, 'AI conversation outcomes by status').inc({ status: 'success' });

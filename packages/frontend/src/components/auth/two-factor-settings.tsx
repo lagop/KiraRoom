@@ -11,6 +11,7 @@ import { RichText, bold } from "@/components/rich-text";
 
 type Step =
   | { kind: "idle" }
+  | { kind: "password" }
   | { kind: "scan"; secret: string; qr: string }
   | { kind: "codes"; codes: string[] }
   | { kind: "disable" }
@@ -22,8 +23,8 @@ const primary = "px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-7
 const secondary = "px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50";
 
 /**
- * Two-step verification for the signed-in panel user: turn it on with an
- * authenticator app (QR code, then a first code to confirm), see and replace
+ * Two-step verification for the signed-in panel user: turn it on with the
+ * password and an authenticator app (QR code, then a first code to confirm), see and replace
  * the recovery codes, and turn it off with the password and a code.
  */
 export function TwoFactorSettings() {
@@ -69,7 +70,8 @@ export function TwoFactorSettings() {
 
   const start = () =>
     run(async () => {
-      const { secret, otpauthUrl } = await apiClient.setupTwoFactor();
+      const { secret, otpauthUrl } = await apiClient.setupTwoFactor(password);
+      setPassword("");
       const qr = await QRCode.toDataURL(otpauthUrl, { margin: 1, width: 220 });
       setStep({ kind: "scan", secret, qr });
     });
@@ -139,9 +141,39 @@ export function TwoFactorSettings() {
       )}
 
       {step.kind === "idle" && !status.enabled && (
-        <button className={primary} onClick={start} disabled={busy}>
+        <button className={primary} onClick={() => setStep({ kind: "password" })}>
           {t("twoFactor.enable")}
         </button>
+      )}
+
+      {step.kind === "password" && (
+        <form
+          className="space-y-3 max-w-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (password && !busy) start();
+          }}
+        >
+          <p className="text-sm text-gray-700">{t("twoFactor.passwordFirst")}</p>
+          <input
+            className={input}
+            type="password"
+            autoComplete="current-password"
+            autoFocus
+            placeholder={t("twoFactor.passwordPlaceholder")}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-label={t("twoFactor.passwordAria")}
+          />
+          <div className="flex gap-2">
+            <button type="submit" className={primary} disabled={busy || !password}>
+              {t("twoFactor.continue")}
+            </button>
+            <button type="button" className={secondary} onClick={reset}>
+              {t("twoFactor.cancel")}
+            </button>
+          </div>
+        </form>
       )}
 
       {step.kind === "idle" && status.enabled && (

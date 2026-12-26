@@ -177,3 +177,44 @@ describe('AiConversationCounterService caps', () => {
     expect(notifications.create).not.toHaveBeenCalled();
   });
 });
+
+/** Security audit 2026-12-26: the public web chat could spend the day's allowance of every channel. */
+describe('the web chat leaves part of the day for the other channels', () => {
+  function svcWith(o: { webToday: number; otherChannel: boolean; action?: string }) {
+    const prisma = {
+      tenant: {
+        findUnique: jest.fn(async () => ({
+          plan: 'esencial',
+          aiConversationsUsed: 100,
+          aiConversationsPeriod: new Date().toISOString().slice(0, 7),
+          aiMessagesToday: o.webToday,
+          aiMessagesDay: new Date().toISOString().slice(0, 10),
+          aiFairUseAction: o.action ?? 'degrade',
+          tenantAddOns: [],
+        })),
+      },
+      chatMessage: { count: jest.fn(async () => o.webToday) },
+      chatConversation: { findFirst: jest.fn(async () => (o.otherChannel ? { id: 'c1' } : null)) },
+    } as any;
+    const svc = new AiConversationCounterService(prisma, { get: () => undefined } as any, { aiCap: () => 500 } as any, {
+      counter: () => ({ inc: () => undefined }),
+    } as any);
+    return { svc, prisma };
+  }
+
+  // 500 a month is 50 a day: 25 for the web chat.
+  it('stops at half of the day when the salon uses another channel; that channel goes on', async () => {
+    const { svc } = svcWith({ webToday: 25, otherChannel: true });
+    expect(await svc.evaluate('t1', 'web')).toMatchObject({ allowed: false, reason: 'daily_cap_exceeded' });
+    expect((await svc.evaluate('t1', 'whatsapp')).allowed).toBe(true);
+    expect((await svcWith({ webToday: 24, otherChannel: true }).svc.evaluate('t1', 'web')).allowed).toBe(true);
+  });
+
+  it('a salon with only the web chat has the whole day', async () => {
+    expect((await svcWith({ webToday: 40, otherChannel: false }).svc.evaluate('t1', 'web')).allowed).toBe(true);
+  });
+
+  it('a salon that chose to go on past its caps is not held back', async () => {
+    expect((await svcWith({ webToday: 40, otherChannel: true, action: 'allow' }).svc.evaluate('t1', 'web')).allowed).toBe(true);
+  });
+});

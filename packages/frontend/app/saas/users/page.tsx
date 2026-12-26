@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Users, Search, AlertTriangle, Mail, ChevronDown } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/use-toast";
 
 interface User {
   id: string;
@@ -13,6 +15,7 @@ interface User {
   lastName: string;
   role: string;
   isActive: boolean;
+  twoFactorEnabled?: boolean;
   createdAt: string;
   tenant: {
     id: string;
@@ -40,6 +43,35 @@ export default function SaasUsersPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+  const { toast } = useToast();
+  // Whose two-step verification is being removed, and why (kept in the audit log).
+  const [resetting, setResetting] = useState<User | null>(null);
+  const [reason, setReason] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+
+  const closeReset = () => {
+    setResetting(null);
+    setReason("");
+  };
+
+  const resetTwoFactor = async () => {
+    if (!resetting) return;
+    setResetBusy(true);
+    try {
+      await apiClient.resetUserTwoFactor(resetting.id, reason.trim());
+      toast({ title: t("saas.console.two_factor_reset_ok") });
+      closeReset();
+      await fetchUsers();
+    } catch (err) {
+      toast({
+        title: t("saas.console.two_factor_reset_failed"),
+        description: err instanceof Error ? err.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setResetBusy(false);
+    }
+  };
 
   const fetchTenants = async () => {
     try {
@@ -267,6 +299,14 @@ export default function SaasUsersPage() {
                         }`}>
                           {user.isActive ? t("common.active") : t("common.inactive")}
                         </span>
+                        {user.twoFactorEnabled && user.role !== "saas_owner" && (
+                          <button
+                            onClick={() => setResetting(user)}
+                            className="block mt-1 text-xs text-blue-600 hover:underline"
+                          >
+                            {t("saas.console.two_factor_reset_action")}
+                          </button>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
                         {new Date(user.createdAt).toLocaleDateString()}
@@ -308,6 +348,31 @@ export default function SaasUsersPage() {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={!!resetting}
+        destructive
+        title={t("saas.console.two_factor_reset_title", { name: resetting?.email ?? "" })}
+        description={
+          <>
+            <p>{t("saas.console.two_factor_reset_desc")}</p>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder={t("saas.console.two_factor_reset_reason")}
+              aria-label={t("saas.console.two_factor_reset_reason")}
+              className="mt-3 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            />
+          </>
+        }
+        confirmLabel={t("saas.console.two_factor_reset_action")}
+        confirmDisabled={reason.trim().length < 10}
+        loading={resetBusy}
+        onCancel={closeReset}
+        onConfirm={resetTwoFactor}
+      />
     </div>
   );
 }

@@ -268,6 +268,47 @@ describe("xlsx import: oversized files", () => {
     await expect(readXlsxRows(liar)).rejects.toThrow(/demasiado grande por dentro/);
   });
 
+  /**
+   * Security audit 2026-12-26. ExcelJS's reader goes by each entry's local
+   * header; the check read only the central directory. A real .xlsx whose
+   * shared strings unpack to 60 MB, with the directory rewritten to call that
+   * entry "stored", passed the check and was then unpacked in full.
+   */
+  it("reads what it checked: a directory that disagrees with the local headers unpacks nothing extra", async () => {
+    const JSZip = require("jszip");
+    const file = await JSZip.loadAsync(await xlsx([[["Nombre"], ["Ana"]]]));
+    file.file("xl/sharedStrings.xml", Buffer.concat([Buffer.from("<sst><si><t>"), zeros(60 * MB), Buffer.from("</t></si></sst>")]));
+    const bomb: Buffer = await file.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+    let p = bomb.indexOf(Buffer.from([0x50, 0x4b, 1, 2]));
+    while (p + 46 <= bomb.length && bomb.readUInt32LE(p) === 0x02014b50) {
+      const nameLength = bomb.readUInt16LE(p + 28);
+      if (bomb.toString("utf8", p + 46, p + 46 + nameLength) === "xl/sharedStrings.xml") {
+        bomb.writeUInt16LE(0, p + 10);
+        bomb.writeUInt32LE(bomb.readUInt32LE(p + 20), p + 24);
+      }
+      p += 46 + nameLength + bomb.readUInt16LE(p + 30) + bomb.readUInt16LE(p + 32);
+    }
+    let unpacked = 0;
+    const original = require("stream").Transform.prototype.push;
+    const push = jest.spyOn(require("stream").Transform.prototype, "push").mockImplementation(function (this: any, ...args: any[]) {
+      if (this.constructor?.name === "InflateRaw" && args[0]) unpacked += args[0].length;
+      return original.apply(this, args);
+    });
+    try {
+      await readXlsxRows(bomb).catch(() => undefined);
+    } finally {
+      push.mockRestore();
+    }
+    expect(unpacked).toBeLessThan(MB);
+  });
+
+  it("refuses a zip that lists no entries, whatever it carries", async () => {
+    const hidden = zip([{ name: "xl/sharedStrings.xml", data: zeros(MB) }]);
+    hidden.writeUInt16LE(0, hidden.length - 22 + 8);
+    hidden.writeUInt16LE(0, hidden.length - 22 + 10);
+    await expect(readXlsxRows(hidden)).rejects.toThrow(/Excel/);
+  });
+
   it("goes through ImportService as a 400 with the message", async () => {
     const bomb = zip([{ name: "xl/sharedStrings.xml", data: zeros(25 * MB) }]);
     const svc = new ImportService(prisma() as any);

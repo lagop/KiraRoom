@@ -1,5 +1,5 @@
 import { noLimits, noTurnstile } from "../abuse/abuse-checks.testing";
-import { ForbiddenException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcryptjs";
 import {
@@ -122,7 +122,7 @@ const encryption = { encrypt: (s: string) => `enc:${Buffer.from(s).toString("bas
 async function enabledUser(password = "contraseña-de-prueba") {
   const db = usersDb({ id: "u1", email: "duena@salon.test", role: "owner", tenantId: "t1", firstName: "Ana", lastName: "Prueba", passwordHash: await bcrypt.hash(password, 4) });
   const svc = new TwoFactorService(db.prisma as any, encryption as any);
-  const { secret } = await svc.setup("u1");
+  const { secret } = await svc.setup("u1", password);
   const t0 = new Date("2026-10-24T10:00:00Z");
   const { recoveryCodes } = await svc.enable("u1", codeForStep(secret, stepAt(t0)), t0);
   return { db, svc, secret, recoveryCodes, t0, password };
@@ -130,9 +130,9 @@ async function enabledUser(password = "contraseña-de-prueba") {
 
 describe("TwoFactorService", () => {
   it("turning it on takes a correct code; until then nothing changes", async () => {
-    const db = usersDb({ id: "u1", email: "duena@salon.test" });
+    const db = usersDb({ id: "u1", email: "duena@salon.test", passwordHash: await bcrypt.hash("clave", 4) });
     const svc = new TwoFactorService(db.prisma as any, encryption as any);
-    const { secret, otpauthUrl: url } = await svc.setup("u1");
+    const { secret, otpauthUrl: url } = await svc.setup("u1", "clave");
     expect(url).toContain(secret);
     expect(db.user.twoFactorEnabled).toBe(false);
     expect(db.user.twoFactorPendingSecret).not.toContain(secret);
@@ -169,6 +169,84 @@ describe("TwoFactorService", () => {
     expect(db.user.twoFactorEnabled).toBe(true);
     await svc.disable("u1", password, codeForStep(secret, stepAt(later)), later);
     expect(db.user).toMatchObject({ twoFactorEnabled: false, twoFactorSecret: null, twoFactorRecoveryCodes: [] });
+  });
+});
+
+/**
+ * Security audit 2026-12-26: a borrowed session could put its own
+ * authenticator app on the account with no password, and try passwords without
+ * end on the forms that ask for it again.
+ */
+describe("a session alone cannot take the account over", () => {
+  async function plainUser(row: Record<string, unknown> = {}) {
+    const db = usersDb({ id: "u1", email: "duena@salon.test", role: "owner", tenantId: "t1", tokenVersion: 0, passwordHash: await bcrypt.hash("clave", 4), ...row });
+    const email = { sendTwoFactorChanged: jest.fn(async () => ({ success: true })) };
+    const auditLog = { record: jest.fn(async () => ({ id: "a1" })) };
+    return { db, email, auditLog, svc: new TwoFactorService(db.prisma as any, encryption as any, email as any, auditLog as any) };
+  }
+
+  it("setup without the right password stores no secret, and 5 wrong ones lock the account", async () => {
+    const { db, svc } = await plainUser();
+    await expect(svc.setup("u1", undefined as any)).rejects.toThrow(/contraseña no es correcta/);
+    for (let i = 0; i < 4; i++) await expect(svc.setup("u1", "otra")).rejects.toBeInstanceOf(BadRequestException);
+    expect(db.user.twoFactorPendingSecret).toBeNull();
+    expect(db.user.lockedUntil).toBeInstanceOf(Date);
+    await expect(svc.setup("u1", "clave")).rejects.toThrow(/bloqueada/);
+  });
+
+  it("the right password clears the count", async () => {
+    const { db, svc } = await plainUser({ loginAttempts: 3 });
+    await svc.setup("u1", "clave");
+    expect(db.user.loginAttempts).toBe(0);
+  });
+
+  it("wrong codes count when turning it off and when replacing the recovery codes", async () => {
+    const { db, svc, password, t0 } = await enabledUser();
+    const later = new Date(t0.getTime() + 60_000);
+    await expect(svc.disable("u1", password, "000000", later)).rejects.toThrow(/código/);
+    await expect(svc.regenerateRecoveryCodes("u1", "000000", later)).rejects.toThrow(/código/);
+    expect(db.user.loginAttempts).toBe(2);
+  });
+
+  it("the password alone does not clear the wrong codes of an account that has them", async () => {
+    const { db, svc, password } = await enabledUser();
+    db.user.loginAttempts = 3;
+    await svc.confirmIdentity("u1", { password }, { password: "no" });
+    expect(db.user.loginAttempts).toBe(3);
+  });
+
+  it("the owner is told by email when it goes on and off", async () => {
+    const { svc, email } = await plainUser();
+    const t0 = new Date("2026-10-24T10:00:00Z");
+    const { secret } = await svc.setup("u1", "clave", t0);
+    await svc.enable("u1", codeForStep(secret, stepAt(t0)), t0);
+    expect(email.sendTwoFactorChanged).toHaveBeenLastCalledWith(expect.objectContaining({ to: "duena@salon.test", change: "on" }));
+    const later = new Date(t0.getTime() + 60_000);
+    await svc.disable("u1", "clave", codeForStep(secret, stepAt(later)), later);
+    expect(email.sendTwoFactorChanged).toHaveBeenLastCalledWith(expect.objectContaining({ change: "off" }));
+  });
+
+  it("the platform owner can turn it off for a salon's user: audited, told by email, sessions ended", async () => {
+    const { db, svc, email, auditLog } = await plainUser({ twoFactorEnabled: true, twoFactorSecret: "x", twoFactorRecoveryCodes: ["h"] });
+    await svc.resetForSalonUser("u1", { id: "root", role: "saas_owner" }, "Llamó desde el teléfono del salón");
+    expect(db.user).toMatchObject({ twoFactorEnabled: false, twoFactorSecret: null, twoFactorRecoveryCodes: [], tokenVersion: 1 });
+    expect(auditLog.record).toHaveBeenCalledWith("user.two_factor_reset", {
+      actorId: "root",
+      actorRole: "saas_owner",
+      tenantId: "t1",
+      metadata: { userId: "u1", reason: "Llamó desde el teléfono del salón" },
+    });
+    expect(email.sendTwoFactorChanged).toHaveBeenCalledWith(expect.objectContaining({ change: "reset" }));
+  });
+
+  it("never for a platform owner's account, and nothing changes when it cannot be recorded", async () => {
+    const root = await plainUser({ role: "saas_owner", twoFactorEnabled: true });
+    await expect(root.svc.resetForSalonUser("u1", { id: "root", role: "saas_owner" }, "motivo largo")).rejects.toThrow(/no encontrado/);
+    expect(root.db.user.twoFactorEnabled).toBe(true);
+    const { db, svc, auditLog } = await plainUser({ twoFactorEnabled: true });
+    auditLog.record.mockRejectedValueOnce(new Error("down"));
+    await expect(svc.resetForSalonUser("u1", { id: "root", role: "saas_owner" }, "motivo largo")).rejects.toThrow("down");
+    expect(db.user.twoFactorEnabled).toBe(true);
   });
 });
 
@@ -278,7 +356,7 @@ describe("two-step verification on or off ends the other sessions", () => {
   it("enable and disable raise tokenVersion", async () => {
     const db = usersDb({ id: "u1", email: "duena@salon.test", tokenVersion: 4, passwordHash: await bcrypt.hash("clave", 4) });
     const svc = new TwoFactorService(db.prisma as any, encryption as any);
-    const { secret } = await svc.setup("u1");
+    const { secret } = await svc.setup("u1", "clave");
     expect(db.user.tokenVersion).toBe(4); // a pending secret changes nothing yet
     const t0 = new Date("2026-10-24T10:00:00Z");
     await svc.enable("u1", codeForStep(secret, stepAt(t0)), t0);
@@ -345,7 +423,7 @@ describe("two-step verification on or off ends the other sessions", () => {
   it("a support session cannot set up, enable, disable or replace recovery codes", async () => {
     const { c, twoFactor, res, req, panelUser } = controller({ impersonatedBy: "saas-owner" });
     const calls: Array<Promise<unknown>> = [
-      c.twoFactorSetup(panelUser),
+      c.twoFactorSetup(panelUser, { password: "p" } as any),
       c.twoFactorEnable(panelUser, { code: "123456" } as any, req as any, res as any),
       c.twoFactorDisable(panelUser, { password: "p", code: "123456" } as any, req as any, res as any),
       c.twoFactorRecoveryCodes(panelUser, { code: "123456" } as any),

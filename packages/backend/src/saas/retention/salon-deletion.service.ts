@@ -7,7 +7,6 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../../common/prisma/prisma.service";
 import { SubscriptionsService } from "../../payments/services/subscriptions.service";
 import { TwoFactorService } from "../../auth/two-factor/two-factor.service";
@@ -202,22 +201,21 @@ export class SalonDeletionService {
     return this.status(tenantId, actor.id);
   }
 
-  /** The password, and the 2FA code when two-step verification is on. Wrong: a 400 (a 401 signs the panel out). */
+  /** The password, and the 2FA code when two-step verification is on. Wrong: a 400 (a 401 signs the panel out), counted towards the account's lock. */
   private async checkCredentials(userId: string, tenantId: string, c: { password?: string; code?: string }, now: Date) {
     const user = await this.prisma.user.findFirst({
       where: { id: userId, tenantId },
-      select: { passwordHash: true, twoFactorEnabled: true },
+      select: { twoFactorEnabled: true },
     });
     if (!user) throw new NotFoundException(t("subscription.deletion.userNotFound"));
-    if (!c.password || !(await bcrypt.compare(c.password, user.passwordHash))) {
-      throw new BadRequestException(t("subscription.deletion.wrongPassword"));
+    const password = t("subscription.deletion.wrongPassword");
+    // The password alone first, so the form asks for the code only once it is right.
+    if (!user.twoFactorEnabled || !c.code) {
+      await this.twoFactor.confirmIdentity(userId, c, { password }, now);
+      if (user.twoFactorEnabled) throw new BadRequestException(t("subscription.deletion.codeMissing"));
+      return;
     }
-    if (user.twoFactorEnabled) {
-      if (!c.code) throw new BadRequestException(t("subscription.deletion.codeMissing"));
-      if (!(await this.twoFactor.verifyForLogin(userId, c.code, now))) {
-        throw new BadRequestException(t("subscription.deletion.wrongCode"));
-      }
-    }
+    await this.twoFactor.confirmIdentity(userId, c, { password, code: t("subscription.deletion.wrongCode") }, now);
   }
 
   private async notifyOwner(tenantId: string, tenantName: string, readOnlyUntil: Date) {

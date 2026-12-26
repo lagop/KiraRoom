@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { UserRole } from "@prisma/client";
 import { IsOptional, IsString, MaxLength } from "class-validator";
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard";
@@ -39,6 +40,7 @@ export class SalonDeletionController {
 
   @NotDuringSupport()
   @Post()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } }) // it checks the password
   // A read-only salon can be deleted too.
   @AllowWhenReadOnly()
   @HttpCode(HttpStatus.OK)

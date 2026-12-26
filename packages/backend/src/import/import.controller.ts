@@ -61,6 +61,8 @@ class AppointmentsCsvBody extends CsvBody {
 @ApiTags("import")
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+// Each file is unpacked and read in this process: a person sends a few.
+@Throttle({ default: { ttl: 60_000, limit: 30 } })
 @Controller("import")
 export class ImportController {
   constructor(private readonly importService: ImportService) {}

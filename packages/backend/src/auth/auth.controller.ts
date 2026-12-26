@@ -26,7 +26,8 @@ import {
   ApiBearerAuth } from "@nestjs/swagger";
 import { AuthService, AuthUser, TokenResponse, TwoFactorChallenge } from "./auth.service";
 import { TwoFactorService } from "./two-factor/two-factor.service";
-import { TwoFactorCodeDto, TwoFactorDisableDto, TwoFactorVerifyDto } from "./two-factor/two-factor.dto";
+import { SaasOwner } from "../saas/decorators/saas-owner.decorator";
+import { TwoFactorCodeDto, TwoFactorDisableDto, TwoFactorResetDto, TwoFactorSetupDto, TwoFactorVerifyDto } from "./two-factor/two-factor.dto";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { UpdateTenantDto } from "./dto/update-tenant.dto";
@@ -312,13 +313,14 @@ export class AuthController {
   @Post("2fa/setup")
   @SignedIn()
   @AllowWhenReadOnly()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } }) // with the per-account lockout
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: "Start turning on two-step verification: a secret for the authenticator app" })
-  async twoFactorSetup(@CurrentUser() user: PanelUser) {
+  @ApiOperation({ summary: "Start turning on two-step verification (needs the password): a secret for the authenticator app" })
+  async twoFactorSetup(@CurrentUser() user: PanelUser, @Body() dto: TwoFactorSetupDto) {
     staffOnly(user);
     supportCannotTouchTwoFactor(user);
-    return this.twoFactor.setup(user.id);
+    return this.twoFactor.setup(user.id, dto.password);
   }
 
   @NotDuringSupport()
@@ -379,6 +381,18 @@ export class AuthController {
     staffOnly(user);
     supportCannotTouchTwoFactor(user);
     return this.twoFactor.regenerateRecoveryCodes(user.id, dto.code);
+  }
+
+  /** Someone of a salon's team is locked out: no phone, no recovery codes. */
+  @NotDuringSupport()
+  @Post("2fa/reset")
+  @SaasOwner()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Turn two-step verification off for a salon's user (SaaS Owner only, audited)" })
+  async twoFactorReset(@CurrentUser() user: PanelUser, @Body() dto: TwoFactorResetDto) {
+    return this.twoFactor.resetForSalonUser(dto.userId, user, dto.reason);
   }
 
   /**
