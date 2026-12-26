@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException } from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 import { SalonDeletionService } from "./salon-deletion.service";
+import { TwoFactorService } from "../../auth/two-factor/two-factor.service";
 import { DAY_MS } from "./salon-retention";
 
 /**
@@ -30,7 +31,7 @@ async function harness(tenant: Record<string, any>, user: Record<string, any> = 
     deletionRestore: null,
     ...tenant,
   };
-  const u = { id: "u1", passwordHash: hash, twoFactorEnabled: false, ...user };
+  const u = { id: "u1", passwordHash: hash, twoFactorEnabled: false, loginAttempts: 0, lockedUntil: null, ...user };
   const prisma: any = {
     tenant: {
       findUnique: jest.fn(async () => ({ ...row })),
@@ -52,7 +53,9 @@ async function harness(tenant: Record<string, any>, user: Record<string, any> = 
       return {};
     }),
   };
-  const twoFactor = { verifyForLogin: jest.fn(async (_u: string, code: string) => code === "123456") };
+  prisma.user.update = jest.fn(async () => u);
+  const twoFactor = new TwoFactorService(prisma, {} as any);
+  jest.spyOn(twoFactor, "verifyForLogin").mockImplementation(async (_u: string, code: string) => code === "123456");
   const email = { sendAccountReadOnly: jest.fn(async () => ({ success: true })) };
   const auditLog = { record: jest.fn(async () => ({ id: "a1" })) };
   const config = { get: () => undefined };
@@ -69,6 +72,10 @@ describe("asking to delete the salon", () => {
     await expect(t.service.request("t1", owner, { password: "otra" }, NOW)).rejects.toBeInstanceOf(BadRequestException);
     expect(t.prisma.tenant.update).not.toHaveBeenCalled();
     expect(t.subscriptions.cancelSubscription).not.toHaveBeenCalled();
+    // The wrong password counts towards the account's lock.
+    expect(t.prisma.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ loginAttempts: { increment: 1 } }) }),
+    );
   });
 
   it("with two-step verification on, the code too", async () => {

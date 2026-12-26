@@ -2898,8 +2898,8 @@ class ApiClient implements ApiClientInterface {
     return this.request("/auth/2fa");
   }
 
-  async setupTwoFactor(): Promise<{ secret: string; otpauthUrl: string }> {
-    return this.request("/auth/2fa/setup", { method: "POST" });
+  async setupTwoFactor(password: string): Promise<{ secret: string; otpauthUrl: string }> {
+    return this.request("/auth/2fa/setup", { method: "POST", body: JSON.stringify({ password }) });
   }
 
   /**
@@ -5810,6 +5810,11 @@ class ApiClient implements ApiClientInterface {
     if (filter?.tenantId) params.append("tenantId", filter.tenantId);
     const query = params.toString() ? `?${params.toString()}` : "";
     return this.request(`/saas/users${query}`);
+  }
+
+  /** Turns two-step verification off for someone of a salon's team who is locked out (audited). */
+  async resetUserTwoFactor(userId: string, reason: string): Promise<TwoFactorStatus> {
+    return this.request("/auth/2fa/reset", { method: "POST", body: JSON.stringify({ userId, reason }) });
   }
 
   async getSalonGrowthMetrics(tenantId: string, months: number = 6): Promise<any> {

@@ -511,6 +511,42 @@ Elegir plan: https://app.example/dashboard/billing",
 }
 `;
 
+exports[`KiraRoom's emails to the salon's owner, word by word two-step verification off, no name 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:32px 16px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;"> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Se ha desactivado la verificación en dos pasos en tu cuenta. Desde ahora se entra solo con la contraseña.</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a info@kiraroom.com.</p> </div> </body> </html>",
+  "subject": "Verificación en dos pasos desactivada en tu cuenta de KiraRoom",
+  "text": "Hola,
+
+Se ha desactivado la verificación en dos pasos en tu cuenta. Desde ahora se entra solo con la contraseña.
+
+Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a info@kiraroom.com.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word two-step verification on 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:32px 16px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;"> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola Lucía,</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Se ha activado la verificación en dos pasos en tu cuenta. Desde ahora, para entrar hacen falta la contraseña y un código de la app de autenticación.</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a info@kiraroom.com.</p> </div> </body> </html>",
+  "subject": "Verificación en dos pasos activada en tu cuenta de KiraRoom",
+  "text": "Hola Lucía,
+
+Se ha activado la verificación en dos pasos en tu cuenta. Desde ahora, para entrar hacen falta la contraseña y un código de la app de autenticación.
+
+Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a info@kiraroom.com.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word two-step verification removed by KiraRoom 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:32px 16px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;"> <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola Lucía,</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">El equipo de KiraRoom ha desactivado la verificación en dos pasos de tu cuenta porque se pidió recuperar el acceso. Entra con tu contraseña y vuelve a activarla en Ajustes > Seguridad.</p><p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a info@kiraroom.com.</p> </div> </body> </html>",
+  "subject": "Verificación en dos pasos desactivada en tu cuenta de KiraRoom",
+  "text": "Hola Lucía,
+
+El equipo de KiraRoom ha desactivado la verificación en dos pasos de tu cuenta porque se pidió recuperar el acceso. Entra con tu contraseña y vuelve a activarla en Ajustes > Seguridad.
+
+Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a info@kiraroom.com.",
+}
+`;
+
 exports[`KiraRoom's emails to the salon's owner, word by word verify-email reminder 1`] = `
 {
   "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> Todavía no has confirmado el correo con el que creaste <strong>Salón Lucía &amp; Co</strong> en KiraRoom. </p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Al confirmarlo se activan los emails a tus clientas, los cobros online y que tu salón aparezca en Google.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/verify-email?token=abc" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Confirmar mi correo</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">El enlace caduca en 48 horas. Si no has creado tú esta cuenta, puedes ignorar este correo.</p> </td></tr> </table> </td></tr> </table> </body> </html>",
