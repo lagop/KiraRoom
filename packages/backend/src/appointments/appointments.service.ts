@@ -118,6 +118,8 @@ import { isForeignKeyViolation } from "../common/prisma/history-deletes";
 import { snapshotAppointmentCommissions } from "../commissions/appointment-commission";
 import { FeatureFlagService } from "../common/feature-flags/feature-flag.service";
 import { publicBookingSmsHeld, reservePublicBookingSms } from "./public-booking-sms-cap";
+import { assertPublicBookingAllowed } from "./public-booking-caps";
+import { RedisService } from "../common/cache/redis.service";
 import { isTestBooking } from "../onboarding/test-booking";
 import { appointmentCancelUrl, bookedOnline, parseAppointmentCancelToken } from "./public-cancel-link";
 import {
@@ -403,6 +405,8 @@ export class AppointmentsService {
     @Optional() private readonly onlinePayments?: OnlineBookingPaymentService,
     // Notices on the team's phones and browsers (web push): new booking, cancellation, change of time.
     @Optional() private readonly push?: PushService,
+    // Counts public bookings per address (public-booking-caps.ts). Global RedisCacheModule.
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   /**
@@ -591,6 +595,13 @@ export class AppointmentsService {
       }
     }
 
+    // Before anything is looked up for her, held or emailed.
+    await assertPublicBookingAllowed(this.prisma, this.redis, {
+      tenantId,
+      ip: meta.ip,
+      email: dto.clientInfo?.email,
+      phone: dto.clientInfo?.phone,
+    });
     return this.bookOnline(tenantId, dto, widgetProfessionals, meta);
   }
 

@@ -128,6 +128,21 @@ exports[`sign-in and sign-up forms, message by message TwoFactorDisableDto 1`] =
 ]
 `;
 
+exports[`sign-in and sign-up forms, message by message TwoFactorResetDto 1`] = `
+[
+  "Escribe el motivo (entre 10 y 500 caracteres).",
+  "reason must be a string",
+  "userId must be a UUID",
+]
+`;
+
+exports[`sign-in and sign-up forms, message by message TwoFactorSetupDto 1`] = `
+[
+  "password must be a string",
+  "password must be shorter than or equal to 200 characters",
+]
+`;
+
 exports[`sign-in and sign-up forms, message by message TwoFactorVerifyDto 1`] = `
 [
   "challenge must be a string",

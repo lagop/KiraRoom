@@ -2620,6 +2620,38 @@ export class EmailService {
     return this.sendEmail({ to: data.to, subject, html, text });
   }
 
+  /** Two-step verification changed on a panel account: its owner hears of it, whoever did it. */
+  async sendTwoFactorChanged(data: {
+    to: string;
+    name?: string | null;
+    change: "on" | "off" | "reset";
+  }): Promise<{ success: boolean; id?: string; error?: string }> {
+    const support = this.configService.get<string>("SUPPORT_EMAIL") || "info@kiraroom.com";
+    const what =
+      data.change === "on"
+        ? t("owner.twoFactor.on")
+        : data.change === "off"
+          ? t("owner.twoFactor.off")
+          : t("owner.twoFactor.reset");
+    const notYou = t("owner.twoFactor.notYou", { email: support });
+    const greeting = data.name ? t("email.greeting", { name: this.escapeHtml(data.name) }) : t("email.greetingNoName");
+    const p = (text: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${text}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:32px 16px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+    <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div>
+    ${p(greeting)}${p(what)}${p(this.escapeHtml(notYou))}
+  </div>
+</body>
+</html>`.trim();
+    const text = [data.name ? t("email.greeting", { name: data.name }) : t("email.greetingNoName"), "", what, "", notYou].join("\n");
+    const subject = data.change === "on" ? t("owner.twoFactor.subjectOn") : t("owner.twoFactor.subjectOff");
+    return this.sendEmail({ to: data.to, subject, html, text });
+  }
+
   /**
    * An invoice, with its PDF attached, sent by the salon to its client
    * (POST /invoices/:id/email). Signed with the salon's name; replies go to

@@ -355,7 +355,7 @@ describe("why two-step verification answers no", () => {
 
   it("turning it on", async () => {
     expect([
-      await answer(() => build(on).setup("u-ana")),
+      await answer(() => build(on).setup("u-ana", PASSWORD)),
       await answer(() => build(on).enable("u-ana", "123456")),
       await answer(() => build(off).enable("u-ana", "123456")),
       await answer(() => build(userRow({ twoFactorPendingSecret: "JBSWY3DPEHPK3PXP" })).enable("u-ana", "no-code")),

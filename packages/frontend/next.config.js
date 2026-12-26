@@ -45,8 +45,10 @@ function excludeSharedFromReactRefresh(config) {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // next/image is not used anywhere: the optimizer (/_next/image) only added
+  // a public endpoint that fetches and decodes images.
   images: {
-    domains: ['localhost'],
+    unoptimized: true,
   },
   env: {
     NEXT_PUBLIC_API_URL: apiUrl,

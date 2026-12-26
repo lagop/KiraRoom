@@ -242,5 +242,13 @@
     "ignore": "Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.",
     "askedText": "Alguien ha pedido restablecer la contraseña de {account}.",
     "chooseText": "Si has sido tú, elige una nueva aquí (caduca en una hora y solo sirve una vez):"
+  },
+  "twoFactor": {
+    "subjectOn": "Verificación en dos pasos activada en tu cuenta de KiraRoom",
+    "subjectOff": "Verificación en dos pasos desactivada en tu cuenta de KiraRoom",
+    "on": "Se ha activado la verificación en dos pasos en tu cuenta. Desde ahora, para entrar hacen falta la contraseña y un código de la app de autenticación.",
+    "off": "Se ha desactivado la verificación en dos pasos en tu cuenta. Desde ahora se entra solo con la contraseña.",
+    "reset": "El equipo de KiraRoom ha desactivado la verificación en dos pasos de tu cuenta porque se pidió recuperar el acceso. Entra con tu contraseña y vuelve a activarla en Ajustes > Seguridad.",
+    "notYou": "Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a {email}."
   }
 }

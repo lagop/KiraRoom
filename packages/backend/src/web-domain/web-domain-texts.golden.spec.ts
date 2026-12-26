@@ -57,12 +57,12 @@ function service(rows: { tenant?: Row | null; domain?: Row | null }, resolver: D
       },
       updateMany: (args: any) => {
         writes.push({ op: "updateMany", data: args.data });
-        return Promise.resolve({ count: 0 });
+        return Promise.resolve({ count: 1 });
       },
       upsert: async () => ({}),
       deleteMany: async () => ({ count: 0 }),
     },
-    $transaction: async (ops: Array<Promise<unknown>>) => Promise.all(ops),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
   };
   const config: any = { get: () => undefined };
   return { svc: new WebDomainService(prisma, config, resolver as any), writes };

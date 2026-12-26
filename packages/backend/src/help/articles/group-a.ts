@@ -336,7 +336,7 @@ Solo la dirección del salón puede cancelar o reactivar la suscripción; el res
     keywords: ['seguridad', '2FA', 'código', 'app de autenticación', 'Google Authenticator', 'códigos de recuperación', 'contraseña', 'móvil perdido'],
     body: `Con la verificación en dos pasos, al entrar se te pide la contraseña y un código de tu móvil: aunque alguien conozca tu contraseña, no podrá entrar. Cada persona del equipo la activa en su propia cuenta.
 
-1. Ve a [Seguridad](/dashboard/settings/seguridad) y, en **Verificación en dos pasos**, pulsa **Activar**.
+1. Ve a [Seguridad](/dashboard/settings/seguridad) y, en **Verificación en dos pasos**, pulsa **Activar**, escribe tu contraseña y pulsa **Continuar**.
 2. Abre una app de autenticación en el móvil (Google Authenticator, Microsoft Authenticator, Authy…) y escanea el código QR. Si no puedes, escribe en la app la clave que aparece debajo.
 3. Escribe el código de 6 cifras que te da la app y pulsa **Confirmar**.
 4. Guarda los **códigos de recuperación** con **Copiar** o **Descargar** en un sitio seguro y pulsa **Ya los he guardado**. No se vuelven a mostrar.

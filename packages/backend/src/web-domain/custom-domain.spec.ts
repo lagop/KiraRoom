@@ -66,6 +66,8 @@ describe("isPlatformDomain", () => {
     expect(isPlatformDomain("app.kiraroom.net", TARGET)).toBe(true);
     expect(isPlatformDomain("kiraroom.net", TARGET)).toBe(true);
     expect(isPlatformDomain("otro-salon.kiraroom.net", TARGET)).toBe(true);
+    expect(isPlatformDomain("www.kiraroom.com", TARGET)).toBe(true);
+    expect(isPlatformDomain("mikiraroom.com", TARGET)).toBe(false);
     expect(isPlatformDomain("misalon.com", TARGET)).toBe(false);
   });
 });

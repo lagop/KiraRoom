@@ -41,6 +41,20 @@ COPY packages/backend/docker-entrypoint.sh /repo/packages/backend/docker-entrypo
 # Generate Prisma client + build backend.
 RUN cd /repo/packages/backend && npx prisma generate && npm run build
 
+# Runtime dependencies: the versions in the root lockfile, without the dev
+# ones. This used to be an `npm install` in the production stage with no
+# lockfile, so each build took whatever had been published that day: not the
+# versions the tests ran against, and a way in for a hijacked release
+# (security audit 2026-12-26).
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY packages/backend/package.json ./packages/backend/
+COPY packages/frontend/package.json ./packages/frontend/
+COPY packages/shared/package.json ./packages/shared/
+RUN npm ci --omit=dev --workspace @kira/backend --workspace @kira/shared --no-audit --no-fund \
+ && mkdir -p packages/backend/node_modules
+
 # Production stage.
 FROM node:22-alpine AS production
 
@@ -50,50 +64,40 @@ RUN apk add --no-cache openssl
 # Create the runtime user.
 RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001
 
-WORKDIR /app
+# The same layout as the repository: npm keeps most packages in the root
+# node_modules and, in packages/backend/node_modules, the versions only the
+# backend uses (redis 4). @kira/shared is a link to ./packages/shared.
+COPY --chown=nodejs:nodejs --from=deps /app/node_modules /app/node_modules
+COPY --chown=nodejs:nodejs --from=deps /app/packages/backend/node_modules /app/packages/backend/node_modules
+COPY --chown=nodejs:nodejs --from=builder /repo/packages/shared/package.json /app/packages/shared/package.json
+COPY --chown=nodejs:nodejs --from=builder /repo/packages/shared/dist /app/packages/shared/dist
+
+# Commands run from here: `node dist/main.js`, `node dist/scripts/...`.
+WORKDIR /app/packages/backend
 
 # Copy the compiled artifacts.
-COPY --from=builder /repo/packages/backend/dist ./dist
+COPY --chown=nodejs:nodejs --from=builder /repo/packages/backend/dist ./dist
 # Only what `prisma migrate deploy` and `prisma generate` read: the schema
 # and the migrations. The dev scripts beside them (seed.ts with demo
 # passwords, assign-services, link-professionals) stay out of production.
-COPY --from=builder /repo/packages/backend/prisma/schema.prisma ./prisma/schema.prisma
-COPY --from=builder /repo/packages/backend/prisma/migrations ./prisma/migrations
-COPY --from=builder /repo/packages/shared ./node_modules/@kira/shared
-COPY --from=builder /repo/packages/backend/package.json ./
+COPY --chown=nodejs:nodejs --from=builder /repo/packages/backend/prisma/schema.prisma ./prisma/schema.prisma
+COPY --chown=nodejs:nodejs --from=builder /repo/packages/backend/prisma/migrations ./prisma/migrations
+COPY --chown=nodejs:nodejs --from=builder /repo/packages/backend/package.json ./
 
-# Install runtime deps in a single npm install. We do this here (not in
-# the builder) so:
-# 1. NODE_ENV=production in this stage drops devDeps (ts-node, @types/,
-#    test tools) -- we don't need them in the ~250 MB image.
-# 2. We explicitly include prisma and redis (which are in production
-#    dependencies) plus the NestJS peer deps that nestjs doesn't list
-#    as direct deps. Adding them as a single install avoids the
-#    "each subsequent npm install --no-save modifies the tree" footgun
-#    that left deps missing in earlier builds.
-# 3. --legacy-peer-deps bypasses the strict peer check (bullmq@5 wants
-#    redis@>=5, we ship redis@4 -- fine for runtime).
-RUN npm install --omit=dev --legacy-peer-deps --no-audit --no-fund prisma@5.22.0 redis@^4.6.10 reflect-metadata@^0.2.2 rxjs@^7.8.0 ioredis@^5.9.3 @anthropic-ai/sdk @google/generative-ai openai
+COPY --chown=nodejs:nodejs --chmod=755 --from=builder /repo/packages/backend/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-# Regenerate the Prisma client against the COPYed schema, so the
-# runtime @prisma/client is in sync with the (possibly evolved)
-# schema at /app/prisma/schema.prisma.
+# Unprivileged from here on. The files above were copied as this user's
+# (Prisma writes to its own folder); a `chown -R` afterwards took minutes and
+# stored node_modules twice.
+USER nodejs
+
+# The Prisma client, against the COPYed schema and this image's OpenSSL.
 RUN npx prisma generate
-
-COPY --from=builder /repo/packages/backend/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
-# The COPYs above ran as root; the runtime container runs as the
-# unprivileged 'nodejs' user. Chown /app so the runtime can write
-# (Prisma engines extracts binaries, schema validation writes a cache).
-RUN chown -R nodejs:nodejs /app
 
 ENV NODE_ENV=production
 ENV PORT=3001
 
 EXPOSE 3001
-
-USER nodejs
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "dist/main.js"]

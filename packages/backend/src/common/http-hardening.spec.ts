@@ -3,7 +3,7 @@ import { APP_GUARD, NestFactory } from "@nestjs/core";
 import { Throttle, ThrottlerModule } from "@nestjs/throttler";
 import request from "supertest";
 import { ThrottlerBehindProxyGuard } from "./guards/throttler-behind-proxy.guard";
-import { applyHttpHardening, swaggerEnabled } from "./http-hardening";
+import { applyHttpHardening, swaggerEnabled, TRUSTED_PROXIES, trustedProxies } from "./http-hardening";
 
 /**
  * The throttler guard was an empty class, so no limit ever applied; helmet
@@ -43,6 +43,12 @@ describe("HTTP hardening", () => {
     expect((await from("203.0.113.1")).status).toBe(429);
     // Another visitor behind the same proxy has their own allowance.
     expect((await from("203.0.113.2")).status).toBe(200);
+  });
+
+  it("believes the private ranges, or only the proxies named in the environment", () => {
+    expect(trustedProxies({} as any)).toBe(TRUSTED_PROXIES);
+    expect(trustedProxies({ TRUSTED_PROXIES: " " } as any)).toBe(TRUSTED_PROXIES);
+    expect(trustedProxies({ TRUSTED_PROXIES: "172.30.0.0/24" } as any)).toBe("172.30.0.0/24");
   });
 
   it("sends security headers and hides the framework", async () => {

@@ -319,6 +319,7 @@ describe("'Cualquier profesional' from the salon page (D4)", () => {
     const prisma: any = {
       tenant: { findFirst: jest.fn(async () => tenant) },
       widgetInstance: { findUnique: jest.fn() },
+      appointment: { count: jest.fn(async () => 0), findMany: jest.fn(async () => []) },
     };
     const svc = new AppointmentsService(prisma, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
     const book = jest.spyOn(svc, "bookOnline").mockResolvedValue({ id: "x" } as any);

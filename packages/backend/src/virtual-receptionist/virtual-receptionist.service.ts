@@ -244,7 +244,7 @@ export class VirtualReceptionistService {
       // salon's allowance.
       //   - allowed            -> LLM runs, then the message is counted.
       //   - not allowed        -> short-circuit, no LLM.
-      const fairUse = await this.aiCounter.evaluate(dto.salonId);
+      const fairUse = await this.aiCounter.evaluate(dto.salonId, String(dto.channel));
       if (!fairUse.allowed) {
         const fallback = await this.fairUseFallback(dto, fairUse, current, salon);
         this.logger.warn(

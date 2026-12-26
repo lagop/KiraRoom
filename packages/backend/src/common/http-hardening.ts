@@ -13,6 +13,16 @@ import helmet from "helmet";
 export const TRUSTED_PROXIES = "loopback, linklocal, uniquelocal";
 
 /**
+ * TRUSTED_PROXIES in the environment narrows it, comma separated
+ * ("172.18.0.5" or "172.30.0.0/24"): every project on the server shares
+ * Traefik's network, and any container there could otherwise write the
+ * address its requests are counted by. Empty: the private ranges above.
+ */
+export function trustedProxies(env: NodeJS.ProcessEnv = process.env): string {
+  return env.TRUSTED_PROXIES?.trim() || TRUSTED_PROXIES;
+}
+
+/**
  * Response headers and proxy trust for the API.
  *
  * helmet was a dependency but was never installed in the app, so the API
@@ -21,7 +31,7 @@ export const TRUSTED_PROXIES = "loopback, linklocal, uniquelocal";
  */
 export function applyHttpHardening(app: INestApplication): void {
   const http = app.getHttpAdapter().getInstance();
-  http.set("trust proxy", TRUSTED_PROXIES);
+  http.set("trust proxy", trustedProxies());
   http.disable("x-powered-by");
   app.use(
     helmet({
