@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { countryPackOf } from "@kira/shared";
 import { InvoiceCalculator } from "../../invoice-calculator.service";
 import { issueDateOfDay, RECTIFICATION_SERIES, salonDay, SIMPLIFIED_SERIES } from "../../invoice-numbering";
 import { TrialStore } from "./aeat-trial-store";
@@ -291,7 +292,7 @@ export function trialMarkdown(report: TrialReport, options: { simulated: boolean
   return [
     `# Prueba de Verifactu con la Agencia Tributaria`,
     "",
-    `Fecha: ${options.at.toLocaleString("es-ES", { timeZone: "Atlantic/Canary" })}`,
+    `Fecha: ${options.at.toLocaleString(countryPackOf("ES").locale, { timeZone: "Atlantic/Canary" })}`,
     "",
     options.simulated
       ? "**Ensayo sin conexión: las respuestas son inventadas. No demuestra nada sobre la Agencia Tributaria.**"

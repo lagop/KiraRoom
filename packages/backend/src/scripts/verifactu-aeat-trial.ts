@@ -1,3 +1,4 @@
+import { countryPackOf } from "@kira/shared";
 import { Logger } from "@nestjs/common";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { homedir } from "os";
@@ -84,7 +85,7 @@ async function openCertificate(seal: boolean): Promise<{ issuer: TrialIssuer; cr
   const opened = openPkcs12(file, await askHidden("Contraseña del certificado (no se verá al escribir): "));
   const nif = opened.nif ?? (await ask("El certificado no dice el NIF. Escríbelo: ")).toUpperCase();
   const name = nif === PRODUCER.nif ? PRODUCER.name : (nameIn(opened.subject) ?? (await ask("Nombre o razón social del titular: ")));
-  console.log(`\nCertificado de ${name}, válido hasta el ${opened.notAfter.toLocaleDateString("es-ES")}.`);
+  console.log(`\nCertificado de ${name}, válido hasta el ${opened.notAfter.toLocaleDateString(countryPackOf("ES").locale)}.`);
   return { issuer: { nif, name }, credentials: { key: opened.keyPem, cert: opened.certPem, type: seal ? "seal" : "personal" } };
 }
 
