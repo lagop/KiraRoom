@@ -297,6 +297,7 @@ describe("M4: POST /payments/:id/refund", () => {
     stripePaymentId?: string | null;
     status?: string;
     cashSessionId?: string;
+    metadata?: Record<string, unknown>;
   } = {}) {
     const payment = {
       id: PAY,
