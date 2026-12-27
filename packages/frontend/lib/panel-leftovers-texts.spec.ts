@@ -251,7 +251,8 @@ const asItRead = (s: string) =>
 
 check(
   "every moved sentence is word for word a text of the screens",
-  moved.filter((k) => !JOINED[k] && !goldenWords.has(words(esAll[k]))).map((k) => `${k}: ${esAll[k]}`),
+  // "1 punto": the number brings its word (pointsText), checked below.
+  moved.filter((k) => k !== "loyalty.clientCard.points" && !JOINED[k] && !goldenWords.has(words(esAll[k]))).map((k) => `${k}: ${esAll[k]}`),
   [],
 );
 check(
@@ -282,9 +283,8 @@ check("what anonymising erases starts in bold", richSegments(esAll["clients.gdpr
   tag: "b",
   text: "Se borran",
 });
-check("the points in bold", richSegments(esAll["loyalty.clientCard.points"], { points: 120 }), [
-  { tag: "b", text: "120" },
-  { text: " puntos" },
+check("the points in bold", richSegments(esAll["loyalty.clientCard.points"], { points: "120 puntos" }), [
+  { tag: "b", text: "120 puntos" },
 ]);
 
 console.log("\n=== the test script runs this spec ===");

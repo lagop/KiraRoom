@@ -55,6 +55,11 @@ check(
   paymentConcept({ amount: 1, status: "paid", description: "POS Sale: Champú, Tinte", metadata: { posSaleId: "s" } }) ===
     "Venta en caja: Champú, Tinte",
 );
+check(
+  "...and only once, as the till writes it today",
+  paymentConcept({ amount: 1, status: "paid", description: "Venta en caja: Corte", metadata: { posSaleId: "s" } }) === "Venta en caja: Corte" &&
+    paymentConcept({ amount: 1, status: "paid", description: "Venta rápida: Champú", metadata: { posSaleId: "s" } }) === "Venta rápida: Champú",
+);
 check("refundable: paid less refunded", refundableCents({ amount: 4000, status: "paid", refundedAmount: 1500 }) === 2500);
 check("nothing to refund on a refunded or pending payment", refundableCents({ amount: 4000, status: "refunded" }) === 0 && refundableCents({ amount: 4000, status: "pending" }) === 0);
 

@@ -143,7 +143,7 @@ describe("cancelling at the end of the paid period (B3)", () => {
   it("the controller emails the read-only notice only for an immediate cancellation", async () => {
     const notify = jest.fn();
     const ctrl = Object.create(PaymentsController.prototype) as any;
-    ctrl.readOnlyNotices = { notify };
+    ctrl.readOnlyNotices = { notify, notifyPlan: jest.fn(async () => undefined) };
     ctrl.subscriptionsService = {
       cancelSubscription: jest.fn(async () => ({ status: "active", cancelAt: periodEnd, readOnlyUntil: null, newlyCancelled: false })),
     };
@@ -222,7 +222,7 @@ describe("plan subscription webhooks (B3, B6)", () => {
         delete: jest.fn(),
       },
     };
-    c.readOnlyNotices = { notify: jest.fn(async () => undefined) };
+    c.readOnlyNotices = { notify: jest.fn(async () => undefined), notifyPlan: jest.fn(async () => undefined) };
     c.addonsService = { provisionFromStripe: jest.fn(), cancelFromStripe: jest.fn(), syncFromSubscription: jest.fn() };
     const stripe = {
       subscriptions: {

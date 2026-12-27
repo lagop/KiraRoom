@@ -52,7 +52,7 @@ import {
   isClosedDay,
   isOfferedTime,
   localDateString,
-  localTomorrow,
+  firstOpenDay,
   slotsState,
   splitClientName,
   BOOKING_CHOICE_TEXT,
@@ -85,6 +85,7 @@ import {
   bookingNeedsPayment,
   euros,
   paymentToSend,
+  safeCancelUrl,
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { moneyFormatOf } from "@/lib/money-format";
@@ -180,6 +181,10 @@ interface BookedSummary {
   place: { name: string; address: string } | null;
   email: string;
   ref: string;
+  /** What she will pay, as the page showed it; empty when it is on request. */
+  price: string;
+  /** "Cancelar mi cita", while she can still cancel online. */
+  cancelUrl: string | null;
 }
 
 /**
@@ -384,15 +389,17 @@ export default function SalonBookingPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Default date: tomorrow, in the visitor's calendar. toISOString() gave
+  // Default date: the first day the salon opens, in the visitor's calendar. toISOString() gave
   // the UTC day, which after midnight in Spain was still today.
   useEffect(() => {
     setToday(localDateString());
     setBookingData((prev) => ({
       ...prev,
       // A date from the link (see above) wins.
-      date: prev.date || localTomorrow(),
+      date: prev.date || firstOpenDay(initialData.openingHours, closedDaysAt(initialData, prev.locationId)),
     }));
+    // Read once, from the page's own data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // How far ahead the chosen service can be booked: the date picker stops
@@ -667,9 +674,12 @@ export default function SalonBookingPage({
         place,
         email: bookingData.clientEmail.trim(),
         ref: typeof answer?.id === "string" ? answer.id.slice(0, 8) : "",
+        price:
+          service && !priceOnRequest(service.price) ? formatPrice(service.price, money.currency, money.locale) : "",
+        cancelUrl: safeCancelUrl(answer?.cancelUrl),
       });
 
-      // Reset form, with tomorrow as the date again. The location stays: a
+      // Reset form, with the first open day as the date again. The location stays: a
       // second booking is most likely at the same one.
       setBookingData((prev) => ({
         clientName: "",
@@ -678,7 +688,7 @@ export default function SalonBookingPage({
         serviceId: "",
         // A professional's QR code keeps her for the next booking too.
         professionalId: pinnedProfessionalId,
-        date: localTomorrow(),
+        date: firstOpenDay(initialData.openingHours, closedDaysAt(initialData, prev.locationId)),
         time: "",
         locationId: prev.locationId,
       }));
@@ -953,6 +963,12 @@ export default function SalonBookingPage({
                   <dd className="font-medium text-gray-900">{formatDate(confirmation.date)}</dd>
                   <dt className="text-gray-500">{t("bookingPublic.summary_time")}</dt>
                   <dd className="font-medium text-gray-900">{confirmation.time}</dd>
+                  {confirmation.price && (
+                    <>
+                      <dt className="text-gray-500">{t("bookingPublic.summary_price")}</dt>
+                      <dd data-test="booking-done-price" className="font-medium text-gray-900">{confirmation.price}</dd>
+                    </>
+                  )}
                 </dl>
                 {confirmation.place && (
                   <p data-test="booking-done-place" className="text-sm text-gray-700">
@@ -969,9 +985,21 @@ export default function SalonBookingPage({
                     {t("bookingPublic.done_email", { email: confirmation.email })}
                   </p>
                 )}
+                {confirmation.cancelUrl && (
+                  <p className="text-sm text-gray-600">
+                    {t("bookingPublic.done_cancel")}{" "}
+                    <a
+                      data-test="booking-done-cancel"
+                      href={confirmation.cancelUrl}
+                      className="font-medium text-purple-700 underline"
+                    >
+                      {t("bookingPublic.done_cancel_link")}
+                    </a>
+                  </p>
+                )}
                 {salonData.phone && (
                   <p data-test="booking-done-phone" className="text-sm text-gray-600">
-                    {t("bookingPublic.done_phone")}{" "}
+                    {confirmation.cancelUrl ? t("bookingPublic.done_phone_change") : t("bookingPublic.done_phone")}{" "}
                     <a href={`tel:${salonData.phone.replace(/\s+/g, "")}`} className="font-medium text-purple-700 underline">
                       {salonData.phone}
                     </a>

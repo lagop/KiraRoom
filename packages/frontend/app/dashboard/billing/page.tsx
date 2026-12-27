@@ -552,6 +552,9 @@ function BillingPageContent() {
   // The plan the salon has now: Pro during the trial, though it is stored
   // as Esencial until it subscribes.
   const shownPlan: PlanId = (sub?.effectivePlan as PlanId) || currentPlan;
+  // The trial given up without ever contracting: she never had a plan, and
+  // the stored "Esencial" is only what every new salon is saved with.
+  const neverContracted = isCancelled && !sub?.stripeSubscriptionId;
   // The trial's access: the trial and its margin after it (TRIAL_GRACE_DAYS).
   const inTrial: boolean = sub?.inTrial ?? hasTrialAccess(sub?.status, sub?.trialEnd);
   // The trial is over and its margin runs: the first charge is immediate.
@@ -668,7 +671,7 @@ function BillingPageContent() {
       <section className="rounded-lg border border-gray-200 bg-white p-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-            {t(`plans.${shownPlan}`)}
+            {neverContracted ? t("billing.noPlan") : t(`plans.${shownPlan}`)}
           </span>
           <StatusBadge status={sub?.status} t={t} />
           {sub?.trialEnd && isTrialing && !inGrace && (
@@ -808,7 +811,7 @@ function BillingPageContent() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {plans?.map((p: any) => {
             // In trial the highlighted card is the Pro of the trial.
-            const isCurrent = p.id === (inTrial ? shownPlan : currentPlan);
+            const isCurrent = !neverContracted && p.id === (inTrial ? shownPlan : currentPlan);
             const action = planAction(sub, p.id);
             const isDesired = desiredPlan === p.id && !paysSubscription(sub);
             return (
@@ -1344,7 +1347,7 @@ function AddOnGrid({
                       key={u}
                       className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600"
                     >
-                      {u}
+                      {unlockLabel(u, t)}
                     </span>
                   ))}
                 </div>
@@ -1392,6 +1395,13 @@ function AddOnGrid({
       })}
     </div>
   );
+}
+
+/** What an add-on unlocks, in words: the feature's name, not its internal key. */
+function unlockLabel(key: string, t: ReturnType<typeof useTranslations>): string {
+  const path = `upgradeCta.features.${key}`;
+  const label = t(path);
+  return label === path ? key.replace(/_/g, " ") : label;
 }
 
 // useSearchParams() needs a Suspense boundary for the page to prerender

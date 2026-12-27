@@ -99,6 +99,8 @@ const BEFORE: Record<string, string> = {
   "libLeftovers.shareDownload.imageFailed": "No se pudo crear la imagen",
   "libLeftovers.importErrors.row": "Fila",
   "libLeftovers.importErrors.errors": "Errores",
+  "libLeftovers.loyaltyPoints.point": "¤ punto",
+  "libLeftovers.loyaltyPoints.points": "¤ puntos",
 };
 const asItRead = (s: string) => s.replace(/\{\w+\}/g, "¤");
 check("the moved sentences are exactly these", Object.keys(esTexts).sort(), Object.keys(BEFORE).sort());
@@ -162,6 +164,7 @@ const out: unknown[] = [
   seo.metaDescription({ ...PAGE, address: { ...PAGE.address, city: null } }, enT),
   seo.openingHoursRows({ monday: { openTime: "10:00", closeTime: "14:00" } } as any, SHIFTS, enT),
   [365, 30, 45, 1].map((d) => points.expiryRuleText(d, enT)),
+  [1, 25].map((n) => points.pointsText(n, enT)),
   help.plansLabel(["pro"], enT),
   help.plansLabel(["esencial", "pro"], enT),
   help.audienceLabel("owner", enT),

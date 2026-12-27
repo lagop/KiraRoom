@@ -133,6 +133,9 @@ export function publicBooking(appointment: any) {
           address: formatLocationAddress(appointment.salonLocation),
         }
       : null,
+    // "Cancelar mi cita", the link her email carries, while she can still
+    // cancel online (public-cancel-link.ts, liveCancelUrl).
+    ...(typeof appointment.cancelUrl === "string" ? { cancelUrl: appointment.cancelUrl } : {}),
     // She has to pay to confirm it (señal / pago anticipado): Stripe's
     // payment page and how long the slot is held. Without it the page showed
     // a plain confirmation and never sent her to pay (2026-11-13).

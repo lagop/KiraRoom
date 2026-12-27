@@ -282,6 +282,21 @@ const EMAILS: Array<[string, (s: EmailService) => Promise<unknown>]> = [
         }),
     ],
   ),
+  ...(["contracted", "changed", "cancel_scheduled", "cancel_undone"] as const).map(
+    (kind): [string, (s: EmailService) => Promise<unknown>] => [
+      `plan: ${kind}`,
+      (s) =>
+        s.sendPlanNotice({
+          to: TO,
+          tenantName: SALON,
+          kind,
+          planName: "Pro",
+          monthlyCents: 4900,
+          date: new Date("2027-01-11T10:00:00.000Z"),
+          billingUrl: "https://app.example/dashboard/billing",
+        }),
+    ],
+  ),
   [
     "anonymisation warning",
     (s) =>

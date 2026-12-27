@@ -73,8 +73,11 @@ describe("the money in her emails", () => {
     expect([out.total, out.due].map(plain)).toEqual(["48,40 €", "38,40 €"]);
   });
 
-  it("nothing paid online: the email stays as it was", () => {
-    expect(service().paidMoneyForEmail({ totalAmount: 4800, amountPaid: 0, tenant: salon })).toEqual({});
+  it("nothing paid online: the price alone, and nothing without one", () => {
+    const money = service().paidMoneyForEmail({ totalAmount: 4800, amountPaid: 0, tenant: salon });
+    expect(Object.keys(money)).toEqual(["total"]);
+    expect(plain(money.total)).toBe("48,00 €");
+    expect(service().paidMoneyForEmail({ totalAmount: 0, amountPaid: 0, tenant: salon })).toEqual({});
   });
 
   it("cancelled: what went back, or what did not", async () => {
