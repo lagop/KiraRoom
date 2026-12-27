@@ -76,7 +76,7 @@ export function DashboardHeader({
         <div className="flex items-center flex-shrink-0 gap-2 sm:gap-3">
           {/* Days left in the trial (owner and admins). */}
           <TrialChip role={currentUser?.role} />
-          <TenantIdentityBadge />
+          <TenantIdentityBadge role={currentUser?.role} />
           <LanguageSwitcher />
           {/* Ayuda for this screen and the Copiloto, on every page. */}
           <HelpPanelButton />

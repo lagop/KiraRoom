@@ -12,6 +12,11 @@ import { translatorFor, type Translate } from "./translate";
 
 const es = translatorFor("es");
 
+/** "1 punto", "25 puntos": a number of points in words. */
+export function pointsText(points: number, t: Translate = es): string {
+  return t(Math.abs(points) === 1 ? "libLeftovers.loyaltyPoints.point" : "libLeftovers.loyaltyPoints.points", { n: points });
+}
+
 /** The periods offered on the Fidelización screen, in days. null: points never expire. */
 export const EXPIRY_DAY_OPTIONS: Array<number | null> = [180, 365, 540, 730, null];
 

@@ -1760,6 +1760,103 @@ export class EmailService {
   }
 
   /**
+   * The owner contracted a plan, moved to another one, or cancelled it (or
+   * undid that): what it is now, what it costs and from when.
+   */
+  async sendPlanNotice(data: {
+    to: string;
+    tenantName: string;
+    kind: "contracted" | "changed" | "cancel_scheduled" | "cancel_undone";
+    planName: string;
+    monthlyCents: number;
+    /** contracted, changed, cancel_undone: the next charge. cancel_scheduled: when it ends. */
+    date?: Date | null;
+    /** Still in the free trial: a change costs nothing until it ends. */
+    inTrial?: boolean;
+    billingUrl: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const plan = data.planName;
+    const price = formatMoneyCents(data.monthlyCents);
+    const date = data.date ? formatLongDateEs(data.date) : null;
+    const texts = {
+      contracted: {
+        subject: t("owner.plan.subjectContracted", { plan }),
+        lines: [
+          t("owner.plan.contracted", { plan, price }),
+          date ? t("owner.plan.nextCharge", { date }) : null,
+        ],
+      },
+      changed: {
+        subject: t("owner.plan.subjectChanged", { plan }),
+        lines: [
+          t("owner.plan.changed", { plan, price }),
+          data.inTrial ? (date ? t("owner.plan.nextCharge", { date }) : null) : t("owner.plan.changedProration"),
+        ],
+      },
+      cancel_scheduled: {
+        subject: t("owner.plan.subjectCancelScheduled", { plan }),
+        lines: [
+          date ? t("owner.plan.cancelScheduled", { plan, date }) : t("owner.plan.cancelScheduledNoDate", { plan }),
+          t("owner.plan.cancelAfter"),
+        ],
+      },
+      cancel_undone: {
+        subject: t("owner.plan.subjectCancelUndone", { plan }),
+        lines: [
+          t("owner.plan.cancelUndone", { plan, price }),
+          date ? t("owner.plan.nextCharge", { date }) : null,
+        ],
+      },
+    }[data.kind];
+    const lines = texts.lines.filter((l): l is string => !!l);
+    const cta = t("owner.plan.see");
+    const p = (inner: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${inner}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div>
+          ${p(t("email.greetingNoName"))}
+          ${lines.map((l) => p(this.escapeHtml(l))).join("\n          ")}
+          ${p(t("owner.readOnly.account", { salon: strong(this.escapeHtml(data.tenantName)) }))}
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+            <tr><td style="background:#4f46e5;border-radius:8px;">
+              <a href="${data.billingUrl}"
+                 style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
+                ${cta}
+              </a>
+            </td></tr>
+          </table>
+          <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;">
+            ${t("owner.plan.notYou")}
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`.trim();
+    const text = [
+      ...lines.flatMap((l) => [l, ""]),
+      t("owner.readOnly.account", { salon: data.tenantName }),
+      "",
+      `${cta}:`,
+      data.billingUrl,
+      "",
+      t("owner.plan.notYou"),
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject: texts.subject, html, text });
+  }
+
+  /**
    * 7 days before a read-only salon's data is anonymised (audit 7 D7,
    * saas/retention/salon-retention.scheduler.ts): what will go, what stays,
    * and that exporting or choosing a plan before then keeps everything.

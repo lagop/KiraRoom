@@ -18,7 +18,7 @@ function webhooks(prisma: any, extra: Record<string, any> = {}) {
   c.platformStripe = { client: () => null, current: () => ({ webhookSecret: '' }) };
   c.prisma = prisma;
   c.email = { sendPaymentFailed: jest.fn().mockResolvedValue({ success: true }) };
-  c.readOnlyNotices = { notify: jest.fn().mockResolvedValue(undefined) };
+  c.readOnlyNotices = { notify: jest.fn().mockResolvedValue(undefined), notifyPlan: jest.fn(async () => undefined) };
   c.messageBundles = { creditTopUp: jest.fn().mockResolvedValue({ newBalance: 1 }) };
   c.addonsService = { syncFromSubscription: jest.fn() };
   Object.assign(c, extra);

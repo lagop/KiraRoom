@@ -254,5 +254,21 @@
     "off": "Se ha desactivado la verificación en dos pasos en tu cuenta. Desde ahora se entra solo con la contraseña.",
     "reset": "El equipo de KiraRoom ha desactivado la verificación en dos pasos de tu cuenta porque se pidió recuperar el acceso. Entra con tu contraseña y vuelve a activarla en Ajustes > Seguridad.",
     "notYou": "Si no has sido tú, cambia la contraseña y escríbenos cuanto antes a {email}."
+  },
+  "plan": {
+    "subjectContracted": "Has contratado el plan {plan} de KiraRoom",
+    "subjectChanged": "Tu plan de KiraRoom es ahora {plan}",
+    "subjectCancelScheduled": "Has cancelado tu plan {plan} de KiraRoom",
+    "subjectCancelUndone": "Tu plan {plan} de KiraRoom sigue activo",
+    "contracted": "Has contratado el plan {plan}: {price} al mes.",
+    "nextCharge": "El próximo cobro será el {date}.",
+    "changed": "Has cambiado al plan {plan}: {price} al mes.",
+    "changedProration": "La diferencia de los días que quedan de este mes, a tu favor o a pagar, irá en tu próxima factura.",
+    "cancelScheduled": "Has cancelado tu plan {plan}. No se te volverá a cobrar y sigues teniéndolo todo hasta el {date}.",
+    "cancelScheduledNoDate": "Has cancelado tu plan {plan}. No se te volverá a cobrar y sigues teniéndolo todo hasta el final del período que ya has pagado.",
+    "cancelAfter": "Ese día tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas. Hasta entonces puedes anular la cancelación desde Facturación.",
+    "cancelUndone": "Has anulado la cancelación: tu plan {plan} se renueva como antes, por {price} al mes.",
+    "see": "Ver mi plan",
+    "notYou": "Si no has sido tú, responde a este correo y lo miramos."
   }
 }

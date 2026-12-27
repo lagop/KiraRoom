@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Star, Loader2 } from "lucide-react";
 import apiClient, { ClientLoyaltySummary } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
-import { balanceClass, isNegativeBalance } from "@/lib/loyalty-points";
+import { balanceClass, isNegativeBalance, pointsText } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale } from "@/lib/salon-money";
 import { RichText } from "@/components/rich-text";
@@ -93,7 +93,7 @@ export function ClientLoyaltyCard({ clientId }: { clientId: string }) {
           <p className="text-sm">
             <Star className="mr-1 inline h-4 w-4 text-yellow-500" />
             <RichText
-              text={t("loyalty.clientCard.points", { points: data.member.currentPoints })}
+              text={t("loyalty.clientCard.points", { points: pointsText(data.member.currentPoints, t) })}
               marks={{ b: (c) => <strong className={pointsClass}>{c}</strong> }}
             />
             {data.member.tier && <span className="ml-2 text-gray-500">· {data.member.tier.name}</span>}

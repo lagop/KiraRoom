@@ -36,6 +36,14 @@ export interface CommissionEntry {
   clientName: string;
   serviceName: string;
   amount: number;
+  /**
+   * What the percentage applies to (cents). The visit's amount carries the
+   * tax and its commission may not ("Base sin IVA"): 25 euros × 25 % read
+   * as 5.17 with nothing saying why.
+   */
+  base?: number;
+  /** `base` is without the tax: the screen says so. */
+  baseWithoutTax?: boolean;
   commissionRate: number;
   commissionAmount: number;
   paid: boolean;
@@ -162,6 +170,22 @@ type SaleLineRow = {
 /** The till line kinds that earn a commission. */
 export const COMMISSION_LINE_KINDS = ["service", "product"];
 
+/**
+ * What a visit's percentage was applied to. Nothing for one paid out with
+ * other terms (the salon has since changed "Comisión sobre"): the base of
+ * today would not explain what was paid.
+ */
+function visitBase(
+  totalAmount: unknown,
+  terms: CommissionTerms,
+  share: number,
+  { rate, amount }: { rate: number; amount: number },
+): Pick<CommissionEntry, "base" | "baseWithoutTax"> {
+  const base = catalogueCommissionBase(Number(totalAmount ?? 0), terms);
+  if (commissionCents(base, rate) !== amount) return {};
+  return { base: Math.round(base * share), baseWithoutTax: terms.base !== "gross" };
+}
+
 /** A line's commission and base after its refunds (commission-refunds.ts). */
 function lineFigures(l: SaleLineRow, defaultRate: number) {
   const rate = effectiveCommissionRate(l.commissionRate, defaultRate);
@@ -255,6 +279,8 @@ export class CommissionsService {
         clientName: "Venta en caja",
         serviceName: l.description,
         amount: f.amount,
+        base: f.amount,
+        baseWithoutTax: Number(l.totalCents ?? 0) > l.commissionBaseCents,
         commissionRate: f.rate,
         commissionAmount: f.commission,
         paid: l.commissionPaid,
@@ -395,6 +421,7 @@ export class CommissionsService {
         clientName: apt.client ? `${apt.client.firstName} ${apt.client.lastName}` : "Clienta",
         serviceName: apt.service?.name ?? apt.serviceName ?? "Servicio",
         amount: Math.round(Number(apt.totalAmount) * share),
+        ...visitBase(apt.totalAmount, salonTerms, share, snapshot),
         commissionRate: snapshot.rate,
         commissionAmount: roundCommission(snapshot.amount * share),
         paid: !!apt.commissionPaid,
@@ -1259,6 +1286,7 @@ export class CommissionsService {
         clientName: apt.client ? `${apt.client.firstName} ${apt.client.lastName}` : "Clienta",
         serviceName: apt.service?.name ?? apt.serviceName ?? "Servicio",
         amount: Math.round(Number(apt.totalAmount) * share),
+        ...visitBase(apt.totalAmount, terms, share, { rate, amount }),
         commissionRate: rate,
         commissionAmount: roundCommission(amount * share),
         paid: !!apt.commissionPaid,

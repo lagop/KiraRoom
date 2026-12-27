@@ -27,6 +27,7 @@ import {
   mergeActivity,
   sendStatusChange,
   serverMessage,
+  appointmentStartsAt,
   statusActions,
   toDrawerAppointment,
   type AskedStatus,
@@ -288,7 +289,7 @@ export default function AppointmentDetailPage() {
                 {t('appointments.updating')}
               </span>
             ) : (
-              statusActions(appointment.status).map((to) => {
+              statusActions(appointment.status, appointmentStartsAt({ scheduledDate: appointment.date, scheduledTime: appointment.time })).map((to) => {
                 const button = statusButtons[to as AppointmentStatus];
                 if (!button) return null;
                 return (

@@ -321,7 +321,9 @@ export class PaymentsController {
   @Roles("owner")
   @ApiOperation({ summary: "Change subscription plan" })
   async changePlan(@Req() req: any, @Body() body: SubscriptionPlanDto) {
-    return this.subscriptionsService.changePlan(req.user.tenantId, body.plan);
+    const result = await this.subscriptionsService.changePlan(req.user.tenantId, body.plan);
+    await this.readOnlyNotices.notifyPlan(req.user.tenantId, "changed");
+    return result;
   }
 
   @NotDuringSupport()
@@ -340,6 +342,8 @@ export class PaymentsController {
     // cancels, and that salon is not told its account is read-only.
     if (newlyCancelled && result.readOnlyUntil) {
       await this.readOnlyNotices.notify(req.user.tenantId, "cancelled", result.readOnlyUntil);
+    } else if (result.cancelAt) {
+      await this.readOnlyNotices.notifyPlan(req.user.tenantId, "cancel_scheduled");
     }
     return result;
   }
@@ -350,7 +354,9 @@ export class PaymentsController {
   @Roles("owner")
   @ApiOperation({ summary: "Undo a cancellation set for the end of the paid period (it renews again)" })
   async undoCancellation(@Req() req: any) {
-    return this.subscriptionsService.undoCancellation(req.user.tenantId);
+    const result = await this.subscriptionsService.undoCancellation(req.user.tenantId);
+    await this.readOnlyNotices.notifyPlan(req.user.tenantId, "cancel_undone");
+    return result;
   }
 
   @Get("subscription/plan-check")

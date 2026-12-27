@@ -394,6 +394,74 @@ https://app.example/dashboard/billing",
 }
 `;
 
+exports[`KiraRoom's emails to the salon's owner, word by word plan: cancel_scheduled 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Has cancelado tu plan Pro. No se te volverá a cobrar y sigues teniéndolo todo hasta el 11 de enero de 2027.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Ese día tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas. Hasta entonces puedes anular la cancelación desde Facturación.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Cuenta: <strong>Salón Lucía &amp; Co</strong>.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Ver mi plan </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si no has sido tú, responde a este correo y lo miramos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Has cancelado tu plan Pro de KiraRoom",
+  "text": "Has cancelado tu plan Pro. No se te volverá a cobrar y sigues teniéndolo todo hasta el 11 de enero de 2027.
+
+Ese día tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas. Hasta entonces puedes anular la cancelación desde Facturación.
+
+Cuenta: Salón Lucía & Co.
+
+Ver mi plan:
+https://app.example/dashboard/billing
+
+Si no has sido tú, responde a este correo y lo miramos.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word plan: cancel_undone 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Has anulado la cancelación: tu plan Pro se renueva como antes, por 49,00 € al mes.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">El próximo cobro será el 11 de enero de 2027.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Cuenta: <strong>Salón Lucía &amp; Co</strong>.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Ver mi plan </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si no has sido tú, responde a este correo y lo miramos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu plan Pro de KiraRoom sigue activo",
+  "text": "Has anulado la cancelación: tu plan Pro se renueva como antes, por 49,00 € al mes.
+
+El próximo cobro será el 11 de enero de 2027.
+
+Cuenta: Salón Lucía & Co.
+
+Ver mi plan:
+https://app.example/dashboard/billing
+
+Si no has sido tú, responde a este correo y lo miramos.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word plan: changed 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Has cambiado al plan Pro: 49,00 € al mes.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">La diferencia de los días que quedan de este mes, a tu favor o a pagar, irá en tu próxima factura.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Cuenta: <strong>Salón Lucía &amp; Co</strong>.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Ver mi plan </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si no has sido tú, responde a este correo y lo miramos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Tu plan de KiraRoom es ahora Pro",
+  "text": "Has cambiado al plan Pro: 49,00 € al mes.
+
+La diferencia de los días que quedan de este mes, a tu favor o a pagar, irá en tu próxima factura.
+
+Cuenta: Salón Lucía & Co.
+
+Ver mi plan:
+https://app.example/dashboard/billing
+
+Si no has sido tú, responde a este correo y lo miramos.",
+}
+`;
+
+exports[`KiraRoom's emails to the salon's owner, word by word plan: contracted 1`] = `
+{
+  "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Hola,</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Has contratado el plan Pro: 49,00 € al mes.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">El próximo cobro será el 11 de enero de 2027.</p> <p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">Cuenta: <strong>Salón Lucía &amp; Co</strong>.</p> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/billing" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;"> Ver mi plan </a> </td></tr> </table> <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;"> Si no has sido tú, responde a este correo y lo miramos. </p> </td></tr> </table> </td></tr> </table> </body> </html>",
+  "subject": "Has contratado el plan Pro de KiraRoom",
+  "text": "Has contratado el plan Pro: 49,00 € al mes.
+
+El próximo cobro será el 11 de enero de 2027.
+
+Cuenta: Salón Lucía & Co.
+
+Ver mi plan:
+https://app.example/dashboard/billing
+
+Si no has sido tú, responde a este correo y lo miramos.",
+}
+`;
+
 exports[`KiraRoom's emails to the salon's owner, word by word share-link tip 1`] = `
 {
   "html": "<!DOCTYPE html> <html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head> <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;"> <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;"> <tr><td align="center"> <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;"> <tr><td> <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Hola, Lucía:</p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;"> <strong>Salón Lucía &amp; Co</strong> ya puede recibir reservas online. Este es tu enlace: </p> <p style="font-size:14px;word-break:break-all;background:#f1f5f9;padding:12px;border-radius:6px;margin:0 0 16px 0;"> <a href="https://salon-lucia.example" style="color:#4f46e5;font-weight:600;">https://salon-lucia.example</a> </p> <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">Ponlo donde tus clientas ya te buscan:</p> <ul style="font-size:15px;line-height:1.6;margin:0 0 20px 0;padding-left:20px;"> <li style="margin:0 0 8px 0;">En la bio de Instagram: pégalo en «Editar perfil», en «Enlaces».</li><li style="margin:0 0 8px 0;">En tu estado de WhatsApp, con una foto de un trabajo tuyo.</li><li style="margin:0 0 8px 0;">En tu perfil de Google (Google Business Profile), como enlace de reservas o sitio web.</li> </ul> <table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px 0;"> <tr><td style="background:#4f46e5;border-radius:8px;"> <a href="https://app.example/dashboard/compartir" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Ver mi enlace y mi QR</a> </td></tr> </table> <p style="font-size:12px;color:#64748b;line-height:1.5;margin:0;">Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic. <a href="https://app.example/baja/abc" style="color:#64748b;">No quiero recibir consejos de KiraRoom</a>.</p> </td></tr> </table> </td></tr> </table> </body> </html>",

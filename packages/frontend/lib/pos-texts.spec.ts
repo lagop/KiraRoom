@@ -127,7 +127,10 @@ const joined: Record<string, string> = {
   "pos.till.appointments_added_one": was("¤ ¤ en el ticket").replace("¤ ¤", "¤ cita"),
   "pos.till.appointments_added_other": was("¤ ¤ en el ticket").replace("¤ ¤", "¤ citas"),
   // {r.name} ({r.pointsCost} puntos)
-  "pos.till.reward_option": `¤ (¤ ${was("puntos)")}`,
+  // The number comes with its word (pointsText, loyalty-points.ts): "1 punto".
+  "pos.till.reward_option": "¤ (¤)",
+  "pos.till.summary_points_spent": "· Canjeados ¤",
+  "pos.till.summary_points_earned": "· +¤",
   // Puedes descontar hasta un {maxStaffDiscount} % por línea.
   "pos.till.staff_limit_hint": `${was("Puedes descontar hasta un")} ¤ ${was("% por línea.")}`,
   // Descuento por puntos ({quote!.loyalty.rewardName})

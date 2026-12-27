@@ -3,12 +3,14 @@
     "appointment": {
       "to_confirm": {
         "title": "Appointment to confirm",
-        "message": "{client} asked for an appointment on {date} at {time}. It is pending: confirm it or decline it."
+        "message": "{client} asked for {service} on {date} at {time}. It is pending: confirm it or decline it.",
+        "team_message": "{client} asked for {service} with {professional} on {date} at {time}. It is pending: confirm it or decline it."
       },
       "created": {
         "title": "New appointment scheduled",
-        "message": "You have a new appointment scheduled for {date} at {time}",
-        "client_message": "Your appointment has been successfully scheduled for {date} at {time}"
+        "message": "New appointment for {client}: {service}, {date} at {time}.",
+        "client_message": "Your appointment has been successfully scheduled for {date} at {time}",
+        "team_message": "New appointment for {client} with {professional}: {service}, {date} at {time}."
       },
       "updated": {
         "title": "Appointment updated",

@@ -11,6 +11,7 @@ import {
   expiryOptions,
   expiryRuleText,
   isNegativeBalance,
+pointsText,
 } from "./loyalty-points";
 
 let pass = 0;
@@ -43,6 +44,10 @@ console.log("expiry");
   const own = expiryOptions(400);
   check("a salon's own period is offered too, in order, «No caducan» last", own.includes(400) && own[own.length - 1] === null && own.indexOf(400) === own.indexOf(540) - 1, own);
 }
+
+console.log("points in words");
+check("one point is singular", pointsText(1) === "1 punto" && pointsText(-1) === "-1 punto");
+check("the rest are plural", pointsText(0) === "0 puntos" && pointsText(25) === "25 puntos");
 
 console.log("negative balance");
 {
