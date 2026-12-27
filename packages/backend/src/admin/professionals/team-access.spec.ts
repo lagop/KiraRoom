@@ -35,6 +35,7 @@ function db(stored: Record<string, any> | null, opts: { plan?: string; active?: 
       ),
     },
     user: {
+      findFirst: jest.fn(async () => null),
       findUnique: jest.fn(async () => opts.userWithEmail ?? null),
       update: jest.fn(async () => ({})),
       updateMany: jest.fn(async () => ({ count: 1 })),
@@ -49,6 +50,48 @@ function db(stored: Record<string, any> | null, opts: { plan?: string; active?: 
 
 const staffLogin = { id: "u-ana", role: UserRole.staff, email: "ana@salon.test" };
 const ana = (over: Record<string, any> = {}) => ({ isActive: true, email: "ana@salon.test", user: null, ...over });
+
+describe("the owner's own record belongs to their account", () => {
+  const OWNER = { id: "u-owner", email: "Marina@Salon.test", firstName: "Marina" };
+  const at = (found: { linked?: boolean; others?: boolean } = {}) => {
+    const { svc, prisma } = db({ isActive: true, email: "old@salon.test", user: null });
+    prisma.user.findFirst = jest.fn(async () => OWNER);
+    const stored = prisma.professional.findFirst;
+    prisma.professional.findFirst = jest.fn(async (args: any) => {
+      if (args.where.userId) return found.linked ? { id: "other" } : null;
+      if (args.where.id) return stored(args);
+      return found.others ? { id: "other" } : null;
+    });
+    const linkOf = async (dto: any) => {
+      await svc.create({ tenantId: TENANT, lastName: "", ...dto } as any);
+      return prisma.professional.create.mock.calls[0][0].data.userId;
+    };
+    return { svc, prisma, linkOf };
+  };
+
+  it("added with the owner's email, whatever its case", async () => {
+    expect(await at().linkOf({ firstName: "Marina", email: "marina@salon.test" })).toBe("u-owner");
+    expect(at().prisma.user.findFirst).not.toHaveBeenCalled();
+  });
+  it("the wizard's first professional, without an email, with the owner's name", async () => {
+    const wizard = { firstName: "marina", email: "pro-1798392619227@placeholder.local" };
+    expect(await at().linkOf(wizard)).toBe("u-owner");
+    expect(await at({ others: true }).linkOf(wizard)).toBeUndefined();
+    expect(await at().linkOf({ ...wizard, firstName: "Eva" })).toBeUndefined();
+  });
+  it("nobody else's, nor a second one", async () => {
+    expect(await at().linkOf({ firstName: "Marina", email: "otra@salon.test" })).toBeUndefined();
+    expect(await at({ linked: true }).linkOf({ firstName: "Marina", email: "marina@salon.test" })).toBeUndefined();
+  });
+  it("when their email is put on a record nobody signs in with", async () => {
+    const t = at();
+    await t.svc.update(TENANT, "p1", { email: "marina@salon.test" } as any);
+    expect(t.prisma.professional.update.mock.calls[0][0].data.userId).toBe("u-owner");
+    const plain = at();
+    await plain.svc.update(TENANT, "p1", { firstName: "Eva" } as any);
+    expect(plain.prisma.professional.update.mock.calls[0][0].data).not.toHaveProperty("userId");
+  });
+});
 
 describe("editing a professional (PATCH /admin/professionals/:id)", () => {
   it("turns the form's dates into Dates (raw, Prisma refused them: every edit was a 400)", async () => {

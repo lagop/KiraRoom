@@ -44,7 +44,7 @@ check(
     { amount: 6000, status: "failed" },
     { amount: 6000, status: "paid" },
   ]),
-  { totalCents: 6000, count: 1 },
+  { totalCents: 6000, giftCardCents: 0, count: 1 },
 );
 check(
   "a partial refund comes off; a full one and a pending one do not count",
@@ -53,9 +53,17 @@ check(
     { amount: 4000, status: "refunded", refundedAmount: 4000 },
     { amount: 2500, status: "pending" },
   ]),
-  { totalCents: 2000, count: 1 },
+  { totalCents: 2000, giftCardCents: 0, count: 1 },
 );
-check("nothing is 0", todayPaymentsFigures([]), { totalCents: 0, count: 0 });
+check("nothing is 0", todayPaymentsFigures([]), { totalCents: 0, giftCardCents: 0, count: 0 });
+check(
+  "a 28 € gift card sold and spent the same day is 28 €, not 56 €",
+  todayPaymentsFigures([
+    { amount: 2800, status: "paid", method: "cash" },
+    { amount: 2800, status: "paid", method: "gift_card" },
+  ]),
+  { totalCents: 2800, giftCardCents: 2800, count: 2 },
+);
 
 console.log("\n[remainingToday] by the salon's clock");
 {

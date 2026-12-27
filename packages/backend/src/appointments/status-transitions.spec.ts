@@ -254,6 +254,7 @@ describe("the dedicated endpoints", () => {
     expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(
       expect.objectContaining({ id: "apt-1" }),
       "Enferma",
+      { refundedCents: 0 },
     );
     expect(b.waitList.onAppointmentCancelled).toHaveBeenCalledWith(
       expect.objectContaining({ tenantId: "t1", serviceId: "s1", professionalId: "p1" }),
@@ -279,7 +280,7 @@ describe("the dedicated endpoints", () => {
     expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(
       expect.objectContaining({ id: "apt-1" }),
       "No podremos atenderte en ese horario.",
-      { rebook: true },
+      { rebook: true, refundedCents: 0 },
     );
     expect(b.waitList.onAppointmentCancelled).not.toHaveBeenCalled();
     await expect(b.service.cancelForTimeOff(OWNER, "apt-1")).rejects.toBeInstanceOf(ConflictException);
@@ -328,8 +329,21 @@ describe("PATCH /appointments/:id with a status", () => {
     const write = b.prisma.appointment.update.mock.calls[0][0];
     expect(write.where).toEqual({ id: "apt-1", tenantId: OWNER.tenantId, status: S.confirmed });
     expect(write.data).toMatchObject({ status: S.cancelled, cancellationReason: "Viaje" });
-    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(expect.anything(), "Viaje");
+    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(expect.anything(), "Viaje", { refundedCents: 0 });
     expect(b.waitList.onAppointmentCancelled).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancelled gives back what was paid online, and the client's notice says how much", async () => {
+    const b = build(S.confirmed);
+    const refundForCancellation = jest.fn().mockResolvedValue({ refundedCents: 2800, failed: 0 });
+    (b.service as any).onlinePayments = { refundForCancellation };
+    await b.service.update(OWNER, "apt-1", { status: S.cancelled, cancellationReason: "Viaje" } as any);
+    expect(refundForCancellation).toHaveBeenCalledTimes(1);
+    expect(refundForCancellation.mock.calls[0].slice(0, 2)).toEqual([
+      expect.objectContaining({ id: "apt-1" }),
+      "Cita cancelada: Viaje",
+    ]);
+    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(expect.anything(), "Viaje", { refundedCents: 2800 });
   });
 
   it("completed behaves like complete: invoice, cadence, completion time", async () => {

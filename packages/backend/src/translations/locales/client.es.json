@@ -10,8 +10,15 @@
         "date": "Fecha",
         "time": "Hora",
         "location": "Local",
-        "reason": "Motivo"
+        "reason": "Motivo",
+        "total": "Precio",
+        "paid": "Pagado online",
+        "due": "Pendiente, en el salón",
+        "refunded": "Devuelto a tu tarjeta",
+        "notRefunded": "Pagado online, no devuelto"
       },
+      "refundedNote": "La devolución de {amount} puede tardar unos días en aparecer en tu cuenta.",
+      "notRefundedNote": "No se han devuelto los {amount} que pagaste online. Si tienes dudas, habla con {salon}.",
       "before": "Antes:",
       "beforeText": "ANTES: {previous}",
       "previous": "{date} a las {time}",

@@ -163,6 +163,31 @@ describe("CommissionsService periods", () => {
     }
   });
 
+  it("the sales are the commission's base, visits and till alike: never one with the tax and the other without", async () => {
+    const { svc, prisma } = service();
+    prisma.tenant.findUnique.mockResolvedValue({
+      timezone: "Europe/Madrid",
+      commissionBase: "net",
+      fiscalSettings: { pricesIncludeTax: true, defaultTaxRate: 21 },
+    });
+    const { professionals } = await svc.getPayrollReport("t1", "2026-11-01", "2026-11-30");
+    // 50,00 € with the tax are 41,32 € without it, plus the line's 30,00 € (already without).
+    expect(professionals[0].totalSales).toBe(4132 + 3000);
+  });
+
+  it("the summary says how many visits were charged and never completed", async () => {
+    const { svc, prisma } = service();
+    const groupBy = jest.fn(async (_args: any) => [{ professionalId: "p1", _count: { _all: 2 } }]);
+    prisma.appointment.groupBy = groupBy;
+    const [summary] = await svc.getAllCommissionSummaries("t1", new Date("2026-11-30T12:00:00Z"));
+    expect(summary.chargedNotCompleted).toBe(2);
+    expect(groupBy.mock.calls[0][0].where).toMatchObject({
+      tenantId: "t1", isTest: false, paymentStatus: "paid", status: { in: ["confirmed", "in_progress"] },
+    });
+    groupBy.mockResolvedValue([]);
+    expect((await svc.getAllCommissionSummaries("t1", new Date("2026-11-30T12:00:00Z")))[0]).not.toHaveProperty("chargedNotCompleted");
+  });
+
   it("the payroll as the controller calls it: Dates from bare days", async () => {
     const { svc } = service();
     const report = await svc.getPayrollReport("t1", new Date("2026-11-01"), new Date("2026-11-30"));

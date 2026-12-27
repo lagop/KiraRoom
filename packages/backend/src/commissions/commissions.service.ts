@@ -16,7 +16,7 @@ import {
 import { CommissionPeriodFilters, commissionPeriodFilters, periodDay } from "./commission-period";
 import { appointmentCommission, commissionCents } from "./appointment-commission";
 import { lockProfessionalCommissions } from "./commission-lock";
-import { CommissionBase, CommissionTerms, commissionTermsOf } from "./commission-terms";
+import { CommissionBase, CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
 import { salonToday } from "../analytics/analytics-metrics";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { clientText as t } from "../translations/client-texts";
@@ -67,6 +67,8 @@ export interface CommissionSummary {
   /** The month `paidCommission` covers ("YYYY-MM-DD", both included). */
   paidPeriod?: { start: string; end: string };
   appointments: CommissionEntry[];
+  /** Visits up to today charged but never marked completed: no commission until they are. */
+  chargedNotCompleted?: number;
   /**
    * The salon day ("YYYY-MM-DD") the pending figure runs up to: today, or
    * the "Pagar hasta" day asked for. "Pagar" pays exactly this.
@@ -202,6 +204,7 @@ export interface PayrollReport {
     /** false: deactivated ("De baja"), listed for their work in the period. */
     isActive: boolean;
     totalHours: number;
+    /** What the commission is worked out on ("Comisión sobre"): with or without the tax, visits and till alike. */
     totalSales: number;
     /** Of totalSales, the products sold at the till. */
     productSales: number;
@@ -445,6 +448,29 @@ export class CommissionsService {
     const end = salonToday(timeZone, now);
     const start = `${end.slice(0, 8)}01`;
     return { start, end, createdAt: commissionPeriodFilters(start, end, timeZone).createdAt ?? {} };
+  }
+
+  /**
+   * Per professional, the visits of the last 90 days charged in full and
+   * still not completed: they earn nothing until someone completes them,
+   * and nothing on this screen said so.
+   */
+  private async chargedNotCompleted(tenantId: string, now: Date, timeZone: string): Promise<Map<string, number>> {
+    const model = (this.prisma as any).appointment;
+    if (!model?.groupBy) return new Map();
+    const today = new Date(`${salonToday(timeZone, now)}T00:00:00.000Z`);
+    const rows: Array<{ professionalId: string; _count: { _all: number } }> = await model.groupBy({
+      by: ["professionalId"],
+      where: {
+        tenantId,
+        isTest: false,
+        paymentStatus: "paid",
+        status: { in: ["confirmed", "in_progress"] },
+        scheduledDate: { gte: new Date(today.getTime() - 90 * 86_400_000), lte: today },
+      },
+      _count: { _all: true },
+    });
+    return new Map((rows ?? []).map((r) => [r.professionalId, r._count._all]));
   }
 
   /** What the payouts (not undone) in a range paid, per professional. */
@@ -914,6 +940,8 @@ export class CommissionsService {
     const terms = await commissionTermsOf(this.prisma, tenantId);
     const paidOf = (id: string) => ({ amount: paid.get(id) ?? 0, period: { start: month.start, end: month.end } });
 
+    const notCompleted = await this.chargedNotCompleted(tenantId, now, timeZone);
+
     const summaries: CommissionSummary[] = [];
     // Active first, then those who left.
     const ordered = [
@@ -924,8 +952,12 @@ export class CommissionsService {
       const active = professional.isActive !== false;
       try {
         const pending = await this.pendingItems(tenantId, professional, cutoff, this.prisma, terms);
-        if (!active && pending.entries.length === 0) continue;
-        summaries.push(this.toSummary(professional, pending, cutoff.day, paidOf(professional.id)));
+        const uncompleted = notCompleted.get(professional.id) ?? 0;
+        if (!active && pending.entries.length === 0 && uncompleted === 0) continue;
+        summaries.push({
+          ...this.toSummary(professional, pending, cutoff.day, paidOf(professional.id)),
+          ...(uncompleted > 0 ? { chargedNotCompleted: uncompleted } : {}),
+        });
       } catch (error) {
         // One professional's data failing does not hide the others.
         this.logger.error(`Commission summary failed for professional ${professional.id}: ${(error as Error).message}`);
@@ -1045,7 +1077,10 @@ export class CommissionsService {
       if (!existing) continue;
       const share = kept.get(apt.id) ?? 1;
       const { amount } = appointmentCommission(apt, apt.professional?.commissionRate, terms);
-      existing.totalSales += Math.round(Number(apt.totalAmount) * share);
+      // On the salon's "Comisión sobre" (with or without the tax), as the
+      // till's lines below: a visit's catalogue price added to them summed
+      // figures with the tax and without it, and the share of them was wrong.
+      existing.totalSales += Math.round(catalogueCommissionBase(Number(apt.totalAmount), terms) * share);
       existing.commission += roundCommission(amount * share);
       if (apt.commissionPaid) existing.commission += clawedBack.get(appointmentSourceKey(apt.id)) ?? 0;
     }

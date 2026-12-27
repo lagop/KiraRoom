@@ -207,6 +207,8 @@ export const transformToCalendarFormat = (
     // sending each professional id to that third party.
     avatarUrl: professional.profileImage || undefined,
     isActive: professional.isActive,
+    // Their panel login: a professional's own column (ownColumns).
+    userId: (professional as any).userId ?? null,
     // Staff receive the full row, with the hours the onboarding stores.
     workingHours: Array.isArray((professional as any).workingHours) ? (professional as any).workingHours : undefined,
   }));

@@ -1,6 +1,10 @@
 {
   "notifications": {
     "appointment": {
+      "to_confirm": {
+        "title": "Cita por confirmar",
+        "message": "{client} ha pedido cita para {date} a las {time}. Está pendiente: confírmala o recházala."
+      },
       "created": {
         "title": "Nueva cita programada",
         "message": "Tienes una nueva cita programada para {date} a las {time}",

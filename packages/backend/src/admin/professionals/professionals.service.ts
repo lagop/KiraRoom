@@ -24,6 +24,7 @@ import {
   optionalDateUpdate,
   requiredDateUpdate,
 } from "../../professionals/optional-fields";
+import { ownerAccountFor } from "../../professionals/owner-record";
 import { revokePanelLogin } from "../../professionals/panel-login";
 import { CLIENT_POS_SELECT } from "../../clients/client-select";
 import { FeatureFlagService } from "../../common/feature-flags/feature-flag.service";
@@ -158,10 +159,14 @@ export class AdminProfessionalsService {
       throw new NotFoundException("Salón no encontrado");
     }
 
+    // The owner's own record belongs to their account (owner-record.ts).
+    const ownerUserId = await ownerAccountFor(this.prisma, professionalData.tenantId, professionalData);
+
     const write = (db: Pick<Prisma.TransactionClient, "professional">) =>
       db.professional.create({
         data: {
           tenantId: professionalData.tenantId,
+          ...(ownerUserId ? { userId: ownerUserId } : {}),
           firstName: professionalData.firstName,
           // Optional (the wizard's "Apellidos (opcional)"); the column is not
           // nullable, and every "firstName lastName" trims or tolerates "".
@@ -342,11 +347,15 @@ export class AdminProfessionalsService {
     if (!current) throw new NotFoundException(PROFESSIONAL_NOT_FOUND);
     const serviceIds = await this.salonServiceIds(tenantId, requestedServices);
     const locations = await this.salonLocationIds(tenantId, requestedLocations, primaryLocationId);
+    // Their email put on a record nobody signs in with: the owner's own (owner-record.ts).
+    const ownerUserId =
+      !current.user && fields.email ? await ownerAccountFor(this.prisma, tenantId, { email: fields.email }) : null;
 
     // Dates arrive as "YYYY-MM-DD" from the forms; Prisma wants a Date. Raw,
     // every edit from the team list that carried the hire date was a 400.
     const professionalData = {
       ...fields,
+      ...(ownerUserId ? { userId: ownerUserId } : {}),
       hireDate: requiredDateUpdate(hireDate),
       terminationDate: optionalDateUpdate(terminationDate),
     };

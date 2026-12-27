@@ -75,6 +75,8 @@ export class SalonBookingAlertsService {
     const base = appBaseUrl((k) => this.config.get<string>(k));
     const details = {
       kind,
+      // The salon confirms its online bookings by hand: this one waits for it.
+      ...(kind === "booked" && appointment.status === "pending" ? { toConfirm: true } : {}),
       tenantName: appointment.tenant?.name || "tu salón",
       clientName,
       serviceName: appointment.serviceName || appointment.service?.name || null,

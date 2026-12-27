@@ -187,7 +187,7 @@ check("a value goes in", tEs("pos.till.charge_amount", { amount: "12,00 €" }),
 check(
   "the professional warning, as it read before",
   tEs("pos.till.choose_professional", { name: "Corte" }),
-  "Elige quién hizo «Corte»: no tienes ficha de profesional y su comisión no sería de nadie.",
+  "Elige quién hizo «Corte»: sin profesional, su comisión no sería de nadie.",
 );
 check("a payment method in English", tEn("pos.tender.method_bank_transfer"), "Bank transfer");
 check("the products page in English", tEn("pos.product_list.title"), "Products and stock");

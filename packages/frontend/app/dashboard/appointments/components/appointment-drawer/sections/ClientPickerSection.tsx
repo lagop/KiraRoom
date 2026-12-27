@@ -1,7 +1,9 @@
 import React, { useRef, useState } from "react";
-import { CheckCircle, Search, User } from "lucide-react";
+import { CheckCircle, Search, User, UserPlus } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
+import { clientMatches } from "../../appointment-drawer.utils";
 import { useClickOutside } from "../hooks/useClickOutside";
+import { NewClientForm } from "./NewClientForm";
 import type { CatalogClient } from "../hooks/useAppointmentCatalog";
 
 /**
@@ -24,6 +26,8 @@ export interface ClientPickerSectionProps {
    * into the form state.
    */
   onSearchClear?: () => void;
+  /** A client added here: on file from now on, and the one chosen. */
+  onCreated: (client: CatalogClient) => void;
 }
 
 export function ClientPickerSection({
@@ -31,17 +35,18 @@ export function ClientPickerSection({
   selectedClientId,
   onSelect,
   onSearchClear,
+  onCreated,
 }: ClientPickerSectionProps) {
   const t = useTranslations();
   const [search, setSearch] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  // Adding a client who is not on file: what was typed when it was opened.
+  const [adding, setAdding] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   useClickOutside(ref, () => setShowSuggestions(false));
 
-  const filtered = clients.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = clients.filter((c) => clientMatches(c, search));
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6">
@@ -97,7 +102,30 @@ export function ClientPickerSection({
                 </button>
               ))
             )}
+            <button
+              type="button"
+              data-test="new-client"
+              onClick={() => {
+                setAdding(search);
+                setShowSuggestions(false);
+              }}
+              className="flex w-full items-center border-t border-gray-100 px-4 py-3 text-left text-sm font-medium text-indigo-700 hover:bg-indigo-50"
+            >
+              <UserPlus className="mr-2 h-4 w-4" aria-hidden />
+              {t("appointments.drawer.addClient", { name: search.trim() })}
+            </button>
           </div>
+        )}
+        {adding !== null && (
+          <NewClientForm
+            search={adding}
+            onCancel={() => setAdding(null)}
+            onCreated={(client) => {
+              setAdding(null);
+              setSearch(client.name);
+              onCreated(client);
+            }}
+          />
         )}
         {selectedClientId && (
           <div className="mt-2 flex items-center text-sm text-green-600">

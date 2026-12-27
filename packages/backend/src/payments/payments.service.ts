@@ -25,6 +25,7 @@ import { GiftCardsService } from "../gift-cards/gift-cards.service";
 import { needsTimezone, PaymentFilters, paymentWhere, PAYMENT_SORT_FIELDS } from "./payments-query";
 import { openCashSessionId } from "../pos/cash-session-lock";
 import { lockCommissionsOfRefund, recordRefundClawbacks } from "../commissions/commission-clawback";
+import { isMoneyReceived } from "./money-received";
 import { snapshotAppointmentCommissions } from "../commissions/appointment-commission";
 import { releaseIfSaleRefundedIn } from "../promotions/promotion-at-till";
 import { returnGiftIfSaleRefundedIn } from "../pos/pos-loyalty-gift";
@@ -91,8 +92,10 @@ export function drawerClosedForRefund(): ConflictException {
 }
 
 export interface PaymentsSummary {
-  /** Paid, net of what was refunded of it, in cents. */
+  /** Money taken: paid, net of what was refunded of it, in cents. Without gift cards spent (money-received.ts). */
   totalRevenue: number;
+  /** Paid with gift cards, in cents: counted as money the day the card was sold. */
+  giftCardAmount: number;
   /** Payments matching the filters, whatever their status. */
   totalTransactions: number;
   /** Payments still pending, in cents. */
@@ -460,7 +463,8 @@ export class PaymentsService {
       .sort((a, b) => b.amount - a.amount);
 
     return {
-      totalRevenue: byMethod.reduce((s, m) => s + m.amount, 0),
+      totalRevenue: byMethod.reduce((s, m) => s + (isMoneyReceived(m.method) ? m.amount : 0), 0),
+      giftCardAmount: byMethod.reduce((s, m) => s + (isMoneyReceived(m.method) ? 0 : m.amount), 0),
       totalTransactions,
       pendingAmount: pending._sum.amount ?? 0,
       refundedAmount: refunds.reduce((s, r) => s + r.amount, 0) + (legacyRefunded._sum.amount ?? 0),
@@ -600,7 +604,9 @@ export class PaymentsService {
       // The cash-drawer session open now (arqueo), held until this commits:
       // a cash refund comes out of that drawer, so its close counts it. A
       // cash refund with the drawer closed would belong to no count: refused.
-      const cashSessionId = await openCashSessionId(tx, tenantId, "share");
+      // Money paid online never went through the till, and goes back to her
+      // card on Stripe: whatever drawer is open has nothing to do with it.
+      const cashSessionId = onlineAccount ? null : await openCashSessionId(tx, tenantId, "share");
       if (cash && !cashSessionId) throw drawerClosedForRefund();
 
       // The sale's lines given back, and the products back in stock.

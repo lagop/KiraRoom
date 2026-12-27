@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Calendar,
   Clock,
@@ -88,6 +88,8 @@ import {
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { moneyFormatOf } from "@/lib/money-format";
+import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { dateLocaleOf } from "@/lib/date-format";
 import { ChatWidget } from "@/src/components/virtual-receptionist";
 
@@ -233,7 +235,7 @@ function fromPublicPage(page: PublicSalonPage) {
 
 export default function SalonBookingPage({
   salonName,
-  initialData,
+  initialData: servedData,
   initialReviews,
 }: {
   salonName: string;
@@ -242,6 +244,23 @@ export default function SalonBookingPage({
   initialReviews?: PublicReviews;
 }) {
   const { toast } = useToast();
+  // The page's HTML is kept for minutes (page.tsx, for search engines): a
+  // price, a señal or a professional the salon had just changed went on
+  // showing the old one to whoever was about to book. So the visitor's
+  // browser asks for today's data once, and the HTML is only the start.
+  const [initialData, setInitialData] = useState(servedData);
+  useEffect(() => {
+    let cancelled = false;
+    apiClient
+      .getPublicSalonPage(servedData.slug)
+      .then((fresh) => {
+        if (!cancelled && fresh?.id === servedData.id) setInitialData(fresh);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [servedData.id, servedData.slug]);
   // The salon's language, whoever visits (there was an English/Spanish
   // switch that also changed the visitor's panel language).
   const language = salonLanguage(initialData.language);
@@ -250,7 +269,7 @@ export default function SalonBookingPage({
     document.documentElement.lang = language;
   }, [language]);
   const [loading, setLoading] = useState(false);
-  const [initial] = useState(() => fromPublicPage(initialData));
+  const initial = useMemo(() => fromPublicPage(initialData), [initialData]);
   const salonData: SalonData = initial.salon;
   // How the salon writes money: its country's locale and its currency (Spain/EUR when absent).
   const money = moneyFormatOf({ country: initialData.address?.country, currency: initialData.currency });
@@ -263,7 +282,7 @@ export default function SalonBookingPage({
   const services = initial.services;
   // Two or more locations to book at: the client picks one (or it follows
   // from the professional). None for a salon with one location: no step.
-  const [locations] = useState(() => bookingLocations(initialData));
+  const locations = useMemo(() => bookingLocations(initialData), [initialData]);
   // The booking form offers only what the salon takes online; the price list shows everything.
   const bookableServices = services.filter((s) => s.isOnlineBookable);
   // The prices are final (the server adds the tax to a catalogue written
@@ -616,6 +635,13 @@ export default function SalonBookingPage({
         const url = safeCheckoutUrl(booked.payment.checkoutUrl);
         if (!url) throw new Error(BOOKING_PAYMENT_TEXT.payFailed);
         setGoingToPay(true);
+        rememberUnfinished(servedData.slug, {
+          manageUrl: booked.payment.manageUrl ?? undefined,
+          holdUntil: booked.payment.holdUntil,
+          serviceName: chosenService?.name ?? "",
+          date: bookingData.date,
+          time: bookingData.time,
+        });
         window.location.assign(url);
         return;
       }
@@ -988,6 +1014,7 @@ export default function SalonBookingPage({
               </div>
             )}
 
+            <UnfinishedBookingNotice slug={servedData.slug} t={t} dateLocale={dateLocale} onReturn={() => setGoingToPay(false)} />
             <form onSubmit={handleSubmit} className="relative space-y-8">
               <HoneypotField value={website} onChange={setWebsite} />
               {/* Step 1: Client Information */}

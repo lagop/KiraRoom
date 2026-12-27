@@ -61,6 +61,8 @@ interface CommissionSummary {
   /** What this month's payouts paid (undone ones left out). */
   paidCommission: number;
   appointments: CommissionAppointment[];
+  /** Visits charged but not completed: no commission until they are. */
+  chargedNotCompleted?: number;
   /** The salon day the pending figure runs up to: what "Pagar" pays. */
   pendingUpTo?: string;
 }
@@ -567,6 +569,11 @@ export default function CommissionsPage() {
                         {t("commissions.paid_this_month")}:{" "}
                         {formatCurrency(commission.paidCommission)}
                       </p>
+                      {!!commission.chargedNotCompleted && (
+                        <p className="mt-1 text-sm text-amber-800">
+                          {t("commissions.charged_not_completed", { count: commission.chargedNotCompleted })}
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <button

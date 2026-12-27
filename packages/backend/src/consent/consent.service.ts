@@ -168,8 +168,12 @@ export class ConsentService {
     return { deleted: true };
   }
 
-  async getRequiredForms(tenantId: string, serviceId?: string) {
-    const forms = await this.prisma.consentForm.findMany({
+  async getRequiredForms(
+    tenantId: string,
+    serviceId?: string,
+    db: Pick<PrismaService, "consentForm"> = this.prisma,
+  ) {
+    const forms = await db.consentForm.findMany({
       where: {
         tenantId,
         isActive: true,
@@ -274,11 +278,13 @@ export class ConsentService {
     tenantId: string,
     clientId: string,
     serviceId?: string,
+    /** The caller's transaction: a booking holding the day's lock must not ask for a second connection. */
+    db: Pick<PrismaService, "consent" | "consentForm"> = this.prisma,
   ): Promise<boolean> {
-    const required = await this.getRequiredForms(tenantId, serviceId);
+    const required = await this.getRequiredForms(tenantId, serviceId, db);
     if (required.length === 0) return true;
     for (const form of required) {
-      const ok = await this.prisma.consent.findFirst({
+      const ok = await db.consent.findFirst({
         where: {
           tenantId,
           clientId,

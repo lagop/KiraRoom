@@ -1,4 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { DEFAULT_SALON_TIMEZONE } from "@kira/shared";
+import { salonInstant } from "./salon-time";
 
 /**
  * The client's "Cancelar mi cita" link, in the confirmation email and SMS of
@@ -50,4 +52,32 @@ export function appointmentCancelUrl(appointmentId: string, env: NodeJS.ProcessE
 /** Bookings whose notices carry the link: those the client made herself, online. */
 export function bookedOnline(appointment: { source?: string | null }): boolean {
   return appointment?.source === "online" || appointment?.source === "widget";
+}
+
+/**
+ * Her link for a notice, while it does something: a booking she made
+ * online, more than the salon's minCancelHours ahead. Inside them the page
+ * only says it is too late (cancelFromLink), so the notice does not offer it.
+ */
+export function liveCancelUrl(
+  appointment: {
+    id: string;
+    source?: string | null;
+    scheduledDate?: Date | string | null;
+    scheduledTime?: string | null;
+    tenant?: { minCancelHours?: number | null; timezone?: string | null } | null;
+  },
+  now: number = Date.now(),
+): string | undefined {
+  if (!bookedOnline(appointment)) return undefined;
+  const minHours = Math.max(0, Number(appointment.tenant?.minCancelHours) || 0);
+  if (minHours > 0 && appointment.scheduledDate && appointment.scheduledTime) {
+    const starts = salonInstant(
+      appointment.scheduledDate,
+      appointment.scheduledTime,
+      appointment.tenant?.timezone || DEFAULT_SALON_TIMEZONE,
+    );
+    if (starts.getTime() - now < minHours * 3_600_000) return undefined;
+  }
+  return appointmentCancelUrl(appointment.id) || undefined;
 }

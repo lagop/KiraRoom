@@ -187,6 +187,58 @@ describe("online booking never books into time off", () => {
     expect(insert).toHaveBeenCalledTimes(1);
   });
 
+  it("reads everything through the transaction that holds the day's lock", async () => {
+    // A second connection asked for from inside it froze the API: with as
+    // many bookings at once as connections, each waited for the others'.
+    for (const professionalId of [PRO, undefined]) {
+      const { service, insert } = online([]);
+      const real = (service as any).prisma;
+      const outside: string[] = [];
+      let inside = false;
+      (service as any).prisma = new Proxy(real, {
+        get(target, key: string) {
+          if (key === "$transaction") {
+            return async (work: any) => {
+              inside = true;
+              try {
+                return await work({ ...real, $executeRaw: async () => 0 });
+              } finally {
+                inside = false;
+              }
+            };
+          }
+          if (inside) outside.push(key);
+          return target[key];
+        },
+      });
+      await service.bookOnline(TENANT, { ...booking, professionalId } as any);
+      expect(outside).toEqual([]);
+      // And the insert is given that same transaction.
+      expect(insert.mock.calls[0][2].db).toBeDefined();
+    }
+  });
+
+  it("waits its turn in memory: one transaction at a time per salon and day", async () => {
+    const { service } = online([]);
+    const real = (service as any).prisma;
+    let open = 0;
+    let most = 0;
+    (service as any).prisma = {
+      ...real,
+      $transaction: async (work: any) => {
+        most = Math.max(most, ++open);
+        await new Promise((r) => setTimeout(r, 2));
+        try {
+          return await work({ ...real, $executeRaw: async () => 0 });
+        } finally {
+          open--;
+        }
+      },
+    };
+    await Promise.all(Array.from({ length: 12 }, () => service.bookOnline(TENANT, booking as any)));
+    expect(most).toBe(1);
+  });
+
   it("refuses a salon closure, with nothing to confirm", async () => {
     const { service, insert } = online([closed]);
     await expect(service.bookOnline(TENANT, { ...booking, allowOutsideHours: true } as any)).rejects.toBeInstanceOf(

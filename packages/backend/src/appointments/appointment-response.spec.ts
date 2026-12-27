@@ -91,6 +91,7 @@ describe("publicBooking", () => {
       amountCents: 500,
       currency: "eur",
       checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1",
+      manageUrl: "https://app.kiraroom.net/public/cita/x.y",
       holdUntil: "2026-11-13T16:27:11.935Z",
     };
     const out: any = publicBooking({ ...appointment(), payment: { ...payment, internal: "x" } });

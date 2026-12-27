@@ -150,6 +150,9 @@ function publicPayment(payment: any) {
       amountCents: payment.amountCents,
       currency: payment.currency,
       checkoutUrl: payment.checkoutUrl,
+      // This booking's own page, where Stripe sends her back too: how the
+      // salon's page offers to finish it if she leaves with "back".
+      ...(typeof payment.manageUrl === "string" ? { manageUrl: payment.manageUrl } : {}),
       holdUntil: payment.holdUntil,
     },
   };
