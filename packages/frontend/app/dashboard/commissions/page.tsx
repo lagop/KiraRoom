@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import apiClient, { type CommissionPayout, type CommissionSettings } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useTaxRegime } from "@/lib/use-tax-regime";
 import { HelpHint } from "@/components/help/help-hint";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
@@ -36,6 +37,9 @@ interface CommissionAppointment {
   clientName: string;
   serviceName: string;
   amount: number;
+  /** What the percentage applies to: the amount, or the amount without the tax. */
+  base?: number;
+  baseWithoutTax?: boolean;
   commissionRate: number;
   commissionAmount: number;
   paid: boolean;
@@ -113,6 +117,7 @@ const BUTTON_SECONDARY =
 export default function CommissionsPage() {
   const t = useTranslations();
   const money = useSalonMoney();
+  const { label: taxLabel } = useTaxRegime();
   const dateLocale = useSalonDateLocale();
   const [commissions, setCommissions] = useState<CommissionSummary[]>([]);
   const [payrollReport, setPayrollReport] = useState<PayrollReport | null>(
@@ -386,6 +391,11 @@ export default function CommissionsPage() {
   const itemsLabel = (n: number) =>
     n === 1 ? t("commissions.item_one") : t("commissions.items", { count: n });
 
+  /** "20,66 sin IVA": what the percentage applies to, when it is not the amount with the tax. */
+  const onBase = (e: CommissionAppointment): string | null =>
+    e.baseWithoutTax && typeof e.base === "number"
+      ? t("commissions.on_base", { amount: formatCurrency(e.base), tax: taxLabel })
+      : null;
   const entryName = (apt: CommissionAppointment) =>
     apt.source === "refund_adjustment"
       ? `${t("commissions.refund_adjustment")}${apt.description ? `: ${apt.description}` : ""}`
@@ -632,6 +642,9 @@ export default function CommissionsPage() {
                               <td className={TD}>{entryName(apt)}</td>
                               <td className={`${TD} text-right`}>
                                 {adjustment ? "—" : formatCurrency(apt.amount)}
+                                {!adjustment && onBase(apt) && (
+                                  <span className="block text-xs text-gray-500">{onBase(apt)}</span>
+                                )}
                               </td>
                               <td className={`${TD} text-right`}>
                                 {adjustment ? "—" : formatPercent(apt.commissionRate, dateLocale)}
@@ -1054,7 +1067,7 @@ export default function CommissionsPage() {
                               </span>
                               <span className="flex items-center gap-3 whitespace-nowrap">
                                 <span className="text-gray-500">
-                                  {formatCurrency(l.amount)} × {formatPercent(l.commissionRate, dateLocale)}
+                                  {onBase(l) ?? formatCurrency(l.amount)} × {formatPercent(l.commissionRate, dateLocale)}
                                 </span>
                                 <span className="font-medium">{formatCurrency(l.commissionAmount)}</span>
                                 {statusBadge(l.paid)}

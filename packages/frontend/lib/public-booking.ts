@@ -102,6 +102,23 @@ export function isClosedDay(
   return !hours[key];
 }
 
+/**
+ * The day the form starts on: the first one from tomorrow the salon opens.
+ * It proposed tomorrow whatever the day, so on a Saturday the client landed
+ * on "ese día está cerrado". Tomorrow when none opens in the next weeks.
+ */
+export function firstOpenDay(
+  hours: OpeningHours,
+  closedDays: ReadonlyArray<string> = [],
+  now: Date = new Date(),
+): string {
+  for (let ahead = 1; ahead <= 60; ahead++) {
+    const day = localDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead));
+    if (!isClosedDay(day, hours, closedDays)) return day;
+  }
+  return localTomorrow(now);
+}
+
 /** "domingo, 1 de noviembre de 2026" for a "YYYY-MM-DD" day. */
 export function formatBookingDate(date: string, locale: string = DEFAULT_LOCALE): string {
   const d = parseDateOnly(date.slice(0, 10));

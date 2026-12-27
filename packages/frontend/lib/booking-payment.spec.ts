@@ -17,6 +17,7 @@ import {
   paymentOptions,
   paymentReturn,
   paymentToSend,
+  safeCancelUrl,
   safeCheckoutUrl,
 } from "./booking-payment";
 
@@ -80,6 +81,8 @@ check("a payment without a link is not enough", !bookingNeedsPayment({ payment: 
 
 console.log("\n[links]");
 check("Stripe's payment page opens", safeCheckoutUrl("https://checkout.stripe.com/c/pay/cs_1") !== null);
+check("the cancel link is the salon app's own page", safeCancelUrl("https://app.example/public/cita/abc.def") !== null);
+check("...and nothing else", safeCancelUrl("javascript:alert(1)") === null && safeCancelUrl("https://x.example/otra") === null && safeCancelUrl(undefined) === null);
 check("another site never opens", safeCheckoutUrl("https://evil.example.com/pay") === null);
 check("a lookalike host never opens", safeCheckoutUrl("https://stripe.com.evil.example/x") === null);
 check("http and javascript: never open", safeCheckoutUrl("http://checkout.stripe.com/x") === null && safeCheckoutUrl("javascript:alert(1)") === null);

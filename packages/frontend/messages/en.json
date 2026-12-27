@@ -1035,7 +1035,8 @@
       "text": "The KiraRoom plan, add-ons and card can only be changed by the salon's main account, the one that signed it up. Ask that person to go to Billing if you want to change plan or add something.",
       "back": "Back to the dashboard"
     },
-    "founder_price": "Founding salon price, for as long as you stay subscribed"
+    "founder_price": "Founding salon price, for as long as you stay subscribed",
+    "noPlan": "No plan"
   },
   "plans": {
     "esencial": "Esencial",
@@ -2265,9 +2266,9 @@
       "assignedTo": "Assigned to: {name}",
       "morning": "Morning",
       "evening": "Afternoon",
-      "crossBookingTitle": "Professional assignment setting",
-      "crossBookingOn": "Professionals may book for colleagues",
-      "crossBookingOff": "Professionals may only book for themselves",
+      "crossBookingTitle": "What your team may do",
+      "crossBookingOn": "Each professional may book for colleagues",
+      "crossBookingOff": "Each professional may only book for themselves; you may book for anyone",
       "editSchedule": "Edit date and time",
       "editServices": "Edit services",
       "editNotes": "Edit notes",
@@ -3805,7 +3806,8 @@
     "my_no_profile": "Your user is not linked to a professional profile. Ask the salon to link it.",
     "my_payouts": "Your payouts",
     "my_pending_hint": "Pending up to today ({date}), refund adjustments included.",
-    "my_empty": "You have no pending commissions"
+    "my_empty": "You have no pending commissions",
+    "on_base": "{amount} without {tax}"
   },
   "description": "Description",
   "email_campaigns": {
@@ -4135,7 +4137,7 @@
       "redeemed_of": "redeemed {used} of {max} times",
       "redeemed": "redeemed {used} times",
       "valid_until_suffix": " · until {date}",
-      "reward_summary": "{what} · {points} points · {used}{until}",
+      "reward_summary": "{what} · {points} · {used}{until}",
       "reward_created": "Reward created",
       "reward_saved": "Reward saved",
       "rewards": "Rewards",
@@ -4190,10 +4192,10 @@
         "staff": "at the salon"
       },
       "adjust": "Adjust",
-      "points_added": "Added {points} points to {name}",
-      "points_taken": "Took {points} points from {name}",
+      "points_added": "Added {points} to {name}",
+      "points_taken": "Took {points} from {name}",
       "adjust_title": "Adjust {name}'s points",
-      "adjust_intro": "They have <b>{points}</b> points. Adjustments are for corrections: points from visits and sales are added automatically.",
+      "adjust_intro": "They have <b>{points}</b>. Adjustments are for corrections: points from visits and sales are added automatically.",
       "add_or_take": "Add or take away",
       "add_option": "Add",
       "take_option": "Take away",
@@ -4217,7 +4219,7 @@
       "notMember": "Not a member of {program}.",
       "enrollFailed": "Could not sign up for loyalty",
       "enroll": "Sign up",
-      "points": "<b>{points}</b> points",
+      "points": "<b>{points}</b>",
       "lifetime": "· {count} earned in total",
       "redeemable": "Can redeem at the till: {rewards}",
       "nothingYet": "nothing yet"
@@ -4444,7 +4446,7 @@
       "opened_toast_desc": "Float of {amount}.",
       "open_failed": "Could not open the till",
       "open_title": "Till open",
-      "open_since": "Opened by {name} at {time}",
+      "open_since": "Opened by {name} on {time}",
       "float": "Float",
       "expected_cash": "Expected cash",
       "movement_button": "Cash in/out",
@@ -4550,7 +4552,7 @@
       "wallet_withdrawn": "handed back from wallets",
       "wallet_withdrawals": "Wallet withdrawals"
     },
-    "loyalty_negative": "Negative balance: {points} points",
+    "loyalty_negative": "Negative balance: {points}",
     "loyalty_negative_help": "A payment whose points they had already redeemed was refunded: they cannot redeem until their next visits pay it off.",
     "promo_code": "Promo code",
     "promo_code_placeholder": "CODE",
@@ -4573,8 +4575,8 @@
       "check_ticket": "Check the ticket",
       "summary_change": "· Change {amount}",
       "summary_discount": "· Discount {amount}",
-      "summary_points_spent": "· {points} points redeemed",
-      "summary_points_earned": "· +{points} points",
+      "summary_points_spent": "· {points} redeemed",
+      "summary_points_earned": "· +{points}",
       "summary_gift": "· Hand over: {gift}",
       "summary_gift_card_emailed": "· Gift card sent by email",
       "checkout_retry": "Try again: if it was already charged, it will not be charged twice.",
@@ -4611,7 +4613,7 @@
       "remove_gift_card": "Remove the gift card",
       "points_label": "Points:",
       "no_redeem": "Do not redeem points",
-      "reward_option": "{name} ({points} points)",
+      "reward_option": "{name} ({points})",
       "no_reward_yet": "Not enough points for any reward yet.",
       "staff_limit_hint": "You can discount up to {percent} % per line.",
       "subtotal": "Subtotal",
@@ -4912,7 +4914,11 @@
     "done_phone": "To change or cancel it, call the salon:",
     "done_ref": "Reference: {ref}",
     "book_another": "Make another booking",
-    "full_name": "Full name"
+    "full_name": "Full name",
+    "summary_price": "Price",
+    "done_cancel": "If you can no longer make it, cancel it yourself here:",
+    "done_cancel_link": "Cancel my appointment",
+    "done_phone_change": "To change it, call the salon:"
   },
   "sites": {
     "notFoundTitle": "Salon not found",
@@ -6029,7 +6035,9 @@
       "requestedEmail": "We have received your request. The salon will confirm the appointment and you will get an email when it does.",
       "requestedPhone": "We have received your request. The salon will confirm the appointment by phone.",
       "at": "At {place}",
-      "ref": "Ref: {ref}"
+      "ref": "Ref: {ref}",
+      "price": "Price: {price}",
+      "cancelLink": "Cancel my appointment"
     },
     "salonSite": {
       "slotsFailed": "The available times could not be loaded",
@@ -7060,7 +7068,9 @@
       "months": "{n} months",
       "oneDay": "1 day",
       "days": "{n} days",
-      "rule": "Your points expire after {period} without a visit"
+      "rule": "Your points expire after {period} without a visit",
+      "point": "{n} point",
+      "points": "{n} points"
     },
     "help": {
       "listAnd": "{first} and {last}",

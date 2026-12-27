@@ -17,7 +17,7 @@ import SaleReceipt from "./components/sale-receipt";
 import GiftCardSaleDialog from "./components/gift-card-sale-dialog";
 import CashDrawer from "./components/cash-drawer";
 import { drawerProblem } from "@/lib/cash-session";
-import { balanceClass, isNegativeBalance } from "@/lib/loyalty-points";
+import { balanceClass, isNegativeBalance, pointsText } from "@/lib/loyalty-points";
 import { IssuerDataBanner } from "@/components/invoices/issuer-data-banner";
 import { applyDiscounts, discountProblem, staffLimitProblem, type DiscountSpec } from "@/lib/pos-discounts";
 import {
@@ -543,8 +543,8 @@ export default function POSPage() {
         (result.change ? ` ${t("pos.till.summary_change", { amount: formatEuros(result.change, money) })}` : "") +
         (result.discount?.total ? ` ${t("pos.till.summary_discount", { amount: formatEuros(result.discount.total, money) })}` : "") +
         (result.promotion ? ` · ${t("pos.promo_line", { code: result.promotion.code })} −${formatEuros(result.promotion.discount, money)}` : "") +
-        (pts?.pointsSpent ? ` ${t("pos.till.summary_points_spent", { points: pts.pointsSpent })}` : "") +
-        (pts?.pointsEarned ? ` ${t("pos.till.summary_points_earned", { points: pts.pointsEarned })}` : "") +
+        (pts?.pointsSpent ? ` ${t("pos.till.summary_points_spent", { points: pointsText(pts.pointsSpent, t) })}` : "") +
+        (pts?.pointsEarned ? ` ${t("pos.till.summary_points_earned", { points: pointsText(pts.pointsEarned, t) })}` : "") +
         (pts?.gift ? ` ${t("pos.till.summary_gift", { gift: pts.gift })}` : "") +
         (result.giftCards?.some((g) => g.emailSent) ? ` ${t("pos.till.summary_gift_card_emailed")}` : "");
       // A loyalty reward a visit's issued invoice could not take: the owner
@@ -1087,7 +1087,7 @@ export default function POSPage() {
                   </div>
                   {isNegativeBalance(loyalty.member.currentPoints) && (
                     <div role="note" className="mb-1 text-xs text-red-700">
-                      <strong>{t("pos.loyalty_negative", { points: loyalty.member.currentPoints })}.</strong>{" "}
+                      <strong>{t("pos.loyalty_negative", { points: pointsText(loyalty.member.currentPoints, t) })}.</strong>{" "}
                       {t("pos.loyalty_negative_help")}
                     </div>
                   )}
@@ -1098,7 +1098,7 @@ export default function POSPage() {
                         .filter((r) => r.redeemable)
                         .map((r) => (
                           <option key={r.id} value={r.id}>
-                            {t("pos.till.reward_option", { name: r.name, points: r.pointsCost })}
+                            {t("pos.till.reward_option", { name: r.name, points: pointsText(r.pointsCost, t) })}
                           </option>
                         ))}
                     </select>

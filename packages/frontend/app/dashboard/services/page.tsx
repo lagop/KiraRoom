@@ -375,9 +375,9 @@ function ServicesPageContent() {
                 <p className="text-sm text-gray-600 mb-3 line-clamp-2">
                   {service.description || t("services.no_description")}
                 </p>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="text-lg font-bold text-gray-900">
+                    <div className="text-lg font-bold text-gray-900 whitespace-nowrap">
                       {formatEuros(service.price, money)}
                     </div>
                     <div className="text-sm text-gray-500">

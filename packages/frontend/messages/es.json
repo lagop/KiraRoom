@@ -1035,7 +1035,8 @@
       "text": "El plan, los complementos y la tarjeta de KiraRoom solo los cambia la cuenta principal del salón, la que lo dio de alta. Pídele a esa persona que entre en Facturación si queréis cambiar de plan o añadir algo.",
       "back": "Volver al panel"
     },
-    "founder_price": "Precio de salón fundador, mientras sigas suscrito"
+    "founder_price": "Precio de salón fundador, mientras sigas suscrito",
+    "noPlan": "Sin plan"
   },
   "plans": {
     "esencial": "Esencial",
@@ -2265,9 +2266,9 @@
       "assignedTo": "Asignado a: {name}",
       "morning": "Mañana",
       "evening": "Tarde",
-      "crossBookingTitle": "Configuración de asignación profesional",
-      "crossBookingOn": "Los profesionales pueden asignar citas a otros",
-      "crossBookingOff": "Los profesionales solo pueden asignarse a sí mismos",
+      "crossBookingTitle": "Lo que puede hacer tu equipo",
+      "crossBookingOn": "Cada profesional puede poner citas a sus compañeros",
+      "crossBookingOff": "Cada profesional solo puede ponerse citas a sí mismo; tú puedes ponérselas a cualquiera",
       "editSchedule": "Editar fecha y hora",
       "editServices": "Editar servicios",
       "editNotes": "Editar notas",
@@ -3805,7 +3806,8 @@
     "my_no_profile": "Tu usuario no está vinculado a una ficha de profesional. Pide al salón que la vincule.",
     "my_payouts": "Tus pagos",
     "my_pending_hint": "Pendiente hasta hoy ({date}), con los ajustes por devolución.",
-    "my_empty": "No tienes comisiones pendientes"
+    "my_empty": "No tienes comisiones pendientes",
+    "on_base": "{amount} sin {tax}"
   },
   "description": "Resumen de comisiones de tu equipo",
   "email_campaigns": {
@@ -4135,7 +4137,7 @@
       "redeemed_of": "canjeada {used} de {max} veces",
       "redeemed": "canjeada {used} veces",
       "valid_until_suffix": " · hasta el {date}",
-      "reward_summary": "{what} · {points} puntos · {used}{until}",
+      "reward_summary": "{what} · {points} · {used}{until}",
       "reward_created": "Recompensa creada",
       "reward_saved": "Recompensa guardada",
       "rewards": "Recompensas",
@@ -4190,10 +4192,10 @@
         "staff": "en el salón"
       },
       "adjust": "Ajustar",
-      "points_added": "Sumados {points} puntos a {name}",
-      "points_taken": "Restados {points} puntos a {name}",
+      "points_added": "Sumados {points} a {name}",
+      "points_taken": "Restados {points} a {name}",
       "adjust_title": "Ajustar puntos de {name}",
-      "adjust_intro": "Tiene <b>{points}</b> puntos. Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos.",
+      "adjust_intro": "Tiene <b>{points}</b>. Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos.",
       "add_or_take": "Sumar o restar",
       "add_option": "Sumar",
       "take_option": "Restar",
@@ -4217,7 +4219,7 @@
       "notMember": "No es socio de {program}.",
       "enrollFailed": "No se pudo dar de alta en fidelización",
       "enroll": "Dar de alta",
-      "points": "<b>{points}</b> puntos",
+      "points": "<b>{points}</b>",
       "lifetime": "· {count} acumulados",
       "redeemable": "Puede canjear en caja: {rewards}",
       "nothingYet": "nada todavía"
@@ -4444,7 +4446,7 @@
       "opened_toast_desc": "Fondo de {amount}.",
       "open_failed": "No se pudo abrir la caja",
       "open_title": "Caja abierta",
-      "open_since": "Abierta por {name} a las {time}",
+      "open_since": "Abierta por {name} el {time}",
       "float": "Fondo",
       "expected_cash": "Efectivo esperado",
       "movement_button": "Movimiento de caja",
@@ -4550,7 +4552,7 @@
       "wallet_withdrawn": "devuelto de carteras",
       "wallet_withdrawals": "Retiradas de cartera"
     },
-    "loyalty_negative": "Saldo negativo: {points} puntos",
+    "loyalty_negative": "Saldo negativo: {points}",
     "loyalty_negative_help": "Se le devolvió un pago cuyos puntos ya había canjeado: no puede canjear hasta que sus próximas visitas lo compensen.",
     "promo_code": "Código promocional",
     "promo_code_placeholder": "CÓDIGO",
@@ -4573,8 +4575,8 @@
       "check_ticket": "Revisa el ticket",
       "summary_change": "· Cambio {amount}",
       "summary_discount": "· Descuento {amount}",
-      "summary_points_spent": "· Canjeados {points} puntos",
-      "summary_points_earned": "· +{points} puntos",
+      "summary_points_spent": "· Canjeados {points}",
+      "summary_points_earned": "· +{points}",
       "summary_gift": "· Entrega: {gift}",
       "summary_gift_card_emailed": "· Tarjeta regalo enviada por email",
       "checkout_retry": "Inténtalo de nuevo: si ya se cobró, no se cobrará dos veces.",
@@ -4611,7 +4613,7 @@
       "remove_gift_card": "Quitar la tarjeta regalo",
       "points_label": "Puntos:",
       "no_redeem": "No canjear puntos",
-      "reward_option": "{name} ({points} puntos)",
+      "reward_option": "{name} ({points})",
       "no_reward_yet": "Aún no le llega para ninguna recompensa.",
       "staff_limit_hint": "Puedes descontar hasta un {percent} % por línea.",
       "subtotal": "Subtotal",
@@ -4912,7 +4914,11 @@
     "done_phone": "Si necesitas cambiarla o cancelarla, llama al salón:",
     "done_ref": "Referencia: {ref}",
     "book_another": "Hacer otra reserva",
-    "full_name": "Nombre y apellidos"
+    "full_name": "Nombre y apellidos",
+    "summary_price": "Precio",
+    "done_cancel": "Si ya no puedes venir, cancélala tú aquí:",
+    "done_cancel_link": "Cancelar mi cita",
+    "done_phone_change": "Si necesitas cambiarla, llama al salón:"
   },
   "sites": {
     "notFoundTitle": "Salón no encontrado",
@@ -6029,7 +6035,9 @@
       "requestedEmail": "Hemos recibido tu solicitud. El salón te confirmará la cita y te llegará un email cuando lo haga.",
       "requestedPhone": "Hemos recibido tu solicitud. El salón te confirmará la cita por teléfono.",
       "at": "En {place}",
-      "ref": "Ref: {ref}"
+      "ref": "Ref: {ref}",
+      "price": "Precio: {price}",
+      "cancelLink": "Cancelar mi cita"
     },
     "salonSite": {
       "slotsFailed": "No se pudieron cargar los horarios disponibles",
@@ -7060,7 +7068,9 @@
       "months": "{n} meses",
       "oneDay": "1 día",
       "days": "{n} días",
-      "rule": "Tus puntos caducan si pasan {period} sin visitas"
+      "rule": "Tus puntos caducan si pasan {period} sin visitas",
+      "point": "{n} punto",
+      "points": "{n} puntos"
     },
     "help": {
       "listAnd": "{first} y {last}",

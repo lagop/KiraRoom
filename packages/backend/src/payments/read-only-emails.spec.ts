@@ -208,3 +208,58 @@ describe("cancelled from the dashboard", () => {
     expect(already.notices.notify).not.toHaveBeenCalled();
   });
 });
+
+describe("ReadOnlyNoticeService.notifyPlan", () => {
+  const periodEnd = new Date("2027-01-20T10:00:00Z");
+  const trialEnd = new Date("2027-01-05T10:00:00Z");
+  const cancelAt = new Date("2027-01-20T10:00:00Z");
+
+  function service(terms: any, owner: any = { email: "duena@salon.test" }) {
+    const prisma = {
+      tenant: { findUnique: jest.fn(async () => ({ name: "Salón Lucía", deletedAt: null })) },
+      user: { findFirst: jest.fn(async () => owner) },
+    };
+    const email = { sendPlanNotice: jest.fn(async (_: any) => ({ success: true })) };
+    const config = { get: () => "https://app.test" };
+    const subs = { planTerms: jest.fn(async () => terms) };
+    return { svc: new ReadOnlyNoticeService(prisma as any, email as any, config as any, subs as any), email };
+  }
+  const terms = { planName: "Pro", monthlyCents: 4900, periodEnd, trialEnd: null, cancelAt: null };
+
+  it("says the plan, what it costs and the next charge", async () => {
+    const { svc, email } = service(terms);
+    await svc.notifyPlan("t1", "changed");
+    expect(email.sendPlanNotice).toHaveBeenCalledWith({
+      to: "duena@salon.test",
+      tenantName: "Salón Lucía",
+      billingUrl: "https://app.test/dashboard/billing",
+      kind: "changed",
+      planName: "Pro",
+      monthlyCents: 4900,
+      inTrial: false,
+      date: periodEnd,
+    });
+  });
+
+  it("contracted in the trial: the first charge is when it ends", async () => {
+    const { svc, email } = service({ ...terms, trialEnd });
+    await svc.notifyPlan("t1", "contracted");
+    expect(email.sendPlanNotice.mock.calls[0][0]).toMatchObject({ inTrial: true, date: trialEnd });
+  });
+
+  it("cancelled: the day it ends", async () => {
+    const { svc, email } = service({ ...terms, cancelAt });
+    await svc.notifyPlan("t1", "cancel_scheduled");
+    expect(email.sendPlanNotice.mock.calls[0][0]).toMatchObject({ kind: "cancel_scheduled", date: cancelAt });
+  });
+
+  it("nobody to write to, or an email that fails, never breaks the change", async () => {
+    const none = service(terms, null);
+    await none.svc.notifyPlan("t1", "changed");
+    expect(none.email.sendPlanNotice).not.toHaveBeenCalled();
+    const broken = service(terms);
+    broken.email.sendPlanNotice.mockRejectedValueOnce(new Error("Resend down"));
+    (broken.svc as any).logger = { error: jest.fn(), warn: jest.fn() };
+    await expect(broken.svc.notifyPlan("t1", "changed")).resolves.toBeUndefined();
+  });
+});

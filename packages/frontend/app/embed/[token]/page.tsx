@@ -10,6 +10,7 @@ import {
   bookingNeedsPayment,
   euros,
   paymentToSend,
+  safeCancelUrl,
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { useParams } from "next/navigation";
@@ -203,6 +204,8 @@ export default function EmbedWidgetPage() {
   // "confirmed", or waiting for the salon to confirm it (the salon's setting
   // applies to the widget too): the end screen must not call a request booked.
   const [bookedConfirmed, setBookedConfirmed] = useState(false);
+  // "Cancelar mi cita", while she can still cancel online.
+  const [bookedCancelUrl, setBookedCancelUrl] = useState<string | null>(null);
   // Where the server booked it (POST /appointments answers with the location).
   const [bookedPlace, setBookedPlace] = useState<{ name: string; address: string } | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
@@ -394,6 +397,7 @@ export default function EmbedWidgetPage() {
       }
       setBookingId(appt.id);
       setBookedConfirmed(appt?.status === "confirmed");
+      setBookedCancelUrl(safeCancelUrl(appt?.cancelUrl));
       setBookedPlace(confirmedPlace(bookingLocations(config), locationId, appt));
       setStep("done");
     } catch (err: any) {
@@ -908,6 +912,24 @@ export default function EmbedWidgetPage() {
               <p data-test="widget-booked-at" className="text-sm text-gray-700">
                 {t("publicPages.widget.at", { place: bookedPlace.name })}
                 {bookedPlace.address ? ` · ${bookedPlace.address}` : ""}
+              </p>
+            )}
+            {selectedService && !priceOnRequest(selectedService.price) && (
+              <p data-test="widget-booked-price" className="text-sm text-gray-700">
+                {t("publicPages.widget.price", { price: priceLabel(selectedService) })}
+              </p>
+            )}
+            {bookedCancelUrl && (
+              <p className="text-sm">
+                <a
+                  data-test="widget-cancel-link"
+                  href={bookedCancelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-700 underline"
+                >
+                  {t("publicPages.widget.cancelLink")}
+                </a>
               </p>
             )}
             {bookingId && (

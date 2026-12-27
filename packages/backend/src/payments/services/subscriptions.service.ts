@@ -806,6 +806,23 @@ export class SubscriptionsService {
     }
   }
 
+  /** The plan's name and what the salon pays each month, for the owner's emails (null: no such salon). */
+  async planTerms(tenantId: string): Promise<{ planName: string; monthlyCents: number; periodEnd: Date | null; trialEnd: Date | null; cancelAt: Date | null } | null> {
+    const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId } });
+    if (!tenant) return null;
+    const planId = this.normalizePlan(tenant.plan);
+    const plan = this.plans[planId];
+    const locations = planId === 'empresa' ? Math.max(1, tenant.maxLocations ?? 1) : 1;
+    return {
+      planName: plan.name,
+      monthlyCents: planPriceCents(plan, tenant) * locations,
+      periodEnd: tenant.currentPeriodEnd ?? null,
+      // Subscribed during the trial: nothing is charged until it ends.
+      trialEnd: tenant.subscriptionStatus === 'trialing' ? tenant.trialEnd ?? null : null,
+      cancelAt: tenant.subscriptionCancelAt ?? null,
+    };
+  }
+
   /**
    * The owner cancels: the subscription ends at the END of the period
    * already paid (Stripe cancel_at_period_end, B3). Until then the salon

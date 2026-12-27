@@ -465,7 +465,7 @@ export function InvoiceForm() {
             <span>{formatMoney(totals.subtotalCents)}</span>
           </div>
           <div className="flex justify-between text-gray-600">
-            <span>{t("invoices.fields.tax")}</span>
+            <span>{t("invoices.fields.tax", { tax: taxLabel })}</span>
             <span>{formatMoney(totals.taxCents)}</span>
           </div>
           <div className="flex justify-between text-base font-semibold text-gray-900">

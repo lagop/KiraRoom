@@ -123,6 +123,17 @@ export function safeCheckoutUrl(url: string | null | undefined): string | null {
   }
 }
 
+/** The client's "Cancelar mi cita" page (/public/cita/…), and nothing else. */
+export function safeCancelUrl(url: unknown): string | null {
+  if (typeof url !== "string") return null;
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) && u.pathname.startsWith("/public/cita/") ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Minutes the server holds the slot for her (HOLD_MINUTES less its grace, as she is told). */
 export const HOLD_MINUTES_SHOWN = 30;
 
