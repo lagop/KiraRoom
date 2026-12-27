@@ -225,7 +225,7 @@ export class MultiLocationService {
         select: { professionalId: true, locationId: true, isPrimary: true },
       }),
       timeOffBetween(this.prisma as any, tenantId, period.start, period.end),
-      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } }),
+      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true, openingHours: true } }),
     ]);
     const locations =
       extra && !active.some((l) => l.id === extra.id) ? [...active, extra] : active;
@@ -237,6 +237,7 @@ export class MultiLocationService {
       links,
       timeOff,
       timeZone: tenant?.timezone || "Europe/Madrid",
+      openingHours: tenant?.openingHours,
     });
   }
 

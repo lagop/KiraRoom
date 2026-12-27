@@ -422,7 +422,7 @@ describe("online booking: confirmed automatically when the salon says so", () =>
     (service as any).consentService = { hasValidConsent };
     await service.createOnline(BOOKING as any);
     expect(created[0].status).toBe("confirmed");
-    expect(hasValidConsent).toHaveBeenCalledWith(expect.any(String), expect.any(String), SERVICE_ID);
+    expect(hasValidConsent).toHaveBeenCalledWith(expect.any(String), expect.any(String), SERVICE_ID, expect.anything());
   });
 
   it("stays pending when the service needs consent forms the client hasn't signed", async () => {

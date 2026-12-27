@@ -972,9 +972,28 @@ function BillingPageContent() {
               </ul>
             </div>
           ) : (
-            t(pendingPlan.change ? "billing.switchDescription" : "billing.checkoutDescription", {
-              price: planPriceText(pendingPlan.planId),
-            })
+            <>
+              <p>
+                {pendingPlan.change && trialSubscribed && sub?.trialEnd
+                  ? t("billing.switchDescriptionTrial", {
+                      price: planPriceText(pendingPlan.planId),
+                      date: new Date(sub.trialEnd).toLocaleDateString(dateLocale),
+                    })
+                  : t(pendingPlan.change ? "billing.switchDescription" : "billing.checkoutDescription", {
+                      price: planPriceText(pendingPlan.planId),
+                    })}
+              </p>
+              {/* What is charged today, and when the rest. */}
+              {!pendingPlan.change && inGrace && graceUntil ? (
+                <p className="mt-2">
+                  {t("billing.graceCheckoutNote", { date: new Date(graceUntil).toLocaleDateString(dateLocale) })}
+                </p>
+              ) : !pendingPlan.change && inTrial && sub?.trialEnd ? (
+                <p className="mt-2">
+                  {t("billing.trialCheckoutNote", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })}
+                </p>
+              ) : null}
+            </>
           )
         }
         confirmLabel={
@@ -1002,7 +1021,9 @@ function BillingPageContent() {
               : trialSubscribed && sub?.trialEnd
                 ? t("billing.cancel.description", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
                 : t("billing.cancel.descriptionNoDate")
-            : t("billing.cancel.descriptionNow")
+            : inTrial && !inGrace && sub?.trialEnd
+              ? t("billing.cancel.descriptionTrial", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
+              : t("billing.cancel.descriptionNow")
         }
         confirmLabel={t("billing.cancel.cta")}
         cancelLabel={t("billing.cancel.keep")}

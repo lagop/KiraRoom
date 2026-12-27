@@ -92,6 +92,7 @@ import { CommissionTerms, commissionTermsOf, moneyCommissionBase } from '../comm
 import { commissionCents, snapshotAppointmentCommissions } from '../commissions/appointment-commission';
 import { safeTimeZone } from '../gift-cards/gift-card-expiry';
 import { salonInstant } from '../appointments/salon-time';
+import { isMoneyReceived } from '../payments/money-received';
 import { salonDayAndTime } from '../appointments/reschedule-check';
 import { addDays, salonToday } from '../analytics/analytics-metrics';
 import { SNAPSHOT_SELECT, withBookedService } from '../appointments/appointment-snapshot';
@@ -345,7 +346,9 @@ export class PosService {
     return {
       date: day,
       /** Cents (money). */
-      totalSales: paid.reduce((sum, p) => sum + keptCents(p), 0),
+      totalSales: paid.reduce((sum, p) => sum + (isMoneyReceived(p.method) ? keptCents(p) : 0), 0),
+      /** Paid with gift cards that day: their money was counted when they were sold (money-received.ts). */
+      giftCardAmount: paid.reduce((sum, p) => sum + (isMoneyReceived(p.method) ? 0 : keptCents(p)), 0),
       totalTransactions: paid.length,
       pendingPayments: payments.filter((p) => p.status === 'pending').length,
       /** Given back of the day's payments: whole refunds and partial ones. */
@@ -2089,16 +2092,24 @@ export class PosService {
     const at = salonDayAndTime(sale.createdAt, timeZone);
     const settings = (tenant?.fiscalSettings ?? {}) as Record<string, unknown>;
     const taxLabel = taxLabelOf(settings);
-    const breakdown = new Map<number, { rate: number; baseCents: number; taxCents: number }>();
-    for (const l of lines) {
-      // A gift card is not taxed when sold; a loyalty gift is a zero line.
-      if (l.kind === 'gift_card' || l.kind === LOYALTY_GIFT_KIND) continue;
-      const rate = Number(l.taxRate);
-      const entry = breakdown.get(rate) ?? { rate, baseCents: 0, taxCents: 0 };
-      entry.baseCents += l.totalCents - l.taxCents;
-      entry.taxCents += l.taxCents;
-      breakdown.set(rate, entry);
-    }
+    // The sale's invoice carries the services and products sold at the till
+    // (invoiceableLines): a visit has its own invoice and a gift card has
+    // none. The ticket says which lines the invoice number stands for; it
+    // used to print the whole ticket's total under it.
+    const onInvoice = (l: (typeof lines)[number]) =>
+      !!invoice &&
+      !l.appointmentId &&
+      l.kind !== 'gift_card' &&
+      l.kind !== LOYALTY_GIFT_KIND &&
+      l.totalCents + (l.loyaltyDiscountCents ?? 0) + l.discountCents > 0;
+    const visitIds = [...new Set(lines.map((l) => l.appointmentId).filter((id): id is string => !!id))];
+    const visitInvoices = visitIds.length
+      ? await this.prisma.invoice.findMany({
+          where: { tenantId, sourceType: 'appointment', sourceId: { in: visitIds }, status: { not: 'cancelled' } },
+          select: { sourceId: true, series: true, number: true },
+        })
+      : [];
+    const invoiceOfVisit = new Map(visitInvoices.map((i) => [i.sourceId, `${i.series}${i.number}`]));
     const settings2 = tenant ?? ({} as any);
     return {
       saleId: sale.id,
@@ -2118,6 +2129,9 @@ export class PosService {
             recipientTaxId: invoice.recipientTaxId,
             // The printed ticket is the invoice: with VERI*FACTU it carries the QR too.
             qrUrl: invoice.fiscalQrUrl ?? null,
+            /** What the invoice comes to: the lines with onInvoice, not the whole ticket. */
+            totalCents: invoice.totalCents,
+            taxBreakdown: receiptTaxes(lines.filter(onInvoice)),
           }
         : null,
       date: at.day,
@@ -2137,10 +2151,13 @@ export class PosService {
         loyaltyDiscountCents: l.loyaltyDiscountCents ?? 0,
         taxRate: Number(l.taxRate),
         taxCents: l.taxCents,
+        onInvoice: onInvoice(l),
+        /** A visit's own invoice, when it has one. */
+        visitInvoice: (l.appointmentId && invoiceOfVisit.get(l.appointmentId)) || null,
       })),
       taxLabel,
       taxNote: `${taxLabel} incluido`,
-      taxBreakdown: [...breakdown.values()].sort((a, b) => b.rate - a.rate),
+      taxBreakdown: receiptTaxes(lines),
       taxCents: lines.reduce((s, l) => s + l.taxCents, 0),
       subtotalCents: sale.subtotalCents,
       discountCents: sale.discountCents,
@@ -2235,14 +2252,15 @@ export class PosService {
     for (const payment of paidPayments) {
       const hour = Number(salonDayAndTime(new Date(payment.createdAt), timeZone).time.slice(0, 2));
       hourlySales[hour].count += 1;
-      hourlySales[hour].amount += keptCents(payment);
+      if (isMoneyReceived(payment.method)) hourlySales[hour].amount += keptCents(payment);
     }
 
     return {
       date: day,
       ownSalesOnly: !!scope,
       summary: {
-        totalSales: paidPayments.reduce((sum, p) => sum + keptCents(p), 0),
+        totalSales: paidPayments.reduce((sum, p) => sum + (isMoneyReceived(p.method) ? keptCents(p) : 0), 0),
+        giftCardAmount: paidPayments.reduce((sum, p) => sum + (isMoneyReceived(p.method) ? 0 : keptCents(p)), 0),
         totalTransactions: paidPayments.length,
         refundedAmount: refundedPayments.reduce((sum, p) => sum + refundedCents(p), 0),
         refundedCount: refundedPayments.length,
@@ -2258,6 +2276,22 @@ export class PosService {
       })),
     };
   }
+}
+
+/** The ticket's tax by rate, inside the lines' totals. A gift card is not taxed when sold; a loyalty gift is a zero line. */
+export function receiptTaxes(
+  lines: Array<{ kind: string; taxRate: unknown; totalCents: number; taxCents: number }>,
+): Array<{ rate: number; baseCents: number; taxCents: number }> {
+  const byRate = new Map<number, { rate: number; baseCents: number; taxCents: number }>();
+  for (const l of lines) {
+    if (l.kind === 'gift_card' || l.kind === LOYALTY_GIFT_KIND) continue;
+    const rate = Number(l.taxRate);
+    const entry = byRate.get(rate) ?? { rate, baseCents: 0, taxCents: 0 };
+    entry.baseCents += l.totalCents - l.taxCents;
+    entry.taxCents += l.taxCents;
+    byRate.set(rate, entry);
+  }
+  return [...byRate.values()].sort((a, b) => b.rate - a.rate);
 }
 
 /**

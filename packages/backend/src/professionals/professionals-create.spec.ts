@@ -37,7 +37,7 @@ function setup(stored: Record<string, unknown> = { isActive: true, user: null })
         return { id: "pro-1", tenantId: "tenant-real", ...args.data };
       },
     },
-    user: { updateMany: jest.fn(async () => ({ count: 1 })) },
+    user: { updateMany: jest.fn(async () => ({ count: 1 })), findFirst: jest.fn(async () => null) },
     professionalService: { deleteMany: jest.fn(), createMany: jest.fn() },
     $executeRaw: jest.fn(async () => 1),
   };

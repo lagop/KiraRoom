@@ -40,6 +40,8 @@ export interface DashboardData {
   statusByDays: AppointmentStatusData[];
   /** Paid today less refunds, in cents, and how many payments (the whole salon). */
   todayPaymentsTotal: number;
+  /** Paid today with gift cards: not in the total (their money came in when they were sold). */
+  todayGiftCardCents: number;
   todayPaymentsCount: number;
   /** Active clients; a professional's own (the whole salon). */
   totalClients: number;
@@ -74,6 +76,7 @@ const EMPTY: DashboardData = {
   dailyMetrics: [],
   statusByDays: [],
   todayPaymentsTotal: 0,
+  todayGiftCardCents: 0,
   todayPaymentsCount: 0,
   totalClients: 0,
   today: "",
@@ -157,6 +160,7 @@ export function useDashboardData(locationId: string | null = null) {
         dailyMetrics: overview?.dailyMetrics ?? [],
         statusByDays: (statusByDays as AppointmentStatusData[]) ?? [],
         todayPaymentsTotal: payments.totalCents,
+        todayGiftCardCents: payments.giftCardCents,
         todayPaymentsCount: payments.count,
         totalClients: clients?.total ?? 0,
         today: home?.today ?? "",

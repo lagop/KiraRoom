@@ -68,6 +68,8 @@ interface Client {
 interface POSSummary {
   date: string;
   totalSales: number;
+  /** Paid with gift cards today: not in totalSales (counted when they were sold). */
+  giftCardAmount?: number;
   totalTransactions: number;
   pendingPayments: number;
   refundedAmount: number;
@@ -767,6 +769,11 @@ export default function POSPage() {
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{summary.ownSalesOnly ? t("pos.till.your_sales_today") : t("pos.today_sales")}</div>
               <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalSales, money)}</div>
+              {(summary.giftCardAmount ?? 0) > 0 && (
+                <div className="mt-1 text-xs text-gray-500">
+                  {t("pos.gift_cards_apart", { amount: formatEuros(summary.giftCardAmount ?? 0, money) })}
+                </div>
+              )}
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.transactions")}</div>

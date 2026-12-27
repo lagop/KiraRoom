@@ -232,7 +232,7 @@ export default function DashboardPage() {
 
       {/* Secondary KPI row */}
       <div
-        className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${salonFigures ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-3"}`}
+        className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${salonFigures ? "lg:grid-cols-3 2xl:grid-cols-5" : "lg:grid-cols-3"}`}
       >
         <DeltaStatCard
           title={paymentsTitle}
@@ -240,7 +240,14 @@ export default function DashboardPage() {
           icon={DollarSign}
           hint={hint(paymentsTitle, t("dashboard.today_payments_hint"))}
           changeLabel={wholeSalon(
-            t(countKey("dashboard.payments_count", data.todayPaymentsCount), { count: data.todayPaymentsCount }),
+            [
+              t(countKey("dashboard.payments_count", data.todayPaymentsCount), { count: data.todayPaymentsCount }),
+              data.todayGiftCardCents > 0
+                ? t("dashboard.today_gift_cards", { amount: formatCents(data.todayGiftCardCents, money) })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
           )}
           iconClassName="bg-emerald-50 text-emerald-600"
         />

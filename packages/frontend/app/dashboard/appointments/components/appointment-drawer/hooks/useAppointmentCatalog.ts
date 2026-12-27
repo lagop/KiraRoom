@@ -46,6 +46,8 @@ export interface CatalogProfessional {
   userId?: string | null;
   specialties: string[];
   profileImage?: string;
+  /** Their own week, when they have one recorded. */
+  workingHours?: unknown[] | null;
   services?: {
     serviceId: string;
     service: {
@@ -90,6 +92,10 @@ export interface UseAppointmentCatalogResult {
   currentUser: CatalogUser | null;
   allowProfessionalCrossBooking: boolean;
   timezone: string;
+  /** The salon's own hours (Tenant.openingHours), as stored. */
+  openingHours: unknown;
+  /** A client just added from the drawer, without reading them all again. */
+  addClient: (client: CatalogClient) => void;
   refreshServices: () => Promise<void>;
   refreshProfessionals: () => Promise<void>;
   refreshClients: () => Promise<void>;
@@ -109,6 +115,7 @@ export function useAppointmentCatalog(
   // Until the salon's own zone arrives: the zone a salon starts on, not
   // UTC, which put every time an hour or two off.
   const [timezone, setTimezone] = useState<string>(DEFAULT_SALON_TIMEZONE);
+  const [openingHours, setOpeningHours] = useState<unknown>(null);
 
   // Mount-time: load user + tenant settings
   useEffect(() => {
@@ -207,6 +214,7 @@ export function useAppointmentCatalog(
     try {
       const tenant = await apiClient.getTenant();
       setTimezone(tenant.timezone || DEFAULT_SALON_TIMEZONE);
+      setOpeningHours(tenant.openingHours ?? null);
     } catch (error) {
       console.error("Error fetching tenant timezone:", error);
       setTimezone(DEFAULT_SALON_TIMEZONE);
@@ -247,6 +255,8 @@ export function useAppointmentCatalog(
     currentUser,
     allowProfessionalCrossBooking,
     timezone,
+    openingHours,
+    addClient: (client) => setClients((all) => [...all.filter((c) => c.id !== client.id), client]),
     refreshServices: fetchServices,
     refreshProfessionals: fetchProfessionals,
     refreshClients: fetchClients,

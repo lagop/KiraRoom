@@ -1339,8 +1339,10 @@ export interface Payment {
 
 /** The Pagos page's cards (GET /payments/stats/summary), in cents. */
 export interface PaymentSummary {
-  /** Paid, net of refunds. */
+  /** Paid, net of refunds, without what was paid with gift cards (counted when they were sold). */
   totalRevenue: number;
+  /** Paid with gift cards. */
+  giftCardAmount?: number;
   totalTransactions: number;
   pendingAmount: number;
   refundedAmount: number;
@@ -7409,6 +7411,9 @@ export interface PosReceipt {
     recipientTaxId?: string | null;
     /** VERI*FACTU: what the ticket's tax QR encodes. */
     qrUrl?: string | null;
+    /** What the invoice comes to (its lines: onInvoice), not the whole ticket. */
+    totalCents?: number;
+    taxBreakdown?: Array<{ rate: number; baseCents: number; taxCents: number }>;
   } | null;
   date: string;
   time: string;
@@ -7424,6 +7429,10 @@ export interface PosReceipt {
     loyaltyDiscountCents?: number;
     taxRate: number;
     taxCents: number;
+    /** False: not on the sale's invoice (a visit, a gift card). */
+    onInvoice?: boolean;
+    /** A visit's own invoice number, when it has one. */
+    visitInvoice?: string | null;
   }>;
   taxLabel: string;
   taxNote: string;

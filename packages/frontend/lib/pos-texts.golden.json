@@ -372,7 +372,7 @@
  {
   "file": "app/dashboard/pos/page.tsx",
   "line": 215,
-  "text": "Elige quién hizo «¤»: no tienes ficha de profesional y su comisión no sería de nadie."
+  "text": "Elige quién hizo «¤»: sin profesional, su comisión no sería de nadie."
  },
  {
   "file": "app/dashboard/pos/page.tsx",
@@ -462,7 +462,7 @@
  {
   "file": "app/dashboard/pos/page.tsx",
   "line": 597,
-  "text": "Elige quién hizo «¤»: no tienes ficha de profesional y su comisión no sería de nadie."
+  "text": "Elige quién hizo «¤»: sin profesional, su comisión no sería de nadie."
  },
  {
   "file": "app/dashboard/pos/page.tsx",

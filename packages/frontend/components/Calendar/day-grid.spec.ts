@@ -24,6 +24,7 @@ import {
   timeOffBands,
   agendaAbsences,
   visibleProfessionals,
+  ownColumns,
 } from "./day-grid";
 
 let pass = 0;
@@ -386,6 +387,16 @@ console.log("time off bands");
       !salonClosedWeekday("2026-11-08", {}) &&
       !salonClosedWeekday("2026-11-08", { open: "09:00", close: "20:00" }),
   );
+}
+
+// A professional's calendar: their own column, not the colleagues' (drawn empty, as if free).
+{
+  const cols = [{ id: "ana", userId: null }, { id: "mateo", userId: "u-mateo" }, { id: "iris" }];
+  const ids = (user: any, apps: { professionalId: string }[] = []) => ownColumns(cols, user, apps).map((c) => c.id).join();
+  check("staff: only their own", ids({ id: "u-mateo", role: "staff" }) === "mateo");
+  check("staff: a colleague they share a visit with", ids({ id: "u-mateo", role: "staff" }, [{ professionalId: "iris" }]) === "mateo,iris");
+  check("the owner: everybody", ids({ id: "u-mateo", role: "owner" }) === "ana,mateo,iris");
+  check("staff with no professional of their own: as before", ids({ id: "u-x", role: "staff" }) === "ana,mateo,iris");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

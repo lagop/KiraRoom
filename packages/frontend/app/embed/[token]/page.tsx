@@ -35,6 +35,8 @@ import {
 import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
 import { moneyFormatOf } from "@/lib/money-format";
 import { dateLocaleOf } from "@/lib/date-format";
+import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
 import { HoneypotField } from "@/components/booking/honeypot-field";
@@ -376,6 +378,13 @@ export default function EmbedWidgetPage() {
         const url = safeCheckoutUrl(appt.payment.checkoutUrl);
         if (!url) throw new Error(BOOKING_PAYMENT_TEXT.payFailed);
         setGoingToPay(true);
+        rememberUnfinished(config.tenant.slug, {
+          manageUrl: appt.payment.manageUrl ?? undefined,
+          holdUntil: appt.payment.holdUntil,
+          serviceName: config.services.find((s) => s.id === serviceId)?.name ?? "",
+          date,
+          time,
+        });
         try {
           (window.top ?? window).location.assign(url);
         } catch {
@@ -547,6 +556,12 @@ export default function EmbedWidgetPage() {
         )}
         {takesBookings && step === "select" && (
           <div className="space-y-6">
+            <UnfinishedBookingNotice
+              slug={config.tenant.slug}
+              t={t}
+              dateLocale={dateLocale}
+              onReturn={() => setGoingToPay(false)}
+            />
             {locations.length > 0 && (
               <div data-test="widget-location-step">
                 <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">

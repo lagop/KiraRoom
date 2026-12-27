@@ -200,6 +200,7 @@ describe("M2: the summary cards", () => {
     const out = await new PaymentsService(db()).getSummary(T, {});
     expect(out).toEqual({
       totalRevenue: 9500,
+      giftCardAmount: 0,
       totalTransactions: 5,
       pendingAmount: 1500,
       refundedAmount: 3500,
@@ -208,6 +209,18 @@ describe("M2: the summary cards", () => {
         { method: "card", amount: 3500, count: 1 },
       ],
     });
+  });
+
+  it("a gift card sold and spent is money once: what it paid for goes apart", async () => {
+    const prisma = db();
+    prisma.payment.groupBy = jest.fn(async () => [
+      { method: "cash", _sum: { amount: 2800 }, _count: { _all: 1 } },
+      { method: "gift_card", _sum: { amount: 2800 }, _count: { _all: 1 } },
+    ]);
+    prisma.refund.findMany = jest.fn(async () => []);
+    const out = await new PaymentsService(prisma).getSummary(T, {});
+    expect(out).toMatchObject({ totalRevenue: 2800, giftCardAmount: 2800 });
+    expect(out.byMethod).toHaveLength(2);
   });
 
   it("follows the list's filters (method, dates in the salon's day)", async () => {
@@ -295,7 +308,7 @@ describe("M4: POST /payments/:id/refund", () => {
       method: over.method ?? "card",
       status: over.status ?? "paid",
       stripePaymentId: over.stripePaymentId ?? null,
-      metadata: { posSaleId: "sale-1" },
+      metadata: over.metadata ?? { posSaleId: "sale-1" },
       updatedAt: new Date(1_000),
       refunds: over.refunds ?? [],
     };
@@ -396,6 +409,15 @@ describe("M4: POST /payments/:id/refund", () => {
     const shared = t.prisma.$queryRaw.mock.calls.map((c: any[]) => c[0]).find((q: any) => /FOR SHARE/.test(q.sql));
     expect(shared.sql).toMatch(/FROM "cash_sessions".*FOR SHARE/);
     expect(shared.values).toEqual([T]);
+  });
+
+  it("money paid online goes back on Stripe: it is in no drawer's count, open or not", async () => {
+    const t = setup({ method: "card", cashSessionId: "cs-1", stripePaymentId: "pi_1", metadata: { online: true, stripeAccount: "acct_1" } });
+    // As the charge.refunded notice records it: already given back on Stripe.
+    await t.service.refundPayment(T, PAY, { amount: 1000, reason: "Devolución" }, undefined, { stripeRefundId: "re_1" });
+    const { data } = t.prisma.refund.create.mock.calls[0][0];
+    expect(data).toMatchObject({ amount: 1000, stripeRefundId: "re_1" });
+    expect(data).not.toHaveProperty("cashSessionId");
   });
 
   it("cash with the drawer closed: 409 CASH_SESSION_CLOSED, nothing written (it would belong to no arqueo)", async () => {

@@ -881,7 +881,8 @@
       "undone": "Cancellation undone: your subscription will renew as usual.",
       "undoError": "The cancellation could not be undone.",
       "scheduledToast": "Subscription cancelled: you keep everything until {date}.",
-      "descriptionNow": "You will be in read-only mode from now on for 30 days. You can reactivate it from this page in that time."
+      "descriptionNow": "You will be in read-only mode from now on for 30 days. You can reactivate it from this page in that time.",
+      "descriptionTrial": "You have no plan: if you cancel, you lose what is left of your trial right now (until {date}) and go read-only for 30 days. If you just don't want to go on, there is no need to cancel: nothing is charged when the trial ends."
     },
     "reactivate": {
       "cta": "Reactivate plan",
@@ -991,6 +992,7 @@
     "checkoutDescription": "You will go to Stripe's secure payment page to enter your card. {price} a month, final price with no taxes added.",
     "checkoutGo": "Go to payment",
     "switchDescription": "{price} a month, final price with no taxes added. Stripe adjusts your next charge for the days left in the period. If you move down, you lose what the new plan does not include.",
+    "switchDescriptionTrial": "Nothing is charged today: your Pro trial goes on until {date}. That day the new plan starts and {price} per month is charged, final price, no taxes added.",
     "back": "Back",
     "trialPlanBadge": "Your trial",
     "checkoutReturn": {
@@ -2084,7 +2086,8 @@
     "vs_same_days_last_month": "vs. same days last month",
     "today_payments": "Today's payments",
     "my_today_payments": "Your payments today",
-    "today_payments_hint": "Charged today (the salon's day): paid payments only, less refunds. Failed or pending payments do not count.",
+    "today_payments_hint": "Charged today (the salon's day): paid payments only, less refunds. Failed or pending payments do not count. What was paid with a gift card goes apart: that money was counted the day the card was sold.",
+    "today_gift_cards": "{amount} by gift card, apart (counted when sold)",
     "payments_count_one": "1 payment today",
     "payments_count_other": "{count} payments today",
     "to_confirm_sub": "pending appointments from today on",
@@ -2210,11 +2213,11 @@
     "mark_completed": "Mark as completed",
     "mark_no_show": "Mark as no-show",
     "cancel_notice": "The client will be told, and if the slot is still ahead it will be offered to the wait-list.",
-    "cancel_reason": "Reason (optional)",
+    "cancel_reason": "Reason (optional; the client will read it in the notice)",
     "cancel_reason_placeholder": "For example: she called in sick",
     "keep_appointment": "Keep appointment",
     "no_show_confirm": "Mark as a no-show?",
-    "no_show_notice": "The client will be told. If they arrive late, you can confirm the appointment again.",
+    "no_show_notice": "Only your team will see it: nothing is sent to the client. If they arrive late, you can confirm the appointment again.",
     "complete_confirm": "Mark the appointment as completed?",
     "complete_notice": "If the salon issues invoices automatically, the invoice will be generated. A completed appointment cannot change status again.",
     "not_yet": "Not yet",
@@ -2237,6 +2240,9 @@
       "eveningAnyHour": "Any evening hour",
       "notFound": "Appointment not found",
       "selectSuggestionOrDate": "Pick one of the free times (or a day and time)",
+      "addClient": "Add new client: «{name}»",
+      "chooseClient": "Choose the client first",
+      "chooseService": "Choose at least one service",
       "failedToCreate": "Could not create the appointment",
       "outsideHoursTitle": "Create the appointment outside hours?",
       "outsideHoursDescription": "You can create it anyway, for example for a walk-in or a visit you are entering afterwards.",
@@ -2752,10 +2758,10 @@
         "description": "How often a free time is offered on your booking page, the widget, the virtual receptionist and the diary's suggestions"
       },
       "minCancelHours": {
-        "label": "Cancellation notice (for information)",
+        "label": "Minimum notice to cancel online",
         "noPolicy": "No policy",
         "hours": "{hours} hours",
-        "description": "How far ahead you ask to be told. The virtual receptionist explains it to your clients; KiraRoom charges nothing and does not stop anyone cancelling."
+        "description": "With less notice, your clients can no longer cancel from the link in the email and have to call you. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
       },
       "cancellationPolicyText": {
         "label": "Cancellation policy (for information)",
@@ -3715,7 +3721,8 @@
     "status": "Status",
     "title": "Commissions",
     "total_payroll": "Total Payroll",
-    "total_sales": "Total Sales",
+    "total_sales": "Sales (commission base)",
+    "charged_not_completed": "Paid appointments not completed: {count}. Their commission counts once you mark them as completed.",
     "view_details": "View Details",
     "confirm_mark_all_paid": "Are you sure you want to mark all pending commissions as paid?",
     "confirm_mark_paid_description": "Everything pending for {name} up to today ({date}), refund adjustments included, will be marked as paid: {amount}. The payroll report's dates do not apply here.",
@@ -4305,6 +4312,7 @@
       "loading": "Loading…",
       "refresh": "Refresh",
       "revenueHint": "Collected, minus refunds",
+      "giftCardsApart": "{amount} by gift card, apart (counted when sold)",
       "subscriptionLink": "Your KiraRoom subscription →",
       "client": "Client",
       "concept": "Item",
@@ -4413,6 +4421,7 @@
     "today": "Today",
     "today_payments": "Today Payments",
     "today_sales": "Today Sales",
+    "gift_cards_apart": "{amount} by gift card, apart (counted when sold)",
     "tomorrow": "Tomorrow",
     "total": "Total",
     "total_amount": "Total Amount",
@@ -4551,7 +4560,7 @@
     "promo_line": "Promotion {code}",
     "invoice_skipped_title": "Sale charged without an invoice",
     "till": {
-      "choose_professional": "Choose who did «{name}»: you have no professional profile, so the commission would go to nobody.",
+      "choose_professional": "Choose who did «{name}»: with no professional, the commission would go to nobody.",
       "quote_failed": "The total could not be worked out.",
       "limit_invalid": "Invalid limit",
       "limit_invalid_desc": "Enter a whole percentage from 0 to 100.",
@@ -5854,6 +5863,12 @@
     "buffer": "The minutes the professional stays busy after each appointment for this service, to clean or prepare: no other appointment can be given to them in that time."
   },
   "publicPages": {
+    "unfinishedBooking": {
+      "title": "You have an unfinished booking",
+      "body": "{service}, {date} at {time}. We're holding the slot until {until}. If you don't finish paying, the booking is cancelled.",
+      "continue": "Finish my booking",
+      "hide": "Hide"
+    },
     "common": {
       "invalidLink": "Invalid link",
       "somethingFailed": "Something went wrong",

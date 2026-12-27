@@ -577,6 +577,36 @@ export function sendStatusChange(
 }
 
 /** The server's reason for a refusal (a 409 on a transition), if it gave one. */
+/** What was typed in "Buscar clienta", as the start of a new client: a phone number, or a name and surnames. */
+export function newClientFromSearch(search: string): { firstName: string; lastName: string; phone: string; email: string } {
+  const text = search.trim();
+  const empty = { firstName: "", lastName: "", phone: "", email: "" };
+  if (/^[+\d][\d\s().-]*$/.test(text)) return { ...empty, phone: text };
+  if (text.includes("@")) return { ...empty, email: text };
+  const [firstName = "", ...rest] = text.split(/\s+/);
+  return { ...empty, firstName, lastName: rest.join(" ") };
+}
+
+/** Whether a client matches what is typed: by name, accents aside, or by phone. */
+export function clientMatches(client: { name: string; phone?: string | null }, search: string): boolean {
+  const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (plain(client.name).includes(plain(search.trim()))) return true;
+  const digits = search.replace(/\D/g, "");
+  return digits.length >= 3 && (client.phone ?? "").replace(/\D/g, "").includes(digits);
+}
+
+/** What "Nueva cita" still needs, in the order the form asks for it; null: nothing. */
+export function missingForNewAppointment(form: {
+  clientId: string;
+  hasService: boolean;
+  date: string;
+  time: string;
+}): "client" | "service" | "time" | null {
+  if (!form.clientId) return "client";
+  if (!form.hasService) return "service";
+  return form.date && form.time ? null : "time";
+}
+
 export function serverMessage(error: unknown): string | undefined {
   const message = error instanceof Error ? error.message.trim() : "";
   return message || undefined;

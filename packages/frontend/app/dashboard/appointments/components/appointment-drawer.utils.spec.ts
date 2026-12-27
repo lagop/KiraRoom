@@ -47,6 +47,9 @@ import {
   getTotalPrice,
   transformAddons,
   appointmentStartsAt,
+  clientMatches,
+  missingForNewAppointment,
+  newClientFromSearch,
 } from "./appointment-drawer.utils";
 
 let pass = 0;
@@ -76,6 +79,20 @@ function checkTrue(label: string, actual: boolean): void {
     console.log(msg);
     failures.push(msg);
   }
+}
+
+// "Nueva cita": what is missing by name, and a client who is not on file yet.
+{
+  const form = { clientId: "c1", hasService: true, date: "2027-01-08", time: "12:00" };
+  check("no client: it asks for her, not for the time", missingForNewAppointment({ ...form, clientId: "", time: "" }), "client");
+  check("no service", missingForNewAppointment({ ...form, hasService: false, time: "" }), "service");
+  check("no time", missingForNewAppointment({ ...form, time: "" }), "time");
+  check("nothing missing", missingForNewAppointment(form), null);
+  check("a name typed", newClientFromSearch(" Vera  de la Cruz "), { firstName: "Vera", lastName: "de la Cruz", phone: "", email: "" });
+  check("a phone typed", newClientFromSearch("+34 600 11 22 33"), { firstName: "", lastName: "", phone: "+34 600 11 22 33", email: "" });
+  checkTrue("found without the accent", clientMatches({ name: "Lucía Pérez" }, "lucia"));
+  checkTrue("found by her phone", clientMatches({ name: "Vera", phone: "+34 600 112 233" }, "600 11"));
+  checkTrue("another is not", !clientMatches({ name: "Vera", phone: null }, "Eva"));
 }
 
 // ----- addMinutesToTime -----

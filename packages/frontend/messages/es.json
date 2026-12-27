@@ -881,7 +881,8 @@
       "undone": "Cancelación anulada: tu suscripción se renovará con normalidad.",
       "undoError": "No se ha podido anular la cancelación.",
       "scheduledToast": "Suscripción cancelada: mantienes todo hasta el {date}.",
-      "descriptionNow": "Pasarás a modo lectura desde ahora durante 30 días. Mientras tanto puedes reactivarla desde esta página."
+      "descriptionNow": "Pasarás a modo lectura desde ahora durante 30 días. Mientras tanto puedes reactivarla desde esta página.",
+      "descriptionTrial": "No tienes ningún plan contratado: si cancelas, pierdes ahora mismo lo que te queda de prueba (hasta el {date}) y pasas a modo lectura durante 30 días. Si solo quieres no seguir, no hace falta que canceles: al acabar la prueba no se te cobra nada."
     },
     "reactivate": {
       "cta": "Reactivar plan",
@@ -991,6 +992,7 @@
     "checkoutDescription": "Irás a la página de pago segura de Stripe para poner la tarjeta. {price} al mes, precio final, sin impuestos añadidos.",
     "checkoutGo": "Ir al pago",
     "switchDescription": "{price} al mes, precio final, sin impuestos añadidos. Stripe ajusta el próximo cobro según los días que quedan del período. Si bajas de plan, dejas de tener lo que el nuevo no incluye.",
+    "switchDescriptionTrial": "Hoy no se cobra nada: sigues con la prueba Pro hasta el {date}. Ese día empieza el plan nuevo y se cobran {price} al mes, precio final, sin impuestos añadidos.",
     "back": "Volver",
     "trialPlanBadge": "Tu prueba",
     "checkoutReturn": {
@@ -2084,7 +2086,8 @@
     "vs_same_days_last_month": "vs. mismos días del mes pasado",
     "today_payments": "Cobros de hoy",
     "my_today_payments": "Tus cobros de hoy",
-    "today_payments_hint": "Lo cobrado hoy (día del salón): solo los pagos cobrados, menos lo devuelto. Los pagos fallidos o pendientes no cuentan.",
+    "today_payments_hint": "Lo cobrado hoy (día del salón): solo los pagos cobrados, menos lo devuelto. Los pagos fallidos o pendientes no cuentan. Lo pagado con tarjeta regalo va aparte: ese dinero ya se contó el día que se vendió la tarjeta.",
+    "today_gift_cards": "{amount} con tarjeta regalo, aparte (se contó al venderla)",
     "payments_count_one": "1 pago hoy",
     "payments_count_other": "{count} pagos hoy",
     "to_confirm_sub": "citas pendientes desde hoy",
@@ -2210,11 +2213,11 @@
     "mark_completed": "Marcar como completada",
     "mark_no_show": "Marcar que no se presentó",
     "cancel_notice": "Se avisará a la clienta de la cancelación y, si es más adelante, el hueco se ofrecerá a la lista de espera.",
-    "cancel_reason": "Motivo (opcional)",
+    "cancel_reason": "Motivo (opcional; la clienta lo leerá en el aviso)",
     "cancel_reason_placeholder": "Por ejemplo: ha avisado de que está enferma",
     "keep_appointment": "Mantener cita",
     "no_show_confirm": "¿Marcar que no se presentó?",
-    "no_show_notice": "Se avisará a la clienta. Si llega tarde, podrás volver a confirmar la cita.",
+    "no_show_notice": "Solo lo verá tu equipo: a la clienta no se le envía nada. Si llega tarde, podrás volver a confirmar la cita.",
     "complete_confirm": "¿Marcar la cita como completada?",
     "complete_notice": "Si el salón emite facturas automáticas, se generará la factura. Una cita completada ya no puede cambiar de estado.",
     "not_yet": "Todavía no",
@@ -2237,6 +2240,9 @@
       "eveningAnyHour": "Cualquier hora de tarde",
       "notFound": "Cita no encontrada",
       "selectSuggestionOrDate": "Elige una de las horas libres (o el día y la hora)",
+      "addClient": "Añadir clienta nueva: «{name}»",
+      "chooseClient": "Elige primero la clienta",
+      "chooseService": "Elige al menos un servicio",
       "failedToCreate": "No se ha podido crear la cita",
       "outsideHoursTitle": "¿Crear la cita fuera de horario?",
       "outsideHoursDescription": "Puedes crearla igualmente, por ejemplo para una clienta sin cita o una visita que apuntas después.",
@@ -2752,10 +2758,10 @@
         "description": "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda"
       },
       "minCancelHours": {
-        "label": "Aviso para cancelar (informativo)",
+        "label": "Antelación mínima para cancelar online",
         "noPolicy": "Sin política",
         "hours": "{hours} horas",
-        "description": "Con cuánta antelación pides que te avisen. La recepcionista virtual lo explica a tus clientes; KiraRoom no cobra nada ni impide cancelar."
+        "description": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
       },
       "cancellationPolicyText": {
         "label": "Política de cancelación (informativa)",
@@ -3715,7 +3721,8 @@
     "status": "Estado",
     "title": "Comisiones",
     "total_payroll": "Total nóminas",
-    "total_sales": "Ventas totales",
+    "total_sales": "Ventas (base de la comisión)",
+    "charged_not_completed": "Citas cobradas sin completar: {count}. Su comisión contará cuando las marques como completadas.",
     "view_details": "Ver detalles",
     "confirm_mark_all_paid": "¿Seguro que quieres marcar todas las comisiones pendientes como pagadas?",
     "confirm_mark_paid_description": "Se marcará como pagado todo lo pendiente de {name} hasta hoy ({date}), con los ajustes por devolución incluidos: {amount}. Las fechas del informe de nóminas no cuentan aquí.",
@@ -4305,6 +4312,7 @@
       "loading": "Cargando…",
       "refresh": "Actualizar",
       "revenueHint": "Cobrado, descontadas las devoluciones",
+      "giftCardsApart": "{amount} con tarjeta regalo, aparte (se contó al venderla)",
       "subscriptionLink": "Tu suscripción a KiraRoom →",
       "client": "Clienta",
       "concept": "Concepto",
@@ -4413,6 +4421,7 @@
     "today": "Hoy",
     "today_payments": "Cobros de hoy",
     "today_sales": "Ventas de hoy",
+    "gift_cards_apart": "{amount} con tarjeta regalo, aparte (se contó al venderla)",
     "tomorrow": "Mañana",
     "total": "Total",
     "total_amount": "Importe total",
@@ -4551,7 +4560,7 @@
     "promo_line": "Promoción {code}",
     "invoice_skipped_title": "Venta cobrada sin factura",
     "till": {
-      "choose_professional": "Elige quién hizo «{name}»: no tienes ficha de profesional y su comisión no sería de nadie.",
+      "choose_professional": "Elige quién hizo «{name}»: sin profesional, su comisión no sería de nadie.",
       "quote_failed": "No se pudo calcular el total.",
       "limit_invalid": "Límite no válido",
       "limit_invalid_desc": "Escribe un porcentaje entero de 0 a 100.",
@@ -5854,6 +5863,12 @@
     "buffer": "Son los minutos que el profesional queda ocupado después de cada cita de este servicio, para limpiar o preparar: en ese tiempo no se le puede dar otra cita."
   },
   "publicPages": {
+    "unfinishedBooking": {
+      "title": "Tienes una reserva sin terminar",
+      "body": "{service}, {date} a las {time}. Te guardamos el hueco hasta las {until}. Si no terminas el pago, la reserva se anula sola.",
+      "continue": "Terminar mi reserva",
+      "hide": "Ocultar"
+    },
     "common": {
       "invalidLink": "Enlace no válido",
       "somethingFailed": "Algo ha fallado",

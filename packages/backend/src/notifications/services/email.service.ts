@@ -132,6 +132,13 @@ export interface AppointmentEmailData {
    * link then says "Puedes cancelar online hasta N h antes".
    */
   minCancelHours?: number;
+  /** Paid online before the visit: its price, what she paid and what is left, written as the salon writes money. */
+  total?: string;
+  paid?: string;
+  due?: string;
+  /** Cancelled after paying online: what went back to her card, and what did not. */
+  refunded?: string;
+  notRefunded?: string;
   /**
    * Not used: the appointment emails are in Spanish. No caller knows the
    * salon's language today, and the dates they pass are already Spanish.
@@ -508,17 +515,27 @@ export class EmailService {
         intro: t("email.appointment.notConfirmed.intro", { salon: this.escapeHtml(data.salonName) }),
         card: { title: t("email.appointment.notConfirmed.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
         rows: this.appointmentRows(data),
-        closing: data.bookingUrl
-          ? t("email.appointment.notConfirmed.closingWithLink", this.linkTo(data.bookingUrl))
-          : t("email.appointment.notConfirmed.closing"),
+        closing: [
+          this.refundNote(data, this.escapeHtml(data.salonName)),
+          data.bookingUrl
+            ? t("email.appointment.notConfirmed.closingWithLink", this.linkTo(data.bookingUrl))
+            : t("email.appointment.notConfirmed.closing"),
+        ]
+          .filter(Boolean)
+          .join(" "),
       }),
       text: this.appointmentText(data, {
         title: t("email.appointment.notConfirmed.title"),
         intro: t("email.appointment.notConfirmed.intro", { salon: data.salonName }),
         cardTitle: t("email.appointment.notConfirmed.cardTitle"),
-        closing: data.bookingUrl
-          ? t("email.appointment.notConfirmed.closingWithUrl", { url: data.bookingUrl })
-          : t("email.appointment.notConfirmed.closing"),
+        closing: [
+          this.refundNote(data, data.salonName),
+          data.bookingUrl
+            ? t("email.appointment.notConfirmed.closingWithUrl", { url: data.bookingUrl })
+            : t("email.appointment.notConfirmed.closing"),
+        ]
+          .filter(Boolean)
+          .join(" "),
       }),
     });
   }
@@ -725,6 +742,8 @@ export class EmailService {
   async sendSalonBookingAlert(data: {
     to: string;
     kind: "booked" | "cancelled";
+    /** Booked, and waiting for the salon to confirm it. */
+    toConfirm?: boolean;
     tenantName: string;
     clientName: string;
     serviceName: string | null;
@@ -746,11 +765,20 @@ export class EmailService {
     ]
       .filter(Boolean)
       .join(" ");
-    const subject = booked
+    const toConfirm = booked && data.toConfirm === true;
+    const said = (names: { client: string; salon: string }) =>
+      toConfirm
+        ? t("owner.bookingAlert.toConfirm", names)
+        : booked
+          ? t("owner.bookingAlert.booked", names)
+          : t("owner.bookingAlert.cancelled", names);
+    const subject = toConfirm
+      ? t("owner.bookingAlert.subjectToConfirm", { client: data.clientName, when })
+      : booked
       ? t("owner.bookingAlert.subjectBooked", { client: data.clientName, when })
       : t("owner.bookingAlert.subjectCancelled", { client: data.clientName, when });
     const who = { client: strong(this.escapeHtml(data.clientName)), salon: strong(this.escapeHtml(data.tenantName)) };
-    const lead = booked ? t("owner.bookingAlert.booked", who) : t("owner.bookingAlert.cancelled", who);
+    const lead = said(who);
     const html = `
 <!DOCTYPE html>
 <html lang="es">
@@ -769,7 +797,7 @@ export class EmailService {
             <tr><td style="background:#4f46e5;border-radius:8px;">
               <a href="${this.escapeHtml(data.appointmentUrl)}"
                  style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                ${t("owner.bookingAlert.button")}
+                ${toConfirm ? t("owner.bookingAlert.buttonToConfirm") : t("owner.bookingAlert.button")}
               </a>
             </td></tr>
           </table>
@@ -785,13 +813,13 @@ export class EmailService {
 </body>
 </html>`.trim();
     const text = [
-      booked
-        ? t("owner.bookingAlert.booked", { client: data.clientName, salon: data.tenantName })
-        : t("owner.bookingAlert.cancelled", { client: data.clientName, salon: data.tenantName }),
+      said({ client: data.clientName, salon: data.tenantName }),
       what,
       when,
       "",
-      t("owner.bookingAlert.buttonText", { url: data.appointmentUrl }),
+      toConfirm
+        ? t("owner.bookingAlert.buttonToConfirmText", { url: data.appointmentUrl })
+        : t("owner.bookingAlert.buttonText", { url: data.appointmentUrl }),
       "",
       t("owner.bookingAlert.whyText", { url: data.settingsUrl }),
     ].join("\n");
@@ -2159,7 +2187,28 @@ export class EmailService {
       // Which of the salon's locations (multi-local); its address is
       // salonAddress, under the salon's name.
       [t("email.appointment.rows.location"), data.locationName || undefined],
+      ...this.moneyRows(data),
     ];
+  }
+
+  private moneyRows(data: AppointmentEmailData): Array<[string, string | undefined]> {
+    return [
+      [t("email.appointment.rows.total"), data.total],
+      [t("email.appointment.rows.paid"), data.paid],
+      [t("email.appointment.rows.due"), data.due],
+      [t("email.appointment.rows.refunded"), data.refunded],
+      [t("email.appointment.rows.notRefunded"), data.notRefunded],
+    ];
+  }
+
+  /** After a cancellation: when the refund arrives, or whom to ask when there was none. */
+  private refundNote(data: AppointmentEmailData, salon: string): string {
+    return [
+      data.refunded ? t("email.appointment.refundedNote", { amount: data.refunded }) : null,
+      data.notRefunded ? t("email.appointment.notRefundedNote", { amount: data.notRefunded, salon }) : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 
   private generateConfirmationHtml(data: AppointmentEmailData): string {
@@ -2207,9 +2256,14 @@ export class EmailService {
       intro: t("email.appointment.cancelled.intro"),
       card: { title: t("email.appointment.cancelled.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
       rows: [...this.appointmentRows(data), [t("email.appointment.rows.reason"), reason || undefined]],
-      closing: data.bookingUrl
-        ? t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
-        : t("email.appointment.cancelled.closing"),
+      closing: [
+        this.refundNote(data, this.escapeHtml(data.salonName)),
+        data.bookingUrl
+          ? t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
+          : t("email.appointment.cancelled.closing"),
+      ]
+        .filter(Boolean)
+        .join(" "),
     });
   }
 
@@ -2247,6 +2301,9 @@ export class EmailService {
       `${t("email.appointment.rows.date")}: ${displayDate(data.date)}`,
       `${t("email.appointment.rows.time")}: ${data.time}`,
       ...(data.locationName ? [`${t("email.appointment.rows.location")}: ${data.locationName}`] : []),
+      ...this.moneyRows(data)
+        .filter(([, value]) => value)
+        .map(([label, value]) => `${label}: ${value}`),
       ...(parts.extraRows ?? []),
       "",
       parts.closing,
@@ -2296,9 +2353,14 @@ export class EmailService {
       intro: t("email.appointment.cancelled.intro"),
       cardTitle: t("email.appointment.cancelled.cardTitleText"),
       extraRows: reason ? [`${t("email.appointment.rows.reason")}: ${reason}`] : [],
-      closing: data.bookingUrl
-        ? t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
-        : t("email.appointment.cancelled.closing"),
+      closing: [
+        this.refundNote(data, data.salonName),
+        data.bookingUrl
+          ? t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
+          : t("email.appointment.cancelled.closing"),
+      ]
+        .filter(Boolean)
+        .join(" "),
     });
   }
 
