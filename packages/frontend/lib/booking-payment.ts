@@ -101,6 +101,8 @@ export interface PaymentRequiredAnswer {
     amountCents: number;
     currency: string;
     checkoutUrl: string;
+    /** The booking's own page: finish paying, or let it go (absent from older servers). */
+    manageUrl?: string | null;
     holdUntil: string;
   };
 }

@@ -24,6 +24,7 @@ function setup(stored: Record<string, unknown> = { id: "pro-1", tenantId: "t1", 
     // findUnique null: no plan limit to check. findFirst: the salon exists.
     tenant: { findUnique: async () => null, findFirst: async () => ({ id: "t1" }) },
     professional: { findFirst: async () => stored, update, create, count: async () => 0 },
+    user: { findFirst: async () => null },
     professionalService: { deleteMany: jest.fn(), createMany: jest.fn() },
     $executeRaw: jest.fn(async () => 1),
   };

@@ -30,6 +30,10 @@
   "bookingAlert": {
     "with": "con {professional}",
     "subjectBooked": "Nueva reserva online: {client}, {when}",
+    "subjectToConfirm": "Por confirmar: {client}, {when}",
+    "toConfirm": "{client} ha pedido cita online en {salon}. Está pendiente hasta que la confirmes o la rechaces.",
+    "buttonToConfirm": "Confirmar o rechazar",
+    "buttonToConfirmText": "Confirmar o rechazar: {url}",
     "subjectCancelled": "{client} ha anulado su cita del {when}",
     "booked": "{client} ha reservado online en {salon}.",
     "cancelled": "{client} ha anulado su cita en {salon} desde el enlace del email.",

@@ -1183,5 +1183,9 @@
     "file": "app/dashboard/professionals/page.tsx",
     "line": 995,
     "text": "Cancelar"
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "text": "¤ con tarjeta regalo, aparte (se contó al venderla)"
   }
 ]

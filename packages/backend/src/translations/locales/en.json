@@ -1,6 +1,10 @@
 {
   "notifications": {
     "appointment": {
+      "to_confirm": {
+        "title": "Appointment to confirm",
+        "message": "{client} asked for an appointment on {date} at {time}. It is pending: confirm it or decline it."
+      },
       "created": {
         "title": "New appointment scheduled",
         "message": "You have a new appointment scheduled for {date} at {time}",

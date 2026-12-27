@@ -27,12 +27,13 @@ import {
   salonTermsInvalid,
   salonTermsUpdate,
   sendStatusChange,
+  missingForNewAppointment,
   serverMessage,
   type AskedStatus,
   type SalonTermsForm,
 } from "../appointment-drawer.utils";
 import { planSlotSearch, type SlotSuggestion } from "../slot-suggestions";
-import { localDay } from "@/components/Calendar/day-grid";
+import { gridHours, localDay } from "@/components/Calendar/day-grid";
 import { StatusChangeDialog } from "../StatusChangeDialog";
 import { holdUntilLabel, isAwaitingOnlinePayment, onlineKindLabel, onlineRefundNotice, onlineRefundState, paidOnlineCents } from "@/lib/online-booking-state";
 import { euros } from "@/lib/booking-payment";
@@ -146,6 +147,8 @@ export function AppointmentDrawer({
     currentUser,
     allowProfessionalCrossBooking,
     timezone,
+    openingHours,
+    addClient,
     refreshAll: refreshCatalog,
   } = useAppointmentCatalog(open);
   const {
@@ -289,7 +292,22 @@ export function AppointmentDrawer({
       allowOutsideHours,
     });
     if (!payload) {
-      toast({ title: t("appointments.drawer.selectSuggestionOrDate"), variant: "destructive" });
+      // What is missing, by name: without a client it asked for the time.
+      const missing = missingForNewAppointment({
+        clientId: newAppointment.clientId,
+        hasService: selectedServices.length > 0 || !!newAppointment.serviceId,
+        date: newAppointment.date,
+        time: newAppointment.time,
+      });
+      toast({
+        title:
+          missing === "client"
+            ? t("appointments.drawer.chooseClient")
+            : missing === "service"
+              ? t("appointments.drawer.chooseService")
+              : t("appointments.drawer.selectSuggestionOrDate"),
+        variant: "destructive",
+      });
       return;
     }
     // Multi-local: the location picked; none, the professional's main one.
@@ -596,6 +614,10 @@ export function AppointmentDrawer({
                   // Clearing the search also clears the chosen client.
                   setNewAppointment({ ...newAppointment, clientId: "" });
                 }}
+                onCreated={(client) => {
+                  addClient(client);
+                  setNewAppointment((prev) => ({ ...prev, clientId: client.id }));
+                }}
               />
 
               {/* Multi-local: where. Empty: the professional's main location. */}
@@ -721,6 +743,13 @@ export function AppointmentDrawer({
                   setNewAppointment((prev) => ({ ...prev, date }))
                 }
                 hasServices={selectedServices.length > 0}
+                hoursOf={(day) =>
+                  gridHours({
+                    day,
+                    openingHours,
+                    workingHours: professionals.map((p) => p.workingHours ?? []),
+                  })
+                }
                 labels={{
                   dateTimePreferences: t("appointments.date_time_preferences"),
                   selectATimePreference: t("appointments.drawer.selectATimePreference"),

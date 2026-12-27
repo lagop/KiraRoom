@@ -7,6 +7,7 @@
 export interface TodayPaymentRow {
   amount: number | string | null | undefined;
   status: string;
+  method?: string;
   /** What has been given back of it (partial refunds), in cents. */
   refundedAmount?: number | null;
 }
@@ -16,14 +17,24 @@ export interface TodayPaymentRow {
  * Only paid payments count, less what was given back of them; failed,
  * pending and fully refunded ones are not money taken. The home used to
  * add every row: a card declined and then paid in cash counted twice.
+ *
+ * Nor is what was paid with a gift card: its money came in the day the card
+ * was sold, and adding both counted it twice (the API does the same,
+ * payments/money-received.ts). It comes apart, as `giftCardCents`.
  */
-export function todayPaymentsFigures(payments: readonly TodayPaymentRow[]): { totalCents: number; count: number } {
+export function todayPaymentsFigures(payments: readonly TodayPaymentRow[]): {
+  totalCents: number;
+  giftCardCents: number;
+  count: number;
+} {
   const paid = payments.filter((p) => p.status === "paid");
-  const totalCents = paid.reduce(
-    (sum, p) => sum + Math.max(0, Number(p.amount ?? 0) - Number(p.refundedAmount ?? 0)),
-    0,
-  );
-  return { totalCents, count: paid.length };
+  const kept = (rows: readonly TodayPaymentRow[]) =>
+    rows.reduce((sum, p) => sum + Math.max(0, Number(p.amount ?? 0) - Number(p.refundedAmount ?? 0)), 0);
+  return {
+    totalCents: kept(paid.filter((p) => p.method !== "gift_card")),
+    giftCardCents: kept(paid.filter((p) => p.method === "gift_card")),
+    count: paid.length,
+  };
 }
 
 function minutes(time: string | null | undefined): number | null {

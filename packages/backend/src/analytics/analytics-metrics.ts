@@ -15,7 +15,7 @@
  */
 
 import { salonInstant } from "../appointments/salon-time";
-import { workingWindowsFor } from "../appointments/working-hours";
+import { salonWindowsFor, workingWindowsFor } from "../appointments/working-hours";
 import { TimeOffBlock, availableWindows, dayBlocks } from "../time-off/time-off-rules";
 import { appointmentBusyBlocks, freesProfessional, isLiveRow, rowService, toCents } from "../appointments/visit-totals";
 import { loyaltyMoneyCents } from "../invoices/appointment-invoice-pricing";
@@ -935,9 +935,11 @@ export function busyMinutes(a: OccupancyAppointment, timeZone: string): Map<stri
  * the period; booked time is the duration of their appointments in it,
  * cancelled ones excluded (a no-show still held the slot), each professional
  * of a multi-service visit for their own part of it (busyMinutes). Professionals with
- * no hours recorded are left out on both sides rather than assumed to work
- * some default shift -- if none has hours, the rate is null and the panel says
- * the schedules are missing.
+ * no hours recorded are booked in the salon's own opening hours
+ * (bookableWindows), so those are their working time (`openingHours`): left
+ * out, a full day of theirs read 0 %. With neither they are left out on both
+ * sides rather than assumed to work some default shift -- if nobody has
+ * hours, the rate is null and the panel says the schedules are missing.
  *
  * Approved time off is taken out of working time: the salon's closures and
  * each professional's own absences, whole days and stretches of hours alike,
@@ -951,6 +953,7 @@ export function occupancy(
   period: SalonPeriod,
   timeOff: ReadonlyArray<TimeOffBlock> = [],
   timeZone = "Europe/Madrid",
+  openingHours?: unknown,
 ): Occupancy {
   const days = daysIn(period);
   const counted = new Set<string>();
@@ -959,8 +962,8 @@ export function occupancy(
     let minutes = 0;
     let hasSchedule = false;
     for (const day of days) {
-      const shifts = workingWindowsFor(p.workingHours, toUtcDate(day));
-      if (shifts === undefined) break; // nothing recorded for this professional
+      const shifts = workingWindowsFor(p.workingHours, toUtcDate(day)) ?? salonWindowsFor(openingHours, toUtcDate(day));
+      if (shifts === undefined) break; // nothing recorded for this professional, nor for the salon
       hasSchedule = true;
       // Every shift of the day, not the first: a 10:00–14:00 + 17:00–20:00
       // day is 7 hours of capacity, and the lunch gap is not part of it.

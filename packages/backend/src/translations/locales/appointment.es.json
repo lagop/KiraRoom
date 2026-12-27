@@ -112,6 +112,7 @@
     "linkInvalid": "Enlace no válido",
     "payTimeOver": "El tiempo para pagar ha terminado. Vuelve a reservar."
   },
+  "bookedFor": "Reserva a nombre de {name}",
   "alert": {
     "refundFailedTitle": "No se pudo devolver un pago online",
     "refundFailedMessage": "Has cancelado una cita pagada online y Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos (o desde tu panel de Stripe) para que no se quede sin su dinero.",

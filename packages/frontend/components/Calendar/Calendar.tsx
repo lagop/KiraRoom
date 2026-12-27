@@ -18,7 +18,7 @@ import { Professional, Appointment } from "./types";
 import { AppointmentBlock } from "./AppointmentBlock";
 import { fetchCalendarData, fetchSalonSettings, transformToCalendarFormat, type SalonSettings } from "./calendar.service";
 import { FALLBACK_SALON_TIMEZONE, salonClock, salonTime } from "./salon-time";
-import { dateOfDay, gridHours, holdsSlot, initialScrollMinutes, localDay, minutesToTop, salonClosedWeekday, salonClosureOn, visibleProfessionals } from "./day-grid";
+import { dateOfDay, gridHours, holdsSlot, initialScrollMinutes, localDay, minutesToTop, ownColumns, salonClosedWeekday, salonClosureOn, visibleProfessionals } from "./day-grid";
 import type { TimeOff } from "@/lib/time-off";
 import { SalonTimeZoneProvider } from "./SalonTimeZone";
 import { useToast } from "@/components/ui/use-toast";
@@ -196,7 +196,7 @@ export const Calendar: React.FC<{
   const columns = useMemo(
     () =>
       columnsAtLocation(
-        visibleProfessionals(professionals, shownAppointments),
+        ownColumns(visibleProfessionals(professionals, shownAppointments), getCurrentUser(), shownAppointments),
         bookingLocations,
         locationId,
         shownAppointments,

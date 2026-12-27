@@ -204,6 +204,12 @@ export class AnalyticsService {
     return tenant?.timezone || DEFAULT_TIMEZONE;
   }
 
+  /** The salon's own hours: the working time of whoever has none recorded (occupancy). */
+  private async openingHoursOf(tenantId: string): Promise<unknown> {
+    const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { openingHours: true } });
+    return tenant?.openingHours;
+  }
+
   async todayFor(tenantId: string): Promise<{ today: string; timezone: string }> {
     const timezone = await this.timezoneOf(tenantId);
     return { today: salonToday(timezone), timezone };
@@ -281,12 +287,13 @@ export class AnalyticsService {
   async getTodayOccupancy(tenantId: string, scope?: LocationScope): Promise<Occupancy> {
     const { today, timezone } = await this.todayFor(tenantId);
     const period = { start: today, end: today };
-    const [rows, professionals, timeOff] = await Promise.all([
+    const [rows, professionals, timeOff, openingHours] = await Promise.all([
       this.loadAppointments(tenantId, period, scope),
       this.activeProfessionals(tenantId, scope),
       timeOffBetween(this.prisma as any, tenantId, today, today),
+      this.openingHoursOf(tenantId),
     ]);
-    return occupancy(professionals, rows, period, timeOff, timezone);
+    return occupancy(professionals, rows, period, timeOff, timezone, openingHours);
   }
 
   /**
@@ -412,7 +419,7 @@ export class AnalyticsService {
       },
       rates: closedRates(current, today),
       tillSales,
-      occupancy: occupancy(professionals, current, period, timeOff, timezone),
+      occupancy: occupancy(professionals, current, period, timeOff, timezone, await this.openingHoursOf(tenantId)),
       revenueData: monthlyRevenue(current, period),
       servicePopularity: servicePopularity(current, 10),
       appointmentStatus: this.statusBreakdown(current),

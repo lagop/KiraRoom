@@ -41,6 +41,8 @@ export interface DateTimePickerSectionProps {
   newAppointmentDate: string;
   setNewAppointmentDate: (date: string) => void;
   hasServices: boolean;
+  /** The hours of the day picked, first and last ones offered (gridHours). */
+  hoursOf: (day: string) => { startHour: number; endHour: number };
   labels: {
     dateTimePreferences: string;
     selectATimePreference: string;
@@ -67,9 +69,11 @@ export function DateTimePickerSection({
   newAppointmentDate,
   setNewAppointmentDate,
   hasServices,
+  hoursOf,
   labels,
 }: DateTimePickerSectionProps) {
   const locale = dateFnsLocaleOf(useSalonDateLocale());
+  const hours = hoursOf(dateTimePreference.specificDate);
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
@@ -310,6 +314,8 @@ export function DateTimePickerSection({
                     locale={locale}
                     numberOfMonths={1}
                     showOutsideDays={false}
+                    // Seven days fit a phone: at 40 px each, Sunday was cut off.
+                    style={{ "--rdp-cell-size": "min(40px, 9vw)", margin: 0 } as React.CSSProperties}
                     className="w-full"
                   />
                 </div>
@@ -365,10 +371,10 @@ export function DateTimePickerSection({
                       </div>
                     </div>
 
-                    {/* Hour cards 9-19 */}
+                    {/* One card per hour the salon, or a professional, works that day. */}
                     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-4 gap-2">
-                      {Array.from({ length: 11 }, (_, i) => {
-                        const hour = 9 + i;
+                      {Array.from({ length: hours.endHour - hours.startHour }, (_, i) => {
+                        const hour = hours.startHour + i;
                         const timeString = `${hour.toString().padStart(2, "0")}:00`;
                         return (
                           <div

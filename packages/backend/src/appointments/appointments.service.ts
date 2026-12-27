@@ -112,6 +112,9 @@ import { appointmentTotalCents, assertVisitChargeable } from "../payments/appoin
 import { moneyOfCatalogueCents, salonTaxBasis, type SalonTaxBasis } from "../payments/appointment-charge";
 import { appointmentDeleteBlocker, deleteAppointmentRow } from "./appointment-delete";
 import type Stripe from "stripe";
+import { KeyedTurns } from "../common/keyed-turns";
+import { formatMoneyCents, moneyFormatOf } from "@kira/shared";
+import { namesSomeoneElse } from "./booked-for";
 import { HOLD_MINUTES, OnlineBookingPaymentService } from "./online-booking-payment.service";
 import { onlinePaymentSummary } from "./online-payment-summary";
 import { isForeignKeyViolation } from "../common/prisma/history-deletes";
@@ -121,7 +124,7 @@ import { publicBookingSmsHeld, reservePublicBookingSms } from "./public-booking-
 import { assertPublicBookingAllowed } from "./public-booking-caps";
 import { RedisService } from "../common/cache/redis.service";
 import { isTestBooking } from "../onboarding/test-booking";
-import { appointmentCancelUrl, bookedOnline, parseAppointmentCancelToken } from "./public-cancel-link";
+import { appointmentCancelUrl, bookedOnline, liveCancelUrl, parseAppointmentCancelToken } from "./public-cancel-link";
 import {
   assertTransition,
   concurrentChange,
@@ -382,6 +385,8 @@ export interface CancellationPreview {
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
+  /** New bookings of one salon and day, one at a time in this process (inBookingTransaction). */
+  private readonly bookingTurns = new KeyedTurns();
 
   constructor(
     private prisma: PrismaService,
@@ -653,28 +658,29 @@ export class AppointmentsService {
     // that is already on file, so only a client created here may be opted in
     // by what the form ticks (audit 2026-11-06).
     let clientCreatedHere = false;
-    const appointment = await this.prisma.$transaction(
+    const appointment = await this.inBookingTransaction(
+      tenantId,
+      scheduledDay,
       async (tx) => {
         clientCreatedHere = false;
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`booking:${tenantId}:${scheduledDay}`}))`;
 
         let assigned: string;
         if (professionalId) {
-          if (!(await this.isSlotFree(tenantId, date, professionalId, dto.serviceId, dto.scheduledTime))) {
+          if (!(await this.isSlotFree(tenantId, date, professionalId, dto.serviceId, dto.scheduledTime, tx))) {
             throw new ConflictException(t("appointment.error.slotTaken"));
           }
           assigned = professionalId;
         } else {
           assigned = await this.findFreeProfessional(
-            tenantId, date, dto.serviceId, dto.scheduledTime, widgetProfessionals, locationId,
+            tenantId, date, dto.serviceId, dto.scheduledTime, widgetProfessionals, locationId, tx,
           );
         }
 
-        // Inserted through the normal client: it commits at once, before this
-        // transaction ends and releases the lock, so the next request's check
-        // sees it. `online`: an existing client's contact details are left
-        // as they are (findOrCreateClient).
+        // In this transaction: the lock goes when it commits, so the next
+        // request's check sees the booking. `online`: an existing client's
+        // contact details are left as they are (findOrCreateClient).
         return this.insertAppointment({ ...dto, professionalId: assigned }, tenantId, {
+          db: tx,
           online: true,
           onClientCreated: () => {
             clientCreatedHere = true;
@@ -684,7 +690,6 @@ export class AppointmentsService {
           }),
         });
       },
-      { timeout: 15_000 },
     );
 
     // What she ticked, once the booking found or created her; before the
@@ -726,6 +731,8 @@ export class AppointmentsService {
             amountCents: plan.cents,
             currency: plan.currency,
             checkoutUrl: checkout.checkoutUrl,
+            // Her booking's page, to finish paying or let it go if she leaves Stripe with "back".
+            manageUrl: appointmentCancelUrl(appointment.id),
             holdUntil: checkout.holdUntil.toISOString(),
           },
         });
@@ -816,9 +823,14 @@ export class AppointmentsService {
    * when none is linked, as in salons that never filled that in, every
    * active professional.
    */
-  async offersService(tenantId: string, professionalId: string, serviceId: string): Promise<boolean> {
+  async offersService(
+    tenantId: string,
+    professionalId: string,
+    serviceId: string,
+    db: any = this.prisma,
+  ): Promise<boolean> {
     const active: Array<{ id: string; services?: Array<{ serviceId: string }> }> =
-      await this.prisma.professional.findMany({
+      await db.professional.findMany({
         where: { tenantId, isActive: true },
         select: { id: true, services: { select: { serviceId: true } } },
       });
@@ -901,14 +913,41 @@ export class AppointmentsService {
     }
   }
 
+  /**
+   * A new booking's check and insert, one at a time per salon and day.
+   *
+   * The day's lock lives in the database (it holds across processes), but a
+   * request waiting for it there keeps a connection busy. `bookingTurns`
+   * makes this process's own requests wait in memory first, so a rush of
+   * bookings at one salon takes one connection of the pool and the other
+   * salons go on.
+   *
+   * `work` must do ALL its reads and writes through `tx`. Asking for a
+   * second connection while holding this one froze the whole API as soon as
+   * there were as many bookings at once as connections in the pool: each
+   * waited for one that only the others could give back.
+   */
+  private inBookingTransaction<T>(tenantId: string, day: string, work: (tx: any) => Promise<T>): Promise<T> {
+    return this.bookingTurns.run(`${tenantId}:${day.slice(0, 10)}`, () =>
+      this.prisma.$transaction(
+        async (tx: any) => {
+          await this.lockBookingDays(tx, tenantId, [day]);
+          return work(tx);
+        },
+        { timeout: 15_000, maxWait: 10_000 },
+      ),
+    );
+  }
+
   private async isSlotFree(
     tenantId: string,
     date: Date,
     professionalId: string,
     serviceId: string,
     time: string,
+    db?: any,
   ): Promise<boolean> {
-    const slots = await this.getAvailableSlots(tenantId, date, professionalId, serviceId);
+    const slots = await this.getAvailableSlots(tenantId, date, professionalId, serviceId, undefined, undefined, { db });
     return !!slots.find((s: { time: string; isAvailable: boolean }) => s.time === time)?.isAvailable;
   }
 
@@ -926,9 +965,11 @@ export class AppointmentsService {
     allowed: string[],
     /** Only those who work at this location (multi-local). */
     locationId?: string,
+    /** The booking's transaction, when it holds the day's lock (inBookingTransaction). */
+    db: any = this.prisma,
   ): Promise<string> {
-    const here = locationId ? await professionalsAt(this.prisma as any, tenantId, locationId) : null;
-    const active = await this.prisma.professional.findMany({
+    const here = locationId ? await professionalsAt(db, tenantId, locationId) : null;
+    const active: Array<{ id: string; services: Array<{ serviceId: string }> }> = await db.professional.findMany({
       where: { tenantId, isActive: true },
       select: { id: true, services: { select: { serviceId: true } } },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
@@ -943,7 +984,7 @@ export class AppointmentsService {
       (p) => (allowed.length === 0 || allowed.includes(p.id)) && (!here || here.has(p.id)),
     );
     for (const candidate of candidates) {
-      if (await this.isSlotFree(tenantId, date, candidate.id, serviceId, time)) return candidate.id;
+      if (await this.isSlotFree(tenantId, date, candidate.id, serviceId, time, db)) return candidate.id;
     }
     throw new ConflictException(t("appointment.error.slotTaken"));
   }
@@ -1198,7 +1239,19 @@ export class AppointmentsService {
       visit.online &&
       !!tenant?.autoConfirmOnlineBookings &&
       !service.requiresApproval &&
-      (await this.consentAllowsConfirming(tenantId, clientId, dto.serviceId));
+      (await this.consentAllowsConfirming(tenantId, clientId, dto.serviceId, db));
+    // A mother books for each of her children with her own phone and email:
+    // both go to her file, and the name typed for this one was lost. It goes
+    // on the appointment, where the team sees it.
+    const typedName = [dto.clientInfo?.firstName, dto.clientInfo?.lastName].filter(Boolean).join(" ").trim();
+    const forSomeoneElse =
+      visit.online && !createAppointmentDto.clientId && namesSomeoneElse(dto.clientInfo?.firstName, client.firstName);
+    const notes = [
+      forSomeoneElse ? t("appointment.bookedFor", { name: typedName.slice(0, 100) }) : null,
+      dto.notes || null,
+    ]
+      .filter(Boolean)
+      .join("\n");
     const appointment = await db.appointment.create({
       data: {
         tenantId: tenantId,
@@ -1234,7 +1287,7 @@ export class AppointmentsService {
         // reach this appointment (appointment-snapshot.ts).
         ...snapshotOf(service),
         paymentStatus: PaymentStatus.pending,
-        notes: dto.notes || null,
+        notes: notes || null,
         source: (dto.source as AppointmentSource) || AppointmentSource.online,
         widgetInstanceId: dto.widgetInstanceId || null,
         locationId,
@@ -1483,9 +1536,10 @@ export class AppointmentsService {
 
     const { services: _rows, allowOutsideHours, commissionRate, depositRequired, depositAmount, ...booking } =
       dto;
-    const appointment = await this.prisma.$transaction(
+    const appointment = await this.inBookingTransaction(
+      tenantId,
+      day,
       async (tx: any) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`booking:${tenantId}:${day}`}))`;
         for (const [i, s] of visit.entries()) {
           const at = salonDayAndTime(s.start, timeZone);
           await assertCanBook(
@@ -1536,7 +1590,6 @@ export class AppointmentsService {
           // back, nothing is kept and nobody is told.
         ).then((created: any) => (opts.dryRun ? Promise.reject(new StaffBookingDryRun(created)) : created));
       },
-      { timeout: 15_000 },
     );
 
     // Who booked it, in the appointment's history (cancellations and edits
@@ -2380,9 +2433,20 @@ export class AppointmentsService {
       }
 
       if (statusTo) {
-        await this.afterStatusChange(user, updatedAppointment, oldStatus, statusTo, {
-          reason: dto.cancellationReason,
-        });
+        // Cancelled from here is cancelled like anywhere else: what she paid
+        // online goes back too (it stayed with the salon, and nobody had chosen that).
+        const refund =
+          statusTo === AppointmentStatus.cancelled
+            ? await this.refundCancelled(updatedAppointment, dto.cancellationReason, user)
+            : null;
+        await this.afterStatusChange(
+          user,
+          updatedAppointment,
+          oldStatus,
+          statusTo,
+          { reason: dto.cancellationReason },
+          refund?.refundedCents ?? 0,
+        );
       } else {
         // Its total or its rate may have changed: an unpaid commission follows.
         await this.commissionAfterChange(user.tenantId, id);
@@ -2775,23 +2839,33 @@ export class AppointmentsService {
       throw err;
     }
 
-    await this.afterStatusChange(user, updated, from, to, opts);
-    // A cancelled booking that was paid online gives the money back (unless the salon keeps it).
+    // Before the notices: the client's says what was given back.
     const onlineRefund =
-      to === AppointmentStatus.cancelled && !opts.keepOnlinePayment && this.onlinePayments
-        ? await this.onlinePayments
-            .refundForCancellation(
-              { id: updated.id, tenantId: updated.tenantId },
-              opts.reason?.trim() ? `Cita cancelada: ${opts.reason.trim()}` : "Cita cancelada",
-              typeof user?.id === "string" ? user.id : null,
-            )
-            .catch((err) => {
-              this.logger.error(`Refund of cancelled booking ${id} failed: ${(err as Error).message}`);
-              return null;
-            })
+      to === AppointmentStatus.cancelled && !opts.keepOnlinePayment
+        ? await this.refundCancelled(updated, opts.reason, user)
         : null;
+    await this.afterStatusChange(user, updated, from, to, opts, onlineRefund?.refundedCents ?? 0);
     const enriched = this.enrichAppointment(updated, await this.chargeBasisOf(updated.tenantId));
     return onlineRefund ? Object.assign(enriched, { onlineRefund }) : enriched;
+  }
+
+  /**
+   * A cancelled booking that was paid online gives the money back (unless
+   * the salon keeps it). A refund that fails never fails the cancellation:
+   * the managers are told (refundForCancellation).
+   */
+  private async refundCancelled(appointment: { id: string; tenantId: string }, reason: string | null | undefined, user: any) {
+    if (!this.onlinePayments) return null;
+    return this.onlinePayments
+      .refundForCancellation(
+        { id: appointment.id, tenantId: appointment.tenantId },
+        reason?.trim() ? `Cita cancelada: ${reason.trim()}` : "Cita cancelada",
+        typeof user?.id === "string" ? user.id : null,
+      )
+      .catch((err) => {
+        this.logger.error(`Refund of cancelled booking ${appointment.id} failed: ${(err as Error).message}`);
+        return null;
+      });
   }
 
   /**
@@ -2854,9 +2928,10 @@ export class AppointmentsService {
     tenantId: string,
     clientId: string,
     serviceId: string,
+    db?: any,
   ): Promise<boolean> {
     if (!this.consentService) return true;
-    return this.consentService.hasValidConsent(tenantId, clientId, serviceId);
+    return this.consentService.hasValidConsent(tenantId, clientId, serviceId, db);
   }
 
   /**
@@ -2898,6 +2973,8 @@ export class AppointmentsService {
     from: AppointmentStatus,
     to: AppointmentStatus,
     opts: StatusChangeOptions,
+    /** What a cancellation gave back of what she paid online. */
+    refundedCents = 0,
   ): Promise<void> {
     const id = updated.id as string;
     switch (to) {
@@ -2906,10 +2983,10 @@ export class AppointmentsService {
           reason: opts.reason,
         });
         await (opts.blockedSlot
-          ? this.sendAppointmentCancelledNotifications(updated, opts.reason, { rebook: true })
+          ? this.sendAppointmentCancelledNotifications(updated, opts.reason, { rebook: true, refundedCents })
           : opts.notConfirmed
-            ? this.sendAppointmentCancelledNotifications(updated, opts.reason, { notConfirmed: true })
-            : this.sendAppointmentCancelledNotifications(updated, opts.reason));
+            ? this.sendAppointmentCancelledNotifications(updated, opts.reason, { notConfirmed: true, refundedCents })
+            : this.sendAppointmentCancelledNotifications(updated, opts.reason, { refundedCents }));
         // The team's phones: the client's own cancel link, the copilot, the
         // panel, a booking the salon never confirmed (not whoever cancelled it).
         this.pushTeam("cancelled", updated, user?.id);
@@ -3675,10 +3752,13 @@ export class AppointmentsService {
        * not on the widget made a time look free, and the booking refused it.
        */
       widgetInstanceId?: string;
+      /** The booking's transaction, when it holds the day's lock (inBookingTransaction). */
+      db?: any;
     } = {},
   ) {
+    const db = opts.db ?? this.prisma;
     // Get the tenant's working hours and timezone
-    const tenant = await this.prisma.tenant.findUnique({
+    const tenant = await db.tenant.findUnique({
       where: { id: tenantId },
     });
 
@@ -3700,7 +3780,7 @@ export class AppointmentsService {
     // the schedule is actually stored.
     const professionalRows =
       professionalsToCheck.length > 0
-        ? await this.prisma.professional.findMany({
+        ? await db.professional.findMany({
             where: {
               id: { in: professionalsToCheck },
               tenantId,
@@ -3712,13 +3792,13 @@ export class AppointmentsService {
       throw new NotFoundException("One or more professionals not found");
     }
 
-    const here = opts.locationId ? await professionalsAt(this.prisma as any, tenantId, opts.locationId) : null;
+    const here = opts.locationId ? await professionalsAt(db, tenantId, opts.locationId) : null;
     if (here && professionalsToCheck.some((id) => !here.has(id))) return [];
     // The widget's professionals (none listed: the whole team), only for
     // "any professional". Never another salon's widget.
     let widgetOnly: Set<string> | null = null;
     if (opts.widgetInstanceId && professionalsToCheck.length === 0) {
-      const widget = await this.prisma.widgetInstance.findFirst({
+      const widget = await db.widgetInstance.findFirst({
         where: { id: opts.widgetInstanceId, tenantId },
         select: { professionals: true },
       });
@@ -3740,7 +3820,7 @@ export class AppointmentsService {
     // professional is linked to falls back to everyone active.
     const activeRows =
       professionalsToCheck.length === 0
-        ? await this.prisma.professional.findMany({
+        ? await db.professional.findMany({
             where: { tenantId, isActive: true },
             include: { services: { select: { serviceId: true } } },
           })
@@ -3775,7 +3855,7 @@ export class AppointmentsService {
       maxAdvanceBooking: number | null;
     } | null = null;
     if (serviceId) {
-      const service = await this.prisma.service.findFirst({
+      const service = await db.service.findFirst({
         where: { id: serviceId, tenantId },
       });
 
@@ -3795,7 +3875,7 @@ export class AppointmentsService {
     // professional's shifts lose their own blocks and the salon's partial
     // closures, and a professional away all day has no shifts left.
     // At a location: its own closures and the general ones (multi-local).
-    const timeOff = await timeOffBetween(this.prisma as any, tenantId, dateString, dateString, {
+    const timeOff = await timeOffBetween(db, tenantId, dateString, dateString, {
       locationId: opts.locationId,
     });
     if (salonClosedOn(timeOff, dateString)) return [];
@@ -3851,7 +3931,7 @@ export class AppointmentsService {
     // With their service rows: a multi-service visit keeps each of its
     // professionals busy during their own services, not its main one for
     // its first service (visit-totals.ts).
-    const existingAppointments = await (this.prisma.appointment.findMany as any)({
+    const existingAppointments = await db.appointment.findMany({
       where: {
         tenantId,
         scheduledDate: {
@@ -3982,7 +4062,7 @@ export class AppointmentsService {
     if (professionalRows.some((p: any) => p.isActive === false)) return [];
     // Nor a named professional who does not perform the service: the
     // booking would be refused (assertBookableOnline).
-    if (professionalId && serviceId && !(await this.offersService(tenantId, professionalId, serviceId))) {
+    if (professionalId && serviceId && !(await this.offersService(tenantId, professionalId, serviceId, db))) {
       return [];
     }
     const window = {
@@ -4169,7 +4249,7 @@ export class AppointmentsService {
       // does (sendAppointmentConfirmedNotifications), and only then.
       const pending = appointment.status === AppointmentStatus.pending;
       // Booked online by the client: her notices carry "Cancelar mi cita".
-      const cancelUrl = (bookedOnline(appointment) && appointmentCancelUrl(appointment.id)) || undefined;
+      const cancelUrl = liveCancelUrl(appointment);
       const extra = { ...(pending ? { pending: true } : {}), ...(cancelUrl ? { cancelUrl } : {}) };
 
       // Check client notification preferences before sending
@@ -4211,6 +4291,7 @@ export class AppointmentsService {
             time: appointment.scheduledTime,
             salonName,
             ...extra,
+            ...this.paidMoneyForEmail(appointment),
             // Which location and its address, when the salon has several.
             ...(await this.emailPlace(appointment)),
             // No policy text: "Puedes cancelar online hasta N h antes".
@@ -4353,6 +4434,9 @@ export class AppointmentsService {
         );
       }
 
+      // An online booking the salon has to confirm says so.
+      const notice = pending && bookedOnline(appointment) ? "to_confirm" : "created";
+
       // 2. Notify the professional (in-app)
       if (appointment.professional && appointment.professional.userId) {
         await this.notificationsService.create({
@@ -4361,11 +4445,11 @@ export class AppointmentsService {
           type: NotificationType.NEW_APPOINTMENT_ASSIGNED,
           title: this.translationsService.translate(
             tenantLanguage as any,
-            "notifications.appointment.created.title",
+            `notifications.appointment.${notice}.title`,
           ),
           message: this.translationsService.translate(
             tenantLanguage as any,
-            "notifications.appointment.created.message",
+            `notifications.appointment.${notice}.message`,
             {
               client: clientName,
               date: dateStr,
@@ -4401,11 +4485,11 @@ export class AppointmentsService {
           type: NotificationType.APPOINTMENT_CREATED,
           title: this.translationsService.translate(
             tenantLanguage as any,
-            "notifications.appointment.created.title",
+            `notifications.appointment.${notice}.title`,
           ),
           message: this.translationsService.translate(
             tenantLanguage as any,
-            "notifications.appointment.created.message",
+            `notifications.appointment.${notice}.message`,
             {
               client: clientName,
               professional: professionalName,
@@ -4543,6 +4627,42 @@ export class AppointmentsService {
     }
   }
 
+  /** For the confirmation email of a booking already paid in part or whole: the price, what she paid and what is left. */
+  private paidMoneyForEmail(appointment: any): { total?: string; paid?: string; due?: string } {
+    const paidCents = Math.round(Number(appointment.amountPaid ?? 0));
+    if (!(paidCents > 0)) return {};
+    const totalCents = moneyOfCatalogueCents(
+      appointmentTotalCents(appointment),
+      salonTaxBasis(appointment.tenant?.fiscalSettings),
+    );
+    const format = moneyFormatOf(appointment.tenant);
+    return {
+      total: formatMoneyCents(totalCents, format),
+      paid: formatMoneyCents(paidCents, format),
+      due: formatMoneyCents(Math.max(0, totalCents - paidCents), format),
+    };
+  }
+
+  /**
+   * For the cancellation email of a booking paid online: what went back to
+   * her card, or that the salon still has it (it chose to keep it, or the
+   * refund failed and the team was told).
+   */
+  private async cancelledMoneyForEmail(
+    appointment: any,
+    refundedCents: number,
+  ): Promise<{ refunded?: string; notRefunded?: string }> {
+    const format = moneyFormatOf(appointment.tenant);
+    const left =
+      (await this.onlinePayments
+        ?.refundableOnCancellation({ id: appointment.id, tenantId: appointment.tenantId })
+        .catch(() => 0)) ?? 0;
+    return {
+      ...(refundedCents > 0 ? { refunded: formatMoneyCents(refundedCents, format) } : {}),
+      ...(left > 0 ? { notRefunded: formatMoneyCents(left, format) } : {}),
+    };
+  }
+
   /**
    * Send notifications when an appointment is cancelled
    * Notifies: Client, Professional, Admin
@@ -4550,7 +4670,7 @@ export class AppointmentsService {
   private async sendAppointmentCancelledNotifications(
     appointment: any,
     reason?: string,
-    extra: { rebook?: boolean; notConfirmed?: boolean } = {},
+    extra: { rebook?: boolean; notConfirmed?: boolean; refundedCents?: number } = {},
   ) {
     // The service as booked, not as the catalog has it today.
     appointment = withBookedService(appointment);
@@ -4632,6 +4752,7 @@ export class AppointmentsService {
             time: appointment.scheduledTime,
             salonName,
             ...(await this.emailPlace(appointment)),
+            ...(await this.cancelledMoneyForEmail(appointment, extra.refundedCents ?? 0)),
             ...(bookingUrl ? { bookingUrl } : {}),
           };
           await (extra.notConfirmed
@@ -5169,7 +5290,7 @@ export class AppointmentsService {
       const serviceName = appointment.service?.name || "Servicio";
       const salonName = appointment.tenant?.name || "KiraRoom";
       // Booked online by the client: "Cancelar mi cita" again.
-      const cancelUrl = (bookedOnline(appointment) && appointmentCancelUrl(appointment.id)) || undefined;
+      const cancelUrl = liveCancelUrl(appointment);
 
       // Check client notification preferences before sending
       const canSendEmail =
@@ -5206,6 +5327,7 @@ export class AppointmentsService {
             time: appointment.scheduledTime,
             salonName,
             ...(cancelUrl ? { cancelUrl } : {}),
+            ...this.paidMoneyForEmail(appointment),
             // Which location and its address, when the salon has several.
             ...(await this.emailPlace(appointment)),
             // No policy text: "Puedes cancelar online hasta N h antes".

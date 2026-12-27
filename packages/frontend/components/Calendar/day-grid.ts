@@ -403,6 +403,25 @@ export function visibleProfessionals<P extends { id: string; isActive?: boolean 
 }
 
 /**
+ * A professional's calendar has their own column: the server sends them only
+ * their own agenda, so their colleagues' columns were drawn empty, as if
+ * they were free all day. A colleague's column stays when there is an
+ * appointment to show in it (a visit they share). Without a professional of
+ * their own, every column, as before.
+ */
+export function ownColumns<P extends { id: string; userId?: string | null }>(
+  columns: P[],
+  user: { id?: string; role?: string } | null | undefined,
+  appointments: { professionalId: string }[],
+): P[] {
+  if (user?.role !== "staff" || !user.id) return columns;
+  const own = columns.find((p) => p.userId === user.id);
+  if (!own) return columns;
+  const booked = new Set(appointments.map((a) => a.professionalId));
+  return columns.filter((p) => p.id === own.id || booked.has(p.id));
+}
+
+/**
  * Where the grid opens, in minutes since midnight: an hour before now on
  * today, half an hour before the first appointment on another day, the top
  * otherwise.

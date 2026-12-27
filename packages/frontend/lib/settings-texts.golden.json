@@ -567,7 +567,7 @@
  {
   "file": "app/dashboard/settings/page.tsx",
   "line": 132,
-  "text": "Aviso para cancelar (informativo)"
+  "text": "Antelación mínima para cancelar online"
  },
  {
   "file": "app/dashboard/settings/page.tsx",
@@ -602,7 +602,7 @@
  {
   "file": "app/dashboard/settings/page.tsx",
   "line": 143,
-  "text": "Con cuánta antelación pides que te avisen. La recepcionista virtual lo explica a tus clientes; KiraRoom no cobra nada ni impide cancelar."
+  "text": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
  },
  {
   "file": "app/dashboard/settings/page.tsx",

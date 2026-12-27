@@ -91,6 +91,8 @@ describe('a booking that has to be paid online', () => {
       amountCents: 1500,
       currency: 'eur',
       checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_1',
+      // No signing key in this test: no link (it is her booking's page otherwise).
+      manageUrl: null,
       holdUntil: '2026-11-10T10:36:00.000Z',
     });
     expect(out.confirmationEmailSent).toBe(false);

@@ -875,9 +875,9 @@ export function cancellationPolicyLines(
         ? `- Política de cancelación (la escribe el salón, es informativa): "${text}"`
         : "- Política de cancelación: sin política escrita. Si preguntan por condiciones, di que lo consulten con el salón.",
       hours > 0
-        ? `- Aviso que pide el salón para cancelar: ${hours} ${hours === 1 ? "hora" : "horas"} antes de la cita.`
+        ? `- Aviso que pide el salón para cancelar: ${hours} ${hours === 1 ? "hora" : "horas"} antes de la cita. Con menos tiempo no se puede anular desde el enlace del email: hay que llamar al salón.`
         : "- Aviso mínimo para cancelar: sin política (no hay plazo mínimo).",
-      "- KiraRoom no cobra nada por cancelar ni impide cancelar: no digas nunca que se cobrará un cargo o una penalización si no lo dice el texto del salón.",
+      "- KiraRoom no cobra nada por cancelar: no digas nunca que se cobrará un cargo o una penalización si no lo dice el texto del salón.",
     ].join("\n");
   }
   return [
@@ -885,9 +885,9 @@ export function cancellationPolicyLines(
       ? `- Cancellation policy (written by the salon, informational): "${text}"`
       : "- Cancellation policy: none written. If asked about conditions, say to check with the salon.",
     hours > 0
-      ? `- Notice the salon asks for to cancel: ${hours} ${hours === 1 ? "hour" : "hours"} before the appointment.`
+      ? `- Notice the salon asks for to cancel: ${hours} ${hours === 1 ? "hour" : "hours"} before the appointment. With less time the link in the email no longer cancels it: they have to call the salon.`
       : "- Minimum notice to cancel: no policy (no minimum notice).",
-    "- KiraRoom charges nothing for cancelling and never stops a cancellation: never say a fee or penalty applies unless the salon's text says so.",
+    "- KiraRoom charges nothing for cancelling: never say a fee or penalty applies unless the salon's text says so.",
   ].join("\n");
 }
 
