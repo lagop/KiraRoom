@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle, Clock, UserCircle } from "lucide-react";
+import { visitorName } from "@/lib/appointment-visitor";
 import { agendaByProfessional, countKey, isPast, personName, statusLabelKey } from "@/lib/home-dashboard";
 import { useTranslations } from "@/lib/use-translation";
 import type { HomeAppointmentRow } from "./use-dashboard-data";
@@ -89,7 +90,7 @@ export const ProfessionalAgenda: React.FC<ProfessionalAgendaProps> = ({
                         <span className="flex items-center gap-2 min-w-0">
                           <span className="font-medium text-gray-900 tabular-nums">{apt.scheduledTime}</span>
                           <span className="min-w-0 truncate text-gray-700">
-                            {personName(apt.client) || t("dashboard.unknown_client")}
+                            {visitorName(apt) || t("dashboard.unknown_client")}
                             {apt.service?.name && <span className="text-gray-400"> · {apt.service.name}</span>}
                           </span>
                         </span>

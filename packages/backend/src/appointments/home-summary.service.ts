@@ -66,6 +66,8 @@ export interface HomeAppointmentRow {
   paymentStatus?: string;
   amountDue?: number;
   client: HomePerson | null;
+  /** Who is coming, when an online booking was made for somebody else (booked-for.ts). */
+  bookedForName?: string;
   professional: HomePerson | null;
   service: { id: string; name: string } | null;
 }
@@ -149,6 +151,7 @@ export function homeRow(apt: any): HomeAppointmentRow {
     ...(apt.paymentStatus !== undefined ? { paymentStatus: apt.paymentStatus } : {}),
     ...(typeof apt.amountDue === "number" ? { amountDue: apt.amountDue } : {}),
     client: person(apt.client),
+    ...(apt.bookedForName ? { bookedForName: apt.bookedForName } : {}),
     professional: person(apt.professional),
     service: apt.service ? { id: apt.service.id, name: apt.service.name } : null,
   };
@@ -237,6 +240,7 @@ export class HomeSummaryService {
           scheduledTime: true,
           status: true,
           paymentStatus: true,
+          bookedForName: true,
           client: refSelect,
           professional: refSelect,
           service: { select: { id: true, name: true } },

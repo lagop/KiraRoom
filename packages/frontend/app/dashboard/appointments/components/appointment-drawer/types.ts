@@ -147,6 +147,8 @@ export interface Appointment {
   /** Euros. */
   price: number;
   notes: string;
+  /** Who is coming, when an online booking was made for somebody else than the client. */
+  bookedForName?: string | null;
   /** The salon's location it is at (multi-local); null for most salons. */
   locationId?: string | null;
   /** This appointment's own rate; null when it takes the professional's. 0 is a rate. */

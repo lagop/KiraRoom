@@ -908,6 +908,11 @@ model Appointment {
   paymentMethod          String?
   stripePaymentIntentId  String?
   notes                  String?
+  /// Who the visit is for when an online booking, matched to a client by her
+  /// phone or email, was made in another name: a mother's booking for her
+  /// child (booked-for.ts). The client's own record is not touched. Null
+  /// when it is the client herself.
+  bookedForName          String?
   internalNotes          String?
   cancellationReason     String?
   cancellationPolicy     String?

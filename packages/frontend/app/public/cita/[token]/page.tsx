@@ -315,6 +315,26 @@ export default function CancelAppointmentPage() {
     );
   }
 
+  // Just back from paying for a visit so near that it can no longer be
+  // cancelled online: first that it is paid and booked, then the rest. The
+  // page opened with "Ya no se puede cancelar online" and never said so.
+  if (info.state === "too_late" && paid && back === "ok") {
+    return shell(
+      <div role="status" data-test="paid-too-late" className="space-y-4">
+        <Check className="w-12 h-12 text-green-600 mx-auto" aria-hidden="true" />
+        <h1 className="text-xl font-semibold">{t("publicPages.appointment.paidTitle")}</h1>
+        {details}
+        <p className="text-sm text-gray-600">
+          {sentences(
+            info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
+            t("publicPages.appointment.paidTooLate"),
+          )}
+        </p>
+        {callSalon}
+      </div>,
+    );
+  }
+
   if (info.state === "too_late") {
     return shell(
       <div data-test="cancel-too-late" className="space-y-4">

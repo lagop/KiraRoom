@@ -80,6 +80,11 @@ describe("ICS feed contents (A2)", () => {
     expect(ical([appt({ status: "pending" })])).toContain("STATUS:TENTATIVE");
   });
 
+  it("booked for somebody else: her first name, still no surname", () => {
+    const [event] = buildIcsEvents([appt({ bookedForName: "Leire Ramos" })], tenant);
+    expect(event.title).toBe("Corte - Leire");
+  });
+
   it("takes pending, confirmed, in progress and completed; never cancelled or no-shows", () => {
     expect([...ICS_STATUSES].sort()).toEqual(["completed", "confirmed", "in_progress", "pending"]);
     expect(ICS_STATUSES).not.toContain("cancelled" as any);

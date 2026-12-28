@@ -41,6 +41,7 @@ import {
 } from "./components/appointment-drawer.utils";
 import { StatusChangeDialog } from "./components/StatusChangeDialog";
 import { isAwaitingOnlinePayment, onlineRefundNotice, paidOnlineCents } from "@/lib/online-booking-state";
+import { visitorName } from "@/lib/appointment-visitor";
 import { LocationSelect } from "@/components/Calendar/LocationSelect";
 import { useBookingLocations } from "@/lib/use-booking-locations";
 import { appointmentLocation, hasLocations } from "@/lib/panel-booking-locations";
@@ -77,11 +78,7 @@ interface Appointment extends ApiAppointment {
   service?: string | { id: string; name: string };
 }
 
-const getClientName = (client: Appointment["client"]) => {
-  if (!client) return "—";
-  if (typeof client === "string") return client;
-  return `${client.firstName} ${client.lastName}`;
-};
+const getClientName = (appointment: Appointment) => visitorName(appointment, "—");
 
 const getClientEmail = (client: Appointment["client"]) => {
   if (!client || typeof client === "string") return "";
@@ -385,7 +382,7 @@ function AppointmentsPageContent() {
     const term = clientSearchTerm.toLowerCase();
     const results = appointments.filter((apt) => {
       const matchesSearch =
-        getClientName(apt.client).toLowerCase().includes(term) ||
+        getClientName(apt).toLowerCase().includes(term) ||
         getClientEmail(apt.client).toLowerCase().includes(term) ||
         getClientPhone(apt.client).toLowerCase().includes(term);
       return matchesSearch && inMonth(apt, currentDate);
@@ -557,7 +554,7 @@ function AppointmentsPageContent() {
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-medium text-gray-900 truncate">{getClientName(appointment.client)}</p>
+              <p className="font-medium text-gray-900 truncate">{getClientName(appointment)}</p>
               <p className="text-sm text-gray-700 truncate">{getAllServiceNames(appointment).join(", ")}</p>
               <p className="text-sm text-gray-500 truncate">{getAllProfessionalNames(appointment).join(", ")}</p>
             </div>
@@ -621,7 +618,7 @@ function AppointmentsPageContent() {
                     </div>
                     <div className="ml-3 min-w-0">
                       <p className="font-medium text-gray-900 truncate max-w-[12rem]">
-                        {getClientName(appointment.client)}
+                        {getClientName(appointment)}
                       </p>
                     </div>
                   </div>

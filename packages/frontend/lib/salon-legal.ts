@@ -122,7 +122,9 @@ export const SUB_PROCESSORS: SubProcessor[] = [
 
 /** What a sub-processor does, when it applies and where, as one sentence for the privacy pages. */
 export function subProcessorText(s: SubProcessor): string {
-  return `${s.purpose}${s.onlyIf ? ` (${s.onlyIf})` : ""}.${s.location ? ` ${s.location}.` : ""}`;
+  // "... UE-EE. UU." already ends in a full stop.
+  const location = s.location ? ` ${s.location}${s.location.endsWith(".") ? "" : "."}` : "";
+  return `${s.purpose}${s.onlyIf ? ` (${s.onlyIf})` : ""}.${location}`;
 }
 
 /** The salon's own page paths, exactly as the chat and the widget link them. */

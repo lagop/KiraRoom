@@ -76,8 +76,10 @@ describe("GET /pos/clients for staff", () => {
       where.id?.in ? rows.filter((r) => where.id.in.includes(r.id) && r.id === "c-mine").map(({ id }) => ({ id })) : rows,
     );
     const findFirst = jest.fn(async () => professional);
-    const service = new PosService({ client: { findMany }, professional: { findFirst } } as any, {} as any);
-    return { service, findMany, findFirst };
+    // The ids matching what was typed (client-search.ts), as the database answers.
+    const $queryRaw = jest.fn(async (_sql: any) => rows.map(({ id }) => ({ id })));
+    const service = new PosService({ client: { findMany }, professional: { findFirst }, $queryRaw } as any, {} as any);
+    return { service, findMany, findFirst, $queryRaw };
   }
 
   it("asks for at least two characters", () => {
@@ -110,12 +112,15 @@ describe("GET /pos/clients for staff", () => {
   });
 
   it("searching by email finds only their own clients", async () => {
-    const { service, findMany } = pos();
+    const { service, findMany, $queryRaw } = pos();
     await service.getClients("t1", "example", ANA);
     const where = (findMany.mock.calls[0] as any[])[0].where;
     expect(where.tenantId).toBe("t1");
-    expect(where.OR[0]).toEqual({ firstName: { contains: "example", mode: "insensitive" } });
-    expect(where.OR[3]).toEqual({
+    // Everybody's names and phones are searched, not their emails...
+    expect(where.OR[0]).toEqual({ id: { in: ["c-mine", "c-other"] } });
+    expect($queryRaw.mock.calls[0][0].sql).not.toContain('"email"');
+    // ...which only find the clients the professional sees.
+    expect(where.OR[1]).toEqual({
       email: { contains: "example", mode: "insensitive" },
       appointments: { some: { professionalId: "p-ana", status: { not: "cancelled" } } },
     });
@@ -125,7 +130,7 @@ describe("GET /pos/clients for staff", () => {
     const { service, findMany } = pos({ professional: null });
     const out = await service.getClients("t1", "lu", ANA);
     expect(out.every((r: any) => r.masked && !("email" in r))).toBe(true);
-    expect((findMany.mock.calls[0] as any[])[0].where.OR).toHaveLength(3);
+    expect((findMany.mock.calls[0] as any[])[0].where.OR).toEqual([{ id: { in: ["c-mine", "c-other"] } }]);
     expect(findMany).toHaveBeenCalledTimes(1);
   });
 
@@ -134,6 +139,14 @@ describe("GET /pos/clients for staff", () => {
     expect(await service.getClients("t1", undefined, { id: "u-boss", role } as any)).toEqual(rows);
     expect(await service.getClients("t1", "a", { id: "u-boss", role } as any)).toEqual(rows);
     expect(findMany).toHaveBeenCalledTimes(2);
+  });
+
+  it("finds a name and surname typed together, accents or not", async () => {
+    const { service, $queryRaw } = pos();
+    await service.getClients("t1", "Lucía Mía", { id: "u-boss", role: "owner" } as any);
+    const sql = $queryRaw.mock.calls[0][0];
+    expect(sql.values).toContain("%lucia mia%");
+    expect(sql.sql).toContain('"email"');
   });
 
   it("the controller passes who is asking", async () => {

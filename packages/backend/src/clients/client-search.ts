@@ -127,15 +127,21 @@ const folded = (column: Prisma.Sql) => Prisma.sql`translate(lower(${column}), ${
  * value is a bound parameter. $queryRaw bypasses the tenant-scope
  * extension, hence the explicit tenant filter.
  */
-export function clientSearchSql(tenantId: string, query: Pick<ClientListQuery, "search" | "phoneDigits">): Prisma.Sql {
+export function clientSearchSql(
+  tenantId: string,
+  query: Pick<ClientListQuery, "search" | "phoneDigits">,
+  opts: { email?: boolean } = {},
+): Prisma.Sql {
   const conditions: Prisma.Sql[] = [];
   if (query.search) {
     const like = likeContains(query.search);
     conditions.push(
       Prisma.sql`${folded(Prisma.sql`"firstName" || ' ' || "lastName"`)} LIKE ${like}`,
       Prisma.sql`${folded(Prisma.sql`"lastName" || ' ' || "firstName"`)} LIKE ${like}`,
-      Prisma.sql`${folded(Prisma.sql`coalesce("email", '')`)} LIKE ${like}`,
     );
+    if (opts.email !== false) {
+      conditions.push(Prisma.sql`${folded(Prisma.sql`coalesce("email", '')`)} LIKE ${like}`);
+    }
   }
   for (const digits of query.phoneDigits) {
     conditions.push(
@@ -146,6 +152,25 @@ export function clientSearchSql(tenantId: string, query: Pick<ClientListQuery, "
     conditions,
     " OR ",
   )}) LIMIT ${CLIENT_SEARCH_MATCH_LIMIT}`;
+}
+
+/**
+ * The ids of a salon's clients matching what was typed in a search box, as
+ * the Clientas list finds them: "Ana Iglesias" together, accents or not,
+ * email or phone. Empty when nothing usable was typed. `email: false`
+ * leaves the email out (a professional does not search other clients' emails).
+ */
+export async function clientIdsMatching(
+  db: { $queryRaw: (sql: Prisma.Sql) => Promise<unknown> },
+  tenantId: string,
+  raw: string | null | undefined,
+  opts: { email?: boolean } = {},
+): Promise<string[]> {
+  const text = (raw ?? "").slice(0, 100);
+  const query = { search: normaliseSearchText(text), phoneDigits: phoneDigitVariants(text) };
+  if (!query.search && query.phoneDigits.length === 0) return [];
+  const rows = (await db.$queryRaw(clientSearchSql(tenantId, query, opts))) as Array<{ id: string }>;
+  return rows.map((r) => r.id);
 }
 
 /** The day `years` years before `day` (UTC); 29 February → 28 in a common year. */

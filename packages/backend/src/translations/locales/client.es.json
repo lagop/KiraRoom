@@ -5,6 +5,7 @@
     "sentTo": "Este email se ha enviado a {email}",
     "appointment": {
       "rows": {
+        "bookedFor": "A nombre de",
         "service": "Servicio",
         "professional": "Profesional",
         "date": "Fecha",
@@ -47,6 +48,7 @@
         "subject": "{salon} no ha podido confirmar tu cita",
         "title": "Cita no confirmada",
         "intro": "{salon} no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:",
+        "introDeclined": "{salon} no puede darte la cita que pediste. Estos eran sus datos:",
         "cardTitle": "Solicitud anulada",
         "closingWithLink": "Sentimos las molestias. {linkStart}Pide otra cita{linkEnd} cuando te venga bien, o llama al salón.",
         "closingWithUrl": "Sentimos las molestias. Pide otra cita cuando te venga bien: {url}",

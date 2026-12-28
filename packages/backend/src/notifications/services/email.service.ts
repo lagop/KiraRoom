@@ -95,6 +95,8 @@ export interface BatchEmailOptions {
 export interface AppointmentEmailData {
   clientName: string;
   clientEmail: string;
+  /** Who the visit is for, when she booked it for somebody else (appointments/booked-for.ts). */
+  bookedForName?: string;
   serviceName: string;
   professionalName: string;
   date: string;
@@ -501,20 +503,26 @@ export class EmailService {
   /**
    * A booking the salon did not confirm in time (pending-booking-expiry):
    * it has been cancelled, and the client is told so, with a link to book
-   * again when the salon has a booking page.
+   * again when the salon has a booking page. `declined`: the salon said no
+   * to the request itself, with its reason if it gave one.
    */
   async sendBookingNotConfirmed(
     data: AppointmentEmailData,
+    opts: { declined?: boolean; reason?: string } = {},
   ): Promise<{ success: boolean; id?: string; error?: string }> {
+    const intro = (salon: string) =>
+      opts.declined
+        ? t("email.appointment.notConfirmed.introDeclined", { salon })
+        : t("email.appointment.notConfirmed.intro", { salon });
     return this.sendEmail({
       to: data.clientEmail,
       subject: t("email.appointment.notConfirmed.subject", { salon: data.salonName }),
       ...this.salonSender(data),
       html: this.appointmentHtml(data, {
         title: t("email.appointment.notConfirmed.title"),
-        intro: t("email.appointment.notConfirmed.intro", { salon: this.escapeHtml(data.salonName) }),
+        intro: intro(this.escapeHtml(data.salonName)),
         card: { title: t("email.appointment.notConfirmed.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
-        rows: this.appointmentRows(data),
+        rows: [...this.appointmentRows(data), [t("email.appointment.rows.reason"), opts.reason || undefined]],
         closing: [
           this.refundNote(data, this.escapeHtml(data.salonName)),
           data.bookingUrl
@@ -526,8 +534,9 @@ export class EmailService {
       }),
       text: this.appointmentText(data, {
         title: t("email.appointment.notConfirmed.title"),
-        intro: t("email.appointment.notConfirmed.intro", { salon: data.salonName }),
+        intro: intro(data.salonName),
         cardTitle: t("email.appointment.notConfirmed.cardTitle"),
+        extraRows: opts.reason ? [`${t("email.appointment.rows.reason")}: ${opts.reason}`] : [],
         closing: [
           this.refundNote(data, data.salonName),
           data.bookingUrl
@@ -2277,6 +2286,7 @@ export class EmailService {
 
   private appointmentRows(data: AppointmentEmailData): Array<[string, string | undefined]> {
     return [
+      [t("email.appointment.rows.bookedFor"), data.bookedForName || undefined],
       [t("email.appointment.rows.service"), data.serviceName],
       [t("email.appointment.rows.professional"), data.professionalName],
       [t("email.appointment.rows.date"), displayDate(data.date)],
@@ -2308,12 +2318,25 @@ export class EmailService {
       .join(" ");
   }
 
-  private generateConfirmationHtml(data: AppointmentEmailData): string {
+  /** " Cancelar mi cita. Puedes cancelar online hasta 24 h antes.", or nothing without a link. */
+  private cancelHtml(data: AppointmentEmailData): string {
     const deadline = this.cancelDeadline(data);
     const link = data.cancelUrl ? this.linkTo(data.cancelUrl) : null;
-    const cancel = link
+    return link
       ? ` ${link.linkStart}${t("email.appointment.cancelLink")}${link.linkEnd}${deadline ? ` ${deadline}` : ""}`
       : "";
+  }
+
+  /** The same in the plain-text version. */
+  private cancelText(data: AppointmentEmailData): string {
+    const deadline = this.cancelDeadline(data);
+    return data.cancelUrl
+      ? `\n${t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
+      : "";
+  }
+
+  private generateConfirmationHtml(data: AppointmentEmailData): string {
+    const cancel = this.cancelHtml(data);
     if (data.pending) {
       return this.appointmentHtml(data, {
         title: t("email.appointment.pending.title"),
@@ -2371,7 +2394,7 @@ export class EmailService {
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       card: { title: t("email.appointment.rescheduled.cardTitle"), background: "#f0fdf4", border: "#bbf7d0", titleColor: "#166534", accent: "#4ade80" },
       rows: this.appointmentRows(data),
-      closing: t("email.appointment.rescheduled.closing"),
+      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelHtml(data)}`,
     });
   }
 
@@ -2393,6 +2416,7 @@ export class EmailService {
       ...(parts.previous ? [t("email.appointment.beforeText", { previous: parts.previous }), ""] : []),
       parts.cardTitle.toUpperCase(),
       "-".repeat(parts.cardTitle.length),
+      ...(data.bookedForName ? [`${t("email.appointment.rows.bookedFor")}: ${data.bookedForName}`] : []),
       `${t("email.appointment.rows.service")}: ${data.serviceName}`,
       `${t("email.appointment.rows.professional")}: ${data.professionalName}`,
       `${t("email.appointment.rows.date")}: ${displayDate(data.date)}`,
@@ -2414,10 +2438,7 @@ export class EmailService {
   }
 
   private generateConfirmationText(data: AppointmentEmailData): string {
-    const deadline = this.cancelDeadline(data);
-    const cancel = data.cancelUrl
-      ? `\n${t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
-      : "";
+    const cancel = this.cancelText(data);
     if (data.pending) {
       return this.appointmentText(data, {
         title: t("email.appointment.pending.title"),
@@ -2467,7 +2488,7 @@ export class EmailService {
       intro: t("email.appointment.rescheduled.intro"),
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       cardTitle: t("email.appointment.rescheduled.cardTitleText"),
-      closing: t("email.appointment.rescheduled.closing"),
+      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelText(data)}`,
     });
   }
 

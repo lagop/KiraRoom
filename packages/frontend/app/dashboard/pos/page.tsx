@@ -5,7 +5,8 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import apiClient from "@/lib/api";
 import type { ClientLoyaltySummary, PosQuote, PosSaleProduct, Professional } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
+import { visitorName } from "@/lib/appointment-visitor";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
@@ -108,6 +109,8 @@ const QUICK_METHODS: TenderMethod[] = ["cash", "card", "bizum", "bank_transfer"]
 export default function POSPage() {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
+  const timeZone = useSalonZone();
   const { toast } = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [products, setProducts] = useState<PosSaleProduct[]>([]);
@@ -658,7 +661,7 @@ export default function POSPage() {
           kind: "appointment",
           serviceId: a.service?.id,
           appointmentId: a.id,
-          name: `${a.service?.name ?? t("pos.till.appointment_fallback")} (${a.client.firstName} ${a.client.lastName})`,
+          name: `${a.service?.name ?? t("pos.till.appointment_fallback")} (${visitorName(a)})`,
           // What is still owed, tax included (a deposit already counts).
           unitCents: a.amountDue ?? a.chargeTotal ?? a.totalAmount,
         });
@@ -670,7 +673,7 @@ export default function POSPage() {
       title: t(appointments.length === 1 ? "pos.till.appointments_added_one" : "pos.till.appointments_added_other", {
         count: appointments.length,
       }),
-      description: `${appointments.map((a: any) => `${a.client.firstName} ${a.client.lastName}`).join(", ")} — ${formatEuros(due, money)}`,
+      description: `${appointments.map((a: any) => visitorName(a)).join(", ")} — ${formatEuros(due, money)}`,
     });
   };
 
@@ -1599,9 +1602,10 @@ export default function POSPage() {
                       {payment.id.slice(0, 8)}...
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-500">
-                      {new Date(payment.createdAt).toLocaleTimeString([], {
+                      {new Date(payment.createdAt).toLocaleTimeString(dateLocale, {
                         hour: "2-digit",
                         minute: "2-digit",
+                        timeZone,
                       })}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-900">

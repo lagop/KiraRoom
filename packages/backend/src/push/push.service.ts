@@ -6,6 +6,7 @@ import { runUnscoped } from "../common/tenancy/tenant.context";
 import { clientText as t } from "../translations/client-texts";
 import { sessionRevocations } from "../auth/sessions/session-revocations";
 import { isTestBooking } from "../onboarding/test-booking";
+import { visitorLabel } from "../appointments/booked-for";
 import { PushConfig, pushConfigFrom } from "./push-config";
 import { isAllowedPushEndpoint } from "./push-endpoint";
 import { appointmentPushPayload, PushEvent, PushPayload, PUSH_EVENTS, testPushPayload } from "./push-message";
@@ -244,6 +245,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
           scheduledDate: true,
           scheduledTime: true,
           serviceName: true,
+          bookedForName: true,
           professionalId: true,
           client: { select: { firstName: true, lastName: true, isTest: true } },
           service: { select: { name: true } },
@@ -316,7 +318,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     if (plan.send.length === 0) return 0;
 
     const timeZone = appointment.tenant?.timezone || "Europe/Madrid";
-    const clientName = [appointment.client?.firstName, appointment.client?.lastName].filter(Boolean).join(" ").trim();
+    const clientName = visitorLabel(appointment, "");
     const results = await Promise.all(
       plan.send.map(({ subscription, scope }) =>
         this.deliver(

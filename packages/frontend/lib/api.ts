@@ -890,6 +890,8 @@ export interface Appointment {
   currency: string;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   notes?: string;
+  /** Who is coming, when an online booking was made for somebody else than the client. */
+  bookedForName?: string | null;
   services?: AppointmentService[];
   /** The salon's location it is at (multi-local); null for most salons. */
   locationId?: string | null;
@@ -1360,6 +1362,8 @@ export interface HomeAppointmentRow {
   /** What is still owed (money, tax included), for the visits to charge. */
   amountDue?: number;
   client: { id: string; firstName: string; lastName: string } | null;
+  /** Who is coming, when an online booking was made for somebody else. */
+  bookedForName?: string;
   professional: { id: string; firstName: string; lastName: string } | null;
   service: { id: string; name: string } | null;
 }

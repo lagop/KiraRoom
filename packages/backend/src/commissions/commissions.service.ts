@@ -17,6 +17,7 @@ import { CommissionPeriodFilters, commissionPeriodFilters, periodDay } from "./c
 import { appointmentCommission, commissionCents } from "./appointment-commission";
 import { lockProfessionalCommissions } from "./commission-lock";
 import { CommissionBase, CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
+import { taxLabelOf } from "@kira/shared";
 import { salonToday } from "../analytics/analytics-metrics";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { clientText as t } from "../translations/client-texts";
@@ -577,7 +578,7 @@ export class CommissionsService {
     tenantId: string,
     userId: string,
     now: Date = new Date(),
-  ): Promise<CommissionSummary & { payouts: PayoutView[] }> {
+  ): Promise<CommissionSummary & { payouts: PayoutView[]; taxLabel?: string }> {
     const professional = await this.getProfessionalByUserId(userId, tenantId);
     if (!professional) {
       const timeZone = await this.salonTimeZone(tenantId);
@@ -595,13 +596,18 @@ export class CommissionsService {
         payouts: [],
       };
     }
-    const summary = await this.getCommissionSummary(tenantId, professional.id, now);
+    const [summary, tenant] = await Promise.all([
+      this.getCommissionSummary(tenantId, professional.id, now),
+      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { fiscalSettings: true } }),
+    ]);
     const payouts = (await this.listPayouts(tenantId, { professionalId: professional.id, limit: 24 })).filter(
       (p) => !p.undoneAt,
     );
     // Staff see their payouts, not who in the salon made them nor what can be undone.
     return {
       ...summary,
+      // Named here: the fiscal settings are not for the team to read.
+      taxLabel: taxLabelOf(tenant?.fiscalSettings),
       payouts: payouts.map((p) => ({ ...p, createdByName: null, undoneByName: null, canUndo: false })),
     };
   }

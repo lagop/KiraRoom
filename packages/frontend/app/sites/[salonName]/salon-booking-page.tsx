@@ -89,6 +89,7 @@ import {
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { moneyFormatOf } from "@/lib/money-format";
+import { cameBack, keepDraft, takeDraft } from "@/lib/booking-draft";
 import { rememberUnfinished } from "@/lib/unfinished-booking";
 import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { dateLocaleOf } from "@/lib/date-format";
@@ -312,6 +313,8 @@ export default function SalonBookingPage({
   const privacyHref = salonPrivacyHref(initialData);
   const [availableSlots, setAvailableSlots] = useState<AvailableTimeSlot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  // The slots could not be read: not the same as a day with none left.
+  const [slotsFailed, setSlotsFailed] = useState(false);
   // Bumped to ask the server for the slots again (after a failed booking).
   const [slotsRefresh, setSlotsRefresh] = useState(0);
   // The visitor's own calendar day, set after mount: the server renders in
@@ -389,6 +392,36 @@ export default function SalonBookingPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Back from another page of this tab: what she had typed is still there
+  // (lib/booking-draft.ts). Before the default date below, which only fills
+  // a date nobody picked.
+  useEffect(() => {
+    try {
+      const draft = cameBack() ? takeDraft(window.sessionStorage, servedData.slug) : null;
+      if (draft && (!draft.serviceId || services.some((s) => s.id === draft.serviceId))) {
+        const today = localDateString();
+        setBookingData((prev) => ({ ...prev, ...draft, date: draft.date >= today ? draft.date : "" }));
+      }
+    } catch {
+      // No storage (private window): an empty form, as before.
+    }
+    // Read once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const latestBooking = useRef(bookingData);
+  latestBooking.current = bookingData;
+  useEffect(() => {
+    const keep = () => {
+      try {
+        keepDraft(window.sessionStorage, servedData.slug, latestBooking.current);
+      } catch {
+        // Nothing to come back to.
+      }
+    };
+    window.addEventListener("pagehide", keep);
+    return () => window.removeEventListener("pagehide", keep);
+  }, [servedData.slug]);
+
   // Default date: the first day the salon opens, in the visitor's calendar. toISOString() gave
   // the UTC day, which after midnight in Spain was still today.
   useEffect(() => {
@@ -433,6 +466,7 @@ export default function SalonBookingPage({
     // day: drop it now, so nothing from it can be picked or sent while the
     // new one loads.
     setAvailableSlots([]);
+    setSlotsFailed(false);
     let cancelled = false;
 
     const fetchAvailableSlots = async () => {
@@ -491,6 +525,7 @@ export default function SalonBookingPage({
       } catch (error) {
         if (cancelled) return;
         console.error("Error fetching available slots:", error);
+        setSlotsFailed(true);
         toast({
           title: "Error",
           description: t("publicPages.salonSite.slotsFailed"),
@@ -1353,7 +1388,19 @@ export default function SalonBookingPage({
                   <div className="text-center py-8 text-gray-500" aria-live="polite">
                     {slotsView === "beyond_window" && lastDay
                       ? t("bookingPublic.beyond_window", { date: formatDate(lastDay) })
-                      : t(`bookingPublic.${slotsView}`)}
+                      : slotsView === "no_slots" && slotsFailed
+                        ? t("bookingPublic.slots_failed")
+                        : t(`bookingPublic.${slotsView}`)}
+                    {slotsView === "no_slots" && slotsFailed && (
+                      <button
+                        type="button"
+                        data-test="slots-retry"
+                        onClick={() => setSlotsRefresh((n) => n + 1)}
+                        className="ml-2 text-purple-700 underline"
+                      >
+                        {t("publicPages.common.retry")}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

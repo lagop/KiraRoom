@@ -19,7 +19,7 @@ import { join, relative, sep } from "path";
  * `formatMoney`) instead of typing it.
  */
 const BASELINE: Record<string, Record<string, number>> = {
-  backend: { locale: 39, currency: 15, euroSign: 67, timezone: 76 },
+  backend: { locale: 39, currency: 15, euroSign: 66, timezone: 73 },
   frontend: { locale: 29, currency: 12, euroSign: 68, timezone: 20 },
   shared: { locale: 3, currency: 4, euroSign: 4, timezone: 6 },
 };

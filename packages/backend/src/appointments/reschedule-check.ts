@@ -9,6 +9,7 @@ import {
   salonWindowsFor,
   workingWindowsFor,
 } from "./working-hours";
+import { visitorLabel } from "./booked-for";
 import { salonInstant } from "./salon-time";
 import { clientText as t } from "../translations/client-texts";
 import { VISIT_ROW_ORDER, VISIT_ROW_SELECT, appointmentBusyBlocks } from "./visit-totals";
@@ -212,6 +213,7 @@ export async function professionalBusyTime(
       scheduledDate: true,
       scheduledTime: true,
       duration: true,
+      bookedForName: true,
       client: { select: { firstName: true, lastName: true } },
       // Its cleanup time (appointmentBusyBlocks); the rows' is in VISIT_ROW_SELECT.
       service: { select: { bufferTime: true } },
@@ -225,7 +227,7 @@ export async function professionalBusyTime(
         scheduledTime: clock(Math.max(0, b.startMinutes)),
         startMinutes: b.startMinutes,
         duration: b.endMinutes - b.startMinutes,
-        clientName: o.client ? `${o.client.firstName} ${o.client.lastName}`.trim() : null,
+        clientName: visitorLabel(o, "") || null,
         ...(b.cleanup ? { cleanup: true } : {}),
       })),
   );

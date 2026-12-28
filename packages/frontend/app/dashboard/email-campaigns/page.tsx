@@ -198,6 +198,13 @@ export default function EmailCampaignsPage() {
   });
 
   const [formData, setFormData] = useState(EMPTY_FORM);
+  // Its Google link: a "Solicitar reseña" campaign cannot go without one.
+  const reviewSettings = useQuery({
+    queryKey: ["reviews", "settings"],
+    queryFn: () => apiClient.getReviewSettings(),
+    staleTime: 60 * 1000,
+    enabled: showModal && formData.campaignType === "review_request",
+  });
 
   // Re-engagement campaign state
   const [showReengagementModal, setShowReengagementModal] = useState(false);
@@ -1246,6 +1253,23 @@ export default function EmailCampaignsPage() {
                   </option>
                   <option value="custom">{t("email_campaigns.custom")}</option>
                 </select>
+                {formData.campaignType === "review_request" && reviewSettings.data && (
+                  <p
+                    data-test="campaign-review-link"
+                    className={`mt-1 text-xs ${reviewSettings.data.googleReviewLink ? "text-gray-500" : "text-amber-700"}`}
+                  >
+                    {reviewSettings.data.googleReviewLink ? (
+                      t("email_campaigns.review_link_added")
+                    ) : (
+                      <>
+                        {t("email_campaigns.review_link_missing")}{" "}
+                        <Link href="/dashboard/reviews" className="font-medium underline">
+                          {t("email_campaigns.review_link_go")}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
 
               <div>

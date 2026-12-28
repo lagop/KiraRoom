@@ -155,7 +155,11 @@
       "subtotal": "Subtotal",
       "tax": "{tax}",
       "total": "Total",
-      "notes": "Notes"
+      "notes": "Notes",
+      "recipientStreet": "Address (street and number)",
+      "recipientPostalCode": "Postal code",
+      "recipientCity": "Town",
+      "recipientState": "Province"
     },
     "form": {
       "subtitle": "Enter the recipient and invoice line details.",
@@ -172,7 +176,8 @@
       "pricesExcludeTaxHint": "Prices without {tax}: {tax} is added on top",
       "pricesTaxSettingsLink": "Change in Fiscal settings",
       "pricesTaxLoading": "Loading fiscal settings...",
-      "pricesTaxUnavailable": "Fiscal settings could not be loaded, so it is unknown whether prices include the tax. Reload the page to issue the invoice."
+      "pricesTaxUnavailable": "Fiscal settings could not be loaded, so it is unknown whether prices include the tax. Reload the page to issue the invoice.",
+      "addressHint": "Required when the invoice is for a company or a self-employed worker. Not needed for a private client."
     },
     "empty": "No invoices yet. They are created when an appointment is completed or charged (if automatic invoicing is on in Fiscal settings) or by hand with \"New invoice\".",
     "fiscalSettings": {
@@ -255,7 +260,8 @@
     "errors": {
       "invalidLines": "Each line must have a description, a quantity greater than zero, and valid values.",
       "recipientRequired": "The recipient name is required.",
-      "createFailed": "The invoice could not be created."
+      "createFailed": "The invoice could not be created.",
+      "companyAddressRequired": "An invoice to a company carries its address: write at least the street and the town."
     },
     "status": {
       "draft": "Draft",
@@ -2482,7 +2488,11 @@
     "serviceOption": "{name} - {price} ({minutes} min)",
     "service_timeline": "Order of services",
     "drag_to_reorder_click_to_edit": "Drag to reorder; click a time to change it.",
-    "serial": "One after another"
+    "serial": "One after another",
+    "booked_for": "Booked in the name of {name}",
+    "commission_section": "Commission",
+    "deposit_refunded": "refunded",
+    "deposit_refunding": "refund in progress"
   },
   "settings": {
     "title": "Settings",
@@ -4020,7 +4030,10 @@
       "reengagement_content": "HTML content *",
       "content_placeholder": "<h1>Hi {{clientName}}!</h1><p>It has been a while since your last visit...</p>",
       "reply_to_placeholder": "info@yoursalon.com"
-    }
+    },
+    "review_link_added": "A button to your Google reviews page is added at the end of the email.",
+    "review_link_missing": "You have not set your Google reviews link yet: the campaign cannot be sent without it.",
+    "review_link_go": "Set it in Reviews"
   },
   "loyalty": {
     "active": "Active",
@@ -4745,7 +4758,9 @@
       "confirm_delete_title": "Delete the product «{name}»?",
       "confirm_delete_desc": "If it has been sold or has stock movements, it is deactivated instead of deleted: it stops showing in the till and its history is kept.",
       "confirm_delete": "Delete product"
-    }
+    },
+    "future_visit_warning": "{name} is coming on {date}: the visit has not taken place yet.",
+    "several_clients_warning": "You have chosen visits of different clients ({names}): they are charged together on one ticket."
   },
   "pos_today": "Pos Today",
   "pos_tomorrow": "Pos Tomorrow",
@@ -4918,7 +4933,8 @@
     "summary_price": "Price",
     "done_cancel": "If you can no longer make it, cancel it yourself here:",
     "done_cancel_link": "Cancel my appointment",
-    "done_phone_change": "To change it, call the salon:"
+    "done_phone_change": "To change it, call the salon:",
+    "slots_failed": "The free times could not be loaded."
   },
   "sites": {
     "notFoundTitle": "Salon not found",
@@ -5883,7 +5899,8 @@
       "oneMoment": "One moment…",
       "sending": "Sending…",
       "salonNotFound": "Salon not found",
-      "salonNotFoundHelp": "There is no salon at this address. Check the link you were sent."
+      "salonNotFoundHelp": "There is no salon at this address. Check the link you were sent.",
+      "retry": "Try again"
     },
     "unsubscribe": {
       "invalidHelp": "Check that you opened the full link from the email. If it still fails, reply to the email and ask them to stop sending you messages.",
@@ -5959,7 +5976,8 @@
       "freesSlot": "If you cancel, the slot becomes free for someone else and we will tell {salon}.",
       "toChangeDay": "To move it to another day, cancel it and book another, or call the salon.",
       "restAtSalon": "You pay the rest at the salon.",
-      "cancelButton": "Cancel my appointment"
+      "cancelButton": "Cancel my appointment",
+      "paidTooLate": "Your appointment is close, so it can no longer be cancelled online. If you cannot come, call the salon."
     },
     "review": {
       "optedOutTitle": "Done",
@@ -6028,14 +6046,13 @@
       "dataUse": "{salon} will use your name, phone and email to manage your appointment and send you notices about it (confirmation, reminders and changes) and, unless you tick the box above, promotions by email. <a>Privacy policy</a>",
       "doneConfirmed": "Appointment confirmed!",
       "doneRequested": "Request received",
-      "confirmedEmail": "We have sent you an email with the details of your appointment. If the salon needs a signed consent, you will get a link in the next few minutes.",
+      "confirmedEmail": "We have sent you an email with the details of your appointment.",
       "confirmedPhone": "The salon will contact you by phone if anything changes.",
       "requestedEmail": "We have received your request. The salon will confirm the appointment and you will get an email when it does.",
       "requestedPhone": "We have received your request. The salon will confirm the appointment by phone.",
-      "at": "At {place}",
       "ref": "Ref: {ref}",
-      "price": "Price: {price}",
-      "cancelLink": "Cancel my appointment"
+      "cancelLink": "Cancel my appointment",
+      "slotsFailed": "The free times could not be loaded."
     },
     "salonSite": {
       "slotsFailed": "The available times could not be loaded",

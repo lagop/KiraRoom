@@ -155,7 +155,11 @@
       "subtotal": "Subtotal",
       "tax": "{tax}",
       "total": "Total",
-      "notes": "Notas"
+      "notes": "Notas",
+      "recipientStreet": "Domicilio (calle y número)",
+      "recipientPostalCode": "Código postal",
+      "recipientCity": "Población",
+      "recipientState": "Provincia"
     },
     "form": {
       "subtitle": "Completa los datos del receptor y las líneas de la factura.",
@@ -172,7 +176,8 @@
       "pricesExcludeTaxHint": "Precios sin {tax}: el {tax} se suma",
       "pricesTaxSettingsLink": "Cambiar en Ajustes fiscales",
       "pricesTaxLoading": "Cargando los Ajustes fiscales...",
-      "pricesTaxUnavailable": "No se pudieron cargar los Ajustes fiscales: no se sabe si los precios incluyen el impuesto. Recarga la página para emitir la factura."
+      "pricesTaxUnavailable": "No se pudieron cargar los Ajustes fiscales: no se sabe si los precios incluyen el impuesto. Recarga la página para emitir la factura.",
+      "addressHint": "Obligatorio si la factura es para una empresa o un autónomo. Para una particular no hace falta."
     },
     "empty": "Aún no hay facturas. Se crean al completar una cita (si tienes activada la facturación automática en Ajustes fiscales), al vender en la caja servicios sin cita o productos, o a mano con «Nueva factura».",
     "fiscalSettings": {
@@ -255,7 +260,8 @@
     "errors": {
       "invalidLines": "Cada línea debe tener descripción, una cantidad mayor que cero y valores válidos.",
       "recipientRequired": "El nombre del receptor es obligatorio.",
-      "createFailed": "No se pudo crear la factura."
+      "createFailed": "No se pudo crear la factura.",
+      "companyAddressRequired": "La factura a una empresa lleva su domicilio: escribe al menos la calle y la población."
     },
     "status": {
       "draft": "Borrador",
@@ -2482,7 +2488,11 @@
     "serviceOption": "{name} - {price} ({minutes} min)",
     "service_timeline": "Orden de los servicios",
     "drag_to_reorder_click_to_edit": "Arrastra para cambiar el orden; pulsa la hora para cambiarla.",
-    "serial": "Uno tras otro"
+    "serial": "Uno tras otro",
+    "booked_for": "Reservada a nombre de {name}",
+    "commission_section": "Comisión",
+    "deposit_refunded": "devuelta",
+    "deposit_refunding": "devolución en curso"
   },
   "settings": {
     "title": "Ajustes",
@@ -4020,7 +4030,10 @@
       "reengagement_content": "Contenido HTML *",
       "content_placeholder": "<h1>¡Hola {{clientName}}!</h1><p>Hace tiempo que no nos visitas...</p>",
       "reply_to_placeholder": "info@tupeluqueria.com"
-    }
+    },
+    "review_link_added": "Al final del email se añade solo un botón a tu página de reseñas de Google.",
+    "review_link_missing": "Aún no has puesto tu enlace de reseñas de Google: sin él, la campaña no se puede enviar.",
+    "review_link_go": "Ponerlo en Reseñas"
   },
   "loyalty": {
     "active": "Activa",
@@ -4745,7 +4758,9 @@
       "confirm_delete_title": "¿Eliminar el producto «{name}»?",
       "confirm_delete_desc": "Si ya se ha vendido o tiene movimientos de stock, se desactiva en lugar de borrarse: deja de salir en la caja y su historial se conserva.",
       "confirm_delete": "Eliminar producto"
-    }
+    },
+    "future_visit_warning": "{name} viene el {date}: la cita todavía no ha llegado.",
+    "several_clients_warning": "Has elegido citas de clientas distintas ({names}): se cobran juntas en un solo ticket."
   },
   "pos_today": "Pos Today",
   "pos_tomorrow": "Pos Tomorrow",
@@ -4918,7 +4933,8 @@
     "summary_price": "Precio",
     "done_cancel": "Si ya no puedes venir, cancélala tú aquí:",
     "done_cancel_link": "Cancelar mi cita",
-    "done_phone_change": "Si necesitas cambiarla, llama al salón:"
+    "done_phone_change": "Si necesitas cambiarla, llama al salón:",
+    "slots_failed": "No se han podido cargar las horas libres."
   },
   "sites": {
     "notFoundTitle": "Salón no encontrado",
@@ -5883,7 +5899,8 @@
       "oneMoment": "Un momento…",
       "sending": "Enviando…",
       "salonNotFound": "Salón no encontrado",
-      "salonNotFoundHelp": "No existe ningún salón en esta dirección. Revisa el enlace que te han enviado."
+      "salonNotFoundHelp": "No existe ningún salón en esta dirección. Revisa el enlace que te han enviado.",
+      "retry": "Volver a intentarlo"
     },
     "unsubscribe": {
       "invalidHelp": "Comprueba que has abierto el enlace completo del email. Si sigue fallando, responde al email y pide que no te envíen más.",
@@ -5959,7 +5976,8 @@
       "freesSlot": "Si la cancelas, el hueco queda libre para otra persona y avisaremos a {salon}.",
       "toChangeDay": "Para cambiarla de día, cancélala y reserva otra, o llama al salón.",
       "restAtSalon": "El resto lo pagas en el salón.",
-      "cancelButton": "Cancelar mi cita"
+      "cancelButton": "Cancelar mi cita",
+      "paidTooLate": "Falta poco para tu cita, así que ya no se puede cancelar online. Si no puedes venir, llama al salón."
     },
     "review": {
       "optedOutTitle": "Hecho",
@@ -6028,14 +6046,13 @@
       "dataUse": "{salon} usará tu nombre, teléfono y email para gestionar tu cita y enviarte avisos sobre ella (confirmación, recordatorios y cambios) y, si no marcas la casilla de arriba, promociones por email. <a>Política de privacidad</a>",
       "doneConfirmed": "¡Cita confirmada!",
       "doneRequested": "Solicitud recibida",
-      "confirmedEmail": "Te hemos enviado un email con los datos de tu cita. Si el salón requiere firma de consentimiento, te llegará un enlace en los próximos minutos.",
+      "confirmedEmail": "Te hemos enviado un email con los datos de tu cita.",
       "confirmedPhone": "El salón te contactará en tu teléfono si hay algún cambio.",
       "requestedEmail": "Hemos recibido tu solicitud. El salón te confirmará la cita y te llegará un email cuando lo haga.",
       "requestedPhone": "Hemos recibido tu solicitud. El salón te confirmará la cita por teléfono.",
-      "at": "En {place}",
       "ref": "Ref: {ref}",
-      "price": "Precio: {price}",
-      "cancelLink": "Cancelar mi cita"
+      "cancelLink": "Cancelar mi cita",
+      "slotsFailed": "No se han podido cargar las horas libres."
     },
     "salonSite": {
       "slotsFailed": "No se pudieron cargar los horarios disponibles",

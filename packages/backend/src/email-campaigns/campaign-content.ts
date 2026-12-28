@@ -1,5 +1,6 @@
 import { escapeHtml } from "../common/html-escape";
 import { htmlToText } from "../common/html-to-text";
+import { clientText as t } from "../translations/client-texts";
 
 /**
  * What goes into a campaign email besides the salon's own HTML: the hidden
@@ -104,6 +105,28 @@ export function withPreheader(html: string, previewText: string | null | undefin
     `${escapeHtml(text)}</div>`;
   const body = /<body\b[^>]*>/i;
   return body.test(html) ? html.replace(body, (open) => `${open}${preheader}`) : `${preheader}${html}`;
+}
+
+/**
+ * A "Solicitar reseña" campaign with its button to the salon's Google review
+ * page, at the end of what the salon wrote. The campaign went out with the
+ * text alone: it asked for a review and gave nowhere to leave it. Not added
+ * twice: a salon that already pasted its link keeps it where it put it.
+ */
+export function withReviewButton(html: string, link: string | null | undefined): string {
+  if (!link || html.includes(link) || html.includes(escapeHtml(link))) return html;
+  const button =
+    `<p style="margin:24px 0;text-align:center"><a href="${escapeHtml(link)}" ` +
+    `style="display:inline-block;padding:12px 24px;border-radius:8px;background:#7c3aed;color:#ffffff;` +
+    `font-family:Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none">` +
+    `${escapeHtml(t("emailcampaign.review.button"))}</a></p>`;
+  const body = /<\/body>/i;
+  return body.test(html) ? html.replace(body, () => `${button}</body>`) : `${html}${button}`;
+}
+
+/** Whether the salon's own text already takes her somewhere (any link in it). */
+export function hasLink(html: string): boolean {
+  return /<a\b[^>]*\bhref\s*=|https?:\/\//i.test(String(html ?? ""));
 }
 
 /** The plain-text part sent next to the HTML. */

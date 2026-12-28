@@ -2,6 +2,7 @@
 import apiClient, { Appointment, Professional as ApiProfessional, Client, Service, AppointmentService } from '../../lib/api';
 import { dayQueryRange, FALLBACK_SALON_TIMEZONE, salonInstant } from './salon-time';
 import { isBreakService } from './day-grid';
+import { visitorName } from '../../lib/appointment-visitor';
 
 // Extended appointment type that includes populated relationships
 interface PopulatedAppointment extends Appointment {
@@ -97,7 +98,7 @@ export const transformToCalendarFormat = (
     // Get client name
     let clientName: string | undefined;
     if (appointment.client && typeof appointment.client === 'object') {
-      clientName = `${appointment.client.firstName} ${appointment.client.lastName}`;
+      clientName = visitorName(appointment);
     }
     
     // Determine appointment type

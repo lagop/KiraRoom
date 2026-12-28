@@ -103,6 +103,7 @@ export class ClientGdprService {
           depositAmount: true,
           depositPaid: true,
           notes: true,
+          bookedForName: true,
           internalNotes: true,
           cancellationReason: true,
           checkInTime: true,

@@ -417,6 +417,11 @@ export default function AppointmentDetailPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-gray-900">{appointment.client.name}</h3>
+                {appointment.bookedForName && (
+                  <p className="mt-1 text-sm font-medium text-amber-800">
+                    {t('appointments.booked_for', { name: appointment.bookedForName })}
+                  </p>
+                )}
                 <div className="mt-2 space-y-2">
                   {appointment.client.email && (
                     <a
