@@ -134,6 +134,13 @@ export interface AppointmentEmailData {
    * link then says "Puedes cancelar online hasta N h antes".
    */
   minCancelHours?: number;
+  /**
+   * Booked inside that deadline: the cancel link works only for the first
+   * minutes, until this time ("10:15", the salon's clock).
+   */
+  cancelUntil?: string;
+  /** "Añadir a mi calendario" (appointments/appointment-calendar.ts). */
+  calendar?: { google: string; file: string | null };
   /** Paid online before the visit: its price, what she paid and what is left, written as the salon writes money. */
   total?: string;
   paid?: string;
@@ -465,6 +472,7 @@ export class EmailService {
 
   /** "Puedes cancelar online hasta 24 h antes.", when the email has a cancel link and the salon no policy text. */
   private cancelDeadline(data: AppointmentEmailData): string {
+    if (data.cancelUrl && data.cancelUntil) return t("email.appointment.cancelUntil", { time: data.cancelUntil });
     if (!data.cancelUrl || data.minCancelHours === undefined || data.minCancelHours === null) return "";
     const hours = Math.max(0, Math.round(Number(data.minCancelHours)));
     if (!Number.isFinite(hours)) return "";
@@ -2335,6 +2343,30 @@ export class EmailService {
       : "";
   }
 
+  /** "Añadir a mi calendario: Google Calendar · iPhone, Outlook y otros", on its own line; nothing without links. */
+  private calendarHtml(data: AppointmentEmailData): string {
+    if (!data.calendar) return "";
+    const google = this.linkTo(data.calendar.google);
+    const file = data.calendar.file ? this.linkTo(data.calendar.file) : null;
+    const links = [
+      `${google.linkStart}${t("email.appointment.calendarGoogle")}${google.linkEnd}`,
+      file ? `${file.linkStart}${t("email.appointment.calendarFile")}${file.linkEnd}` : "",
+    ].filter(Boolean);
+    return `<br><br>📅 ${t("email.appointment.calendar")} ${links.join(" · ")}`;
+  }
+
+  /** The same in the plain-text version. */
+  private calendarText(data: AppointmentEmailData): string {
+    if (!data.calendar) return "";
+    return [
+      `\n\n${t("email.appointment.calendar")}`,
+      `${t("email.appointment.calendarGoogle")}: ${data.calendar.google}`,
+      data.calendar.file ? `${t("email.appointment.calendarFile")}: ${data.calendar.file}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
   private generateConfirmationHtml(data: AppointmentEmailData): string {
     const cancel = this.cancelHtml(data);
     if (data.pending) {
@@ -2351,7 +2383,7 @@ export class EmailService {
       intro: t("email.appointment.confirmed.intro"),
       card: cardDefault(),
       rows: this.appointmentRows(data),
-      closing: `${t("email.appointment.confirmed.closing")}${cancel}`,
+      closing: `${t("email.appointment.confirmed.closing")}${cancel}${this.calendarHtml(data)}`,
     });
   }
 
@@ -2394,7 +2426,7 @@ export class EmailService {
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       card: { title: t("email.appointment.rescheduled.cardTitle"), background: "#f0fdf4", border: "#bbf7d0", titleColor: "#166534", accent: "#4ade80" },
       rows: this.appointmentRows(data),
-      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelHtml(data)}`,
+      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelHtml(data)}${this.calendarHtml(data)}`,
     });
   }
 
@@ -2451,7 +2483,7 @@ export class EmailService {
       title: t("email.appointment.confirmed.title"),
       intro: t("email.appointment.confirmed.intro"),
       cardTitle: t("email.appointment.confirmed.cardTitleText"),
-      closing: `${t("email.appointment.confirmed.closing")}${cancel}`,
+      closing: `${t("email.appointment.confirmed.closing")}${cancel}${this.calendarText(data)}`,
     });
   }
 
@@ -2488,7 +2520,7 @@ export class EmailService {
       intro: t("email.appointment.rescheduled.intro"),
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       cardTitle: t("email.appointment.rescheduled.cardTitleText"),
-      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelText(data)}`,
+      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelText(data)}${this.calendarText(data)}`,
     });
   }
 

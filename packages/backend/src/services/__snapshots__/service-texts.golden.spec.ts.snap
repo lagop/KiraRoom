@@ -25,6 +25,7 @@ exports[`service forms, message by message CreateServiceDto: every field given t
   "La señal no es un importe válido",
   "La señal no puede ser negativa",
   "Las monedas disponibles son: EUR, MXN",
+  "Uno de los profesionales elegidos ya no trabaja en el salón. Vuelve a cargar la página.",
   "allowPrepay must be a boolean value",
   "category must be one of: hair, nails, facial, massage, body, other",
   "depositRequired must be a boolean value",
@@ -32,6 +33,8 @@ exports[`service forms, message by message CreateServiceDto: every field given t
   "isActive must be a boolean value",
   "isMobile must be a boolean value",
   "isOnlineBookable must be a boolean value",
+  "professionalIds must be an array",
+  "professionalIds must contain no more than 200 elements",
   "requiresApproval must be a boolean value",
 ]
 `;
@@ -152,6 +155,14 @@ exports[`service forms, message by message CreateServiceDto: field by field 1`] 
       "El porcentaje de señal no es válido",
       "El porcentaje de señal no puede pasar del 100 %",
       "El porcentaje de señal no puede ser negativo",
+    ],
+  ],
+  [
+    "professionalIds",
+    [
+      "Uno de los profesionales elegidos ya no trabaja en el salón. Vuelve a cargar la página.",
+      "professionalIds must be an array",
+      "professionalIds must contain no more than 200 elements",
     ],
   ],
 ]

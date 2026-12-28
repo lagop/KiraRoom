@@ -37,6 +37,8 @@ import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
 import { moneyFormatOf } from "@/lib/money-format";
 import { dateLocaleOf } from "@/lib/date-format";
 import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
+import { CalendarLinks } from "@/components/booking/calendar-links";
 import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
@@ -212,6 +214,9 @@ export default function EmbedWidgetPage() {
   const [bookedConfirmed, setBookedConfirmed] = useState(false);
   // "Cancelar mi cita", while she can still cancel online.
   const [bookedCancelUrl, setBookedCancelUrl] = useState<string | null>(null);
+  // Only the first minutes allow it: until when, on her clock.
+  const [bookedCancelUntil, setBookedCancelUntil] = useState<string | null>(null);
+  const [bookedCalendar, setBookedCalendar] = useState<BookingCalendar | null>(null);
   // Where the server booked it (POST /appointments answers with the location).
   const [bookedPlace, setBookedPlace] = useState<{ name: string; address: string } | null>(null);
   // What the end screen sums up, from what the server booked.
@@ -412,6 +417,8 @@ export default function EmbedWidgetPage() {
       setBookingId(appt.id);
       setBookedConfirmed(appt?.status === "confirmed");
       setBookedCancelUrl(safeCancelUrl(appt?.cancelUrl));
+      setBookedCancelUntil(clockAt(appt?.cancelUntil, dateLocaleOf(config.tenant)));
+      setBookedCalendar(safeCalendar(appt?.calendar));
       setBookedPlace(confirmedPlace(bookingLocations(config), locationId, appt));
       setBooked({
         service: appt?.service?.name ?? config.services.find((s) => s.id === serviceId)?.name ?? "",
@@ -977,8 +984,10 @@ export default function EmbedWidgetPage() {
                 )}
               </dl>
             )}
+            <CalendarLinks calendar={bookedCalendar} />
             {bookedCancelUrl && (
-              <p className="text-sm">
+              <p className="text-sm text-gray-600">
+                {bookedCancelUntil && `${t("bookingPublic.done_cancel_until", { time: bookedCancelUntil })} `}
                 <a
                   data-test="widget-cancel-link"
                   href={bookedCancelUrl}

@@ -1,4 +1,9 @@
 {
+  "calendar": {
+    "title": "{service} en {salon}",
+    "visit": "Cita",
+    "phone": "Teléfono: {phone}"
+  },
   "email": {
     "greeting": "Hola {name},",
     "greetingNoName": "Hola,",
@@ -30,6 +35,10 @@
       "cancelLinkText": "Cancelar mi cita: {url}",
       "cancelDeadlineHours": "Puedes cancelar online hasta {hours} h antes.",
       "cancelDeadlineNow": "Puedes cancelar online hasta la hora de la cita.",
+      "cancelUntil": "Si te has equivocado al reservar, puedes cancelarla online hasta las {time}. Después, llama al salón.",
+      "calendar": "Añadir a mi calendario:",
+      "calendarGoogle": "Google Calendar",
+      "calendarFile": "iPhone, Outlook y otros",
       "confirmed": {
         "subject": "Tu cita en {salon} está confirmada",
         "title": "Cita confirmada",

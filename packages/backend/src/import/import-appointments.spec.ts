@@ -41,6 +41,7 @@ function prisma({
     client: {
       findMany: jest.fn(async () => clients),
       create: jest.fn(async () => ({ id: `c-new-${++clientsMade}` })),
+      update: jest.fn(async () => ({})),
     },
     appointment: {
       findMany: jest.fn(async () => booked),
@@ -206,6 +207,24 @@ describe("appointment import", () => {
     );
     expect(noContact.client.create).not.toHaveBeenCalled();
     expect(noContact.appointment.create.mock.calls[0][0].data.clientId).toBe("c-ana");
+  });
+
+  it("joins the client imported by name only, whose notes were lost to a second record, and gives her the phone", async () => {
+    const rosa = { id: "c-rosa", firstName: "Rosa", lastName: "Gil", email: null, phone: null };
+    const csv = HEADER + `${day(2)};10:00;Rosa Gil;611 22 33 44;Corte mujer;Carmen;\n${day(9)};10:00;Rosa Gil;611 22 33 44;Corte mujer;Carmen;\n`;
+    const p = prisma({ clients: [rosa] });
+    const out: any = await new ImportService(p).commitAppointments("t1", csv, "agenda.csv");
+    expect(p.client.create).not.toHaveBeenCalled();
+    expect(p.client.update).toHaveBeenCalledTimes(1);
+    expect(p.client.update).toHaveBeenCalledWith({ where: { id: "c-rosa" }, data: { phone: "+34611223344" } });
+    expect(p.appointment.create.mock.calls.map((c: any) => c[0].data.clientId)).toEqual(["c-rosa", "c-rosa"]);
+    expect(out.preview[0].note).toMatch(/que no tenía teléfono ni email/);
+
+    // Two of that name with neither: which one, nobody can say.
+    const two = prisma({ clients: [rosa, { ...rosa, id: "c-otra" }] });
+    await new ImportService(two).commitAppointments("t1", csv, "agenda.csv");
+    expect(two.client.create).toHaveBeenCalledTimes(1);
+    expect(two.client.update).not.toHaveBeenCalled();
   });
 
   it("the preview counts a new client once when her rows share a phone", async () => {

@@ -150,7 +150,6 @@ export function parseYesNo(value: string): "yes" | "no" | undefined {
 export function clientRowErrors(row: ClientRow, rawDate?: string): { col: string; msg: string }[] {
   const errors: { col: string; msg: string }[] = [];
   if (!row.firstName) errors.push({ col: t("dataimport.column.name"), msg: t("dataimport.reason.nameMissing") });
-  if (!row.phone && !row.email) errors.push({ col: t("dataimport.column.phone"), msg: t("dataimport.reason.contactMissing") });
   if (row.email && !EMAIL_RE.test(row.email)) errors.push({ col: t("dataimport.column.email"), msg: t("dataimport.reason.emailInvalid") });
   if (row.phone && !PHONE_PATTERN.test(row.phone)) errors.push({ col: t("dataimport.column.phone"), msg: t("dataimport.reason.phoneInvalid") });
   if (rawDate && !row.dateOfBirth) errors.push({ col: t("dataimport.column.birthDate"), msg: t("dataimport.reason.dateUnknown") });

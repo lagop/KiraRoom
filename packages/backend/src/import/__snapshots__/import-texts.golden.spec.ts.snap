@@ -131,15 +131,6 @@ exports[`a client file, row by row the import, and what it writes about a shared
         ],
       ],
       [
-        4,
-        [
-          {
-            "col": "teléfono",
-            "msg": "Hace falta un teléfono o un email",
-          },
-        ],
-      ],
-      [
         5,
         [
           {
@@ -187,14 +178,9 @@ exports[`a client file, row by row the import, and what it writes about a shared
       ],
       [
         4,
-        "invalid",
-        null,
-        [
-          {
-            "col": "teléfono",
-            "msg": "Hace falta un teléfono o un email",
-          },
-        ],
+        "ok",
+        "Sin teléfono ni email: no le llegarán avisos",
+        [],
       ],
       [
         5,
@@ -280,18 +266,24 @@ exports[`a client file, row by row the import, and what it writes about a shared
     ],
     "stats": {
       "duplicateCount": 2,
-      "invalidCount": 5,
-      "okCount": 6,
+      "invalidCount": 4,
+      "okCount": 7,
       "skipCount": 0,
       "totalRows": 14,
       "updateCount": 1,
     },
-    "warnings": [],
+    "warnings": [
+      "Fichas sin teléfono ni email: 1. Se guardan con sus notas, pero no les llegará ningún aviso ni recordatorio hasta que añadas uno.",
+    ],
   },
   [
     [
       "María",
       "Prefiere las mañanas",
+    ],
+    [
+      "Pedro",
+      null,
     ],
     [
       "Lucía",
@@ -322,15 +314,6 @@ exports[`a client file, row by row the preview 1`] = `
         {
           "col": "nombre",
           "msg": "Falta el nombre",
-        },
-      ],
-    ],
-    [
-      4,
-      [
-        {
-          "col": "teléfono",
-          "msg": "Hace falta un teléfono o un email",
         },
       ],
     ],
@@ -382,14 +365,9 @@ exports[`a client file, row by row the preview 1`] = `
     ],
     [
       4,
-      "invalid",
-      null,
-      [
-        {
-          "col": "teléfono",
-          "msg": "Hace falta un teléfono o un email",
-        },
-      ],
+      "ok",
+      "Sin teléfono ni email: no le llegarán avisos",
+      [],
     ],
     [
       5,
@@ -475,13 +453,15 @@ exports[`a client file, row by row the preview 1`] = `
   ],
   "stats": {
     "duplicateCount": 2,
-    "invalidCount": 5,
-    "okCount": 6,
+    "invalidCount": 4,
+    "okCount": 7,
     "skipCount": 0,
     "totalRows": 14,
     "updateCount": 1,
   },
-  "warnings": [],
+  "warnings": [
+    "Fichas sin teléfono ni email: 1. Se guardan con sus notas, pero no les llegará ningún aviso ni recordatorio hasta que añadas uno.",
+  ],
 }
 `;
 
@@ -2173,12 +2153,7 @@ exports[`why a row of a client file is left out as read from a file 1`] = `
   ],
   [
     "Pedro",
-    [
-      {
-        "col": "teléfono",
-        "msg": "Hace falta un teléfono o un email",
-      },
-    ],
+    [],
   ],
   [
     "Ana",
@@ -2227,12 +2202,7 @@ exports[`why a row of a client file is left out each rule, alone and together 1`
   ],
   [
     "no phone and no email",
-    [
-      {
-        "col": "teléfono",
-        "msg": "Hace falta un teléfono o un email",
-      },
-    ],
+    [],
   ],
   [
     "an email that is not one",

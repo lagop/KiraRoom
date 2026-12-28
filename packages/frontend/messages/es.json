@@ -2227,6 +2227,7 @@
     "no_show_notice": "Solo lo verá tu equipo: a la clienta no se le envía nada. Si llega tarde, podrás volver a confirmar la cita.",
     "complete_confirm": "¿Marcar la cita como completada?",
     "complete_notice": "Si el salón emite facturas automáticas, se generará la factura. Una cita completada ya no puede cambiar de estado.",
+    "complete_early": "Esta cita todavía no ha empezado: es el {when}. Si la completas ahora, no podrás deshacerlo.",
     "not_yet": "Todavía no",
     "filter_by_status": "Filtrar por estado",
     "filter_by_professional": "Filtrar por profesional",
@@ -2772,7 +2773,7 @@
         "label": "Antelación mínima para cancelar online",
         "noPolicy": "Sin política",
         "hours": "{hours} horas",
-        "description": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
+        "description": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
       },
       "cancellationPolicyText": {
         "label": "Política de cancelación (informativa)",
@@ -2976,7 +2977,7 @@
       "clients": {
         "title": "Importar clientes",
         "intro": "Sube la exportación de tu programa anterior (Booksy, Treatwell, Fresha…) o un Excel (.xlsx). Reconocemos columnas como Nombre, Apellidos, Teléfono o Móvil, Email y Fecha de nacimiento. No se duplican las clientas que ya tienes: comparamos el email y el teléfono.",
-        "columns": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Hace falta un teléfono o un email.",
+        "columns": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Sin teléfono ni email también se guarda la ficha, con sus notas, pero no le llegarán avisos.",
         "exportHint": "Si vienes de otro programa, exporta tus clientas a CSV o Excel (.xlsx) y súbelo tal cual (del Excel leemos la primera hoja). Si empiezas de cero, usa la plantilla."
       },
       "services": {
@@ -3463,7 +3464,11 @@
     "deposit_invalid": "La señal tiene que ser un importe en euros mayor que 0, o un porcentaje entero entre 1 y 100",
     "deposit_above_price": "La señal no puede ser mayor que el precio del servicio",
     "online_price_low": "Para cobrar online, el servicio tiene que costar al menos {amount}",
-    "inactive_badge": "Desactivado"
+    "inactive_badge": "Desactivado",
+    "done_by": "¿Quién hace este servicio?",
+    "done_by_all": "Todo el equipo",
+    "done_by_none": "Sin nadie marcado, este servicio no se podrá reservar.",
+    "done_by_hint": "Puedes cambiarlo después en la ficha de cada profesional."
   },
   "managersOnly": {
     "title": "Esta sección es de la dirección del salón",
@@ -4932,6 +4937,9 @@
     "full_name": "Nombre y apellidos",
     "summary_price": "Precio",
     "done_cancel": "Si ya no puedes venir, cancélala tú aquí:",
+    "done_cancel_until": "Si te has equivocado, puedes cancelarla online hasta las {time}:",
+    "notes": "Comentario para el salón (opcional)",
+    "notes_placeholder": "Algo que el salón deba saber antes de tu cita",
     "done_cancel_link": "Cancelar mi cita",
     "done_phone_change": "Si necesitas cambiarla, llama al salón:",
     "slots_failed": "No se han podido cargar las horas libres."
@@ -4968,7 +4976,7 @@
     "notTakingBookingsYetTitle": "Este salón está preparando sus reservas online",
     "notTakingBookingsYet": "Vuelve pronto.",
     "notTakingBookingsYetCall": "Mientras tanto, puedes llamar al {phone}.",
-    "cancelOnlineUntil": "Puedes cancelar online hasta {hours} h antes.",
+    "cancelOnlineUntil": "Puedes cancelar online hasta {hours} h antes. Si reservas con menos tiempo, tienes 15 minutos para deshacerla.",
     "callSalon": "Llamar al {phone}",
     "coverAlt": "Foto de {name}",
     "logoAlt": "Logo de {name}",
@@ -5971,6 +5979,7 @@
       "closedBody": "Ya ha pasado o el salón ya la ha cerrado. Si tienes cualquier duda, llama al salón.",
       "paidTitle": "¡Pago recibido! Tu reserva está hecha",
       "askTitle": "¿Cancelar tu cita?",
+      "graceUntil": "Si te has equivocado al reservar, puedes cancelarla online hasta las {time}.",
       "refundIfCancelled": "Si la cancelas con tiempo, te devolvemos {amount} automáticamente a la tarjeta con la que pagaste (puede tardar unos días en verse).",
       "whatYouPaid": "lo que has pagado",
       "freesSlot": "Si la cancelas, el hueco queda libre para otra persona y avisaremos a {salon}.",
@@ -6057,6 +6066,11 @@
     "salonSite": {
       "slotsFailed": "No se pudieron cargar los horarios disponibles",
       "minutesInBrackets": "({n} min)"
+    },
+    "calendar": {
+      "title": "Añadir a mi calendario",
+      "google": "Google Calendar",
+      "file": "iPhone, Outlook y otros"
     }
   },
   "helpCenter": {

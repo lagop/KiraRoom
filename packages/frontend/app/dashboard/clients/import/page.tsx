@@ -216,8 +216,11 @@ function ImportPageContent() {
 
   const importable = preview ? preview.stats.okCount + (preview.stats.updateCount ?? 0) : 0;
 
+  // Room below the last button: a new salon has the «Optimiza tu salón» pill
+  // fixed over that corner, and a short preview left «Importar» under it with
+  // nothing to scroll.
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-28">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 truncate">{t(COPY[kind].titleKey)}</h1>
         <p className="text-gray-500 mt-1">{t(COPY[kind].introKey)}</p>

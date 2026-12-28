@@ -966,6 +966,7 @@ export function AppointmentDrawer({
                 loading={updating}
                 portal={false}
                 paidOnlineCents={paidOnlineCents(appointment)}
+                startsAt={appointment.date && appointment.time ? salonInstant(appointment.date, appointment.time, timezone) : null}
                 onCancel={() => setAskingStatus(null)}
                 onConfirm={(reason, opts) => {
                   if (askingStatus) void handleStatusChange(askingStatus, reason, opts);

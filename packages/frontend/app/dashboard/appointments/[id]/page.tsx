@@ -522,6 +522,7 @@ export default function AppointmentDetailPage() {
         loading={updating}
         onCancel={() => setAskingStatus(null)}
         paidOnlineCents={paidOnlineCents(appointment)}
+        startsAt={appointmentStartsAt({ scheduledDate: appointment.date, scheduledTime: appointment.time })}
         onConfirm={(reason, opts) => {
           if (askingStatus) void handleStatusChange(askingStatus, reason, opts);
         }}

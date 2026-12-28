@@ -1030,6 +1030,7 @@ function AppointmentsPageContent() {
         loading={!!askingStatus && updatingId === askingStatus.id}
         onCancel={() => setAskingStatus(null)}
         paidOnlineCents={paidOnlineCents(appointments.find((a) => a.id === askingStatus?.id))}
+        startsAt={appointmentStartsAt(appointments.find((a) => a.id === askingStatus?.id) ?? {})}
         onConfirm={(reason, opts) => {
           if (askingStatus) void updateStatus(askingStatus.id, askingStatus.to, reason, opts);
         }}

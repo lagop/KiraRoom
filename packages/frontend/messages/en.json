@@ -2227,6 +2227,7 @@
     "no_show_notice": "Only your team will see it: nothing is sent to the client. If they arrive late, you can confirm the appointment again.",
     "complete_confirm": "Mark the appointment as completed?",
     "complete_notice": "If the salon issues invoices automatically, the invoice will be generated. A completed appointment cannot change status again.",
+    "complete_early": "This appointment has not started yet: it is on {when}. If you complete it now, you cannot undo it.",
     "not_yet": "Not yet",
     "filter_by_status": "Filter by status",
     "filter_by_professional": "Filter by professional",
@@ -2772,7 +2773,7 @@
         "label": "Minimum notice to cancel online",
         "noPolicy": "No policy",
         "hours": "{hours} hours",
-        "description": "With less notice, your clients can no longer cancel from the link in the email and have to call you. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
+        "description": "With less notice, your clients can no longer cancel from the link in the email and have to call you, except in the 15 minutes after booking, in case they made a mistake. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
       },
       "cancellationPolicyText": {
         "label": "Cancellation policy (for information)",
@@ -2976,7 +2977,7 @@
       "clients": {
         "title": "Import clients",
         "intro": "Upload the export from your previous software (Booksy, Treatwell, Fresha…) or an Excel file (.xlsx). We recognise columns such as Nombre, Apellidos, Teléfono or Móvil, Email and Fecha de nacimiento. Clients you already have are not duplicated: we compare the email and the phone.",
-        "columns": "Nombre (or Cliente / Nombre completo), Apellidos, Teléfono or Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (or LOPD): a «no» is recorded and that client gets no campaigns. A phone or an email is needed.",
+        "columns": "Nombre (or Cliente / Nombre completo), Apellidos, Teléfono or Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (or LOPD): a «no» is recorded and that client gets no campaigns. Without a phone or email the client is saved too, with her notes, but gets no notices.",
         "exportHint": "If you come from other software, export your clients to CSV or Excel (.xlsx) and upload it as it is (we read the first sheet of the Excel file). If you are starting from scratch, use the template."
       },
       "services": {
@@ -3463,7 +3464,11 @@
     "deposit_invalid": "The deposit must be an amount in euros above 0, or a whole percentage between 1 and 100",
     "deposit_above_price": "The deposit cannot be more than the service price",
     "online_price_low": "To take payments online, the service must cost at least {amount}",
-    "inactive_badge": "Inactive"
+    "inactive_badge": "Inactive",
+    "done_by": "Who does this service?",
+    "done_by_all": "The whole team",
+    "done_by_none": "With nobody ticked, this service cannot be booked.",
+    "done_by_hint": "You can change it later on each professional's page."
   },
   "managersOnly": {
     "title": "This section is for the salon's management",
@@ -4932,6 +4937,9 @@
     "full_name": "Full name",
     "summary_price": "Price",
     "done_cancel": "If you can no longer make it, cancel it yourself here:",
+    "done_cancel_until": "Booked by mistake? You can cancel it online until {time}:",
+    "notes": "Note for the salon (optional)",
+    "notes_placeholder": "Anything the salon should know before your appointment",
     "done_cancel_link": "Cancel my appointment",
     "done_phone_change": "To change it, call the salon:",
     "slots_failed": "The free times could not be loaded."
@@ -4968,7 +4976,7 @@
     "notTakingBookingsYetTitle": "This salon is getting its online booking ready",
     "notTakingBookingsYet": "Check back soon.",
     "notTakingBookingsYetCall": "Meanwhile, you can call {phone}.",
-    "cancelOnlineUntil": "You can cancel online up to {hours} h before.",
+    "cancelOnlineUntil": "You can cancel online up to {hours} h before. If you book later than that, you have 15 minutes to undo it.",
     "callSalon": "Call {phone}",
     "coverAlt": "Photo of {name}",
     "logoAlt": "{name} logo",
@@ -5971,6 +5979,7 @@
       "closedBody": "It has already passed or the salon has closed it. If you have any questions, call the salon.",
       "paidTitle": "Payment received! Your booking is made",
       "askTitle": "Cancel your appointment?",
+      "graceUntil": "If you booked by mistake, you can cancel it online until {time}.",
       "refundIfCancelled": "If you cancel in time, we refund {amount} automatically to the card you paid with (it can take a few days to show).",
       "whatYouPaid": "what you have paid",
       "freesSlot": "If you cancel, the slot becomes free for someone else and we will tell {salon}.",
@@ -6057,6 +6066,11 @@
     "salonSite": {
       "slotsFailed": "The available times could not be loaded",
       "minutesInBrackets": "({n} min)"
+    },
+    "calendar": {
+      "title": "Add to my calendar",
+      "google": "Google Calendar",
+      "file": "iPhone, Outlook and others"
     }
   },
   "helpCenter": {

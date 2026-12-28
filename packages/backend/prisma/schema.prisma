@@ -954,6 +954,9 @@ model Appointment {
   checkoutSessionId      String?             @unique
   /// "deposit" or "full": what the client is paying online.
   onlinePaymentKind      String?
+  /// When the online payment was taken: a held booking is made then, not when
+  /// she started it (public-cancel-link.ts, the 15 minutes to undo it).
+  onlinePaidAt           DateTime?
   /// The status the booking takes once paid (confirmed, or pending when the
   /// salon approves online bookings itself). While held it is pending.
   statusAfterPayment     AppointmentStatus?

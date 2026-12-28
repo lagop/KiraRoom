@@ -35,7 +35,7 @@ describe("client import", () => {
   it("reads a Spanish export: headers, local phones, dates, optional email", async () => {
     const service = new ImportService(prisma());
     const out: any = await service.dryRunClients("t1", EXCEL, "export.csv");
-    expect(out.stats).toEqual({ totalRows: 4, okCount: 2, updateCount: 0, duplicateCount: 1, invalidCount: 1, skipCount: 0 });
+    expect(out.stats).toEqual({ totalRows: 4, okCount: 3, updateCount: 0, duplicateCount: 1, invalidCount: 0, skipCount: 0 });
     expect(out.preview[0].data).toMatchObject({
       firstName: "Lucía",
       lastName: "Pérez Gil",
@@ -44,15 +44,17 @@ describe("client import", () => {
       notes: "Alergia al látex",
     });
     expect(out.preview[0].data.email).toBeUndefined();
-    expect(out.preview[3].errors[0].msg).toMatch(/teléfono o un email/);
+    // Neither phone nor email: taken by name, and said.
+    expect(out.preview[3]).toMatchObject({ status: "ok", note: expect.stringMatching(/no le llegarán avisos/) });
+    expect(out.warnings[0]).toMatch(/sin teléfono ni email: 1\./);
   });
 
   it("does not duplicate a client the salon already has, matched by phone", async () => {
     const p = prisma([{ id: "c1", email: null, phone: "600112233", firstName: "Lucía", lastName: "Pérez" }]);
     const out: any = await new ImportService(p).commitClients("t1", EXCEL, "export.csv");
-    expect(p.client.create).toHaveBeenCalledTimes(1); // only Marta
+    expect(p.client.create).toHaveBeenCalledTimes(2); // Marta, and "Sin Contacto"
     expect(p.client.create.mock.calls[0][0].data).toMatchObject({ firstName: "Marta", phone: "+34611223344", email: "marta@x.test" });
-    expect(out).toMatchObject({ createdRows: 1, skippedRows: 2, errorRows: 1 });
+    expect(out).toMatchObject({ createdRows: 2, skippedRows: 2, errorRows: 0 });
   });
 
   it("splits a single full-name column", async () => {
@@ -269,15 +271,39 @@ describe("client import: people who share a phone (O7)", () => {
   });
 });
 
+describe("clients with neither phone nor email", () => {
+  const NOTES = "Nombre,Apellidos,Teléfono,Notas\n";
+  it("keep their notes, and the same file again adds nothing", async () => {
+    const p = prisma();
+    await new ImportService(p).commitClients("t1", NOTES + "Rosa,Gil,,Alergia al amoniaco\n", "export.csv");
+    expect(p.client.create.mock.calls[0][0].data).toMatchObject({ firstName: "Rosa", phone: null, email: null, notes: "Alergia al amoniaco" });
+
+    const again = prisma([{ id: "c1", email: null, phone: null, firstName: "Rosa", lastName: "Gil" }]);
+    await new ImportService(again).commitClients("t1", NOTES + "Rosa,Gil,,Alergia al amoniaco\n", "export.csv");
+    expect(again.client.create).not.toHaveBeenCalled();
+  });
+  it("are not taken for someone of the same name who has a phone, nor for each other", async () => {
+    const p = prisma([{ id: "c1", email: null, phone: "600112233", firstName: "Rosa", lastName: "Gil" }]);
+    const out: any = await new ImportService(p).commitClients(
+      "t1",
+      NOTES + "Rosa,Gil,,Alergia al amoniaco\nRosa,Gil,,Prefiere tardes\nRosa,Gil,,Alergia al amoniaco\n",
+      "export.csv",
+    );
+    expect(p.client.create).toHaveBeenCalledTimes(2);
+    expect(out.preview.map((r: any) => r.status)).toEqual(["ok", "ok", "duplicate"]);
+    expect(out.preview[0].note).toMatch(/ya hay otra ficha con ese nombre/);
+  });
+});
+
 describe("import errors (O8)", () => {
   it("lists every invalid row with its reason and the row as it came, past the 50 previewed", async () => {
     let csv = "Nombre,Teléfono\n";
-    for (let i = 0; i < 80; i++) csv += i % 2 ? `Clienta ${i},6000000${String(i).padStart(2, "0")}\n` : `Clienta ${i},\n`;
+    for (let i = 0; i < 80; i++) csv += i % 2 ? `Clienta ${i},6000000${String(i).padStart(2, "0")}\n` : `Clienta ${i},12\n`;
     const out: any = await new ImportService(prisma()).dryRunClients("t1", csv, "export.csv");
     expect(out.preview).toHaveLength(50);
     expect(out.errors).toHaveLength(40);
-    expect(out.errors[39]).toMatchObject({ row: 80, data: { Nombre: "Clienta 78", Teléfono: "" } });
-    expect(out.errors[39].fields[0].msg).toMatch(/teléfono o un email/);
+    expect(out.errors[39]).toMatchObject({ row: 80, data: { Nombre: "Clienta 78", Teléfono: "12" } });
+    expect(out.errors[39].fields[0].msg).toBe("Teléfono no válido");
   });
 
   it("says a database failure in Spanish, and keeps the rows out of the job record", async () => {

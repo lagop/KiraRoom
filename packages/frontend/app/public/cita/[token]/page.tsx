@@ -8,6 +8,8 @@ import { euros, paymentReturn, safeCheckoutUrl } from "@/lib/booking-payment";
 import { publicPageText as t } from "@/lib/translate";
 import { dateLocaleOf } from "@/lib/date-format";
 import { moneyFormatOf } from "@/lib/money-format";
+import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
+import { CalendarLinks } from "@/components/booking/calendar-links";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -23,6 +25,9 @@ interface CancelLinkInfo {
   date: string;
   time: string;
   minCancelHours: number;
+  /** Just booked, inside minCancelHours: until when it can be undone. */
+  graceUntil?: string | null;
+  calendar?: BookingCalendar | null;
   /** Online payment at booking: held while she pays, paid, or none. */
   payment: {
     state: "none" | "awaiting" | "paid";
@@ -44,7 +49,8 @@ const POLL_TIMES = 20;
 /**
  * "Cancelar mi cita": the page the link in the confirmation email or SMS of
  * an online booking opens. The client cancels without an account, outside
- * the salon's minimum notice; inside it she is asked to call the salon.
+ * the salon's minimum notice or in the first minutes after booking; later
+ * she is asked to call the salon.
  * No rescheduling here.
  *
  * Opening it cancels nothing: mail scanners and link previews follow links,
@@ -176,6 +182,7 @@ export default function CancelAppointmentPage() {
   // Sentences that follow one another in a paragraph, those that apply.
   const sentences = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
   const paid = info.payment.state === "paid";
+  const graceUntil = clockAt(info.graceUntil, dateLocale);
   const details = (
     <dl
       data-test="cancel-details"
@@ -324,6 +331,7 @@ export default function CancelAppointmentPage() {
         <Check className="w-12 h-12 text-green-600 mx-auto" aria-hidden="true" />
         <h1 className="text-xl font-semibold">{t("publicPages.appointment.paidTitle")}</h1>
         {details}
+        <CalendarLinks calendar={safeCalendar(info.calendar)} />
         <p className="text-sm text-gray-600">
           {sentences(
             info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
@@ -384,8 +392,10 @@ export default function CancelAppointmentPage() {
         {paid && back === "ok" ? t("publicPages.appointment.paidTitle") : t("publicPages.appointment.askTitle")}
       </h1>
       {details}
+      {paid && back === "ok" && <CalendarLinks calendar={safeCalendar(info.calendar)} />}
       <p className="text-sm text-gray-600">
         {sentences(
+          graceUntil && t("publicPages.appointment.graceUntil", { time: graceUntil }),
           paid
             ? t("publicPages.appointment.refundIfCancelled", {
                 amount: amount || t("publicPages.appointment.whatYouPaid"),

@@ -108,6 +108,15 @@ function contactKeys(c: { email?: string | null; phone?: string | null }): strin
   return keys;
 }
 
+/** Neither email nor phone: known by name only. */
+function hasNoContact(c: { email?: string | null; phone?: string | null }): boolean {
+  return !c.email && !c.phone;
+}
+
+function wholeName(c: { firstName: string; lastName?: string | null }): string {
+  return nameKey(`${c.firstName} ${c.lastName ?? ""}`);
+}
+
 function indexClient(index: ClientIndex, keys: string[], c: IndexedClient): void {
   for (const k of keys) index.set(k, [...(index.get(k) ?? []), c]);
 }
@@ -178,7 +187,9 @@ function addMinutes(time: string, minutes: number): string {
  * Clients are matched against the salon's existing ones and against earlier
  * rows of the same file by email or by phone (last nine digits), so an
  * export with the same person twice, or a client already in KiraRoom, is not
- * duplicated. Services are matched by name.
+ * duplicated. A client with neither is taken too, by her name and with her
+ * notes: she used to be refused, and an allergy went with her. Services are
+ * matched by name.
  */
 @Injectable()
 export class ImportService {
@@ -211,9 +222,13 @@ export class ImportService {
     const country = await this.tenantCountry(tenantId);
     const info: ReadInfo = {};
     const rows = readClientRows(raw, country, info);
-    const known = await this.clientIndex(tenantId);
+    const { index: known, byName } = await this.clientIndex(tenantId);
     // The file's earlier rows, the same way.
     const seen: ClientIndex = new Map();
+    // Rows with no email or phone, by name and notes, and every name so far.
+    const seenNoContact = new Set<string>();
+    const seenNames = new Set<string>();
+    let withoutContact = 0;
     const preview: PreviewRow[] = [];
     const errors: ImportError[] = [];
     let created = 0;
@@ -231,8 +246,22 @@ export class ImportService {
       // The same person: the same email, or the same phone AND the same
       // name. A mother who gives her phone for her daughter is two clients
       // (O7): the second row used to be dropped as "Ya existe".
-      const existing = findClient(known, row);
-      const repeated = findClient(seen, row);
+      // With neither, only a client that has neither, of the same full name,
+      // is her (the same file twice adds nothing). One with a phone may be
+      // somebody else: a file of her own, or her notes would be lost. The
+      // salon's explicit "update" goes to the only one of that name.
+      const noContact = hasNoContact(row);
+      const name = wholeName(row);
+      const namesakes = byName.get(name) ?? [];
+      const noContactKey = `${name}|${row.notes ?? ""}`;
+      const existing: ReturnType<typeof findClient> = noContact
+        ? {
+            id: (row.action === "update" && namesakes.length === 1 ? namesakes[0] : namesakes.find(hasNoContact))?.id,
+          }
+        : findClient(known, row);
+      const repeated: ReturnType<typeof findClient> = noContact
+        ? { id: seenNoContact.has(noContactKey) ? "repeated" : undefined }
+        : findClient(seen, row);
       const existingId = existing.id;
       const sharesWith = existingId || repeated.id ? undefined : (existing.sharesPhoneWith ?? repeated.sharesPhoneWith);
 
@@ -242,6 +271,10 @@ export class ImportService {
       else if (existingId) status = row.action === "update" ? "update" : "duplicate";
       else status = "ok";
       if (!repeated.id) indexClient(seen, keys, { id: `row-${rowIndex}`, firstName: row.firstName, lastName: row.lastName });
+      const nameTaken = namesakes.length > 0 || seenNames.has(name);
+      if (noContact) seenNoContact.add(noContactKey);
+      if (name) seenNames.add(name);
+      if (noContact && status === "ok" && row.action !== "skip") withoutContact++;
       if (rowErrors.length > 0) errors.push({ row: rowIndex, fields: rowErrors, data: raw[i] });
       tally[status]++;
       // A "no" to advertising is recorded for the client the row is, new or
@@ -249,8 +282,14 @@ export class ImportService {
       // same person's second row in the file: the first one decides).
       const refuses = row.marketing === "no" && status !== "invalid" && row.action !== "skip" && !repeated.id;
       const sharedNote = status === "ok" && sharesWith ? t("dataimport.note.sharedPhone", { name: sharesWith }) : undefined;
+      const noContactNote =
+        noContact && status === "ok"
+          ? nameTaken
+            ? t("dataimport.note.noContactNamesake")
+            : t("dataimport.note.noContact")
+          : undefined;
       const note =
-        [sharedNote, refuses ? t("dataimport.note.marketingRefusal") : undefined].filter(Boolean).join(" · ") ||
+        [sharedNote, noContactNote, refuses ? t("dataimport.note.marketingRefusal") : undefined].filter(Boolean).join(" · ") ||
         undefined;
       if (preview.length < 50) preview.push({ rowIndex, data: row, errors: rowErrors, status, existingId, note });
 
@@ -318,7 +357,9 @@ export class ImportService {
       updated,
       skipped,
     });
-    return { ...result, marketingRefusals, warnings: readWarnings(info, "birthDates") };
+    const warnings = readWarnings(info, "birthDates");
+    if (withoutContact > 0) warnings.push(t("dataimport.warning.noContact", { count: withoutContact }));
+    return { ...result, marketingRefusals, warnings };
   }
 
   /**
@@ -350,15 +391,19 @@ export class ImportService {
     }
   }
 
-  /** The salon's clients by email and by phone (last nine digits), with their names. */
-  private async clientIndex(tenantId: string): Promise<ClientIndex> {
+  /** The salon's clients by email and by phone (last nine digits), with their names; and by full name. */
+  private async clientIndex(tenantId: string) {
     const clients = await this.prisma.client.findMany({
       where: { tenantId },
       select: { id: true, email: true, phone: true, firstName: true, lastName: true },
     });
     const index: ClientIndex = new Map();
-    for (const c of clients) indexClient(index, contactKeys(c), c);
-    return index;
+    const byName = new Map<string, typeof clients>();
+    for (const c of clients) {
+      indexClient(index, contactKeys(c), c);
+      byName.set(wholeName(c), [...(byName.get(wholeName(c)) ?? []), c]);
+    }
+    return { index, byName };
   }
 
   // ---- Services -----------------------------------------------------------
@@ -501,6 +546,9 @@ export class ImportService {
     const contacts: ClientIndex = new Map();
     for (const c of clients) indexClient(contacts, contactKeys(c), c);
     const byName = new Map<string, string[]>();
+    // Known by name only (imported without email or phone): the appointment
+    // that brings one of them completes her record (below).
+    const noContact = new Map(clients.filter(hasNoContact).map((c) => [c.id, c]));
     for (const c of clients) {
       const key = nameKey(`${c.firstName} ${c.lastName ?? ""}`);
       byName.set(key, [...(byName.get(key) ?? []), c.id]);
@@ -569,7 +617,14 @@ export class ImportService {
       // contact matches nobody is someone else with the same name (a new
       // client), not the one already called that.
       const match = keys.length > 0 ? findClient(contacts, row) : {};
-      const clientId = keys.length > 0 ? match.id : nameId;
+      // ...unless the only one called that, name and surname, has no email or
+      // phone at all: that is her, with the notes she was imported with.
+      const incomplete =
+        keys.length > 0 && !match.id && row.lastName
+          ? namesakes.map((id) => noContact.get(id)).filter((c) => c !== undefined)
+          : [];
+      const completes = incomplete.length === 1 ? incomplete[0] : undefined;
+      const clientId = keys.length > 0 ? (match.id ?? completes?.id) : nameId;
 
       let status: PreviewRow["status"];
       let note: string | undefined;
@@ -595,6 +650,7 @@ export class ImportService {
               ? t("dataimport.note.newClientSharedPhone", { name: match.sharesPhoneWith })
               : t("dataimport.note.newClient")
             : null,
+          completes ? t("dataimport.note.joinedToNoContact", { name: `${completes.firstName} ${completes.lastName ?? ""}`.trim() }) : null,
           // "Corte" taken as "Corte y peinado": said, so it can be checked (O16).
           service && !serviceMatch.exact ? t("dataimport.note.joinedToService", { service: service.name }) : null,
         ].filter(Boolean);
@@ -602,6 +658,10 @@ export class ImportService {
       }
       if (key) taken.add(key);
       if (fileKey) inFile.add(fileKey);
+      if (status === "ok" && completes) {
+        noContact.delete(completes.id);
+        indexClient(contacts, keys, completes);
+      }
       if (status === "ok" && !clientId) {
         newClients++;
         // The dry run creates nothing, but the client's next rows are not new.
@@ -634,6 +694,12 @@ export class ImportService {
       }
       try {
         let id = clientId;
+        if (completes) {
+          await this.prisma.client.update({
+            where: { id: completes.id },
+            data: { ...(row.email ? { email: row.email } : {}), ...(row.phone ? { phone: row.phone } : {}) },
+          });
+        }
         if (!id) {
           const client = await this.prisma.client.create({
             data: {

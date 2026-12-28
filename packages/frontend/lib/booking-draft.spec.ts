@@ -26,6 +26,7 @@ const draft: BookingDraft = {
   date: "2027-01-08",
   time: "12:00",
   locationId: "",
+  notes: "Llego en silla de ruedas",
 };
 
 const store = memory();

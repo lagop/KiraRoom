@@ -8,7 +8,7 @@ import {
   Logger,
   Optional,
 } from "@nestjs/common";
-import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
+import { DEFAULT_COUNTRY_PACK, DEFAULT_SALON_TIMEZONE } from "@kira/shared";
 import { clientText as t } from "../translations/client-texts";
 import { salonHasSmsNotices } from "../notifications/sms-plan-gate";
 import { PrismaService } from "../common/prisma/prisma.service";
@@ -125,7 +125,14 @@ import { publicBookingSmsHeld, reservePublicBookingSms } from "./public-booking-
 import { assertPublicBookingAllowed } from "./public-booking-caps";
 import { RedisService } from "../common/cache/redis.service";
 import { isTestBooking } from "../onboarding/test-booking";
-import { appointmentCancelUrl, bookedOnline, liveCancelUrl, parseAppointmentCancelToken } from "./public-cancel-link";
+import {
+  appointmentCancelUrl,
+  bookedOnline,
+  liveCancelUrl,
+  onlineCancelTimes,
+  parseAppointmentCancelToken,
+} from "./public-cancel-link";
+import { type CalendarLinks, calendarFile, calendarLinks } from "./appointment-calendar";
 import {
   assertTransition,
   concurrentChange,
@@ -210,6 +217,10 @@ export interface CancelLinkInfo {
   /** HH:mm, the salon's clock. */
   time: string;
   minCancelHours: number;
+  /** Inside minCancelHours but just booked: until when it can be undone (ISO instant). Null otherwise. */
+  graceUntil: string | null;
+  /** "Añadir a mi calendario", while it is confirmed and ahead. */
+  calendar: CalendarLinks | null;
   /** Online payment at booking: held while she pays, paid, or none. */
   payment: {
     state: "none" | "awaiting" | "paid";
@@ -771,6 +782,9 @@ export class AppointmentsService {
       // The confirmation screen offers it, as the email does, instead of
       // sending her to the phone for something she can do herself.
       cancelUrl: liveCancelUrl(appointment) ?? null,
+      // Booked so near that only the first minutes allow it: until when.
+      cancelUntil: onlineCancelTimes(appointment).graceUntil?.toISOString() ?? null,
+      calendar: await this.calendarFor(appointment),
     });
   }
 
@@ -2529,15 +2543,44 @@ export class AppointmentsService {
    */
   async describeCancelLink(token: string, now: Date = new Date()): Promise<CancelLinkInfo | null> {
     const found = await this.appointmentForCancelLink(token);
-    return found ? this.cancelLinkInfo(found, now) : null;
+    if (!found) return null;
+    const info = this.cancelLinkInfo(found, now);
+    const ahead = info.state === "cancellable" || info.state === "too_late";
+    return { ...info, calendar: ahead ? await this.calendarFor(found) : null };
+  }
+
+  /**
+   * "Añadir a mi calendario" (appointment-calendar.ts), for a confirmed
+   * appointment: a request the salon has not answered is not one yet. Never
+   * fails a booking or an email.
+   */
+  private async calendarFor(appointment: any): Promise<CalendarLinks | null> {
+    if (appointment?.status !== AppointmentStatus.confirmed) return null;
+    try {
+      const at = await this.emailPlace(appointment);
+      return calendarLinks(appointment, { address: at.salonAddress, phone: at.salonPhone });
+    } catch (err) {
+      this.logger.warn(`Calendar links of appointment ${appointment?.id} not made: ${(err as Error).message}`);
+      return null;
+    }
+  }
+
+  /** The calendar file of the appointment a signed link names; null when it no longer goes ahead. */
+  async calendarFileFromLink(token: string): Promise<string | null> {
+    // The team's bookings too: their confirmation email carries the link.
+    const found = await this.appointmentForCancelLink(token, { anySource: true });
+    if (!found || !["confirmed", "in_progress", "completed"].includes(found.status)) return null;
+    const at = await this.emailPlace(found);
+    return calendarFile(found, { address: at.salonAddress, phone: at.salonPhone });
   }
 
   /**
    * The client cancels her appointment from the link: only while it is live,
-   * still ahead, and outside the salon's minCancelHours. The usual
+   * still ahead, and outside the salon's minCancelHours or in the first
+   * minutes after booking it (onlineCancelTimes). The usual
    * cancellation path follows (the salon's notices, the freed slot for the
-   * wait list, the audit trail). Inside the window nothing changes: the page
-   * tells her to call the salon.
+   * wait list, the audit trail). Otherwise nothing changes: the page tells
+   * her to call the salon.
    */
   async cancelFromLink(token: string, now: Date = new Date()): Promise<CancelLinkInfo | null> {
     const found = await this.appointmentForCancelLink(token);
@@ -2580,7 +2623,7 @@ export class AppointmentsService {
     return checkoutUrl ? { checkoutUrl } : null;
   }
 
-  private async appointmentForCancelLink(token: string): Promise<any | null> {
+  private async appointmentForCancelLink(token: string, opts: { anySource?: boolean } = {}): Promise<any | null> {
     const secret = process.env.JWT_SECRET;
     const id = secret ? parseAppointmentCancelToken(token, secret) : null;
     if (!id) return null;
@@ -2592,6 +2635,12 @@ export class AppointmentsService {
         tenant: {
           select: {
             name: true,
+            // With the phone, or salonContact takes the row as it is and
+            // the calendar file goes without the address.
+            street: true,
+            city: true,
+            state: true,
+            postalCode: true,
             phone: true,
             timezone: true,
             minCancelHours: true,
@@ -2603,8 +2652,8 @@ export class AppointmentsService {
         },
       },
     });
-    if (!appointment || appointment.tenant?.deletedAt || !bookedOnline(appointment)) return null;
-    return appointment;
+    if (!appointment || appointment.tenant?.deletedAt) return null;
+    return opts.anySource || bookedOnline(appointment) ? appointment : null;
   }
 
   private cancelLinkInfo(appointment: any, now: Date): CancelLinkInfo {
@@ -2629,15 +2678,19 @@ export class AppointmentsService {
             : null,
       holdUntil: held ? new Date(appointment.paymentHoldUntil).toISOString() : null,
     };
+    const times = onlineCancelTimes(appointment, now.getTime());
+    // Just booked, but already under way at the salon: not hers to undo.
+    const graceUntil = appointment.status === AppointmentStatus.in_progress ? null : times.graceUntil;
+    const open = times.graceUntil ? !!graceUntil : times.open;
     const state: CancelLinkInfo["state"] = held
       ? "awaiting_payment"
       : appointment.status === AppointmentStatus.cancelled
         ? "cancelled"
         : !live || startsAt.getTime() <= now.getTime()
           ? "closed"
-          : startsAt.getTime() - now.getTime() < minCancelHours * 3_600_000
-            ? "too_late"
-            : "cancellable";
+          : open
+            ? "cancellable"
+            : "too_late";
 
     return {
       state,
@@ -2651,6 +2704,8 @@ export class AppointmentsService {
       date: day,
       time,
       minCancelHours,
+      graceUntil: state === "cancellable" ? (graceUntil?.toISOString() ?? null) : null,
+      calendar: null,
       payment,
       country: appointment.tenant?.country ?? null,
       language: appointment.tenant?.language ?? null,
@@ -4178,13 +4233,22 @@ export class AppointmentsService {
 
   /**
    * The confirmation tells a client who can cancel online until when, if the
-   * salon wrote no policy of its own (audit 7 N15).
+   * salon wrote no policy of its own (audit 7 N15). Booked too near for that,
+   * the link only works for some minutes: it says until what time, always.
    */
-  private async cancelDeadlineForEmail(appointment: any): Promise<{ minCancelHours?: number }> {
+  private async cancelDeadlineForEmail(appointment: any): Promise<{ minCancelHours?: number; cancelUntil?: string }> {
+    const until = onlineCancelTimes(appointment).graceUntil;
+    if (until) return { cancelUntil: clockOf(until.toISOString(), appointment.tenant?.timezone || DEFAULT_SALON_TIMEZONE) ?? undefined };
     const settings = await this.salonEmailSettings(appointment);
     return !settings.cancellationPolicy && settings.minCancelHours !== null
       ? { minCancelHours: settings.minCancelHours }
       : {};
+  }
+
+  /** The calendar links of the confirmation and change emails. */
+  private async calendarForEmail(appointment: any): Promise<{ calendar?: CalendarLinks }> {
+    const calendar = await this.calendarFor(appointment);
+    return calendar ? { calendar } : {};
   }
 
   /** The salon's own address ("Calle Mayor 1, 28013 Madrid") and phone, from the appointment's tenant row or the database. */
@@ -4312,6 +4376,7 @@ export class AppointmentsService {
             ...(await this.emailPlace(appointment)),
             // No policy text: "Puedes cancelar online hasta N h antes".
             ...(await this.cancelDeadlineForEmail(appointment)),
+            ...(await this.calendarForEmail(appointment)),
           });
           if (sent?.success === false) {
             this.logger.warn(
@@ -5025,6 +5090,7 @@ export class AppointmentsService {
               ...this.paidMoneyForEmail(appointment),
               ...(await this.emailPlace(appointment)),
               ...(await this.cancelDeadlineForEmail(appointment)),
+              ...(await this.calendarForEmail(appointment)),
             },
             oldDateStr,
             oldTime,
@@ -5362,6 +5428,7 @@ export class AppointmentsService {
             ...(await this.emailPlace(appointment)),
             // No policy text: "Puedes cancelar online hasta N h antes".
             ...(await this.cancelDeadlineForEmail(appointment)),
+            ...(await this.calendarForEmail(appointment)),
           });
           this.logger.log(
             `Sent confirmation email to client ${appointment.clientId}`,

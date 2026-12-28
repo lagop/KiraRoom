@@ -1,6 +1,7 @@
 {
   "form": {
     "nameInvalid": "El nombre no es válido",
+    "professionalInvalid": "Uno de los profesionales elegidos ya no trabaja en el salón. Vuelve a cargar la página.",
     "nameRequired": "Escribe el nombre del servicio",
     "durationInteger": "La duración tiene que ser un número entero de minutos",
     "durationMin": "La duración mínima es de {minutes} minutos",

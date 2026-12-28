@@ -15,6 +15,7 @@ export interface BookingDraft {
   date: string;
   time: string;
   locationId: string;
+  notes: string;
 }
 
 const FIELDS: ReadonlyArray<keyof BookingDraft> = [
@@ -26,6 +27,7 @@ const FIELDS: ReadonlyArray<keyof BookingDraft> = [
   "date",
   "time",
   "locationId",
+  "notes",
 ];
 const MAX_AGE_MS = 30 * 60_000;
 

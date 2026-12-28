@@ -1086,6 +1086,8 @@ export interface ServiceWrite {
   /** 1 to 100; null when the señal is a fixed amount (or none). */
   depositPercentage?: number | null;
   allowPrepay?: boolean;
+  /** Who does it, only when it is created (later, on each professional's page). */
+  professionalIds?: string[];
 }
 
 /** A commission payout, as the "Pagos" tab lists it. Amounts in cents. */
