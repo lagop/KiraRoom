@@ -6,6 +6,7 @@ import { EmailService } from "../notifications/services/email.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { clockOf } from "./visit-totals";
 import { isTestBooking } from "../onboarding/test-booking";
+import { visitorLabel } from "./booked-for";
 import { appBaseUrl } from "../common/app-base-url";
 
 /**
@@ -70,8 +71,7 @@ export class SalonBookingAlertsService {
     if (users.length === 0) return 0;
 
     const tz = appointment.tenant?.timezone || "Europe/Madrid";
-    const clientName =
-      [appointment.client?.firstName, appointment.client?.lastName].filter(Boolean).join(" ").trim() || "Una clienta";
+    const clientName = visitorLabel(appointment, "Una clienta");
     const base = appBaseUrl((k) => this.config.get<string>(k));
     const details = {
       kind,

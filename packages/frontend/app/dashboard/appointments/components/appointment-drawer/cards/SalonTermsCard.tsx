@@ -10,6 +10,7 @@ import {
   parseRate,
   type SalonTermsForm,
 } from "../../appointment-drawer.utils";
+import { depositStateKey } from "@/lib/online-booking-state";
 import type { Appointment } from "../types";
 
 /**
@@ -55,6 +56,7 @@ export function SalonTermsCard({ appointment, editMode, form, onChange }: SalonT
         ? t("appointments.commission_source_professional")
         : t("appointments.commission_source_default");
   const deposit = Number(appointment.depositAmount) || 0;
+  const depositState = depositStateKey(appointment);
 
   if (editMode && form) {
     const typed = parseRate(form.commission);
@@ -128,8 +130,8 @@ export function SalonTermsCard({ appointment, editMode, form, onChange }: SalonT
         {appointment.depositRequired ? (
           <p className="text-sm text-gray-700">
             {formatCents(deposit, money)}{" "}
-            <span className={appointment.depositPaid ? "text-green-700" : "text-amber-700"}>
-              ({appointment.depositPaid ? t("appointments.deposit_paid") : t("appointments.deposit_pending")})
+            <span className={depositState === "deposit_paid" ? "text-green-700" : depositState === "deposit_pending" ? "text-amber-700" : "text-gray-600"}>
+              ({t(`appointments.${depositState}`)})
             </span>
           </p>
         ) : (

@@ -20,6 +20,7 @@ import { GiftCardsService } from '../gift-cards/gift-cards.service';
 import { refreshClientStats } from '../clients/client-stats';
 import { settleTenders, type Tender } from './pos-tenders';
 import { clientText as t } from '../translations/client-texts';
+import { clientIdsMatching } from '../clients/client-search';
 import { drawerClosed, openCashSessionId, takesCash } from './cash-session-lock';
 import {
   assertChargeable,
@@ -441,12 +442,9 @@ export class PosService {
 
     if (search) {
       const byEmail = { email: { contains: search, mode: 'insensitive' } };
-      where.OR = [
-        { firstName: { contains: search, mode: 'insensitive' } },
-        { lastName: { contains: search, mode: 'insensitive' } },
-        { phone: { contains: search, mode: 'insensitive' } },
-        ...(!staff ? [byEmail] : theirs ? [{ ...byEmail, ...theirs }] : []),
-      ];
+      // As the Clientas list searches: name and surname together, accents or not.
+      const ids = await clientIdsMatching(this.prisma as any, tenantId, search, { email: !staff });
+      where.OR = [{ id: { in: ids } }, ...(staff && theirs ? [{ ...byEmail, ...theirs }] : [])];
     }
 
     const rows = await this.prisma.client.findMany({

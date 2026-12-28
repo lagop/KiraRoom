@@ -916,6 +916,11 @@ model Appointment {
   paymentMethod          String?
   stripePaymentIntentId  String?
   notes                  String?
+  /// Who the visit is for when an online booking, matched to a client by her
+  /// phone or email, was made in another name: a mother's booking for her
+  /// child (booked-for.ts). The client's own record is not touched. Null
+  /// when it is the client herself.
+  bookedForName          String?
   internalNotes          String?
   cancellationReason     String?
   cancellationPolicy     String?
@@ -957,6 +962,9 @@ model Appointment {
   checkoutSessionId      String?             @unique
   /// "deposit" or "full": what the client is paying online.
   onlinePaymentKind      String?
+  /// When the online payment was taken: a held booking is made then, not when
+  /// she started it (public-cancel-link.ts, the 15 minutes to undo it).
+  onlinePaidAt           DateTime?
   /// The status the booking takes once paid (confirmed, or pending when the
   /// salon approves online bookings itself). While held it is pending.
   statusAfterPayment     AppointmentStatus?

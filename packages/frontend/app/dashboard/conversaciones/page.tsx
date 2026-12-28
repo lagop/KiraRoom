@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
 import { ChatMarkdownText } from "@/components/ui/chat-markdown-text";
-import { useSalonDateLocale } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonZone } from "@/lib/salon-money";
 import { DEFAULT_LOCALE } from "@/lib/date-format";
 import {
   INBOX_CHANNELS,
@@ -28,8 +28,8 @@ import {
 
 const errorText = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
-const when = (iso: string, locale: string = DEFAULT_LOCALE) =>
-  new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string, locale: string = DEFAULT_LOCALE, timeZone?: string) =>
+  new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone });
 
 /**
  * Conversaciones (audit D15): what clients talked about with the virtual
@@ -42,6 +42,7 @@ const when = (iso: string, locale: string = DEFAULT_LOCALE) =>
 function ConversationsPage() {
   const t = useTranslations();
   const dateLocale = useSalonDateLocale();
+  const timeZone = useSalonZone();
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -257,7 +258,7 @@ function ConversationsPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate font-medium text-gray-900">{item.name}</span>
-                        <span className="shrink-0 text-xs text-gray-500">{when(item.lastActivityAt, dateLocale)}</span>
+                        <span className="shrink-0 text-xs text-gray-500">{when(item.lastActivityAt, dateLocale, timeZone)}</span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                         <span className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-700">
@@ -335,7 +336,7 @@ function ConversationsPage() {
                       <div className="min-w-0">
                         <h2 className="truncate text-lg font-semibold text-gray-900">{conversation.name}</h2>
                         <p className="text-xs text-gray-500">
-                          {t(`receptionistInbox.channels.${conversation.channel}`)} · {when(conversation.lastActivityAt, dateLocale)}
+                          {t(`receptionistInbox.channels.${conversation.channel}`)} · {when(conversation.lastActivityAt, dateLocale, timeZone)}
                         </p>
                       </div>
                       {conversation.clientId && (
@@ -348,7 +349,7 @@ function ConversationsPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
                         <span className="inline-flex items-center gap-1.5">
                           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                          {t(attentionKey(conversation.attention)!)} · {when(conversation.attention.at, dateLocale)}
+                          {t(attentionKey(conversation.attention)!)} · {when(conversation.attention.at, dateLocale, timeZone)}
                         </span>
                         <button
                           type="button"
@@ -388,7 +389,7 @@ function ConversationsPage() {
                         >
                           <p className={`mb-0.5 flex items-center gap-1 text-xs ${fromClient ? "text-gray-500" : "text-purple-100"}`}>
                             {!fromClient && <Bot className="h-3 w-3" aria-hidden="true" />}
-                            {fromClient ? t("receptionistInbox.you") : t("receptionistInbox.assistant")} · {when(m.createdAt, dateLocale)}
+                            {fromClient ? t("receptionistInbox.you") : t("receptionistInbox.assistant")} · {when(m.createdAt, dateLocale, timeZone)}
                           </p>
                           {fromClient ? (
                             <p className="whitespace-pre-wrap break-words">{m.content}</p>

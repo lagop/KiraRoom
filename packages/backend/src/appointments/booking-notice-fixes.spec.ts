@@ -1,7 +1,7 @@
 import { EmailService } from "../notifications/services/email.service";
 import { AppointmentsService } from "./appointments.service";
 import { namesSomeoneElse } from "./booked-for";
-import { liveCancelUrl } from "./public-cancel-link";
+import { liveCancelUrl, onlineCancelTimes } from "./public-cancel-link";
 
 /**
  * What the simulated salons of December 2026 found in a booking's notices:
@@ -41,6 +41,26 @@ describe("liveCancelUrl: her link only while it cancels", () => {
   });
   it("is not there with less", () => {
     expect(liveCancelUrl(booking, Date.parse("2027-01-07T11:01:00Z"))).toBeUndefined();
+  });
+  it("is there for 15 minutes after booking, however near it is, and never past its hour", () => {
+    const at = (iso: string) => Date.parse(iso);
+    const mistake = { ...booking, createdAt: new Date("2027-01-08T08:00:00Z") };
+    expect(liveCancelUrl(mistake, at("2027-01-08T08:14:59Z"))).toContain("/public/cita/");
+    expect(onlineCancelTimes(mistake, at("2027-01-08T08:05:00Z")).graceUntil).toEqual(new Date("2027-01-08T08:15:00Z"));
+    expect(liveCancelUrl(mistake, at("2027-01-08T08:15:00Z"))).toBeUndefined();
+    // Booked at 10:50Z for 11:00Z: until it starts.
+    const lastMinute = { ...booking, createdAt: "2027-01-08T10:50:00Z" };
+    expect(onlineCancelTimes(lastMinute, at("2027-01-08T10:55:00Z")).graceUntil).toEqual(new Date("2027-01-08T11:00:00Z"));
+    expect(onlineCancelTimes(lastMinute, at("2027-01-08T11:00:00Z")).open).toBe(false);
+  });
+  it("counts from the payment when she paid online", () => {
+    const paid = { ...booking, createdAt: "2027-01-08T08:00:00Z", onlinePaidAt: "2027-01-08T08:20:00Z" };
+    expect(liveCancelUrl(paid, Date.parse("2027-01-08T08:30:00Z"))).toContain("/public/cita/");
+    expect(liveCancelUrl(paid, Date.parse("2027-01-08T08:36:00Z"))).toBeUndefined();
+  });
+  it("names no deadline of minutes with notice enough", () => {
+    const early = { ...booking, createdAt: "2027-01-01T08:00:00Z" };
+    expect(onlineCancelTimes(early, Date.parse("2027-01-01T08:01:00Z"))).toEqual({ open: true, graceUntil: null });
   });
   it("is there to the last minute when the salon asks for no notice", () => {
     const free = { ...booking, tenant: { minCancelHours: 0, timezone: "Europe/Madrid" } };

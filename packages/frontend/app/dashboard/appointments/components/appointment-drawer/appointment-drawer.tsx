@@ -871,7 +871,10 @@ export function AppointmentDrawer({
                     )}
                   </div>
 
-                  <div className="mt-4">
+                  <h3 className="mt-6 text-lg font-semibold text-gray-900 mb-4">
+                    {t("appointments.commission_section")}
+                  </h3>
+                  <div>
                     <label htmlFor="new-appointment-commission" className="block text-sm font-medium text-gray-700 mb-1">
                       {t("appointments.commission_rate")} (%)
                     </label>
@@ -963,6 +966,7 @@ export function AppointmentDrawer({
                 loading={updating}
                 portal={false}
                 paidOnlineCents={paidOnlineCents(appointment)}
+                startsAt={appointment.date && appointment.time ? salonInstant(appointment.date, appointment.time, timezone) : null}
                 onCancel={() => setAskingStatus(null)}
                 onConfirm={(reason, opts) => {
                   if (askingStatus) void handleStatusChange(askingStatus, reason, opts);
@@ -1238,6 +1242,11 @@ export function AppointmentDrawer({
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-gray-900">{appointment.client.name}</h3>
+                        {appointment.bookedForName && (
+                          <p data-test="drawer-booked-for" className="mt-1 text-sm font-medium text-amber-800">
+                            {t("appointments.booked_for", { name: appointment.bookedForName })}
+                          </p>
+                        )}
                         <div className="mt-2 space-y-2">
                           {appointment.client.email && (
                             <a

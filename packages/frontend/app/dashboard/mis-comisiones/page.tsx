@@ -15,6 +15,9 @@ interface MyEntry {
   clientName: string;
   serviceName: string;
   amount: number;
+  /** What the percentage applies to: the amount, or the amount without the tax. */
+  base?: number;
+  baseWithoutTax?: boolean;
   commissionRate: number;
   commissionAmount: number;
   paid: boolean;
@@ -29,6 +32,8 @@ interface MyCommissions {
   pendingCommission: number;
   paidCommission: number;
   pendingUpTo?: string;
+  /** "IVA", "IGIC"…: the salon's tax. */
+  taxLabel?: string;
   appointments: MyEntry[];
   payouts: CommissionPayout[];
 }
@@ -166,7 +171,13 @@ export default function MyCommissionsPage() {
                     <span className="flex items-center gap-3 whitespace-nowrap">
                       {e.source !== "refund_adjustment" && (
                         <span className="text-gray-500">
-                          {formatCommissionCents(e.amount, money)} × {formatPercent(e.commissionRate, dateLocale)}
+                          {e.baseWithoutTax && typeof e.base === "number"
+                            ? t("commissions.on_base", {
+                                amount: formatCommissionCents(e.base, money),
+                                tax: data.taxLabel ?? "IVA",
+                              })
+                            : formatCommissionCents(e.amount, money)}{" "}
+                          × {formatPercent(e.commissionRate, dateLocale)}
                         </span>
                       )}
                       <span className="font-medium text-gray-900">{formatCommissionCents(e.commissionAmount, money)}</span>

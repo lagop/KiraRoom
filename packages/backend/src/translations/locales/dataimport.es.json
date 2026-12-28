@@ -22,7 +22,6 @@
   },
   "reason": {
     "nameMissing": "Falta el nombre",
-    "contactMissing": "Hace falta un teléfono o un email",
     "emailInvalid": "Email no válido",
     "phoneInvalid": "Teléfono no válido",
     "dateUnknown": "Fecha no reconocida",
@@ -52,6 +51,9 @@
   },
   "note": {
     "sharedPhone": "Comparte teléfono con {name}: se crea como clienta aparte",
+    "noContact": "Sin teléfono ni email: no le llegarán avisos",
+    "noContactNamesake": "Sin teléfono ni email, y ya hay otra ficha con ese nombre: se crea aparte",
+    "joinedToNoContact": "Es la ficha «{name}», que no tenía teléfono ni email: se le añade",
     "marketingRefusal": "No acepta publicidad: se guardará en su ficha",
     "cancelledElsewhere": "Cancelada en el otro programa",
     "alreadyPast": "Ya ha pasado",
@@ -60,6 +62,7 @@
     "joinedToService": "Unida a «{service}»"
   },
   "warning": {
+    "noContact": "Fichas sin teléfono ni email: {count}. Se guardan con sus notas, pero no les llegará ningún aviso ni recordatorio hasta que añadas uno.",
     "monthFirstBirthDates": "Las fechas de nacimiento del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.",
     "monthFirstDates": "Las fechas del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien."
   }

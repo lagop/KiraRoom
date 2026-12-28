@@ -356,6 +356,7 @@ export class NotificationsScheduler {
       const result = await this.emailService.sendAppointmentReminder({
         clientName: `${appointment.client.firstName} ${appointment.client.lastName}`,
         clientEmail: email,
+        ...(appointment.bookedForName ? { bookedForName: appointment.bookedForName } : {}),
         serviceName: appointment.service.name,
         professionalName: `${appointment.professional.firstName} ${appointment.professional.lastName}`.trim(),
         date: appointment.scheduledDate.toISOString().split('T')[0],

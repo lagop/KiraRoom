@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import apiClient, { getToken } from "./api";
 import { moneyFormatOf, type MoneyFormat } from "./money-format";
 import { dateLocaleOf } from "./date-format";
+import { FALLBACK_SALON_TIMEZONE } from "../components/Calendar/salon-time";
 
 /**
  * How the signed-in salon writes money ({ currency, locale }), from GET
@@ -15,14 +16,19 @@ import { dateLocaleOf } from "./date-format";
  * Not kept in localStorage like the language: a browser shared by two
  * salons would write one's money in the other's currency.
  */
-type SalonWays = { country?: string | null; currency?: string | null; language?: string | null };
+type SalonWays = {
+  country?: string | null;
+  currency?: string | null;
+  language?: string | null;
+  timezone?: string | null;
+};
 
 let cached: { token: string; promise: Promise<SalonWays> } | null = null;
 
 function salonOf(token: string) {
   if (!cached || cached.token !== token) {
     const promise = apiClient.getTenant().then(
-      (t) => ({ country: t.country, currency: t.currency, language: t.language }),
+      (t) => ({ country: t.country, currency: t.currency, language: t.language, timezone: t.timezone }),
       () => ({}),
     );
     cached = { token, promise };
@@ -52,6 +58,15 @@ export function useSalonMoney(): Required<MoneyFormat> {
   // The same object while the salon is the same, so effects and memos that
   // depend on it run once.
   return useMemo(() => moneyFormatOf(salon), [salon.country, salon.currency]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
+ * The signed-in salon's time zone, for the hours of what is recorded as an
+ * instant (a payment, a message): read on the computer's own clock they were
+ * another hour for whoever looks from elsewhere.
+ */
+export function useSalonZone(): string {
+  return useSalonWays().timezone || FALLBACK_SALON_TIMEZONE;
 }
 
 /**

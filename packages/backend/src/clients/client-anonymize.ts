@@ -299,7 +299,7 @@ export async function anonymizeClients(
     // Visits and purchases stay (the salon's records); free text about her goes.
     await tx.appointment.updateMany({
       where: { tenantId, clientId: inIds },
-      data: { notes: null, internalNotes: null, address: null, review: null, feedback: {} },
+      data: { notes: null, bookedForName: null, internalNotes: null, address: null, review: null, feedback: {} },
     });
     await tx.order.updateMany({ where: { tenantId, clientId: inIds }, data: { notes: null } });
 

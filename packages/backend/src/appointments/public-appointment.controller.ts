@@ -1,4 +1,4 @@
-import { Controller, GoneException, Get, HttpCode, HttpStatus, NotFoundException, Param, Post } from "@nestjs/common";
+import { Controller, GoneException, Get, Header, HttpCode, HttpStatus, NotFoundException, Param, Post } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import { Public } from "../auth/decorators/public.decorator";
@@ -8,7 +8,8 @@ import { clientText as t } from "../translations/client-texts";
 /**
  * "Cancelar mi cita": the link in the confirmation email and SMS of an
  * online booking (public-cancel-link.ts), so the client can cancel without
- * an account or a call, outside the salon's minCancelHours.
+ * an account or a call, outside the salon's minCancelHours or within the
+ * first minutes after booking.
  *
  * Public: whoever has the notice has the link, and the link is signed. GET
  * only describes, so a mail scanner that follows links cancels nothing; the
@@ -27,6 +28,19 @@ export class PublicAppointmentController {
     const info = await this.appointments.describeCancelLink(token);
     if (!info) throw new NotFoundException(t("appointment.error.linkInvalid"));
     return info;
+  }
+
+  /** "Añadir a mi calendario": the appointment as a calendar file (appointment-calendar.ts). */
+  @Get(":token/cita.ics")
+  @Throttle({ default: { ttl: 60_000, limit: 30 } })
+  @Header("Content-Type", "text/calendar; charset=utf-8")
+  @Header("Content-Disposition", 'attachment; filename="cita.ics"')
+  @Header("Cache-Control", "private, no-store")
+  @ApiOperation({ summary: "The appointment as a calendar file, for the client's own calendar" })
+  async calendar(@Param("token") token: string) {
+    const file = await this.appointments.calendarFileFromLink(token);
+    if (!file) throw new NotFoundException(t("appointment.error.linkInvalid"));
+    return file;
   }
 
   @Post(":token/pay")
