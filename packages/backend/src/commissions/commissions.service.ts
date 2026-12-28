@@ -956,8 +956,8 @@ export class CommissionsService {
   /**
    * Every professional's pending commission (the Comisiones summary tab),
    * each as getCommissionSummary works it out: the active ones, and the
-   * deactivated ones that still have something pending ("De baja"), so what
-   * is owed to someone who left can still be paid.
+   * deactivated ones ("De baja") that still have something pending, so what
+   * is owed to someone who left can still be paid, or were paid this month.
    */
   async getAllCommissionSummaries(
     tenantId: string,
