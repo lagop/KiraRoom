@@ -24,7 +24,9 @@ import { useToast } from "@/components/ui/use-toast";
 import {
   INVOICE_STATUS_FILTERS,
   InvoiceStatusFilter,
+  invoiceExportHref,
   invoiceListQuery,
+  invoiceSummaryQuery,
   invoicePage,
   INVOICE_PAGE_SIZE,
 } from "@/lib/invoice-list";
@@ -80,6 +82,15 @@ export default function InvoicesPage() {
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
+  // The total of the filters, on every page of the list.
+  const summaryFilters = { q, dateFrom, dateTo, status };
+  const summary = useQuery({
+    queryKey: ["invoices", "summary", summaryFilters],
+    queryFn: () => apiClient.getInvoicesSummary(invoiceSummaryQuery(summaryFilters)),
+    enabled: manager,
+    placeholderData: keepPreviousData,
+    refetchInterval: 30_000,
+  });
   const tenant = useQuery({
     queryKey: ["auth", "tenant"],
     queryFn: () => apiClient.getTenant(),
@@ -126,7 +137,8 @@ export default function InvoicesPage() {
 
   const filtered = !!(q || dateFrom || dateTo || status !== "all");
   const items = list.data?.items ?? [];
-  const pages = list.data?.total != null ? Math.max(1, Math.ceil(list.data.total / INVOICE_PAGE_SIZE)) : null;
+  const matching = summary.data?.count ?? list.data?.total;
+  const pages = matching != null ? Math.max(1, Math.ceil(matching / INVOICE_PAGE_SIZE)) : null;
 
   if (role !== undefined && !manager) {
     return (
@@ -224,6 +236,32 @@ export default function InvoicesPage() {
               </button>
             )}
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3 text-sm">
+          <p className="text-gray-700" data-test="invoices-total" aria-live="polite">
+            {summary.data && (
+              <>
+                {t(summary.data.count === 1 ? "invoices.summary.count_one" : "invoices.summary.count_other", {
+                  count: summary.data.count,
+                })}
+                {" · "}
+                <strong className="text-gray-900">
+                  {t("invoices.summary.total", { amount: formatMoney(summary.data.totalCents) })}
+                </strong>
+                {status !== "cancelled" && summary.data.cancelledCount > 0 && (
+                  <span className="text-gray-500"> {t("invoices.summary.withoutCancelled")}</span>
+                )}
+              </>
+            )}
+          </p>
+          <a
+            href={invoiceExportHref({ dateFrom, dateTo })}
+            className="inline-flex items-center gap-1.5 font-medium text-violet-700 hover:underline"
+          >
+            <FileDown className="h-4 w-4" aria-hidden="true" />
+            {t("invoices.summary.export")}
+          </a>
         </div>
 
         {list.isLoading || role === undefined ? (

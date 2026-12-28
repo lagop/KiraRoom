@@ -71,6 +71,21 @@
     }
   },
   "invoices": {
+    "similar": {
+      "title": "This invoice may already exist",
+      "body": "{name} already has, from the last month and for the same amount:",
+      "item": "{number}, {date}, {amount}",
+      "question": "If it is for another visit, go ahead.",
+      "confirm": "Make another invoice",
+      "cancel": "Go back"
+    },
+    "summary": {
+      "count_one": "1 invoice",
+      "count_other": "{count} invoices",
+      "total": "Total: {amount}",
+      "withoutCancelled": "(cancelled ones left out)",
+      "export": "Export for the accountant"
+    },
     "title": "Invoices",
     "subtitle": "Issued and corrective invoices: search them, download them as PDF or email them.",
     "newInvoice": "New invoice",
@@ -364,6 +379,18 @@
     }
   },
   "accounting": {
+    "charged": {
+      "charged": "Charged in the quarter",
+      "invoiced": "Invoiced",
+      "missingTitle": "You charged {amount} that is not in this draft",
+      "missingBody": "The draft only adds up invoices, and that money has none in KiraRoom. Before filing it, make the missing invoices or give this figure to your accountant.",
+      "overTitle": "You invoiced {amount} more than you charged",
+      "overBody": "This can be normal: invoices still to be paid, or payments taken outside KiraRoom. Check too that no invoice is repeated.",
+      "match": "What was charged in the quarter ({charged}) matches what was invoiced ({invoiced}).",
+      "autoOff": "Appointments are not invoiced automatically in your salon.",
+      "autoLink": "Change it in Tax settings",
+      "howCounted": "Taxes included, less what was refunded in the quarter. Selling a gift card does not count; using it does."
+    },
     "title": "Accounting",
     "subtitle": "Get your issued invoices into your accounting software or to your accountant.",
     "programsTitle": "Which program do you or your accountant use?",
@@ -2038,6 +2065,10 @@
     }
   },
   "dashboard": {
+    "past_unclosed_link": "See the list",
+    "past_unclosed_hint": "Mark them as completed, cancelled or no-show: until then they do not count towards commissions.",
+    "past_unclosed_other": "{count} past appointments not closed.",
+    "past_unclosed_one": "1 past appointment not closed.",
     "title": "Dashboard",
     "overview": "Overview",
     "welcome_back": "Welcome back",
@@ -2163,6 +2194,7 @@
     "bookingQrAria": "QR code for {url}"
   },
   "appointments": {
+    "focus_unclosed": "Appointments of past days not closed",
     "title": "Appointments",
     "list": "List",
     "calendar": "Calendar",
@@ -3591,6 +3623,7 @@
   "Failed to deposit funds": "Failed to deposit funds",
   "Failed to update appointment status": "Failed to update appointment status",
   "analytics": {
+    "refund_month_note": "Refunds are taken off the month of the sale, even if the money is given back later.",
     "appointment_status": "Appointment Status",
     "appointment_status_evolution": "Appointment Status Evolution",
     "appointments": "Appointments",
@@ -4252,6 +4285,7 @@
     }
   },
   "payments": {
+    "refund_month_note": "Refunds are taken off the month of the sale.",
     "all_payments": "All Payments",
     "amount": "Amount",
     "appointments": "Appointments",

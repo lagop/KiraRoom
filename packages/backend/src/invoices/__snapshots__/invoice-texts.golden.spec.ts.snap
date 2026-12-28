@@ -1270,6 +1270,17 @@ exports[`invoice forms, message by message SendInvoiceEmailDto 1`] = `
 ]
 `;
 
+exports[`invoice forms, message by message SimilarInvoicesQueryDto 1`] = `
+[
+  "recipientId must be a UUID",
+  "recipientName must be a string",
+  "recipientName must be shorter than or equal to 200 characters",
+  "recipientTaxId must be a string",
+  "recipientTaxId must be shorter than or equal to 30 characters",
+  "totalCents must be an integer number",
+]
+`;
+
 exports[`invoice forms, message by message UpdateTenantFiscalSettingsDto 1`] = `
 [
   "El NIF no puede tener más de 20 caracteres.",

@@ -202,6 +202,7 @@ export default function AnalyticsPage() {
             {data.tillSales && (
               <TillSalesRow t={t} stats={stats} tillSales={data.tillSales} byLocation={!!data.location} />
             )}
+            <p className="text-xs text-gray-500">{t("analytics.refund_month_note")}</p>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RevenueChart t={t} rows={data.revenueData ?? []} isAdvanced={isAdvanced} />

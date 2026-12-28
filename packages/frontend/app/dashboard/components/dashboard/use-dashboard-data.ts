@@ -56,6 +56,8 @@ export interface DashboardData {
   occupancy: AnalyticsOccupancy | null;
   pendingConfirmations: HomeSummary["pendingConfirmations"];
   pendingPayments: HomeSummary["pendingPayments"];
+  /** Appointments of earlier days nobody has closed. */
+  pastUnclosed: number;
   unreadNotificationsCount: number;
 }
 
@@ -87,6 +89,7 @@ const EMPTY: DashboardData = {
   occupancy: null,
   pendingConfirmations: { total: 0, items: [] },
   pendingPayments: { total: 0, totalDue: 0, items: [] },
+  pastUnclosed: 0,
   unreadNotificationsCount: 0,
 };
 
@@ -171,6 +174,7 @@ export function useDashboardData(locationId: string | null = null) {
         occupancy: home?.occupancy ?? null,
         pendingConfirmations: home?.pendingConfirmations ?? EMPTY.pendingConfirmations,
         pendingPayments: home?.pendingPayments ?? EMPTY.pendingPayments,
+        pastUnclosed: home?.pastUnclosed ?? 0,
         unreadNotificationsCount: (unread as any)?.count ?? 0,
       });
       setPartialFailures(failed);

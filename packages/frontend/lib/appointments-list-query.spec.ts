@@ -34,6 +34,11 @@ check("a day", appointmentsListQuery({ ...view, day: "2027-01-05" }), { startDat
 check("no day: the month shown", appointmentsListQuery(view), { startDate: "2027-02-01", endDate: "2027-02-28T23:59:59.999Z" });
 check("to confirm: from today", appointmentsListQuery({ ...view, focus: "pending" }), { status: "pending", startDate: "2027-01-05" });
 check("to charge: up to today", appointmentsListQuery({ ...view, focus: "unpaid" }), { unpaid: "true", endDate: "2027-01-05T23:59:59.999Z" });
+check("past and not closed: up to yesterday", appointmentsListQuery({ ...view, focus: "unclosed" }), {
+  unclosed: "true",
+  endDate: "2027-01-04T23:59:59.999Z",
+});
+check("on 1 January, up to 31 December", appointmentsListQuery({ ...view, focus: "unclosed", today: "2027-01-01" }).endDate, "2026-12-31T23:59:59.999Z");
 check("a client in a month", clientAppointmentsQuery("  Ana ", new Date(2026, 7, 3)), {
   searchQuery: "Ana",
   startDate: "2026-08-01",
