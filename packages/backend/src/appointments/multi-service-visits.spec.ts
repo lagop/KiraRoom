@@ -624,6 +624,16 @@ describe("lists", () => {
     expect(out.map((a: any) => a.id)).toEqual(["old", "new"]);
   });
 
+  it("unpaid: only visits still to charge, as the query string sends it", async () => {
+    const { svc, prisma } = lists();
+    await svc.findAll(owner, { unpaid: "true", endDate: "2027-01-05" as any });
+    const where = prisma.appointment.findMany.mock.calls[0][0].where;
+    expect(where.paymentStatus).toEqual({ not: "paid" });
+    expect(where.status).toEqual({ notIn: ["cancelled", "no_show"] });
+    await svc.findAll(owner, { unpaid: "false", endDate: "2027-01-05" as any });
+    expect(prisma.appointment.findMany.mock.calls[1][0].where.paymentStatus).toBeUndefined();
+  });
+
   it("a client's history and an explicit range are not cut to the window", async () => {
     const { svc, prisma } = lists();
     await svc.findAll(owner, { clientId: "c1" });

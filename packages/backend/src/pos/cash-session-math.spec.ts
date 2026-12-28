@@ -122,6 +122,21 @@ describe("expected cash", () => {
     ).toBe(26_550);
   });
 
+  it("a gift card sold and spent the same day is money once", () => {
+    const f = sessionFigures(
+      base({
+        payments: [
+          { method: "cash", amount: 1600 },
+          { method: "gift_card", amount: 1600 },
+          { method: "card", amount: 2000 },
+        ],
+        sales: [sale(1600, 0), sale(3600, 0)],
+        taxCents: 625,
+      }),
+    );
+    expect(f.sales).toMatchObject({ grossCents: 5200, giftCardCents: 1600, collectedCents: 3600, taxCents: 625, netCents: 4575 });
+  });
+
   it("the report: sales, discounts, gross and tax", () => {
     const f = sessionFigures(
       base({
@@ -133,6 +148,8 @@ describe("expected cash", () => {
     expect(f.sales).toEqual({
       count: 2,
       grossCents: 9000,
+      giftCardCents: 0,
+      collectedCents: 9000,
       subtotalCents: 10_500,
       discountCents: 1000,
       loyaltyDiscountCents: 500,

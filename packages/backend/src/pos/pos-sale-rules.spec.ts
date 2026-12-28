@@ -94,6 +94,7 @@ function harness(opts: { fiscal?: Row; clients?: Row[]; stock?: number; appointm
       }),
     },
     inventoryTransaction: { create: jest.fn(async ({ data }: any) => (movements.push(data), data)) },
+    refund: { aggregate: jest.fn(async () => ({ _sum: { amount: null } })) },
     client: {
       findFirst: jest.fn(async ({ where }: any) => clients.find((c) => c.id === where.id && c.tenantId === where.tenantId) ?? null),
     },
@@ -648,7 +649,16 @@ describe("staff see only their own sales", () => {
     expect(t.prisma.payment.findMany.mock.calls[0][0].include.refunds).toEqual({ where: { status: "succeeded" }, select: { amount: true } });
 
     const dash = await t.pos.getDashboard("t1", "2026-11-01", OWNER);
-    expect(dash).toMatchObject({ totalSales: 5500, refundedAmount: 4500 });
+    expect(dash).toMatchObject({ totalSales: 5500, refundedAmount: 4500, refundedEarlierAmount: 0 });
+    // Given back that day of an earlier day's sale: refunded, but not off the day's sales.
+    t.prisma.refund.aggregate.mockResolvedValue({ _sum: { amount: 1800 } });
+    expect(await t.pos.getDashboard("t1", "2026-11-01", OWNER)).toMatchObject({
+      totalSales: 5500,
+      refundedAmount: 6300,
+      refundedEarlierAmount: 1800,
+    });
+    const asked = t.prisma.refund.aggregate.mock.calls[0][0].where;
+    expect(asked.payment).toMatchObject({ tenantId: "t1", createdAt: { lt: asked.createdAt.gte } });
     expect(dash.paymentBreakdown).toEqual(
       expect.arrayContaining([
         { method: "cash", amount: 2500, count: 1 },

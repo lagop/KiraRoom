@@ -353,7 +353,7 @@ function BillingPageContent() {
         await load();
         setFlowBanner({ kind: "success", message: t("billing.switchDone", { plan }) });
       } catch (e: any) {
-        setError(e?.message || t("billing.checkoutError"));
+        setError((e?.status < 500 && e?.message) || t("billing.changePlanError"));
       } finally {
         setWorking(null);
         setPendingPlan(null);
@@ -375,7 +375,8 @@ function BillingPageContent() {
       }
       setError(t("billing.checkoutDevNotice"));
     } catch (e: any) {
-      setError(e?.message || t("billing.checkoutError"));
+      // A failure of ours or Stripe's says "Internal server error": no use to her.
+      setError((e?.status < 500 && e?.message) || t("billing.checkoutError"));
     }
     setWorking(null);
     setPendingPlan(null);

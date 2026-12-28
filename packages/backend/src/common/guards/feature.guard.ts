@@ -61,7 +61,7 @@ export class FeatureGuard implements CanActivate {
           ? subscriptionStatus === "suspended"
             ? t("common.error.subscriptionSuspended")
             : t("common.error.subscriptionCancelled")
-          : t("common.error.featureNotInPlan", { feature: key }),
+          : t("common.error.featureNotInPlan"),
         reactivateUrl: "/dashboard/billing",
         upgradeUrl: "/dashboard/billing",
         exportAvailable: isCancelledOrSuspended,

@@ -1,3 +1,4 @@
+import { isMoneyReceived } from '../payments/money-received';
 import { clientText as t } from '../translations/client-texts';
 
 /**
@@ -106,6 +107,10 @@ export interface SessionFigures {
     count: number;
     /** What the sales charged, tax included, after discounts. */
     grossCents: number;
+    /** Of grossCents, paid with gift cards: money counted the day each card was sold. */
+    giftCardCents: number;
+    /** The money taken for the sales: grossCents without giftCardCents. */
+    collectedCents: number;
     /** Before the till's discounts and points. */
     subtotalCents: number;
     discountCents: number;
@@ -186,6 +191,7 @@ export function sessionFigures(input: SessionInput): SessionFigures {
   const movementsOut = sum(input.movements.filter((m) => m.type === 'out'), (m) => m.amountCents);
   const change = sum(input.sales, (s) => s.changeCents);
   const gross = sum(input.sales, (s) => s.totalCents);
+  const byGiftCard = sum(input.payments.filter((p) => !isMoneyReceived(p.method)), (p) => p.amount);
 
   const rank = (method: string) => {
     const i = METHOD_ORDER.indexOf(method);
@@ -216,6 +222,8 @@ export function sessionFigures(input: SessionInput): SessionFigures {
     sales: {
       count: input.sales.length,
       grossCents: gross,
+      giftCardCents: byGiftCard,
+      collectedCents: gross - byGiftCard,
       subtotalCents: sum(input.sales, (s) => s.subtotalCents),
       discountCents: sum(input.sales, (s) => s.discountCents),
       loyaltyDiscountCents: sum(input.sales, (s) => s.loyaltyDiscountCents),

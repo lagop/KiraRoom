@@ -206,6 +206,15 @@ describe("a booking the salon did not confirm in time (D2)", () => {
     expect(sms.sendBookingNotConfirmed).toHaveBeenCalledTimes(1);
   });
 
+  it("cancelled by herself from the link: her notices do not give it as the reason, and the email has the link", async () => {
+    const { svc, email, sms, appointment } = notices("confirmed");
+    await (svc as any).sendAppointmentCancelledNotifications(appointment, CLIENT_LINK_CANCEL_REASON);
+    const [data, reason] = email.sendAppointmentCancellation.mock.calls[0];
+    expect(reason).toBeUndefined();
+    expect(data).toMatchObject({ cancelledByClient: true, bookingUrl: expect.stringContaining("salon-luna") });
+    expect(sms.sendAppointmentCancellation.mock.calls[0][1]).toBeUndefined();
+  });
+
   it("no SMS when her booking SMS were held back", async () => {
     const { svc, sms, appointment } = notices("pending", "online", { held: true });
     await (svc as any).sendAppointmentCancelledNotifications(appointment, "x", { notConfirmed: true });
@@ -288,6 +297,14 @@ describe("cancelling from the link (D3)", () => {
       { reason: CLIENT_LINK_CANCEL_REASON },
     );
     expect(info).toMatchObject({ state: "cancelled", canCancel: false });
+  });
+
+  it("once cancelled, the page has the link to book again; before, not", async () => {
+    const salon = { ...(base() as any).tenant, slug: "salon-uno" };
+    const live = linkHarness({ ...base(), tenant: salon });
+    expect((await live.svc.describeCancelLink(live.token, new Date("2026-12-01T10:00:00Z")))?.bookingUrl).toBeNull();
+    const gone = linkHarness({ ...base(), tenant: salon, status: "cancelled", serviceId: "svc-1" });
+    expect((await gone.svc.describeCancelLink(gone.token, new Date("2026-12-01T10:00:00Z")))?.bookingUrl).toMatch(/salon-uno.*serviceId=/);
   });
 
   it("inside minCancelHours nothing changes: call the salon", async () => {

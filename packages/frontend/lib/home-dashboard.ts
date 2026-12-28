@@ -128,20 +128,29 @@ export const AGENDA_FOCUS_HREF: Readonly<Record<AgendaFocus, string>> = {
 
 interface FocusAppointment {
   scheduledDate: string;
+  scheduledTime?: string | null;
   status: string;
   paymentStatus?: string | null;
   amountDue?: number | null;
 }
 
+const clockKey = (time: string | null | undefined) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(time ?? "");
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+};
+
 /**
  * Whether an appointment belongs in the focused list, with Inicio's rules
  * (GET /appointments/home): to confirm = pending, today or later; to charge
  * = payment pending or failed, not cancelled nor a no-show, up to today,
- * something still owed.
+ * something still owed; with `now` ("HH:mm"), not those booked for later
+ * today and not started.
  */
-export function matchesAgendaFocus(apt: FocusAppointment, focus: AgendaFocus, today: string): boolean {
+export function matchesAgendaFocus(apt: FocusAppointment, focus: AgendaFocus, today: string, now?: string): boolean {
   const day = String(apt.scheduledDate ?? "").slice(0, 10);
   if (focus === "pending") return apt.status === "pending" && day >= today;
+  const notStarted = apt.status === "pending" || apt.status === "confirmed";
+  if (now && day === today && notStarted && clockKey(apt.scheduledTime) > clockKey(now)) return false;
   return (
     (apt.paymentStatus === "pending" || apt.paymentStatus === "failed") &&
     apt.status !== "cancelled" &&

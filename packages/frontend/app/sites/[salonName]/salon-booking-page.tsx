@@ -17,7 +17,7 @@ import {
   CheckCircle,
   Users,
 } from "lucide-react";
-import apiClient from "@/lib/api";
+import apiClient, { ApiError } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { salonLanguage, translatorFor } from "@/lib/use-translation";
 import {
@@ -323,6 +323,9 @@ export default function SalonBookingPage({
   const [slotsLoading, setSlotsLoading] = useState(false);
   // The slots could not be read: not the same as a day with none left.
   const [slotsFailed, setSlotsFailed] = useState(false);
+  // "Ese horario ya no está disponible" beside the times until she picks
+  // another: the toast alone was gone in five seconds.
+  const [slotGone, setSlotGone] = useState<{ time: string; message: string; choice: string } | null>(null);
   // Bumped to ask the server for the slots again (after a failed booking).
   const [slotsRefresh, setSlotsRefresh] = useState(0);
   // The visitor's own calendar day, set after mount: the server renders in
@@ -727,6 +730,7 @@ export default function SalonBookingPage({
       const service = services.find((s) => s.id === bookingData.serviceId);
       const professional = professionals.find((p) => p.id === bookingData.professionalId);
       const bookedPro = answer?.professional ?? professional;
+      setSlotGone(null);
       setConfirmation({
         confirmed: answer?.status === "confirmed",
         serviceName: answer?.service?.name ?? service?.name ?? "",
@@ -765,6 +769,10 @@ export default function SalonBookingPage({
       setWantsWhatsAppPromotions(false);
     } catch (error) {
       console.error("Error booking appointment:", error);
+      if (error instanceof ApiError && error.status === 409) {
+        setSlotGone({ time: bookingData.time, message: bookingErrorMessage(error.message), choice: slotChoice });
+        setBookingData((prev) => ({ ...prev, time: "" }));
+      }
       // Pass the server's reason through. The slot may have been taken while
       // this form sat open, and "try again" tells the client nothing about
       // whether trying again would help.
@@ -826,6 +834,7 @@ export default function SalonBookingPage({
     }));
   };
 
+  const slotChoice = `${bookingData.serviceId}|${bookingData.professionalId}|${bookingData.date}|${bookingData.locationId}`;
   const slotsView = slotsState({
     serviceId: bookingData.serviceId,
     professionalId: bookingData.professionalId,
@@ -1393,6 +1402,13 @@ export default function SalonBookingPage({
                   <Clock className="w-5 h-5 mr-2 text-purple-600" aria-hidden="true" />
                   {t("bookingPublic.select_time")}
                 </h3>
+
+                {slotGone?.choice === slotChoice && !bookingData.time && (
+                  <p role="alert" data-test="slot-gone" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                    {slotGone.time && `${slotGone.time}: `}
+                    {slotGone.message.replace(/\.$/, "")}. {t("bookingPublic.pick_another_time")}
+                  </p>
+                )}
 
                 {slotsView === "ready" ? (
                   <div role="group" aria-labelledby="booking-time-heading" className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">

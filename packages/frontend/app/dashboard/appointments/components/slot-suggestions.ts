@@ -180,3 +180,15 @@ export function candidateProfessionals<
   const offering = professionals.filter((p) => p.services?.some((s) => s.serviceId === serviceId));
   return offering.length > 0 ? offering : [...professionals];
 }
+
+/**
+ * The options of a "Profesional" select: who does the service (everyone,
+ * when nobody is linked to it) and whoever has it now. Filtering by the
+ * links alone left the select empty for a service "de todo el equipo".
+ */
+export function professionalOptions<
+  P extends { id: string; services?: ReadonlyArray<{ serviceId: string }> },
+>(professionals: ReadonlyArray<P>, serviceId: string | null | undefined, currentId?: string | null): P[] {
+  const offering = new Set(candidateProfessionals(professionals, serviceId ?? "").map((p) => String(p.id)));
+  return professionals.filter((p) => offering.has(String(p.id)) || String(p.id) === String(currentId ?? ""));
+}

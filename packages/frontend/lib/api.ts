@@ -2263,6 +2263,7 @@ export interface ApiClientInterface {
     startDate?: string;
     endDate?: string;
     searchQuery?: string;
+    unpaid?: string;
   }): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment>;
   getAppointmentActivity(id: string): Promise<any[]>;
@@ -3192,6 +3193,8 @@ class ApiClient implements ApiClientInterface {
     startDate?: string;
     endDate?: string;
     searchQuery?: string;
+    /** "true": only visits still to charge. */
+    unpaid?: string;
   }): Promise<Appointment[]> {
     const params = new URLSearchParams();
     if (filters) {
@@ -7506,6 +7509,10 @@ export interface CashSessionFigures {
   sales: {
     count: number;
     grossCents: number;
+    /** Of grossCents, paid with gift cards (counted when the card was sold). */
+    giftCardCents?: number;
+    /** The money taken: grossCents without giftCardCents. */
+    collectedCents?: number;
     subtotalCents: number;
     discountCents: number;
     loyaltyDiscountCents: number;

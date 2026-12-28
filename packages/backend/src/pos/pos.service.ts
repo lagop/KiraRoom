@@ -302,6 +302,18 @@ export class PosService {
       },
     });
 
+    // Given back that day of what was charged on earlier ones: the till's
+    // count has it, and "Devuelto" read zero.
+    const earlier = await this.prisma.refund.aggregate({
+      where: {
+        status: 'succeeded',
+        createdAt: { gte: start, lt: end },
+        payment: { tenantId, createdAt: { lt: start }, ...(scoped ? { AND: [scoped] } : {}) },
+      },
+      _sum: { amount: true },
+    });
+    const refundedEarlierAmount = earlier._sum.amount ?? 0;
+
     // Net of what was given back: a partial refund leaves its payment paid.
     const paid = payments.filter((p) => p.status === 'paid');
     const paymentBreakdown = paid.reduce((acc, p) => {
@@ -352,8 +364,10 @@ export class PosService {
       giftCardAmount: paid.reduce((sum, p) => sum + (isMoneyReceived(p.method) ? 0 : keptCents(p)), 0),
       totalTransactions: paid.length,
       pendingPayments: payments.filter((p) => p.status === 'pending').length,
-      /** Given back of the day's payments: whole refunds and partial ones. */
-      refundedAmount: payments.reduce((sum, p) => sum + refundedCents(p), 0),
+      /** Given back: of the day's payments (whole refunds and partial ones), and that day of earlier ones. */
+      refundedAmount: payments.reduce((sum, p) => sum + refundedCents(p), 0) + refundedEarlierAmount,
+      /** Of refundedAmount, what was charged on earlier days: it does not come off the day's sales. */
+      refundedEarlierAmount,
       paymentBreakdown: Object.entries(paymentBreakdown).map(([method, data]) => ({ method, ...data })),
       topServices: [...services.entries()]
         .map(([name, d]) => ({ name, count: d.count, revenue: d.revenue }))

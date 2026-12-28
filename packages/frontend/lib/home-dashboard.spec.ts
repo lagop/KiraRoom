@@ -174,6 +174,15 @@ check(
     ],
     [true, true, false, false, false, false],
   );
+  check(
+    "to charge: not a visit of today that has not happened yet",
+    [
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "9:30", status: "confirmed" }), "unpaid", today, "10:30"),
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "17:00", status: "confirmed" }), "unpaid", today, "10:30"),
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "17:00", status: "completed" }), "unpaid", today, "10:30"),
+    ],
+    [true, false, true],
+  );
 }
 
 console.log("\n[translations] every Inicio key exists in es.json and en.json");

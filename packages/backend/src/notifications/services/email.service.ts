@@ -112,9 +112,11 @@ export interface AppointmentEmailData {
   locationName?: string;
   /**
    * The salon's booking page, when the email invites to book again (a
-   * cancellation because the professional is away or the salon is closed).
+   * cancellation, of an online booking or for time off or a closure).
    */
   bookingUrl?: string;
+  /** The client cancelled it herself: nothing to apologise for. */
+  cancelledByClient?: boolean;
   /**
    * The booking waits for the salon to confirm it: the confirmation email
    * says the request was received ("te confirmará la cita"), not that the
@@ -2411,7 +2413,9 @@ export class EmailService {
       closing: [
         this.refundNote(data, this.escapeHtml(data.salonName)),
         data.bookingUrl
-          ? t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
+          ? data.cancelledByClient
+            ? t("email.appointment.cancelled.ownClosingWithLink", this.linkTo(data.bookingUrl))
+            : t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
           : t("email.appointment.cancelled.closing"),
       ]
         .filter(Boolean)
@@ -2506,7 +2510,9 @@ export class EmailService {
       closing: [
         this.refundNote(data, data.salonName),
         data.bookingUrl
-          ? t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
+          ? data.cancelledByClient
+            ? t("email.appointment.cancelled.ownClosingWithUrl", { url: data.bookingUrl })
+            : t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
           : t("email.appointment.cancelled.closing"),
       ]
         .filter(Boolean)

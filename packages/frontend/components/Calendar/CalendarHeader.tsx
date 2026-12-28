@@ -60,10 +60,10 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
           label={t("appointments.calendarView.pickDay")}
         />
         <div className="ml-0 sm:ml-4">
-          <h2 className="text-lg sm:text-2xl font-bold capitalize">
+          <h2 className="text-lg sm:text-2xl font-bold first-letter:uppercase">
             {format(selectedDate, "EEEE d", { locale })}
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground capitalize">
+          <p className="text-xs sm:text-sm text-muted-foreground first-letter:uppercase">
             {format(selectedDate, "MMMM yyyy", { locale })}
           </p>
         </div>

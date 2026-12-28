@@ -25,6 +25,7 @@ interface CancelLinkInfo {
   date: string;
   time: string;
   minCancelHours: number;
+  bookingUrl?: string | null;
   /** Just booked, inside minCancelHours: until when it can be undone. */
   graceUntil?: string | null;
   calendar?: BookingCalendar | null;
@@ -318,6 +319,15 @@ export default function CancelAppointmentPage() {
                 )
               : t("publicPages.appointment.nothingElse")}
         </p>
+        {info.bookingUrl && /^https?:\/\//.test(info.bookingUrl) && (
+          <a
+            href={info.bookingUrl}
+            data-test="book-again"
+            className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+          >
+            {t("publicPages.appointment.bookAgain")}
+          </a>
+        )}
       </div>,
     );
   }

@@ -11,6 +11,7 @@ import {
   AFTERNOON_FROM,
   buildSlotSuggestions,
   candidateProfessionals,
+  professionalOptions,
   freeTimes,
   planSlotSearch,
   suits,
@@ -171,6 +172,17 @@ const team = [
 check("the one chosen", candidateProfessionals(team, "cut", "p-eva").map((p) => p.id), ["p-eva"]);
 check("those who offer it", candidateProfessionals(team, "cut").map((p) => p.id), ["p-ana"]);
 check("everyone when nobody is linked to it", candidateProfessionals(team, "nails").map((p) => p.id), ["p-ana", "p-eva", "p-leo"]);
+
+// ----- professionalOptions -----
+
+console.log("\n[professionalOptions]");
+check("those who offer it", professionalOptions(team, "cut").map((p) => p.id), ["p-ana"]);
+check("and whoever has it now", professionalOptions(team, "cut", "p-leo").map((p) => p.id), ["p-ana", "p-leo"]);
+check("the whole team when nobody is linked to it", professionalOptions(team, "nails", "p-ana").map((p) => p.id), ["p-ana", "p-eva", "p-leo"]);
+for (const f of ["appointment-drawer.tsx", "cards/ServiceCard.tsx", "sections/ServicePickerSection.tsx"]) {
+  const src = fs.readFileSync(path.join(__dirname, "appointment-drawer", ...f.split("/")), "utf8");
+  checkTrue(`${f}: its select uses it`, src.includes("professionalOptions("));
+}
 
 // ----- The old scheduler is gone -----
 

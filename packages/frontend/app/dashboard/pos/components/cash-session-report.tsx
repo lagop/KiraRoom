@@ -230,8 +230,18 @@ function FullReportBody({ session }: { session: CashSessionFullView }) {
       {row(t("pos.cash_session.sales_count"), String(f.sales.count))}
       {f.sales.discountCents > 0 && row(t("pos.cash_session.discounts"), `−${euros(f.sales.discountCents, money)}`)}
       {f.sales.loyaltyDiscountCents > 0 && row(t("pos.cash_session.loyalty_discounts"), `−${euros(f.sales.loyaltyDiscountCents, money)}`)}
-      {row(t("pos.cash_session.gross"), euros(f.sales.grossCents, money), true)}
-      {row(t("pos.cash_session.net"), euros(f.sales.netCents, money))}
+      {/* A gift card's money came in the day it was sold: spent, it is not taken again. */}
+      {(f.sales.giftCardCents ?? 0) > 0 && (
+        <>
+          {row(t("pos.cash_session.sales_total"), euros(f.sales.grossCents, money))}
+          {row(t("pos.cash_session.paid_with_gift_cards"), `−${euros(f.sales.giftCardCents ?? 0, money)}`)}
+        </>
+      )}
+      {row(t("pos.cash_session.gross"), euros(f.sales.collectedCents ?? f.sales.grossCents, money), true)}
+      {row(
+        (f.sales.giftCardCents ?? 0) > 0 ? t("pos.cash_session.net_of_sales") : t("pos.cash_session.net"),
+        euros(f.sales.netCents, money),
+      )}
       {row(t("pos.cash_session.tax"), euros(f.sales.taxCents, money))}
       {f.refunds.count > 0 && row(`${t("pos.cash_session.refunds")} (${f.refunds.count})`, `−${euros(f.refunds.totalCents, money)}`)}
       {f.walletTopUps.count > 0 &&
