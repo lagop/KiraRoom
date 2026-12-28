@@ -69,6 +69,11 @@ export function canDeactivate(status: GiftCardStatus): boolean {
   return status === "active";
 }
 
+/** A card the salon switched off with money left: it can be switched on again. */
+export function canReactivate(status: GiftCardStatus): boolean {
+  return status === "inactive";
+}
+
 function isoDay(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");

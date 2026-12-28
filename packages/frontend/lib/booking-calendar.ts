@@ -21,9 +21,12 @@ export function safeCalendar(value: unknown): BookingCalendar | null {
   return { google: c?.google as string, file: (file as string | null) ?? null };
 }
 
-/** "10:15" on the client's own clock, for "puedes cancelarla hasta las 10:15"; null without an instant. */
-export function clockAt(instant: unknown, locale: string): string | null {
+/**
+ * "10:15" on the salon's clock, as the appointment's own time and its email
+ * say it, for "puedes cancelarla hasta las 10:15"; null without an instant.
+ */
+export function clockAt(instant: unknown, locale: string, timeZone?: string | null): string | null {
   if (typeof instant !== "string") return null;
   const d = new Date(instant);
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", ...(timeZone ? { timeZone } : {}) });
 }

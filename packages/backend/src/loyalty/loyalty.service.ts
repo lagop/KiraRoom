@@ -1000,9 +1000,14 @@ export class LoyaltyService {
   async previewSaleDiscount(
     tenantId: string,
     args: { clientId?: string | null; rewardId: string; items: SaleItem[]; subtotalCents: number },
-  ): Promise<{ discountCents: number; pointsSpent: number; rewardName: string }> {
+  ): Promise<{ discountCents: number; pointsSpent: number; rewardName: string; lineIndex: number | null }> {
     const { reward, discountCents } = await this.checkRedemption(tenantId, args);
-    return { discountCents, pointsSpent: reward.pointsCost, rewardName: reward.name };
+    return {
+      discountCents,
+      pointsSpent: reward.pointsCost,
+      rewardName: reward.name,
+      lineIndex: this.rewardLineIndex(reward, args.items),
+    };
   }
 
   /** Throws when the client cannot use the reward now; else what it takes off. */

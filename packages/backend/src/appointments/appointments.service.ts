@@ -189,6 +189,14 @@ export const UNCLOSED_STATUSES: readonly AppointmentStatus[] = [
   AppointmentStatus.in_progress,
 ];
 
+/** A date of the query as a Date; a 400 for one that is not ("20271-03-28", typed halfway), which was a 500. */
+function realDate(value: string | Date): Date {
+  const date = new Date(value);
+  const year = date.getUTCFullYear();
+  if (Number.isNaN(year) || year < 1 || year > 9999) throw new BadRequestException(t("appointment.error.dateTimeInvalid"));
+  return date;
+}
+
 export interface AppointmentFiltersDto {
   tenantId?: string;
   professionalId?: string;
@@ -220,6 +228,10 @@ export interface CancelLinkInfo {
   status: string;
   salonName: string;
   salonPhone: string | null;
+  /** Which of the salon's locations, when it has several (bookingPlace). */
+  place: { name: string; address: string | null } | null;
+  /** The salon's time zone (IANA): the hours are said in it. */
+  timezone: string;
   serviceName: string | null;
   /** First name only. */
   professionalName: string | null;
@@ -419,6 +431,18 @@ function requestDeclined(
   const bySalon = ["owner", "admin", "staff"].includes(by?.role ?? "");
   return bySalon && from === AppointmentStatus.pending && bookedOnline(appointment) ? { declined: true } : {};
 }
+
+/** What the answer to a public booking is made from (publicBooking), and its notices. */
+const PUBLIC_BOOKING_INCLUDE = {
+  client: true,
+  professional: true,
+  service: true,
+  tenant: true,
+  // Where it is (multi-local): the public booking's answer names it.
+  salonLocation: {
+    select: { id: true, name: true, street: true, city: true, state: true, postalCode: true, phone: true },
+  },
+} as const;
 
 @Injectable()
 export class AppointmentsService {
@@ -638,6 +662,11 @@ export class AppointmentsService {
       }
     }
 
+    // Sent again after a lost answer: the booking it made, before the limits
+    // (it already counts in them).
+    const made = await this.bookingOfRequest(tenantId, dto.requestId);
+    if (made) return this.replayedBooking(made);
+
     // Before anything is looked up for her, held or emailed.
     await assertPublicBookingAllowed(this.prisma, this.redis, {
       tenantId,
@@ -696,11 +725,16 @@ export class AppointmentsService {
     // that is already on file, so only a client created here may be opted in
     // by what the form ticks (audit 2026-11-06).
     let clientCreatedHere = false;
+    // The same attempt arrived twice at once: the other one booked it.
+    let already = false;
     const appointment = await this.inBookingTransaction(
       tenantId,
       scheduledDay,
       async (tx) => {
         clientCreatedHere = false;
+        const made = await this.bookingOfRequest(tenantId, dto.requestId, tx);
+        already = !!made;
+        if (made) return made;
 
         let assigned: string;
         if (professionalId) {
@@ -729,6 +763,8 @@ export class AppointmentsService {
         });
       },
     );
+
+    if (already) return this.replayedBooking(appointment);
 
     // What she ticked, once the booking found or created her; before the
     // confirmation goes out, so a WhatsApp request already applies to it.
@@ -799,6 +835,55 @@ export class AppointmentsService {
       cancelUntil: onlineCancelTimes(appointment).graceUntil?.toISOString() ?? null,
       calendar: await this.calendarFor(appointment),
     });
+  }
+
+  /**
+   * The appointment this attempt (OnlineBookingDto.requestId) already made,
+   * unless it was cancelled since. Undefined without an id.
+   */
+  private async bookingOfRequest(tenantId: string, requestId: string | undefined, db: any = this.prisma) {
+    if (!requestId) return undefined;
+    const found = await db.appointment.findUnique({
+      where: { tenantId_bookingRequestId: { tenantId, bookingRequestId: requestId } },
+      include: PUBLIC_BOOKING_INCLUDE,
+    });
+    if (!found) return undefined;
+    // She cancelled it and is still on the same page: that attempt is over.
+    if (found.status === AppointmentStatus.cancelled) {
+      await db.appointment.update({ where: { id: found.id }, data: { bookingRequestId: null } });
+      return undefined;
+    }
+    return found;
+  }
+
+  /** The answer of a booking already made, for the attempt that never got it. Nothing is sent again. */
+  private async replayedBooking(appointment: any) {
+    const times = {
+      replayed: true as const,
+      confirmationEmailSent: false,
+      confirmationSmsSent: false,
+      cancelUrl: liveCancelUrl(appointment) ?? null,
+      cancelUntil: onlineCancelTimes(appointment).graceUntil?.toISOString() ?? null,
+    };
+    if (appointment.paymentHoldUntil && !appointment.depositPaid) {
+      const checkoutUrl = (await this.onlinePayments?.reopenCheckoutUrl(appointment)) ?? null;
+      // The first request is still making the payment page, or it expired.
+      if (!checkoutUrl) throw new ConflictException(t("appointment.error.paymentPageNotReady"));
+      return Object.assign(appointment, {
+        ...times,
+        payment: {
+          required: true as const,
+          kind: appointment.onlinePaymentKind,
+          amountCents:
+            appointment.onlinePaymentKind === "deposit" ? Number(appointment.depositAmount) : Number(appointment.totalAmount),
+          currency: appointment.currency,
+          checkoutUrl,
+          manageUrl: appointmentCancelUrl(appointment.id),
+          holdUntil: new Date(appointment.paymentHoldUntil).toISOString(),
+        },
+      });
+    }
+    return Object.assign(appointment, { ...times, calendar: await this.calendarFor(appointment) });
   }
 
   /**
@@ -1336,6 +1421,7 @@ export class AppointmentsService {
         paymentStatus: PaymentStatus.pending,
         notes: dto.notes || null,
         ...(forName && { bookedForName: forName }),
+        ...(visit.online && dto.requestId && { bookingRequestId: dto.requestId }),
         source: (dto.source as AppointmentSource) || AppointmentSource.online,
         widgetInstanceId: dto.widgetInstanceId || null,
         locationId,
@@ -1350,14 +1436,7 @@ export class AppointmentsService {
           depositAmount: visit.deposit.amountCents,
         }),
       },
-      include: {
-        client: true,
-        professional: true,
-        service: true,
-        tenant: true,
-        // Where it is (multi-local): the public booking's answer names it.
-        salonLocation: { select: { id: true, name: true, street: true, city: true, state: true, postalCode: true } },
-      },
+      include: PUBLIC_BOOKING_INCLUDE,
     });
 
     // In the order given: which service comes first is the visit's flow.
@@ -1847,9 +1926,9 @@ export class AppointmentsService {
       if (filters.startDate || filters.endDate) {
         where.scheduledDate = {};
         if (filters.startDate)
-          where.scheduledDate.gte = new Date(filters.startDate);
+          where.scheduledDate.gte = realDate(filters.startDate);
         if (filters.endDate)
-          where.scheduledDate.lte = new Date(filters.endDate);
+          where.scheduledDate.lte = realDate(filters.endDate);
       }
 
       // Handle clientEmail filter by finding the client first
@@ -2677,7 +2756,10 @@ export class AppointmentsService {
       },
     });
     if (!appointment || appointment.tenant?.deletedAt) return null;
-    return opts.anySource || bookedOnline(appointment) ? appointment : null;
+    if (!opts.anySource && !bookedOnline(appointment)) return null;
+    // At one of several locations: the page names it and gives its phone.
+    const place = await bookingPlace(this.prisma as any, appointment.tenantId, appointment.locationId).catch(() => null);
+    return Object.assign(appointment, { place });
   }
 
   private cancelLinkInfo(appointment: any, now: Date): CancelLinkInfo {
@@ -2721,7 +2803,9 @@ export class AppointmentsService {
       canCancel: state === "cancellable" || state === "awaiting_payment",
       status: appointment.status,
       salonName: appointment.tenant?.name || "el salón",
-      salonPhone: (appointment.tenant?.phone ?? "").trim() || null,
+      salonPhone: (appointment.place?.phone ?? "").trim() || (appointment.tenant?.phone ?? "").trim() || null,
+      place: appointment.place ? { name: appointment.place.name, address: appointment.place.address || null } : null,
+      timezone: tz,
       serviceName: appointment.serviceName || appointment.service?.name || null,
       // Her first name as the salon's page shows it (hidden: "Profesional").
       professionalName: appointment.professional ? publicNameOf(appointment.professional).firstName || null : null,
@@ -3201,7 +3285,9 @@ export class AppointmentsService {
    * availability (getAvailableSlots: shifts, the salon's hours, time off,
    * closures, the rest of the agenda). An appointment that started off the
    * slot grid (10:10) counts as bookable when a free start falls inside the
-   * time it held.
+   * time it held. The answer is then that start ("10:30"): it is the time to
+   * offer, the booking page has no 10:10. True when the time itself (or, with
+   * no time, some start of the day) is free.
    */
   async freedSlotBookable(
     tenantId: string,
@@ -3210,7 +3296,7 @@ export class AppointmentsService {
     serviceId: string,
     time: string | null,
     heldMinutes: number,
-  ): Promise<boolean> {
+  ): Promise<boolean | string> {
     const slots: Array<{ time: string; isAvailable: boolean }> = await this.getAvailableSlots(
       tenantId,
       date,
@@ -3222,10 +3308,11 @@ export class AppointmentsService {
     const exact = slots.find((s) => s.time === time);
     if (exact) return exact.isAvailable;
     const end = start + Math.max(heldMinutes, 1);
-    return slots.some((s) => {
+    const inside = slots.find((s) => {
       const m = minutesOf(s.time);
       return s.isAvailable && m !== null && m >= start && m < end;
     });
+    return inside ? inside.time : false;
   }
 
   /**

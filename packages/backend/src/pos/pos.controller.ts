@@ -97,6 +97,17 @@ export class PosController {
     return this.posService.getReceipt(req.user.tenantId, id, { id: req.user.id, role: req.user.role });
   }
 
+  /**
+   * Whether the sale sent with this id (its `saleId`) was recorded: the
+   * till asks when an answer was lost and the ticket is no longer the same.
+   */
+  @Get('sales/by-request/:requestId')
+  @ApiOperation({ summary: 'The sale recorded for a request id, or null' })
+  @Roles(...SALON_TEAM)
+  async saleOfRequest(@Req() req: any, @Param('requestId', ParseUUIDPipe) requestId: string) {
+    return { sale: await this.posService.saleOfRequest(req.user.tenantId, requestId, req.user) };
+  }
+
   @Post('checkout')
   @ApiOperation({ summary: 'Process POS checkout' })
   @Roles(...SALON_TEAM)

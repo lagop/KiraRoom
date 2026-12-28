@@ -45,6 +45,8 @@ export function LocationSelector({
             {l.isActive ? l.name : t("analytics.location_closed", { name: l.name })}
           </option>
         ))}
+        {/* What no location has: with it, the locations add up to the total. */}
+        <option value="none">{t("analytics.no_location")}</option>
       </select>
     </>
   );

@@ -111,6 +111,8 @@ export function publicBooking(appointment: any) {
   return {
     id: appointment.id,
     status: appointment.status,
+    // Already booked by this same attempt, whose answer was lost.
+    ...(appointment.replayed === true ? { replayed: true } : {}),
     scheduledDate: appointment.scheduledDate,
     scheduledTime: appointment.scheduledTime,
     service: appointment.service
@@ -131,6 +133,7 @@ export function publicBooking(appointment: any) {
           id: appointment.salonLocation.id,
           name: appointment.salonLocation.name,
           address: formatLocationAddress(appointment.salonLocation),
+          phone: appointment.salonLocation.phone ?? null,
         }
       : null,
     // "Cancelar mi cita", the link her email carries, while she can still

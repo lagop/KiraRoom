@@ -100,6 +100,31 @@ export function loyaltyShares(lines: Array<{ netCents: number; taxRate: number }
 }
 
 /**
+ * What the loyalty reward takes off each line of a ticket, as the checkout
+ * shares it: a free service off its own line; money off the visits first, in
+ * order, and the rest over the other lines by their tax base.
+ */
+export function loyaltyByLine<L extends { netCents: number; taxRate: number; appointmentId?: string | null }>(
+  lines: ReadonlyArray<L>,
+  loyaltyCents: number,
+  rewardLine: L | null = null,
+): Map<L, number> {
+  const off = new Map<L, number>();
+  let left = Math.max(0, loyaltyCents);
+  const take = (line: L, cents: number) => {
+    if (cents <= 0) return;
+    off.set(line, (off.get(line) ?? 0) + cents);
+    left -= cents;
+  };
+  for (const line of rewardLine ? [rewardLine] : lines.filter((l) => l.appointmentId)) {
+    take(line, Math.min(left, Math.max(0, line.netCents)));
+  }
+  const own = lines.filter((l) => !l.appointmentId && l.netCents > 0);
+  loyaltyShares(own, left).forEach((cents, i) => take(own[i], cents));
+  return off;
+}
+
+/**
  * The invoice line of a line sold without an appointment (tax included, at
  * the till's price), with its discounts, its share of the promotion code
  * (named on it: "Descuento promoción CODE") and of the loyalty reward.

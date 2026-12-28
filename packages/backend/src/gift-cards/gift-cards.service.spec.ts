@@ -476,7 +476,7 @@ describe("GiftCardsService", () => {
           amountCents: 100,
           paymentId: "pay-1",
         }),
-      ).rejects.toThrow("no está activa");
+      ).rejects.toThrow("está desactivada. Reactívala en Tarjetas regalo");
       prisma.cards.get(card.id).isActive = true;
       prisma.cards.get(card.id).expiresAt = new Date(Date.now() - 1000);
       await expect(

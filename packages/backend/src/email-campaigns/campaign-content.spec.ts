@@ -1,4 +1,5 @@
 import {
+  fillCampaignVariables,
   hasLink,
   plainTextPart,
   promotionUsable,
@@ -128,5 +129,16 @@ describe("withReviewButton (a \"Solicitar reseña\" campaign)", () => {
     expect(hasLink("<p>Hola</p>")).toBe(false);
     expect(hasLink('<a class="b" href="https://g.page/r/x">Aquí</a>')).toBe(true);
     expect(hasLink("Entra en https://g.page/r/x")).toBe(true);
+  });
+});
+
+describe("fillCampaignVariables", () => {
+  const values = { clientName: "Ana & Eva", salonName: "Salón <Sol>" };
+  it("writes the names, escaped in the HTML and as they are in the subject", () => {
+    expect(fillCampaignVariables("<p>Hola {{clientName}}, de {{ salonName }}</p>", values, { html: true })).toBe(
+      "<p>Hola Ana &amp; Eva, de Salón &lt;Sol&gt;</p>",
+    );
+    expect(fillCampaignVariables("{{clientName}}: {{salonName}}", values, { html: false })).toBe("Ana & Eva: Salón <Sol>");
+    expect(fillCampaignVariables(null, values, { html: false })).toBe("");
   });
 });

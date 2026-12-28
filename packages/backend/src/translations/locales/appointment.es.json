@@ -73,6 +73,7 @@
     "tooSoonOnline": "Ese horario ya no se puede reservar online",
     "tooFarOnline": "Solo se puede reservar con {days} días de antelación como máximo",
     "slotTaken": "Ese horario ya no está disponible",
+    "paymentPageNotReady": "Tu reserva está a medias: la página de pago aún no está lista. Espera un momento e inténtalo de nuevo.",
     "tooManyOnlineBookings": "Has llegado al máximo de reservas online por ahora. Llama al salón para pedir más citas.",
     "notBookableOnline": "Este servicio no se puede reservar online. Llama al salón para pedir cita.",
     "professionalNotOffering": "Ese profesional no realiza este servicio. Elige otro profesional.",

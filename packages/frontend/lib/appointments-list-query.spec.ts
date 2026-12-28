@@ -3,7 +3,7 @@
  * never the whole salon.
  */
 import {
-  appointmentsListQuery,
+  appointmentsListQuery, isWholeDay,
   clientAppointmentsQuery,
   monthRange,
   shiftMonth,
@@ -31,6 +31,7 @@ check("December", monthRange(new Date(2026, 11, 31)), { startDate: "2026-12-01",
 
 console.log("\n[appointmentsListQuery] always bounded");
 check("a day", appointmentsListQuery({ ...view, day: "2027-01-05" }), { startDate: "2027-01-05", endDate: "2027-01-05T23:59:59.999Z" });
+check("a year half typed is not a day yet", ["0002-03-28", "0202-03-28", "20271-03-28", "2027-03-28"].map(isWholeDay), [false, false, false, true]);
 check("no day: the month shown", appointmentsListQuery(view), { startDate: "2027-02-01", endDate: "2027-02-28T23:59:59.999Z" });
 check("to confirm: from today", appointmentsListQuery({ ...view, focus: "pending" }), { status: "pending", startDate: "2027-01-05" });
 check("to charge: up to today", appointmentsListQuery({ ...view, focus: "unpaid" }), { unpaid: "true", endDate: "2027-01-05T23:59:59.999Z" });

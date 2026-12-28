@@ -227,8 +227,12 @@ describe("appointment commissions (L2, real database)", () => {
     expect(report.professionals.find((p) => p.id === pro)).toMatchObject({ isActive: false, commission: 600 });
 
     await commissions.payCommission(tenantId, pro, { expectedAmount: 600 } as any, later);
-    // Nothing pending any more: no longer listed in the summary.
-    expect((await commissions.getAllCommissionSummaries(tenantId, later)).some((s) => s.professionalId === pro)).toBe(false);
+    // Nothing pending any more: listed through the month of that payment, so
+    // "Pagado este mes" adds up, and gone after it.
+    const paidMonth = await commissions.getAllCommissionSummaries(tenantId, new Date());
+    expect(paidMonth.find((s) => s.professionalId === pro)).toMatchObject({ isActive: false, pendingCommission: 0, paidCommission: 600 });
+    const nextMonth = new Date(Date.now() + 40 * 864e5);
+    expect((await commissions.getAllCommissionSummaries(tenantId, nextMonth)).some((s) => s.professionalId === pro)).toBe(false);
   }, 60_000);
 
   it("two Pagar at once for the same professional: one pays, the other gets a 409, paid once", async () => {

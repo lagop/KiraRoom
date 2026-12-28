@@ -1,4 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
+import { loyaltyByLine } from "./pos-ticket";
 import { PosService } from "./pos.service";
 import { saleTables, salonTenant } from "./pos-test-kit.testing";
 
@@ -117,5 +118,32 @@ describe("POS and loyalty", () => {
     } as any);
     expect(out.status).toBe("completed");
     expect(out.loyalty.pointsEarned).toBe(0);
+  });
+});
+
+describe("the tax the till shows with a reward", () => {
+  const previewSaleDiscount = jest.fn(async () => ({ discountCents: 1000, pointsSpent: 100, rewardName: "10 EUR", lineIndex: null }));
+  const sale = { tenantId: "t1", clientId: "c1", items, loyaltyRewardId: "rw1" };
+
+  it("is of what is charged, the same in the quote, the sale's answer and its lines", async () => {
+    const { service, prisma } = pos({ previewSaleDiscount });
+    const quote: any = await service.quote(sale as any);
+    const out: any = await service.processCheckout({ ...sale, payments: [{ method: "cash", amount: 3000 }] } as any);
+    // 21 % inside 30.00, not inside 40.00.
+    expect(quote.total).toBe(3000);
+    expect(quote.tax.cents).toBe(521);
+    expect(out.tax.cents).toBe(521);
+    const lines = (prisma.posSaleLine.createMany.mock.calls as any[]).flatMap(([a]) => a.data);
+    expect(lines.reduce((s: number, l: any) => s + l.taxCents, 0)).toBe(521);
+  });
+
+  it("a free service comes off its own line", async () => {
+    const lines = [
+      { netCents: 2000, taxRate: 21, appointmentId: "a1" },
+      { netCents: 1000, taxRate: 10, appointmentId: null },
+    ];
+    expect([...loyaltyByLine(lines, 1000, lines[1]).entries()]).toEqual([[lines[1], 1000]]);
+    // Money: the visit first, the rest on what was sold.
+    expect([...loyaltyByLine(lines, 2500).entries()]).toEqual([[lines[0], 2000], [lines[1], 500]]);
   });
 });

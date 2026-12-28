@@ -45,7 +45,11 @@ const enPos = flatten((en as any).pos, "pos.");
 
 // The groups this move added inside "pos".
 const MOVED_GROUPS = ["till", "discount_editor", "gift_card_sale", "tender", "receipt", "product_list"];
-const moved = Object.keys(esPos).filter((k) => MOVED_GROUPS.includes(k.split(".")[1]));
+// Written after the move: a sale whose answer never arrived (28 December 2026).
+const ADDED_LATER = ["no_answer_title", "already_charged_title", "already_charged_desc", "earlier_sale_title", "earlier_sale_desc"].map(
+  (k) => `pos.till.${k}`,
+);
+const moved = Object.keys(esPos).filter((k) => MOVED_GROUPS.includes(k.split(".")[1]) && !ADDED_LATER.includes(k));
 
 const root = path.join(__dirname, "..");
 function zoneFiles(dir: string): string[] {
@@ -82,6 +86,7 @@ check(
     "cash-drawer.tsx: t(movementIssue",
     'cash-session-report.tsx: t(tone === "short" ? "pos.cash_session.short" : "pos.cash_sess',
     "page.tsx: t(TENDER_LABEL_KEYS[m]",
+    "page.tsx: t(TENDER_LABEL_KEYS[m as keyof typeof TENDER_LABEL_KEYS]", // a sale already charged, by its methods
     "page.tsx: t(TENDER_LABEL_KEYS[quickSale.method]",
     'page.tsx: t(appointments.length === 1 ? "pos.till.appointments_added_one',
     "page.tsx: t(closedDrawer",

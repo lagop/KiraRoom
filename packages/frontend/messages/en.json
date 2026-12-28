@@ -1151,7 +1151,7 @@
       "topServices": "Top services",
       "noServices": "No appointments",
       "unassigned": "No location",
-      "unassignedHint": "Appointments whose professional has no primary location: assign one in Professionals to split them.",
+      "unassignedHint": "Appointments whose professional has no main location (give them one in Professionals › “Schedule and time off” to place them) or from before a new location opened.",
       "attributionNote": "Each appointment counts at its location; if it has none, at its professional's primary location. Occupancy uses the working hours of each location's professionals.",
       "revenueHint": "Amount of paid (not cancelled) appointments dated in the period.",
       "occupancyHint": "Booked minutes over working minutes per the schedules of the location's professionals.",
@@ -1169,7 +1169,7 @@
     "downgraded": "Your plan no longer includes several locations. Clients no longer pick a location when booking (on your page, the widget and the virtual receptionist): they book at the salon, with the address in Salon details. Appointments already booked at a location keep it. You can close the locations you no longer use; to edit them or open others, go back to the Enterprise plan.",
     "empty": {
       "title": "You don't have any locations yet",
-      "desc": "Create your first location. The Enterprise plan works from 1 location; add more when you open another."
+      "desc": "Start with the location you already have, with its address, and add the new one next. The Empresa plan works from 1 location."
     },
     "card": {
       "active": "Active",
@@ -1180,7 +1180,10 @@
       "deactivate": "Deactivate",
       "deactivateConfirm": "Deactivate the location “{name}”?",
       "deactivateError": "Could not deactivate the location",
-      "deactivateCta": "Deactivate location"
+      "deactivateCta": "Deactivate location",
+      "onlyOpen": "It is your only open location. To close it, open another one first.",
+      "reactivate": "Reactivate",
+      "reactivateError": "The location could not be reactivated"
     },
     "stats": {
       "appointments30d": "Appointments (30d)",
@@ -1198,7 +1201,8 @@
         "city": "City",
         "phone": "Phone",
         "email": "Email",
-        "isActive": "Active"
+        "isActive": "Active",
+        "hasPriorHistory": "It is the location I already had"
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1207,13 +1211,17 @@
       "isActiveHint": "Inactive locations don't count towards your plan's location limit. You can reactivate it at any time.",
       "reactivated": "Location reactivated",
       "deactivated": "Location deactivated",
-      "addLocationInBilling": "Add a location in Billing"
+      "addLocationInBilling": "Add a location in Plan & subscription",
+      "hasPriorHistoryHint": "Tick it if you worked there before adding it here: it keeps the earlier appointments and sales. If you have just opened it, leave it unticked and its figures start today."
     },
     "deactivate": {
       "noUpcoming": "It has no upcoming appointments.",
       "upcomingOne": "It has 1 upcoming appointment. It stays in the calendar: let the client know if the location closes.",
       "upcomingMany": "It has {count} upcoming appointments. They stay in the calendar: let those clients know if the location closes."
-    }
+    },
+    "originalMissing": "Only “{name}” is registered. If you still work at your original location, add it too, with its address, and tick “It is the location I already had”: clients can then choose between both and each has its own figures.",
+    "withoutLocation": "With no open location: {names}. Clients choose the location first, so they cannot book online with these people.",
+    "withoutLocationCta": "Give them a location in Professionals › “Schedule and time off”"
   },
   "common": {
     "save": "Save",
@@ -2977,6 +2985,9 @@
     "managers_only": "Only the owner or an admin can change it",
     "client_created": "Client added",
     "failed_to_create": "Failed to add the client",
+    "same_phone_title": "That phone is already on file",
+    "same_phone_desc": "Do you want to create another file with the same phone?",
+    "same_phone_confirm": "Create another file",
     "failed_to_load": "Could not load the clients",
     "back_to_clients": "Back to clients",
     "visit_history": "Appointment history",
@@ -3717,6 +3728,7 @@
     "location_label": "Location",
     "all_locations": "All locations",
     "location_closed": "{name} (closed)",
+    "no_location": "No location",
     "export": "Export",
     "export_period": "Period: {period}",
     "export_appointments": "Appointments of the period (CSV)",
@@ -3883,6 +3895,7 @@
     "campaign_type": "Campaign type",
     "complete_all_fields": "Fill in every field",
     "content_html": "HTML content",
+    "content_variables": "You can use {{clientName}} and {{salonName}}: each client gets her name and your salon's.",
     "create_campaign": "Create campaign",
     "create_first_campaign": "Create your first campaign",
     "custom": "Custom",
@@ -4644,6 +4657,11 @@
       "summary_gift": "· Hand over: {gift}",
       "summary_gift_card_emailed": "· Gift card sent by email",
       "checkout_retry": "Try again: if it was already charged, it will not be charged twice.",
+      "no_answer_title": "We don't know if it was charged",
+      "already_charged_title": "This sale was already charged",
+      "already_charged_desc": "{amount} was charged ({method}) at the first attempt. It has not been charged again.",
+      "earlier_sale_title": "The previous sale was charged",
+      "earlier_sale_desc": "{amount} was charged ({method}). Nothing has been charged now: check the ticket before charging another sale.",
       "appointment_fallback": "Appointment",
       "appointments_added_one": "{count} appointment on the ticket",
       "appointments_added_other": "{count} appointments on the ticket",
@@ -4962,6 +4980,10 @@
     "logged_out": "Signed out",
     "logged_out_desc": "You have signed out.",
     "booking_failed": "The appointment could not be booked. Please try again.",
+    "no_answer": "The connection dropped. Press again: if the appointment was already booked, we will show it and it will not be duplicated.",
+    "already_booked": "Your appointment was already booked at the first attempt. No other one was made.",
+    "notes_left": "{count} characters left.",
+    "notes_full": "You have reached the {max} character limit.",
     "step_location": "Choose a location",
     "select_location": "Select a location",
     "booked_at": "See you at {location}.",
@@ -6322,7 +6344,9 @@
     "no_movements": "No movements.",
     "deactivate_title": "Deactivate gift card {code}?",
     "deactivate_description": "Its remaining balance ({amount}) can no longer be redeemed.",
-    "deactivate_cta": "Deactivate gift card"
+    "deactivate_cta": "Deactivate gift card",
+    "reactivate": "Reactivate",
+    "reactivated": "Gift card reactivated"
   },
   "reviews": {
     "status_pending": "Not answered",

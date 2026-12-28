@@ -45,7 +45,8 @@ function build(opts: { connect?: Record<string, unknown> | null; mode?: 'test' |
     },
     service: {
       findMany: jest.fn(async () => [stored]),
-      findFirst: jest.fn(async () => stored),
+      // Creating asks for an active one with the same name: there is none.
+      findFirst: jest.fn(async ({ where }: any) => (where.name ? null : stored)),
       create: jest.fn(async (args: any) => (created.push(args), { id: 'new' })),
       update: jest.fn(async (args: any) => (updated.push(args), { id: args.where.id })),
     },

@@ -124,6 +124,10 @@ same(
   confirmedPlace(LOCATIONS, "l-centro", { location: { id: "l-norte", name: "Norte", address: "Av. Norte 5, 28035 Madrid" } }),
   { name: "Norte", address: "Av. Norte 5, 28035 Madrid" },
 );
+same("with its own phone, the one to call about this booking",
+  confirmedPlace(LOCATIONS, "l-centro", { location: { id: "l-norte", name: "Norte", address: "x", phone: "910000002" } }),
+  { name: "Norte", address: "x", phone: "910000002" },
+);
 same("an answer without one: the location picked", confirmedPlace(LOCATIONS, "l-centro", { location: null }), {
   name: CENTRO.name,
   address: CENTRO.address ?? "",

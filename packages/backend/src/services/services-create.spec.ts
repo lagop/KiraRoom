@@ -15,6 +15,7 @@ function prismaSpy() {
   const prisma = {
     tenant: { findUnique: async () => ({ country: "ES" }) },
     service: {
+      findFirst: jest.fn(async (_args: any): Promise<any> => null),
       create: async (args: any) => {
         calls.push(args);
         return { id: "svc-1", ...args.data };
@@ -106,5 +107,24 @@ describe("service defaults", () => {
       maxAdvanceBooking: 30,
       currency: "EUR",
     });
+  });
+});
+
+describe("the same service saved twice", () => {
+  it("is refused when name, length and price are those of an active one; another length or price is another service", async () => {
+    const { prisma, calls } = prismaSpy();
+    prisma.service.findFirst.mockResolvedValueOnce({ name: "Corte" });
+    const service = new ServicesService(prisma as any);
+    await expect(service.create("t1", { ...BODY, name: " corte " } as any)).rejects.toThrow("Ya tienes un servicio igual: «Corte»");
+    expect(calls).toHaveLength(0);
+    expect(prisma.service.findFirst.mock.calls[0][0].where).toEqual({
+      tenantId: "t1",
+      isActive: true,
+      name: { equals: "corte", mode: "insensitive" },
+      duration: 30,
+      price: 20,
+    });
+    await service.create("t1", { ...BODY, duration: 45 } as any);
+    expect(calls).toHaveLength(1);
   });
 });

@@ -1286,6 +1286,7 @@ export default function EmailCampaignsPage() {
                   required
                   placeholder={t("email_campaigns.html_placeholder")}
                 />
+                <p className="mt-1 text-xs text-gray-500">{t("email_campaigns.content_variables")}</p>
                 <p className="mt-1 text-xs text-gray-500">{t("email_campaigns.unsubscribe_note")}</p>
               </div>
 
@@ -1845,6 +1846,7 @@ export default function EmailCampaignsPage() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 font-mono text-sm"
                   required
                 />
+                <p className="mt-1 text-xs text-gray-500">{t("email_campaigns.content_variables")}</p>
                 <p className="mt-1 text-xs text-gray-500">{t("email_campaigns.unsubscribe_note")}</p>
               </div>
 

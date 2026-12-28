@@ -9,6 +9,7 @@ import { PLAN_PRICES } from "@kira/shared";
 import {
   GIFT_CARD_STATUS_LABEL,
   canDeactivate,
+  canReactivate,
   createdEmailNote,
   defaultGiftCardExpiry,
   formatCents,
@@ -53,6 +54,8 @@ check("plan note is not the old wrong 49 €", !note.includes("49 €"), note);
 check("email note when sent", createdEmailNote(true, "ana@example.com") === "Enviada por email a ana@example.com.");
 check("email note when it failed", (createdEmailNote(false) ?? "").startsWith("No se pudo enviar el email"));
 check("no email note when none was asked", createdEmailNote(null) === undefined);
+
+check("only a switched-off card can be switched on again", canReactivate("inactive") && !canReactivate("active") && !canReactivate("spent") && !canReactivate("expired"));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

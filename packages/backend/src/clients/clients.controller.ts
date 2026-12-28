@@ -69,7 +69,7 @@ export class ClientsController {
     // Staff do not choose the status: a new client starts active.
     const dto =
       user.role === UserRole.staff ? { ...createClientDto, status: undefined } : createClientDto;
-    return this.clientsService.create(user.tenantId, dto);
+    return this.clientsService.create(user.tenantId, dto, { nameHer: user.role !== UserRole.staff });
   }
 
   @Get()

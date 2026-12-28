@@ -491,6 +491,16 @@ describe("WaitListService.onAppointmentCancelled", () => {
     expect(out[0].bookingUrl).toContain("professionalId=p1");
   });
 
+  it("offers the time the booking page has, not the one freed off its grid", async () => {
+    const slotBookable = jest.fn(async (_pro: string | null) => "16:30");
+    const { service, email } = setup({ emailConfigured: true, autoNotify: true, entries: many() });
+    await service.onAppointmentCancelled({ ...cancelled, slotBookable });
+    expect(JSON.stringify(email.sendEmail.mock.calls[0])).toContain("16:30");
+    const manual = setup({ autoNotify: false, entries: many() });
+    await manual.service.onAppointmentCancelled({ ...cancelled, slotBookable });
+    expect(JSON.stringify(manual.managerNotes())).toContain("16:30");
+  });
+
   it("with nobody waiting, the agenda is not even read", async () => {
     const slotBookable = jest.fn(async (_pro: string | null) => true);
     const { service } = setup({ emailConfigured: true, autoNotify: true, entries: [] });

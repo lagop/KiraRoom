@@ -1,4 +1,19 @@
 import { escapeHtml } from "../common/html-escape";
+
+/**
+ * {{clientName}} and {{salonName}} in a one-shot campaign, as in the
+ * re-engagement one: they reached the client as typed. In the HTML the
+ * values are escaped (they come from data); the subject is plain text.
+ */
+export function fillCampaignVariables(
+  template: string | null | undefined,
+  values: { clientName: string; salonName: string },
+  opts: { html: boolean },
+): string {
+  return String(template ?? "").replace(/{{\s*(clientName|salonName)\s*}}/g, (_whole, key: "clientName" | "salonName") =>
+    opts.html ? escapeHtml(values[key]) : values[key],
+  );
+}
 import { htmlToText } from "../common/html-to-text";
 import { clientText as t } from "../translations/client-texts";
 

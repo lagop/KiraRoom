@@ -1,5 +1,7 @@
 {
   "error": {
+    "phoneOfNamed": "Ya tienes una ficha con este teléfono: {name}.",
+    "phoneExists": "Ya hay una ficha con este teléfono en el salón.",
     "notFound": "Cliente no encontrado",
     "emailTaken": "Ese email ya está en uso en este salón",
     "taxIdInvalid": "El NIF/CIF/NIE no es válido ({error}). Si es un pasaporte u otro documento, elige ese tipo.",

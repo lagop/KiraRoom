@@ -421,7 +421,7 @@ describe("reminder emails at a salon with several locations", () => {
       locationName: "Norte",
       salonAddress: "Av. Norte 5, 28035 Madrid",
     });
-    expect(prisma.location.findMany.mock.calls[0][0].where).toEqual({ tenantId: "t1", isActive: true });
+    expect(prisma.location.findMany.mock.calls[0][0].where).toEqual({ tenantId: "t1" });
   });
 
   it("a salon with one location: the salon's address, no location named", async () => {
