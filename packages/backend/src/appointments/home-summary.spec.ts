@@ -39,6 +39,7 @@ function apt(id: string, day: string, time: string, status: string, extra: Recor
 function build({
   todays = [] as any[],
   pendingCount = 0,
+  unclosedCount = 0,
   pendingRows = [] as any[],
   owed = [] as any[],
   professional = { id: "p-ana" } as { id: string } | null,
@@ -65,7 +66,7 @@ function build({
     appointment: {
       count: async (args: any) => {
         calls.count.push(args);
-        return pendingCount;
+        return args.where.scheduledDate.lt ? unclosedCount : pendingCount;
       },
       findMany: async (args: any) => {
         calls.findMany.push(args);
@@ -175,6 +176,21 @@ describe("HomeSummaryService.getHome", () => {
     expect(query.orderBy).toEqual([{ scheduledDate: "asc" }, { scheduledTime: "asc" }]);
     expect(query.take).toBe(HOME_LIST_SIZE);
     expect(calls.count[0].where).toEqual(query.where);
+  });
+
+  it("past visits nobody closed: counted before the salon's today, for whoever sees them", async () => {
+    const { service, calls } = build({ unclosedCount: 7 });
+    expect((await service.getHome(OWNER, {}, LATE_EVENING_UTC)).pastUnclosed).toBe(7);
+    expect(calls.count[1].where).toEqual({
+      tenantId: TENANT,
+      isTest: false,
+      status: { in: ["pending", "confirmed", "in_progress"] },
+      scheduledDate: { lt: new Date("2026-11-04T00:00:00.000Z") },
+    });
+    // A professional: only their own agenda's.
+    const staff = build({ unclosedCount: 2 });
+    expect((await staff.service.getHome(STAFF, {}, LATE_EVENING_UTC)).pastUnclosed).toBe(2);
+    expect(JSON.stringify(staff.calls.count[1].where)).toContain("p-ana");
   });
 
   it("to charge: not today's visits that have not happened yet", async () => {

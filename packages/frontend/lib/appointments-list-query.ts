@@ -14,6 +14,8 @@ export interface AppointmentsQuery {
   status?: string;
   /** "true": visits not cancelled whose payment is not settled. */
   unpaid?: string;
+  /** "true": neither completed, cancelled nor a no-show. */
+  unclosed?: string;
   searchQuery?: string;
 }
 
@@ -37,6 +39,12 @@ export function shiftMonth(date: Date, months: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + months, 1);
 }
 
+/** The calendar day before a "YYYY-MM-DD". */
+export function dayBefore(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
 /** The list: Inicio's "Ver todas", else the day picked, else the month shown. */
 export function appointmentsListQuery(view: {
   focus: AgendaFocus | null;
@@ -46,6 +54,7 @@ export function appointmentsListQuery(view: {
 }): AppointmentsQuery {
   if (view.focus === "pending") return { status: "pending", startDate: view.today };
   if (view.focus === "unpaid") return { unpaid: "true", endDate: endOf(view.today) };
+  if (view.focus === "unclosed") return { unclosed: "true", endDate: endOf(dayBefore(view.today)) };
   const day = view.day.trim();
   if (day) return { startDate: day, endDate: endOf(day) };
   return monthRange(view.month);

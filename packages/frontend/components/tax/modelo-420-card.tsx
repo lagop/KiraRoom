@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileText, Loader2 } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
+import { ChargedNotice } from "./charged-notice";
 import apiClient, { TaxReportDraft } from "@/lib/api";
 import { lastClosedQuarter, modelo420Deadline, modelo420Rows } from "@/lib/modelo-420";
 
@@ -102,6 +103,7 @@ export function Modelo420Card() {
 
       {rows && (
         <div className="mt-4 space-y-4">
+          <ChargedNotice charged={draft?.charged} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <thead className="text-xs text-gray-500">

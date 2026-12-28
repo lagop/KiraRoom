@@ -182,6 +182,13 @@ export interface AuthenticatedUser {
 
 export { UpdateAppointmentDto };
 
+/** An appointment nobody has closed: not completed, cancelled nor a no-show. */
+export const UNCLOSED_STATUSES: readonly AppointmentStatus[] = [
+  AppointmentStatus.pending,
+  AppointmentStatus.confirmed,
+  AppointmentStatus.in_progress,
+];
+
 export interface AppointmentFiltersDto {
   tenantId?: string;
   professionalId?: string;
@@ -194,6 +201,8 @@ export interface AppointmentFiltersDto {
   searchQuery?: string;
   /** "true": not paid, and neither cancelled nor a no-show (Inicio's "sin cobrar", the till's «Cobrar citas»). */
   unpaid?: string | boolean;
+  /** "true": still pending, confirmed or in progress. */
+  unclosed?: string | boolean;
 }
 
 /** What a status change may carry besides the status. */
@@ -1828,6 +1837,12 @@ export class AppointmentsService {
       if (filters.unpaid === true || filters.unpaid === "true") {
         where.paymentStatus = { not: PaymentStatus.paid };
         if (!filters.status) where.status = { notIn: [AppointmentStatus.cancelled, AppointmentStatus.no_show] };
+      }
+      // Neither completed, cancelled nor a no-show. With endDate = yesterday:
+      // Inicio's "citas pasadas sin cerrar".
+      if ((filters.unclosed === true || filters.unclosed === "true") && !filters.status) {
+        where.status = { in: [...UNCLOSED_STATUSES] };
+        where.isTest = false;
       }
       if (filters.startDate || filters.endDate) {
         where.scheduledDate = {};

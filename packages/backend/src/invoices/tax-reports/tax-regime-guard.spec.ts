@@ -25,6 +25,8 @@ function serviceFor(fiscalSettings: unknown): {
   const prisma: any = {
     tenant: { findUnique: jest.fn().mockResolvedValue({ fiscalSettings }) },
     invoice: { findMany: jest.fn().mockResolvedValue([]) },
+    payment: { aggregate: jest.fn().mockResolvedValue({ _sum: { amount: null } }) },
+    refund: { aggregate: jest.fn().mockResolvedValue({ _sum: { amount: null } }) },
     taxReport: {
       upsert: jest.fn().mockResolvedValue({
         id: "r1",

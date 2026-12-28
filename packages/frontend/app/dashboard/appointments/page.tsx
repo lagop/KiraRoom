@@ -182,7 +182,8 @@ function AppointmentsPageContent() {
 
   // Inicio's "Ver todas": ?status=pending lists the appointments to confirm
   // from today on, ?paymentStatus=pending the visits not charged up to today
-  // (the agenda used to ignore both and show today's day).
+  // (the agenda used to ignore both and show today's day), ?unclosed=past
+  // those of earlier days nobody has closed.
   const [focus, setFocus] = useState<AgendaFocus | null>(null);
   useEffect(() => {
     const next = agendaFocusFromQuery(searchParams);
@@ -511,7 +512,7 @@ function AppointmentsPageContent() {
   const sortedAppointments = [...filteredAppointments].sort((a, b) => {
     const byDay = String(a.scheduledDate).slice(0, 10).localeCompare(String(b.scheduledDate).slice(0, 10));
     const byTime = parseTimeToMinutes(a.scheduledTime) - parseTimeToMinutes(b.scheduledTime);
-    return focus === "unpaid" ? -byDay || -byTime : byDay || byTime;
+    return focus === "unpaid" || focus === "unclosed" ? -byDay || -byTime : byDay || byTime;
   });
 
   const openAppointment = (id: string) => {

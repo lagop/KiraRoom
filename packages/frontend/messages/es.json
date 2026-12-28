@@ -71,6 +71,21 @@
     }
   },
   "invoices": {
+    "similar": {
+      "title": "Puede que esta factura ya esté hecha",
+      "body": "{name} ya tiene del último mes, por el mismo importe:",
+      "item": "{number}, del {date}, {amount}",
+      "question": "Si es por otra visita, sigue adelante.",
+      "confirm": "Crear otra factura",
+      "cancel": "Volver"
+    },
+    "summary": {
+      "count_one": "1 factura",
+      "count_other": "{count} facturas",
+      "total": "Total: {amount}",
+      "withoutCancelled": "(sin las anuladas)",
+      "export": "Exportar para la gestoría"
+    },
     "title": "Facturas",
     "subtitle": "Facturas emitidas y rectificativas: búscalas, descárgalas en PDF o envíalas por email.",
     "newInvoice": "Nueva factura",
@@ -364,6 +379,18 @@
     }
   },
   "accounting": {
+    "charged": {
+      "charged": "Cobrado en el trimestre",
+      "invoiced": "Facturado",
+      "missingTitle": "Has cobrado {amount} que no están en este borrador",
+      "missingBody": "El borrador solo suma facturas, y ese dinero no tiene ninguna en KiraRoom. Antes de presentarlo, haz las facturas que falten o dale esta cifra a tu gestoría.",
+      "overTitle": "Has facturado {amount} más de lo que has cobrado",
+      "overBody": "Puede ser normal: facturas pendientes de cobro, o cobros hechos fuera de KiraRoom. Revisa también que no haya facturas repetidas.",
+      "match": "Lo cobrado en el trimestre ({charged}) coincide con lo facturado ({invoiced}).",
+      "autoOff": "Las citas no se facturan solas en tu salón.",
+      "autoLink": "Cambiarlo en Ajustes fiscales",
+      "howCounted": "Con impuestos incluidos y restando lo devuelto en el trimestre. No cuenta la venta de tarjetas regalo, sino su uso."
+    },
     "title": "Contabilidad",
     "subtitle": "Lleva tus facturas emitidas a tu programa de contabilidad o a tu gestoría.",
     "programsTitle": "¿Qué programa usáis tú o tu gestoría?",
@@ -2038,6 +2065,10 @@
     }
   },
   "dashboard": {
+    "past_unclosed_link": "Ver la lista",
+    "past_unclosed_hint": "Márcalas como completadas, canceladas o no presentadas: hasta entonces no cuentan para las comisiones.",
+    "past_unclosed_other": "{count} citas pasadas sin cerrar.",
+    "past_unclosed_one": "1 cita pasada sin cerrar.",
     "title": "Panel",
     "overview": "Resumen",
     "welcome_back": "Hola de nuevo",
@@ -2163,6 +2194,7 @@
     "bookingQrAria": "Código QR de {url}"
   },
   "appointments": {
+    "focus_unclosed": "Citas de días pasados sin cerrar",
     "title": "Citas",
     "list": "Listado",
     "calendar": "Calendario",
@@ -3591,6 +3623,7 @@
   "Failed to deposit funds": "Failed to deposit funds",
   "Failed to update appointment status": "Failed to update appointment status",
   "analytics": {
+    "refund_month_note": "Las devoluciones se descuentan del mes de la venta, aunque el dinero se devuelva después.",
     "appointment_status": "Estado de las citas",
     "appointment_status_evolution": "Evolución del estado de las citas",
     "appointments": "Citas",
@@ -4252,6 +4285,7 @@
     }
   },
   "payments": {
+    "refund_month_note": "Las devoluciones se descuentan del mes de la venta.",
     "all_payments": "Todos los pagos",
     "amount": "Importe",
     "appointments": "Citas",

@@ -38,6 +38,7 @@ import {
   CancelInvoiceDto,
   CreateInvoiceDto,
   ListInvoicesQueryDto,
+  SimilarInvoicesQueryDto,
   RectifyInvoiceDto,
   UpdateTenantFiscalSettingsDto,
   UploadCertificateDto,
@@ -78,6 +79,20 @@ export class InvoicesController {
   @Roles(...SALON_MANAGERS)
   list(@Req() req: AuthedRequest, @Query() q: ListInvoicesQueryDto) {
     return this.invoices.list(this.requireTenantId(req), q);
+  }
+
+  /** The list's total for the same filters: every page of it. Before ":id". */
+  @Get("summary")
+  @Roles(...SALON_MANAGERS)
+  summary(@Req() req: AuthedRequest, @Query() q: ListInvoicesQueryDto) {
+    return this.invoices.summary(this.requireTenantId(req), q);
+  }
+
+  /** Recent invoices like the one about to be made by hand, to warn before repeating it. Before ":id". */
+  @Get("similar")
+  @Roles(...SALON_MANAGERS)
+  similar(@Req() req: AuthedRequest, @Query() q: SimilarInvoicesQueryDto) {
+    return this.invoices.similar(this.requireTenantId(req), q);
   }
 
   // Before ":id": declared after it, "certificates" matched ":id" first and
