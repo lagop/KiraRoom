@@ -431,37 +431,8 @@ export class InvoiceService {
    * finds a number ("A2027-000012", "000012", "12"), a client's name or a
    * NIF. Dates are whole days, both ends included.
    */
-  async list(
-    tenantId: string,
-    filters: {
-      series?: string;
-      status?: string;
-      q?: string;
-      dateFrom?: string;
-      dateTo?: string;
-      /** Older names of dateFrom / dateTo, still accepted. */
-      fromDate?: string;
-      toDate?: string;
-      limit?: number;
-      offset?: number;
-      page?: number;
-    },
-  ) {
-    const where: Prisma.InvoiceWhereInput = { tenantId };
-    if (filters.series) where.series = filters.series;
-    if (filters.status) where.status = filters.status as InvoiceStatus;
-    const from = filters.dateFrom ?? filters.fromDate;
-    const to = filters.dateTo ?? filters.toDate;
-    if (from || to) {
-      // An issue date is the salon's day at 00:00 UTC (older ones, an
-      // instant during it): the last day counts whole.
-      where.issueDate = {
-        ...(from ? { gte: issueDateOfDay(from) } : {}),
-        ...(to ? { lt: new Date(issueDateOfDay(to).getTime() + DAY_MS) } : {}),
-      };
-    }
-    const q = filters.q?.trim();
-    if (q) where.OR = invoiceSearch(q);
+  async list(tenantId: string, filters: InvoiceListFilters) {
+    const where = invoiceListWhere(tenantId, filters);
     const take = Math.min(Math.max(Math.trunc(filters.limit ?? 50), 1), 100);
     const skip =
       filters.offset !== undefined
@@ -475,6 +446,63 @@ export class InvoiceService {
       take,
       skip,
       include: { lines: true },
+    });
+  }
+
+  /**
+   * How many invoices the list's filters match, on all its pages, and what
+   * they add up to (tax included, rectificativas subtracted). Cancelled ones
+   * are counted but not added, unless they are what was asked for.
+   */
+  async summary(tenantId: string, filters: InvoiceListFilters) {
+    const where = invoiceListWhere(tenantId, filters);
+    const groups = await this.prisma.invoice.groupBy({
+      by: ["status"],
+      where,
+      _sum: { totalCents: true },
+      _count: { _all: true },
+    });
+    const cancelled = groups.filter((g) => g.status === InvoiceStatus.cancelled);
+    const live = groups.filter((g) => g.status !== InvoiceStatus.cancelled);
+    const count = (rows: typeof groups) => rows.reduce((s, g) => s + g._count._all, 0);
+    const added = filters.status === InvoiceStatus.cancelled ? cancelled : live;
+    return {
+      count: count(groups),
+      cancelledCount: count(cancelled),
+      totalCents: added.reduce((s, g) => s + (g._sum.totalCents ?? 0), 0),
+    };
+  }
+
+  /**
+   * The live invoices that look like the one about to be made by hand: same
+   * recipient (the client's record, the NIF or the name), same total, in the
+   * last DUPLICATE_WINDOW_DAYS. A visit's own invoice cannot be repeated
+   * (sourceId), a manual one could, with no warning. Only told: two equal
+   * visits in a month are two invoices.
+   */
+  async similar(
+    tenantId: string,
+    input: { recipientId?: string; recipientName?: string; recipientTaxId?: string; totalCents: number },
+  ) {
+    const name = input.recipientName?.trim();
+    const taxId = input.recipientTaxId?.replace(/[\s.-]/g, "");
+    const same: Prisma.InvoiceWhereInput[] = [
+      ...(input.recipientId ? [{ recipientId: input.recipientId }] : []),
+      ...(taxId ? [{ recipientTaxId: { equals: taxId, mode: "insensitive" as const } }] : []),
+      ...(name ? [{ recipientName: { equals: name, mode: "insensitive" as const } }] : []),
+    ];
+    if (!same.length || !(input.totalCents > 0)) return [];
+    return this.prisma.invoice.findMany({
+      where: {
+        tenantId,
+        status: { not: InvoiceStatus.cancelled },
+        totalCents: input.totalCents,
+        issueDate: { gte: new Date(Date.now() - DUPLICATE_WINDOW_DAYS * DAY_MS) },
+        OR: same,
+      },
+      orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
+      take: 3,
+      select: { id: true, series: true, number: true, issueDate: true, totalCents: true, currency: true },
     });
   }
 
@@ -1044,6 +1072,43 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How far back similar() looks for an invoice like the one being made. */
+const DUPLICATE_WINDOW_DAYS = 30;
+
+export interface InvoiceListFilters {
+  series?: string;
+  status?: string;
+  q?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  /** Older names of dateFrom / dateTo, still accepted. */
+  fromDate?: string;
+  toDate?: string;
+  limit?: number;
+  offset?: number;
+  page?: number;
+}
+
+/** What the list and its total share: series, status, days and search. */
+function invoiceListWhere(tenantId: string, filters: InvoiceListFilters): Prisma.InvoiceWhereInput {
+  const where: Prisma.InvoiceWhereInput = { tenantId };
+  if (filters.series) where.series = filters.series;
+  if (filters.status) where.status = filters.status as InvoiceStatus;
+  const from = filters.dateFrom ?? filters.fromDate;
+  const to = filters.dateTo ?? filters.toDate;
+  if (from || to) {
+    // An issue date is the salon's day at 00:00 UTC (older ones, an
+    // instant during it): the last day counts whole.
+    where.issueDate = {
+      ...(from ? { gte: issueDateOfDay(from) } : {}),
+      ...(to ? { lt: new Date(issueDateOfDay(to).getTime() + DAY_MS) } : {}),
+    };
+  }
+  const q = filters.q?.trim();
+  if (q) where.OR = invoiceSearch(q);
+  return where;
+}
 
 /** A cancellation's reason, trimmed: 400 when there is none. */
 function requireReason(reason: string | undefined | null): string {

@@ -12,6 +12,8 @@ import { aggregateModelo420 } from "./modelo-420";
 import { effectiveTaxBreakdown } from "../invoice-calculator.service";
 import { dayOfIssueDate } from "../invoice-numbering";
 import { validateNif } from "../../common/validation/nif.validator";
+import { DEFAULT_TIMEZONE } from "../pdf/invoice-document";
+import { chargedInPeriod, type ChargedVsInvoiced } from "./charged-vs-invoiced";
 
 /** The invoices a tax report counts: issued ones, not cancelled ones. */
 const REPORTED_STATUSES = ["issued", "paid", "refunded"] as const;
@@ -89,6 +91,7 @@ export class TaxReportsService {
     quarter: number;
     totalsJson: any;
     status: TaxReportStatus;
+    charged: ChargedVsInvoiced;
   }> {
     if (!Number.isInteger(quarter) || quarter < 1 || quarter > 4) {
       throw new BadRequestException(`El trimestre ${quarter} no existe: tiene que ser 1, 2, 3 o 4.`);
@@ -97,7 +100,7 @@ export class TaxReportsService {
       throw new BadRequestException(unknownReportType(type));
     }
 
-    await this.assertReportMatchesRegime(tenantId, type);
+    const { timeZone, autoInvoiceAppointments } = await this.assertReportMatchesRegime(tenantId, type);
 
     const { start, end } = TaxReportsService.quarterRange(year, quarter);
 
@@ -141,6 +144,15 @@ export class TaxReportsService {
         throw new BadRequestException(unknownReportType(type));
     }
 
+    // Beside the draft and not saved in it: what was charged and has no invoice.
+    const chargedCents = await chargedInPeriod(
+      this.prisma,
+      tenantId,
+      { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) },
+      timeZone,
+    );
+    const invoicedCents = rows.reduce((sum, inv) => sum + inv.totalCents, 0);
+
     const row = await this.prisma.taxReport.upsert({
       where: {
         tenantId_type_year_quarter: { tenantId, type, year, quarter },
@@ -168,6 +180,12 @@ export class TaxReportsService {
       quarter: row.quarter,
       totalsJson: row.totalsJson,
       status: row.fiscalStatus,
+      charged: {
+        chargedCents,
+        invoicedCents,
+        differenceCents: chargedCents - invoicedCents,
+        autoInvoiceAppointments,
+      },
     };
   }
 
@@ -186,10 +204,10 @@ export class TaxReportsService {
   private async assertReportMatchesRegime(
     tenantId: string,
     type: TaxReportType,
-  ): Promise<void> {
+  ): Promise<{ timeZone: string; autoInvoiceAppointments: boolean }> {
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
-      select: { fiscalSettings: true },
+      select: { fiscalSettings: true, timezone: true },
     });
     const regime = taxRegimeOf(tenant?.fiscalSettings);
     const expected = TAX_REGIME_QUARTERLY_REPORT[regime];
@@ -209,6 +227,11 @@ export class TaxReportsService {
           `ese saldría a cero, porque solo suma los tipos de otro impuesto.`,
       );
     }
+    const settings = (tenant?.fiscalSettings as Record<string, unknown> | null) ?? {};
+    return {
+      timeZone: tenant?.timezone || DEFAULT_TIMEZONE,
+      autoInvoiceAppointments: settings.autoInvoiceAppointments === true,
+    };
   }
 
   /**

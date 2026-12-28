@@ -1200,7 +1200,7 @@ export class CommissionsService {
       "De ellas, productos",
       "Ajustes por devolución",
       "Comisión",
-      "Pagado en el período",
+      "Pagos hechos en el período",
       "% sobre ventas",
     ];
     const share = (commission: number, sales: number) =>
@@ -1329,6 +1329,13 @@ export class CommissionsService {
     const sum = (list: Array<{ commissionAmount: number }>) => list.reduce((s, e) => s + e.commissionAmount, 0);
     const earned = sum(lines);
     const adjustmentsTotal = sum(adjustments);
+    // On the salon's "Comisión sobre", visits and till alike, as the payroll
+    // report's sales: it added the visits' prices with the tax to the till's
+    // lines without it, and the two pages gave different figures.
+    const visitSales = appointments.reduce(
+      (s, apt) => s + Math.round(catalogueCommissionBase(Number(apt.totalAmount), terms) * (kept.get(apt.id) ?? 1)),
+      0,
+    );
     return {
       professional: {
         id: professional.id,
@@ -1342,7 +1349,7 @@ export class CommissionsService {
       adjustments,
       payouts,
       totals: {
-        sales: lines.reduce((s, e) => s + e.amount, 0),
+        sales: visitSales + sales.reduce((s, e) => s + e.amount, 0),
         earned,
         adjustments: adjustmentsTotal,
         net: earned + adjustmentsTotal,

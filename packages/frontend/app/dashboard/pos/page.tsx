@@ -74,6 +74,8 @@ interface POSSummary {
   totalTransactions: number;
   pendingPayments: number;
   refundedAmount: number;
+  /** Of refundedAmount, charged on earlier days. */
+  refundedEarlierAmount?: number;
   paymentBreakdown: { method: string; amount: number; count: number }[];
   topServices: { name: string; count: number; revenue: number }[];
   /** Only this team member's sales (staff). */
@@ -785,6 +787,11 @@ export default function POSPage() {
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.refunded")}</div>
               <div className="text-2xl font-bold text-red-600">{formatEuros(summary.refundedAmount, money)}</div>
+              {(summary.refundedEarlierAmount ?? 0) > 0 && (
+                <div className="text-xs text-gray-500">
+                  {t("pos.refunded_earlier", { amount: formatEuros(summary.refundedEarlierAmount ?? 0, money) })}
+                </div>
+              )}
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.cash")}</div>

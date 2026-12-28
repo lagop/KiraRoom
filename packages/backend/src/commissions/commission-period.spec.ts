@@ -173,6 +173,10 @@ describe("CommissionsService periods", () => {
     const { professionals } = await svc.getPayrollReport("t1", "2026-11-01", "2026-11-30");
     // 50,00 € with the tax are 41,32 € without it, plus the line's 30,00 € (already without).
     expect(professionals[0].totalSales).toBe(4132 + 3000);
+    // "Ver extracto" gives the same figure, not the visit with the tax.
+    prisma.commissionPayout = { findMany: jest.fn(async () => []) };
+    const { totals } = await svc.getStatement("t1", "p1", "2026-11-01", "2026-11-30");
+    expect(totals.sales).toBe(4132 + 3000);
   });
 
   it("the summary says how many visits were charged and never completed", async () => {

@@ -2,6 +2,7 @@ import React from "react";
 import { Clock, Edit, Scissors, User, X } from "lucide-react";
 import type { CatalogProfessional, CatalogService } from "../hooks/useAppointmentCatalog";
 import { formatEuros } from "../../appointment-drawer.utils";
+import { professionalOptions } from "../../slot-suggestions";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
 import type { Appointment } from "../types";
@@ -98,10 +99,10 @@ export function ServiceCard({
       {renderMultiEdit && (
         <div className="space-y-4">
           {appointment.services!.map((appService, index) => {
-            const serviceProfessionals = professionals.filter((prof) =>
-              prof.services?.some(
-                (ps) => ps.serviceId === appService.service?.id,
-              ),
+            const serviceProfessionals = professionalOptions(
+              professionals,
+              appService.service?.id,
+              appService.professional?.id,
             );
             return (
               <div

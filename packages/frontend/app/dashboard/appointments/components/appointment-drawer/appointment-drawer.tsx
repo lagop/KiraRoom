@@ -32,7 +32,7 @@ import {
   type AskedStatus,
   type SalonTermsForm,
 } from "../appointment-drawer.utils";
-import { planSlotSearch, type SlotSuggestion } from "../slot-suggestions";
+import { planSlotSearch, professionalOptions, type SlotSuggestion } from "../slot-suggestions";
 import { gridHours, localDay } from "@/components/Calendar/day-grid";
 import { StatusChangeDialog } from "../StatusChangeDialog";
 import { holdUntilLabel, isAwaitingOnlinePayment, onlineKindLabel, onlineRefundNotice, onlineRefundState, paidOnlineCents } from "@/lib/online-booking-state";
@@ -1327,14 +1327,11 @@ export function AppointmentDrawer({
                             }}
                             className="border border-gray-300 rounded px-2 py-1 text-sm min-w-0"
                           >
-                            {professionals
-                              .filter((prof) =>
-                                prof.services?.some(
-                                  (ps) =>
-                                    ps.serviceId ===
-                                    (editedAppointment?.service?.id || appointment.service.id),
-                                ),
-                              )
+                            {professionalOptions(
+                              professionals,
+                              editedAppointment?.service?.id || appointment.service.id,
+                              editedAppointment?.professional?.id || appointment.professional.id,
+                            )
                               // Multi-local: those at the location picked (and whoever has it now).
                               .filter(
                                 (prof) =>

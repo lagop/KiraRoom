@@ -123,6 +123,8 @@ export default function AppointmentSelector({
         searchQuery: searchQuery || undefined,
         startDate: dateFrom,
         endDate: dateTo,
+        // «Todas» brought a year of paid visits only to drop them below.
+        unpaid: "true",
       });
 
       // Filter appointments that need payment. Cancelled and no-show visits

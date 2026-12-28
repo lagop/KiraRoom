@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Loader2, Plus, Trash2 } from "lucide-react";
-import apiClient, { Client } from "@/lib/api";
+import apiClient, { Client, SimilarInvoice } from "@/lib/api";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { useTaxRegime } from "@/lib/use-tax-regime";
 import { dayInZone } from "@/lib/invoice-list";
@@ -115,6 +117,9 @@ export function InvoiceForm() {
   const [lines, setLines] = useState<InvoiceLineForm[]>(() => [emptyLine("line-1", defaultRate)]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Recent invoices like this one: asked about before issuing it.
+  const [similar, setSimilar] = useState<SimilarInvoice[]>([]);
+  const dateLocale = useSalonDateLocale();
 
   const clients = useQuery<Client[]>({
     queryKey: ["clients"],
@@ -212,6 +217,27 @@ export function InvoiceForm() {
     }
 
     setIsSubmitting(true);
+    // Another invoice with this recipient and total may be this same visit's.
+    // It is only a warning: if it cannot be checked, the invoice goes on.
+    const alike = await apiClient
+      .findSimilarInvoices({
+        recipientId: recipientId || undefined,
+        recipientName: recipientName.trim(),
+        recipientTaxId: recipientTaxId.trim() || undefined,
+        totalCents: totals.totalCents,
+      })
+      .catch(() => [] as SimilarInvoice[]);
+    if (alike.length) {
+      setSimilar(alike);
+      setIsSubmitting(false);
+      return;
+    }
+    await create();
+  };
+
+  const create = async () => {
+    setSimilar([]);
+    setIsSubmitting(true);
     try {
       await apiClient.createInvoice({
         series: series.trim() || undefined,
@@ -260,6 +286,31 @@ export function InvoiceForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <IssuerDataBanner />
+      <ConfirmDialog
+        open={similar.length > 0}
+        title={t("invoices.similar.title")}
+        description={
+          <>
+            <p>{t("invoices.similar.body", { name: recipientName.trim() })}</p>
+            <ul className="mt-2 list-disc pl-5 font-medium text-gray-900">
+              {similar.map((inv) => (
+                <li key={inv.id}>
+                  {t("invoices.similar.item", {
+                    number: `${inv.series}${inv.number}`,
+                    date: new Date(inv.issueDate).toLocaleDateString(dateLocale, { timeZone: salonTimezone }),
+                    amount: formatMoney(inv.totalCents),
+                  })}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2">{t("invoices.similar.question")}</p>
+          </>
+        }
+        confirmLabel={t("invoices.similar.confirm")}
+        cancelLabel={t("invoices.similar.cancel")}
+        onCancel={() => setSimilar([])}
+        onConfirm={() => void create()}
+      />
       {error && (
         <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />

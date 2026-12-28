@@ -182,6 +182,13 @@ export interface AuthenticatedUser {
 
 export { UpdateAppointmentDto };
 
+/** An appointment nobody has closed: not completed, cancelled nor a no-show. */
+export const UNCLOSED_STATUSES: readonly AppointmentStatus[] = [
+  AppointmentStatus.pending,
+  AppointmentStatus.confirmed,
+  AppointmentStatus.in_progress,
+];
+
 export interface AppointmentFiltersDto {
   tenantId?: string;
   professionalId?: string;
@@ -192,6 +199,10 @@ export interface AppointmentFiltersDto {
   startDate?: Date;
   endDate?: Date;
   searchQuery?: string;
+  /** "true": not paid, and neither cancelled nor a no-show (Inicio's "sin cobrar", the till's «Cobrar citas»). */
+  unpaid?: string | boolean;
+  /** "true": still pending, confirmed or in progress. */
+  unclosed?: string | boolean;
 }
 
 /** What a status change may carry besides the status. */
@@ -217,6 +228,8 @@ export interface CancelLinkInfo {
   /** HH:mm, the salon's clock. */
   time: string;
   minCancelHours: number;
+  /** The salon's booking page, once cancelled ("Reservar otra cita"). */
+  bookingUrl: string | null;
   /** Inside minCancelHours but just booked: until when it can be undone (ISO instant). Null otherwise. */
   graceUntil: string | null;
   /** "Añadir a mi calendario", while it is confirmed and ahead. */
@@ -1821,6 +1834,16 @@ export class AppointmentsService {
       if (filters.clientId) where.clientId = filters.clientId;
       if (filters.serviceId) where.serviceId = filters.serviceId;
       if (filters.status) where.status = filters.status;
+      if (filters.unpaid === true || filters.unpaid === "true") {
+        where.paymentStatus = { not: PaymentStatus.paid };
+        if (!filters.status) where.status = { notIn: [AppointmentStatus.cancelled, AppointmentStatus.no_show] };
+      }
+      // Neither completed, cancelled nor a no-show. With endDate = yesterday:
+      // Inicio's "citas pasadas sin cerrar".
+      if ((filters.unclosed === true || filters.unclosed === "true") && !filters.status) {
+        where.status = { in: [...UNCLOSED_STATUSES] };
+        where.isTest = false;
+      }
       if (filters.startDate || filters.endDate) {
         where.scheduledDate = {};
         if (filters.startDate)
@@ -2635,6 +2658,7 @@ export class AppointmentsService {
         tenant: {
           select: {
             name: true,
+            slug: true,
             // With the phone, or salonContact takes the row as it is and
             // the calendar file goes without the address.
             street: true,
@@ -2704,6 +2728,10 @@ export class AppointmentsService {
       date: day,
       time,
       minCancelHours,
+      bookingUrl:
+        state === "cancelled" && appointment.tenant?.slug
+          ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
+          : null,
       graceUntil: state === "cancellable" ? (graceUntil?.toISOString() ?? null) : null,
       calendar: null,
       payment,
@@ -4770,9 +4798,19 @@ export class AppointmentsService {
         ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
         : undefined;
     // SMS and WhatsApp carry the link in the text.
+    // She cancelled it herself from the link: her own notices do not tell
+    // her so as the "Motivo". The salon's keep it.
+    const ownCancel = reason === CLIENT_LINK_CANCEL_REASON;
+    const clientReason = ownCancel ? undefined : reason;
     const reasonWithLink = bookingUrl
-      ? `${reason ? `${reason} ` : ""}Reserva otra cita: ${bookingUrl}`
-      : reason;
+      ? `${clientReason ? `${clientReason} ` : ""}Reserva otra cita: ${bookingUrl}`
+      : clientReason;
+    // The email invites to book again: with the link, for who booked online.
+    const emailBookingUrl =
+      bookingUrl ??
+      (appointment.tenant?.slug && bookedOnline(appointment)
+        ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
+        : undefined);
     try {
       this.logger.log(
         `Sending appointment cancelled notifications for appointment ${appointment.id}`,
@@ -4841,11 +4879,12 @@ export class AppointmentsService {
             salonName,
             ...(await this.emailPlace(appointment)),
             ...(await this.cancelledMoneyForEmail(appointment, extra.refundedCents ?? 0)),
-            ...(bookingUrl ? { bookingUrl } : {}),
+            ...(emailBookingUrl ? { bookingUrl: emailBookingUrl } : {}),
+            ...(ownCancel ? { cancelledByClient: true } : {}),
           };
           await (extra.notConfirmed || extra.declined
             ? this.emailService.sendBookingNotConfirmed(data, extra.declined ? { declined: true, reason } : {})
-            : this.emailService.sendAppointmentCancellation(data, reason));
+            : this.emailService.sendAppointmentCancellation(data, clientReason));
           this.logger.log(
             `Sent cancellation email to client ${appointment.clientId}`,
           );
@@ -4921,8 +4960,8 @@ export class AppointmentsService {
 
       // 1. Notify the client (in-app)
       if (appointment.client) {
-        const message = reason
-          ? t("notice.appointment.cancelledClientWithReason", { service: serviceName, date: dateStr, reason })
+        const message = clientReason
+          ? t("notice.appointment.cancelledClientWithReason", { service: serviceName, date: dateStr, reason: clientReason })
           : t("notice.appointment.cancelledClient", { service: serviceName, date: dateStr });
 
         await this.notificationsService.create({

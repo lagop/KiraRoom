@@ -814,6 +814,9 @@ export default function CommissionsPage() {
                     </tbody>
                   </table>
                 </div>
+                <p className="border-t border-gray-100 px-6 py-3 text-xs text-gray-500">
+                  {t("commissions.payroll_figures_hint")}
+                </p>
               </div>
             </>
           )}

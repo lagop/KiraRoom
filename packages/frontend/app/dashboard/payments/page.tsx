@@ -250,6 +250,7 @@ export default function PaymentsPage() {
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.refunded")}</div>
               <div className="text-2xl font-bold text-gray-500">{formatEuros(summary.refundedAmount, money)}</div>
+              <div className="mt-1 text-xs text-gray-500">{t("payments.refund_month_note")}</div>
             </div>
           </div>
           {summary.byMethod.length > 0 && (

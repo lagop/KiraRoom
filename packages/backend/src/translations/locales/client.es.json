@@ -82,7 +82,9 @@
         "cardTitleText": "Cita cancelada",
         "closingWithLink": "Sentimos las molestias. {linkStart}Reserva otra cita{linkEnd} cuando te venga bien, o escríbenos.",
         "closingWithUrl": "Sentimos las molestias. Reserva otra cita cuando te venga bien: {url}",
-        "closing": "¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web."
+        "ownClosingWithLink": "Si quieres otra cita, {linkStart}resérvala aquí{linkEnd} cuando te venga bien.",
+        "ownClosingWithUrl": "Si quieres otra cita, resérvala cuando te venga bien: {url}",
+        "closing": "¿Quieres reservar otra cita? Escríbenos o llámanos."
       },
       "rescheduled": {
         "subject": "Tu cita en {salon} ha cambiado: {date} a las {time}",

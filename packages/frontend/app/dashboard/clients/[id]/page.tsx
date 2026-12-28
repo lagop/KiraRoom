@@ -292,9 +292,10 @@ export default function ClientDetailPage() {
                     <td>{serviceName(svcId)}</td>
                     <td>
                       {new Date(s.nextExpectedAt).toLocaleDateString(dateLocale)}
+                      {isPast(s.nextExpectedAt) && ` ${t("rebooking.client.alreadyPast")}`}
                     </td>
                     <td>
-                      {s.avgDays}d ± {s.stdDevDays}d
+                      {t("rebooking.client.everyDays", { days: Math.max(1, Math.round(s.avgDays)) })}
                     </td>
                     <td>
                       {reminder
@@ -487,15 +488,26 @@ function appointmentStatusClass(status: string): string {
   }
 }
 
+const isPast = (iso: string) => new Date(iso).getTime() < Date.now();
+
+/**
+ * The next visit expected of her, or, when every one is past, that she was
+ * expected: "Próxima visita estimada" showed a date gone by (and the day of
+ * the reminder, not of the visit).
+ */
 function RebookingSummary({ cadence }: { cadence: ClientCadence }) {
   const t = useTranslations();
   const dateLocale = useSalonDateLocale();
-  const nextAt = cadence.nextRecommendedReminderAt;
+  const expected = Object.values(cadence.byService)
+    .map((s) => s.nextExpectedAt)
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  const ahead = expected.find((at) => !isPast(at));
+  const nextAt = ahead ?? expected[expected.length - 1];
   return (
     <div className="mt-2 text-sm text-gray-700">
       {nextAt ? (
         <p>
-          {t("rebooking.client.nextExpected")}:{" "}
+          {t(ahead ? "rebooking.client.nextExpected" : "rebooking.client.wasExpected")}:{" "}
           <strong>{new Date(nextAt).toLocaleDateString(dateLocale)}</strong>
         </p>
       ) : (

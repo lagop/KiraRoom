@@ -8,6 +8,7 @@ import type {
   VoiceOrderResult,
   VoiceStatus,
 } from "@kira/shared";
+import type { ChargedVsInvoiced } from "./charged-vs-invoiced";
 import { isStandaloneApp } from "./installed-app";
 import type { PublicSalonPage } from "./salon-seo";
 import type { WorkingHoursEntry } from "./weekly-schedule";
@@ -800,6 +801,26 @@ export interface TaxReportDraft {
   /** Amounts in cents; the tipo boxes of the 420 (02, 05...) are percentages. */
   totalsJson: Record<string, number>;
   status: string;
+  /** What the quarter charged against what it invoiced. */
+  charged?: ChargedVsInvoiced;
+}
+
+/** GET /invoices/summary: the invoice list's total, for its filters. */
+export interface InvoiceListSummary {
+  count: number;
+  cancelledCount: number;
+  /** Cents, tax included; cancelled ones left out, unless they are the filter. */
+  totalCents: number;
+}
+
+/** GET /invoices/similar: a recent invoice for the same recipient and total. */
+export interface SimilarInvoice {
+  id: string;
+  series: string;
+  number: string;
+  issueDate: string;
+  totalCents: number;
+  currency?: string | null;
 }
 
 /** GET /tax-reports/modelo-130-income/:year: an autónomo's income for the Modelo 130. Cents, tax not included. */
@@ -1395,6 +1416,8 @@ export interface HomeSummary {
   pendingConfirmations: { total: number; items: HomeAppointmentRow[] };
   /** Visits up to today still owed: the five latest, how many and how much (cents). */
   pendingPayments: { total: number; totalDue: number; items: HomeAppointmentRow[] };
+  /** Appointments of earlier days still pending, confirmed or in progress. */
+  pastUnclosed?: number;
 }
 
 /** The Pagos page's filters, sent to the list, the summary and the CSV. */
@@ -2270,6 +2293,8 @@ export interface ApiClientInterface {
     startDate?: string;
     endDate?: string;
     searchQuery?: string;
+    unpaid?: string;
+    unclosed?: string;
   }): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment>;
   getAppointmentActivity(id: string): Promise<any[]>;
@@ -2648,6 +2673,13 @@ export interface ApiClientInterface {
   }): Promise<{ id: string }>;
   /** A page of GET /invoices (lib/invoice-list.ts builds the query and reads the answer). */
   listInvoicesPage(query: Record<string, string>): Promise<unknown>;
+  getInvoicesSummary(query: Record<string, string>): Promise<InvoiceListSummary>;
+  findSimilarInvoices(query: {
+    recipientId?: string;
+    recipientName?: string;
+    recipientTaxId?: string;
+    totalCents: number;
+  }): Promise<SimilarInvoice[]>;
   cancelInvoice(id: string, reason: string): Promise<Invoice>;
   /** A rectificativa of the invoice (series R): the whole of it without lines. */
   rectifyInvoice(
@@ -3200,6 +3232,10 @@ class ApiClient implements ApiClientInterface {
     startDate?: string;
     endDate?: string;
     searchQuery?: string;
+    /** "true": only visits still to charge. */
+    unpaid?: string;
+    /** "true": only those still pending, confirmed or in progress. */
+    unclosed?: string;
   }): Promise<Appointment[]> {
     const params = new URLSearchParams();
     if (filters) {
@@ -6464,6 +6500,20 @@ class ApiClient implements ApiClientInterface {
     const qs = new URLSearchParams(query).toString();
     return this.request(`/invoices${qs ? `?${qs}` : ""}`);
   }
+  async getInvoicesSummary(query: Record<string, string>): Promise<InvoiceListSummary> {
+    const qs = new URLSearchParams(query).toString();
+    return this.request(`/invoices/summary${qs ? `?${qs}` : ""}`);
+  }
+  async findSimilarInvoices(query: {
+    recipientId?: string;
+    recipientName?: string;
+    recipientTaxId?: string;
+    totalCents: number;
+  }): Promise<SimilarInvoice[]> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value) params.set(key, String(value));
+    return this.request(`/invoices/similar?${params.toString()}`);
+  }
   async rectifyInvoice(
     id: string,
     body: {
@@ -7565,6 +7615,10 @@ export interface CashSessionFigures {
   sales: {
     count: number;
     grossCents: number;
+    /** Of grossCents, paid with gift cards (counted when the card was sold). */
+    giftCardCents?: number;
+    /** The money taken: grossCents without giftCardCents. */
+    collectedCents?: number;
     subtotalCents: number;
     discountCents: number;
     loyaltyDiscountCents: number;

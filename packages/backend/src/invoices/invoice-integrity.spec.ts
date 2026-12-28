@@ -161,6 +161,8 @@ describe("IGIC 9,5 %", () => {
           { id: "i2", series: "A", totalCents: 1070, taxBreakdown: [{ rate: 7, baseCents: 1000, taxCents: 70 }], lines: [] },
         ]),
       },
+      payment: { aggregate: jest.fn(async () => ({ _sum: { amount: null } })) },
+      refund: { aggregate: jest.fn(async () => ({ _sum: { amount: null } })) },
       taxReport: { upsert: jest.fn(async (args: any) => ({ id: "r1", ...args.create, status: "draft" })) },
     };
     const report = await new TaxReportsService(prisma).generate("t1", "modelo_420" as any, 2026, 4);

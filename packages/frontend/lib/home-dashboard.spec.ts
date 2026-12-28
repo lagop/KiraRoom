@@ -140,8 +140,24 @@ check(
   [
     agendaFocusFromQuery(new URLSearchParams(AGENDA_FOCUS_HREF.pending.split("?")[1])),
     agendaFocusFromQuery(new URLSearchParams(AGENDA_FOCUS_HREF.unpaid.split("?")[1])),
+    agendaFocusFromQuery(new URLSearchParams(AGENDA_FOCUS_HREF.unclosed.split("?")[1])),
   ],
-  ["pending", "unpaid"],
+  ["pending", "unpaid", "unclosed"],
+);
+check(
+  "past and not closed: before today, still pending, confirmed or in progress",
+  (
+    [
+      ["2026-11-02", "pending"],
+      ["2026-11-02", "confirmed"],
+      ["2026-11-02", "in_progress"],
+      ["2026-11-02", "completed"],
+      ["2026-11-02", "cancelled"],
+      ["2026-11-02", "no_show"],
+      ["2026-11-03", "confirmed"],
+    ] as const
+  ).map(([scheduledDate, status]) => matchesAgendaFocus({ scheduledDate, status }, "unclosed", "2026-11-03")),
+  [true, true, true, false, false, false, false],
 );
 {
   const today = "2026-11-03";
@@ -173,6 +189,15 @@ check(
       matchesAgendaFocus(apt({ amountDue: 0 }), "unpaid", today),
     ],
     [true, true, false, false, false, false],
+  );
+  check(
+    "to charge: not a visit of today that has not happened yet",
+    [
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "9:30", status: "confirmed" }), "unpaid", today, "10:30"),
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "17:00", status: "confirmed" }), "unpaid", today, "10:30"),
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "17:00", status: "completed" }), "unpaid", today, "10:30"),
+    ],
+    [true, false, true],
   );
 }
 

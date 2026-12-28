@@ -35,6 +35,9 @@ function makePrisma() {
         });
       },
     },
+    // Charged in the quarter (charged-vs-invoiced.spec.ts).
+    payment: { aggregate: async () => ({ _sum: { amount: 0 } }) },
+    refund: { aggregate: async () => ({ _sum: { amount: 0 } }) },
     taxReport: {
       upsert: async (args: any) => {
         upsertCalls.push(args);

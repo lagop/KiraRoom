@@ -110,13 +110,15 @@ export function donutLabelKey(status: string | undefined): string | null {
 /**
  * What a "Ver todas" link of Inicio asks the agenda's list for:
  * `?status=pending` the appointments to confirm (from today on),
- * `?paymentStatus=pending` the visits still to charge (up to today).
+ * `?paymentStatus=pending` the visits still to charge (up to today),
+ * `?unclosed=past` the ones of earlier days nobody has closed.
  */
-export type AgendaFocus = "pending" | "unpaid";
+export type AgendaFocus = "pending" | "unpaid" | "unclosed";
 
 export function agendaFocusFromQuery(params: { get(name: string): string | null } | null | undefined): AgendaFocus | null {
   if (!params) return null;
   if (params.get("paymentStatus") === "pending") return "unpaid";
+  if (params.get("unclosed") === "past") return "unclosed";
   if (params.get("status") === "pending") return "pending";
   return null;
 }
@@ -124,24 +126,36 @@ export function agendaFocusFromQuery(params: { get(name: string): string | null 
 export const AGENDA_FOCUS_HREF: Readonly<Record<AgendaFocus, string>> = {
   pending: "/dashboard/appointments?status=pending",
   unpaid: "/dashboard/appointments?paymentStatus=pending",
+  unclosed: "/dashboard/appointments?unclosed=past",
 };
 
 interface FocusAppointment {
   scheduledDate: string;
+  scheduledTime?: string | null;
   status: string;
   paymentStatus?: string | null;
   amountDue?: number | null;
 }
 
+const clockKey = (time: string | null | undefined) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(time ?? "");
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+};
+
 /**
  * Whether an appointment belongs in the focused list, with Inicio's rules
  * (GET /appointments/home): to confirm = pending, today or later; to charge
  * = payment pending or failed, not cancelled nor a no-show, up to today,
- * something still owed.
+ * something still owed; with `now` ("HH:mm"), not those booked for later
+ * today and not started; unclosed = before today and still pending,
+ * confirmed or in progress.
  */
-export function matchesAgendaFocus(apt: FocusAppointment, focus: AgendaFocus, today: string): boolean {
+export function matchesAgendaFocus(apt: FocusAppointment, focus: AgendaFocus, today: string, now?: string): boolean {
   const day = String(apt.scheduledDate ?? "").slice(0, 10);
   if (focus === "pending") return apt.status === "pending" && day >= today;
+  if (focus === "unclosed") return day < today && ["pending", "confirmed", "in_progress"].includes(apt.status);
+  const notStarted = apt.status === "pending" || apt.status === "confirmed";
+  if (now && day === today && notStarted && clockKey(apt.scheduledTime) > clockKey(now)) return false;
   return (
     (apt.paymentStatus === "pending" || apt.paymentStatus === "failed") &&
     apt.status !== "cancelled" &&

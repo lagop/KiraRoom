@@ -15,6 +15,7 @@ import {
   Matches,
   IsNotEmpty,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -143,6 +144,31 @@ export const LISTED_INVOICE_STATUSES = ["issued", "cancelled"] as const;
  * Query of `GET /invoices`. Query strings are strings: numbers are
  * converted (@Type) before they are checked. Newest first, a page at a time.
  */
+/** GET /invoices/similar: who the invoice is for and its total, tax included. */
+export class SimilarInvoicesQueryDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  recipientId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  recipientName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  recipientTaxId?: string;
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsInt()
+  totalCents: number;
+}
+
 export class ListInvoicesQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

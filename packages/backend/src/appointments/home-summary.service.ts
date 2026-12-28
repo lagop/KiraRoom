@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { AppointmentStatus } from "@prisma/client";
 import { PrismaService } from "../common/prisma/prisma.service";
-import { AppointmentsService, staffAgendaWhere } from "./appointments.service";
+import { AppointmentsService, staffAgendaWhere, UNCLOSED_STATUSES } from "./appointments.service";
 import { AnalyticsService } from "../analytics/analytics.service";
 import { AnalyticsFlagsService } from "../analytics/analytics-flags.service";
 import { appointmentLocationWhere, requestedLocationScope, type LocationScope } from "../analytics/analytics-location";
@@ -26,7 +26,10 @@ import type { Occupancy } from "../analytics/analytics-metrics";
  *   first, five rows and the true total;
  * - `pendingPayments`: visits up to today still owed (the rule of
  *   GET /appointments/pending-payment), latest first, five rows, the true
- *   total and what is owed in all.
+ *   total and what is owed in all;
+ * - `pastUnclosed`: how many appointments of earlier days are still
+ *   pending, confirmed or in progress. Nobody was told: until they are
+ *   completed they earn no commission and no invoice.
  *
  * A staff member sees only their own agenda: their appointments and the
  * colleagues' visits where they do a service (findAll and
@@ -87,6 +90,8 @@ export interface HomeSummary {
   pendingConfirmations: { total: number; items: HomeAppointmentRow[] };
   /** `totalDue` in cents (money, tax included), like `amountDue`. */
   pendingPayments: { total: number; totalDue: number; items: HomeAppointmentRow[] };
+  /** Appointments before today neither completed, cancelled nor a no-show. */
+  pastUnclosed: number;
 }
 
 /** The salon's day and "HH:mm" at `now`. */
@@ -135,6 +140,15 @@ function timeKey(time: string | null | undefined): string {
 function dayOf(value: unknown): string {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value ?? "").slice(0, 10);
+}
+
+/** Booked for later today and not started: nothing to charge yet (nor to say "sin cobrar" about). */
+function stillAhead(r: HomeAppointmentRow, day: string, now: string): boolean {
+  return (
+    r.scheduledDate === day &&
+    (r.status === AppointmentStatus.pending || r.status === AppointmentStatus.confirmed) &&
+    timeKey(r.scheduledTime) > timeKey(now)
+  );
 }
 
 function person(p: any): HomePerson | null {
@@ -202,6 +216,7 @@ export class HomeSummaryService {
       occupancy: null,
       pendingConfirmations: { total: 0, items: [] },
       pendingPayments: { total: 0, totalDue: 0, items: [] },
+      pastUnclosed: 0,
     };
 
     // Staff: their own agenda (staffAgendaWhere). An account with no professional sees
@@ -227,11 +242,18 @@ export class HomeSummaryService {
       // others: the location asked for, if any. Both are an OR, never both.
       ...(professionalId ? staffAgendaWhere(professionalId) : appointmentLocationWhere(scope)),
     };
+    // Every earlier day, as the agenda's list does (GET /appointments?unclosed=true).
+    const pastUnclosedWhere = {
+      ...pendingWhere,
+      status: { in: [...UNCLOSED_STATUSES] },
+      scheduledDate: { lt: dayStart },
+    };
     const refSelect = { select: { id: true, firstName: true, lastName: true } };
 
-    const [todays, pendingTotal, pendingFirst, owed, team, occupancy] = await Promise.all([
+    const [todays, pendingTotal, pastUnclosed, pendingFirst, owed, team, occupancy] = await Promise.all([
       this.appointments.findAll(user, { startDate: dayStart, endDate: dayEnd }),
       this.prisma.appointment.count({ where: pendingWhere }),
+      this.prisma.appointment.count({ where: pastUnclosedWhere }),
       this.prisma.appointment.findMany({
         where: pendingWhere,
         select: {
@@ -268,7 +290,10 @@ export class HomeSummaryService {
       .map(homeRow)
       .sort(byDateAndTime);
 
-    const owedRows = (owed as any[]).filter((a) => inLocation(a, scope)).map(homeRow);
+    const owedRows = (owed as any[])
+      .filter((a) => inLocation(a, scope))
+      .map(homeRow)
+      .filter((r) => !stillAhead(r, day, time));
     const latestOwed = [...owedRows].sort(byDateAndTime).reverse().slice(0, HOME_LIST_SIZE);
 
     return {
@@ -287,6 +312,7 @@ export class HomeSummaryService {
         totalDue: owedRows.reduce((sum, r) => sum + (r.amountDue ?? 0), 0),
         items: latestOwed,
       },
+      pastUnclosed,
     };
   }
 }

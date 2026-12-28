@@ -46,6 +46,20 @@ export function invoiceListQuery(filters: InvoiceListFilters): Record<string, st
   return out;
 }
 
+/** GET /invoices/summary query: the list's filters, whatever the page. */
+export function invoiceSummaryQuery(filters: Omit<InvoiceListFilters, "page">): Record<string, string> {
+  return invoiceListQuery({ ...filters, page: 1 });
+}
+
+/** The libro de facturas export (Ajustes, Contabilidad), on the days being looked at. */
+export function invoiceExportHref(filters: { dateFrom?: string; dateTo?: string }): string {
+  const params = new URLSearchParams();
+  if (filters.dateFrom) params.set("from", filters.dateFrom);
+  if (filters.dateTo) params.set("to", filters.dateTo);
+  const query = params.toString();
+  return `/dashboard/settings/accounting${query ? `?${query}` : ""}#libro`;
+}
+
 export interface InvoicePage<T> {
   items: T[];
   /** Total matching invoices when the server says; null otherwise. */
