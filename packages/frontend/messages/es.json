@@ -691,13 +691,16 @@
       "channelEmailOnly": "Los recordatorios se envían por email. El envío por WhatsApp llegará más adelante."
     },
     "client": {
-      "predictionTitle": "Predicción de rebooking",
+      "everyDays": "Cada {days} días, más o menos",
+      "alreadyPast": "(ya ha pasado)",
+      "wasExpected": "Se la esperaba el",
+      "predictionTitle": "Cuándo suele volver",
       "nextExpected": "Próxima visita estimada",
       "interval": "Intervalo habitual",
       "lastReminder": "Último recordatorio",
       "noData": "Aún no hay suficiente historial para predecir (mínimo {minVisits} visitas).",
       "optedOut": "Este cliente ha pedido no recibir recordatorios automáticos.",
-      "recompute": "Recalcular cadencia",
+      "recompute": "Volver a calcular",
       "disable": "No recordar a este cliente",
       "enable": "Reactivar recordatorios"
     },
@@ -777,6 +780,7 @@
     }
   },
   "billing": {
+    "changePlanError": "No se ha podido cambiar el plan. Inténtalo de nuevo en unos minutos.",
     "title": "Facturación y plan",
     "subtitle": "Gestiona tu suscripción, uso del plan y add-ons.",
     "channels": {
@@ -983,7 +987,7 @@
     "processing": "Procesando...",
     "checkoutConfirm": "¿Contratar el plan {plan}?",
     "checkoutDevNotice": "El pago no está disponible: Stripe no está configurado.",
-    "checkoutError": "No se pudo iniciar el checkout",
+    "checkoutError": "No se ha podido abrir la página de pago. Inténtalo de nuevo en unos minutos.",
     "cancelError": "Error cancelando",
     "reactivateError": "Error reactivando",
     "portalError": "Error abriendo portal de facturación",
@@ -2103,8 +2107,8 @@
     "my_clients": "Tus clientas",
     "my_clients_sub": "las que ves en Clientas",
     "active_professionals_sub": "en el equipo",
-    "revenue_trend": "Evolución de ingresos",
-    "revenue_trend_sub": "Últimos {days} días · {total} en total",
+    "revenue_trend": "Evolución de ingresos de citas",
+    "revenue_trend_sub": "Últimos {days} días · {total} en total, sin las ventas en caja",
     "status_last_14_days": "Estado de las citas (últimos 14 días)",
     "todays_schedule": "Agenda de hoy",
     "left_today_zero": "No quedan citas hoy",
@@ -2184,7 +2188,7 @@
     "service": "Servicio",
     "date": "Fecha",
     "time": "Hora",
-    "start": "Inicio",
+    "start": "Empezar",
     "status": "Estado",
     "price": "Precio",
     "description": "Las citas de tu salón: búscalas, crea nuevas y cambia su estado",
@@ -2235,6 +2239,9 @@
     "filter_by_date": "Filtrar por fecha",
     "clear_filters": "Limpiar filtros",
     "drawer": {
+      "newClientMissingLastName": "Faltan los apellidos para añadirla.",
+      "newClientMissingFirstName": "Falta el nombre para añadirla.",
+      "newClientMissingBoth": "Escribe el nombre y los apellidos para añadirla.",
       "loadingDetails": "Cargando detalles de la cita...",
       "todayMorning": "Hoy por la mañana",
       "todayAfternoon": "Hoy por la tarde",
@@ -3623,7 +3630,7 @@
     "returning": "Recurrentes",
     "returning_clients": "Clientas recurrentes",
     "revenue": "Ingresos",
-    "revenue_overview": "Resumen de ingresos",
+    "revenue_overview": "Ingresos de citas",
     "service_popularity": "Popularidad de servicios",
     "this_month": "Este mes",
     "this_week": "Esta semana",
@@ -3705,6 +3712,7 @@
   },
   "category": "Categoría",
   "commissions": {
+    "payroll_figures_hint": "Las ventas son la base sobre la que se calcula la comisión. Los pagos hechos en el período pueden ser de comisiones de meses anteriores.",
     "page_title": "Comisiones del equipo",
     "page_subtitle": "Sigue y liquida las comisiones de tu equipo",
     "amount": "Importe",
@@ -3774,16 +3782,16 @@
     "statement_lines": "Citas y ventas",
     "statement_adjustments": "Ajustes por devolución",
     "statement_payouts": "Pagos del período",
-    "statement_sales": "Ventas",
+    "statement_sales": "Ventas (base de la comisión)",
     "statement_earned": "Comisión generada",
     "statement_net": "Neto del período",
-    "statement_paid": "Pagado en el período",
+    "statement_paid": "Pagos hechos en el período",
     "statement_empty": "Sin movimientos en este período",
     "statement_error": "No se ha podido cargar el extracto",
     "statement_rates": "Comisión de servicios: {service} · de productos: {product}",
     "close": "Cerrar",
     "product": "Producto",
-    "paid_in_period": "Pagado",
+    "paid_in_period": "Pagos hechos en el período",
     "payouts_title": "Historial de pagos",
     "payouts_hint": "Solo se puede deshacer el último pago de cada profesional: sus partidas vuelven a quedar pendientes.",
     "payouts_empty": "Todavía no hay pagos de comisiones",
@@ -4366,6 +4374,7 @@
     }
   },
   "pos": {
+    "refunded_earlier": "{amount} de ventas de otros días",
     "action": "Acción",
     "add_client": "Añadir clienta",
     "all_dates": "Todas las fechas",
@@ -4454,6 +4463,9 @@
     "products": "Productos",
     "own_sales_only": "Solo ves tus ventas de hoy (las que has cobrado tú y las de tus citas).",
     "cash_session": {
+      "net_of_sales": "Base de las ventas (sin impuestos)",
+      "paid_with_gift_cards": "Pagado con tarjeta regalo (se contó al venderla)",
+      "sales_total": "Total de las ventas (impuestos incl.)",
       "closed_title": "Caja cerrada",
       "closed_hint": "Abre la caja con el fondo (el cambio que hay en el cajón) para poder cobrar en efectivo. Con tarjeta o Bizum puedes cobrar igualmente.",
       "float_label": "Fondo de caja ({currency})",
@@ -4884,6 +4896,7 @@
     "footerLegal": "Aviso legal"
   },
   "bookingPublic": {
+    "pick_another_time": "Elige otra hora.",
     "title": "Reservar cita",
     "step_1": "Selecciona un servicio",
     "step_2": "Elige un profesional",
@@ -4930,7 +4943,7 @@
     "summary_date": "Fecha",
     "summary_time": "Hora",
     "summary_location": "Local",
-    "done_email": "Te enviaremos los detalles a {email}.",
+    "done_email": "Te enviaremos los detalles por email. Si ya eres clienta del salón, llegarán al email que tienen en tu ficha.",
     "done_phone": "Si necesitas cambiarla o cancelarla, llama al salón:",
     "done_ref": "Referencia: {ref}",
     "book_another": "Hacer otra reserva",
@@ -5934,6 +5947,7 @@
       "button": "Salir de la lista de espera"
     },
     "appointment": {
+      "bookAgain": "Reservar otra cita",
       "payExpired": "El tiempo para pagar ha terminado y el hueco se ha liberado. Vuelve a reservar.",
       "payOpenFailed": "No se ha podido abrir el pago. Inténtalo de nuevo en un momento.",
       "holdGoneTitle": "Esta reserva ya no está guardada",

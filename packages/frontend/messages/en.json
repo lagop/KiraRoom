@@ -691,13 +691,16 @@
       "channelEmailOnly": "Reminders are sent by email. WhatsApp sending will come later."
     },
     "client": {
-      "predictionTitle": "Rebooking prediction",
+      "everyDays": "Every {days} days or so",
+      "alreadyPast": "(already past)",
+      "wasExpected": "Was expected on",
+      "predictionTitle": "When they usually come back",
       "nextExpected": "Estimated next visit",
       "interval": "Typical interval",
       "lastReminder": "Last reminder",
       "noData": "Not enough history yet (minimum {minVisits} visits).",
       "optedOut": "This client has opted out of automatic reminders.",
-      "recompute": "Recompute cadence",
+      "recompute": "Work it out again",
       "disable": "Don't remind this client",
       "enable": "Re-enable reminders"
     },
@@ -777,6 +780,7 @@
     }
   },
   "billing": {
+    "changePlanError": "The plan could not be changed. Please try again in a few minutes.",
     "title": "Billing and plan",
     "subtitle": "Manage your subscription, plan usage and",
     "channels": {
@@ -983,7 +987,7 @@
     "processing": "Processing...",
     "checkoutConfirm": "Subscribe to the {plan} plan?",
     "checkoutDevNotice": "Payment is not available: Stripe is not configured.",
-    "checkoutError": "Could not start checkout",
+    "checkoutError": "The payment page could not be opened. Please try again in a few minutes.",
     "cancelError": "Error cancelling",
     "reactivateError": "Error reactivating",
     "portalError": "Error opening billing portal",
@@ -2103,8 +2107,8 @@
     "my_clients": "Your clients",
     "my_clients_sub": "the ones you see in Clients",
     "active_professionals_sub": "in the team",
-    "revenue_trend": "Revenue trend",
-    "revenue_trend_sub": "Last {days} days · {total} in total",
+    "revenue_trend": "Appointment revenue trend",
+    "revenue_trend_sub": "Last {days} days · {total} in total, till sales not included",
     "status_last_14_days": "Appointment status (last 14 days)",
     "todays_schedule": "Today's schedule",
     "left_today_zero": "No appointments left today",
@@ -2235,6 +2239,9 @@
     "filter_by_date": "Filter by date",
     "clear_filters": "Clear filters",
     "drawer": {
+      "newClientMissingLastName": "The last name is missing.",
+      "newClientMissingFirstName": "The first name is missing.",
+      "newClientMissingBoth": "Enter the first and last name to add them.",
       "loadingDetails": "Loading appointment details...",
       "todayMorning": "Today, morning",
       "todayAfternoon": "Today, afternoon",
@@ -3623,7 +3630,7 @@
     "returning": "Returning",
     "returning_clients": "Returning Clients",
     "revenue": "Revenue",
-    "revenue_overview": "Revenue Overview",
+    "revenue_overview": "Appointment revenue",
     "service_popularity": "Service Popularity",
     "this_month": "This Month",
     "this_week": "This Week",
@@ -3705,6 +3712,7 @@
   },
   "category": "Category",
   "commissions": {
+    "payroll_figures_hint": "Sales are the base the commission is worked out on. Payouts made in the period may be for commissions of earlier months.",
     "page_title": "Staff commissions",
     "page_subtitle": "Track and manage staff commission payments",
     "amount": "Amount",
@@ -3774,16 +3782,16 @@
     "statement_lines": "Appointments and sales",
     "statement_adjustments": "Refund adjustments",
     "statement_payouts": "Payouts in the period",
-    "statement_sales": "Sales",
+    "statement_sales": "Sales (commission base)",
     "statement_earned": "Commission earned",
     "statement_net": "Net for the period",
-    "statement_paid": "Paid in the period",
+    "statement_paid": "Payouts made in the period",
     "statement_empty": "Nothing in this period",
     "statement_error": "Could not load the statement",
     "statement_rates": "Service commission: {service} · products: {product}",
     "close": "Close",
     "product": "Product",
-    "paid_in_period": "Paid",
+    "paid_in_period": "Payouts made in the period",
     "payouts_title": "Payout history",
     "payouts_hint": "Only each professional's latest payout can be undone: its items become pending again.",
     "payouts_empty": "No commission payouts yet",
@@ -4366,6 +4374,7 @@
     }
   },
   "pos": {
+    "refunded_earlier": "{amount} from sales of other days",
     "action": "Action",
     "add_client": "Add Client",
     "all_dates": "All Dates",
@@ -4454,6 +4463,9 @@
     "products": "Products",
     "own_sales_only": "You only see your own sales today.",
     "cash_session": {
+      "net_of_sales": "Sales net of tax",
+      "paid_with_gift_cards": "Paid with gift cards (counted when sold)",
+      "sales_total": "Sales total (tax incl.)",
       "closed_title": "Till closed",
       "closed_hint": "Open the till with the float (the change in the drawer) to take cash. Card and Bizum can still be taken.",
       "float_label": "Float ({currency})",
@@ -4884,6 +4896,7 @@
     "footerLegal": "Legal notice"
   },
   "bookingPublic": {
+    "pick_another_time": "Please pick another time.",
     "title": "Book an appointment",
     "step_1": "Choose a service",
     "step_2": "Choose a professional",
@@ -4930,7 +4943,7 @@
     "summary_date": "Date",
     "summary_time": "Time",
     "summary_location": "Location",
-    "done_email": "We will send the details to {email}.",
+    "done_email": "We will email you the details. If you are already a client of the salon, they go to the email address it has on file for you.",
     "done_phone": "To change or cancel it, call the salon:",
     "done_ref": "Reference: {ref}",
     "book_another": "Make another booking",
@@ -5934,6 +5947,7 @@
       "button": "Leave the wait list"
     },
     "appointment": {
+      "bookAgain": "Book another appointment",
       "payExpired": "The time to pay has ended and the slot has been released. Please book again.",
       "payOpenFailed": "The payment could not be opened. Please try again in a moment.",
       "holdGoneTitle": "This booking is no longer held",

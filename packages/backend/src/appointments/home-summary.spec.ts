@@ -177,6 +177,20 @@ describe("HomeSummaryService.getHome", () => {
     expect(calls.count[0].where).toEqual(query.where);
   });
 
+  it("to charge: not today's visits that have not happened yet", async () => {
+    // 09:30Z on 4 November: 10:30 in Madrid.
+    const owed = [
+      apt("earlier", "2026-11-04", "9:30", "confirmed", { amountDue: 1000 }),
+      apt("later", "2026-11-04", "17:00", "confirmed", { amountDue: 2000 }),
+      apt("later-pending", "2026-11-04", "12:00", "pending", { amountDue: 2000 }),
+      apt("later-done", "2026-11-04", "11:00", "completed", { amountDue: 4000 }),
+    ];
+    const { service } = build({ owed });
+    const home = await service.getHome(OWNER, {}, new Date("2026-11-04T09:30:00Z"));
+    expect(home.pendingPayments).toMatchObject({ total: 2, totalDue: 5000 });
+    expect(home.pendingPayments.items.map((r) => r.id)).toEqual(["later-done", "earlier"]);
+  });
+
   it("to charge: every owed visit counted and added up, the five latest shown", async () => {
     const owed = Array.from({ length: 7 }, (_, i) =>
       apt(`o${i}`, `2026-10-2${i}`, "10:00", "completed", { amountDue: 1000 * (i + 1) }),

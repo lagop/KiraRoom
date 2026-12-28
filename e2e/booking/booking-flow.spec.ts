@@ -266,7 +266,7 @@ test("a client books online and the salon completes and invoices the visit", asy
 
     await drawer.getByRole("button", { name: "Confirmar", exact: true }).click();
     await expect(drawer.getByText("Confirmada").first()).toBeVisible();
-    await drawer.getByRole("button", { name: "Inicio", exact: true }).click();
+    await drawer.getByRole("button", { name: "Empezar", exact: true }).click();
     await expect(drawer.getByText("En curso").first()).toBeVisible();
     await drawer.getByRole("button", { name: "Completar", exact: true }).click();
 

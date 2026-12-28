@@ -64,7 +64,9 @@ export function ScheduleCard({
           </button>
         )}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+      {/* The drawer is half the screen from lg on: side by side there, the
+          date lost its year ("martes, 5 …") and the inputs their last digits. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 gap-4 sm:gap-6">
         <div className="flex items-start space-x-3">
           <div className="p-2 bg-indigo-50 rounded-lg flex-shrink-0">
             <Calendar className="w-5 h-5 text-indigo-600" />
@@ -79,7 +81,7 @@ export function ScheduleCard({
                 className="font-medium text-gray-900 border border-gray-300 rounded px-2 py-1 w-full"
               />
             ) : (
-              <p className="font-medium text-gray-900 truncate">
+              <p className="font-medium text-gray-900 break-words">
                 {formatDateString(appointment.date, dateLocale)}
               </p>
             )}

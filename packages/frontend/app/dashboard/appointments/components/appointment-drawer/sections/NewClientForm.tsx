@@ -68,6 +68,15 @@ export function NewClientForm({
     </label>
   );
 
+  // What the button is waiting for, said rather than left greyed out.
+  const missing = !form.firstName.trim()
+    ? !form.lastName.trim()
+      ? "newClientMissingBoth"
+      : "newClientMissingFirstName"
+    : !form.lastName.trim()
+      ? "newClientMissingLastName"
+      : null;
+
   return (
     <div data-test="new-client-form" className="mt-4 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -81,7 +90,8 @@ export function NewClientForm({
         <button
           type="button"
           onClick={save}
-          disabled={saving || !form.firstName.trim() || !form.lastName.trim()}
+          disabled={saving || !!missing}
+          aria-describedby={missing ? "new-client-missing" : undefined}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
         >
           {t("clients.add_client")}
@@ -95,6 +105,11 @@ export function NewClientForm({
           {t("clients.cancel")}
         </button>
       </div>
+      {missing && (
+        <p id="new-client-missing" className="text-sm text-gray-600">
+          {t(`appointments.drawer.${missing}`)}
+        </p>
+      )}
     </div>
   );
 }

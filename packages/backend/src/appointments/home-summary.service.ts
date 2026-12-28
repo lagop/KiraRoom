@@ -137,6 +137,15 @@ function dayOf(value: unknown): string {
   return String(value ?? "").slice(0, 10);
 }
 
+/** Booked for later today and not started: nothing to charge yet (nor to say "sin cobrar" about). */
+function stillAhead(r: HomeAppointmentRow, day: string, now: string): boolean {
+  return (
+    r.scheduledDate === day &&
+    (r.status === AppointmentStatus.pending || r.status === AppointmentStatus.confirmed) &&
+    timeKey(r.scheduledTime) > timeKey(now)
+  );
+}
+
 function person(p: any): HomePerson | null {
   return p ? { id: p.id, firstName: p.firstName ?? "", lastName: p.lastName ?? "" } : null;
 }
@@ -268,7 +277,10 @@ export class HomeSummaryService {
       .map(homeRow)
       .sort(byDateAndTime);
 
-    const owedRows = (owed as any[]).filter((a) => inLocation(a, scope)).map(homeRow);
+    const owedRows = (owed as any[])
+      .filter((a) => inLocation(a, scope))
+      .map(homeRow)
+      .filter((r) => !stillAhead(r, day, time));
     const latestOwed = [...owedRows].sort(byDateAndTime).reverse().slice(0, HOME_LIST_SIZE);
 
     return {

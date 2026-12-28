@@ -27,6 +27,10 @@ describe("client list search: normalising what was typed", () => {
     // Too few digits to be a phone search.
     expect(phoneDigitVariants("ana 2")).toEqual([]);
     expect(phoneDigitVariants("ana")).toEqual([]);
+    // An email or a name with digits in it is not a phone.
+    expect(phoneDigitVariants("c200.marta@mail.com")).toEqual([]);
+    expect(phoneDigitVariants("200@")).toEqual([]);
+    expect(phoneDigitVariants("marfil200")).toEqual([]);
   });
 
   it("LIKE wildcards typed in the search are literal", () => {

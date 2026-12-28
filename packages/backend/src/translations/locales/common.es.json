@@ -3,7 +3,7 @@
     "supportMode": "No disponible en modo soporte",
     "subscriptionSuspended": "Tu suscripción está suspendida por falta de pago. Esta acción está disponible solo para planes activos.",
     "subscriptionCancelled": "Tu suscripción está cancelada. Esta acción está disponible solo para planes activos.",
-    "featureNotInPlan": "Feature '{feature}' no disponible en tu plan actual.",
+    "featureNotInPlan": "Tu plan actual no incluye esta función. Puedes cambiar de plan en «Plan y suscripción».",
     "clientNotFound": "Cliente no encontrado",
     "professionalNotFound": "Profesional no encontrado",
     "serviceNotFound": "Servicio no encontrado",

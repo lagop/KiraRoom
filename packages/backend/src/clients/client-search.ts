@@ -51,9 +51,11 @@ export function normaliseSearchText(raw: string | null | undefined): string {
  * The digits of a phone search ("+34 600-11 22" → "346001122"), and the
  * national number when it starts with Spain's prefix (34 / 0034), since
  * phones are stored both with and without it. Fewer than 3 digits is not
- * a phone search: "2" would match nearly every client.
+ * a phone search: "2" would match nearly every client. Nor is anything with
+ * letters or an @: "c200.marta@mail.com" listed every phone with a 200 in it.
  */
 export function phoneDigitVariants(raw: string | null | undefined): string[] {
+  if (/[@\p{L}]/u.test(raw ?? "")) return [];
   const digits = (raw ?? "").replace(/\D/g, "");
   if (digits.length < 3) return [];
   const variants = [digits];
