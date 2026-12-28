@@ -45,6 +45,11 @@ export function dayBefore(day: string): string {
   return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
+/** Whether a day typed in the filter is finished: "0002-03-28" is a year half typed. */
+export function isWholeDay(day: string): boolean {
+  return /^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(day.trim());
+}
+
 /** The list: Inicio's "Ver todas", else the day picked, else the month shown. */
 export function appointmentsListQuery(view: {
   focus: AgendaFocus | null;

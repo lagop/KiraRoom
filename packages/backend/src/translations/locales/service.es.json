@@ -1,4 +1,7 @@
 {
+  "error": {
+    "alreadyExists": "Ya tienes un servicio igual: «{name}», con la misma duración y el mismo precio."
+  },
   "form": {
     "nameInvalid": "El nombre no es válido",
     "professionalInvalid": "Uno de los profesionales elegidos ya no trabaja en el salón. Vuelve a cargar la página.",

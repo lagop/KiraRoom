@@ -9,6 +9,7 @@ exports[`locations' forms, message by message opening and editing a location 1`]
     "country must be shorter than or equal to 2 characters",
     "email must be a string",
     "email must be shorter than or equal to 200 characters",
+    "hasPriorHistory must be a boolean value",
     "name must be a string",
     "name must be shorter than or equal to 120 characters",
     "name should not be empty",
@@ -32,6 +33,7 @@ exports[`locations' forms, message by message opening and editing a location 1`]
     "country must be shorter than or equal to 2 characters",
     "email must be a string",
     "email must be shorter than or equal to 200 characters",
+    "hasPriorHistory must be a boolean value",
     "isActive must be a boolean value",
     "name must be a string",
     "name must be shorter than or equal to 120 characters",
@@ -56,27 +58,27 @@ exports[`the plan's limit on active locations one location paid for, several, no
 [
   [
     0,
-    "Tu plan Empresa incluye 0 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "Tu plan Empresa incluye 0 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
   ],
   [
     1,
-    "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
   ],
   [
     2,
-    "Tu plan Empresa incluye 2 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "Tu plan Empresa incluye 2 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
   ],
   [
     3,
-    "Tu plan Empresa incluye 3 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "Tu plan Empresa incluye 3 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
   ],
   [
     10,
-    "Tu plan Empresa incluye 10 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "Tu plan Empresa incluye 10 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
   ],
   [
     150,
-    "Tu plan Empresa incluye 150 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+    "Tu plan Empresa incluye 150 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
   ],
 ]
 `;
@@ -169,7 +171,7 @@ exports[`why opening, editing or closing a location is refused opening one 1`] =
       "billingUrl": "/dashboard/billing",
       "code": "LOCATION_LIMIT_REACHED",
       "limit": 1,
-      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
     },
   ],
   [
@@ -178,7 +180,7 @@ exports[`why opening, editing or closing a location is refused opening one 1`] =
       "billingUrl": "/dashboard/billing",
       "code": "LOCATION_LIMIT_REACHED",
       "limit": 3,
-      "message": "Tu plan Empresa incluye 3 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+      "message": "Tu plan Empresa incluye 3 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
     },
   ],
   [
@@ -187,7 +189,7 @@ exports[`why opening, editing or closing a location is refused opening one 1`] =
       "billingUrl": "/dashboard/billing",
       "code": "LOCATION_LIMIT_REACHED",
       "limit": 1,
-      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
     },
   ],
   [
@@ -281,7 +283,7 @@ exports[`why opening, editing or closing a location is refused reading, editing,
       "billingUrl": "/dashboard/billing",
       "code": "LOCATION_LIMIT_REACHED",
       "limit": 2,
-      "message": "Tu plan Empresa incluye 2 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+      "message": "Tu plan Empresa incluye 2 locales activos. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
     },
   ],
   [
@@ -290,7 +292,7 @@ exports[`why opening, editing or closing a location is refused reading, editing,
       "billingUrl": "/dashboard/billing",
       "code": "LOCATION_LIMIT_REACHED",
       "limit": 1,
-      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Facturación (149 € al mes por local, precio final), o desactiva otro local antes.",
+      "message": "Tu plan Empresa incluye 1 local activo. Para abrir otro, la cuenta principal puede añadir un local en Ajustes > Plan y suscripción (149 € al mes por local, precio final), o desactiva otro local antes.",
     },
   ],
 ]

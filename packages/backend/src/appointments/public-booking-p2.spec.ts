@@ -350,6 +350,26 @@ describe("'Cualquier profesional' from the salon page (D4)", () => {
     expect(book).toHaveBeenCalledWith("t1", expect.anything(), [], { ip: "x" });
   });
 
+  it("a booking sent again after a lost answer gets the one already made, before the caps count it", async () => {
+    const { svc, book, prisma } = onlineHarness({ id: "t1" });
+    const made = { id: "apt-1", tenantId: "t1", status: "confirmed", scheduledDate: new Date("2027-01-04"), scheduledTime: "10:00", tenant: {} };
+    prisma.appointment.findUnique = jest.fn(async (_args: any): Promise<any> => made);
+    prisma.appointment.update = jest.fn(async () => ({}));
+    const dto = { tenantId: "t1", serviceId: "s1", professionalId: "", requestId: "6f9f1f0e-8f0b-4f7c-9d53-0c4f0e7a1b2c" } as any;
+    const out: any = await svc.createOnline(dto, { ip: "x" });
+    expect(out).toMatchObject({ id: "apt-1", replayed: true, confirmationEmailSent: false });
+    expect(prisma.appointment.findUnique.mock.calls[0][0].where).toEqual({
+      tenantId_bookingRequestId: { tenantId: "t1", bookingRequestId: dto.requestId },
+    });
+    expect(prisma.appointment.count).not.toHaveBeenCalled();
+    expect(book).not.toHaveBeenCalled();
+
+    // Cancelled since: the attempt is over, and the page may book again.
+    prisma.appointment.findUnique = jest.fn(async () => ({ ...made, status: "cancelled" }));
+    await svc.createOnline(dto, { ip: "x" });
+    expect(book).toHaveBeenCalledTimes(1);
+  });
+
   it("refuses an unknown or deleted salon, and no salon at all", async () => {
     const { svc } = onlineHarness(null);
     await expect(svc.createOnline({ tenantId: "t9", serviceId: "s1" } as any)).rejects.toThrow("Salón no encontrado");

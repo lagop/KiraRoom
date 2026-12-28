@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from "@nestjs/common";
-import { HOME_LIST_SIZE, HomeSummaryService, inLocation, salonNow } from "./home-summary.service";
+import { inLocation } from "../analytics/analytics-location";
+import { HOME_LIST_SIZE, HomeSummaryService, salonNow } from "./home-summary.service";
 
 /**
  * GET /appointments/home (Inicio). The page kept the first five of every

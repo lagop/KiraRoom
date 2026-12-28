@@ -133,3 +133,39 @@ describe("buildConsolidatedReport", () => {
     expect(withTimeOff.totals.occupancy).toMatchObject({ bookedMinutes: 120, availableMinutes: 240, rate: 50 });
   });
 });
+
+describe("a location opened later", () => {
+  const opened = new Date("2026-09-30T09:00:00.000Z");
+  const links = [
+    { professionalId: "ana", locationId: "centro", isPrimary: true },
+    { professionalId: "eva", locationId: "playa", isPrimary: true },
+  ];
+  const visits = [
+    apt({ professionalId: "ana", scheduledDate: "2026-09-28" }),
+    apt({ professionalId: "eva", scheduledDate: "2026-09-29" }), // before it opened
+    apt({ professionalId: "eva", scheduledDate: "2026-09-30" }), // the day it opened
+    apt({ professionalId: "eva", scheduledDate: "2026-09-29", locationId: "playa" }), // says so itself
+  ];
+  const report = (hasPriorHistory: boolean) =>
+    buildConsolidatedReport({
+      period,
+      locations: [
+        { id: "centro", name: "Centro", hasPriorHistory: true, createdAt: opened },
+        { id: "playa", name: "Playa", hasPriorHistory, createdAt: opened },
+      ],
+      appointments: visits,
+      professionals: [],
+      links,
+    });
+
+  it("does not take its professionals' visits from before, which stay apart; the rows add up", () => {
+    const out = report(false);
+    expect(out.perLocation.map((l) => l.revenue)).toEqual([2000, 4000]);
+    expect(out.unassigned).toEqual({ revenue: 2000, appointments: 1 });
+    expect(out.totals.revenue).toBe(8000);
+  });
+
+  it("the place the salon already had keeps them", () => {
+    expect(report(true).perLocation.map((l) => l.revenue)).toEqual([2000, 6000]);
+  });
+});

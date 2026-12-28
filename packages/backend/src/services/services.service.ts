@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { salonCurrencyById, salonCurrencyOrRefuse } from '../common/salon-currency';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { deleteServiceKeepingHistory } from '../common/prisma/history-deletes';
@@ -82,6 +82,19 @@ export class ServicesService {
     this.assertPaymentSettings(createServiceDto);
     const currency = salonCurrencyOrRefuse(await salonCurrencyById(this.prisma, tenantId), createServiceDto.currency);
     const professionalIds = await this.salonProfessionalIds(tenantId, createServiceDto.professionalIds);
+    // The very same service again: a save repeated after a lost answer. One
+    // that differs in length or price is another service.
+    const same = await this.prisma.service.findFirst({
+      where: {
+        tenantId,
+        isActive: true,
+        name: { equals: createServiceDto.name.trim(), mode: "insensitive" },
+        duration: createServiceDto.duration,
+        price: createServiceDto.price,
+      },
+      select: { name: true },
+    });
+    if (same) throw new ConflictException(t("service.error.alreadyExists", { name: same.name }));
     // `??`, not `||`: with `||` an explicit false fell through to the
     // default, so a service could never be created inactive or offline-only.
     return this.prisma.service.create({

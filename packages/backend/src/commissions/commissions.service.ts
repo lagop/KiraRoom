@@ -986,7 +986,10 @@ export class CommissionsService {
       try {
         const pending = await this.pendingItems(tenantId, professional, cutoff, this.prisma, terms);
         const uncompleted = notCompleted.get(professional.id) ?? 0;
-        if (!active && pending.entries.length === 0 && uncompleted === 0) continue;
+        // Someone who left stays while there is something to pay, or something
+        // paid this month: without it "Pagado este mes" did not add up.
+        const paidThisMonth = paidOf(professional.id).amount !== 0;
+        if (!active && pending.entries.length === 0 && uncompleted === 0 && !paidThisMonth) continue;
         summaries.push({
           ...this.toSummary(professional, pending, cutoff.day, paidOf(professional.id)),
           ...(uncompleted > 0 ? { chargedNotCompleted: uncompleted } : {}),

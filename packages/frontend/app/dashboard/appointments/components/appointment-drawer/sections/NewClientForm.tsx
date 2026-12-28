@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { MarketingRefusalCheckbox, recordNewClientRefusal } from "@/components/marketing/marketing-refusal-checkbox";
-import apiClient from "@/lib/api";
+import apiClient, { ApiError } from "@/lib/api";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
 import { newClientFromSearch, serverMessage } from "../../appointment-drawer.utils";
 import type { CatalogClient } from "../hooks/useAppointmentCatalog";
@@ -27,7 +28,10 @@ export function NewClientForm({
   const [refuses, setRefuses] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const save = async () => {
+  // The phone is another client's: the server's message, asked about first.
+  const [samePhone, setSamePhone] = useState<string | null>(null);
+
+  const save = async (allowSamePhone = false) => {
     setSaving(true);
     try {
       const created = await apiClient.createClient({
@@ -35,7 +39,9 @@ export function NewClientForm({
         lastName: form.lastName.trim(),
         phone: form.phone.trim() || undefined,
         email: form.email.trim() || undefined,
+        ...(allowSamePhone ? { allowSamePhone } : {}),
       });
+      setSamePhone(null);
       if (refuses && !(await recordNewClientRefusal(created.id))) {
         toast({
           title: t("clients.marketingRefusalFailed"),
@@ -50,6 +56,11 @@ export function NewClientForm({
         phone: created.phone ?? undefined,
       });
     } catch (error) {
+      if (error instanceof ApiError && error.code === "CLIENT_PHONE_EXISTS") {
+        setSamePhone(error.message);
+        return;
+      }
+      setSamePhone(null);
       toast({ title: t("clients.failed_to_create"), description: serverMessage(error), variant: "destructive" });
     } finally {
       setSaving(false);
@@ -89,7 +100,7 @@ export function NewClientForm({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={save}
+          onClick={() => save()}
           disabled={saving || !!missing}
           aria-describedby={missing ? "new-client-missing" : undefined}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
@@ -110,6 +121,16 @@ export function NewClientForm({
           {t(`appointments.drawer.${missing}`)}
         </p>
       )}
+      <ConfirmDialog
+        open={samePhone !== null}
+        title={t("clients.same_phone_title")}
+        description={`${samePhone ?? ""} ${t("clients.same_phone_desc")}`}
+        confirmLabel={t("clients.same_phone_confirm")}
+        cancelLabel={t("clients.cancel")}
+        loading={saving}
+        onCancel={() => setSamePhone(null)}
+        onConfirm={() => save(true)}
+      />
     </div>
   );
 }

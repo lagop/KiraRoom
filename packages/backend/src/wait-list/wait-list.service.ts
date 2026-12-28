@@ -456,8 +456,12 @@ export class WaitListService {
     professionalId: string | null;
     date: Date;
     time?: string | null;
-    /** Is the slot bookable for this professional (null: for anybody who offers the service)? */
-    slotBookable?: (professionalId: string | null) => Promise<boolean>;
+    /**
+     * Is the slot bookable for this professional (null: for anybody who
+     * offers the service)? A time when the page books it at another start
+     * than the one freed (09:15 → 09:30): the one to offer.
+     */
+    slotBookable?: (professionalId: string | null) => Promise<boolean | string>;
   }): Promise<NotifyResult[]> {
     if (!(await this.isEnabled(args.tenantId))) return [];
     const now = this.clock();
@@ -507,12 +511,13 @@ export class WaitListService {
 
     // Still bookable? Asked only once somebody is waiting: it reads the
     // day's agenda.
-    let professionalFree = true;
-    let anyoneFree = true;
+    let professionalFree: boolean | string = true;
+    let anyoneFree: boolean | string = true;
     if (args.slotBookable) {
       professionalFree = args.professionalId ? await args.slotBookable(args.professionalId) : false;
       anyoneFree = professionalFree || (fresh.some((r) => !r.professionalId) && (await args.slotBookable(null)));
     }
+    const offered = professionalFree || anyoneFree;
     const bookable = fresh.filter((r) => (r.professionalId ? professionalFree : anyoneFree));
     if (bookable.length === 0) {
       this.logger.log(
@@ -529,7 +534,7 @@ export class WaitListService {
 
     const slot: NotifyWaitListDto = {
       date: args.date.toISOString().slice(0, 10),
-      time: args.time ?? undefined,
+      time: (typeof offered === 'string' ? offered : args.time) ?? undefined,
       // The professional who left the slot while they are still free in it;
       // otherwise whoever is free (the booking page picks).
       professionalId: professionalFree ? args.professionalId ?? undefined : undefined,

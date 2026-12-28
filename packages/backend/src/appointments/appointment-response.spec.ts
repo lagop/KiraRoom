@@ -76,12 +76,12 @@ describe("publicBooking", () => {
     expect(text).not.toMatch(/ana@mail\.test|600111222|látex|sk_live|Salón|u1/);
   });
 
-  it("names the location of a multi-local booking, with its address only", () => {
+  it("names the location of a multi-local booking, with its address and phone only", () => {
     const out = publicBooking({
       ...appointment(),
-      salonLocation: { id: "l-norte", name: "Norte", street: "Av. Norte 5", city: "Madrid", state: "Madrid", postalCode: "28035", tenantId: "t1" },
+      salonLocation: { id: "l-norte", name: "Norte", street: "Av. Norte 5", city: "Madrid", state: "Madrid", postalCode: "28035", phone: "910000002", tenantId: "t1" },
     });
-    expect(out.location).toEqual({ id: "l-norte", name: "Norte", address: "Av. Norte 5, 28035 Madrid" });
+    expect(out.location).toEqual({ id: "l-norte", name: "Norte", address: "Av. Norte 5, 28035 Madrid", phone: "910000002" });
   });
 
   it("passes on the payment page when she has to pay to confirm (it was dropped, so she was never sent to pay)", () => {

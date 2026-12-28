@@ -39,6 +39,9 @@ import { dateLocaleOf } from "@/lib/date-format";
 import { rememberUnfinished } from "@/lib/unfinished-booking";
 import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
 import { CalendarLinks } from "@/components/booking/calendar-links";
+import { BOOKING_NOTES_MAX, NotesLeft } from "@/components/booking/notes-left";
+import { isLostAnswer } from "@/lib/api-error-message";
+import { newSaleId } from "@/lib/pos-cart";
 import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
@@ -197,6 +200,8 @@ export default function EmbedWidgetPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const requestId = useRef<string | null>(null);
+  const [bookedReplayed, setBookedReplayed] = useState(false);
   // The hidden field for bots (HoneypotField): a person leaves it empty.
   const [website, setWebsite] = useState("");
   // The two boxes, both unticked (BOOKING_CHOICE_TEXT).
@@ -218,7 +223,7 @@ export default function EmbedWidgetPage() {
   const [bookedCancelUntil, setBookedCancelUntil] = useState<string | null>(null);
   const [bookedCalendar, setBookedCalendar] = useState<BookingCalendar | null>(null);
   // Where the server booked it (POST /appointments answers with the location).
-  const [bookedPlace, setBookedPlace] = useState<{ name: string; address: string } | null>(null);
+  const [bookedPlace, setBookedPlace] = useState<{ name: string; address: string; phone?: string } | null>(null);
   // What the end screen sums up, from what the server booked.
   const [booked, setBooked] = useState<{ service: string; professional: string; date: string; time: string } | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
@@ -359,7 +364,10 @@ export default function EmbedWidgetPage() {
     try {
       // "Ana" is Ana with no last name, not "Ana Ana".
       const { firstName, lastName } = splitClientName(name);
+      requestId.current ??= newSaleId();
       const body = {
+        // Kept until the server answers: a retry after a lost answer gets the booking already made.
+        requestId: requestId.current,
         tenantId: config.tenant.id,
         serviceId,
         professionalId,
@@ -385,7 +393,10 @@ export default function EmbedWidgetPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
-      });
+      }).catch(() => null);
+      if (!res || isLostAnswer({ status: res.status })) throw new Error(t("bookingPublic.no_answer"));
+      // Any other answer ends this attempt.
+      requestId.current = null;
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         // In Spanish, without NestJS's field path ("clientInfo.").
@@ -417,7 +428,8 @@ export default function EmbedWidgetPage() {
       setBookingId(appt.id);
       setBookedConfirmed(appt?.status === "confirmed");
       setBookedCancelUrl(safeCancelUrl(appt?.cancelUrl));
-      setBookedCancelUntil(clockAt(appt?.cancelUntil, dateLocaleOf(config.tenant)));
+      setBookedCancelUntil(clockAt(appt?.cancelUntil, dateLocaleOf(config.tenant), config.tenant.timezone));
+      setBookedReplayed(appt?.replayed === true);
       setBookedCalendar(safeCalendar(appt?.calendar));
       setBookedPlace(confirmedPlace(bookingLocations(config), locationId, appt));
       setBooked({
@@ -430,8 +442,10 @@ export default function EmbedWidgetPage() {
     } catch (err: any) {
       setBookingError(err.message || t("publicPages.widget.bookFailed"));
       // The slot may have been taken meanwhile: ask again, and a time no
-      // longer free is dropped (see the slots effect).
-      setSlotsRefresh((n) => n + 1);
+      // longer free is dropped (see the slots effect). Not without an answer
+      // (the id is kept then): her own booking may be what took it, and she
+      // has to be able to press again.
+      if (!requestId.current) setSlotsRefresh((n) => n + 1);
     } finally {
       setSubmitting(false);
     }
@@ -836,8 +850,11 @@ export default function EmbedWidgetPage() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
+              maxLength={BOOKING_NOTES_MAX}
+              aria-describedby="widget-notes-left"
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             />
+            <NotesLeft id="widget-notes-left" length={notes.length} t={t} />
             {config.whatsappNotices && (
               <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
                 <input
@@ -952,6 +969,7 @@ export default function EmbedWidgetPage() {
                   ? t("publicPages.widget.requestedEmail")
                   : t("publicPages.widget.requestedPhone")}
             </p>
+            {bookedReplayed && <p className="text-sm text-gray-700">{t("bookingPublic.already_booked")}</p>}
             {booked && (
               <dl
                 data-test="widget-booked-summary"
@@ -973,6 +991,7 @@ export default function EmbedWidgetPage() {
                 <dd data-test="widget-booked-at" className="font-medium text-gray-900">
                   {bookedPlace ? bookedPlace.name : config.tenant.name}
                   {bookedPlace?.address ? ` · ${bookedPlace.address}` : ""}
+                  {bookedPlace?.phone ? ` · ${bookedPlace.phone}` : ""}
                 </dd>
                 {selectedService && !priceOnRequest(selectedService.price) && (
                   <>

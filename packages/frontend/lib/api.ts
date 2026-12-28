@@ -21,7 +21,7 @@ import type { ActivationFunnel } from "./console-activation";
 import type { MyReferral } from "./referral";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
-import { apiErrorMessage } from "./api-error-message";
+import { NETWORK_ERROR_CODE, apiErrorMessage, networkErrorMessage } from "./api-error-message";
 import { readJsonBody } from "./response-body";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
 import type { HelpArticleFull, HelpArticleSummary, HelpIndex, SupportAssistantReply, SupportCaseProposal, SupportChatMessage } from "./help";
@@ -1199,6 +1199,8 @@ export interface CreateClientDto {
 export interface CreateAppointmentDto {
   /** Ignored by the backend, which decides the salon itself. */
   tenantId?: string;
+  /** Public booking only: the page's id for this attempt, kept until the server answers (a retry books once). */
+  requestId?: string;
   clientId?: string;
   clientInfo?: {
     firstName: string;
@@ -2500,6 +2502,7 @@ export interface ApiClientInterface {
   getPosClients(search?: string): Promise<any[]>;
   getPosDashboard(date?: string): Promise<any>;
   posCheckout(data: any): Promise<PosSale>;
+  getPosSaleOfRequest(requestId: string): Promise<PosSale | null>;
   posQuote(data: any): Promise<PosQuote>;
   getPosSaleProducts(search?: string): Promise<PosSaleProduct[]>;
   getPosReceipt(saleId: string): Promise<PosReceipt>;
@@ -2778,6 +2781,10 @@ class ApiClient implements ApiClientInterface {
       // sets it and logout clears it only if the request carries credentials.
       credentials: "include",
       ...options,
+    }).catch((error: unknown) => {
+      // Cancelled by the page itself: not a connection problem.
+      if ((error as { name?: string } | null)?.name === "AbortError") throw error;
+      throw new ApiError(networkErrorMessage(options.method), 0, NETWORK_ERROR_CODE);
     });
 
     // A 401 from a sign-in or password-reset form is the answer to what was
@@ -4912,6 +4919,12 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** A sale at the till. Send the same `saleId` on a retry: the server records it once. */
+  /** The sale recorded for a request id (`saleId` sent), or null: asked when an answer was lost. */
+  async getPosSaleOfRequest(requestId: string): Promise<PosSale | null> {
+    const { sale } = await this.request<{ sale: PosSale | null }>(`/pos/sales/by-request/${requestId}`);
+    return sale;
+  }
+
   async posCheckout(data: any): Promise<PosSale> {
     return this.request<PosSale>("/pos/checkout", {
       method: "POST",
@@ -7441,6 +7454,8 @@ export interface PosSale {
   invoiceSkipped?: { reason: string; missing: string[] };
   /** True when this answer is the first one of a sale sent again. */
   replayed?: boolean;
+  /** How it was paid. */
+  payments?: Array<{ method?: string | null; amount?: number }>;
   [key: string]: unknown;
 }
 

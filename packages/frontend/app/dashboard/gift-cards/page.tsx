@@ -25,6 +25,7 @@ import {
   giftCardMovementLabels,
   giftCardStatusLabels,
   canDeactivate,
+  canReactivate,
   createdEmailNote,
   defaultGiftCardExpiry,
   formatCents,
@@ -246,6 +247,17 @@ export default function GiftCardsPage() {
     }
   };
 
+  const reactivate = async (id: string) => {
+    try {
+      await apiClient.updateGiftCard(id, { isActive: true });
+      await loadList();
+      if (detail?.id === id) await openDetail(id);
+      toast({ title: t("giftCards.reactivated") });
+    } catch (err: any) {
+      toast({ title: t("common.error"), description: errorText(err), variant: "destructive" });
+    }
+  };
+
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
@@ -366,6 +378,15 @@ export default function GiftCardsPage() {
                                 className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"
                               >
                                 <Power className="w-3 h-3" /> {t("giftCards.deactivate")}
+                              </button>
+                            )}
+                            {canReactivate(status) && (
+                              <button
+                                type="button"
+                                onClick={() => reactivate(gc.id)}
+                                className="inline-flex items-center gap-1 text-xs text-violet-700 hover:underline"
+                              >
+                                <Power className="w-3 h-3" /> {t("giftCards.reactivate")}
                               </button>
                             )}
                           </div>
@@ -644,6 +665,17 @@ export default function GiftCardsPage() {
                   </div>
                 </div>
 
+                {canReactivate(giftCardStatusOf(detail)) && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => reactivate(detail.id)}
+                      className="inline-flex items-center gap-1 text-sm text-violet-700 hover:underline"
+                    >
+                      <Power className="w-4 h-4" /> {t("giftCards.reactivate")}
+                    </button>
+                  </div>
+                )}
                 {canDeactivate(giftCardStatusOf(detail)) && (
                   <div className="flex justify-end">
                     <button

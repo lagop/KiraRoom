@@ -913,6 +913,9 @@ model Appointment {
   /// child (booked-for.ts). The client's own record is not touched. Null
   /// when it is the client herself.
   bookedForName          String?
+  /// The id the booking page gave this attempt (UUID): sent again after a lost
+  /// answer, it finds this appointment instead of booking another.
+  bookingRequestId       String?
   internalNotes          String?
   cancellationReason     String?
   cancellationPolicy     String?
@@ -1016,6 +1019,7 @@ model Appointment {
   tenant       Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId])
+  @@unique([tenantId, bookingRequestId])
   @@index([tenantId, scheduledDate])
   @@index([tenantId, professionalId, scheduledDate])
   @@index([tenantId, clientId])
@@ -2808,6 +2812,10 @@ model Location {
   phone      String?
   email      String?
   isActive   Boolean @default(true)
+  /// The place the salon already had when it was registered here: visits and
+  /// sales from before, which name no location, are its professionals' at
+  /// this one. A new place starts counting when it is created.
+  hasPriorHistory Boolean @default(false)
 
   appointments  Appointment[]
   professionals ProfessionalLocation[]

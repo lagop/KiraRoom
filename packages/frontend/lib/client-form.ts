@@ -48,6 +48,8 @@ export const EMPTY_CLIENT_FORM: ClientFormValues = {
 
 /** POST /clients. */
 export interface CreateClientPayload {
+  /** A second file with a phone already on file, once the team has confirmed it. */
+  allowSamePhone?: boolean;
   firstName: string;
   lastName: string;
   email?: string;

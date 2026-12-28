@@ -20,6 +20,10 @@ interface CancelLinkInfo {
   canCancel: boolean;
   salonName: string;
   salonPhone: string | null;
+  /** Which of the salon's locations, when it has several. */
+  place?: { name: string; address: string | null } | null;
+  /** The salon's time zone: the hours are said in it. */
+  timezone?: string | null;
   serviceName: string | null;
   professionalName: string | null;
   date: string;
@@ -183,7 +187,7 @@ export default function CancelAppointmentPage() {
   // Sentences that follow one another in a paragraph, those that apply.
   const sentences = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
   const paid = info.payment.state === "paid";
-  const graceUntil = clockAt(info.graceUntil, dateLocale);
+  const graceUntil = clockAt(info.graceUntil, dateLocale, info.timezone);
   const details = (
     <dl
       data-test="cancel-details"
@@ -205,6 +209,15 @@ export default function CancelAppointmentPage() {
       )}
       <dt className="text-gray-500">{t("publicPages.appointment.labelWhen")}</dt>
       <dd className="font-medium text-gray-900">{when}</dd>
+      {info.place && (
+        <>
+          <dt className="text-gray-500">{t("bookingPublic.summary_location")}</dt>
+          <dd data-test="cancel-place" className="font-medium text-gray-900">
+            {info.place.name}
+            {info.place.address ? ` · ${info.place.address}` : ""}
+          </dd>
+        </>
+      )}
       {info.payment.state === "paid" && amount && (
         <>
           <dt className="text-gray-500">{t("publicPages.appointment.labelPaid")}</dt>
@@ -245,9 +258,7 @@ export default function CancelAppointmentPage() {
         </div>,
       );
     }
-    const until = info.payment.holdUntil
-      ? new Date(info.payment.holdUntil).toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
-      : null;
+    const until = clockAt(info.payment.holdUntil, dateLocale, info.timezone);
     return shell(
       <div data-test="payment-pending" className="space-y-4">
         <CreditCard className="w-10 h-10 text-purple-600 mx-auto" aria-hidden="true" />

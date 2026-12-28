@@ -1151,7 +1151,7 @@
       "topServices": "Servicios más vendidos",
       "noServices": "Sin citas",
       "unassigned": "Sin local asignado",
-      "unassignedHint": "Citas cuyo profesional no tiene un local principal: asígnale uno en Profesionales › «Horario y ausencias» para repartirlas.",
+      "unassignedHint": "Citas cuyo profesional no tiene un local principal (asígnale uno en Profesionales › «Horario y ausencias» para repartirlas) o anteriores a la apertura de un local nuevo.",
       "attributionNote": "Cada cita cuenta en su local; si no tiene, en el local principal de su profesional. La ocupación usa el horario de los profesionales de cada local.",
       "revenueHint": "Importe de las citas cobradas (no canceladas) con fecha en el período.",
       "occupancyHint": "Minutos reservados sobre minutos de trabajo según el horario de los profesionales del local.",
@@ -1169,7 +1169,7 @@
     "downgraded": "Tu plan ya no incluye varios locales. Tus clientes ya no eligen local al reservar (en tu página, el widget y la recepcionista virtual): reservan en el salón, con la dirección de Datos del salón. Las citas ya reservadas en un local lo conservan. Puedes cerrar los locales que ya no uses; para editarlos o abrir otros, vuelve al plan Empresa.",
     "empty": {
       "title": "Aún no tienes locales",
-      "desc": "Crea tu primer local. El plan Empresa funciona desde 1 local; añade más cuando abras otro."
+      "desc": "Empieza por el local que ya tienes, con su dirección, y añade después el nuevo. El plan Empresa funciona desde 1 local."
     },
     "card": {
       "active": "Activo",
@@ -1180,7 +1180,10 @@
       "deactivate": "Desactivar",
       "deactivateConfirm": "¿Desactivar el local «{name}»?",
       "deactivateError": "No se pudo desactivar el local",
-      "deactivateCta": "Desactivar local"
+      "deactivateCta": "Desactivar local",
+      "onlyOpen": "Es tu único local abierto. Para cerrarlo, abre antes otro.",
+      "reactivate": "Reactivar",
+      "reactivateError": "No se pudo reactivar el local"
     },
     "stats": {
       "appointments30d": "Citas (30d)",
@@ -1198,7 +1201,8 @@
         "city": "Ciudad",
         "phone": "Teléfono",
         "email": "Email",
-        "isActive": "Activo"
+        "isActive": "Activo",
+        "hasPriorHistory": "Es el local que ya tenía"
       },
       "save": "Guardar",
       "saving": "Guardando...",
@@ -1207,13 +1211,17 @@
       "isActiveHint": "Los locales inactivos no cuentan para el límite de locales de tu plan. Puedes reactivarlo cuando quieras.",
       "reactivated": "Local reactivado",
       "deactivated": "Local desactivado",
-      "addLocationInBilling": "Añadir un local en Facturación"
+      "addLocationInBilling": "Añadir un local en Plan y suscripción",
+      "hasPriorHistoryHint": "Márcalo si es donde trabajabas antes de añadirlo aquí: se queda con las citas y ventas anteriores. Si acabas de abrirlo, déjalo sin marcar y sus cuentas empiezan hoy."
     },
     "deactivate": {
       "noUpcoming": "No tiene citas pendientes a partir de hoy.",
       "upcomingOne": "Tiene 1 cita pendiente a partir de hoy. Seguirá en la agenda: avisa a la clienta si el local cierra.",
       "upcomingMany": "Tiene {count} citas pendientes a partir de hoy. Seguirán en la agenda: avisa a esas clientas si el local cierra."
-    }
+    },
+    "originalMissing": "Solo tienes registrado «{name}». Si además sigues trabajando en el local de siempre, añádelo también, con su dirección, y marca «Es el local que ya tenía»: así tus clientas pueden elegir entre los dos y cada uno tiene sus cuentas.",
+    "withoutLocation": "Sin ningún local abierto: {names}. Tus clientas eligen primero el local, así que no pueden reservar con estas personas por internet.",
+    "withoutLocationCta": "Asignarles un local en Profesionales › «Horario y ausencias»"
   },
   "common": {
     "save": "Guardar",
@@ -2977,6 +2985,9 @@
     "managers_only": "Solo el propietario o un administrador pueden cambiarlo",
     "client_created": "Clienta añadida",
     "failed_to_create": "Error al añadir la clienta",
+    "same_phone_title": "Ese teléfono ya está en una ficha",
+    "same_phone_desc": "¿Quieres crear otra ficha con el mismo teléfono?",
+    "same_phone_confirm": "Crear otra ficha",
     "failed_to_load": "No se pudieron cargar las clientas",
     "back_to_clients": "Volver a clientas",
     "visit_history": "Historial de citas",
@@ -3717,6 +3728,7 @@
     "location_label": "Local",
     "all_locations": "Todos los locales",
     "location_closed": "{name} (cerrado)",
+    "no_location": "Sin local",
     "export": "Exportar",
     "export_period": "Período: {period}",
     "export_appointments": "Citas del período (CSV)",
@@ -3883,6 +3895,7 @@
     "campaign_type": "Tipo de campaña",
     "complete_all_fields": "Completa todos los campos",
     "content_html": "Contenido HTML",
+    "content_variables": "Puedes usar {{clientName}} y {{salonName}}: cada clienta recibe su nombre y el de tu salón.",
     "create_campaign": "Crear campaña",
     "create_first_campaign": "Crea tu primera campaña",
     "custom": "Personalizado",
@@ -4644,6 +4657,11 @@
       "summary_gift": "· Entrega: {gift}",
       "summary_gift_card_emailed": "· Tarjeta regalo enviada por email",
       "checkout_retry": "Inténtalo de nuevo: si ya se cobró, no se cobrará dos veces.",
+      "no_answer_title": "No sabemos si se ha cobrado",
+      "already_charged_title": "Esta venta ya estaba cobrada",
+      "already_charged_desc": "Se cobró {amount} ({method}) en el primer intento. No se ha vuelto a cobrar.",
+      "earlier_sale_title": "La venta anterior sí se cobró",
+      "earlier_sale_desc": "Quedaron cobrados {amount} ({method}). Ahora no se ha cobrado nada: revisa el ticket antes de cobrar otra venta.",
       "appointment_fallback": "Cita",
       "appointments_added_one": "{count} cita en el ticket",
       "appointments_added_other": "{count} citas en el ticket",
@@ -4962,6 +4980,10 @@
     "logged_out": "Sesión cerrada",
     "logged_out_desc": "Has cerrado sesión correctamente.",
     "booking_failed": "No se pudo reservar la cita. Por favor, inténtalo de nuevo.",
+    "no_answer": "Se cortó la conexión. Pulsa otra vez: si la cita ya quedó reservada, te la mostraremos y no se duplicará.",
+    "already_booked": "Tu cita ya había quedado reservada en el primer intento. No se ha hecho otra.",
+    "notes_left": "Te quedan {count} caracteres.",
+    "notes_full": "Has llegado al máximo de {max} caracteres.",
     "step_location": "Elige el local",
     "select_location": "Selecciona un local",
     "booked_at": "Te esperamos en {location}.",
@@ -6322,7 +6344,9 @@
     "no_movements": "Sin movimientos.",
     "deactivate_title": "¿Desactivar la tarjeta regalo {code}?",
     "deactivate_description": "Ya no se podrá canjear el saldo que le queda ({amount}).",
-    "deactivate_cta": "Desactivar tarjeta regalo"
+    "deactivate_cta": "Desactivar tarjeta regalo",
+    "reactivate": "Reactivar",
+    "reactivated": "Tarjeta regalo reactivada"
   },
   "reviews": {
     "status_pending": "Sin responder",

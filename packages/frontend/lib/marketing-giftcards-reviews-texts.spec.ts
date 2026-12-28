@@ -50,7 +50,9 @@ const inGroups = (all: Record<string, string>) =>
   Object.fromEntries(Object.entries(all).filter(([k]) => GROUPS.some((g) => k.startsWith(`${g}.`))));
 const esTexts = inGroups(esAll);
 const enTexts = inGroups(enAll);
-const moved = Object.keys(esTexts);
+// Written after the move: "Reactivar" on a switched-off card (28 December 2026).
+const ADDED_LATER = ["giftCards.reactivate", "giftCards.reactivated"];
+const moved = Object.keys(esTexts).filter((k) => !ADDED_LATER.includes(k));
 
 const root = path.join(__dirname, "..");
 const files = [

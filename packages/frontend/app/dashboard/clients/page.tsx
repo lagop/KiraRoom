@@ -30,7 +30,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 
-import apiClient, { Client } from "@/lib/api";
+import apiClient, { ApiError, Client } from "@/lib/api";
 import { toast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale } from "@/lib/salon-money";
@@ -159,13 +159,17 @@ function ClientsPageContent() {
 
   const reload = () => setReloadKey((k) => k + 1);
 
-  const handleAddClient = async () => {
+  // The phone is another client's: the server's message, asked about first.
+  const [samePhone, setSamePhone] = useState<string | null>(null);
+
+  const handleAddClient = async (allowSamePhone = false) => {
     try {
       setError(null);
       setSaving(true);
       const newClient = await apiClient.createClient(
-        createClientPayload(addFormData, { canManage: manager }),
+        { ...createClientPayload(addFormData, { canManage: manager }), ...(allowSamePhone ? { allowSamePhone } : {}) },
       );
+      setSamePhone(null);
       reload();
       if (addRefusesMarketing && !(await recordNewClientRefusal(newClient?.id))) {
         toast({
@@ -179,6 +183,11 @@ function ClientsPageContent() {
       setIsAddDrawerOpen(false);
       toast({ title: t("clients.client_created"), variant: "default" });
     } catch (err) {
+      if (err instanceof ApiError && err.code === "CLIENT_PHONE_EXISTS") {
+        setSamePhone(err.message);
+        return;
+      }
+      setSamePhone(null);
       // The server says why (a NIF that does not check out, an email
       // already used in the salon), in Spanish.
       toast({
@@ -370,7 +379,7 @@ function ClientsPageContent() {
 
             <DrawerFooter className={DRAWER_FOOTER}>
               <Button
-                onClick={handleAddClient}
+                onClick={() => handleAddClient()}
                 disabled={saving || !addFormData.firstName.trim() || !addFormData.lastName.trim()}
               >
                 {t("clients.add_client")}
@@ -379,6 +388,17 @@ function ClientsPageContent() {
                 <Button variant="outline">{t("common.cancel")}</Button>
               </DrawerClose>
             </DrawerFooter>
+            {/* Inside the drawer: it is modal, so a dialog outside it could not be clicked. */}
+            <ConfirmDialog
+              open={samePhone !== null}
+              title={t("clients.same_phone_title")}
+              description={`${samePhone ?? ""} ${t("clients.same_phone_desc")}`}
+              confirmLabel={t("clients.same_phone_confirm")}
+              cancelLabel={t("clients.cancel")}
+              loading={saving}
+              onCancel={() => setSamePhone(null)}
+              onConfirm={() => handleAddClient(true)}
+            />
           </DrawerContent>
         </Drawer>
         </div>

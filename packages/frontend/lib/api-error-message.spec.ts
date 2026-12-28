@@ -4,7 +4,15 @@
  * Run: npx ts-node --project tsconfig.test.json --transpile-only lib/api-error-message.spec.ts
  */
 
-import { FORBIDDEN_MESSAGE, TOO_MANY_REQUESTS_MESSAGE, apiErrorMessage } from "./api-error-message";
+import {
+  FORBIDDEN_MESSAGE,
+  NETWORK_READ_MESSAGE,
+  NETWORK_WRITE_MESSAGE,
+  TOO_MANY_REQUESTS_MESSAGE,
+  apiErrorMessage,
+  isLostAnswer,
+  networkErrorMessage,
+} from "./api-error-message";
 
 let pass = 0;
 let fail = 0;
@@ -43,6 +51,14 @@ check(
   apiErrorMessage(429, "Ya te hemos enviado varios emails de confirmación en la última hora.", "x"),
   "Ya te hemos enviado varios emails de confirmación en la última hora.",
 );
+
+check("no connection while reading", networkErrorMessage(undefined), NETWORK_READ_MESSAGE);
+check("nor with GET", networkErrorMessage("GET"), NETWORK_READ_MESSAGE);
+check("a change that may have been saved is not called failed", networkErrorMessage("POST"), NETWORK_WRITE_MESSAGE);
+check("no answer: it may have been done", isLostAnswer({ code: "NETWORK", status: 0 }), true);
+check("a gateway that gave up: too", [502, 503, 504].map((status) => isLostAnswer({ status })), [true, true, true]);
+check("an answer that says no: not", [400, 401, 409, 500].map((status) => isLostAnswer({ status })), [false, false, false, false]);
+check("nothing at all: not", isLostAnswer(undefined), false);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

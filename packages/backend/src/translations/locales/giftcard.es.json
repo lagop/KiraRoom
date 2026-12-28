@@ -25,8 +25,8 @@
     "refundPaymentMissing": "Falta el pago cuya devolución vuelve a la tarjeta regalo",
     "nothingToRefund": "Este pago no tiene nada que devolver a la tarjeta regalo",
     "refundOverPaid": "Solo se pueden devolver {amount} a la tarjeta regalo por este pago",
-    "expiredRefundOtherWay": "La tarjeta regalo ha caducado: devuelve el importe por otro medio",
-    "inactiveRefundOtherWay": "La tarjeta regalo no está activa: devuelve el importe por otro medio",
+    "expiredRefundOtherWay": "La tarjeta regalo ha caducado. Amplía su caducidad en Tarjetas regalo y vuelve a hacer la devolución: el importe volverá a su saldo.",
+    "inactiveRefundOtherWay": "La tarjeta regalo está desactivada. Reactívala en Tarjetas regalo y vuelve a hacer la devolución: el importe volverá a su saldo.",
     "paymentNotFound": "Pago no encontrado"
   }
 }

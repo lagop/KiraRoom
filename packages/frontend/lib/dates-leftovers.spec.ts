@@ -69,7 +69,7 @@ check("no TODO left", /TODO\((dates|money)\)/.test(cita), false);
 check("dates from the salon's country", cita.includes("dateLocaleOf({ country: info.country })"), true);
 check("money in the salon's currency", cita.includes("moneyFormatOf({ country: info.country, currency: info.currency })"), true);
 check("the amount uses it", cita.includes("euros(info.payment.amountCents, money)"), true);
-check("the payment deadline uses it", cita.includes("toLocaleTimeString(dateLocale,"), true);
+check("the payment deadline uses it", cita.includes("clockAt(info.payment.holdUntil, dateLocale, info.timezone)"), true);
 check("the payload type has them", /country\?: string \| null;\s*language\?: string \| null;\s*currency\?: string \| null;/.test(cita), true);
 
 console.log("\n=== the spec runs with the others ===");

@@ -143,9 +143,11 @@ export interface BookingPlace {
 
 /**
  * The location an appointment is at, to name it and give its address in the
- * emails -- only when the salon has two or more open locations. With one,
- * the notices stay as they were (the salon's own name and address). Null
- * when the appointment has no location or it is closed.
+ * emails. Closing a location does not move its appointments, so a closed one
+ * is still named: with it left out, the client was sent to the salon's own
+ * address. Null when the appointment has no location, or when the location is
+ * the salon's only one and the place it always had (then the notices give the
+ * salon's own name and address).
  */
 export async function bookingPlace(
   db: Pick<ClientLocationsDb, "location">,
@@ -153,12 +155,12 @@ export async function bookingPlace(
   locationId: string | null | undefined,
 ): Promise<BookingPlace | null> {
   if (!locationId || !tenantId) return null;
-  const open: ClientLocationRow[] = await db.location.findMany({
-    where: { tenantId, isActive: true },
-    select: CLIENT_LOCATION_SELECT,
+  const all: Array<ClientLocationRow & { hasPriorHistory?: boolean }> = await db.location.findMany({
+    where: { tenantId },
+    select: { ...CLIENT_LOCATION_SELECT, hasPriorHistory: true },
   });
-  if (open.length < 2) return null;
-  const here = open.find((l) => l.id === locationId);
+  const here = all.find((l) => l.id === locationId);
   if (!here) return null;
+  if (all.length < 2 && here.hasPriorHistory !== false) return null;
   return { name: here.name, address: formatLocationAddress(here), phone: here.phone ?? null };
 }

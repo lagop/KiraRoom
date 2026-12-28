@@ -73,6 +73,7 @@ import {
   includedTaxCents,
   invoiceLineOf,
   lineOffCents,
+  loyaltyByLine,
   loyaltyShares,
   rowsByBucket,
   saleDescription,
@@ -630,8 +631,8 @@ export class PosService {
   }
 
   /** The tax inside the ticket's lines (gift cards carry none), for "IVA incluido". */
-  private taxOf(lines: TicketLine[]): number {
-    return lines.reduce((s, l) => s + includedTaxCents(l.netCents, l.taxRate), 0);
+  private taxOf(lines: TicketLine[], loyaltyOfLine?: ReadonlyMap<TicketLine, number>): number {
+    return lines.reduce((s, l) => s + includedTaxCents(l.netCents - (loyaltyOfLine?.get(l) ?? 0), l.taxRate), 0);
   }
 
   /** The lines that go on the sale's own invoice: everything but appointments. */
@@ -683,6 +684,8 @@ export class PosService {
     const client = input.clientId ? await this.clientForSale(tenantId, input.clientId) : null;
 
     let loyalty: { discount: number; pointsSpent: number; rewardName: string } | null = null;
+    // The tax is of what is charged: with the reward off, as on the receipt.
+    let loyaltyOfLine: Map<TicketLine, number> | undefined;
     if (input.loyaltyRewardId) {
       if (!this.loyalty) throw new BadRequestException(t('pos.error.pointsUnavailable'));
       const preview = await this.loyalty.previewSaleDiscount(tenantId, {
@@ -691,6 +694,8 @@ export class PosService {
         items: this.loyaltyItems(p.ticket.lines),
         subtotalCents: p.ticket.totalCents,
       });
+      const rewardLine = preview.lineIndex != null ? (p.ticket.lines[preview.lineIndex] ?? null) : null;
+      loyaltyOfLine = loyaltyByLine(p.ticket.lines, preview.discountCents, rewardLine);
       loyalty = { discount: preview.discountCents, pointsSpent: preview.pointsSpent, rewardName: preview.rewardName };
     }
     const invoiceable = this.invoiceableLines(p.ticket.lines).reduce((s, l) => s + l.netCents, 0);
@@ -704,7 +709,7 @@ export class PosService {
       promotion: this.promotionOut(p.promotion),
       loyalty,
       total: p.ticket.totalCents + p.giftCardsCents - (loyalty?.discount ?? 0),
-      tax: { label: salon.taxLabel, cents: this.taxOf(p.ticket.lines), included: true, note: `${salon.taxLabel} incluido` },
+      tax: { label: salon.taxLabel, cents: this.taxOf(p.ticket.lines, loyaltyOfLine), included: true, note: `${salon.taxLabel} incluido` },
       invoice: { kind: invoice.kind, ...(invoice.problem ? { problem: invoice.problem } : {}) },
     };
   }
@@ -730,6 +735,19 @@ export class PosService {
     });
     if (!sale) return null;
     return { ...(sale.result as Record<string, unknown>), saleId: sale.id, replayed: true };
+  }
+
+  /** The sale recorded for a request id, or null: staff only theirs. */
+  async saleOfRequest(tenantId: string, requestId: string, actor?: PosActor): Promise<PosSaleResult | null> {
+    const scope = await this.staffScope(tenantId, actor);
+    if (scope) {
+      const own = await this.prisma.posSale.findFirst({
+        where: { tenantId, requestId, createdById: scope.userId },
+        select: { id: true },
+      });
+      if (!own) return null;
+    }
+    return this.priorSale(tenantId, requestId);
   }
 
   /**
@@ -1296,7 +1314,7 @@ export class PosService {
             discount: { lines: ticket.lineDiscountsCents, order: ticket.orderDiscountCents, total: ticket.discountCents },
             promotion: this.promotionOut(promotion),
             total,
-            tax: { label: salon.taxLabel, cents: this.taxOf(items), included: true, note: `${salon.taxLabel} incluido` },
+            tax: { label: salon.taxLabel, cents: this.taxOf(items, loyaltyOfLine), included: true, note: `${salon.taxLabel} incluido` },
             /** Handed over, and the cash given back (not recorded as a sale). */
             tendered: payments.reduce((s, p) => s + p.amount, 0),
             change,

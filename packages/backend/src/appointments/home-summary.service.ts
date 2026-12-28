@@ -4,7 +4,12 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { AppointmentsService, staffAgendaWhere, UNCLOSED_STATUSES } from "./appointments.service";
 import { AnalyticsService } from "../analytics/analytics.service";
 import { AnalyticsFlagsService } from "../analytics/analytics-flags.service";
-import { appointmentLocationWhere, requestedLocationScope, type LocationScope } from "../analytics/analytics-location";
+import {
+  appointmentLocationWhere,
+  inLocation,
+  professionalLocationWhere,
+  requestedLocationScope,
+} from "../analytics/analytics-location";
 import type { Occupancy } from "../analytics/analytics-metrics";
 
 /**
@@ -115,20 +120,6 @@ export function salonNow(timeZone: string, now: Date = new Date()): { day: strin
     // An unknown zone name in the salon's settings.
     return read(DEFAULT_TZ);
   }
-}
-
-/**
- * Whether an appointment belongs to the scope's location: booked there, or
- * booked with no location by one of its professionals. The in-memory twin of
- * appointmentLocationWhere, for rows already read.
- */
-export function inLocation(
-  apt: { locationId?: string | null; professionalId?: string | null },
-  scope: LocationScope | undefined,
-): boolean {
-  if (!scope) return true;
-  if (apt.locationId) return apt.locationId === scope.locationId;
-  return !!apt.professionalId && scope.professionalIds.includes(apt.professionalId);
 }
 
 /** "HH:mm" with a leading zero ("9:30" sorts after "10:00" otherwise). */
@@ -277,7 +268,7 @@ export class HomeSummaryService {
           tenantId: user.tenantId,
           ...(professionalId
             ? { id: professionalId }
-            : { isActive: true, ...(scope ? { id: { in: scope.professionalIds } } : {}) }),
+            : { isActive: true, ...professionalLocationWhere(scope) }),
         },
         select: { id: true, firstName: true, lastName: true },
       }),

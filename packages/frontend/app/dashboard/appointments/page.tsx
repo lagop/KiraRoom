@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { agendaFocusFromQuery, matchesAgendaFocus, type AgendaFocus } from "@/lib/home-dashboard";
-import { appointmentsListQuery, clientAppointmentsQuery, shiftMonth } from "@/lib/appointments-list-query";
+import { appointmentsListQuery, isWholeDay, clientAppointmentsQuery, shiftMonth } from "@/lib/appointments-list-query";
 import { getCurrentUser } from "@/lib/utils";
 import { ImportLink } from "@/components/import-link";
 import {
@@ -216,6 +216,12 @@ function AppointmentsPageContent() {
   // The last request wins: a slow answer for a day already left is dropped.
   const listRequest = useRef(0);
   const fetchAppointments = async () => {
+    // A year half typed in the date: wait for the rest of it.
+    if (!focus && dateFilter && !isWholeDay(dateFilter)) {
+      listRequest.current++;
+      setLoading(false);
+      return;
+    }
     const request = ++listRequest.current;
     try {
       setLoadError(null);

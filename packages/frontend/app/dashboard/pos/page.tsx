@@ -3,7 +3,7 @@
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useState, useEffect, useMemo, useRef } from "react";
 import apiClient from "@/lib/api";
-import type { ClientLoyaltySummary, PosQuote, PosSaleProduct, Professional } from "@/lib/api";
+import type { ClientLoyaltySummary, PosQuote, PosSale, PosSaleProduct, Professional } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
 import { visitorName } from "@/lib/appointment-visitor";
@@ -40,6 +40,7 @@ import {
   type TenderRow,
 } from "@/lib/pos-cart";
 import { authStorage } from "@/lib/auth-storage";
+import { isLostAnswer } from "@/lib/api-error-message";
 
 /**
  * La caja (TPV). Every amount here is money in cents, tax included: what
@@ -311,12 +312,36 @@ export default function POSPage() {
   const tenderIssue = empty ? null : tenderProblem(tenders, dueCents, t) ?? (drawerIssueKey ? t(drawerIssueKey) : null);
   const invoiceProblem = quoteFresh ? quote!.invoice.problem ?? null : null;
 
-  // The sale's id: the same while the same ticket is retried, a new one
-  // for any other ticket (POST /pos/checkout records each id once).
+  // The sale's id: the same while the same ticket is retried, however it is
+  // paid (the key is the ticket without its payments), a new one for any
+  // other ticket (POST /pos/checkout records each id once).
   const attempt = useRef<{ key: string; saleId: string } | null>(null);
   const saleIdFor = (key: string) => {
     if (!attempt.current || attempt.current.key !== key) attempt.current = { key, saleId: newSaleId() };
     return attempt.current.saleId;
+  };
+  // A sale whose answer was lost: it may be charged. Until that is known,
+  // nothing else is charged in its place (a changed ticket, a quick sale).
+  const inDoubt = useRef<string | null>(null);
+  const paidWith = (sale: PosSale) =>
+    [...new Set((sale.payments ?? []).filter((p) => Number(p.amount) > 0).map((p) => p.method))]
+      .map((m) => (m && m in TENDER_LABEL_KEYS ? t(TENDER_LABEL_KEYS[m as keyof typeof TENDER_LABEL_KEYS]) : ""))
+      .filter(Boolean)
+      .join(" + ");
+  /** False when the earlier sale did go through: it is shown and nothing is charged now. */
+  const earlierSaleSettled = async (saleId: string): Promise<boolean> => {
+    if (!inDoubt.current || inDoubt.current === saleId) return true;
+    const earlier = await apiClient.getPosSaleOfRequest(inDoubt.current);
+    inDoubt.current = null;
+    if (!earlier) return true;
+    toast({
+      title: t("pos.till.earlier_sale_title"),
+      description: t("pos.till.earlier_sale_desc", { amount: formatEuros(earlier.total, money), method: paidWith(earlier) }),
+      variant: "destructive",
+    });
+    setReceiptOf({ saleId: earlier.saleId, email: null });
+    await refreshAfterSale();
+    return false;
   };
 
   const saveStaffLimit = async () => {
@@ -538,10 +563,12 @@ export default function POSPage() {
     if (empty || !quoteFresh) return;
     const payments = tendersForServer(tenders);
     const body = { ...ticketBody, payments };
-    const saleId = saleIdFor(JSON.stringify(body));
+    const saleId = saleIdFor(JSON.stringify(ticketBody));
     try {
       setProcessing(true);
+      if (!(await earlierSaleSettled(saleId))) return;
       const result = await apiClient.posCheckout({ ...body, saleId });
+      inDoubt.current = null;
       const pts = result?.loyalty;
       const summary =
         `${formatEuros(result.total, money)}` +
@@ -572,16 +599,26 @@ export default function POSPage() {
                 ),
               ].join(" "),
             }
-          : { title: t("pos.sale_completed"), description: summary },
+          : result.replayed
+            ? {
+                title: t("pos.till.already_charged_title"),
+                description: t("pos.till.already_charged_desc", {
+                  amount: formatEuros(result.total, money),
+                  method: paidWith(result),
+                }),
+              }
+            : { title: t("pos.sale_completed"), description: summary },
       );
       setReceiptOf({ saleId: result.saleId, email: selectedClient?.email ?? null });
       resetTicket();
       await refreshAfterSale();
     } catch (error: any) {
       // The same ticket sent again keeps its sale id: recorded once.
+      const lost = isLostAnswer(error);
+      if (lost && !inDoubt.current) inDoubt.current = saleId;
       toast({
-        title: t("pos.checkout_failed"),
-        description: error?.message || t("pos.till.checkout_retry"),
+        title: lost ? t("pos.till.no_answer_title") : t("pos.checkout_failed"),
+        description: lost ? t("pos.till.checkout_retry") : error?.message || t("pos.till.checkout_retry"),
         variant: "destructive",
       });
       // The drawer may have been closed from another till meanwhile.
@@ -614,6 +651,10 @@ export default function POSPage() {
     }
     try {
       setProcessing(true);
+      if (!(await earlierSaleSettled(quickSale.saleId))) {
+        setQuickSale(null);
+        return;
+      }
       const result = await apiClient.posQuickSale({
         serviceId: quickSale.service.id,
         paymentMethod: quickSale.method,
@@ -621,12 +662,13 @@ export default function POSPage() {
         saleId: quickSale.saleId,
         ...(quickSale.professionalId ? { professionalId: quickSale.professionalId } : {}),
       });
+      inDoubt.current = null;
       const clientName = selectedClient ? `${selectedClient.firstName} ${selectedClient.lastName}` : t("pos.walk_in");
       const quickSkipped = result.invoiceSkipped?.reason;
       toast({
         title: quickSkipped ? t("pos.invoice_skipped_title") : t("pos.quick_sale_completed"),
         description:
-          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total, money)} (${t(TENDER_LABEL_KEYS[quickSale.method])})` +
+          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total, money)} (${result.replayed ? paidWith(result) : t(TENDER_LABEL_KEYS[quickSale.method])})` +
           (quickSkipped ? `. ${quickSkipped}` : ""),
         ...(quickSkipped ? { variant: "destructive" as const } : {}),
       });
@@ -634,7 +676,13 @@ export default function POSPage() {
       setReceiptOf({ saleId: result.saleId, email: selectedClient?.email ?? null });
       await refreshAfterSale();
     } catch (error: any) {
-      toast({ title: t("pos.quick_sale_failed"), description: error?.message, variant: "destructive" });
+      const lost = isLostAnswer(error);
+      if (lost && !inDoubt.current) inDoubt.current = quickSale.saleId;
+      toast({
+        title: lost ? t("pos.till.no_answer_title") : t("pos.quick_sale_failed"),
+        description: lost ? t("pos.till.checkout_retry") : error?.message,
+        variant: "destructive",
+      });
     } finally {
       setProcessing(false);
     }
