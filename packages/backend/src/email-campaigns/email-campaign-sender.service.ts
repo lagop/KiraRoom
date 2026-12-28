@@ -4,7 +4,8 @@ import { Cron, CronExpression } from "@nestjs/schedule";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { clientsWhoRefusedMarketing } from "../consent/marketing-consent";
 import { EmailService, EmailSendResult } from "../notifications/services/email.service";
-import { plainTextPart, withPreheader, withoutPromotion } from "./campaign-content";
+import { googleWriteReviewLink } from "../reviews/google-review-link";
+import { plainTextPart, withPreheader, withReviewButton, withoutPromotion } from "./campaign-content";
 import { EmailPacer } from "./email-pacer";
 import { EmailSuppressionService } from "./email-suppression.service";
 import { EmailUnsubscribeService } from "./email-unsubscribe.service";
@@ -39,6 +40,7 @@ export function campaignSender(
 type SendingCampaign = {
   id: string;
   tenantId: string;
+  campaignType?: string;
   subject: string;
   previewText: string | null;
   content: string;
@@ -172,6 +174,7 @@ export class EmailCampaignSender {
       select: {
         id: true,
         tenantId: true,
+        campaignType: true,
         subject: true,
         previewText: true,
         content: true,
@@ -275,7 +278,11 @@ export class EmailCampaignSender {
     const sender = campaignSender(campaign, campaign.tenant);
     // One-shot campaigns have no promotion behind them: a {{discountCode}}
     // typed into one would reach the client as it is.
-    const content = withoutPromotion(campaign.content);
+    let content = withoutPromotion(campaign.content);
+    if (campaign.campaignType === "review_request") {
+      const profile = await this.prisma.googleBusinessProfile.findUnique({ where: { tenantId } });
+      content = withReviewButton(content, googleWriteReviewLink(profile));
+    }
     const limits = await this.quota.limits(tenantId, now);
 
     for (const recipient of recipients) {

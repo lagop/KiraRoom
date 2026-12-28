@@ -863,16 +863,17 @@ export class SalonCopilotToolsService {
       select: {
         scheduledDate: true,
         scheduledTime: true,
+        bookedForName: true,
         client: { select: { firstName: true, lastName: true } },
         professional: { select: { firstName: true } },
       },
     });
     if (!a) return null;
-    const who = a.client
+    const client = a.client
       ? `${a.client.firstName}${a.client.lastName?.trim() ? ` ${a.client.lastName.trim()[0]}.` : ''}`
       : 'la clienta';
     return {
-      who,
+      who: a.bookedForName ? `${a.bookedForName} (${client})` : client,
       when: `${spanishDate(a.scheduledDate)}, ${a.scheduledTime}`,
       professional: a.professional?.firstName ?? 'sin profesional',
     };

@@ -103,11 +103,27 @@ export function isClosedDay(
 }
 
 /**
- * The day the form starts on: the first one from tomorrow the salon opens.
- * It proposed tomorrow whatever the day, so on a Saturday the client landed
- * on "ese día está cerrado". Tomorrow when none opens in the next weeks.
+ * The day the form starts on: today while the salon is still open (if the
+ * service chosen has no time left, the form moves on to nextOpenDay), else
+ * the first day it opens. It proposed tomorrow whatever the day, so nobody
+ * saw the times left today, and on a Saturday the client landed on "ese día
+ * está cerrado". Tomorrow without recorded hours, or when none opens in the
+ * next weeks.
  */
 export function firstOpenDay(
+  hours: OpeningHours,
+  closedDays: ReadonlyArray<string> = [],
+  now: Date = new Date(),
+): string {
+  const today = localDateString(now);
+  const window = hours?.[weekdayKey(today) ?? ""];
+  const clock = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  if (window && !isClosedDay(today, hours, closedDays) && clock < window.closeTime.padStart(5, "0")) return today;
+  return nextOpenDay(hours, closedDays, now);
+}
+
+/** The first day after today the salon opens. */
+export function nextOpenDay(
   hours: OpeningHours,
   closedDays: ReadonlyArray<string> = [],
   now: Date = new Date(),

@@ -1,10 +1,16 @@
 {
+  "calendar": {
+    "title": "{service} en {salon}",
+    "visit": "Cita",
+    "phone": "Teléfono: {phone}"
+  },
   "email": {
     "greeting": "Hola {name},",
     "greetingNoName": "Hola,",
     "sentTo": "Este email se ha enviado a {email}",
     "appointment": {
       "rows": {
+        "bookedFor": "A nombre de",
         "service": "Servicio",
         "professional": "Profesional",
         "date": "Fecha",
@@ -29,6 +35,10 @@
       "cancelLinkText": "Cancelar mi cita: {url}",
       "cancelDeadlineHours": "Puedes cancelar online hasta {hours} h antes.",
       "cancelDeadlineNow": "Puedes cancelar online hasta la hora de la cita.",
+      "cancelUntil": "Si te has equivocado al reservar, puedes cancelarla online hasta las {time}. Después, llama al salón.",
+      "calendar": "Añadir a mi calendario:",
+      "calendarGoogle": "Google Calendar",
+      "calendarFile": "iPhone, Outlook y otros",
       "confirmed": {
         "subject": "Tu cita en {salon} está confirmada",
         "title": "Cita confirmada",
@@ -47,6 +57,7 @@
         "subject": "{salon} no ha podido confirmar tu cita",
         "title": "Cita no confirmada",
         "intro": "{salon} no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:",
+        "introDeclined": "{salon} no puede darte la cita que pediste. Estos eran sus datos:",
         "cardTitle": "Solicitud anulada",
         "closingWithLink": "Sentimos las molestias. {linkStart}Pide otra cita{linkEnd} cuando te venga bien, o llama al salón.",
         "closingWithUrl": "Sentimos las molestias. Pide otra cita cuando te venga bien: {url}",

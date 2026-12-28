@@ -85,6 +85,25 @@ function ServicesPageContent() {
     }
   }, [searchParams]);
 
+  // Who does a new service: with nobody, it cannot be booked. Afterwards it
+  // is set on each professional's page.
+  const [team, setTeam] = useState<Array<{ id: string; name: string }>>([]);
+  const [doneBy, setDoneBy] = useState<string[]>([]);
+  useEffect(() => {
+    apiClient
+      .getProfessionals()
+      .then((all) => {
+        const active = all
+          .filter((p) => p.isActive !== false)
+          .map((p) => ({ id: p.id, name: `${p.firstName} ${p.lastName ?? ""}`.trim() }));
+        setTeam(active);
+        // Working alone: it can only be her.
+        if (active.length === 1) setDoneBy([active[0].id]);
+      })
+      // Without the list the drawer does not ask, as before.
+      .catch(() => undefined);
+  }, []);
+
   // Numbers as typed: see lib/service-form.ts.
   const [formData, setFormData] = useState<ServiceFormState>(EMPTY_SERVICE_FORM);
   // "Las clientas verán 36,30 € (IVA incluido)", live as the price is typed.
@@ -151,6 +170,7 @@ function ServicesPageContent() {
     setSelectedService(null);
     setIsEditing(false);
     setFormData(EMPTY_SERVICE_FORM);
+    setDoneBy(team.length === 1 ? [team[0].id] : []);
     setFormError(null);
     setIsDrawerOpen(true);
   };
@@ -211,7 +231,7 @@ function ServicesPageContent() {
           variant: "default",
         });
       } else {
-        await apiClient.createService(checked.payload);
+        await apiClient.createService({ ...checked.payload, ...(doneBy.length > 0 ? { professionalIds: doneBy } : {}) });
         toast({
           title: t("services.service_created"),
           description: t("services.service_created_success"),
@@ -553,6 +573,37 @@ function ServicesPageContent() {
                     {t("services.buffer_hint")}
                   </p>
                 </div>
+
+                {!isEditing && team.length > 0 && (
+                  <fieldset data-test="service-done-by" className="space-y-2 rounded-md border border-gray-200 p-4">
+                    <legend className="px-1 text-sm font-semibold text-gray-900">{t("services.done_by")}</legend>
+                    {team.length > 1 && (
+                      <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={doneBy.length === team.length}
+                          onChange={(e) => setDoneBy(e.target.checked ? team.map((p) => p.id) : [])}
+                        />
+                        {t("services.done_by_all")}
+                      </label>
+                    )}
+                    {team.map((p) => (
+                      <label key={p.id} className="flex items-center gap-2 text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={doneBy.includes(p.id)}
+                          onChange={(e) =>
+                            setDoneBy((prev) => (e.target.checked ? [...prev, p.id] : prev.filter((id) => id !== p.id)))
+                          }
+                        />
+                        {p.name}
+                      </label>
+                    ))}
+                    <p className={`text-xs ${doneBy.length === 0 ? "text-amber-700" : "text-gray-500"}`}>
+                      {doneBy.length === 0 ? t("services.done_by_none") : t("services.done_by_hint")}
+                    </p>
+                  </fieldset>
+                )}
 
                 <div className="flex items-center gap-2">
                   <button

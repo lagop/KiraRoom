@@ -602,7 +602,7 @@
  {
   "file": "app/dashboard/settings/page.tsx",
   "line": 143,
-  "text": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
+  "text": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
  },
  {
   "file": "app/dashboard/settings/page.tsx",

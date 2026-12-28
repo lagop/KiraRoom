@@ -7,7 +7,10 @@ import ExcelJS from "exceljs";
 import { PaymentFilters, paymentWhere } from "../payments/payments-query";
 import { scheduledDateRange } from "../analytics/analytics-metrics";
 import { LocationScope, appointmentLocationWhere } from "../analytics/analytics-location";
+import { moneyFormatOf } from "@kira/shared";
 import { CSV_FORMULA_START } from "../common/csv-cell";
+import { bookedServiceName } from "../appointments/appointment-snapshot";
+import { clientsWhoRefusedMarketing } from "../consent/marketing-consent";
 import { clientText as t } from "../translations/client-texts";
 
 export type ExportEntity =
@@ -35,11 +38,23 @@ const MAX_XLSX_ROWS = 100_000;
 const CSV_OPTIONS = { escapeFormulae: CSV_FORMULA_START } as const;
 
 /**
- * The payments file is read by a salon in a Spanish spreadsheet: amounts in
- * euros with a decimal comma, so the columns are separated by semicolons
- * (what Excel in Spanish expects), and a BOM so accents open right.
+ * The files a salon opens itself (payments, clients, appointments) are read
+ * in a Spanish spreadsheet: amounts in euros with a decimal comma, so the
+ * columns are separated by semicolons (what Excel in Spanish expects), and a
+ * BOM so accents open right. A phone ("+34 600 111 222") starts like a
+ * formula but is only digits, so it goes without the quote.
  */
-const PAYMENTS_CSV_OPTIONS = { ...CSV_OPTIONS, delimiter: ";" } as const;
+const SPANISH_CSV_OPTIONS = {
+  escapeFormulae: new RegExp(`(?!^\\+\\d[\\d ]{5,20}$)(?:${CSV_FORMULA_START.source})`),
+  delimiter: ";",
+} as const;
+
+/** Those files' names; the others keep the entity's. */
+const SPANISH_FILES: Partial<Record<ExportEntity, string>> = {
+  payments: "pagos",
+  clients: "clientas",
+  appointments: "citas",
+};
 
 const METHOD_LABELS: Record<string, string> = {
   cash: "Efectivo",
@@ -55,6 +70,49 @@ const STATUS_LABELS: Record<string, string> = {
   failed: "Fallido",
   refunded: "Devuelto",
 };
+const APPOINTMENT_STATUS_LABELS: Record<string, string> = {
+  pending: "Por confirmar",
+  confirmed: "Confirmada",
+  in_progress: "En curso",
+  completed: "Completada",
+  cancelled: "Cancelada",
+  no_show: "No se presentó",
+};
+const CLIENT_STATUS_LABELS: Record<string, string> = {
+  active: "Activa",
+  inactive: "Inactiva",
+  blocked: "Bloqueada",
+};
+
+const personName = (p: { firstName?: string | null; lastName?: string | null } | null | undefined) =>
+  p ? `${p.firstName ?? ""} ${p.lastName ?? ""}`.replace(/\s+/g, " ").trim() : "";
+
+/** ["látex", "tinte"] -> "látex, tinte"; anything that is not a list of texts, "". */
+const listCell = (value: unknown) =>
+  (Array.isArray(value) ? value.filter((v) => typeof v === "string" && v.trim()) : []).join(", ");
+
+/** A calendar day stored as its UTC midnight -> "dd/mm/aaaa". */
+function dayCell(value: unknown): string {
+  const day = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? "").slice(0, 10);
+  return DAY.test(day) ? day.split("-").reverse().join("/") : "";
+}
+
+/** The salon's clock and the sign of its money, for the files it opens itself. */
+interface SalonWays {
+  timeZone: string;
+  currency: string;
+}
+
+/** "€" for a Spanish salon: the sign its amounts' columns are headed with. */
+function currencySign(salon?: { country?: string | null; currency?: string | null } | null): string {
+  const { locale, currency } = moneyFormatOf(salon);
+  return (
+    new Intl.NumberFormat(locale, { style: "currency", currency }).formatToParts(0).find((part) => part.type === "currency")
+      ?.value ?? currency
+  );
+}
+
+const FALLBACK_WAYS: SalonWays = { timeZone: "Europe/Madrid", currency: currencySign() };
 
 /** 5000 -> "50,00" (CSV) or 50 (XLSX, a number cell). */
 function eurosCell(cents: number, format: ExportFormat): string | number {
@@ -156,14 +214,19 @@ export class ExportsService {
      */
     scope?: LocationScope,
   ): Promise<void> {
-    const timeZone = entity === "payments" ? await this.timezoneOf(tenantId) : "Europe/Madrid";
+    const spanish = SPANISH_FILES[entity];
+    const salon = spanish ? await this.salonWays(tenantId) : FALLBACK_WAYS;
     const fetchPage = (cursor?: any) =>
       entity === "payments"
-        ? this.fetchPayments(tenantId, filters, timeZone, format, cursor, scope)
-        : this.fetchPage(tenantId, entity, cursor, filters, scope);
-    const csvOptions = entity === "payments" ? PAYMENTS_CSV_OPTIONS : CSV_OPTIONS;
+        ? this.fetchPayments(tenantId, filters, salon, format, cursor, scope)
+        : entity === "clients"
+          ? this.fetchClients(tenantId, salon, format, cursor)
+          : entity === "appointments"
+            ? this.fetchAppointments(tenantId, filters, salon, format, cursor, scope)
+            : this.fetchPage(tenantId, entity, cursor);
+    const csvOptions = spanish ? SPANISH_CSV_OPTIONS : CSV_OPTIONS;
 
-    const filename = `${entity === "payments" ? "pagos" : entity}-${new Date().toISOString().slice(0, 10)}.${format}`;
+    const filename = `${spanish ?? entity}-${new Date().toISOString().slice(0, 10)}.${format}`;
     if (format === "csv") {
       res.setHeader("Content-Type", "text/csv; charset=utf-8");
       res.setHeader(
@@ -193,7 +256,7 @@ export class ExportsService {
         }
         if (!header) {
           header = Object.keys(rows[0]);
-          res.write((entity === "payments" ? "﻿" : "") + Papa.unparse([header], csvOptions) + "\n");
+          res.write((spanish ? "﻿" : "") + Papa.unparse([header], csvOptions) + "\n");
         }
         // `Papa.unparse(rows)` with object arrays emits a header row by default;
         // pass `{ header: false }` so we don't duplicate the header on subsequent pages.
@@ -241,12 +304,15 @@ export class ExportsService {
     await workbook.commit();
   }
 
-  private async timezoneOf(tenantId: string): Promise<string> {
+  private async salonWays(tenantId: string): Promise<SalonWays> {
     try {
-      const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
-      return tenant?.timezone || "Europe/Madrid";
+      const tenant = await this.prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { timezone: true, country: true, currency: true },
+      });
+      return { timeZone: tenant?.timezone || FALLBACK_WAYS.timeZone, currency: currencySign(tenant) };
     } catch {
-      return "Europe/Madrid";
+      return FALLBACK_WAYS;
     }
   }
 
@@ -258,7 +324,7 @@ export class ExportsService {
   private async fetchPayments(
     tenantId: string,
     filters: PaymentFilters,
-    timeZone: string,
+    { timeZone, currency }: SalonWays,
     format: ExportFormat,
     cursor?: string,
     scope?: LocationScope,
@@ -286,9 +352,149 @@ export class ExportsService {
           Concepto: paymentConcept(r),
           "Forma de pago": METHOD_LABELS[r.method] ?? r.method,
           Estado: STATUS_LABELS[r.status] ?? r.status,
-          "Importe (€)": eurosCell(r.amount ?? 0, format),
-          "Devuelto (€)": eurosCell(refunded, format),
+          [`Importe (${currency})`]: eurosCell(r.amount ?? 0, format),
+          [`Devuelto (${currency})`]: eurosCell(refunded, format),
           "ID del cobro": r.id,
+        };
+      }),
+      nextCursor: rows.length === take ? rows[rows.length - 1].id : undefined,
+    };
+  }
+
+  /**
+   * The clients' list with what the salon keeps of each one: contact, birth
+   * date, notes and allergies, and whether she said no to promotions (a list
+   * without it ends up in a mailing she asked not to get). Only named
+   * columns: never the password hash or tokens. Owner and admins only, who
+   * read the same on each client's record.
+   */
+  private async fetchClients(
+    tenantId: string,
+    { timeZone, currency }: SalonWays,
+    format: ExportFormat,
+    cursor?: string,
+  ): Promise<{ rows: any[]; nextCursor?: any }> {
+    const take = PAGE_SIZE;
+    const rows = await this.prisma.client.findMany({
+      where: { tenantId },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        phone: true,
+        email: true,
+        dateOfBirth: true,
+        taxId: true,
+        status: true,
+        notes: true,
+        allergies: true,
+        medicalConditions: true,
+        tags: true,
+        visitCount: true,
+        lastVisit: true,
+        totalSpent: true,
+        createdAt: true,
+      },
+      take,
+      skip: cursor ? 1 : 0,
+      cursor: cursor ? { id: cursor } : undefined,
+      orderBy: [{ firstName: "asc" }, { lastName: "asc" }, { id: "asc" }],
+    });
+    const refused =
+      rows.length > 0 ? await clientsWhoRefusedMarketing(this.prisma, tenantId, rows.map((r) => r.id)) : new Set<string>();
+    return {
+      rows: rows.map((r: any) => ({
+        Nombre: r.firstName ?? "",
+        Apellidos: r.lastName ?? "",
+        Teléfono: r.phone ?? "",
+        Email: r.email ?? "",
+        "Fecha de nacimiento": dayCell(r.dateOfBirth),
+        NIF: r.taxId ?? "",
+        Estado: CLIENT_STATUS_LABELS[r.status] ?? r.status ?? "",
+        Notas: r.notes ?? "",
+        Alergias: listCell(r.allergies),
+        "Observaciones de salud": listCell(r.medicalConditions),
+        Etiquetas: listCell(r.tags),
+        "No quiere promociones por email": refused.has(r.id) ? "Sí" : "No",
+        Visitas: r.visitCount ?? 0,
+        "Última visita": dayCell(r.lastVisit),
+        // Euros in this column, not cents (client-stats.ts).
+        [`Gastado (${currency})`]: eurosCell(Number(r.totalSpent ?? 0) * 100, format),
+        "Fecha de alta": r.createdAt instanceof Date ? salonDateTime(r.createdAt, timeZone).slice(0, 10) : "",
+        "ID de la clienta": r.id,
+      })),
+      nextCursor: rows.length === take ? rows[rows.length - 1].id : undefined,
+    };
+  }
+
+  /**
+   * The agenda as the salon reads it: who came (and the client's record it is
+   * on, when somebody else booked for her), what for, with whom, and how it
+   * ended, oldest first. The day and hour are the salon's own clock, as
+   * stored. The money is the visit's: what it adds up to and what is paid.
+   */
+  private async fetchAppointments(
+    tenantId: string,
+    filters: PaymentFilters,
+    { timeZone, currency }: SalonWays,
+    format: ExportFormat,
+    cursor?: string,
+    scope?: LocationScope,
+  ): Promise<{ rows: any[]; nextCursor?: any }> {
+    const take = PAGE_SIZE;
+    const scheduledDate = appointmentDayFilter(filters.dateFrom, filters.dateTo);
+    const rows = await this.prisma.appointment.findMany({
+      where: { tenantId, ...(scheduledDate ? { scheduledDate } : {}), ...appointmentLocationWhere(scope) },
+      select: {
+        id: true,
+        scheduledDate: true,
+        scheduledTime: true,
+        duration: true,
+        status: true,
+        paymentHoldUntil: true,
+        bookedForName: true,
+        totalAmount: true,
+        amountPaid: true,
+        notes: true,
+        createdAt: true,
+        serviceName: true,
+        client: { select: { firstName: true, lastName: true, phone: true } },
+        service: { select: { name: true } },
+        professional: { select: { firstName: true, lastName: true } },
+        services: {
+          select: {
+            serviceName: true,
+            service: { select: { name: true } },
+            professional: { select: { firstName: true, lastName: true } },
+          },
+        },
+        salonLocation: { select: { name: true } },
+      },
+      take,
+      skip: cursor ? 1 : 0,
+      cursor: cursor ? { id: cursor } : undefined,
+      orderBy: [{ scheduledDate: "asc" }, { scheduledTime: "asc" }, { id: "asc" }],
+    });
+    return {
+      rows: rows.map((r: any) => {
+        const lines: any[] = r.services?.length ? r.services : [r];
+        const team = [...new Set(lines.map((l) => personName(l.professional) || personName(r.professional)))];
+        return {
+          Fecha: dayCell(r.scheduledDate),
+          Hora: r.scheduledTime ?? "",
+          Clienta: personName(r.client),
+          "A nombre de": r.bookedForName ?? "",
+          Teléfono: r.client?.phone ?? "",
+          Servicios: lines.map((l) => bookedServiceName(l, "Servicio")).join(", "),
+          Profesional: team.filter(Boolean).join(", "),
+          "Duración (min)": r.duration ?? "",
+          Estado: r.paymentHoldUntil ? "Esperando el pago online" : APPOINTMENT_STATUS_LABELS[r.status] ?? r.status,
+          [`Importe (${currency})`]: eurosCell(Number(r.totalAmount ?? 0), format),
+          [`Pagado (${currency})`]: eurosCell(Number(r.amountPaid ?? 0), format),
+          Local: r.salonLocation?.name ?? "",
+          Notas: r.notes ?? "",
+          "Reservada el": r.createdAt instanceof Date ? salonDateTime(r.createdAt, timeZone) : "",
+          "ID de la cita": r.id,
         };
       }),
       nextCursor: rows.length === take ? rows[rows.length - 1].id : undefined,
@@ -297,63 +503,11 @@ export class ExportsService {
 
   private async fetchPage(
     tenantId: string,
-    entity: ExportEntity,
+    entity: Exclude<ExportEntity, "payments" | "clients" | "appointments">,
     cursor?: any,
-    filters: PaymentFilters = {},
-    scope?: LocationScope,
   ): Promise<{ rows: any[]; nextCursor?: any }> {
     const take = PAGE_SIZE;
     switch (entity) {
-      case "clients": {
-        const rows = await this.prisma.client.findMany({
-          where: { tenantId },
-          // Only the exported columns: never the password hash or tokens.
-          select: { id: true, firstName: true, lastName: true, email: true, phone: true, createdAt: true },
-          take,
-          skip: cursor ? 1 : 0,
-          cursor: cursor ? { id: cursor } : undefined,
-          orderBy: { id: "asc" },
-        });
-        return {
-          rows: rows.map((r: any) => ({
-            id: r.id,
-            firstName: r.firstName,
-            lastName: r.lastName,
-            email: r.email,
-            phone: r.phone,
-            createdAt: r.createdAt,
-          })),
-          nextCursor: rows.length === take ? rows[rows.length - 1].id : undefined,
-        };
-      }
-      case "appointments": {
-        const scheduledDate = appointmentDayFilter(filters.dateFrom, filters.dateTo);
-        const rows = await this.prisma.appointment.findMany({
-          where: { tenantId, ...(scheduledDate ? { scheduledDate } : {}), ...appointmentLocationWhere(scope) },
-          take,
-          skip: cursor ? 1 : 0,
-          cursor: cursor ? { id: cursor } : undefined,
-          orderBy: { id: "asc" },
-        });
-        return {
-          rows: rows.map((r: any) => ({
-            id: r.id,
-            clientId: r.clientId,
-            professionalId: r.professionalId,
-            // The salon day and clock it is booked for (startTime is when it was started).
-            date: r.scheduledDate instanceof Date ? r.scheduledDate.toISOString().slice(0, 10) : r.scheduledDate,
-            scheduledTime: r.scheduledTime,
-            startTime: r.startTime,
-            endTime: r.endTime,
-            status: r.status,
-            // Euros, from totalAmount (cents): it read a totalPrice column that does not exist and was always empty.
-            totalPrice: r.totalAmount === undefined || r.totalAmount === null ? null : Number(r.totalAmount) / 100,
-          })),
-          nextCursor: rows.length === take ? rows[rows.length - 1].id : undefined,
-        };
-      }
-      case "payments":
-        return this.fetchPayments(tenantId, {}, "Europe/Madrid", "csv", cursor);
       case "services": {
         const rows = await this.prisma.service.findMany({
           where: { tenantId },

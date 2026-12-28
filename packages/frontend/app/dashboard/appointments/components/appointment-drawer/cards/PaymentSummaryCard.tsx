@@ -7,6 +7,7 @@ import {
   formatCents,
   formatEuros,
 } from "../../appointment-drawer.utils";
+import { depositStateKey } from "@/lib/online-booking-state";
 import type { Appointment } from "../types";
 
 /**
@@ -49,6 +50,7 @@ export function PaymentSummaryCard({
   const total = editMode ? formatEuros(editedTotalEuros, money) : formatCents(appointmentTotalCents(appointment), money);
   const paid = Number(appointment.amountPaid) || 0;
   const deposit = Number(appointment.depositAmount) || 0;
+  const depositState = depositStateKey(appointment);
   // A salon whose prices are the base: the visit is charged base + tax, and
   // what is paid is money. Show that total, so "Pagado" is not above it.
   const catalogueCents = appointmentTotalCents(appointment);
@@ -125,8 +127,8 @@ export function PaymentSummaryCard({
               <span className="text-gray-600">{t("appointments.deposit")}</span>
               <span className="font-medium text-gray-900">
                 {formatCents(deposit, money)}{" "}
-                <span className={appointment.depositPaid ? "text-green-700" : "text-amber-700"}>
-                  ({appointment.depositPaid ? t("appointments.deposit_paid") : t("appointments.deposit_pending")})
+                <span className={depositState === "deposit_paid" ? "text-green-700" : depositState === "deposit_pending" ? "text-amber-700" : "text-gray-600"}>
+                  ({t(`appointments.${depositState}`)})
                 </span>
               </span>
             </div>

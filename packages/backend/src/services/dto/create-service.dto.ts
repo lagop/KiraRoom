@@ -9,6 +9,9 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsArray,
+  IsUUID,
+  ArrayMaxSize,
   Min,
   Max,
 } from 'class-validator';
@@ -132,4 +135,12 @@ export class CreateServiceDto {
   @Max(100, { message: t("service.form.depositPercentMax") })
   @IsOptional()
   depositPercentage?: number;
+
+  /** Who does it. Only when it is created: afterwards it is set on each professional's page. */
+  @ApiProperty({ description: 'Professionals who perform it', required: false, type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsUUID(undefined, { each: true, message: t("service.form.professionalInvalid") })
+  professionalIds?: string[];
 }

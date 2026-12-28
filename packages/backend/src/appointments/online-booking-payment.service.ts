@@ -314,6 +314,7 @@ export class OnlineBookingPaymentService {
         where: { id: appointment.id, tenantId: appointment.tenantId, paymentHoldUntil: { not: null } },
         data: {
           paymentHoldUntil: null,
+          onlinePaidAt: new Date(),
           status: appointment.statusAfterPayment ?? 'confirmed',
           statusAfterPayment: null,
           amountPaid: Math.round(Number(appointment.amountPaid ?? 0)) + paidCents,

@@ -63,8 +63,11 @@ function fakeDb() {
     usage: [] as Row[],
     wallets: [] as Row[],
     purchases: [] as Row[],
+    // The salon's Google reviews link (Reseñas).
+    google: null as Row | null,
   };
   const prisma: any = {
+    googleBusinessProfile: { findUnique: jest.fn(async () => db.google) },
     emailCampaign: {
       findMany: jest.fn(async ({ where, take }: any) =>
         db.campaigns
@@ -698,5 +701,37 @@ describe("The monthly marketing email cap", () => {
     expect(await creditEmailPackFromCheckout(t.prisma, { id: "cs_2", payment_status: "unpaid", client_reference_id: "t1", metadata: { kind: "email_pack", tenantId: "t1", emails: "500" } } as any)).toBe("unpaid");
     expect(await creditEmailPackFromCheckout(t.prisma, { id: "cs_3", payment_status: "paid", client_reference_id: null, metadata: { kind: "email_pack", emails: "x" } } as any)).toBe("invalid");
     expect(t.db.wallets).toEqual([]);
+  });
+});
+
+describe('a "Solicitar reseña" campaign gives somewhere to leave the review', () => {
+  it("does not go out without the salon's Google link, nor is it scheduled", async () => {
+    const t = setup();
+    t.client("k1");
+    t.recipient("r1", "k1", "ana@example.test");
+    Object.assign(t.db.campaigns[0], { campaignType: "review_request", status: "draft" });
+    const service = new EmailCampaignsService(t.prisma, t.email, t.suppressions, { kick: jest.fn() } as any);
+    await expect(service.sendCampaignNow("t1", "c1")).rejects.toThrow("Falta el enlace de reseñas de Google");
+    await expect(service.scheduleCampaign("t1", "c1", new Date(Date.now() + 86_400_000))).rejects.toThrow(
+      "Falta el enlace de reseñas de Google",
+    );
+    expect(t.db.campaigns[0].status).toBe("draft");
+    // A link the salon wrote itself is enough.
+    t.db.campaigns[0].content = '<a href="https://g.page/r/x/review">Aquí</a>';
+    await expect(service.sendCampaignNow("t1", "c1")).resolves.toMatchObject({ queued: 1 });
+  });
+
+  it("carries it as a button; another campaign does not", async () => {
+    const t = setup();
+    t.db.google = { placeId: "ChIJN1t_tDeuEmsRUsoyG83frY4", writeReviewUrl: null };
+    t.client("k1");
+    t.recipient("r1", "k1", "ana@example.test");
+    t.recipient("r2", "k1", "bea@example.test");
+    await t.sender.sendBatch({ ...t.sendingCampaign(), campaignType: "review_request" } as any, 1, NOW);
+    await t.sender.sendBatch(t.sendingCampaign() as any, 1, NOW);
+    const [asked, other] = t.email.sendEmail.mock.calls.map((c: any[]) => c[0]);
+    expect(asked.html).toContain("placeid=ChIJN1t_tDeuEmsRUsoyG83frY4");
+    expect(asked.text).toContain("placeid=ChIJN1t_tDeuEmsRUsoyG83frY4");
+    expect(other.html).not.toContain("placeid=");
   });
 });

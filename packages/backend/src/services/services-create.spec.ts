@@ -43,6 +43,22 @@ describe("POST /services", () => {
     expect(marked).toEqual(["tenant-real"]);
   });
 
+  it("ticks who does it, once each, and refuses someone who is not in the salon", async () => {
+    const { prisma, calls } = prismaSpy();
+    const count = jest.fn(async (_args: any) => 2);
+    const service = new ServicesService({ ...prisma, professional: { count } } as any);
+
+    await service.create("tenant-real", { ...BODY, professionalIds: ["p1", "p2", "p1"] } as any);
+    expect(calls[0].data.professionals).toEqual({ create: [{ professionalId: "p1" }, { professionalId: "p2" }] });
+    expect(count).toHaveBeenCalledWith({ where: { id: { in: ["p1", "p2"] }, tenantId: "tenant-real", isActive: true } });
+
+    count.mockResolvedValueOnce(1);
+    await expect(service.create("tenant-real", { ...BODY, professionalIds: ["p1", "ajeno"] } as any)).rejects.toThrow(
+      /ya no trabaja en el salón/,
+    );
+    expect(calls).toHaveLength(1);
+  });
+
   it("ignores a tenantId in the body", async () => {
     // The ValidationPipe whitelist strips it in production; this pins that
     // the controller would not use it even if it got through.

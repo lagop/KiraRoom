@@ -79,7 +79,9 @@ export function buildIcsEvents(
   return appointments.map<ics.EventAttributes>((a) => {
     let start = salonInstant(a.scheduledDate, validClock(a.scheduledTime), timeZone).getTime();
     let end = start + (a.duration ?? 60) * 60 * 1000;
-    const clientName = String(a.client?.firstName ?? "").trim() || "Cliente";
+    // Booked for somebody else (booked-for.ts): her first name, who is coming.
+    const clientName =
+      String(a.bookedForName ?? "").trim().split(/\s+/)[0] || String(a.client?.firstName ?? "").trim() || "Cliente";
     let serviceName = a.service?.name ?? "Servicio";
     let uid = `${a.id}@${tenant.slug}.kiraroom.app`;
     // A colleague's visit in a professional's feed: the part they do (their

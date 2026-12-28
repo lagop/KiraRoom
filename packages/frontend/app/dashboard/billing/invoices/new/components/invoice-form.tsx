@@ -41,6 +41,17 @@ const emptyLine = (id: string, defaultTaxRate: number): InvoiceLineForm => ({
   taxRate: String(defaultTaxRate),
 });
 
+const EMPTY_ADDRESS = { street: "", postalCode: "", city: "", state: "" };
+
+/**
+ * A company's NIF (one letter of these and seven digits): its invoice must
+ * carry the address (RD 1619/2012, art. 6.1.e). A person's DNI or NIE does
+ * not tell a self-employed worker from a private client, whose address the
+ * law does not ask for: for them the form only explains it.
+ */
+const isCompanyTaxId = (taxId: string) =>
+  /^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(taxId.toUpperCase().replace(/^ES/, "").replace(/[\s.-]/g, ""));
+
 const inputClassName =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
 
@@ -99,6 +110,7 @@ export function InvoiceForm() {
   const [recipientId, setRecipientId] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [recipientTaxId, setRecipientTaxId] = useState("");
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<InvoiceLineForm[]>(() => [emptyLine("line-1", defaultRate)]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -123,6 +135,8 @@ export function InvoiceForm() {
 
   const selectClient = (id: string) => {
     setRecipientId(id);
+    // Another recipient: the address typed for the one before is not theirs.
+    setAddress(EMPTY_ADDRESS);
     const client = clients.data?.find((item) => item.id === id);
     if (client) {
       setRecipientName(`${client.firstName} ${client.lastName}`.trim());
@@ -170,6 +184,11 @@ export function InvoiceForm() {
       return;
     }
 
+    if (isCompanyTaxId(recipientTaxId) && (!address.street.trim() || !address.city.trim())) {
+      setError(t("invoices.errors.companyAddressRequired"));
+      return;
+    }
+
     const validLines =
       lines.length > 0 &&
       lines.every((line) => {
@@ -201,6 +220,15 @@ export function InvoiceForm() {
         recipientId: recipientId || undefined,
         recipientName: recipientName.trim(),
         recipientTaxId: recipientTaxId.trim().toUpperCase() || undefined,
+        ...(Object.values(address).some((v) => v.trim())
+          ? {
+              recipientAddress: Object.fromEntries(
+                Object.entries(address)
+                  .map(([key, value]) => [key, value.trim()])
+                  .filter(([, value]) => value),
+              ),
+            }
+          : {}),
         // taxIncluded always sent, true or false: the server never
         // guesses what the form meant.
         lines: lines.map((line) => {
@@ -323,6 +351,60 @@ export function InvoiceForm() {
               value={recipientTaxId}
               onChange={(event) => setRecipientTaxId(event.target.value.toUpperCase())}
               className={`${inputClassName} uppercase`}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="recipientStreet" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientStreet")}
+              {isCompanyTaxId(recipientTaxId) && " *"}
+            </label>
+            <input
+              id="recipientStreet"
+              value={address.street}
+              maxLength={200}
+              onChange={(event) => setAddress({ ...address, street: event.target.value })}
+              className={inputClassName}
+              aria-describedby="recipientAddressHint"
+            />
+            <p id="recipientAddressHint" className="mt-1 text-xs text-gray-500">
+              {t("invoices.form.addressHint")}
+            </p>
+          </div>
+          <div>
+            <label htmlFor="recipientPostalCode" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientPostalCode")}
+            </label>
+            <input
+              id="recipientPostalCode"
+              value={address.postalCode}
+              maxLength={12}
+              onChange={(event) => setAddress({ ...address, postalCode: event.target.value })}
+              className={inputClassName}
+            />
+          </div>
+          <div>
+            <label htmlFor="recipientCity" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientCity")}
+              {isCompanyTaxId(recipientTaxId) && " *"}
+            </label>
+            <input
+              id="recipientCity"
+              value={address.city}
+              maxLength={100}
+              onChange={(event) => setAddress({ ...address, city: event.target.value })}
+              className={inputClassName}
+            />
+          </div>
+          <div>
+            <label htmlFor="recipientState" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientState")}
+            </label>
+            <input
+              id="recipientState"
+              value={address.state}
+              maxLength={100}
+              onChange={(event) => setAddress({ ...address, state: event.target.value })}
+              className={inputClassName}
             />
           </div>
         </div>

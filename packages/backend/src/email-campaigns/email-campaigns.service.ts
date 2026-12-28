@@ -10,7 +10,8 @@ import { EmailService } from "../notifications/services/email.service";
 import { clientsWhoRefusedMarketing } from "../consent/marketing-consent";
 import { EmailSuppressionService } from "./email-suppression.service";
 import { EmailCampaignSender } from "./email-campaign-sender.service";
-import { promotionUsable } from "./campaign-content";
+import { googleWriteReviewLink } from "../reviews/google-review-link";
+import { hasLink, promotionUsable } from "./campaign-content";
 import { clientText as t } from "../translations/client-texts";
 import {
   CreateCampaignDto,
@@ -271,6 +272,7 @@ export class EmailCampaignsService {
       throw new BadRequestException(t("emailcampaign.error.scheduleInPast"));
     }
     await this.assertPendingRecipients(campaignId);
+    await this.assertReviewLink(campaign);
 
     const claimed = await this.prisma.emailCampaign.updateMany({
       where: { id: campaignId, tenantId, status: "draft" },
@@ -280,6 +282,17 @@ export class EmailCampaignsService {
       throw new BadRequestException(t("emailcampaign.error.onlyDraftSchedulable"));
     }
     return this.prisma.emailCampaign.findFirstOrThrow({ where: { id: campaignId, tenantId } });
+  }
+
+  /**
+   * A campaign that asks for a review needs somewhere to leave it: the
+   * salon's Google link (Reseñas), which the sender adds as a button, or a
+   * link the salon wrote itself.
+   */
+  private async assertReviewLink(campaign: { tenantId: string; campaignType: string; content: string }): Promise<void> {
+    if (campaign.campaignType !== "review_request" || hasLink(campaign.content)) return;
+    const profile = await this.prisma.googleBusinessProfile.findUnique({ where: { tenantId: campaign.tenantId } });
+    if (!googleWriteReviewLink(profile)) throw new BadRequestException(t("emailcampaign.error.reviewNeedsLink"));
   }
 
   /** "Desprogramar": a scheduled campaign goes back to draft, to edit it or send it another day. */
@@ -321,6 +334,7 @@ export class EmailCampaignsService {
       throw new BadRequestException(t("emailcampaign.error.notConfigured"));
     }
     const pending = await this.assertPendingRecipients(campaignId);
+    await this.assertReviewLink(campaign);
 
     const claimed = await this.prisma.emailCampaign.updateMany({
       where: { id: campaignId, tenantId, status: { in: ["draft", "scheduled"] } },

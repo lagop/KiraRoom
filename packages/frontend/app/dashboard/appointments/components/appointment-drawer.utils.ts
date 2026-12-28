@@ -726,6 +726,7 @@ export function toDrawerAppointment(
     status: data.status,
     price: Number(data.price) || 0,
     notes: data.notes || "",
+    bookedForName: data.bookedForName ?? null,
     locationId: data.locationId ?? null,
     commissionRate: numberOrNull(data.commissionRate),
     professionalCommissionRate: numberOrNull(data.professional?.commissionRate),
