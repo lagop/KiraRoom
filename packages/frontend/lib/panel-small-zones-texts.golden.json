@@ -1203,5 +1203,21 @@
  {
   "file": "app/dashboard/professionals/page.tsx",
   "text": "No se le puede reservar online antes de esta fecha."
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "Último día (si se va)"
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "Se le puede reservar hasta ese día, incluido. Vacío: sigue en el equipo."
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "Último día: ¤"
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "Su último día fue el ¤. Desactiva su ficha para liberar la plaza del plan."
  }
 ]

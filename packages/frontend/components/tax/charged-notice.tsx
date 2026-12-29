@@ -50,7 +50,7 @@ export function ChargedNotice({ charged }: { charged: ChargedVsInvoiced | null |
       {missing && !charged.autoInvoiceAppointments && (
         <p className="mt-2">
           {t("accounting.charged.autoOff")}{" "}
-          <Link href="/dashboard/settings/fiscal" className="font-medium underline">
+          <Link href="/dashboard/settings/fiscal#factura-automatica" className="font-medium underline">
             {t("accounting.charged.autoLink")}
           </Link>
         </p>

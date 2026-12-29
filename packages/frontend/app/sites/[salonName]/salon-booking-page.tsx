@@ -98,6 +98,7 @@ import { BOOKING_NOTES_MAX, NotesLeft } from "@/components/booking/notes-left";
 import { isLostAnswer } from "@/lib/api-error-message";
 import { newSaleId } from "@/lib/pos-cart";
 import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { EmailSuggestion } from "@/components/booking/email-suggestion";
 import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { dateLocaleOf } from "@/lib/date-format";
 import { ChatWidget } from "@/src/components/virtual-receptionist";
@@ -1212,6 +1213,10 @@ export default function SalonBookingPage({
                         autoComplete="email"
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
                         placeholder={t("bookingPublic.email_placeholder")}
+                      />
+                      <EmailSuggestion
+                        value={bookingData.clientEmail}
+                        onAccept={(clientEmail) => setBookingData((prev) => ({ ...prev, clientEmail }))}
                       />
                     </div>
 

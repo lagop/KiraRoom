@@ -372,6 +372,31 @@ export function startsAfter(professional: { hireDate?: Date | string | null }, d
   return new Date(professional.hireDate).toISOString().slice(0, 10) > day;
 }
 
+/** Gone by then: their last day (Professional.terminationDate) is before it. */
+export function leftBefore(professional: { terminationDate?: Date | string | null }, day: string): boolean {
+  if (!professional.terminationDate) return false;
+  return new Date(professional.terminationDate).toISOString().slice(0, 10) < day;
+}
+
+/** Not in the team that day: before their start date or after their last one. */
+export function notInTeam(
+  professional: { hireDate?: Date | string | null; terminationDate?: Date | string | null },
+  day: string,
+): boolean {
+  return startsAfter(professional, day) || leftBefore(professional, day);
+}
+
+/**
+ * The `where` of those who have not left yet, for the lists clients see: a
+ * professional past their last day is no longer offered. Half a day late at
+ * most, so nobody disappears during their own last evening in any time zone;
+ * their hours (notInTeam) go by the exact day.
+ */
+export function stillInTeamWhere(now: Date = new Date()) {
+  const day = new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return { OR: [{ terminationDate: null }, { terminationDate: { gte: new Date(`${day}T00:00:00.000Z`) } }] };
+}
+
 /**
  * The salon's open stretches on `date`, with workingWindowsFor's contract:
  *   undefined — the salon recorded no hours: no salon-level limit

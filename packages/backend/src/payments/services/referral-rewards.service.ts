@@ -141,6 +141,29 @@ export class ReferralRewardsService {
     });
   }
 
+  /**
+   * The recommended salon's side: the month it was promised at signup, which
+   * it then saw nowhere until the email. Null when nobody recommended it or
+   * there is no month to come (the same business on both sides, a salon that
+   * paid without a Stripe customer).
+   */
+  async received(tenantId: string): Promise<{ from: string; status: "pending" | "credited"; cents: number | null } | null> {
+    return runUnscoped(async () => {
+      const salon = await this.side(tenantId);
+      if (!salon?.referredByTenantId) return null;
+      const [referrer, reward] = await Promise.all([
+        this.side(salon.referredByTenantId),
+        this.prisma.referralReward.findUnique({ where: { tenantId } }),
+      ]);
+      const from = referrer?.name ?? "KiraRoom";
+      if (reward?.referredCreditId) return { from, status: "credited", cents: reward.referredCents };
+      if (reward && reward.status !== "pending") return null;
+      // settle() would turn it down: not promised here either.
+      if (referrer && sameBusiness(referrer, salon)) return null;
+      return { from, status: "pending", cents: null };
+    });
+  }
+
   /** The salon's code, made the first time. */
   private async codeOf(tenantId: string): Promise<string> {
     return runUnscoped(async () => {

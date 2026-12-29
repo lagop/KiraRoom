@@ -1302,17 +1302,17 @@
   {
     "file": "lib/read-only-notice.ts",
     "line": 42,
-    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.¤¤"
+    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Las citas ya dadas siguen en pie: salen sus recordatorios y puedes cancelarlas.¤¤"
   },
   {
     "file": "lib/read-only-notice.ts",
     "line": 42,
-    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.¤"
+    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Las citas ya dadas siguen en pie: salen sus recordatorios y puedes cancelarlas.¤"
   },
   {
     "file": "lib/read-only-notice.ts",
     "line": 42,
-    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas."
+    "text": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Las citas ya dadas siguen en pie: salen sus recordatorios y puedes cancelarlas."
   },
   {
     "file": "lib/read-only-notice.ts",

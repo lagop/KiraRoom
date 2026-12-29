@@ -150,7 +150,8 @@ export default function FiscalSettingsPage() {
     fiscalMode: FiscalSettings["fiscalMode"];
     defaultSeries: string;
     defaultTaxRate: number;
-    autoInvoiceAppointments: boolean;
+    /** Null: the salon has not said yet. Never sent until it answers. */
+    autoInvoiceAppointments: boolean | null;
     diputacion: "bizkaia" | "gipuzkoa" | "alava" | null;
     taxRegime: TaxRegime;
     pricesIncludeTax: boolean;
@@ -163,7 +164,7 @@ export default function FiscalSettingsPage() {
     fiscalMode: "none",
     defaultSeries: "A",
     defaultTaxRate: 21,
-    autoInvoiceAppointments: false,
+    autoInvoiceAppointments: null,
     diputacion: null,
     taxRegime: "iva",
     pricesIncludeTax: false,
@@ -189,7 +190,7 @@ export default function FiscalSettingsPage() {
         defaultSeries: (fs.defaultSeries as string) ?? "A",
         defaultTaxRate: (fs.defaultTaxRate as number) ?? 21,
         autoInvoiceAppointments:
-          (fs.autoInvoiceAppointments as boolean) ?? false,
+          fs.autoInvoiceAppointments === true ? true : fs.autoInvoiceDecided === true ? false : null,
         diputacion:
           (fs.diputacion as "bizkaia" | "gipuzkoa" | "alava" | null) ?? null,
         taxRegime: taxRegimeOf(fs),
@@ -203,7 +204,16 @@ export default function FiscalSettingsPage() {
     }
   }, [settings.data]);
 
-  const changes = loaded ? changedFiscalFields(draft, loaded) : {};
+  // The checklist's link to #factura-automatica: the form is not there until
+  // the settings load.
+  const ready = loaded !== null;
+  useEffect(() => {
+    if (!ready || !window.location.hash) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [ready]);
+
+  const { autoInvoiceAppointments: autoInvoice, ...otherChanges } = loaded ? changedFiscalFields(draft, loaded) : {};
+  const changes = typeof autoInvoice === "boolean" ? { ...otherChanges, autoInvoiceAppointments: autoInvoice } : otherChanges;
   const hasChanges = Object.keys(changes).length > 0;
   const rateValid = Number.isFinite(draft.defaultTaxRate) && draft.defaultTaxRate >= 0 && draft.defaultTaxRate <= 100;
   const riskyChanges = loaded ? fiscalChangeSummary(draft, loaded) : [];
@@ -491,20 +501,49 @@ export default function FiscalSettingsPage() {
             </p>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={draft.autoInvoiceAppointments}
-              onChange={(e) =>
-                setDraft((d) => ({
-                  ...d,
-                  autoInvoiceAppointments: e.target.checked,
-                }))
-              }
-              className="h-4 w-4 rounded border-gray-300 text-violet-600"
-            />
-            <span>{t("invoices.fiscalSettings.autoInvoiceAppointments")}</span>
-          </label>
+          <fieldset
+            id="factura-automatica"
+            className={`scroll-mt-24 rounded-md border p-4 ${
+              draft.autoInvoiceAppointments === null ? "border-violet-300 bg-violet-50" : "border-gray-200"
+            }`}
+          >
+            <legend className="px-1 text-sm font-medium text-gray-900">
+              {t("invoices.fiscalSettings.autoInvoiceAppointments")}
+            </legend>
+            <div className="space-y-2 text-sm text-gray-900">
+              <label className="flex items-start gap-2">
+                <input
+                  type="radio"
+                  name="auto-invoice"
+                  checked={draft.autoInvoiceAppointments === true}
+                  onChange={() => setDraft((d) => ({ ...d, autoInvoiceAppointments: true }))}
+                  className="mt-0.5 h-4 w-4 border-gray-300 text-violet-600"
+                />
+                <span>
+                  {t("invoices.fiscalSettings.autoInvoiceYes")}
+                  <span className="block text-xs text-gray-500">{t("invoices.fiscalSettings.autoInvoiceYesHint")}</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-2">
+                <input
+                  type="radio"
+                  name="auto-invoice"
+                  checked={draft.autoInvoiceAppointments === false}
+                  onChange={() => setDraft((d) => ({ ...d, autoInvoiceAppointments: false }))}
+                  className="mt-0.5 h-4 w-4 border-gray-300 text-violet-600"
+                />
+                <span>
+                  {t("invoices.fiscalSettings.autoInvoiceNo")}
+                  <span className="block text-xs text-gray-500">{t("invoices.fiscalSettings.autoInvoiceNoHint")}</span>
+                </span>
+              </label>
+            </div>
+            {draft.autoInvoiceAppointments === true && !(draft.tenantNif.trim() && draft.legalName.trim()) && (
+              <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {t("invoices.fiscalSettings.autoInvoiceNeedsIssuer")}
+              </p>
+            )}
+          </fieldset>
 
           {draft.fiscalMode === "ticketbai" && (
             <div>

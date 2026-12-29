@@ -27,7 +27,8 @@ import {
 import { lockProfessionalCommissions } from "./commission-lock";
 import { applyRateChanges, defaultRateChanges } from "./commission-rate-change";
 import { CommissionBase, CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
-import { taxLabelOf } from "@kira/shared";
+import { moneyFormatOf, taxLabelOf } from "@kira/shared";
+import { renderCommissionStatementPdf, statementFilename } from "./commission-statement-pdf";
 import { salonToday } from "../analytics/analytics-metrics";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { clientText as t } from "../translations/client-texts";
@@ -66,6 +67,8 @@ export interface CommissionEntry {
    * settled by the next payout.
    */
   source?: "appointment" | "sale" | "refund_adjustment";
+  /** Statement: refunded after its commission was paid. The base is what is left; the commission, what was paid. */
+  refundedLater?: boolean;
   /** "sale": a service or a product. */
   kind?: "service" | "product";
   /** refund_adjustment: the refund it comes from, and the service or line it corrects. */
@@ -1386,6 +1389,26 @@ export class CommissionsService {
    * paid out, the refund adjustments recorded in it, and the payouts made
    * in it -- with the totals.
    */
+  async getStatementPdf(
+    tenantId: string,
+    professionalId: string,
+    startDate: Date | string,
+    endDate: Date | string,
+  ): Promise<{ filename: string; pdf: Buffer }> {
+    const statement = await this.getStatement(tenantId, professionalId, startDate, endDate);
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { name: true, country: true, timezone: true, fiscalSettings: true },
+    });
+    const pdf = renderCommissionStatementPdf(statement, {
+      name: tenant?.name ?? "",
+      timeZone: safeTimeZone(tenant?.timezone),
+      money: moneyFormatOf({ country: tenant?.country }),
+      taxLabel: taxLabelOf(tenant?.fiscalSettings),
+    });
+    return { filename: statementFilename(statement.professional.name, statement.period), pdf };
+  }
+
   async getStatement(
     tenantId: string,
     professionalId: string,
@@ -1435,13 +1458,18 @@ export class CommissionsService {
     });
     // As the payroll report: what a later refund took back of a paid item
     // is added back here (it counts in the period of its adjustment).
+    const addBack = (entry: CommissionEntry, cents: number | undefined) => {
+      if (!cents) return;
+      entry.commissionAmount += cents;
+      entry.refundedLater = true;
+    };
     own.forEach((o, i) => {
       const key = paidShareKey(o.apt, o.share);
-      if (key) visits[i].commissionAmount += clawedBack.get(key) ?? 0;
+      addBack(visits[i], key ? clawedBack.get(key) : 0);
     });
     const sales = this.saleEntries(periodLines, rates).reverse();
     for (const s of sales) {
-      if (s.paid) s.commissionAmount += clawedBack.get(saleLineSourceKey(s.id)) ?? 0;
+      if (s.paid) addBack(s, clawedBack.get(saleLineSourceKey(s.id)));
     }
     const adjustments = (
       await this.adjustmentEntries(tenantId, professionalId, { createdAt: range.createdAt, settled: undefined })

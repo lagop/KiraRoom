@@ -472,6 +472,30 @@ describe("widget_qr_setup: the QR or the link taken from Compartir (O10)", () =>
   });
 });
 
+describe("auto_invoice: whether visits are invoiced on their own", () => {
+  it.each([
+    [{ autoInvoiceAppointments: false }, false],
+    [{ autoInvoiceAppointments: false, autoInvoiceDecided: true }, true],
+    [{ autoInvoiceAppointments: true }, true], // switched on before the question existed
+    [null, false],
+  ])("%j is answered: %s", async (fiscalSettings, answered) => {
+    const m = buildPrismaMock();
+    m.state.stepDefs.push({
+      key: "auto_invoice",
+      order: 10,
+      group: OnboardingGroup.checklist_optional,
+      titleI18nKey: "onboarding.auto_invoice.title",
+      descI18nKey: "onboarding.auto_invoice.desc",
+      href: "/dashboard/settings/fiscal#factura-automatica",
+      detectName: "hasInvoiceChoice",
+      enabled: true,
+    });
+    Object.assign(m.state.tenant, { fiscalSettings });
+    const svc = new OnboardingDetectorService(m.prisma, stubEvents());
+    expect((await svc.detectAll("tenant-1")).auto_invoice).toBe(answered);
+  });
+});
+
 describe("legal_data: razón social, NIF and contact email (D15)", () => {
   it("is done only when the three are set", async () => {
     const m = buildPrismaMock();

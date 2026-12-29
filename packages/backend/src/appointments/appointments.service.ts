@@ -17,7 +17,7 @@ import {
   bookingSlotStep,
   candidateStarts,
   clockOf as clockOfMinutes,
-  startsAfter,
+  notInTeam,
   workingWindowsFor,
   bookableWindows,
   fitsInShifts,
@@ -1877,7 +1877,8 @@ export class AppointmentsService {
       notices: test
         ? { email: false, sms: false, whatsapp: false }
         : await this.clientNoticeChannels(appointment, "appointment_cancelled"),
-      offeredToWaitList: !test && !past && !!appointment.serviceId && !!appointment.professionalId,
+      offeredToWaitList: 
+        !test && !past && takesBookings(appointment.tenant) && !!appointment.serviceId && !!appointment.professionalId,
     };
   }
 
@@ -2979,7 +2980,14 @@ export class AppointmentsService {
     ) as string[];
     const team: any[] = await (this.prisma.professional.findMany as any)({
       where: { tenantId: user.tenantId, isActive: true },
-      select: { id: true, firstName: true, lastName: true, services: { select: { serviceId: true } } },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        hireDate: true,
+        terminationDate: true,
+        services: { select: { serviceId: true } },
+      },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
     });
     // As findFreeProfessional: a service nobody is linked to is everyone's.
@@ -2997,7 +3005,7 @@ export class AppointmentsService {
     const time = clockOf(appointment.scheduledTime, timeZone) ?? appointment.scheduledTime;
     const free: Array<{ id: string; name: string }> = [];
     for (const p of team) {
-      if (p.id === appointment.professionalId || !doesAll(p)) continue;
+      if (p.id === appointment.professionalId || !doesAll(p) || notInTeam(p, day)) continue;
       if (here && here.size > 0 && !here.has(p.id)) continue;
       try {
         await assertCanReschedule(this.prisma as any, {
@@ -3300,6 +3308,8 @@ export class AppointmentsService {
     }
     // A test booking never held a client's slot: no wait-list offer (O5).
     if (isTestBooking(cancelled)) return;
+    // Read-only or blocked: whoever took the offer could not book.
+    if (!takesBookings(cancelled.tenant)) return;
     const startsAt = salonInstant(
       cancelled.scheduledDate,
       cancelled.scheduledTime || "23:59",
@@ -4135,15 +4145,16 @@ export class AppointmentsService {
     const salonHours = salonWindowsFor(tenant.openingHours, date);
     if (salonHours && salonHours.length === 0) return [];
     const salonBlocked = dayBlocks(timeOff, dateString, null);
-    // Someone hired for a later day has no windows before it.
-    const windowsOf = (p: { id: string; workingHours?: unknown; hireDate?: Date | null }) =>
-      startsAfter(p, dateString)
+    // Before their start date or after their last day they have no windows.
+    type TeamRow = { id: string; workingHours?: unknown; hireDate?: Date | null; terminationDate?: Date | null };
+    const windowsOf = (p: TeamRow) =>
+      notInTeam(p, dateString)
         ? []
         : availableWindows(
             bookableWindows(workingWindowsFor(p.workingHours, date), salonHours),
             dayBlocks(timeOff, dateString, p.id),
           );
-    const relevantRows: Array<{ id: string; workingHours?: unknown; hireDate?: Date | null }> =
+    const relevantRows: TeamRow[] =
       professionalsToCheck.length > 0 ? professionalRows : anyProfessionalRows;
     const windowsById = new Map(relevantRows.map((p) => [p.id, windowsOf(p)]));
 
@@ -4161,7 +4172,7 @@ export class AppointmentsService {
     const salonOpen = salonHours ?? [base];
     const stretches: ShiftWindow[] = relevantRows.length
       ? relevantRows.flatMap((p) => {
-          if (startsAfter(p, dateString)) return [];
+          if (notInTeam(p, dateString)) return [];
           // No schedule recorded at all (neither theirs nor the salon's):
           // the default hours bound the grid, and a block ending inside them
           // starts a slot.

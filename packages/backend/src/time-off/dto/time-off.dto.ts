@@ -84,6 +84,17 @@ export class HoursPreviewDto {
   hours!: Array<{ day: string; openTime: string; closeTime: string }>;
 }
 
+/** POST /time-off/last-day-preview: the day a professional would leave, before saving it. */
+export class LastDayPreviewDto {
+  @ApiProperty()
+  @IsUUID(undefined, { message: t("timeoff.form.professionalInvalid") })
+  professionalId!: string;
+
+  @ApiProperty({ example: "2027-03-15" })
+  @Matches(DATE_PATTERN, { message: DATE_MESSAGE })
+  lastDay!: string;
+}
+
 /** POST /time-off and POST /time-off/preview. */
 export class CreateTimeOffDto {
   /** Absent: the whole salon is closed (kind closure). */

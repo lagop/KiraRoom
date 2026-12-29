@@ -8,6 +8,7 @@ import {
   Optional,
 } from "@nestjs/common";
 import { AppointmentStatus, TimeOffKind } from "@prisma/client";
+import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { NotificationType } from "../notifications/dto";
@@ -31,7 +32,7 @@ import {
   timeOffInputProblem,
 } from "./time-off-rules";
 import { bookableWindows, fitsInShifts, salonWindowsFor, workingWindowsFor } from "../appointments/working-hours";
-import { CreateTimeOffDto, HoursPreviewDto, TimeOffQueryDto, UpdateTimeOffDto } from "./dto/time-off.dto";
+import { CreateTimeOffDto, HoursPreviewDto, LastDayPreviewDto, TimeOffQueryDto, UpdateTimeOffDto } from "./dto/time-off.dto";
 import { FeatureFlagService } from "../common/feature-flags/feature-flag.service";
 import { LOCATION_NOT_FOUND } from "../multi-location/professional-locations";
 import { clientText as t } from "../translations/client-texts";
@@ -499,6 +500,42 @@ export class TimeOffService {
         return fits(windows(b.professionalId, noon, false)) && !fits(windows(b.professionalId, noon, true));
       });
       if (caught.length > 0) conflicts.push(toConflict(apt, day, timeZone, caught));
+    }
+    return { conflicts };
+  }
+
+  /**
+   * The appointments a professional already has after what would be their last
+   * day (Professional.terminationDate), before it is saved. They are not
+   * cancelled or moved: the salon gives them to someone else or cancels them.
+   */
+  async previewLastDay(user: TimeOffUser, dto: LastDayPreviewDto): Promise<{ conflicts: TimeOffConflict[] }> {
+    const { professionalId, lastDay } = dto;
+    const [tenant, professional] = await Promise.all([
+      this.prisma.tenant.findUnique({ where: { id: user.tenantId }, select: { timezone: true } }),
+      this.prisma.professional.findFirst({ where: { id: professionalId, tenantId: user.tenantId }, select: { id: true } }),
+    ]);
+    if (!professional) throw new NotFoundException(t("timeoff.error.professionalNotFound"));
+    const today = await this.salonToday(user.tenantId);
+    // A last day already past leaves behind what is still ahead, not history.
+    const from = lastDay < today ? { gte: dateOfDay(today)! } : { gt: dateOfDay(lastDay)! };
+    const appointments: any[] = await (this.prisma.appointment.findMany as any)({
+      where: {
+        tenantId: user.tenantId,
+        scheduledDate: from,
+        status: { in: LIVE_STATUSES },
+        OR: [{ professionalId }, { services: { some: { professionalId } } }],
+      },
+      select: CONFLICT_SELECT,
+      orderBy: [{ scheduledDate: "asc" }, { scheduledTime: "asc" }],
+      take: CONFLICT_SCAN_LIMIT,
+    });
+    const timeZone = safeTimeZone(tenant?.timezone);
+    const conflicts: TimeOffConflict[] = [];
+    for (const apt of appointments) {
+      const day = dayOf(apt.scheduledDate);
+      const theirs = appointmentBusyBlocks(apt, timeZone, day).filter((b) => !b.cleanup && b.professionalId === professionalId);
+      if (theirs.length > 0) conflicts.push(toConflict(apt, day, timeZone, theirs));
     }
     return { conflicts };
   }

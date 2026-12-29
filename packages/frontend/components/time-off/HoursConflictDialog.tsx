@@ -6,17 +6,21 @@ import { agendaLink, conflictLine, type TimeOffConflict } from "@/lib/time-off";
 import { useTranslations } from "@/lib/use-translation";
 
 /**
- * Before new hours are saved: the appointments already booked that they
- * leave outside, as with time off. They are not cancelled or moved.
+ * Before new hours, or a professional's last day, are saved: the appointments
+ * already booked that they leave outside, as with time off. They are not
+ * cancelled or moved.
  */
 export function HoursConflictDialog({
   conflicts,
+  lastDay = false,
   saving,
   onCancel,
   onConfirm,
 }: {
   /** Null: nothing to ask. */
   conflicts: TimeOffConflict[] | null;
+  /** They come after a professional's last day, not outside new hours. */
+  lastDay?: boolean;
   saving?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -26,7 +30,15 @@ export function HoursConflictDialog({
   return (
     <ConfirmDialog
       open={count > 0}
-      title={count === 1 ? t("timeOff.hours.titleOne") : t("timeOff.hours.titleMany", { count })}
+      title={
+        lastDay
+          ? count === 1
+            ? t("timeOff.lastDay.titleOne")
+            : t("timeOff.lastDay.titleMany", { count })
+          : count === 1
+            ? t("timeOff.hours.titleOne")
+            : t("timeOff.hours.titleMany", { count })
+      }
       description={
         count > 0 && (
           <div className="space-y-2">
@@ -39,7 +51,7 @@ export function HoursConflictDialog({
                 </li>
               ))}
             </ul>
-            <p>{t("timeOff.hours.hint")}</p>
+            <p>{lastDay ? t("timeOff.lastDay.hint") : t("timeOff.hours.hint")}</p>
           </div>
         )
       }

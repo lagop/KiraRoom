@@ -772,7 +772,7 @@ export class AssistantService {
         isActive: true,
         ...(staffProfessionalId ? { id: staffProfessionalId } : {}),
       },
-      select: { id: true, firstName: true, workingHours: true, hireDate: true },
+      select: { id: true, firstName: true, workingHours: true, hireDate: true, terminationDate: true },
     });
     const blocks = await timeOffBetween(this.prisma as any, user.tenantId, todayDay);
     const gaps = briefingGaps({

@@ -276,7 +276,7 @@ Todo lo de Pro y además:
 - Copiloto que, además de consultar, también hace gestiones
 
 ## Prueba gratis
-Al darte de alta tienes 14 días con todo lo del plan Pro, sin tarjeta y con 500 mensajes de la recepcionista IA. Si al terminar no has elegido plan, tienes 3 días de margen en los que todo sigue funcionando igual y tu página sigue aceptando reservas. Pasado el margen, el salón pasa a modo solo lectura: durante 30 días puedes consultar y exportar tus datos, pero no crear citas ni recibir reservas.
+Al darte de alta tienes 14 días con todo lo del plan Pro, sin tarjeta y con 500 mensajes de la recepcionista IA. Si al terminar no has elegido plan, tienes 3 días de margen en los que todo sigue funcionando igual y tu página sigue aceptando reservas. Pasado el margen, el salón pasa a modo solo lectura: durante 30 días puedes consultar y exportar tus datos, pero no crear citas ni recibir reservas. Las que ya tenías dadas siguen en pie: salen sus recordatorios y puedes cancelarlas.
 
 El plan se contrata en [Plan y suscripción](/dashboard/billing), solo desde la cuenta de la dirección del salón. Mira [cómo contratar o cambiar de plan](/dashboard/ayuda/contratar-o-cambiar-de-plan).`,
   },
@@ -318,7 +318,7 @@ En **Métodos de pago y datos de facturación**, pulsa **Gestionar en Stripe** p
 
 Si pagas una suscripción, mantienes todo hasta el final del periodo que ya has pagado; la pantalla te dice la fecha («Se cancelará el…»). Hasta ese día puedes pulsar **Anular cancelación** y la suscripción se renovará con normalidad.
 
-Cuando termina, el salón pasa a **modo solo lectura** durante 30 días: puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. 30 días después de ese plazo (60 en total), los datos se anonimizan.
+Cuando termina, el salón pasa a **modo solo lectura** durante 30 días: puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Las citas que ya tenías dadas siguen en pie: tus clientas reciben su recordatorio y puedes cancelarlas desde la agenda. 30 días después de ese plazo (60 en total), los datos se anonimizan.
 
 Si cancelas durante la prueba sin haber contratado un plan, el modo solo lectura empieza en ese momento.
 

@@ -5,7 +5,7 @@ import {
   mergeWindows,
   minutesOf,
   salonWindowsFor,
-  startsAfter,
+  notInTeam,
   subtractWindows,
   workingWindowsFor,
 } from '../appointments/working-hours';
@@ -33,6 +33,8 @@ export interface BriefingProfessional {
   workingHours: unknown;
   /** Hired for a later day: no gaps to fill before it. */
   hireDate?: Date | string | null;
+  /** Their last day: no gaps to fill after it. */
+  terminationDate?: Date | string | null;
 }
 
 export interface BriefingBusy {
@@ -68,7 +70,7 @@ export function briefingGaps(input: {
   const gaps: BriefingGap[] = [];
 
   for (const prof of input.professionals) {
-    if (startsAfter(prof, input.day)) continue;
+    if (notInTeam(prof, input.day)) continue;
     const busy: ShiftWindow[] = input.busy
       .filter((b) => b.professionalId === prof.id)
       .map((b) => {

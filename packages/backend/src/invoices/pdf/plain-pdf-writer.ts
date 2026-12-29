@@ -22,15 +22,15 @@ import { clientText as t } from "../../translations/client-texts";
 
 const PAGE_W = 595.28;
 const PAGE_H = 841.89;
-const MARGIN = 42;
-const CONTENT_W = PAGE_W - 2 * MARGIN;
+export const MARGIN = 42;
+export const CONTENT_W = PAGE_W - 2 * MARGIN;
 const FOOTER_H = 30;
 /** 35 mm, within the 30-40 mm the QR spec asks for. */
 const QR_SIDE_PT = (35 * 72) / 25.4;
 
-const PURPLE = "0.30 0.11 0.58";
-const GREY = "0.29 0.33 0.39";
-const LIGHT = "0.90 0.91 0.92";
+export const PURPLE = "0.30 0.11 0.58";
+export const GREY = "0.29 0.33 0.39";
+export const LIGHT = "0.90 0.91 0.92";
 const BLACK = "0.07 0.07 0.07";
 
 type Font = "F1" | "F2"; // Helvetica, Helvetica-Bold
@@ -175,7 +175,8 @@ export function wrapText(text: string, width: number, size: number, font: Font =
   return out.length ? out : [""];
 }
 
-class Pages {
+/** The A4 pages being written. Also what the commission statement is laid out on (commission-statement-pdf.ts). */
+export class Pages {
   readonly pages: string[][] = [];
   y = 0;
 
@@ -421,10 +422,11 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
     fiscalLines.forEach((t, i) => pages.text(MARGIN, pages.y - 10 - i * 10, t, 7.5, "F1", GREY));
   }
 
-  return writePdf(pages.pages, doc);
+  return writePdf(pages.pages, `${doc.title} ${doc.fullNumber}`);
 }
 
-function writePdf(pageOps: string[][], doc: InvoiceDocument): Buffer {
+/** `title`: the PDF's own title, and what the foot of every page says. */
+export function writePdf(pageOps: string[][], title: string): Buffer {
   const total = pageOps.length;
   // Object ids: 1 catalog, 2 pages, 3-4 fonts, 5 info, then content + page per page.
   const contentId = (i: number) => 6 + i * 2;
@@ -434,11 +436,11 @@ function writePdf(pageOps: string[][], doc: InvoiceDocument): Buffer {
   objects[2] = `<< /Type /Pages /Kids [${pageOps.map((_, i) => `${pageId(i)} 0 R`).join(" ")}] /Count ${total} >>`;
   objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
   objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
-  objects[5] = `<< /Title ${pdfString(`${doc.title} ${doc.fullNumber}`)} /Producer (KiraRoom) >>`;
+  objects[5] = `<< /Title ${pdfString(title)} /Producer (KiraRoom) >>`;
   pageOps.forEach((ops, i) => {
     const pageOf = t("invoice.pdf.page", { page: i + 1, total });
     const footer = `BT ${GREY} rg /F1 8 Tf 1 0 0 1 ${(MARGIN + CONTENT_W - textWidth(pageOf, 8)).toFixed(2)} ${(MARGIN - 6).toFixed(2)} Tm ${pdfString(pageOf)} Tj ET`;
-    const left = `BT ${GREY} rg /F1 8 Tf 1 0 0 1 ${MARGIN} ${(MARGIN - 6).toFixed(2)} Tm ${pdfString(`${doc.title} ${doc.fullNumber}`)} Tj ET`;
+    const left = `BT ${GREY} rg /F1 8 Tf 1 0 0 1 ${MARGIN} ${(MARGIN - 6).toFixed(2)} Tm ${pdfString(title)} Tj ET`;
     const stream = [...ops, left, footer].join("\n") + "\n";
     objects[contentId(i)] = `<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}endstream`;
     objects[pageId(i)] =

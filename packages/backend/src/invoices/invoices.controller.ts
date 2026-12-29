@@ -354,7 +354,8 @@ export class InvoicesController {
       ...(defaultSeries !== undefined ? { defaultSeries } : {}),
       ...(dto.defaultTaxRate !== undefined ? { defaultTaxRate: dto.defaultTaxRate } : {}),
       ...(dto.autoInvoiceAppointments !== undefined
-        ? { autoInvoiceAppointments: dto.autoInvoiceAppointments }
+        ? // Answered, whichever way: the set-up checklist stops asking.
+          { autoInvoiceAppointments: dto.autoInvoiceAppointments, autoInvoiceDecided: true }
         : {}),
       ...(dto.diputacion !== undefined ? { diputacion: dto.diputacion } : {}),
       ...(identity.taxId !== undefined ? { tenantNif: identity.taxId } : {}),

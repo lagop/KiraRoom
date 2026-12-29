@@ -12,6 +12,7 @@ import { BugReportAdminController } from "./bug-report-admin.controller";
 import { TenantInternalController } from "./tenant-internal.controller";
 import { ActivationFunnelController } from "./activation-funnel.controller";
 import { ActivationFunnelService } from "./activation-funnel.service";
+import { TrialCallsController, TrialCallsService } from "./trial-calls";
 import { TenantFounderController } from "./tenant-founder.controller";
 import { GrowthModule } from "../growth/growth.module";
 import { WeeklyDigestService } from "./weekly/weekly-digest.service";
@@ -55,6 +56,7 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     PasswordResetService,
     AuthRateLimitsService,
     ActivationFunnelService,
+    TrialCallsService,
   ],
   controllers: [
     SaasController,
@@ -65,6 +67,7 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     TenantInternalController,
     TenantFounderController,
     ActivationFunnelController,
+    TrialCallsController,
   ],
   exports: [SaasService, AuditLogService, ActivationFunnelService],
 })

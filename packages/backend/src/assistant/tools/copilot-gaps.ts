@@ -6,7 +6,7 @@ import {
   minutesOf,
   salonWindowsFor,
   subtractWindows,
-  startsAfter,
+  notInTeam,
   workingWindowsFor,
 } from '../../appointments/working-hours';
 import { availableWindows, dayBlocks, salonClosedOn, type TimeOffBlock } from '../../time-off/time-off-rules';
@@ -122,7 +122,7 @@ export function freeGapsOfDay(input: {
   const gaps: DayGap[] = [];
 
   for (const prof of input.professionals) {
-    if (startsAfter(prof, input.day)) continue;
+    if (notInTeam(prof, input.day)) continue;
     const busy: ShiftWindow[] = input.busy
       .filter((b) => b.professionalId === prof.id)
       .map((b) => {
@@ -198,7 +198,7 @@ export async function loadProfessionalGaps(
       ...(q.professionalIds ? { id: { in: q.professionalIds } } : {}),
       ...(q.locationId ? { locations: { some: { locationId: q.locationId } } } : {}),
     },
-    select: { id: true, firstName: true, workingHours: true, hireDate: true },
+    select: { id: true, firstName: true, workingHours: true, hireDate: true, terminationDate: true },
   });
   if (professionals.length === 0) return { gaps: [], professionals };
 
