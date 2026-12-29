@@ -1,5 +1,6 @@
 "use client";
 
+import { SalonClockNote } from "@/components/SalonClockNote";
 import { useEffect, useRef, useState } from "react";
 import { BookingPaymentChoice } from "@/components/booking/payment-choice";
 import {
@@ -733,6 +734,9 @@ export default function EmbedWidgetPage() {
                   onChange={(e) => setDate(e.target.value)}
                   className="w-full md:w-1/3 border border-gray-300 rounded-lg px-3 py-2"
                 />
+                {date && slots.length > 0 && (
+                  <SalonClockNote t={t} timeZone={config.tenant.timezone} day={date} className="mt-3 block text-sm text-gray-600" />
+                )}
                 {date && (
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
                     {slots.length === 0 && (
@@ -986,7 +990,10 @@ export default function EmbedWidgetPage() {
                 <dt className="text-gray-500">{t("bookingPublic.summary_date")}</dt>
                 <dd className="font-medium text-gray-900">{formatBookingDate(booked.date, dateLocale)}</dd>
                 <dt className="text-gray-500">{t("bookingPublic.summary_time")}</dt>
-                <dd className="font-medium text-gray-900">{booked.time}</dd>
+                <dd className="font-medium text-gray-900">
+                  {booked.time}{" "}
+                  <SalonClockNote t={t} timeZone={config.tenant.timezone} day={date} className="font-normal text-gray-600" />
+                </dd>
                 <dt className="text-gray-500">{t("bookingPublic.summary_location")}</dt>
                 <dd data-test="widget-booked-at" className="font-medium text-gray-900">
                   {bookedPlace ? bookedPlace.name : config.tenant.name}

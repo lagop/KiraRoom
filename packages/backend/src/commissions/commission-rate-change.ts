@@ -1,0 +1,191 @@
+import { AppointmentStatus, PaymentStatus } from "@prisma/client";
+import { salonToday } from "../analytics/analytics-metrics";
+import { appointmentCommission, commissionCents } from "./appointment-commission";
+import { lockProfessionalCommissions } from "./commission-lock";
+import { effectiveCommissionRate, numberOrNull } from "./commission-rate";
+import { CommissionTerms, commissionTermsOf } from "./commission-terms";
+
+/**
+ * What a new commission percentage does to the work already there.
+ *
+ * A visit takes its rate when it is completed and paid
+ * (appointment-commission.ts). One done last week and charged today took the
+ * rate of today, so raising a professional from 10 to 20 % also raised work
+ * done at 10. The rate now counts from the day it is changed:
+ *
+ *   - by default, the visits before today (the salon's day) that have no rate
+ *     yet keep the one that applied until now, written on them. Today's and
+ *     later ones take the new one; what already has a rate is not touched;
+ *   - with `includePending` ("aplicar también a lo pendiente", to correct a
+ *     mistake), nothing is kept: everything not paid out that earned the old
+ *     rate earns the new one, visits and till lines. A visit or line with a
+ *     rate of its own, different from the old one, keeps it. What was paid
+ *     out is never rewritten.
+ */
+
+type Db = any;
+
+/** The rates in force before and after; services and products apart. */
+export interface RateChange {
+  professionalId: string;
+  service?: { from: number; to: number };
+  product?: { from: number; to: number };
+}
+
+export interface RateChangeResult {
+  /** Visits that keep the old rate. */
+  kept: number;
+  /** Visits and till lines moved to the new one. */
+  updated: number;
+}
+
+const NOT_DONE: AppointmentStatus[] = [AppointmentStatus.cancelled, AppointmentStatus.no_show];
+const changed = (r?: { from: number; to: number }): r is { from: number; to: number } => !!r && r.from !== r.to;
+
+/** The changes of one professional's own rates (undefined: not sent). */
+export function professionalRateChange(
+  before: { id: string; commissionRate: unknown; productCommissionRate: unknown },
+  update: { commissionRate?: unknown; productCommissionRate?: unknown },
+  terms: CommissionTerms,
+): RateChange | null {
+  const change: RateChange = { professionalId: before.id };
+  if (update.commissionRate !== undefined) {
+    change.service = {
+      from: effectiveCommissionRate(before.commissionRate, terms.defaultRate),
+      to: effectiveCommissionRate(update.commissionRate, terms.defaultRate),
+    };
+  }
+  if (update.productCommissionRate !== undefined) {
+    change.product = {
+      from: effectiveCommissionRate(before.productCommissionRate, terms.productDefaultRate),
+      to: effectiveCommissionRate(update.productCommissionRate, terms.productDefaultRate),
+    };
+  }
+  return changed(change.service) || changed(change.product) ? change : null;
+}
+
+/** The changes a new "Comisión por defecto" makes to whoever has no rate of their own. */
+export async function defaultRateChanges(
+  db: Db,
+  tenantId: string,
+  before: { defaultRate: number; productDefaultRate: number },
+  update: { defaultRate?: number; productDefaultRate?: number },
+): Promise<RateChange[]> {
+  const service = update.defaultRate === undefined ? undefined : { from: before.defaultRate, to: update.defaultRate };
+  const product =
+    update.productDefaultRate === undefined
+      ? undefined
+      : { from: before.productDefaultRate, to: update.productDefaultRate };
+  if (!changed(service) && !changed(product)) return [];
+  const team: Array<{ id: string; commissionRate: unknown; productCommissionRate: unknown }> =
+    await db.professional.findMany({
+      where: { tenantId },
+      select: { id: true, commissionRate: true, productCommissionRate: true },
+    });
+  return team
+    .map((p) => ({
+      professionalId: p.id,
+      ...(changed(service) && numberOrNull(p.commissionRate) === null ? { service } : {}),
+      ...(changed(product) && numberOrNull(p.productCommissionRate) === null ? { product } : {}),
+    }))
+    .filter((c: RateChange) => c.service || c.product);
+}
+
+/**
+ * Applies the changes to the work already there. Inside the transaction that
+ * writes the new rate, under each professional's commission lock: a "Pagar"
+ * at the same moment sees all of it or none.
+ */
+export async function applyRateChanges(
+  tx: Db,
+  tenantId: string,
+  changes: RateChange[],
+  opts: { includePending?: boolean; now?: Date } = {},
+): Promise<RateChangeResult> {
+  const result: RateChangeResult = { kept: 0, updated: 0 };
+  if (changes.length === 0) return result;
+  await lockProfessionalCommissions(tx, tenantId, changes.map((c) => c.professionalId));
+
+  if (!opts.includePending) {
+    const tenant = await tx.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
+    const today = new Date(`${salonToday(tenant.timezone, opts.now)}T00:00:00.000Z`);
+    for (const c of changes) {
+      if (!changed(c.service)) continue;
+      const { count } = await tx.appointment.updateMany({
+        where: {
+          tenantId,
+          professionalId: c.professionalId,
+          scheduledDate: { lt: today },
+          status: { notIn: NOT_DONE },
+          commissionRate: null,
+          commissionPaid: false,
+          isTest: false,
+        },
+        data: { commissionRate: c.service.from },
+      });
+      result.kept += count;
+    }
+    return result;
+  }
+
+  const terms = await commissionTermsOf(tx, tenantId);
+  for (const c of changes) {
+    if (changed(c.service)) {
+      const visits: any[] = await tx.appointment.findMany({
+        where: {
+          tenantId,
+          professionalId: c.professionalId,
+          commissionPaid: false,
+          commissionRate: c.service.from,
+          isTest: false,
+        },
+        select: { id: true, status: true, paymentStatus: true, totalAmount: true, commissionAmount: true },
+      });
+      for (const v of visits) {
+        // Done and charged (also if refunded since: its figure is what the
+        // refund is taken from): its new figure. Otherwise it has none yet,
+        // and takes the rate when it is charged, like any other.
+        const settled =
+          numberOrNull(v.commissionAmount) !== null ||
+          (v.status === AppointmentStatus.completed && v.paymentStatus === PaymentStatus.paid);
+        const amount = appointmentCommission({ ...v, commissionRate: c.service.to }, null, terms).amount;
+        const { count } = await tx.appointment.updateMany({
+          where: { id: v.id, tenantId, commissionPaid: false },
+          data: settled
+            ? { commissionRate: c.service.to, commissionAmount: amount }
+            : { commissionRate: null, commissionAmount: null },
+        });
+        result.updated += count;
+      }
+      result.updated += await moveLines(tx, tenantId, c.professionalId, "service", c.service);
+    }
+    if (changed(c.product)) {
+      result.updated += await moveLines(tx, tenantId, c.professionalId, "product", c.product);
+    }
+  }
+  return result;
+}
+
+/** The till lines of a kind sold at the old rate and not paid out yet. */
+async function moveLines(
+  tx: Db,
+  tenantId: string,
+  professionalId: string,
+  kind: "service" | "product",
+  rate: { from: number; to: number },
+): Promise<number> {
+  const where = { tenantId, professionalId, kind, commissionPaid: false, commissionRate: rate.from };
+  const lines: Array<{ id: string; commissionBaseCents: number }> = await tx.posSaleLine.findMany({
+    where,
+    select: { id: true, commissionBaseCents: true },
+  });
+  let moved = 0;
+  for (const l of lines) {
+    const { count } = await tx.posSaleLine.updateMany({
+      where: { ...where, id: l.id },
+      data: { commissionRate: rate.to, commissionAmount: commissionCents(Number(l.commissionBaseCents), rate.to) },
+    });
+    moved += count;
+  }
+  return moved;
+}

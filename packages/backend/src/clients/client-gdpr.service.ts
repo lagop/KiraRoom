@@ -273,7 +273,7 @@ export class ClientGdprService {
       this.prisma.waitList.findMany({
         where: byClient,
         orderBy: { createdAt: "asc" },
-        select: { createdAt: true, serviceId: true, professionalId: true, earliestDate: true, latestDate: true, status: true, notes: true, notifiedAt: true, notifyCount: true },
+        select: { createdAt: true, serviceId: true, professionalId: true, location: { select: { name: true } }, earliestDate: true, latestDate: true, status: true, notes: true, notifiedAt: true, notifyCount: true },
       }),
       this.prisma.clientCadence.findFirst({
         where: byClient,
@@ -495,8 +495,9 @@ export class ClientGdprService {
         };
       }),
       reviews: reviews.map(({ professionalId, ...r }) => ({ ...r, professional: pro(professionalId) })),
-      waitList: waitList.map(({ serviceId, professionalId, ...w }) => ({
+      waitList: waitList.map(({ serviceId, professionalId, location, ...w }) => ({
         ...w,
+        location: location?.name ?? null,
         service: svc(serviceId),
         professional: pro(professionalId),
       })),

@@ -71,6 +71,8 @@ import { ServiceCard } from "./cards/ServiceCard";
 import { AddonsCard } from "./cards/AddonsCard";
 import { PaymentSummaryCard } from "./cards/PaymentSummaryCard";
 import { SalonTermsCard } from "./cards/SalonTermsCard";
+import { NotifyClientOption } from "@/components/Calendar/NotifyClientOption";
+import { clientNoticeKey, peopleChanged, peopleOf, type PeopleBefore } from "@/lib/professional-change";
 import type {
   Appointment,
   AppointmentDrawerProps,
@@ -103,6 +105,10 @@ export function AppointmentDrawer({
   const [notesEditMode, setNotesEditMode] = useState(false);
   // Commission and deposit while editing (owner and managers only).
   const [terms, setTerms] = useState<SalonTermsForm | null>(null);
+  // Who did each service when the edit began, and whether the client is told
+  // that somebody else will see her (lib/professional-change.ts).
+  const [peopleBefore, setPeopleBefore] = useState<PeopleBefore | null>(null);
+  const [notifyClient, setNotifyClient] = useState(true);
   // The server's reason when a new appointment is in the past or outside
   // the hours: an owner or manager may confirm it (a walk-in, a visit
   // entered afterwards).
@@ -414,9 +420,22 @@ export function AppointmentDrawer({
     });
     setCurrentAddons([...appointment.addons]);
     setTerms(salonTermsForm(appointment));
+    setPeopleBefore(peopleOf(appointment));
+    setNotifyClient(true);
     setNotesEditMode(false);
     setEditMode(true);
   };
+
+  // Offered only when nothing else tells her: a new day or time already does.
+  const offersNotice =
+    editMode &&
+    !!appointment &&
+    (editedAppointment?.date || appointment.date) === appointment.date &&
+    (editedAppointment?.time || appointment.time) === appointment.time &&
+    peopleChanged(peopleBefore, {
+      professional: editedAppointment?.professional ?? appointment.professional,
+      services: appointment.services,
+    });
 
   const leaveEdit = () => {
     const changedRows = editMode;
@@ -537,7 +556,11 @@ export function AppointmentDrawer({
         }));
       }
 
-      await apiClient.updateAppointment(appointment.id, updateData);
+      if (offersNotice && notifyClient) updateData.notifyClient = true;
+
+      const saved = await apiClient.updateAppointment(appointment.id, updateData);
+      const noticeKey = clientNoticeKey(saved?.clientNotice);
+      if (noticeKey) toast({ title: t(noticeKey) });
 
       setEditMode(false);
       setEditedAppointment(null);
@@ -960,6 +983,11 @@ export function AppointmentDrawer({
                   noShow: t("appointments.no_show"),
                 }}
               />
+              {offersNotice && (
+                <div className="mb-6 rounded-lg border border-indigo-200 bg-indigo-50 p-4">
+                  <NotifyClientOption checked={notifyClient} onChange={setNotifyClient} disabled={updating} />
+                </div>
+              )}
               {/* In place, not portalled: the drawer is a modal dialog. */}
               <StatusChangeDialog
                 to={askingStatus}

@@ -160,4 +160,9 @@ export class MoveVisitServiceDto {
   @IsOptional()
   @IsUUID()
   professionalId?: string;
+
+  @ApiPropertyOptional({ description: 'Passed to another professional at the same time: tell the client' })
+  @IsOptional()
+  @IsBoolean()
+  notifyClient?: boolean;
 }

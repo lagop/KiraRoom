@@ -224,6 +224,15 @@ export function sendConfirmText(action: "send" | "sendAll", pending: number, t: 
   return t("libTexts.emailCampaigns.confirmSend", { who });
 }
 
+/** "Enviar a todas": how many will get it now (GET /email-campaigns/audience); null while it is counted. */
+export function sendAllCountText(count: number | null, t: Translate = es): string {
+  if (count === null) return t("email_campaigns.sendAllCount.counting");
+  if (count === 0) return t("email_campaigns.sendAllCount.none");
+  return count === 1
+    ? t("email_campaigns.sendAllCount.one")
+    : t("email_campaigns.sendAllCount.many", { count: formatCount(count) });
+}
+
 /** The card's progress line while sending, and its result after. */
 export function campaignProgress(
   c: Pick<EmailCampaign, "status" | "emailsSent" | "totalRecipients"> &

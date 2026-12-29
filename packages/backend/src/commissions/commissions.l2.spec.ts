@@ -5,6 +5,7 @@ import { AppointmentsService } from "../appointments/appointments.service";
 import { PosService } from "../pos/pos.service";
 import { WalletService } from "../payments/services/wallet.service";
 import { CommissionsService } from "./commissions.service";
+import { applyRateChanges } from "./commission-rate-change";
 import { AuditLogService } from "../saas/audit-log.service";
 
 /**
@@ -403,4 +404,48 @@ describe("appointment commissions (L2, real database)", () => {
     expect(audit).toHaveLength(2);
     await commissions.updateSettings(tenantId, { defaultRate: 0 } as any, owner);
   }, 60_000);
+
+  it("a new rate counts from the day it is changed; ticked, it also corrects what is pending", async () => {
+    if (!reachable) return;
+    const change = (professionalId: string, from: number, to: number, opts: { includePending?: boolean } = {}) =>
+      db.$transaction(async (tx: any) => {
+        await tx.professional.update({ where: { id: professionalId }, data: { commissionRate: to } });
+        return applyRateChanges(tx, tenantId, [{ professionalId, service: { from, to } }], { now: later, ...opts });
+      });
+    const pending = async (id: string) => (await commissions.getCommissionSummary(tenantId, id, later)).pendingCommission;
+
+    // Two visits done at 10 %: one charged before the change, the other after it.
+    const pro = await newPro(10);
+    const charged: any = await book(pro);
+    await agenda.complete(OWNER, charged.id);
+    await charge(charged.id);
+    const owed: any = await book(pro);
+    await agenda.complete(OWNER, owed.id);
+    expect(await change(pro, 10, 20)).toEqual({ kept: 1, updated: 0 });
+    await charge(owed.id);
+    expect([Number((await row(charged.id)).commissionAmount), Number((await row(owed.id)).commissionAmount)]).toEqual([600, 600]);
+    expect(await pending(pro)).toBe(1200);
+
+    // To correct a mistake: what is not paid out moves to the new rate; what was paid does not.
+    const other = await newPro(10);
+    const paid: any = await book(other);
+    await agenda.complete(OWNER, paid.id);
+    await charge(paid.id);
+    await db.appointment.update({ where: { id: paid.id }, data: { commissionPaid: true } });
+    const wrong: any = await book(other);
+    await agenda.complete(OWNER, wrong.id);
+    await charge(wrong.id);
+    const own: any = await book(other, { commissionRate: 5 });
+    await agenda.complete(OWNER, own.id);
+    await charge(own.id);
+    // Refunded since: it keeps a figure (the refund is taken from it), never none.
+    const refunded: any = await book(other);
+    await agenda.complete(OWNER, refunded.id);
+    await charge(refunded.id);
+    await db.appointment.update({ where: { id: refunded.id }, data: { paymentStatus: "refunded" } });
+    expect(await change(other, 10, 20, { includePending: true })).toEqual({ kept: 0, updated: 2 });
+    expect(
+      await Promise.all([paid, wrong, own, refunded].map(async (a) => (await row(a.id)).commissionAmount?.toString())),
+    ).toEqual(["600", "1200", "300", "1200"]);
+  }, 120_000);
 });

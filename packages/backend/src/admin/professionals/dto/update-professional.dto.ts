@@ -84,6 +84,14 @@ export class UpdateProfessionalDto extends PartialType(CreateProfessionalDto) {
   @IsOptional()
   productCommissionRate?: number | null;
 
+  @ApiProperty({
+    description: 'With a new rate: apply it also to the commissions not paid out yet (to correct a mistake). Left out or false, it counts from today and what is already done keeps the old one',
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  applyRateToPending?: boolean;
+
   @ApiProperty({ description: 'Hire date', example: '2020-01-01', required: false })
   @IsDateString({}, { message: 'La fecha de alta no es válida.' })
   @IsOptional()

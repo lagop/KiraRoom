@@ -17,6 +17,8 @@ import { SmsService } from '../notifications/services/sms.service';
 import { NotificationType } from '../notifications/dto';
 import { salonPublicUrlFromEnv } from '../web-domain/public-url';
 import { clientText as t } from '../translations/client-texts';
+import { clientLocations, professionalLocationsOf } from '../multi-location/client-locations';
+import { assertProfessionalsAt } from '../multi-location/professional-locations';
 import { WhatsAppTemplateService } from '../whatsapp/whatsapp-template.service';
 import { WAITLIST_SLOT_AVAILABLE, spanishDate } from '../whatsapp/whatsapp-templates';
 import {
@@ -252,13 +254,18 @@ export class WaitListService {
       },
     });
     const ids = [...new Set(rows.flatMap((r) => [r.serviceId, r.professionalId]).filter(Boolean))] as string[];
-    const [services, professionals] = await Promise.all([
+    const locationIds = [...new Set(rows.map((r) => r.locationId).filter(Boolean))] as string[];
+    const [services, professionals, locations] = await Promise.all([
       this.prisma.service.findMany({ where: { tenantId, id: { in: ids } }, select: { id: true, name: true } }),
       this.prisma.professional.findMany({
         where: { tenantId, id: { in: ids } },
         select: { id: true, firstName: true, lastName: true },
       }),
+      locationIds.length
+        ? this.prisma.location.findMany({ where: { tenantId, id: { in: locationIds } }, select: { id: true, name: true } })
+        : ([] as Array<{ id: string; name: string }>),
     ]);
+    const locationName = new Map(locations.map((l) => [l.id, l.name] as const));
     const serviceName = new Map(services.map((s) => [s.id, s.name]));
     const proName = new Map(professionals.map((p) => [p.id, `${p.firstName} ${p.lastName}`.trim()]));
     return rows.map((r) => ({
@@ -273,6 +280,7 @@ export class WaitListService {
       contactHidden: !showContact,
       serviceName: serviceName.get(r.serviceId) ?? null,
       professionalName: r.professionalId ? proName.get(r.professionalId) ?? null : null,
+      locationName: r.locationId ? locationName.get(r.locationId) ?? null : null,
     }));
   }
 
@@ -289,6 +297,8 @@ export class WaitListService {
       const pro = await this.prisma.professional.findFirst({ where: { id: dto.professionalId, tenantId } });
       if (!pro) throw new NotFoundException(t('waitlist.error.professionalNotFound'));
     }
+    // The salon's own, open, and where the professional she asks for works.
+    if (dto.locationId) await assertProfessionalsAt(this.prisma, tenantId, dto.locationId, [dto.professionalId]);
     const window = this.checkWindow(
       dto.earliestDate ? parseDay(dto.earliestDate, t('waitlist.label.from')) : null,
       dto.latestDate ? parseDay(dto.latestDate, t('waitlist.label.until')) : null,
@@ -296,18 +306,20 @@ export class WaitListService {
       { earliest: !!dto.earliestDate, latest: !!dto.latestDate },
     );
     const professionalId = dto.professionalId ?? null;
+    const locationId = dto.locationId ?? null;
 
-    // One active entry per client, service and professional. The lock makes
+    // One active entry per client, service, professional and location. The lock makes
     // a double click (two requests at once) find the first one.
     return this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`waitlist:${tenantId}:${dto.clientId}:${dto.serviceId}`}))`;
-      await this.assertNoDuplicate(tx, tenantId, dto.clientId, dto.serviceId, professionalId);
+      await this.assertNoDuplicate(tx, tenantId, dto.clientId, dto.serviceId, professionalId, locationId);
       return tx.waitList.create({
         data: {
           tenantId,
           clientId: dto.clientId,
           serviceId: dto.serviceId,
           professionalId,
+          locationId,
           earliestDate: window.earliest,
           latestDate: window.latest,
           notes: dto.notes ?? null,
@@ -349,7 +361,7 @@ export class WaitListService {
           throw new BadRequestException(t('waitlist.error.untilPassedReopen'));
         }
       }
-      await this.assertNoDuplicate(this.prisma, tenantId, entry.clientId, entry.serviceId, entry.professionalId ?? null, entry.id);
+      await this.assertNoDuplicate(this.prisma, tenantId, entry.clientId, entry.serviceId, entry.professionalId ?? null, entry.locationId ?? null, entry.id);
     }
     return this.prisma.waitList.update({
       where: { id },
@@ -430,6 +442,16 @@ export class WaitListService {
         throw new BadRequestException(t('waitlist.error.slotDatePassed'));
       }
     }
+    if (slot.locationId) {
+      await assertProfessionalsAt(this.prisma, tenantId, slot.locationId, [slot.professionalId]);
+    } else if (slot.professionalId && entry.locationId) {
+      // Her location would be named with somebody who does not work there.
+      const { locations, links } = await clientLocations(this.prisma, tenantId, this.flags);
+      const open = locations.some((l) => l.id === entry.locationId);
+      if (open && !professionalLocationsOf(slot.professionalId, locations, links).locationIds.includes(entry.locationId)) {
+        throw new BadRequestException(t('waitlist.error.professionalNotAtLocation'));
+      }
+    }
     return this.deliver(tenantId, entry.id, slot, { actorId: actorId ?? null, auto: false });
   }
 
@@ -456,12 +478,14 @@ export class WaitListService {
     professionalId: string | null;
     date: Date;
     time?: string | null;
+    /** Where the cancelled visit was; without it, where that professional mainly works. */
+    locationId?: string | null;
     /**
      * Is the slot bookable for this professional (null: for anybody who
-     * offers the service)? A time when the page books it at another start
+     * offers the service), at that location when the salon has several? A time when the page books it at another start
      * than the one freed (09:15 → 09:30): the one to offer.
      */
-    slotBookable?: (professionalId: string | null) => Promise<boolean | string>;
+    slotBookable?: (professionalId: string | null, locationId?: string) => Promise<boolean | string>;
   }): Promise<NotifyResult[]> {
     if (!(await this.isEnabled(args.tenantId))) return [];
     const now = this.clock();
@@ -470,6 +494,12 @@ export class WaitListService {
     const windowStart = args.date;
     const windowEnd = new Date(args.date.getTime() + 24 * 60 * 60 * 1000);
     const cooledDown = new Date(now.getTime() - AUTO_NOTIFY_COOLDOWN_MS);
+    // Several locations: only who waits for this one, or for any.
+    const { locations, links } = await clientLocations(this.prisma, args.tenantId, this.flags);
+    const locationId =
+      args.locationId ??
+      (args.professionalId ? professionalLocationsOf(args.professionalId, locations, links).primaryLocationId : null);
+    const place = locations.find((l) => l.id === locationId) ?? null;
     const rows = await this.prisma.waitList.findMany({
       where: {
         tenantId: args.tenantId,
@@ -486,6 +516,7 @@ export class WaitListService {
           ...(args.professionalId
             ? [{ OR: [{ professionalId: null }, { professionalId: args.professionalId }] }]
             : []),
+          locationId ? { OR: [{ locationId: null }, { locationId }] } : { locationId: null },
           { OR: [{ earliestDate: null }, { earliestDate: { lt: windowEnd } }] },
           { OR: [{ latestDate: null }, { latestDate: { gte: windowStart } }] },
         ],
@@ -514,8 +545,8 @@ export class WaitListService {
     let professionalFree: boolean | string = true;
     let anyoneFree: boolean | string = true;
     if (args.slotBookable) {
-      professionalFree = args.professionalId ? await args.slotBookable(args.professionalId) : false;
-      anyoneFree = professionalFree || (fresh.some((r) => !r.professionalId) && (await args.slotBookable(null)));
+      professionalFree = args.professionalId ? await args.slotBookable(args.professionalId, place?.id) : false;
+      anyoneFree = professionalFree || (fresh.some((r) => !r.professionalId) && (await args.slotBookable(null, place?.id)));
     }
     const offered = professionalFree || anyoneFree;
     const bookable = fresh.filter((r) => (r.professionalId ? professionalFree : anyoneFree));
@@ -538,22 +569,24 @@ export class WaitListService {
       // The professional who left the slot while they are still free in it;
       // otherwise whoever is free (the booking page picks).
       professionalId: professionalFree ? args.professionalId ?? undefined : undefined,
+      ...(place ? { locationId: place.id } : {}),
     };
+    const placeName = place?.name ?? null;
 
     if (!tenant?.waitListAutoNotify) {
-      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'manual');
+      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'manual', placeName);
       return [];
     }
 
     // No automatic messages at night: the managers decide in the morning.
     if (isQuietHour(salonClock(now, tenant.timezone || DEFAULT_TZ).hour)) {
-      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'night');
+      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'night', placeName);
       return [];
     }
 
     const ch = await this.channels(args.tenantId);
     if (!ch.email && !ch.sms && !ch.whatsapp) {
-      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'unreachable');
+      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'unreachable', placeName);
       return [];
     }
 
@@ -575,14 +608,14 @@ export class WaitListService {
         `${notified}/${results.length} clients notified`,
     );
     if (notified === 0) {
-      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'unreachable');
+      await this.tellManagers(args.tenantId, args.serviceId, matches.length, slot, 'unreachable', placeName);
     }
     return results;
   }
 
   /**
    * A client booked a service: her active entries for it close as
-   * "Ha reservado" (an entry for another professional stays). Called after
+   * "Ha reservado" (one for another professional or location stays). Called after
    * any new appointment, online or from the panel.
    */
   async onAppointmentBooked(args: {
@@ -590,6 +623,7 @@ export class WaitListService {
     clientId: string;
     serviceId: string;
     professionalId?: string | null;
+    locationId?: string | null;
   }): Promise<number> {
     const res = await this.prisma.waitList.updateMany({
       where: {
@@ -600,6 +634,7 @@ export class WaitListService {
         ...(args.professionalId
           ? { OR: [{ professionalId: null }, { professionalId: args.professionalId }] }
           : {}),
+        ...(args.locationId ? { AND: [{ OR: [{ locationId: null }, { locationId: args.locationId }] }] } : {}),
       },
       data: { status: 'fulfilled' },
     });
@@ -666,13 +701,14 @@ export class WaitListService {
 
     const salonName = tenant?.name ?? 'el salón';
     const serviceName = service?.name ?? 'tu servicio';
-    const slotText = this.slotText(slot, professional?.firstName);
+    const place = await this.placeOf(tenantId, slot.locationId ?? entry.locationId, professionalId);
+    const slotText = this.slotText(slot, professional?.firstName, place?.name);
     // A service the salon's page does not offer cannot be booked from a link.
     const bookable = service?.isOnlineBookable !== false && service?.isActive !== false;
     const bookingUrl = bookable
-      ? this.bookingUrl(tenant, entry.serviceId, professionalId, slot.date)
+      ? this.bookingUrl(tenant, entry.serviceId, professionalId, slot.date, place?.id)
       : null;
-    const salonPhone = tenant?.phone?.trim() || null;
+    const salonPhone = place?.phone?.trim() || tenant?.phone?.trim() || null;
     const leaveUrl = this.leaveUrl(entry.id);
     const client = entry.client;
     const email = realEmail(client.email);
@@ -785,7 +821,7 @@ export class WaitListService {
           at: now.toISOString(),
           auto: opts.auto,
           by: opts.actorId,
-          slot: { date: slot.date ?? null, time: slot.time ?? null, professionalId: professionalId ?? null },
+          slot: { date: slot.date ?? null, time: slot.time ?? null, professionalId: professionalId ?? null, locationId: place?.id ?? null },
           bookingUrl,
           channels: outcomes,
         } as any,
@@ -811,6 +847,19 @@ export class WaitListService {
     return { notified, channels: outcomes, bookingUrl, summary };
   }
 
+  /**
+   * The location a notice names: the slot's (or the one she waits for), else
+   * the professional's when they work at just one. Null in a salon without
+   * several open locations: there is nothing to tell apart.
+   */
+  private async placeOf(tenantId: string, locationId: string | null | undefined, professionalId: string | undefined) {
+    const { locations, links } = await clientLocations(this.prisma, tenantId, this.flags);
+    const named = locations.find((l) => l.id === locationId);
+    if (named || !professionalId) return named ?? null;
+    const { locationIds } = professionalLocationsOf(professionalId, locations, links);
+    return locationIds.length === 1 ? locations.find((l) => l.id === locationIds[0]) ?? null : null;
+  }
+
   /** An in-app note for the salon's active owners and admins about a freed slot. */
   private async tellManagers(
     tenantId: string,
@@ -818,6 +867,7 @@ export class WaitListService {
     waiting: number,
     slot: NotifyWaitListDto,
     kind: ManagerNote,
+    placeName: string | null,
   ) {
     const [service, managers] = await Promise.all([
       this.prisma.service.findFirst({ where: { id: serviceId, tenantId }, select: { name: true } }),
@@ -826,7 +876,7 @@ export class WaitListService {
         select: { id: true },
       }),
     ]);
-    const what = { service: service?.name ?? 'este servicio', slot: this.slotText(slot) };
+    const what = { service: service?.name ?? 'este servicio', slot: this.slotText(slot, null, placeName) };
     const quiet = { until: QUIET_UNTIL_HOUR, from: QUIET_FROM_HOUR };
     const one = waiting === 1;
     const message =
@@ -855,12 +905,13 @@ export class WaitListService {
     }
   }
 
-  private slotText(slot: NotifyWaitListDto, professionalFirstName?: string | null): string {
-    if (!slot.date) return 'hay huecos disponibles';
+  private slotText(slot: NotifyWaitListDto, professionalFirstName?: string | null, placeName?: string | null): string {
+    const where = placeName ? ` en ${placeName}` : '';
+    if (!slot.date) return `hay huecos disponibles${where}`;
     let text = spanishDate(new Date(`${slot.date.slice(0, 10)}T00:00:00.000Z`));
     if (slot.time) text += ` a las ${slot.time}`;
     if (professionalFirstName) text += ` con ${professionalFirstName}`;
-    return text;
+    return text + where;
   }
 
   /** The salon's public booking page (its own domain when it has one), with the service and slot filled in. */
@@ -869,12 +920,14 @@ export class WaitListService {
     serviceId?: string,
     professionalId?: string,
     date?: string,
+    locationId?: string,
   ): string {
     const base = salonPublicUrlFromEnv(tenant?.slug ?? '', tenant?.customDomain ?? null);
     const qs = new URLSearchParams();
     if (serviceId) qs.set('serviceId', serviceId);
     if (professionalId) qs.set('professionalId', professionalId);
     if (date) qs.set('date', date);
+    if (locationId) qs.set('locationId', locationId);
     if (![...qs.keys()].length) return base;
     const url = new URL(base);
     url.search = qs.toString();
@@ -1063,6 +1116,7 @@ ${how}
     clientId: string,
     serviceId: string,
     professionalId: string | null,
+    locationId: string | null,
     exceptId?: string,
   ) {
     const dup = await db.waitList.findFirst({
@@ -1071,6 +1125,7 @@ ${how}
         clientId,
         serviceId,
         professionalId,
+        locationId,
         status: { in: ACTIVE_STATUSES },
         ...(exceptId ? { id: { not: exceptId } } : {}),
       },

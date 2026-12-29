@@ -10,6 +10,7 @@ import { Input } from "@/src/components/ui/Input";
 import { Plus, Pencil, Trash2, Power, CalendarClock } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RateChangeOption } from "@/components/commissions/RateChangeOption";
 import { useTranslations } from "@/lib/use-translation";
 import { HelpHint } from "@/components/help/help-hint";
 import { PanelAccessBlock } from "@/src/components/team/panel-access";
@@ -88,6 +89,12 @@ function ProfessionalsPageContent() {
   // The rate as the modal opened it: an update sends it only when changed.
   const [initialCommissionRate, setInitialCommissionRate] = useState("");
   const [initialProductCommissionRate, setInitialProductCommissionRate] = useState("");
+  // With a new rate: also for what is not paid out yet (off by default).
+  const [rateToPending, setRateToPending] = useState(false);
+  const rateChanged =
+    !!editingProfessional &&
+    (commissionRateForUpdate(formData.commissionRate, initialCommissionRate) !== undefined ||
+      commissionRateForUpdate(formData.productCommissionRate, initialProductCommissionRate) !== undefined);
 
   // Why the drawer's save failed, shown inside the drawer: the page's own
   // error banner is behind it (the drawer covers the whole screen).
@@ -202,6 +209,7 @@ function ProfessionalsPageContent() {
         );
         if (productCommissionRate !== undefined)
           updateData.productCommissionRate = productCommissionRate;
+        if (rateChanged && rateToPending) updateData.applyRateToPending = true;
         if (formData.hireDate) updateData.hireDate = formData.hireDate;
         updateData.isActive = formData.isActive;
         // Always sent, the form having loaded them: an empty list now
@@ -273,6 +281,7 @@ function ProfessionalsPageContent() {
 
     setFormError(null);
     setEditingProfessional(professional);
+    setRateToPending(false);
     setInitialCommissionRate(commissionRateFieldValue(professional.commissionRate));
     setInitialProductCommissionRate(commissionRateFieldValue(professional.productCommissionRate));
     setFormData({
@@ -783,6 +792,8 @@ function ProfessionalsPageContent() {
                   />
                 </div>
               </div>
+
+              {rateChanged && <RateChangeOption checked={rateToPending} onChange={setRateToPending} disabled={saving} />}
 
               <div>
                 <label className="block text-sm font-medium mb-1">

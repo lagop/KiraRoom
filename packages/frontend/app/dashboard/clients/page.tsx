@@ -30,7 +30,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 
-import apiClient, { ApiError, Client } from "@/lib/api";
+import apiClient, { ApiError, Client, type ClientUpcomingAppointments } from "@/lib/api";
 import { toast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale } from "@/lib/salon-money";
@@ -84,6 +84,20 @@ function ClientsPageContent() {
   const [isEditDrawerOpen, setIsEditDrawerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  // What she still has booked: read when the dialog opens, never blocks it.
+  const [herUpcoming, setHerUpcoming] = useState<ClientUpcomingAppointments | null>(null);
+  useEffect(() => {
+    setHerUpcoming(null);
+    if (!clientToDelete) return;
+    let current = true;
+    apiClient
+      .getClientUpcomingAppointments(clientToDelete.id)
+      .then((u) => current && setHerUpcoming(u))
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [clientToDelete]);
   const [deleting, setDeleting] = useState(false);
   const [sortField, setSortField] = useState<SortField>("createdAt");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
@@ -690,7 +704,30 @@ function ClientsPageContent() {
               })
             : ""
         }
-        description={t("clients.delete_warning_message")}
+        description={
+          <>
+            {herUpcoming && herUpcoming.total > 0 && (
+              <div
+                role="alert"
+                data-test="client-upcoming"
+                className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900"
+              >
+                <p className="font-medium">
+                  {herUpcoming.total === 1
+                    ? t("clients.delete_upcoming.one")
+                    : t("clients.delete_upcoming.many", { count: herUpcoming.total })}
+                </p>
+                <ul className="mt-1 list-disc pl-5">
+                  {herUpcoming.appointments.map((a) => (
+                    <li key={a.id}>{upcomingLine(a, dateLocale, t)}</li>
+                  ))}
+                </ul>
+                <p className="mt-1">{t("clients.delete_upcoming.stays")}</p>
+              </div>
+            )}
+            {t("clients.delete_warning_message")}
+          </>
+        }
         confirmLabel={deleting ? t("clients.deleting") : t("clients.delete")}
         cancelLabel={t("clients.cancel")}
         destructive
@@ -702,6 +739,26 @@ function ClientsPageContent() {
       />
     </div>
   );
+}
+
+/** "jueves 7 de enero a las 10:00, Corte con Ana Ruiz". */
+function upcomingLine(
+  a: ClientUpcomingAppointments["appointments"][number],
+  locale: string,
+  t: ReturnType<typeof useTranslations>,
+): string {
+  const day = new Date(`${a.date}T12:00:00Z`).toLocaleDateString(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  const when = t("clients.delete_upcoming.when", { day, time: a.time });
+  const what =
+    a.serviceName && a.professionalName
+      ? t("clients.delete_upcoming.with", { service: a.serviceName, professional: a.professionalName })
+      : a.serviceName;
+  return [when, what].filter(Boolean).join(", ");
 }
 
 const FIELD =

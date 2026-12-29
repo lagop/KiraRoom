@@ -1,5 +1,6 @@
 import { Type } from "class-transformer";
 import {
+  IsBoolean,
   ArrayMaxSize,
   IsArray,
   IsDate,
@@ -73,6 +74,11 @@ export class UpdateCommissionSettingsDto {
   @IsOptional()
   @IsIn(["net", "gross"])
   base?: "net" | "gross";
+
+  /** With new default rates: apply them also to what is not paid out yet. Otherwise they count from today. */
+  @IsOptional()
+  @IsBoolean()
+  applyRateToPending?: boolean;
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

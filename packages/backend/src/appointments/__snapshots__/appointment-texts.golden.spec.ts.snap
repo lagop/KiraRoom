@@ -75,6 +75,7 @@ exports[`appointment forms, message by message MoveVisitServiceDto 1`] = `
   "minutesDelta must be an integer number",
   "minutesDelta must not be greater than 1440",
   "minutesDelta must not be less than -1440",
+  "notifyClient must be a boolean value",
   "professionalId must be a UUID",
   "scope must be one of the following values: visit, service",
 ]
@@ -181,6 +182,7 @@ exports[`appointment forms, message by message UpdateAppointmentDto 1`] = `
   "each value in nested property services must be either object or array",
   "notes must be a string",
   "notes must be shorter than or equal to 5000 characters",
+  "notifyClient must be a boolean value",
   "professionalId must be a UUID",
   "quantity must be an integer number",
   "quantity must not be greater than 99",

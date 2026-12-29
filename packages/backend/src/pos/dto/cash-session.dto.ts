@@ -49,6 +49,20 @@ export class CloseCashSessionDto {
   notes?: string;
 }
 
+/** POST /pos/cash-sessions/:id/corrections: what was really in the drawer at a close counted wrong (owner). */
+export class CashCorrectionDto {
+  @Type(() => Number)
+  @IsInt({ message: t("pos.form.countedCashInteger") })
+  @Min(0, { message: t("pos.form.countedCashMin") })
+  @Max(MAX_DRAWER_CENTS, { message: t("pos.form.countedCashInvalid") })
+  countedCashCents!: number;
+
+  @IsString({ message: t("pos.form.correctionNoteRequired") })
+  @IsNotEmpty({ message: t("pos.form.correctionNoteRequired") })
+  @MaxLength(500)
+  note!: string;
+}
+
 export const CASH_MOVEMENT_TYPES = ["in", "out"] as const;
 
 /** POST /pos/cash-sessions/:id/movements: money put into or taken out of the drawer. */

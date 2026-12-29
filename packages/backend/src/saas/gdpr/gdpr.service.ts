@@ -202,6 +202,7 @@ export const TENANT_MODEL_ON_ERASURE: Readonly<Record<string, "deleted" | "clean
   PosSaleLine: "kept",
   PosDiscount: "kept",
   CashMovement: "kept",
+  CashSessionCorrection: "kept",
   ClientWallet: "kept",
   LoyaltyProgram: "kept",
   LoyaltyTransaction: "kept",

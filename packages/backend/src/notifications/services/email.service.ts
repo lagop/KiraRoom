@@ -625,6 +625,44 @@ export class EmailService {
     });
   }
 
+  /** Same day and time, somebody else sees her ("Avisar a la clienta" when an appointment is passed on). */
+  async sendAppointmentProfessionalChanged(
+    data: AppointmentEmailData,
+  ): Promise<{ success: boolean; id?: string; error?: string }> {
+    const said = {
+      title: t("email.appointment.professionalChanged.title"),
+      intro: t("email.appointment.professionalChanged.intro"),
+      closing: t("email.appointment.professionalChanged.closing"),
+    };
+    return this.sendEmail({
+      to: data.clientEmail,
+      subject: t("email.appointment.professionalChanged.subject", {
+        salon: data.salonName,
+        professional: data.professionalName,
+      }),
+      html: this.appointmentHtml(data, {
+        title: said.title,
+        intro: said.intro,
+        card: {
+          title: t("email.appointment.professionalChanged.cardTitle"),
+          background: "#f0fdf4",
+          border: "#bbf7d0",
+          titleColor: "#166534",
+          accent: "#4ade80",
+        },
+        rows: this.appointmentRows(data),
+        closing: `${said.closing}${this.cancelHtml(data)}`,
+      }),
+      text: this.appointmentText(data, {
+        title: said.title,
+        intro: said.intro,
+        cardTitle: t("email.appointment.professionalChanged.cardTitle"),
+        closing: `${said.closing}${this.cancelText(data)}`,
+      }),
+      ...this.salonSender(data),
+    });
+  }
+
   // ==================== Tenant onboarding (Sprint 2 / 2.1) ====================
 
   /**

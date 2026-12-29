@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -58,6 +58,7 @@ import {
   isPlanBlocked,
   optionalText,
   scheduledInstantIso,
+  sendAllCountText,
   sendConfirmText,
 } from "@/lib/email-campaigns";
 import { discountLabel } from "@/lib/promotions-format";
@@ -145,6 +146,18 @@ export default function EmailCampaignsPage() {
   const { toast } = useToast();
   // The action a campaign button is about to take, confirmed in the panel's
   // dialog before it runs.
+  // "Enviar a todas": how many can get it now. Null while counting; "unknown" if it could not be counted.
+  const [sendAllCount, setSendAllCount] = useState<number | null | "unknown">(null);
+  const sendAllAsked = useRef(0);
+  const countAudience = async () => {
+    const asked = ++sendAllAsked.current;
+    setSendAllCount(null);
+    const count = await apiClient
+      .getEmailCampaignAudience()
+      .then((a) => a.reachable)
+      .catch(() => "unknown" as const);
+    if (asked === sendAllAsked.current) setSendAllCount(count);
+  };
   const [pendingAction, setPendingAction] = useState<{
     action: CampaignAction;
     campaign: EmailCampaign;
@@ -727,9 +740,18 @@ export default function EmailCampaignsPage() {
     if (action === "send" || action === "sendAll") {
       const pending = campaign.pendingCount ?? campaign.totalRecipients;
       const text = sendConfirmText(action, pending, t);
-      if (!quota) return text;
-      const warning = action === "send" ? quotaWarning(pending, quota, t) : null;
-      return `${text} ${warning ?? quotaLeftText(quota, t) + "."}`;
+      const total = action === "send" ? pending : sendAllCount;
+      const warning = typeof total === "number" ? quotaWarning(total, quota, t) : null;
+      const left = quota ? `${warning ?? quotaLeftText(quota, t) + "."}` : "";
+      if (action === "send") return [text, left].filter(Boolean).join(" ");
+      return (
+        <>
+          <p className="mb-2 font-medium text-gray-900" aria-live="polite" data-test="send-all-count">
+            {[total === "unknown" ? "" : sendAllCountText(total as number | null, t), left].filter(Boolean).join(" ")}
+          </p>
+          <p>{text}</p>
+        </>
+      );
     }
     return t(`email_campaigns.confirm.${action}.description`);
   };
@@ -1001,8 +1023,10 @@ export default function EmailCampaignsPage() {
               {/* Actions: which ones a campaign offers is in lib/email-campaigns.ts */}
               {(() => {
                 const can = campaignActions(campaign);
-                const ask = (action: CampaignAction) => () =>
+                const ask = (action: CampaignAction) => () => {
+                  if (action === "sendAll") void countAudience();
                   setPendingAction({ action, campaign });
+                };
                 return (
                   <div className="flex flex-wrap items-center justify-end gap-1 pt-3 border-t border-gray-100">
                     {campaign.status === "scheduled" && campaign.scheduledAt && (
@@ -1911,6 +1935,7 @@ export default function EmailCampaignsPage() {
         confirmLabel={pendingAction ? t(`email_campaigns.confirm.${pendingAction.action}.cta`) : undefined}
         destructive={pendingAction?.action === "delete"}
         loading={performingAction}
+        confirmDisabled={pendingAction?.action === "sendAll" && (sendAllCount === null || sendAllCount === 0)}
         onCancel={() => setPendingAction(null)}
         onConfirm={performPendingAction}
       />

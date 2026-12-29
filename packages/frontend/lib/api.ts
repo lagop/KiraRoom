@@ -23,6 +23,7 @@ import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-
 import { inboxQuery } from "./receptionist-inbox";
 import { NETWORK_ERROR_CODE, apiErrorMessage, networkErrorMessage } from "./api-error-message";
 import { readJsonBody } from "./response-body";
+import type { ClientNotice } from "./professional-change";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
 import type { HelpArticleFull, HelpArticleSummary, HelpIndex, SupportAssistantReply, SupportCaseProposal, SupportChatMessage } from "./help";
 
@@ -282,6 +283,19 @@ export const removeRefreshToken = () => {
 export interface HistoryDeleteResult {
   ok: boolean;
   deactivated: boolean;
+}
+
+/** GET /clients/:id/upcoming-appointments: how many, and the next five. */
+export interface ClientUpcomingAppointments {
+  total: number;
+  appointments: Array<{
+    id: string;
+    /** "YYYY-MM-DD", the salon's day. */
+    date: string;
+    time: string;
+    serviceName: string | null;
+    professionalName: string | null;
+  }>;
 }
 
 /** POST /admin/clients/:id/merge: what moved to the record kept, and the sentence to show. */
@@ -939,7 +953,12 @@ export interface BookingLocations {
  */
 export type AppointmentUpdate = Partial<Omit<CreateAppointmentDto, "locationId">> & {
   locationId?: string | null;
+  /** Passed to somebody else at the same day and time: tell the client. */
+  notifyClient?: boolean;
 };
+
+/** An edit's answer: with `notifyClient`, whether the client was told. */
+export type UpdatedAppointment = Appointment & { clientNotice?: ClientNotice };
 
 export interface AppointmentService {
   id: string;
@@ -2297,7 +2316,7 @@ export interface ApiClientInterface {
   updateAppointment(
     id: string,
     data: AppointmentUpdate,
-  ): Promise<Appointment>;
+  ): Promise<UpdatedAppointment>;
   getBookingLocations(): Promise<BookingLocations>;
   cancelAppointment(id: string, reason?: string): Promise<Appointment>;
   completeAppointment(id: string, notes?: string): Promise<Appointment>;
@@ -2321,6 +2340,7 @@ export interface ApiClientInterface {
   createClient(data: CreateClientPayload & { tenantId?: string }): Promise<Client>;
   updateClient(id: string, data: UpdateClientPayload, options?: { asStaff?: boolean }): Promise<Client>;
   deleteClient(id: string): Promise<HistoryDeleteResult>;
+  getClientUpcomingAppointments(id: string): Promise<ClientUpcomingAppointments>;
   searchClientsForManager(query: string): Promise<ClientSearchRow[]>;
   mergeClient(targetId: string, sourceClientId: string): Promise<ClientMergeResult>;
   getServices(tenantId?: string): Promise<Service[]>;
@@ -2398,6 +2418,8 @@ export interface ApiClientInterface {
       commissionRate?: number | null;
       /** "Comisión de productos": the same rules. */
       productCommissionRate?: number | null;
+      /** With a new rate: also for what is not paid out yet; otherwise it counts from today. */
+      applyRateToPending?: boolean;
       hireDate?: string;
       isActive: boolean;
       serviceIds?: string[];
@@ -2519,6 +2541,7 @@ export interface ApiClientInterface {
     sessionId: string,
     body: { countedCashCents: number; breakdown?: Record<string, number>; notes?: string },
   ): Promise<CashSessionView>;
+  correctCashSession(sessionId: string, body: { countedCashCents: number; note: string }): Promise<CashSessionView>;
   getCashSessions(params?: { from?: string; to?: string; page?: number; limit?: number }): Promise<CashSessionList>;
   getCashSession(sessionId: string): Promise<CashSessionView>;
   // Products
@@ -3276,8 +3299,8 @@ class ApiClient implements ApiClientInterface {
   async updateAppointment(
     id: string,
     data: AppointmentUpdate,
-  ): Promise<Appointment> {
-    return this.request<Appointment>(`/appointments/${id}`, {
+  ): Promise<UpdatedAppointment> {
+    return this.request<UpdatedAppointment>(`/appointments/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
@@ -3448,8 +3471,15 @@ class ApiClient implements ApiClientInterface {
   async moveAppointmentService(
     id: string,
     /** minutesDelta: how far it moves, not a clock time (see MoveVisitServiceDto). */
-    data: { scope: "visit" | "service"; minutesDelta: number; professionalId?: string },
-  ): Promise<{ appointmentId: string; moved: number; scheduledDate?: string; scheduledTime?: string; duration?: number }> {
+    data: { scope: "visit" | "service"; minutesDelta: number; professionalId?: string; notifyClient?: boolean },
+  ): Promise<{
+    appointmentId: string;
+    moved: number;
+    scheduledDate?: string;
+    scheduledTime?: string;
+    duration?: number;
+    clientNotice?: ClientNotice;
+  }> {
     return this.request(`/appointment-services/${id}/move`, { method: "PUT", body: JSON.stringify(data) });
   }
 
@@ -3559,6 +3589,11 @@ class ApiClient implements ApiClientInterface {
       method: "PUT",
       body: JSON.stringify(data),
     });
+  }
+
+  /** What she still has booked, shown before deleting her (owner and managers). */
+  async getClientUpcomingAppointments(id: string): Promise<ClientUpcomingAppointments> {
+    return this.request<ClientUpcomingAppointments>(`/clients/${id}/upcoming-appointments`);
   }
 
   async deleteClient(id: string): Promise<HistoryDeleteResult> {
@@ -3883,6 +3918,8 @@ class ApiClient implements ApiClientInterface {
       commissionRate?: number | null;
       /** "Comisión de productos": the same rules. */
       productCommissionRate?: number | null;
+      /** With a new rate: also for what is not paid out yet; otherwise it counts from today. */
+      applyRateToPending?: boolean;
       hireDate?: string;
       isActive: boolean;
       serviceIds?: string[];
@@ -4317,6 +4354,7 @@ class ApiClient implements ApiClientInterface {
     clientId: string;
     serviceId: string;
     professionalId?: string;
+    locationId?: string;
     earliestDate?: string;
     latestDate?: string;
     notes?: string;
@@ -4335,7 +4373,7 @@ class ApiClient implements ApiClientInterface {
   /** "Avisar": really sends the notice and says, channel by channel, what happened. */
   async notifyWaitListEntry(
     id: string,
-    slot: { date?: string; time?: string; professionalId?: string } = {},
+    slot: { date?: string; time?: string; professionalId?: string; locationId?: string } = {},
   ): Promise<WaitListNotifyResult> {
     return this.request(`/wait-list/${id}/notify`, { method: "POST", body: JSON.stringify(slot) });
   }
@@ -4626,7 +4664,10 @@ class ApiClient implements ApiClientInterface {
   }
 
   async updateCommissionSettings(
-    patch: Partial<Pick<CommissionSettings, "defaultRate" | "productDefaultRate" | "base">>,
+    patch: Partial<Pick<CommissionSettings, "defaultRate" | "productDefaultRate" | "base">> & {
+      /** With new default rates: also for what is not paid out yet; otherwise they count from today. */
+      applyRateToPending?: boolean;
+    },
   ): Promise<CommissionSettings> {
     return this.request<CommissionSettings>("/commissions/settings", {
       method: "PATCH",
@@ -4984,6 +5025,14 @@ class ApiClient implements ApiClientInterface {
     body: { countedCashCents: number; breakdown?: Record<string, number>; notes?: string },
   ): Promise<CashSessionView> {
     return this.request<CashSessionView>(`/pos/cash-sessions/${encodeURIComponent(sessionId)}/close`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  /** "Corregir el recuento" of a past close (owner): added to it, the close does not change. */
+  async correctCashSession(sessionId: string, body: { countedCashCents: number; note: string }): Promise<CashSessionView> {
+    return this.request<CashSessionView>(`/pos/cash-sessions/${encodeURIComponent(sessionId)}/corrections`, {
       method: "POST",
       body: JSON.stringify(body),
     });
@@ -7610,6 +7659,19 @@ export interface CashSessionFullView extends CashSessionBase {
   expectedCashCents: number | null;
   discrepancyCents: number | null;
   figures: CashSessionFigures;
+  /** Notes the owner added to a close counted wrong, oldest first. */
+  corrections?: CashCorrectionRow[];
+  canCorrect?: boolean;
+}
+
+/** What was really in the drawer, and the difference with it. The close itself keeps its figures. */
+export interface CashCorrectionRow {
+  id: string;
+  createdAt: string;
+  countedCashCents: number;
+  discrepancyCents: number;
+  note: string;
+  createdBy: CashPerson | null;
 }
 
 /**
@@ -7641,6 +7703,7 @@ export interface CashSessionSummary {
   discrepancyCents: number | null;
   openedBy: CashPerson | null;
   closedBy: CashPerson | null;
+  correction?: { countedCashCents: number; discrepancyCents: number } | null;
 }
 
 export interface CashSessionList {
@@ -7680,6 +7743,9 @@ export interface WaitListEntry {
   professionalId: string | null;
   serviceName: string | null;
   professionalName: string | null;
+  /** The location she waits for (multi-local); null: any. */
+  locationId?: string | null;
+  locationName?: string | null;
   earliestDate: string | null;
   latestDate: string | null;
   status: "waiting" | "notified" | "cancelled" | "fulfilled" | "expired";

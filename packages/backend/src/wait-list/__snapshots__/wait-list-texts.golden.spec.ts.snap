@@ -4,6 +4,7 @@ exports[`wait-list forms, message by message NotifyWaitListDto 1`] = `
 [
   "La fecha no es válida (AAAA-MM-DD)",
   "La hora no es válida (HH:MM)",
+  "Local no válido",
   "Profesional no válido",
 ]
 `;
@@ -14,6 +15,7 @@ exports[`wait-list forms, message by message WaitListCreateDto 1`] = `
   "Elige un servicio",
   "La fecha no es válida (AAAA-MM-DD)",
   "La nota no puede pasar de 500 caracteres",
+  "Local no válido",
   "Profesional no válido",
   "notes must be a string",
 ]

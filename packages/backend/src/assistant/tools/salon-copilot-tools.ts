@@ -520,6 +520,7 @@ export const COPILOT_TOOLS = [
       properties: {
         serviceId: { type: 'string', description: 'The serviceId from list_services (never ask the user for it).' },
         professionalId: { type: 'string', description: 'Optional. Restrict to clients for this professional.' },
+        location: { type: 'string', description: 'Optional, salons with several locations: the name of the location where the slot is. Clients waiting for another location are not told.' },
         windowStart: { type: 'string', description: 'ISO date YYYY-MM-DD' },
         windowEnd: { type: 'string', description: 'ISO date YYYY-MM-DD' },
         time: { type: 'string', description: 'Optional. Start time of the freed slot, HH:MM.' },
@@ -828,7 +829,7 @@ export class SalonCopilotToolsService {
           const day = (v: unknown) =>
             /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? spanishDate(new Date(`${String(v)}T00:00:00.000Z`)) : String(v ?? '?');
           const range = i.windowStart === i.windowEnd ? `el ${day(i.windowStart)}${i.time ? ` a las ${String(i.time)}` : ''}` : `del ${day(i.windowStart)} al ${day(i.windowEnd)}`;
-          return `Avisar por email, WhatsApp o SMS a hasta ${n} clientes de la lista de espera de «${service.name}» del hueco ${range} (solo cuenta como avisado si le llega).`;
+          return `Avisar por email, WhatsApp o SMS a hasta ${n} clientes de la lista de espera de «${service.name}» del hueco ${range}${typeof i.location === 'string' && i.location.trim() ? ` en ${i.location.trim()}` : ''} (solo cuenta como avisado si le llega).`;
         }
         default:
           return `Acción pendiente: ${name}`;
@@ -2854,6 +2855,19 @@ private async rescheduleAppointment(
     if (!this.waitList) {
       return { error: 'unavailable', message: 'El aviso a la lista de espera no está disponible ahora mismo. No se ha avisado a nadie.' };
     }
+    // Where the slot is: the location named, else where that professional works.
+    const location = await this.resolveLocation(args.location, ctx);
+    if (isLocationError(location)) return location;
+    const here: string[] | null = location
+      ? [location.id]
+      : professionalId
+        ? (
+            await this.prisma.professionalLocation.findMany({
+              where: { professionalId, location: { tenantId: ctx.tenantId } },
+              select: { locationId: true },
+            })
+          ).map((l) => l.locationId)
+        : null;
 
     const start = new Date(`${windowStart}T00:00:00`);
     const end = new Date(`${windowEnd}T23:59:59`);
@@ -2871,6 +2885,7 @@ private async rescheduleAppointment(
         AND: [
           { OR: [{ earliestDate: null }, { earliestDate: { lte: end } }] },
           { OR: [{ latestDate: null }, { latestDate: { gte: start } }] },
+          ...(here ? [{ OR: [{ locationId: null }, { locationId: { in: here } }] }] : []),
         ],
       },
       orderBy: { createdAt: 'asc' },
@@ -2895,6 +2910,7 @@ private async rescheduleAppointment(
       date: windowStart === windowEnd ? windowStart : undefined,
       time: windowStart === windowEnd ? time : undefined,
       professionalId: professionalId ?? undefined,
+      ...(location ? { locationId: location.id } : {}),
     };
 
     const clients: Array<{
