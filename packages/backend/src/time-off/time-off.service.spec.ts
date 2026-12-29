@@ -628,6 +628,38 @@ describe("the same hours over several days", () => {
   });
 });
 
+describe("a last day, before saving it", () => {
+  it("asks for what is left after it, today at the earliest, and lists only theirs", async () => {
+    const b = build({ appointments: [] });
+    b.prisma.tenant.findUnique = jest.fn(async () => ({ timezone: "Europe/Madrid" }));
+    b.prisma.professional.findFirst = jest.fn(async () => ({ id: ANA }));
+    const all = await build({
+      appointments: [
+        { id: "ana", professionalId: ANA, scheduledTime: "10:00", duration: 30 },
+        { id: "bea", professionalId: BEA, scheduledTime: "11:00", duration: 30 },
+      ],
+    }).prisma.appointment.findMany({
+      where: { tenantId: TENANT, status: { in: ["confirmed"] }, scheduledDate: { gte: new Date(0), lte: new Date("2100-01-01") } },
+    });
+    const find = jest.fn(async (_: any) => all);
+    b.prisma.appointment.findMany = find;
+    const out = await b.service.previewLastDay(OWNER, { professionalId: ANA, lastDay: "2099-03-15" });
+    expect(out.conflicts.map((c) => c.id)).toEqual(["ana"]);
+    expect(find.mock.calls[0][0].where.scheduledDate).toEqual({ gt: new Date("2099-03-15T00:00:00.000Z") });
+
+    await b.service.previewLastDay(OWNER, { professionalId: ANA, lastDay: "2020-01-01" });
+    const { gte } = find.mock.calls[1][0].where.scheduledDate;
+    expect(gte.toISOString().slice(0, 10)).toBe("2026-11-02"); // this file's today
+  });
+
+  it("not for a professional of another salon", async () => {
+    const b = build({ appointments: [] });
+    b.prisma.tenant.findUnique = jest.fn(async () => ({ timezone: "Europe/Madrid" }));
+    b.prisma.professional.findFirst = jest.fn(async () => null);
+    await expect(b.service.previewLastDay(OWNER, { professionalId: ANA, lastDay: "2099-01-01" })).rejects.toMatchObject({ status: 404 });
+  });
+});
+
 describe("new hours, before saving them", () => {
   const week = (openTime: string, closeTime: string) =>
     ["monday", "tuesday", "wednesday", "thursday", "friday"].map((day) => ({ day, openTime, closeTime }));

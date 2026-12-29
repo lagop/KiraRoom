@@ -2,6 +2,7 @@
 
 import { SalonClockNote } from "@/components/SalonClockNote";
 import { useEffect, useRef, useState } from "react";
+import { EmailSuggestion } from "@/components/booking/email-suggestion";
 import { BookingPaymentChoice } from "@/components/booking/payment-choice";
 import {
   BOOKING_PAYMENT_TEXT,
@@ -845,6 +846,7 @@ export default function EmbedWidgetPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2"
               />
+              <EmailSuggestion value={email} onAccept={setEmail} />
             </div>
             <label htmlFor="widget-notes" className="sr-only">
               {t("publicPages.widget.notes")}
@@ -968,10 +970,10 @@ export default function EmbedWidgetPage() {
             <p className="text-sm text-gray-500">
               {bookedConfirmed
                 ? email.trim()
-                  ? t("publicPages.widget.confirmedEmail")
+                  ? t("publicPages.widget.confirmedEmail", { email: email.trim() })
                   : t("publicPages.widget.confirmedPhone")
                 : email.trim()
-                  ? t("publicPages.widget.requestedEmail")
+                  ? t("publicPages.widget.requestedEmail", { email: email.trim() })
                   : t("publicPages.widget.requestedPhone")}
             </p>
             {bookedReplayed && <p className="text-sm text-gray-700">{t("bookingPublic.already_booked")}</p>}

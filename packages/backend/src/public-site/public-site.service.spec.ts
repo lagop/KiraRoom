@@ -290,7 +290,12 @@ describe("PublicSiteService.getPage", () => {
 
     expect(tenantArgs.where.deletedAt).toBeNull();
     expect(serviceArgs.where).toEqual({ tenantId: "t1", isActive: true });
-    expect(proArgs.where).toEqual({ tenantId: "t1", isActive: true });
+    // Nor anybody past their last day.
+    expect(proArgs.where).toEqual({
+      tenantId: "t1",
+      isActive: true,
+      OR: [{ terminationDate: null }, { terminationDate: { gte: expect.any(Date) } }],
+    });
   });
 
   it("lists the days the salon is closed, from today on, as bare dates", async () => {

@@ -21,3 +21,12 @@ describe("a professional with only a first name", () => {
     await expect(service.grantPanelAccess("t1", "p1", "una-clave-larga")).rejects.toThrow(/Pon un email/);
   });
 });
+
+describe("a professional's last day", () => {
+  it("cannot be before the first", async () => {
+    const service = new AdminProfessionalsService({} as any);
+    await expect(
+      service.create({ tenantId: "t1", firstName: "Nerea", hireDate: "2027-03-01", terminationDate: "2027-02-28" } as any),
+    ).rejects.toThrow("El último día no puede ser anterior a la fecha de alta.");
+  });
+});

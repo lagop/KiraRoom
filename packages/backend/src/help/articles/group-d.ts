@@ -189,7 +189,7 @@ Al cobrar en [Caja](/dashboard/pos) servicios sin cita o productos, KiraRoom emi
 
 ## Citas
 
-La factura de una cita se emite cuando la cita se marca como **completada**, si tienes activado **Generar factura automáticamente al completar citas** en [Cumplimiento fiscal español](/dashboard/settings/fiscal). Cobrar la cita en caja no la completa. Si lo tienes desactivado, KiraRoom no factura las citas: puedes hacer la factura con **Nueva factura**.
+La factura de una cita se emite cuando la cita se marca como **completada**, si has elegido **Sí, una por cada cita completada** en [Cumplimiento fiscal español](/dashboard/settings/fiscal). Cobrar la cita en caja no la completa. Si no, KiraRoom no factura las citas: haz la factura con **Hacer factura** en la cita, o con **Nueva factura**.
 
 ## Datos del salón
 
@@ -267,7 +267,7 @@ Si dudas entre rectificar o anular, consúltalo con tu gestoría.`,
 4. **Régimen fiscal del territorio**: IVA en península y Baleares, IGIC en Canarias, IPSI en Ceuta y Melilla. Al cambiarlo se ajusta el tipo por defecto.
 5. **Tipo de IVA por defecto** (o de IGIC o IPSI, según tu régimen).
 6. **Mis precios ya incluyen el impuesto**: se aplica a las facturas de citas y de caja. Ojo: cambiarlo cambia lo que pagan tus clientas, y el aviso de confirmación te muestra el antes y el después.
-7. **Generar factura automáticamente al completar citas**.
+7. **¿Factura automática de cada cita?**: elige si KiraRoom hace una factura por cada cita completada o si las haces a mano. Una factura emitida no se borra: se rectifica.
 8. Pulsa **Guardar**. Si cambias el NIF, la serie, el régimen o los precios con impuesto, te pide confirmarlo con **Guardar cambios**.
 
 Las facturas ya emitidas no cambian: conservan su NIF, su serie, su impuesto y sus importes.

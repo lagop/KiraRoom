@@ -7,7 +7,7 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { redirectedTenantId } from "../web-address/web-address.service";
 import { COUNTABLE_TENANT_WHERE } from "../saas/saas.constants";
 import { TENANT_OWNER_EMAIL_VERIFIED } from "../auth/email-verified/owner-email-verified";
-import { salonOpenShifts, salonOpenWeek, SalonDayWindow } from "../appointments/working-hours";
+import { salonOpenShifts, salonOpenWeek, SalonDayWindow, stillInTeamWhere } from "../appointments/working-hours";
 import { normalizeDomain } from "../web-domain/custom-domain";
 import { WebDomainService } from "../web-domain/web-domain.service";
 import { MAX_SPAN_DAYS, dateOfDay, daysOf } from "../time-off/time-off-rules";
@@ -170,7 +170,7 @@ export class PublicSiteService {
         orderBy: [{ category: "asc" }, { name: "asc" }],
       }),
       this.prisma.professional.findMany({
-        where: { tenantId: tenant.id, isActive: true },
+        where: { tenantId: tenant.id, isActive: true, ...stillInTeamWhere() },
         select: {
           id: true,
           firstName: true,

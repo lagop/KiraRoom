@@ -107,6 +107,8 @@ export class OnboardingDetectorService {
         return this.hasWhatsAppConnection(tenantId);
       case "hasLegalData":
         return this.hasLegalData(tenantId);
+      case "hasInvoiceChoice":
+        return this.hasInvoiceChoice(tenantId);
       default:
         this.logger.warn(`Unknown detector: ${name}`);
         return false;
@@ -142,6 +144,16 @@ export class OnboardingDetectorService {
     });
     if (!t) return false;
     return Boolean(t.legalName?.trim() && t.taxId?.trim() && t.email?.trim());
+  }
+
+  /** The owner said whether each completed visit gets its invoice on its own (yes or no). */
+  private async hasInvoiceChoice(tenantId: string): Promise<boolean> {
+    const t = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { fiscalSettings: true },
+    });
+    const settings = (t?.fiscalSettings ?? {}) as { autoInvoiceAppointments?: unknown; autoInvoiceDecided?: unknown };
+    return settings.autoInvoiceDecided === true || settings.autoInvoiceAppointments === true;
   }
 
   private async hasFirstService(tenantId: string): Promise<boolean> {

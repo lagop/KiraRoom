@@ -33,6 +33,8 @@ import {
 
 // Type definitions for commissions
 interface CommissionAppointment {
+  /** Statement: refunded after its commission was paid. */
+  refundedLater?: boolean;
   id: string;
   date: string;
   clientName: string;
@@ -218,6 +220,24 @@ export default function CommissionsPage() {
       saveBlob(blob, filename);
     } catch (error) {
       toast({ title: t("commissions.csv_error"), description: errorMessage(error, "", t), variant: "destructive" });
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const downloadStatement = async () => {
+    if (!statement) return;
+    try {
+      setDownloading(true);
+      // The days on screen, not the ones picked since in the form behind.
+      const { blob, filename } = await apiClient.downloadCommissionStatement(
+        statement.professional.id,
+        statement.period.start,
+        statement.period.end,
+      );
+      saveBlob(blob, filename);
+    } catch (error) {
+      toast({ title: t("commissions.pdf_error"), description: errorMessage(error, "", t), variant: "destructive" });
     } finally {
       setDownloading(false);
     }
@@ -1037,13 +1057,25 @@ export default function CommissionsPage() {
                   </p>
                 )}
               </div>
-              <button
-                onClick={() => setStatementFor(null)}
-                aria-label={t("commissions.close")}
-                className="rounded p-1 text-gray-500 hover:bg-gray-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                {statement && (
+                  <button
+                    onClick={downloadStatement}
+                    disabled={downloading}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    <Download className="h-4 w-4" />
+                    {t("commissions.download_pdf")}
+                  </button>
+                )}
+                <button
+                  onClick={() => setStatementFor(null)}
+                  aria-label={t("commissions.close")}
+                  className="rounded p-1 text-gray-500 hover:bg-gray-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
             {statementError ? (
               <p role="alert" className="text-sm text-red-700">{statementError}</p>
@@ -1084,7 +1116,9 @@ export default function CommissionsPage() {
                               </span>
                               <span className="flex items-center gap-3 whitespace-nowrap">
                                 <span className="text-gray-500">
-                                  {onBase(l) ?? formatCurrency(l.amount)} × {formatPercent(l.commissionRate, dateLocale)}
+                                  {l.refundedLater
+                                    ? t("commissions.refunded_later")
+                                    : `${onBase(l) ?? formatCurrency(l.amount)} × ${formatPercent(l.commissionRate, dateLocale)}`}
                                 </span>
                                 <span className="font-medium">{formatCurrency(l.commissionAmount)}</span>
                                 {statusBadge(l.paid)}

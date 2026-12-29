@@ -18,7 +18,8 @@ import type { CreateClientPayload, UpdateClientPayload } from "./client-form";
 import type { RefundableSaleLine } from "./payments-format";
 import type { InvoiceIssuerStatus } from "./invoice-issuer";
 import type { ActivationFunnel } from "./console-activation";
-import type { MyReferral } from "./referral";
+import type { MyReferral, ReceivedReferral } from "./referral";
+import type { TrialCalls } from "./trial-calls";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
 import { NETWORK_ERROR_CODE, apiErrorMessage, isApiAnswer, networkErrorMessage } from "./api-error-message";
@@ -2178,6 +2179,8 @@ export interface FiscalSettings {
     enabled?: boolean;
     syncOnIssue?: boolean;
     autoInvoiceAppointments?: boolean;
+    /** The salon answered whether it wants them, yes or no. */
+    autoInvoiceDecided?: boolean;
     defaultSeries?: string;
     defaultTaxRate?: number;
     zeroRateTreatment?: ZeroRateTreatment;
@@ -2375,6 +2378,8 @@ export interface ApiClientInterface {
     professionalId?: string | null;
     hours: Array<{ day: string; openTime: string; closeTime: string }>;
   }): Promise<{ conflicts: TimeOffConflict[] }>;
+  /** The appointments a professional already has after `lastDay` ("YYYY-MM-DD"). */
+  previewLastDay(professionalId: string, lastDay: string): Promise<{ conflicts: TimeOffConflict[] }>;
   createTimeOff(input: TimeOffInput): Promise<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }>;
   deleteTimeOff(id: string): Promise<{ deleted: boolean }>;
   previewUpdateTimeOff(id: string, input: Omit<TimeOffInput, "professionalId">): Promise<{ conflicts: TimeOffConflict[] }>;
@@ -2752,6 +2757,8 @@ export interface ApiClientInterface {
     /** What a 0 % line is for the AEAT; needed to activate Verifactu. */
     zeroRateTreatment?: ZeroRateTreatment;
     autoInvoiceAppointments?: boolean;
+    /** The salon answered whether it wants them, yes or no. */
+    autoInvoiceDecided?: boolean;
     diputacion?: "bizkaia" | "gipuzkoa" | "alava" | null;
     /** Territory tax regime: iva (peninsula/Baleares), igic (Canarias), ipsi (Ceuta/Melilla). */
     taxRegime?: TaxRegime;
@@ -3774,6 +3781,13 @@ class ApiClient implements ApiClientInterface {
     });
   }
 
+  async previewLastDay(professionalId: string, lastDay: string): Promise<{ conflicts: TimeOffConflict[] }> {
+    return this.request<{ conflicts: TimeOffConflict[] }>("/time-off/last-day-preview", {
+      method: "POST",
+      body: JSON.stringify({ professionalId, lastDay }),
+    });
+  }
+
   async createTimeOff(input: TimeOffInput): Promise<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }> {
     return this.request<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }>("/time-off", {
       method: "POST",
@@ -4696,6 +4710,19 @@ class ApiClient implements ApiClientInterface {
     );
   }
 
+  /** "Ver extracto" as a PDF, to hand to the professional. */
+  async downloadCommissionStatement(
+    professionalId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<{ blob: Blob; filename: string }> {
+    const qs = new URLSearchParams({ startDate, endDate });
+    return this.downloadWithToken(
+      `${API_BASE_URL}/commissions/statement/${encodeURIComponent(professionalId)}/pdf?${qs}`,
+      `comisiones_${startDate}_${endDate}.pdf`,
+    );
+  }
+
   /** "Comisión por defecto", products by default and "Comisión sobre". */
   async getCommissionSettings(): Promise<CommissionSettings> {
     return this.request<CommissionSettings>("/commissions/settings");
@@ -4923,6 +4950,11 @@ class ApiClient implements ApiClientInterface {
   /** «Recomienda un salón»: the owner's link and how it has gone. */
   async getMyReferral(): Promise<MyReferral> {
     return this.request("/referrals/mine");
+  }
+
+  /** The free month this salon has coming (or got) because another recommended KiraRoom. */
+  async getReceivedReferral(): Promise<{ received: ReceivedReferral | null }> {
+    return this.request("/referrals/received");
   }
 
   /** Who recommends with this code, for the signup form (public). */
@@ -5913,6 +5945,14 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** «Activación» in the console: the funnel from signup to the first payment. */
+  /** «Para llamar»: trials that ended unpaid, between two days. */
+  async getTrialCalls(range: { from?: string; to?: string } = {}): Promise<TrialCalls> {
+    const qs = new URLSearchParams();
+    if (range.from) qs.set("from", range.from);
+    if (range.to) qs.set("to", range.to);
+    return this.request(`/platform/trial-calls${qs.size ? `?${qs}` : ""}`);
+  }
+
   async getPlatformActivation(): Promise<ActivationFunnel> {
     return this.request("/platform/activation");
   }
@@ -6711,6 +6751,8 @@ class ApiClient implements ApiClientInterface {
     /** What a 0 % line is for the AEAT; needed to activate Verifactu. */
     zeroRateTreatment?: ZeroRateTreatment;
     autoInvoiceAppointments?: boolean;
+    /** The salon answered whether it wants them, yes or no. */
+    autoInvoiceDecided?: boolean;
     diputacion?: "bizkaia" | "gipuzkoa" | "alava" | null;
     /** Territory tax regime: iva (peninsula/Baleares), igic (Canarias), ipsi (Ceuta/Melilla). */
     taxRegime?: TaxRegime;

@@ -1,6 +1,8 @@
 import { ConflictException, HttpException } from "@nestjs/common";
 import { AppointmentStatus } from "@prisma/client";
 import { AppointmentsService } from "./appointments.service";
+import { AppointmentsController } from "./appointments.controller";
+import { ALLOW_WHEN_READ_ONLY } from "../common/decorators/allow-when-read-only.decorator";
 import { AppointmentServicesService } from "./appointment-services.service";
 import {
   APPOINTMENT_STATUS_TRANSITIONS,
@@ -296,6 +298,23 @@ describe("the dedicated endpoints", () => {
     );
     expect(b.waitList.onAppointmentCancelled).not.toHaveBeenCalled();
     await expect(b.service.cancelForTimeOff(OWNER, "apt-1")).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it("cancel in a read-only salon: the client is told, and the slot is offered to nobody", async () => {
+    const b = build(S.confirmed);
+    b.row.tenant.subscriptionStatus = "cancelled";
+    expect((await b.service.previewCancellation(OWNER, "apt-1")).offeredToWaitList).toBe(false);
+    await b.service.cancel(OWNER, "apt-1", "Cerramos");
+    expect(b.row.status).toBe(S.cancelled);
+    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledTimes(1);
+    expect(b.waitList.onAppointmentCancelled).not.toHaveBeenCalled();
+  });
+
+  it("a read-only salon may cancel, and nothing else of the agenda", () => {
+    const allowed = Object.getOwnPropertyNames(AppointmentsController.prototype).filter(
+      (m) => m !== "constructor" && Reflect.getMetadata(ALLOW_WHEN_READ_ONLY, (AppointmentsController.prototype as any)[m]),
+    );
+    expect(allowed).toEqual(["cancel"]);
   });
 
   it("cancel: a slot already past goes to nobody on the wait-list", async () => {

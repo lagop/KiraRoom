@@ -16,6 +16,8 @@ import {
   bookableWindows,
   salonOpenShifts,
   salonOpenWeek,
+  notInTeam,
+  stillInTeamWhere,
 } from "./working-hours";
 
 /**
@@ -404,5 +406,21 @@ describe("the salon's own hours (Tenant.openingHours)", () => {
     });
     expect(salonOpenShifts({}, pros)).toEqual({ tuesday: [{ openTime: "09:00", closeTime: "18:00" }] });
     expect(salonOpenWeek([], [])).toEqual({});
+  });
+});
+
+describe("a professional's last day", () => {
+  const p = { hireDate: "2027-01-10", terminationDate: new Date("2027-03-15T00:00:00.000Z") };
+  it("they work that day and not the next", () => {
+    expect(notInTeam(p, "2027-03-15")).toBe(false);
+    expect(notInTeam(p, "2027-03-16")).toBe(true);
+    expect(notInTeam(p, "2027-01-09")).toBe(true);
+    expect(notInTeam({}, "2027-03-16")).toBe(false);
+  });
+
+  it("the lists clients see keep them until that day is over anywhere in Spain", () => {
+    const since = (now: string) => stillInTeamWhere(new Date(now)).OR[1].terminationDate!.gte.toISOString().slice(0, 10);
+    expect(since("2027-03-15T22:59:00.000Z") <= "2027-03-15").toBe(true);
+    expect(since("2027-03-16T12:00:00.000Z") > "2027-03-15").toBe(true);
   });
 });

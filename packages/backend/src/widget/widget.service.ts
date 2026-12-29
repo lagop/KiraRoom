@@ -9,6 +9,7 @@ import { FeatureFlagService } from "../common/feature-flags/feature-flag.service
 import { publicPrice, publicPriceSettings } from "../common/public-price";
 import { frameAncestorOrigins } from "./frame-origins";
 import { publicPageGone } from "../common/guards/read-only-tenant.guard";
+import { stillInTeamWhere } from "../appointments/working-hours";
 import { bookingUnavailableReason, isBookingReady } from "../public-site/booking-availability";
 import { publicImageUrl } from "../public-site/public-images";
 import { publicProfessionals } from "../public-site/public-professional";
@@ -223,6 +224,7 @@ export class WidgetService {
       where: {
         tenantId: widget.tenantId,
         isActive: true,
+        ...stillInTeamWhere(),
         ...(widget.professionals.length > 0
           ? { id: { in: widget.professionals } }
           : {}),

@@ -15,10 +15,11 @@ import { getCurrentUser } from "@/lib/utils";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { isOwner } from "@/lib/dashboard-nav";
 import { aiConversationsApprox, hasTrialAccess, trialAccessUntil } from "@kira/shared";
-import { Check, FlaskConical, Loader2, Sparkles, X } from "lucide-react";
+import { Check, FlaskConical, Gift, Loader2, Sparkles, X } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
 import { useToast } from "@/components/ui/use-toast";
 import { addOnDisplayName, formatSubscriptionAmount } from "@/lib/billing-plan";
+import type { ReceivedReferral } from "@/lib/referral";
 import { checkoutReturnMessage, shouldKeepPolling } from "@/lib/checkout-return";
 import { forgetDesiredPlan, readDesiredPlan } from "@/lib/desired-plan";
 
@@ -43,6 +44,8 @@ function BillingPageContent() {
   const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [invoices, setInvoices] = useState<SubscriptionInvoice[] | null>(null);
+  // The free month of a salon that came recommended; best effort.
+  const [received, setReceived] = useState<ReceivedReferral | null>(null);
   const dateLocale = t("billing.invoices.dateFmt") || "es-ES";
   // The plan picked on the website before signing up (B12): its card is
   // highlighted until the salon pays for a plan.
@@ -289,6 +292,10 @@ function BillingPageContent() {
         soft("plans", apiClient.getSubscriptionPlans(), [] as any[]),
         soft("invoices", apiClient.getSubscriptionInvoices(12), [] as any[]),
       ]);
+      apiClient
+        .getReceivedReferral()
+        .then((r) => setReceived(r.received))
+        .catch(() => undefined);
       setSub(s);
       setPlans((p as any) || []);
       setInvoices((i as SubscriptionInvoice[]) || []);
@@ -747,6 +754,23 @@ function BillingPageContent() {
         </div>
         {cancelsOnText && <p className="mt-2 text-xs text-gray-600">{t("billing.cancel.scheduledHint")}</p>}
       </section>
+
+      {received && (
+        <section className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
+          <Gift className="mt-0.5 h-5 w-5 shrink-0" />
+          <div>
+            <h2 className="font-semibold">{t("billing.referral.title")}</h2>
+            <p className="mt-1">
+              {received.status === "credited"
+                ? t("billing.referral.credited", {
+                    salon: received.from,
+                    amount: formatSubscriptionAmount(received.cents ?? 0, null),
+                  })
+                : t("billing.referral.pending", { salon: received.from })}
+            </p>
+          </div>
+        </section>
+      )}
 
       {locations && (
         <section>
