@@ -17,6 +17,7 @@ import {
   bookingSlotStep,
   candidateStarts,
   clockOf as clockOfMinutes,
+  startsAfter,
   workingWindowsFor,
   bookableWindows,
   fitsInShifts,
@@ -87,11 +88,11 @@ import {
 } from "./visit-totals";
 import { editChangesRows, planRowEdit } from "./visit-edit";
 import { priceIsFrozen } from "./visit-sync";
-import { bookedAddon, bookedService, bookedServiceName, snapshotAddons, snapshotOf, withBookedService } from "./appointment-snapshot";
+import { bookedAddon, bookedService, bookedServiceName, snapshotAddons, snapshotOf, visitServiceName, VISIT_NAME_ROWS, withBookedService, withVisitName } from "./appointment-snapshot";
 import { VISIT_LINE_PROFESSIONAL, colleagueProfessional } from "./appointment-response";
 import { appointmentLocationId } from "../multi-location/appointment-location";
 import { assertProfessionalsAt, professionalsAt } from "../multi-location/professional-locations";
-import { salonPublicUrlFromEnv } from "../web-domain/public-url";
+import { rebookUrl } from "../web-domain/rebook-url";
 import {
   bookingPlace,
   clientLocations,
@@ -105,7 +106,7 @@ import {
   normalizeClientPhone,
   salonCountry,
 } from "../clients/client-contact";
-import { isReadOnlyStatus } from "../common/guards/read-only-tenant.guard";
+import { takesBookings } from "../common/guards/read-only-tenant.guard";
 import { assertSalonBookingReady } from "../public-site/booking-availability";
 import type { OnlineBookingDto, StaffBookingDto } from "./dto/book-appointment.dto";
 import { UpdateAppointmentDto } from "./dto/update-appointment.dto";
@@ -129,6 +130,7 @@ import { RedisService } from "../common/cache/redis.service";
 import { isTestBooking } from "../onboarding/test-booking";
 import {
   appointmentCancelUrl,
+  heldBookingUrl,
   bookedOnline,
   liveCancelUrl,
   onlineCancelTimes,
@@ -244,6 +246,8 @@ export interface CancelLinkInfo {
   minCancelHours: number;
   /** The salon's booking page, once cancelled ("Reservar otra cita"). */
   bookingUrl: string | null;
+  /** False: the salon takes no bookings now (read-only or blocked), so "book another" is a phone call. */
+  acceptsBookings: boolean;
   /** Inside minCancelHours but just booked: until when it can be undone (ISO instant). Null otherwise. */
   graceUntil: string | null;
   /** "Añadir a mi calendario", while it is confirmed and ahead. */
@@ -307,15 +311,6 @@ const LIVE_APPOINTMENT_STATUSES: string[] = [
   AppointmentStatus.confirmed,
   AppointmentStatus.in_progress,
 ];
-
-/** The salon's booking page with the service picked: where a cancelled client books again. */
-function rebookUrl(slug: string, serviceId?: string | null): string {
-  const base = salonPublicUrlFromEnv(slug, null);
-  if (!serviceId) return base;
-  const url = new URL(base);
-  url.searchParams.set("serviceId", serviceId);
-  return url.toString();
-}
 
 /** What the client reads when the salon cancels for time off and no reason is given. */
 export const TIME_OFF_CANCEL_REASON = "No podremos atenderte en ese horario.";
@@ -579,6 +574,20 @@ export class AppointmentsService {
   }
 
   /**
+   * The visit as its notices tell it: every service it has, as booked. Its
+   * rows are read when the caller did not load them; without them the notice
+   * still names the first service.
+   */
+  private async forNotice(appointment: any): Promise<any> {
+    if (!appointment || isTestBooking(appointment)) return appointment;
+    if (Array.isArray(appointment.services)) return withVisitName(appointment);
+    const services = await Promise.resolve(
+      this.prisma.appointmentService?.findMany?.({ where: { appointmentId: appointment.id }, ...(VISIT_NAME_ROWS as any) }),
+    ).catch(() => null);
+    return withVisitName(Array.isArray(services) ? { ...appointment, services } : appointment);
+  }
+
+  /**
    * Enrich appointment data with computed totalAmount (in cents) and amountDue.
    * The database totalAmount field is not set on creation, so we compute it from service price.
    */
@@ -817,7 +826,7 @@ export class AppointmentsService {
             currency: plan.currency,
             checkoutUrl: checkout.checkoutUrl,
             // Her booking's page, to finish paying or let it go if she leaves Stripe with "back".
-            manageUrl: appointmentCancelUrl(appointment.id),
+            manageUrl: heldBookingUrl(appointment.id, await this.slugOf(tenantId)),
             holdUntil: checkout.holdUntil.toISOString(),
           },
         });
@@ -889,7 +898,7 @@ export class AppointmentsService {
             appointment.onlinePaymentKind === "deposit" ? Number(appointment.depositAmount) : Number(appointment.totalAmount),
           currency: appointment.currency,
           checkoutUrl,
-          manageUrl: appointmentCancelUrl(appointment.id),
+          manageUrl: heldBookingUrl(appointment.id, await this.slugOf(appointment.tenantId)),
           holdUntil: new Date(appointment.paymentHoldUntil).toISOString(),
         },
       });
@@ -1272,7 +1281,7 @@ export class AppointmentsService {
       select: { subscriptionStatus: true, autoConfirmOnlineBookings: true, blockedAt: true },
     });
     // Blocked from the console (audit 8 D4): no bookings either.
-    if (isReadOnlyStatus(tenant?.subscriptionStatus) || tenant?.blockedAt) {
+    if (!takesBookings(tenant)) {
       throw new ForbiddenException({
         code: "SALON_NOT_ACCEPTING_BOOKINGS",
         message: t("appointment.error.salonNotAccepting"),
@@ -2198,13 +2207,21 @@ export class AppointmentsService {
     // Another professional: the appointment stays at its location when they
     // work there too (multi-local), else it goes to theirs.
     if (target.professionalId !== appointment.professionalId) {
-      const at = (appointment as any).locationId as string | null | undefined;
+      // One booked before the salon had locations has none recorded: it is
+      // where its professional works, and the client was told that one.
+      const at =
+        ((appointment as any).locationId as string | null | undefined) ??
+        (appointment.professionalId
+          ? await appointmentLocationId(this.prisma as any, user.tenantId, appointment.professionalId).catch(() => null)
+          : null);
       const stays = at
         ? await professionalsAt(this.prisma as any, user.tenantId, at)
             .then((here) => here.has(target.professionalId))
             .catch(() => false)
         : false;
-      if (!stays) {
+      if (stays) {
+        if (at !== (appointment as any).locationId) updateData.locationId = at;
+      } else {
         updateData.locationId = await appointmentLocationId(this.prisma as any, user.tenantId, target.professionalId);
       }
     }
@@ -2745,6 +2762,11 @@ export class AppointmentsService {
     return checkoutUrl ? { checkoutUrl } : null;
   }
 
+  private async slugOf(tenantId: string): Promise<string | null> {
+    const salon = await this.prisma.tenant?.findUnique({ where: { id: tenantId }, select: { slug: true } }).catch(() => null);
+    return salon?.slug ?? null;
+  }
+
   private async appointmentForCancelLink(token: string, opts: { anySource?: boolean } = {}): Promise<any | null> {
     const secret = process.env.JWT_SECRET;
     const id = secret ? parseAppointmentCancelToken(token, secret) : null;
@@ -2753,6 +2775,7 @@ export class AppointmentsService {
       where: { id },
       include: {
         service: { select: { name: true } },
+        services: VISIT_NAME_ROWS as any,
         professional: { select: { firstName: true, lastName: true, webNameDisplay: true } },
         tenant: {
           select: {
@@ -2768,6 +2791,9 @@ export class AppointmentsService {
             timezone: true,
             minCancelHours: true,
             deletedAt: true,
+            // Whether "book another" is any use: a read-only salon takes none.
+            subscriptionStatus: true,
+            blockedAt: true,
             country: true,
             language: true,
             currency: true,
@@ -2826,14 +2852,15 @@ export class AppointmentsService {
       salonPhone: (appointment.place?.phone ?? "").trim() || (appointment.tenant?.phone ?? "").trim() || null,
       place: appointment.place ? { name: appointment.place.name, address: appointment.place.address || null } : null,
       timezone: tz,
-      serviceName: appointment.serviceName || appointment.service?.name || null,
+      serviceName: visitServiceName(appointment, "") || null,
       // Her first name as the salon's page shows it (hidden: "Profesional").
       professionalName: appointment.professional ? publicNameOf(appointment.professional).firstName || null : null,
       date: day,
       time,
       minCancelHours,
+      acceptsBookings: takesBookings(appointment.tenant),
       bookingUrl:
-        state === "cancelled" && appointment.tenant?.slug
+        state === "cancelled" && appointment.tenant?.slug && takesBookings(appointment.tenant)
           ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
           : null,
       graceUntil: state === "cancellable" ? (graceUntil?.toISOString() ?? null) : null,
@@ -4108,12 +4135,15 @@ export class AppointmentsService {
     const salonHours = salonWindowsFor(tenant.openingHours, date);
     if (salonHours && salonHours.length === 0) return [];
     const salonBlocked = dayBlocks(timeOff, dateString, null);
-    const windowsOf = (p: { id: string; workingHours?: unknown }) =>
-      availableWindows(
-        bookableWindows(workingWindowsFor(p.workingHours, date), salonHours),
-        dayBlocks(timeOff, dateString, p.id),
-      );
-    const relevantRows: Array<{ id: string; workingHours?: unknown }> =
+    // Someone hired for a later day has no windows before it.
+    const windowsOf = (p: { id: string; workingHours?: unknown; hireDate?: Date | null }) =>
+      startsAfter(p, dateString)
+        ? []
+        : availableWindows(
+            bookableWindows(workingWindowsFor(p.workingHours, date), salonHours),
+            dayBlocks(timeOff, dateString, p.id),
+          );
+    const relevantRows: Array<{ id: string; workingHours?: unknown; hireDate?: Date | null }> =
       professionalsToCheck.length > 0 ? professionalRows : anyProfessionalRows;
     const windowsById = new Map(relevantRows.map((p) => [p.id, windowsOf(p)]));
 
@@ -4131,6 +4161,7 @@ export class AppointmentsService {
     const salonOpen = salonHours ?? [base];
     const stretches: ShiftWindow[] = relevantRows.length
       ? relevantRows.flatMap((p) => {
+          if (startsAfter(p, dateString)) return [];
           // No schedule recorded at all (neither theirs nor the salon's):
           // the default hours bound the grid, and a block ending inside them
           // starts a slot.
@@ -4435,8 +4466,8 @@ export class AppointmentsService {
     appointment: any,
     opts: { publicBooking?: boolean } = {},
   ): Promise<{ emailSent: boolean; smsSent: boolean }> {
-    // The service as booked, not as the catalog has it today.
-    appointment = withBookedService(appointment);
+    // The services as booked, not as the catalog has them today.
+    appointment = await this.forNotice(appointment);
     // The onboarding test booking tells nobody anything (O5, D27).
     if (isTestBooking(appointment)) return { emailSent: false, smsSent: false };
     // Whether the client's confirmation email and SMS actually went out. The
@@ -4762,8 +4793,8 @@ export class AppointmentsService {
    * Notifies: Client, Professional, Admin
    */
   private async sendAppointmentCompletedNotifications(appointment: any) {
-    // The service as booked, not as the catalog has it today.
-    appointment = withBookedService(appointment);
+    // The services as booked, not as the catalog has them today.
+    appointment = await this.forNotice(appointment);
     // The onboarding test booking tells nobody anything (O5, D27).
     if (isTestBooking(appointment)) return;
     try {
@@ -4910,15 +4941,17 @@ export class AppointmentsService {
     reason?: string,
     extra: { rebook?: boolean; notConfirmed?: boolean; declined?: boolean; refundedCents?: number } = {},
   ) {
-    // The service as booked, not as the catalog has it today.
-    appointment = withBookedService(appointment);
+    // The services as booked, not as the catalog has them today.
+    appointment = await this.forNotice(appointment);
     // The onboarding test booking tells nobody anything (O5, D27).
     if (isTestBooking(appointment)) return;
     // The salon's booking page, to book again (cancelForTimeOff, and a
     // booking the salon did not confirm in time).
+    // None from a salon that takes no bookings now: it would refuse her.
+    const slug = takesBookings(appointment.tenant) ? appointment.tenant?.slug : null;
     const bookingUrl =
-      (extra.rebook || extra.notConfirmed || extra.declined) && appointment.tenant?.slug
-        ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
+      (extra.rebook || extra.notConfirmed || extra.declined) && slug
+        ? rebookUrl(slug, appointment.serviceId)
         : undefined;
     // SMS and WhatsApp carry the link in the text.
     // She cancelled it herself from the link: her own notices do not tell
@@ -4931,8 +4964,8 @@ export class AppointmentsService {
     // The email invites to book again: with the link, for who booked online.
     const emailBookingUrl =
       bookingUrl ??
-      (appointment.tenant?.slug && bookedOnline(appointment)
-        ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
+      (slug && bookedOnline(appointment)
+        ? rebookUrl(slug, appointment.serviceId)
         : undefined);
     try {
       this.logger.log(
@@ -5180,8 +5213,8 @@ export class AppointmentsService {
     oldDate: Date,
     oldTime: string,
   ) {
-    // The service as booked, not as the catalog has it today.
-    appointment = withBookedService(appointment);
+    // The services as booked, not as the catalog has them today.
+    appointment = await this.forNotice(appointment);
     // The onboarding test booking tells nobody anything (O5, D27).
     if (isTestBooking(appointment)) return;
     try {
@@ -5457,7 +5490,7 @@ export class AppointmentsService {
       );
       if (startsAt.getTime() <= Date.now()) return null;
 
-      const appointment = withBookedService(stored);
+      const appointment = withVisitName(stored as any) as any;
       const professionalName = visitTeamText(stored) ?? "Profesional";
       const clientName = appointment.client
         ? `${appointment.client.firstName} ${appointment.client.lastName}`.trim()
@@ -5519,8 +5552,8 @@ export class AppointmentsService {
    * Notifies: Professional, Admin
    */
   private async sendAppointmentNoShowNotifications(appointment: any) {
-    // The service as booked, not as the catalog has it today.
-    appointment = withBookedService(appointment);
+    // The services as booked, not as the catalog has them today.
+    appointment = await this.forNotice(appointment);
     // The onboarding test booking tells nobody anything (O5, D27).
     if (isTestBooking(appointment)) return;
     try {
@@ -5612,8 +5645,8 @@ export class AppointmentsService {
    * Notifies: Client, Professional, Admin
    */
   private async sendAppointmentConfirmedNotifications(appointment: any) {
-    // The service as booked, not as the catalog has it today.
-    appointment = withBookedService(appointment);
+    // The services as booked, not as the catalog has them today.
+    appointment = await this.forNotice(appointment);
     // The onboarding test booking tells nobody anything (O5, D27).
     if (isTestBooking(appointment)) return;
     try {

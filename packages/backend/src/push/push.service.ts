@@ -11,6 +11,7 @@ import { PushConfig, pushConfigFrom } from "./push-config";
 import { isAllowedPushEndpoint } from "./push-endpoint";
 import { appointmentPushPayload, PushEvent, PushPayload, PUSH_EVENTS, testPushPayload } from "./push-message";
 import { isPushManager, pickPushRecipients, PushSubscriptionRow, SessionState } from "./push-recipients";
+import { VISIT_NAME_ROWS, visitServiceName } from "../appointments/appointment-snapshot";
 
 /** How long the push service may take before we give up on a device (ms). */
 export const PUSH_SEND_TIMEOUT_MS = 5_000;
@@ -251,7 +252,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
           service: { select: { name: true } },
           professional: { select: { firstName: true, userId: true } },
           services: {
-            select: { status: true, professional: { select: { userId: true } } },
+            select: { ...VISIT_NAME_ROWS.select, professional: { select: { userId: true } } },
           },
           tenant: { select: { timezone: true, deletedAt: true, blockedAt: true } },
         },
@@ -334,7 +335,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
             oldTime: opts.oldTime ?? null,
             showDetails: subscription.showDetails,
             clientName,
-            serviceName: appointment.serviceName || appointment.service?.name || null,
+            serviceName: visitServiceName(appointment, "") || null,
             professionalFirstName: appointment.professional?.firstName ?? null,
           }),
         ),

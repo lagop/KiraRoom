@@ -169,7 +169,10 @@
     "meaning": "Puedes iniciar sesión, consultar y exportar tus datos y los de tus clientas, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.",
     "keepPlan": "Si eliges un plan antes, sigues donde lo dejaste, sin perder nada.",
     "keepDeletion": "Hasta entonces puedes anular el borrado desde Ajustes > Seguridad.",
-    "keepReactivate": "Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada."
+    "keepReactivate": "Si reactivas la suscripción antes, sigues donde lo dejaste, sin perder nada.",
+    "subjectPlatformTrial": "KiraRoom ha terminado la prueba de tu salón",
+    "headingPlatformTrial": "Prueba terminada",
+    "leadPlatformTrial": "Hemos terminado la prueba de tu salón en KiraRoom. Tu cuenta ha pasado a modo lectura. No se te ha cobrado nada."
   },
   "anonymization": {
     "subject": "El {date} se anonimizan los datos de {salon} en KiraRoom",
@@ -271,7 +274,7 @@
     "see": "Ver mi plan",
     "notYou": "Si no has sido tú, responde a este correo y lo miramos.",
     "cancelScheduledTrial": "Has cancelado tu plan {plan}. No se te cobrará nada y sigues teniéndolo todo hasta que acabe tu prueba, el {date}.",
-    "cancelAfterData": "Cuando pasen esos 30 días, los datos personales de tu salón (clientas, citas, conversaciones y equipo) se anonimizan y no se pueden recuperar: expórtalos antes si los quieres conservar. Las facturas emitidas se guardan, como exige la ley."
+    "cancelAfterData": "30 días después de que acabe ese plazo (60 en total), los datos personales de tu salón (clientas, citas, conversaciones y equipo) se anonimizan y no se pueden recuperar: expórtalos antes si los quieres conservar. Las facturas emitidas se guardan, como exige la ley."
   },
   "bugReply": {
     "subject": {
@@ -301,5 +304,11 @@
     "chooseBefore": "Para seguir, vuelve a elegir tu plan antes del {date}. No pierdes nada de lo que tenías.",
     "help": "Si tienes cualquier duda, responde a este correo y te ayudamos.",
     "contractAgain": "El plan que habías contratado quedó cancelado y no se te cobrará. Para seguir cuando acabe la prueba, vuelve a elegir tu plan antes de esa fecha."
+  },
+  "passwordChanged": {
+    "subject": "Se ha cambiado la contraseña de tu cuenta de KiraRoom",
+    "changed": "Se acaba de cambiar la contraseña con la que entras al panel. Las sesiones que tenías abiertas en otros dispositivos se han cerrado.",
+    "bySalon": "La persona que gestiona tu salón te ha puesto una contraseña nueva para entrar al panel. Pídesela si aún no la tienes; luego puedes cambiarla en Ajustes > Seguridad.",
+    "notYou": "Si no has sido tú o no sabes de qué va esto, recupera el acceso con «He olvidado mi contraseña» y escríbenos a {email}."
   }
 }

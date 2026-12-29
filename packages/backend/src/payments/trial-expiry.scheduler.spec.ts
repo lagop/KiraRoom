@@ -18,7 +18,7 @@
  * key and seeding the tenant.
  */
 
-import { TrialExpiryScheduler } from "./trial-expiry.scheduler";
+import { calendarDaysLeft, TrialExpiryScheduler } from "./trial-expiry.scheduler";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_MS = 12 * 60 * 60 * 1000;
@@ -329,14 +329,14 @@ describe("TrialExpiryScheduler — window arithmetic", () => {
     expect(email.calls.find((c) => c.daysLeft === 3)).toBeDefined();
   });
 
-  it("does NOT send T-3 when trialEnd is +3d + 13h (just outside the upper window half)", async () => {
+  it("does NOT send T-3 when the trial ends on the 4th calendar day from today", async () => {
     const m = makePrismaMock();
     const email = makeEmailMock();
     m.tenants.set("t1", {
       id: "t1",
       name: "Outside T-3",
       subscriptionStatus: "trialing",
-      trialEnd: new Date(Date.now() + 3 * DAY_MS + 13 * 60 * 60 * 1000),
+      trialEnd: new Date(Date.now() + 4 * DAY_MS),
       deletedAt: null,
     });
     m.users.set("t1:owner", {
@@ -350,6 +350,20 @@ describe("TrialExpiryScheduler — window arithmetic", () => {
     expect(email.calls.find((c) => c.daysLeft === 3)).toBeUndefined();
   });
 });
+describe("calendarDaysLeft", () => {
+  it("counts days of the salon's calendar, not hours", () => {
+    const morning = new Date("2027-01-25T09:00:00Z");
+    expect(calendarDaysLeft(new Date("2027-01-25T20:30:00Z"), morning, "Europe/Madrid")).toBe(0);
+    expect(calendarDaysLeft(new Date("2027-01-26T07:00:00Z"), morning, "Europe/Madrid")).toBe(1);
+    // 23:30 UTC is already the next day in Madrid, not in the Canaries.
+    expect(calendarDaysLeft(new Date("2027-01-26T23:30:00Z"), morning, "Europe/Madrid")).toBe(2);
+    expect(calendarDaysLeft(new Date("2027-01-26T23:30:00Z"), morning, "Atlantic/Canary")).toBe(1);
+  });
+  it("an unknown time zone does not stop the run", () => {
+    expect(calendarDaysLeft(new Date("2027-01-26T07:00:00Z"), new Date("2027-01-25T09:00:00Z"), "Nowhere/X")).toBe(1);
+  });
+});
+
 describe("TrialExpiryScheduler.sendTrialWarnings, each salon in its own morning", () => {
   const HOUR_MS = 60 * 60 * 1000;
 

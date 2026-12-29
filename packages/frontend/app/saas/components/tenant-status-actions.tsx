@@ -191,7 +191,14 @@ export function TenantStatusDialog({
   const maxDay = dateInputValue(new Date(), COURTESY_MAX_DAYS - 1);
   const description = (
     <div className="space-y-3">
-      <p>{t(`saas.console.${action}_desc`)}</p>
+      <p>
+        {t(
+          // In its trial there is no subscription and no charge to end.
+          action === "suspend" && tenant.subscriptionStatus === "trialing" && !tenant.hasStripeSubscription
+            ? "saas.console.suspend_trial_desc"
+            : `saas.console.${action}_desc`,
+        )}
+      </p>
       {action === "reactivate" && tenant.reactivation && (
         <p className="font-medium text-gray-900">
           {t(`saas.console.reactivate_${tenant.reactivation.kind}`, {

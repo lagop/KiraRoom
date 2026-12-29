@@ -106,6 +106,8 @@ export function InvoiceForm() {
   const salonTimezone = tenant.data?.timezone || "Europe/Madrid";
   const [issueDate, setIssueDate] = useState(() => dayInZone(Date.now(), "Europe/Madrid"));
   const [issueDateTouched, setIssueDateTouched] = useState(false);
+  // The day of the service, when it was another one.
+  const [operationDate, setOperationDate] = useState("");
   useEffect(() => {
     if (!issueDateTouched) setIssueDate(dayInZone(Date.now(), salonTimezone));
   }, [salonTimezone, issueDateTouched]);
@@ -242,6 +244,7 @@ export function InvoiceForm() {
       await apiClient.createInvoice({
         series: series.trim() || undefined,
         issueDate: issueDate || undefined,
+        operationDate: operationDate || undefined,
         recipientType: "client",
         recipientId: recipientId || undefined,
         recipientName: recipientName.trim(),
@@ -349,6 +352,23 @@ export function InvoiceForm() {
               }}
               className={inputClassName}
             />
+          </div>
+          <div>
+            <label htmlFor="operationDate" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.operationDate")}
+            </label>
+            <input
+              id="operationDate"
+              type="date"
+              value={operationDate}
+              max={dayInZone(Date.now(), salonTimezone)}
+              onChange={(event) => setOperationDate(event.target.value)}
+              aria-describedby="operationDateHint"
+              className={inputClassName}
+            />
+            <p id="operationDateHint" className="mt-1 text-xs text-gray-500">
+              {t("invoices.form.operationDateHint")}
+            </p>
           </div>
         </div>
       </section>

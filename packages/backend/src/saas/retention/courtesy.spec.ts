@@ -7,7 +7,7 @@ import { COURTESY_MESSAGES, courtesyStep, courtesyUntilProblem } from "./courtes
 import { CourtesyScheduler } from "./courtesy.scheduler";
 
 const DAY = 24 * 60 * 60 * 1000;
-const NOW = new Date("2026-11-04T04:20:00Z");
+const NOW = new Date("2026-11-04T10:20:00Z");
 const at = (days: number) => new Date(NOW.getTime() + days * DAY);
 
 const candidate = (over: any = {}) => ({
@@ -91,6 +91,13 @@ describe("CourtesyScheduler", () => {
     expect(t.email.sendCourtesyEnding).toHaveBeenCalledWith(expect.objectContaining({ to: "duena@salon.test", endsOn: r.courtesyUntil }));
     expect((await t.job.run(new Date(NOW.getTime() + 60_000))).warned).toEqual([]);
     expect(t.email.sendCourtesyEnding).toHaveBeenCalledTimes(1);
+  });
+
+  it("not at night on the salon's clock: the next hour of its morning", async () => {
+    const r = row({ courtesyUntil: at(3) });
+    const t = harness([r]);
+    expect((await t.job.run(new Date("2026-11-04T04:20:00Z"))).warned).toEqual([]);
+    expect(r.courtesyWarnedAt).toBeNull();
   });
 
   it("a warning that was not delivered is given back for the next day", async () => {

@@ -166,3 +166,13 @@ export function salonWindowsOn(
   }
   return merged;
 }
+
+/** Whether the salon's own hours leave `day` ("yyyy-MM-dd") without any opening; false when it has none set. */
+export function salonClosedOn(raw: unknown, day: string): boolean {
+  const entries = salonHoursEntries(raw);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!entries || !m) return false;
+  const weekday = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay();
+  const key = WEEK_DAYS[(weekday + 6) % 7].key;
+  return !entries.some((e) => e.day.toLowerCase() === key);
+}

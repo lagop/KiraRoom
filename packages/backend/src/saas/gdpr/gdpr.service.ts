@@ -197,6 +197,8 @@ export const TENANT_MODEL_ON_ERASURE: Readonly<Record<string, "deleted" | "clean
   // agency are sent with it. Deleting it is the owner's open question.
   FiscalCertificate: "kept",
   // Money and figures, with no personal data of their own.
+  // Who earned what of a visit: the salon's accounts, with no name in it.
+  AppointmentCommissionPart: "kept",
   Payment: "kept",
   PosSale: "kept",
   PosSaleLine: "kept",

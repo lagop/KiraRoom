@@ -9,6 +9,7 @@ import { FeatureFlagService } from '../feature-flags/feature-flag.service';
 import { FeatureKey } from '../../payments/services/subscriptions.service';
 import { FEATURE_KEY_METADATA } from '../decorators/feature.decorator';
 import { clientText as t } from "../../translations/client-texts";
+import { readOnlyException } from "./read-only-tenant.guard";
 
 @Injectable()
 export class FeatureGuard implements CanActivate {
@@ -51,20 +52,15 @@ export class FeatureGuard implements CanActivate {
         // Read-only mode for cancelled/suspended tenants.
         return true;
       }
+      if (isCancelledOrSuspended) {
+        throw readOnlyException(subscriptionStatus!, req?.user?.neverContracted === true);
+      }
       throw new ForbiddenException({
-        code: isCancelledOrSuspended
-          ? subscriptionStatus === "suspended"
-            ? "SUBSCRIPTION_SUSPENDED"
-            : "SUBSCRIPTION_CANCELLED"
-          : "FEATURE_NOT_IN_PLAN",
-        message: isCancelledOrSuspended
-          ? subscriptionStatus === "suspended"
-            ? t("common.error.subscriptionSuspended")
-            : t("common.error.subscriptionCancelled")
-          : t("common.error.featureNotInPlan"),
+        code: "FEATURE_NOT_IN_PLAN",
+        message: t("common.error.featureNotInPlan"),
         reactivateUrl: "/dashboard/billing",
         upgradeUrl: "/dashboard/billing",
-        exportAvailable: isCancelledOrSuspended,
+        exportAvailable: false,
       });
     }
     return true;

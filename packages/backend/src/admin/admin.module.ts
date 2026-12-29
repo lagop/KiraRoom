@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { PrismaModule } from "../common/prisma/prisma.module";
+import { NotificationsModule } from "../notifications/notifications.module";
 import { RebookingModule } from "../rebooking/rebooking.module";
 import { AuditLogService } from "../saas/audit-log.service";
 import { AdminClientsController } from "./clients/clients.controller";
@@ -14,7 +15,8 @@ import { AdminSettingsService } from "./settings/settings.service";
 
 @Module({
   // RebookingModule: a merged client's cadence is recomputed afterwards.
-  imports: [PrismaModule, RebookingModule],
+  // NotificationsModule: EmailService, to tell a professional their password changed.
+  imports: [PrismaModule, RebookingModule, NotificationsModule],
   controllers: [
     AdminClientsController,
     AdminClientGdprController,

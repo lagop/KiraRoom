@@ -318,7 +318,7 @@ En **Métodos de pago y datos de facturación**, pulsa **Gestionar en Stripe** p
 
 Si pagas una suscripción, mantienes todo hasta el final del periodo que ya has pagado; la pantalla te dice la fecha («Se cancelará el…»). Hasta ese día puedes pulsar **Anular cancelación** y la suscripción se renovará con normalidad.
 
-Cuando termina, el salón pasa a **modo solo lectura** durante 30 días: puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Pasado ese plazo, los datos se anonimizan.
+Cuando termina, el salón pasa a **modo solo lectura** durante 30 días: puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. 30 días después de ese plazo (60 en total), los datos se anonimizan.
 
 Si cancelas durante la prueba sin haber contratado un plan, el modo solo lectura empieza en ese momento.
 

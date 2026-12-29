@@ -1016,6 +1016,7 @@ model Appointment {
   activities   AppointmentActivity[]
   payments     Payment[]
   services     AppointmentService[]
+  commissionParts AppointmentCommissionPart[]
   /// Restrict, not Cascade: deleting a client, professional or service took
   /// its whole appointment history with it. Records with history are
   /// deactivated instead (see the panel's delete endpoints).
@@ -1036,6 +1037,28 @@ model Appointment {
   @@index([updatedAt])
   @@index([paymentHoldUntil])
   @@map("appointments")
+}
+
+/// The commission of a professional who did a service of someone else's visit
+/// (commissions/commission-shares.ts). The visit's own commission columns are
+/// those of its main professional, on the rest. A visit paid out before this
+/// table has no rows: its commission stays whole on the main professional.
+model AppointmentCommissionPart {
+  id               String      @id @default(uuid())
+  createdAt        DateTime    @default(now())
+  tenantId         String
+  appointmentId    String
+  appointment      Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  professionalId   String
+  /// As Appointment.commissionRate, commissionAmount, commissionPaid and commissionDate.
+  commissionRate   Decimal?
+  commissionAmount Decimal?
+  commissionPaid   Boolean     @default(false)
+  commissionDate   DateTime?
+
+  @@unique([appointmentId, professionalId])
+  @@index([tenantId, professionalId])
+  @@map("appointment_commission_parts")
 }
 
 model AppointmentActivity {
@@ -3483,6 +3506,9 @@ model Invoice {
   series    String
   number    String
   issueDate DateTime
+  /// The day the service was done or the goods handed over, when it is not
+  /// the issue date (RD 1619/2012 art. 6.1.i). The salon's day at 00:00 UTC.
+  operationDate DateTime? @db.Date
 
   /// Sujeto (cliente o tenant para facturas simplificadas)
   recipientType    InvoiceRecipient

@@ -27,6 +27,8 @@ export interface PlanContextView {
   subscriptionStatus: string;
   /** A paid subscription exists (it may have been taken during the trial). */
   subscribed: boolean;
+  /** It never had a plan: read-only after its trial, not after a subscription. */
+  neverContracted: boolean;
   cancelledAt: string | null;
   readOnlyUntil: string | null;
   /** Features the salon's active add-ons unlock on top of its plan. */
@@ -48,6 +50,7 @@ export function planContextFromServer(sub: SubscriptionContext): PlanContextView
     trialAccessUntil: sub.trialAccessUntil ?? trialAccessUntil(sub.trialEnd)?.toISOString() ?? null,
     subscriptionStatus: sub.status ?? "cancelled",
     subscribed: !!sub.subscribed,
+    neverContracted: sub.neverContracted === true,
     cancelledAt: sub.cancelledAt ?? null,
     readOnlyUntil: sub.readOnlyUntil ?? null,
     addOnFeatures: Array.isArray(sub.addOnFeatures) ? sub.addOnFeatures : [],

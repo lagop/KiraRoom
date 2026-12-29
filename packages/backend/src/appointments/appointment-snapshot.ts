@@ -106,6 +106,56 @@ export function withBookedService<T extends ServiceSnapshotColumns & { serviceId
   return booked ? { ...apt, service: { ...(apt.service ?? {}), ...booked } } : apt;
 }
 
+/** The visit's service rows, as much of them as naming it needs. */
+export interface VisitNameRow extends ServiceSnapshotColumns {
+  status?: string | null;
+  type?: string | null;
+  order?: number | null;
+  service?: { name?: string | null } | null;
+}
+
+/** The rows to load to name a visit (visitServiceName). */
+export const VISIT_NAME_ROWS = {
+  select: { serviceName: true, status: true, type: true, order: true, service: { select: { name: true } } },
+  orderBy: [{ order: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+} as const;
+
+/**
+ * What a visit is called on a ticket or in a notice: all its services
+ * ("Color raíz + Peinado"), neither cancelled ones nor waiting time. The
+ * appointment's own service is only the first; it is the name when the visit
+ * has no rows (or they were not loaded).
+ */
+export function visitServiceName(
+  apt:
+    | (ServiceSnapshotColumns & { service?: { name?: string | null } | null; services?: ReadonlyArray<VisitNameRow> | null })
+    | null
+    | undefined,
+  fallback: string,
+): string {
+  const names = [...(apt?.services ?? [])]
+    .filter((r) => r.status !== "cancelled" && r.type !== "processing")
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((r) => bookedServiceName(r, ""))
+    .filter(Boolean);
+  return names.length > 1 ? names.join(" + ") : bookedServiceName(apt, fallback);
+}
+
+/** withBookedService, with `service.name` naming every service of the visit (notices). */
+export function withVisitName<
+  T extends ServiceSnapshotColumns & {
+    serviceId?: string;
+    service?: LiveService | null;
+    services?: ReadonlyArray<VisitNameRow> | null;
+  },
+>(apt: T): T {
+  const booked = withBookedService(apt);
+  if (!booked?.service) return booked;
+  const name = visitServiceName(apt, "");
+  // Both: some readers take the snapshot's column, others the service's name.
+  return name ? { ...booked, serviceName: name, service: { ...booked.service, name } } : booked;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Add-ons                                                                   */
 /* -------------------------------------------------------------------------- */

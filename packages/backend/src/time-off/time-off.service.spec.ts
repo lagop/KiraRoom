@@ -627,3 +627,44 @@ describe("the same hours over several days", () => {
     expect(out.conflicts.map((c) => c.id)).toEqual(["monday-10", "wednesday-12"]);
   });
 });
+
+describe("new hours, before saving them", () => {
+  const week = (openTime: string, closeTime: string) =>
+    ["monday", "tuesday", "wednesday", "thursday", "friday"].map((day) => ({ day, openTime, closeTime }));
+  function withHours(appointments: Apt[]) {
+    const b = build({ appointments });
+    b.prisma.tenant.findUnique = jest.fn(async () => ({ timezone: "Europe/Madrid", openingHours: week("09:00", "20:00") }));
+    b.prisma.professional.findMany = jest.fn(async () => [
+      { id: ANA, workingHours: week("09:00", "19:00") },
+      { id: BEA, workingHours: null },
+    ]);
+    b.prisma.appointment.findMany = jest.fn(async () => {
+      const all = await build({ appointments }).prisma.appointment.findMany({
+        where: { tenantId: TENANT, status: { in: ["confirmed"] }, scheduledDate: { gte: new Date(0), lte: new Date("2100-01-01") } },
+      });
+      return all;
+    });
+    return b;
+  }
+
+  it("lists who is left outside a professional's new hours, not who was already outside", async () => {
+    const { service } = withHours([
+      { id: "in", professionalId: ANA, scheduledTime: "10:00", duration: 30 },
+      { id: "late", professionalId: ANA, scheduledTime: "18:00", duration: 30 },
+      { id: "already", professionalId: ANA, scheduledTime: "19:30", duration: 30 },
+      { id: "bea", professionalId: BEA, scheduledTime: "18:00", duration: 30 },
+    ]);
+    const out = await service.previewHours(OWNER, { professionalId: ANA, hours: week("09:00", "14:00") } as any);
+    expect(out.conflicts.map((c) => c.id)).toEqual(["late"]);
+  });
+
+  it("the salon's new hours count for everyone", async () => {
+    const { service } = withHours([
+      { id: "ana", professionalId: ANA, scheduledTime: "18:00", duration: 30 },
+      { id: "bea", professionalId: BEA, scheduledTime: "18:00", duration: 30 },
+      { id: "noon", professionalId: BEA, scheduledTime: "12:00", duration: 30 },
+    ]);
+    const out = await service.previewHours(OWNER, { hours: week("09:00", "14:00") } as any);
+    expect(out.conflicts.map((c) => c.id).sort()).toEqual(["ana", "bea"]);
+  });
+});

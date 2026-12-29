@@ -30,7 +30,8 @@ import {
   requestSummary,
   timeOffInputProblem,
 } from "./time-off-rules";
-import { CreateTimeOffDto, TimeOffQueryDto, UpdateTimeOffDto } from "./dto/time-off.dto";
+import { bookableWindows, fitsInShifts, salonWindowsFor, workingWindowsFor } from "../appointments/working-hours";
+import { CreateTimeOffDto, HoursPreviewDto, TimeOffQueryDto, UpdateTimeOffDto } from "./dto/time-off.dto";
 import { FeatureFlagService } from "../common/feature-flags/feature-flag.service";
 import { LOCATION_NOT_FOUND } from "../multi-location/professional-locations";
 import { clientText as t } from "../translations/client-texts";
@@ -95,6 +96,49 @@ const LIVE_STATUSES: AppointmentStatus[] = [
 
 /** Enough to list every clash of a long block without reading a salon's whole year. */
 const CONFLICT_SCAN_LIMIT = 1000;
+
+/** What a conflict list reads of an appointment (toConflict). */
+const CONFLICT_SELECT = {
+  id: true,
+  professionalId: true,
+  scheduledDate: true,
+  scheduledTime: true,
+  duration: true,
+  status: true,
+  client: { select: { firstName: true, lastName: true } },
+  service: { select: { name: true } },
+  professional: { select: { id: true, firstName: true, lastName: true } },
+  services: {
+    select: {
+      ...VISIT_ROW_SELECT,
+      service: { select: { duration: true, price: true, name: true } },
+      professional: { select: { id: true, firstName: true, lastName: true } },
+    },
+    orderBy: VISIT_ROW_ORDER,
+  },
+} as const;
+
+/** One line of a conflict list: the visit, and whoever of it is caught. */
+function toConflict(apt: any, day: string, timeZone: string, caught: ReadonlyArray<{ professionalId: string }>): TimeOffConflict {
+  const names = new Map<string, string>();
+  if (apt.professional) names.set(apt.professional.id ?? apt.professionalId, fullName(apt.professional));
+  for (const row of apt.services ?? []) {
+    if (row.professional) names.set(row.professional.id ?? row.professionalId, fullName(row.professional));
+  }
+  const live = (apt.services ?? []).filter((r: any) => r.status !== "cancelled");
+  const serviceNames: string[] = live.length
+    ? live.map((r: any) => r.service?.name).filter(Boolean)
+    : [apt.service?.name].filter(Boolean);
+  return {
+    id: apt.id,
+    date: day,
+    time: salonClockOf(apt.scheduledTime ?? "", timeZone) ?? String(apt.scheduledTime ?? ""),
+    clientName: fullName(apt.client) || "Cliente",
+    serviceNames,
+    professionalName: [...new Set(caught.map((b) => names.get(b.professionalId) ?? ""))].filter(Boolean).join(", "),
+    status: apt.status,
+  };
+}
 
 const fullName = (p?: { firstName?: string | null; lastName?: string | null } | null) =>
   p ? `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() : "";
@@ -380,25 +424,7 @@ export class TimeOffService {
             : {}),
           ...(locationId ? { OR: [{ locationId }, { locationId: null }] } : {}),
         },
-        select: {
-          id: true,
-          professionalId: true,
-          scheduledDate: true,
-          scheduledTime: true,
-          duration: true,
-          status: true,
-          client: { select: { firstName: true, lastName: true } },
-          service: { select: { name: true } },
-          professional: { select: { id: true, firstName: true, lastName: true } },
-          services: {
-            select: {
-              ...VISIT_ROW_SELECT,
-              service: { select: { duration: true, price: true, name: true } },
-              professional: { select: { id: true, firstName: true, lastName: true } },
-            },
-            orderBy: VISIT_ROW_ORDER,
-          },
-        },
+        select: CONFLICT_SELECT,
         orderBy: [{ scheduledDate: "asc" }, { scheduledTime: "asc" }],
         take: CONFLICT_SCAN_LIMIT,
       }) as Promise<any[]>,
@@ -416,30 +442,65 @@ export class TimeOffService {
           b.startMinutes < window.endMinutes &&
           window.startMinutes < b.endMinutes,
       );
-      if (caught.length === 0) continue;
-
-      const names = new Map<string, string>();
-      if (apt.professional) names.set(apt.professional.id ?? apt.professionalId, fullName(apt.professional));
-      for (const row of apt.services ?? []) {
-        if (row.professional) names.set(row.professional.id ?? row.professionalId, fullName(row.professional));
-      }
-      const live = (apt.services ?? []).filter((r: any) => r.status !== "cancelled");
-      const serviceNames: string[] = live.length
-        ? live.map((r: any) => r.service?.name).filter(Boolean)
-        : [apt.service?.name].filter(Boolean);
-      out.push({
-        id: apt.id,
-        date: day,
-        time: salonClockOf(apt.scheduledTime ?? "", timeZone) ?? String(apt.scheduledTime ?? ""),
-        clientName: fullName(apt.client) || "Cliente",
-        serviceNames,
-        professionalName: [...new Set(caught.map((b) => names.get(b.professionalId) ?? ""))]
-          .filter(Boolean)
-          .join(", "),
-        status: apt.status,
-      });
+      if (caught.length > 0) out.push(toConflict(apt, day, timeZone, caught));
     }
     return out;
+  }
+
+  /**
+   * The appointments ahead that new hours -- the salon's, or one
+   * professional's -- would leave outside: those that fit the hours as they
+   * are and not the new ones. One already outside (booked so on purpose) is
+   * no news. Nothing is saved.
+   */
+  async previewHours(user: TimeOffUser, dto: HoursPreviewDto): Promise<{ conflicts: TimeOffConflict[] }> {
+    const professionalId = dto.professionalId || null;
+    const today = await this.salonToday(user.tenantId);
+    const [tenant, professionals, appointments] = await Promise.all([
+      this.prisma.tenant.findUnique({
+        where: { id: user.tenantId },
+        select: { timezone: true, openingHours: true },
+      }),
+      this.prisma.professional.findMany({
+        where: { tenantId: user.tenantId },
+        select: { id: true, workingHours: true },
+      }),
+      (this.prisma.appointment.findMany as any)({
+        where: {
+          tenantId: user.tenantId,
+          scheduledDate: { gte: dateOfDay(today)! },
+          status: { in: LIVE_STATUSES },
+          ...(professionalId ? { OR: [{ professionalId }, { services: { some: { professionalId } } }] } : {}),
+        },
+        select: CONFLICT_SELECT,
+        orderBy: [{ scheduledDate: "asc" }, { scheduledTime: "asc" }],
+        take: CONFLICT_SCAN_LIMIT,
+      }) as Promise<any[]>,
+    ]);
+    const hoursOf = new Map(professionals.map((p) => [p.id, p.workingHours as unknown]));
+    if (professionalId && !hoursOf.has(professionalId)) {
+      throw new NotFoundException(t("timeoff.error.professionalNotFound"));
+    }
+    const timeZone = tenant?.timezone || "Europe/Madrid";
+    const windows = (id: string, noon: Date, next: boolean) =>
+      bookableWindows(
+        workingWindowsFor(next && id === professionalId ? dto.hours : hoursOf.get(id), noon),
+        salonWindowsFor(next && !professionalId ? dto.hours : tenant?.openingHours, noon),
+      );
+
+    const conflicts: TimeOffConflict[] = [];
+    for (const apt of appointments) {
+      const day = dayOf(apt.scheduledDate);
+      const noon = new Date(`${day}T12:00:00.000Z`);
+      const caught = appointmentBusyBlocks(apt, timeZone, day).filter((b) => {
+        if (b.cleanup || !b.professionalId || (professionalId && b.professionalId !== professionalId)) return false;
+        const fits = (w: ReturnType<typeof windows>) =>
+          w === undefined || fitsInShifts(b.startMinutes, b.endMinutes - b.startMinutes, w);
+        return fits(windows(b.professionalId, noon, false)) && !fits(windows(b.professionalId, noon, true));
+      });
+      if (caught.length > 0) conflicts.push(toConflict(apt, day, timeZone, caught));
+    }
+    return { conflicts };
   }
 
   /** The body as a block, checked: rules between fields, and a professional of this salon. */

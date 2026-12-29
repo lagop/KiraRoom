@@ -50,6 +50,7 @@ describe("commissions after refunds", () => {
         findMany: jest.fn(async () => [
           {
             id: "a1",
+            professionalId: "p1",
             scheduledDate: new Date(),
             totalAmount: 4000,
             commissionRate: null,

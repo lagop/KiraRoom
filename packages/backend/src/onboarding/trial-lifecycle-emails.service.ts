@@ -1,3 +1,4 @@
+import { SEND_FROM_HOUR, SEND_UNTIL_HOUR, withinSendingHours } from "./sending-hours";
 import { salonLocalHour } from "../common/salon-clock";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -30,10 +31,6 @@ export const LIFECYCLE_EMAILS: ReadonlyArray<{ kind: LifecycleEmailKind; afterHo
 ];
 export const LIFECYCLE_WINDOW_HOURS = 24;
 
-/** Sent only from 09:00 to 19:59 on the salon's clock. */
-export const SEND_FROM_HOUR = 9;
-export const SEND_UNTIL_HOUR = 20;
-
 /**
  * Appointments a client made herself: the booking page (online, also the
  * virtual receptionist's bookings), the widget and Instagram. Staff, phone
@@ -45,12 +42,7 @@ export const CLIENT_BOOKING_SOURCES: readonly AppointmentSource[] = [
   AppointmentSource.instagram,
 ];
 
-export { salonLocalHour };
-
-export function withinSendingHours(now: Date, timeZone: string | null | undefined): boolean {
-  const hour = salonLocalHour(now, timeZone);
-  return hour >= SEND_FROM_HOUR && hour < SEND_UNTIL_HOUR;
-}
+export { salonLocalHour, SEND_FROM_HOUR, SEND_UNTIL_HOUR, withinSendingHours };
 
 interface LifecycleTenant {
   id: string;

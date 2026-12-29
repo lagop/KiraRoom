@@ -135,6 +135,8 @@ export default function AppointmentDetailPage() {
       const refundNotice = onlineRefundNotice(result, undefined, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev ? { ...prev, status: newStatus } : prev));
+      // Only once done: after a failure the reason she wrote is still there.
+      setAskingStatus(null);
       // Money went back: what is paid and what is left are the server's.
       if (refundNotice) {
         const data = await apiClient.getAppointment(params.id).catch(() => null);
@@ -149,7 +151,6 @@ export default function AppointmentDetailPage() {
       });
     } finally {
       setUpdating(false);
-      setAskingStatus(null);
     }
   };
 

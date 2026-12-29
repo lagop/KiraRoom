@@ -25,8 +25,10 @@ const EXPORTS: Array<{ kind: SalonExportKind; label: string }> = [
   { kind: "gift-cards", label: "deleteSalon.exports.giftCards" },
 ];
 
-const longDate = (iso: string | null, locale: string = DEFAULT_LOCALE) =>
-  iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : "";
+const longDate = (iso: string | null, locale: string = DEFAULT_LOCALE, timeZone?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: timeZone || undefined })
+    : "";
 
 function saveFile(blob: Blob, filename: string) {
   const href = URL.createObjectURL(blob);
@@ -163,7 +165,7 @@ export function DeleteSalonSettings() {
       {status.pending ? (
         <div className="rounded-lg bg-red-50 border border-red-200 p-4 space-y-3">
           <p className="text-sm text-red-800">
-            {t("deleteSalon.pending", { exportUntil: longDate(status.exportUntil, dateLocale), anonymizeOn: longDate(status.anonymizeOn, dateLocale) })}
+            {t("deleteSalon.pending", { exportUntil: longDate(status.exportUntil, dateLocale, status.timezone), anonymizeOn: longDate(status.anonymizeOn, dateLocale, status.timezone) })}
           </p>
           <button type="button" className={secondary} disabled={busy} onClick={() => setConfirming("cancel")}>
             {t("deleteSalon.cancel")}

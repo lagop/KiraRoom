@@ -7,6 +7,7 @@ import {
   formatCents,
   formatEuros,
 } from "../../appointment-drawer.utils";
+import { AppointmentInvoiceButton } from "@/components/invoices/appointment-invoice-button";
 import { depositStateKey } from "@/lib/online-booking-state";
 import type { Appointment } from "../types";
 
@@ -24,6 +25,8 @@ export interface PaymentSummaryCardProps {
   /** Editing a single-service appointment: the service picked in the form. */
   editedServicePrice?: number;
   currentAddons: Appointment["addons"];
+  /** The owner or an admin: «Hacer factura» once it is done and charged. */
+  canInvoice?: boolean;
 }
 
 export function PaymentSummaryCard({
@@ -31,6 +34,7 @@ export function PaymentSummaryCard({
   editMode,
   editedServicePrice,
   currentAddons,
+  canInvoice = false,
 }: PaymentSummaryCardProps) {
   const t = useTranslations();
   const money = useSalonMoney();
@@ -120,6 +124,11 @@ export function PaymentSummaryCard({
             <div className="flex items-center justify-between text-sm mt-2">
               <span className="text-gray-600">{t("appointments.amount_pending")}</span>
               <span className="font-medium text-amber-700">{formatCents(dueCents, money)}</span>
+            </div>
+          )}
+          {canInvoice && !editMode && appointment.status === "completed" && paid > 0 && dueCents === 0 && (
+            <div className="mt-3 flex justify-end">
+              <AppointmentInvoiceButton appointmentId={appointment.id} eager />
             </div>
           )}
           {!editMode && appointment.depositRequired && deposit > 0 && (

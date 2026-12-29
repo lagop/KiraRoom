@@ -247,6 +247,14 @@ exports[`time off forms, message by message DecideTimeOffDto 1`] = `
 ]
 `;
 
+exports[`time off forms, message by message HoursPreviewDto 1`] = `
+[
+  "Cada tramo del horario necesita día, hora de inicio y hora de fin.",
+  "El horario debe ser una lista de tramos.",
+  "El profesional no es válido.",
+]
+`;
+
 exports[`time off forms, message by message TimeOffQueryDto 1`] = `
 [
   "El profesional no es válido.",

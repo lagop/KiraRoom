@@ -21,7 +21,7 @@ import type { ActivationFunnel } from "./console-activation";
 import type { MyReferral } from "./referral";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
-import { NETWORK_ERROR_CODE, apiErrorMessage, networkErrorMessage } from "./api-error-message";
+import { NETWORK_ERROR_CODE, apiErrorMessage, isApiAnswer, networkErrorMessage } from "./api-error-message";
 import { readJsonBody } from "./response-body";
 import type { ClientNotice } from "./professional-change";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
@@ -68,11 +68,14 @@ export class ApiError extends Error {
   status: number;
   /** The server's machine-readable reason, when it sends one (e.g. "OUTSIDE_HOURS"). */
   code?: string;
-  constructor(message: string, status: number, code?: string) {
+  /** The API itself answered (isApiAnswer), not a gateway on the way to it: see isLostAnswer. */
+  answered?: boolean;
+  constructor(message: string, status: number, code?: string, answered?: boolean) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.answered = answered;
   }
 }
 
@@ -348,6 +351,8 @@ export interface SupportAccessStatus {
 }
 
 export interface SalonDeletionStatus {
+  /** The salon's: the dates are said on its calendar. */
+  timezone?: string | null;
   pending: boolean;
   requestedAt: string | null;
   /** Until when the data can be exported. */
@@ -1550,6 +1555,8 @@ export interface SubscriptionContext {
   cancelAt: string | null;
   /** A paid subscription exists (it may have been taken during the trial). */
   subscribed: boolean;
+  /** It never had a plan: its trial is what ended. Absent from an older server. */
+  neverContracted?: boolean;
   /** Keys of the salon's active add-ons. */
   addOns: string[];
   /** Features those add-ons unlock on top of the plan. */
@@ -2364,6 +2371,10 @@ export interface ApiClientInterface {
     opts?: { includePending?: boolean },
   ): Promise<TimeOff[]>;
   previewTimeOff(input: TimeOffInput): Promise<{ conflicts: TimeOffConflict[] }>;
+  previewHours(input: {
+    professionalId?: string | null;
+    hours: Array<{ day: string; openTime: string; closeTime: string }>;
+  }): Promise<{ conflicts: TimeOffConflict[] }>;
   createTimeOff(input: TimeOffInput): Promise<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }>;
   deleteTimeOff(id: string): Promise<{ deleted: boolean }>;
   previewUpdateTimeOff(id: string, input: Omit<TimeOffInput, "professionalId">): Promise<{ conflicts: TimeOffConflict[] }>;
@@ -2675,6 +2686,8 @@ export interface ApiClientInterface {
   createInvoice(input: {
     series?: string;
     issueDate?: string;
+    /** "YYYY-MM-DD": the day of the service, when it is not the issue date. */
+    operationDate?: string;
     recipientType?: "client" | "tenant";
     recipientId?: string;
     recipientName: string;
@@ -2925,6 +2938,7 @@ class ApiClient implements ApiClientInterface {
         message,
         response.status,
         typeof errorData.code === "string" ? errorData.code : undefined,
+        isApiAnswer(errorData),
       );
     }
     return readJsonBody<T>(response);
@@ -3744,6 +3758,17 @@ class ApiClient implements ApiClientInterface {
   // The appointments a block would clash with; nothing is saved.
   async previewTimeOff(input: TimeOffInput): Promise<{ conflicts: TimeOffConflict[] }> {
     return this.request<{ conflicts: TimeOffConflict[] }>("/time-off/preview", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
+
+  // The appointments new hours (the salon's, or one professional's) would leave outside.
+  async previewHours(input: {
+    professionalId?: string | null;
+    hours: Array<{ day: string; openTime: string; closeTime: string }>;
+  }): Promise<{ conflicts: TimeOffConflict[] }> {
+    return this.request<{ conflicts: TimeOffConflict[] }>("/time-off/hours-preview", {
       method: "POST",
       body: JSON.stringify(input),
     });
@@ -6548,6 +6573,8 @@ class ApiClient implements ApiClientInterface {
   async createInvoice(input: {
     series?: string;
     issueDate?: string;
+    /** "YYYY-MM-DD": the day of the service, when it is not the issue date. */
+    operationDate?: string;
     recipientType?: "client" | "tenant";
     recipientId?: string;
     recipientName: string;
@@ -6640,6 +6667,12 @@ class ApiClient implements ApiClientInterface {
       `/invoices/from-order/${orderId}`,
       { method: "POST" },
     );
+  }
+  /** The invoice a visit already has (its own, or its till sale's), or null. */
+  async getAppointmentInvoice(
+    appointmentId: string,
+  ): Promise<{ invoice: { id: string; series: string; number: string } | null }> {
+    return this.request(`/invoices/of-appointment/${appointmentId}`);
   }
   async generateInvoiceFromAppointment(
     appointmentId: string,

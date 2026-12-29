@@ -48,7 +48,6 @@ interface TimeOffManagerProps {
 }
 
 /** How many clashes the confirmation lists before "y N más". */
-const LISTED_CONFLICTS = 8;
 
 /** Where the salon answers the requests. */
 const REQUESTS_PAGE = "/dashboard/solicitudes-ausencia";
@@ -167,6 +166,9 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
         : t("timeOff.manager.clashesMany", { count })
       : t("timeOff.manager.noClashes");
 
+  // Of what was just saved: the toast goes, this stays with a way to the list.
+  const [clashes, setClashes] = useState(0);
+
   const save = async (input: TimeOffInput) => {
     setSaving(true);
     try {
@@ -181,12 +183,14 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
         const told = editing.requested && editing.professionalName
           ? ` ${t("timeOff.requesterNotified", { name: editing.professionalName })}`
           : "";
+        setClashes(conflicts.length);
         toast({
           title: salon ? t("timeOff.updatedClosure") : t("timeOff.updatedAbsence"),
           description: `${clashesText(conflicts.length)}${told}`,
         });
       } else {
         const { conflicts } = await apiClient.createTimeOff(input);
+        setClashes(conflicts.length);
         toast({
           title: salon ? t("timeOff.manager.closureSaved") : t("timeOff.manager.absenceSaved"),
           description: clashesText(conflicts.length),
@@ -274,6 +278,14 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
 
   return (
     <div className="space-y-5">
+      {clashes > 0 && !self && (
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {clashesText(clashes)}{" "}
+          <Link href="/dashboard/solicitudes-ausencia" className="font-medium underline">
+            {t("timeOff.manager.seeClashes")}
+          </Link>
+        </p>
+      )}
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-gray-500">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("timeOff.loading")}
@@ -568,13 +580,10 @@ export function TimeOffManager({ professionalId, self = false }: TimeOffManagerP
           pending && (
             <div className="space-y-2">
               <ul className="max-h-60 space-y-1 overflow-y-auto">
-                {pending.conflicts.slice(0, LISTED_CONFLICTS).map((c) => (
+                {pending.conflicts.map((c) => (
                   <li key={c.id}>{conflictLine(c, t)}</li>
                 ))}
               </ul>
-              {pending.conflicts.length > LISTED_CONFLICTS && (
-                <p>{t("timeOff.upcoming.more", { count: pending.conflicts.length - LISTED_CONFLICTS })}</p>
-              )}
               <p>
                 {self
                   ? t("timeOff.manager.requestConflictsHint")

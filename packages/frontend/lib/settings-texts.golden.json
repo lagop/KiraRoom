@@ -1123,5 +1123,9 @@
   "file": "app/dashboard/settings/widget/page.tsx",
   "line": 518,
   "text": "Guardar cambios"
+ },
+ {
+  "file": "app/dashboard/settings/cobros-online/page.tsx",
+  "text": "Último día"
  }
 ]

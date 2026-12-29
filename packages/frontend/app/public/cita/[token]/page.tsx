@@ -30,6 +30,7 @@ interface CancelLinkInfo {
   time: string;
   minCancelHours: number;
   bookingUrl?: string | null;
+  acceptsBookings?: boolean;
   /** Just booked, inside minCancelHours: until when it can be undone. */
   graceUntil?: string | null;
   calendar?: BookingCalendar | null;
@@ -65,7 +66,7 @@ export default function CancelAppointmentPage() {
   const params = useParams<{ token: string }>();
   const token = params?.token as string;
   const [info, setInfo] = useState<CancelLinkInfo | null>(null);
-  const [error, setError] = useState<"invalid" | "generic" | null>(null);
+  const [error, setError] = useState<"invalid" | "gone" | "generic" | null>(null);
   const [sending, setSending] = useState(false);
   const [justCancelled, setJustCancelled] = useState(false);
   // Back from Stripe: "ok" (she paid, the notice may still be on its way) or "cancelado".
@@ -75,20 +76,30 @@ export default function CancelAppointmentPage() {
   const [payError, setPayError] = useState<string | null>(null);
   // She let go of a booking that was only held: nothing was charged, nobody was told.
   const [releasedHold, setReleasedHold] = useState(false);
+  // Its booking was let go unpaid; where to book again, when the link says the salon.
+  const [goneUrl, setGoneUrl] = useState<string | null>(null);
+  // Just paid: a first press on "Cancelar mi cita" asks before cancelling.
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     setBack(paymentReturn(window.location.search));
   }, []);
 
   useEffect(() => {
-    fetch(`${API}/public/appointments/${encodeURIComponent(token)}`)
+    const salon = new URLSearchParams(window.location.search).get("salon");
+    fetch(`${API}/public/appointments/${encodeURIComponent(token)}${salon ? `?salon=${encodeURIComponent(salon)}` : ""}`)
       .then(async (r) => {
         if (r.status === 404) throw new Error("invalid");
+        if (r.status === 410) {
+          const body = (await r.json().catch(() => null)) as { bookingUrl?: string | null } | null;
+          setGoneUrl(body?.bookingUrl ?? null);
+          throw new Error("gone");
+        }
         if (!r.ok) throw new Error("generic");
         return r.json();
       })
       .then((data: CancelLinkInfo) => setInfo(data))
-      .catch((err) => setError(err.message === "invalid" ? "invalid" : "generic"));
+      .catch((err) => setError(err.message === "invalid" || err.message === "gone" ? err.message : "generic"));
   }, [token]);
 
   // She paid and came back: the confirmation is Stripe's notice to the server,
@@ -155,19 +166,28 @@ export default function CancelAppointmentPage() {
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" aria-hidden="true" />
         <h1 className="font-semibold">
-          {error === "invalid"
-            ? back
-              ? t("publicPages.appointment.holdGoneTitle")
-              : t("publicPages.common.invalidLink")
-            : t("publicPages.common.somethingFailed")}
+          {error === "gone"
+            ? t("publicPages.appointment.holdGoneTitle")
+            : error === "invalid"
+              ? t("publicPages.common.invalidLink")
+              : t("publicPages.common.somethingFailed")}
         </h1>
         <p className="text-sm text-gray-500">
-          {error === "invalid"
-            ? back
-              ? t("publicPages.appointment.holdGoneBody")
-              : t("publicPages.appointment.invalidHelp")
-            : t("publicPages.common.tryAgainSoon")}
+          {error === "gone"
+            ? t("publicPages.appointment.holdGoneBody")
+            : error === "invalid"
+              ? t("publicPages.appointment.invalidHelp")
+              : t("publicPages.common.tryAgainSoon")}
         </p>
+        {error === "gone" && goneUrl && /^https?:\/\//.test(goneUrl) && (
+          <a
+            href={goneUrl}
+            data-test="book-again"
+            className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+          >
+            {t("publicPages.appointment.bookAgain")}
+          </a>
+        )}
       </>,
     );
   }
@@ -326,7 +346,9 @@ export default function CancelAppointmentPage() {
               ? sentences(
                   t("publicPages.appointment.salonTold", { salon: info.salonName }),
                   amount && t("publicPages.appointment.refundToCard", { amount }),
-                  t("publicPages.appointment.bookAnother"),
+                  info.acceptsBookings === false
+                    ? t("publicPages.appointment.bookAnotherCall")
+                    : t("publicPages.appointment.bookAnother"),
                 )
               : t("publicPages.appointment.nothingElse")}
         </p>
@@ -422,19 +444,50 @@ export default function CancelAppointmentPage() {
                 amount: amount || t("publicPages.appointment.whatYouPaid"),
               })
             : t("publicPages.appointment.freesSlot", { salon: info.salonName }),
-          t("publicPages.appointment.toChangeDay"),
+          info.acceptsBookings === false
+            ? t("publicPages.appointment.toChangeDayCall")
+            : t("publicPages.appointment.toChangeDay"),
           paid && info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
         )}
       </p>
-      <button
-        type="button"
-        onClick={cancel}
-        disabled={sending}
-        data-test="cancel-confirm"
-        className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-      >
-        {sending ? t("publicPages.common.oneMoment") : t("publicPages.appointment.cancelButton")}
-      </button>
+      {paid && back === "ok" && !asking ? (
+        // She came to read that it is booked: the button only asks.
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          data-test="cancel-ask"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50"
+        >
+          {t("publicPages.appointment.cancelButton")}
+        </button>
+      ) : (
+        <>
+          {asking && <p className="text-sm font-medium text-gray-900">{t("publicPages.appointment.askTitle")}</p>}
+          <button
+            type="button"
+            onClick={cancel}
+            disabled={sending}
+            data-test="cancel-confirm"
+            className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+          >
+            {sending
+              ? t("publicPages.common.oneMoment")
+              : asking
+                ? t("publicPages.appointment.cancelYes")
+                : t("publicPages.appointment.cancelButton")}
+          </button>
+          {asking && (
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              disabled={sending}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-60"
+            >
+              {t("publicPages.appointment.cancelNo")}
+            </button>
+          )}
+        </>
+      )}
     </div>,
   );
 }

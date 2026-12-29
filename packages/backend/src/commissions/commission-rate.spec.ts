@@ -55,6 +55,7 @@ function service(professional: Record<string, unknown>, appointments: Record<str
 const pro = (commissionRate: unknown) => ({ id: "pro-1", firstName: "Ana", lastName: "G", commissionRate });
 const apt = (extra: Record<string, unknown> = {}) => ({
   id: "apt-1",
+  professionalId: "pro-1",
   totalAmount: 50,
   commissionRate: null,
   commissionAmount: null,

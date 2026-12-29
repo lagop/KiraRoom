@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
+import { AppointmentInvoiceButton } from "@/components/invoices/appointment-invoice-button";
 import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
 import {
   PAYMENT_METHOD_LABELS,
@@ -72,6 +73,8 @@ export default function PaymentsPage() {
     setRole(getCurrentUser()?.role ?? null);
   }, []);
   const manager = isManager(role);
+  // Issuing an invoice is the owner's or an admin's.
+  const canInvoice = role === "owner" || role === "admin";
 
   const [payments, setPayments] = useState<Payment[]>([]);
   const [summary, setSummary] = useState<PaymentSummary | null>(null);
@@ -457,7 +460,10 @@ export default function PaymentsPage() {
                             </span>
                           </td>
                           {manager && (
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <td className="space-x-3 whitespace-nowrap px-4 py-3 text-right">
+                              {canInvoice && payment.appointmentId && payment.status === "paid" && refunded === 0 && (
+                                <AppointmentInvoiceButton appointmentId={payment.appointmentId} />
+                              )}
                               {canRefund && (
                                 <button
                                   onClick={() => setRefunding(payment)}

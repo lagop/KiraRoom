@@ -194,7 +194,7 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                 <span>{euros(receipt.totalCents, money)}</span>
               </div>
               {!parts?.split && receipt.taxBreakdown.map(taxRow)}
-              <div className="text-xs">{receipt.taxNote}</div>
+              {receipt.taxNote && <div className="text-xs">{receipt.taxNote}</div>}
               <div className="my-2 border-t border-dashed" />
               {receipt.payments.map((p, i) => (
                 <div key={i} className="flex justify-between">

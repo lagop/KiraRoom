@@ -11,6 +11,7 @@
 import {
   SALON_WEEK_EMPTY,
   openingHoursForSave,
+  salonClosedOn,
   salonHoursEntries,
   salonHoursProblem,
   salonHoursSettingFrom,
@@ -119,6 +120,14 @@ console.log("what is refused before saving");
   for (const day of ["monday", "saturday"] as const) closed = toggleDay(closed, day);
   check("every day closed: choose no salon hours instead", salonHoursProblem({ limited: true, week: closed }), SALON_WEEK_EMPTY);
   check("no salon hours: nothing to check", salonHoursProblem({ limited: false, week: closed }), null);
+}
+
+console.log("a day the salon does not open");
+{
+  check("Sunday is closed with a Monday and Saturday week", salonClosedOn(WEEK, "2027-01-17"), true);
+  check("Monday is open", salonClosedOn(WEEK, "2027-01-18"), false);
+  check("a salon with no hours of its own closes no day", salonClosedOn([], "2027-01-17"), false);
+  check("no day chosen", salonClosedOn(WEEK, ""), false);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

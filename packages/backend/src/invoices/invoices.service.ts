@@ -44,6 +44,8 @@ interface CreateInvoiceInput {
   tenantId: string;
   series?: string;
   issueDate?: Date;
+  /** "YYYY-MM-DD": the day of the service. Kept only when it is not the issue date. */
+  operationDate?: string;
   recipientType?: "client" | "tenant";
   recipientId?: string;
   recipientName: string;
@@ -138,6 +140,13 @@ export interface SimplifiedSaleInvoiceInput {
    * it). For a sale over SIMPLIFIED_INVOICE_MAX_CENTS.
    */
   full?: boolean;
+}
+
+/** An invoice as the panel names it. */
+export interface InvoiceRef {
+  id: string;
+  series: string;
+  number: string;
 }
 
 export interface SimplifiedSaleInvoice extends IssuedInvoice {
@@ -244,6 +253,8 @@ export class InvoiceService {
     // numbering year (invoice-numbering.ts).
     const day = dayOfIssueDate(input.issueDate ?? new Date(), tenant.timezone);
     const issueDate = issueDateOfDay(day);
+    const operationDate =
+      input.operationDate && input.operationDate !== day ? issueDateOfDay(input.operationDate) : null;
     // The issuer as it is now, kept on the invoice: its PDF prints these even
     // if the salon later changes its razón social or NIF.
     const issuer = {
@@ -254,6 +265,7 @@ export class InvoiceService {
       computation,
       series,
       issueDate,
+      operationDate,
       year: Number(day.slice(0, 4)),
       fiscalMode: tenant.fiscalMode,
       issuer,
@@ -295,7 +307,7 @@ export class InvoiceService {
     input: CreateInvoiceInput,
     prepared: Awaited<ReturnType<InvoiceService["prepare"]>>,
   ): Promise<IssuedInvoice & { series: string; number: string }> {
-    const { computation, series, issueDate, year, fiscalMode, issuer, currency } = prepared;
+    const { computation, series, issueDate, operationDate, year, fiscalMode, issuer, currency } = prepared;
     const withRecords = this.recordsVerifactu(fiscalMode) && (await this.verifactu!.isActivated(tx, input.tenantId));
     // The salon's chain before the number: always in this order, so two
     // invoices (or a sale with an invoice and a rectificativa) cannot wait for
@@ -308,6 +320,7 @@ export class InvoiceService {
         series,
         number,
         issueDate,
+        ...(operationDate ? { operationDate } : {}),
         recipientType: input.recipientType ?? "client",
         recipientId: input.recipientId,
         recipientName: input.recipientName,
@@ -532,6 +545,10 @@ export class InvoiceService {
       if (sent !== today && sent !== now.toISOString().slice(0, 10)) {
         throw new BadRequestException(t("invoice.error.issueDateToday", { today: spanishDay(today) }));
       }
+    }
+    // A service still to come is not invoiced as done.
+    if (input.operationDate && input.operationDate > salonDay(new Date(), tenant.timezone)) {
+      throw new BadRequestException(t("invoice.error.operationDateAhead"));
     }
     for (const line of input.lines ?? []) {
       if (!(Number(line.quantity) > 0)) {
@@ -1000,8 +1017,12 @@ export class InvoiceService {
       return null;
     }
 
-    const existing = await this.appointmentInvoice(appt.tenantId, appt.id);
-    if (existing) return existing;
+    const existing =
+      (await this.appointmentInvoice(appt.tenantId, appt.id)) ??
+      // Charged at the till with its ticket or invoice: that is the visit's,
+      // and another would declare the same money twice.
+      (options.requested ? await this.saleInvoiceOf(appt.tenantId, appt.id) : null);
+    if (existing) return { id: existing.id };
 
     if (appt.status !== "completed") {
       if (options.requested) {
@@ -1040,6 +1061,7 @@ export class InvoiceService {
           settings,
         ),
         notes: `Generada desde cita ${appt.id}`,
+        operationDate: appt.scheduledDate?.toISOString?.().slice(0, 10),
         source: { type: InvoiceSource.appointment, id: appt.id },
       });
     } catch (err) {
@@ -1047,14 +1069,38 @@ export class InvoiceService {
       // transaction rolled back, number included.
       if (isUniqueViolation(err)) {
         const winner = await this.appointmentInvoice(appt.tenantId, appt.id);
-        if (winner) return winner;
+        if (winner) return { id: winner.id };
       }
       throw err;
     }
   }
 
+  /** The live invoice a visit already has: its own, or the one of the till sale it was charged in. */
+  async ofAppointment(tenantId: string, appointmentId: string): Promise<InvoiceRef | null> {
+    return (
+      (await this.appointmentInvoice(tenantId, appointmentId)) ?? (await this.saleInvoiceOf(tenantId, appointmentId))
+    );
+  }
+
+  private async saleInvoiceOf(tenantId: string, appointmentId: string): Promise<InvoiceRef | null> {
+    const lines = await this.prisma.posSaleLine.findMany({
+      where: { tenantId, appointmentId },
+      select: { saleId: true },
+    });
+    if (lines.length === 0) return null;
+    return this.prisma.invoice.findFirst({
+      where: {
+        tenantId,
+        sourceType: POS_SALE_SOURCE,
+        sourceId: { in: [...new Set(lines.map((l) => l.saleId))] },
+        status: { not: InvoiceStatus.cancelled },
+      },
+      select: { id: true, series: true, number: true },
+    });
+  }
+
   /** The live (not cancelled) invoice of an appointment, if any. */
-  private appointmentInvoice(tenantId: string, appointmentId: string): Promise<{ id: string } | null> {
+  private appointmentInvoice(tenantId: string, appointmentId: string): Promise<InvoiceRef | null> {
     return this.prisma.invoice.findFirst({
       where: {
         tenantId,
@@ -1062,7 +1108,7 @@ export class InvoiceService {
         sourceId: appointmentId,
         status: { not: InvoiceStatus.cancelled },
       },
-      select: { id: true },
+      select: { id: true, series: true, number: true },
     });
   }
 }

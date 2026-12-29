@@ -320,7 +320,7 @@ export default function DashboardPage() {
                 {t("dashboard.revenue_trend")}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                {t("dashboard.revenue_trend_sub", {
+                {t(data.dailyMetrics.length === 1 ? "dashboard.revenue_trend_sub_one" : "dashboard.revenue_trend_sub", {
                   days: data.dailyMetrics.length,
                   total: formatCents(data.dailyMetrics.reduce((sum, d) => sum + (d.revenue || 0), 0), money),
                 })}

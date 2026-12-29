@@ -103,6 +103,15 @@ export class CreateProfessionalDto {
   @IsOptional()
   productCommissionRate?: number | null;
 
+  @ApiProperty({
+    description:
+      'Of the services sent, those nobody was ticked for (done by the whole team): true, the default, keeps the rest of the team on them; false leaves them to this professional only',
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  othersKeepServices?: boolean;
+
   @ApiProperty({ description: 'Hire date', example: '2020-01-01' })
   @IsDateString({}, { message: 'La fecha de alta no es válida.' })
   @IsOptional()

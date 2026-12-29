@@ -69,6 +69,11 @@ export function checklistStartsOpen(_pathname: string | null, _foldedBefore: boo
   return false;
 }
 
+/** Screens whose own buttons sit where the pill floats: the calendars and the till. */
+export function checklistHiddenOn(pathname: string | null): boolean {
+  return /^\/dashboard\/(calendar|appointments|pos)(\/|$)/.test(pathname ?? "");
+}
+
 /** "Restaurar checklist" only when restoring it would show something. */
 export function showChecklistRestore(state: OnboardingStateLike): boolean {
   return state.checklistDismissed && pendingChecklistSteps(state) > 0;

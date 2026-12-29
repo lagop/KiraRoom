@@ -20,8 +20,12 @@ function db() {
       update: jest.fn(async (args: any) => (ops.push("update"), { id: args.where.id })),
       // The record as it is (read before any write; see team-access.spec).
       findFirst: jest.fn(async () => ({ isActive: true, email: "ana@salon.test", user: null })),
+      // The rest of the active team.
+      findMany: jest.fn(async () => [] as Array<{ id: string }>),
     },
     professionalService: {
+      // Who was ticked for them before.
+      findMany: jest.fn(async () => [] as Array<{ serviceId: string }>),
       deleteMany: jest.fn(async () => (ops.push("deleteMany"), { count: 1 })),
       createMany: jest.fn(async (args: any) => (ops.push(`createMany:${args.data.length}`), { count: args.data.length })),
     },
@@ -51,6 +55,22 @@ describe("updating a professional's services", () => {
     expect(tx.professionalService.createMany.mock.calls[0][0].data).toEqual(
       OWN.map((serviceId) => ({ professionalId: "pro-1", serviceId })),
     );
+  });
+
+  // Ticking one person took the service from everyone else on the web (round 6, fault 1).
+  it("a service nobody was ticked for stays with the rest of the team, unless told otherwise", async () => {
+    const { service, tx } = db();
+    tx.professional.findMany.mockResolvedValue([{ id: "pro-2" }, { id: "pro-3" }]);
+    tx.professionalService.findMany.mockResolvedValue([{ serviceId: OWN[1] }]);
+    await service.update("salon-a", "pro-1", { serviceIds: OWN } as any);
+    expect(tx.professionalService.createMany.mock.calls[1][0].data).toEqual([
+      { professionalId: "pro-2", serviceId: OWN[0] },
+      { professionalId: "pro-3", serviceId: OWN[0] },
+    ]);
+
+    tx.professionalService.createMany.mockClear();
+    await service.update("salon-a", "pro-1", { serviceIds: OWN, othersKeepServices: false } as any);
+    expect(tx.professionalService.createMany).toHaveBeenCalledTimes(1);
   });
 
   it("clears them all with an empty list", async () => {

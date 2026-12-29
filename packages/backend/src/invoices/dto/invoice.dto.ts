@@ -100,6 +100,12 @@ export class CreateInvoiceDto {
   @IsDateString({}, { message: t("invoice.form.issueDateInvalid") })
   issueDate?: string;
 
+  @ApiPropertyOptional({ description: "YYYY-MM-DD: the day of the service, when it is not the issue date" })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: t("invoice.form.operationDateInvalid") })
+  @IsDateString({}, { message: t("invoice.form.operationDateInvalid") })
+  operationDate?: string;
+
   @ApiPropertyOptional({ enum: ["client", "tenant"] })
   @IsOptional()
   @IsEnum(["client", "tenant"])

@@ -15,6 +15,8 @@ import { useTranslations } from "@/lib/use-translation";
 import { SALON_TIMEZONES, type SalonAddress } from "@kira/shared";
 import { CanaryTimezoneHint } from "@/components/settings/CanaryTimezoneHint";
 import { SalonHoursField } from "@/components/settings/SalonHoursField";
+import { HoursConflictDialog } from "@/components/time-off/HoursConflictDialog";
+import type { TimeOffConflict } from "@/lib/time-off";
 import { salonHoursProblem } from "@/lib/salon-hours";
 import {
   BOOKING_SLOT_OPTIONS,
@@ -274,6 +276,8 @@ export default function SettingsPage() {
     loadTenantSettings();
   }, []);
 
+  const [hoursConflicts, setHoursConflicts] = useState<TimeOffConflict[] | null>(null);
+
   const handleFieldChange = (fieldId: string, value: any) => {
     setSettings((prev) => ({
       ...prev,
@@ -290,7 +294,8 @@ export default function SettingsPage() {
     setSuccess(false);
   };
 
-  const handleSubmit = async () => {
+  /** `sure`: they have seen the appointments the new hours leave outside. */
+  const handleSubmit = async (sure = false) => {
     setSaveError(null);
 
     // The salon's week, checked here so the reason shows next to the day
@@ -304,6 +309,14 @@ export default function SettingsPage() {
     setLoading(true);
     try {
       const tenantUpdate = tenantUpdateFrom(settings, savedSettings);
+      if (!sure && tenantUpdate.openingHours) {
+        const { conflicts } = await apiClient.previewHours({ hours: tenantUpdate.openingHours });
+        if (conflicts.length > 0) {
+          setHoursConflicts(conflicts);
+          return;
+        }
+      }
+      setHoursConflicts(null);
       if (Object.keys(tenantUpdate).length > 0) {
         await apiClient.updateTenant(tenantUpdate);
         // Read back: the server stores a handle as the profile URL.
@@ -545,7 +558,7 @@ export default function SettingsPage() {
               {t("common.cancel")}
             </button>
             <button
-              onClick={handleSubmit}
+              onClick={() => void handleSubmit()}
               disabled={loading || !!loadError || !canAccessAdminSettings}
               className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
             >
@@ -566,6 +579,12 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+      <HoursConflictDialog
+        conflicts={hoursConflicts}
+        saving={loading}
+        onCancel={() => setHoursConflicts(null)}
+        onConfirm={() => void handleSubmit(true)}
+      />
     </div>
   );
 }

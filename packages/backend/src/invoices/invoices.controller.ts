@@ -114,6 +114,16 @@ export class InvoicesController {
     return this.invoices.issuerStatus(this.requireTenantId(req));
   }
 
+  /** The invoice a visit already has: its own, or its till sale's. Before ":id". */
+  @Get("of-appointment/:appointmentId")
+  @Roles(...SALON_MANAGERS)
+  async ofAppointment(
+    @Req() req: AuthedRequest,
+    @Param("appointmentId", ParseUUIDPipe) appointmentId: string,
+  ) {
+    return { invoice: await this.invoices.ofAppointment(this.requireTenantId(req), appointmentId) };
+  }
+
   @Get(":id")
   @Roles(...SALON_MANAGERS)
   findOne(@Req() req: AuthedRequest, @Param("id", ParseUUIDPipe) id: string) {
@@ -127,6 +137,7 @@ export class InvoicesController {
       ...dto,
       tenantId: this.requireTenantId(req),
       issueDate: dto.issueDate ? new Date(dto.issueDate) : undefined,
+      operationDate: dto.operationDate || undefined,
       lines: dto.lines.map((l) => ({
         ...l,
         discountPct: l.discountPct ?? 0,

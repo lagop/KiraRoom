@@ -300,6 +300,7 @@ export class VerifactuRecordsService {
       tipoFactura,
       tipoRectificativa: tipoFactura.startsWith("R") ? "I" : undefined,
       rectified,
+      ...(invoice.operationDate ? { fechaOperacion: recordDate(invoice.operationDate, "UTC") } : {}),
       descripcion,
       simplifiedWithRecipient,
       recipient: withRecipient ? recipientOf(invoice.recipientName, recipient) : undefined,

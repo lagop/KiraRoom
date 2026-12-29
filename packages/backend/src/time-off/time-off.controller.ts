@@ -21,6 +21,7 @@ import {
   CreateTimeOffDto,
   CreateTimeOffRequestDto,
   DecideTimeOffDto,
+  HoursPreviewDto,
   TimeOffQueryDto,
   TimeOffRequestsQueryDto,
   UpdateTimeOffDto,
@@ -59,6 +60,14 @@ export class TimeOffController {
   @ApiOperation({ summary: "Appointments new time off would clash with (nothing is saved)" })
   preview(@CurrentUser() user: TimeOffUser, @Body() dto: CreateTimeOffDto) {
     return this.timeOff.preview(user, dto);
+  }
+
+  @Post("hours-preview")
+  @HttpCode(200)
+  @Roles(...SALON_MANAGERS)
+  @ApiOperation({ summary: "Appointments new opening or working hours would leave outside (nothing is saved)" })
+  previewHours(@CurrentUser() user: TimeOffUser, @Body() dto: HoursPreviewDto) {
+    return this.timeOff.previewHours(user, dto);
   }
 
   @Get("conflicts")

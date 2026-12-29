@@ -97,7 +97,7 @@ import { salonInstant } from '../appointments/salon-time';
 import { isMoneyReceived } from '../payments/money-received';
 import { salonDayAndTime } from '../appointments/reschedule-check';
 import { addDays, salonToday } from '../analytics/analytics-metrics';
-import { SNAPSHOT_SELECT, withBookedService } from '../appointments/appointment-snapshot';
+import { SNAPSHOT_SELECT, VISIT_NAME_ROWS, visitServiceName, withBookedService } from '../appointments/appointment-snapshot';
 
 export { CreatePosOrderDto };
 export type { PricedLine };
@@ -298,7 +298,9 @@ export class PosService {
       where: { tenantId, createdAt: { gte: start, lt: end }, ...(scoped ? { AND: [scoped] } : {}) },
       orderBy: { createdAt: 'desc' },
       include: {
-        appointment: { select: { id: true, service: { select: { name: true } } } },
+        appointment: {
+          select: { id: true, serviceName: true, service: { select: { name: true } }, services: VISIT_NAME_ROWS as any },
+        },
         refunds: { where: { status: 'succeeded' }, select: { amount: true } },
       },
     });
@@ -338,8 +340,8 @@ export class PosService {
       services.set(name, entry);
     };
     for (const p of paid) {
-      const apt = (p as any).appointment as { id: string; service?: { name?: string } | null } | null;
-      if (apt) add(apt.service?.name ?? 'Cita', keptCents(p), apt.id);
+      const apt = (p as any).appointment as ({ id: string } & Parameters<typeof visitServiceName>[0]) | null;
+      if (apt) add(visitServiceName(apt, 'Cita'), keptCents(p), apt.id);
     }
     const saleIds = [
       ...new Set(paid.filter((p) => !p.appointmentId).map((p) => (p.metadata as any)?.posSaleId).filter(Boolean)),
@@ -1576,7 +1578,7 @@ export class PosService {
         ...(apt.serviceId ? { serviceId: apt.serviceId } : {}),
         appointmentId: apt.id,
         professionalId: apt.professionalId,
-        name: apt.service?.name ?? 'Cita',
+        name: visitServiceName(apt, 'Cita'),
         price: appointmentOwedCents(apt),
         quantity: 1,
         taxRate: salonRate,
@@ -2186,7 +2188,8 @@ export class PosService {
         visitInvoice: (l.appointmentId && invoiceOfVisit.get(l.appointmentId)) || null,
       })),
       taxLabel,
-      taxNote: `${taxLabel} incluido`,
+      // Only gift cards: there is no tax in it, and the line above says so.
+      taxNote: lines.some((l) => l.kind !== "gift_card") ? `${taxLabel} incluido` : "",
       taxBreakdown: receiptTaxes(lines),
       taxCents: lines.reduce((s, l) => s + l.taxCents, 0),
       subtotalCents: sale.subtotalCents,

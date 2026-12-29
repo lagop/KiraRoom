@@ -1,9 +1,10 @@
 import { AppointmentStatus, PaymentStatus } from "@prisma/client";
 import { salonToday } from "../analytics/analytics-metrics";
-import { appointmentCommission, commissionCents } from "./appointment-commission";
+import { commissionCents, shareCommission } from "./appointment-commission";
+import { COMMISSION_SHARE_SELECT, commissionShareOf, ensureCommissionParts } from "./commission-shares";
 import { lockProfessionalCommissions } from "./commission-lock";
 import { effectiveCommissionRate, numberOrNull } from "./commission-rate";
-import { CommissionTerms, commissionTermsOf } from "./commission-terms";
+import { CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
 
 /**
  * What a new commission percentage does to the work already there.
@@ -123,7 +124,7 @@ export async function applyRateChanges(
         },
         data: { commissionRate: c.service.from },
       });
-      result.kept += count;
+      result.kept += count + (await keepPartRates(tx, tenantId, c.professionalId, c.service.from, today));
     }
     return result;
   }
@@ -140,7 +141,15 @@ export async function applyRateChanges(
           isTest: false,
           ...(opts.doneOnly ? { status: AppointmentStatus.completed } : {}),
         },
-        select: { id: true, status: true, paymentStatus: true, totalAmount: true, commissionAmount: true },
+        select: {
+          id: true,
+          professionalId: true,
+          status: true,
+          paymentStatus: true,
+          totalAmount: true,
+          commissionAmount: true,
+          ...COMMISSION_SHARE_SELECT,
+        },
       });
       for (const v of visits) {
         // Done and charged (also if refunded since: its figure is what the
@@ -149,7 +158,8 @@ export async function applyRateChanges(
         const settled =
           numberOrNull(v.commissionAmount) !== null ||
           (v.status === AppointmentStatus.completed && v.paymentStatus === PaymentStatus.paid);
-        const amount = appointmentCommission({ ...v, commissionRate: c.service.to }, null, terms).amount;
+        const share = commissionShareOf(v, v.professionalId)!;
+        const amount = shareCommission({ ...v, commissionRate: c.service.to }, share, null, terms).amount;
         const { count } = await tx.appointment.updateMany({
           where: { id: v.id, tenantId, commissionPaid: false },
           data: settled
@@ -158,6 +168,7 @@ export async function applyRateChanges(
         });
         result.updated += count;
       }
+      result.updated += await moveParts(tx, tenantId, c.professionalId, c.service, terms, opts.doneOnly === true);
       result.updated += await moveLines(tx, tenantId, c.professionalId, "service", c.service);
     }
     if (changed(c.product)) {
@@ -195,6 +206,18 @@ export async function pendingAtOtherRates(
     where: { ...own, isTest: false, status: AppointmentStatus.completed, commissionRate: { not: null } },
     _count: { _all: true },
   });
+  // Their part of other people's visits (commission-shares.ts).
+  const parts = db.appointmentCommissionPart?.groupBy
+    ? await db.appointmentCommissionPart.groupBy({
+        by: ["commissionRate"],
+        where: {
+          ...own,
+          commissionRate: { not: null },
+          appointment: { isTest: false, status: AppointmentStatus.completed },
+        },
+        _count: { _all: true },
+      })
+    : [];
   const lines = await db.posSaleLine.groupBy({
     by: ["kind", "commissionRate"],
     where: { ...own, kind: { in: ["service", "product"] }, commissionRate: { not: null } },
@@ -202,7 +225,7 @@ export async function pendingAtOtherRates(
   });
   const of = (kind: "service" | "product"): OtherRates => {
     const counts = new Map<number, number>();
-    for (const g of [...(kind === "service" ? visits : []), ...lines.filter((l: any) => l.kind === kind)]) {
+    for (const g of [...(kind === "service" ? [...visits, ...parts] : []), ...lines.filter((l: any) => l.kind === kind)]) {
       const rate = Number(g.commissionRate);
       if (rate !== rates[kind]) counts.set(rate, (counts.get(rate) ?? 0) + Number(g._count._all));
     }
@@ -227,6 +250,88 @@ export async function applyRateToOtherPending(
     ...product.others.map((o) => ({ professionalId: professional.id, product: { from: o.rate, to: product.rate } })),
   ];
   return applyRateChanges(tx, tenantId, changes, { includePending: true, doneOnly: true });
+}
+
+/** Their part of other people's visits before today, with no rate yet: it keeps the old one. */
+async function keepPartRates(
+  tx: Db,
+  tenantId: string,
+  professionalId: string,
+  rate: number,
+  today: Date,
+): Promise<number> {
+  if (!tx.appointmentCommissionPart) return 0;
+  const visits: Array<{ id: string }> = await tx.appointment.findMany({
+    where: {
+      tenantId,
+      professionalId: { not: professionalId },
+      services: { some: { professionalId, status: { not: "cancelled" } } },
+      scheduledDate: { lt: today },
+      status: { notIn: NOT_DONE },
+      commissionPaid: false,
+      commissionParts: { none: { professionalId } },
+      isTest: false,
+    },
+    select: { id: true },
+  });
+  await ensureCommissionParts(
+    tx,
+    tenantId,
+    visits.map((v) => ({ appointmentId: v.id, professionalId, commissionRate: rate, commissionAmount: null })),
+  );
+  const { count } = await tx.appointmentCommissionPart.updateMany({
+    where: {
+      tenantId,
+      professionalId,
+      commissionPaid: false,
+      commissionRate: null,
+      appointment: { scheduledDate: { lt: today } },
+    },
+    data: { commissionRate: rate },
+  });
+  return visits.length + count;
+}
+
+/** Their parts at the old rate and not paid out yet, moved to the new one. */
+async function moveParts(
+  tx: Db,
+  tenantId: string,
+  professionalId: string,
+  rate: { from: number; to: number },
+  terms: CommissionTerms,
+  doneOnly: boolean,
+): Promise<number> {
+  if (!tx.appointmentCommissionPart) return 0;
+  const parts: any[] = await tx.appointmentCommissionPart.findMany({
+    where: {
+      tenantId,
+      professionalId,
+      commissionPaid: false,
+      commissionRate: rate.from,
+      ...(doneOnly ? { appointment: { status: AppointmentStatus.completed } } : {}),
+    },
+    select: {
+      id: true,
+      appointment: {
+        select: { professionalId: true, status: true, totalAmount: true, commissionPaid: true, ...COMMISSION_SHARE_SELECT },
+      },
+    },
+  });
+  let moved = 0;
+  for (const p of parts) {
+    const share = commissionShareOf(p.appointment, professionalId);
+    const { count } = await tx.appointmentCommissionPart.updateMany({
+      where: { id: p.id, tenantId, commissionPaid: false },
+      data: {
+        commissionRate: rate.to,
+        commissionAmount: share?.part
+          ? commissionCents(catalogueCommissionBase(share.totalAmount, terms), rate.to)
+          : null,
+      },
+    });
+    moved += count;
+  }
+  return moved;
 }
 
 /** The till lines of a kind sold at the old rate and not paid out yet. */

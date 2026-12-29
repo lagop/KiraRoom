@@ -327,6 +327,8 @@ function outputs(t: Translate): unknown[] {
     out.push(readOnly.readOnlyNotice({ confirmed: true, subscriptionStatus: status, readOnlyUntil: at, canManageBilling: owner }, t));
   }
 
+  out.push(readOnly.readOnlyNotice({ confirmed: true, subscriptionStatus: "cancelled", readOnlyUntil: at, neverContracted: true }, t));
+
   out.push(
     onlineBooking.onlineRefundNotice({ onlineRefund: { failed: 1 } }, t),
     onlineBooking.onlineRefundNotice({ onlineRefund: { refundedCents: 1000 } }, t),

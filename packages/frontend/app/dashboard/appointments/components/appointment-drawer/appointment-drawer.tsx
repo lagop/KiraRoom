@@ -37,6 +37,7 @@ import {
 import { planSlotSearch, professionalOptions, type SlotSuggestion } from "../slot-suggestions";
 import { gridHours, localDay } from "@/components/Calendar/day-grid";
 import { StatusChangeDialog } from "../StatusChangeDialog";
+import { salonClosedOn } from "@/lib/salon-hours";
 import { holdUntilLabel, isAwaitingOnlinePayment, onlineKindLabel, onlineRefundNotice, onlineRefundState, paidOnlineCents } from "@/lib/online-booking-state";
 import { euros } from "@/lib/booking-payment";
 import { LocationSelect } from "@/components/Calendar/LocationSelect";
@@ -392,6 +393,8 @@ export function AppointmentDrawer({
       const refundNotice = onlineRefundNotice(result, t, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev && prev.id === appointment.id ? { ...prev, status: newStatus } : prev));
+      // Only once done: after a failure the reason she wrote is still there.
+      setAskingStatus(null);
       // Money went back: what is paid and what is left are the server's.
       if (refundNotice) await refreshAppointment();
       // The list behind the drawer showed the old status until reloaded.
@@ -407,7 +410,6 @@ export function AppointmentDrawer({
       });
     } finally {
       setUpdating(false);
-      setAskingStatus(null);
     }
   };
 
@@ -807,6 +809,9 @@ export function AppointmentDrawer({
                 suggestionsError={suggestionsError}
                 searched={searched}
                 specificSearch={dateTimePreference.type === "specific"}
+                closedDay={
+                  dateTimePreference.type === "specific" && salonClosedOn(openingHours, dateTimePreference.specificDate)
+                }
                 onGenerate={() => void runSuggestions()}
                 onSelect={handleSelectSuggestion}
               />
@@ -1444,6 +1449,7 @@ export function AppointmentDrawer({
                     editMode={editMode}
                     editedServicePrice={editedAppointment?.service?.price}
                     currentAddons={currentAddons}
+                    canInvoice={manager}
                   />
 
                   <NotesCard

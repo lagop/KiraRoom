@@ -248,7 +248,7 @@ function CobrosOnlineContent() {
 
       {summary.data && (
         <div data-test="online-summary" className="bg-white border border-gray-200 rounded-xl p-6 space-y-3">
-          <h2 className="font-semibold text-gray-900">{t("onlinePayments.summary_title", { days: summary.data.days })}</h2>
+          <h2 className="font-semibold text-gray-900">{summary.data.days === 1 ? t("onlinePayments.summary_title_one") : t("onlinePayments.summary_title", { days: summary.data.days })}</h2>
           {summary.data.payments === 0 ? (
             <p className="text-sm text-gray-600">{t("onlinePayments.summary_none")}</p>
           ) : (

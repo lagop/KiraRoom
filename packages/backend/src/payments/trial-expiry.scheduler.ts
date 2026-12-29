@@ -6,6 +6,9 @@ import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { isSalonLocalHour } from "../common/salon-clock";
+import { salonToday } from "../analytics/analytics-metrics";
+import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
+import { withinSendingHours } from "../onboarding/sending-hours";
 import { TRIAL_GRACE_DAYS, trialAccessUntil } from "@kira/shared";
 import { AppointmentSource } from "@prisma/client";
 import { NOT_TEST_APPOINTMENT } from "../onboarding/test-booking";
@@ -20,18 +23,27 @@ const BOOKED_BY_CLIENT: AppointmentSource[] = [
 /** The hour, on the salon's clock, the T-3 and T-1 warnings go out. */
 export const TRIAL_WARNING_LOCAL_HOUR = 9;
 /**
- * Half-day window around the T-3 / T-1 thresholds. Wide enough that a
- * skipped cron run (deploy window, transient DB blip) still catches
- * the warning on the next attempt, narrow enough that we don't send
- * the T-3 warning at T-2.
- *
- * Half an hour more than half a day on each side: a salon is looked at once
- * a day at the same hour of its own clock, and the day the clocks go back is
- * 25 hours long. With exactly 24 hours of window, a trial ending in that
- * extra hour would fall between two runs. The overlap cannot send twice:
- * the log is unique per salon, warning and trial end.
+ * What the query takes around the T-3 / T-1 thresholds: any hour of that
+ * calendar day, a 25-hour one included. Which of them end exactly that day
+ * is asked on the salon's calendar (calendarDaysLeft).
  */
-const WINDOW_MS = 12.5 * 60 * 60 * 1000;
+const WINDOW_MS = 26 * 60 * 60 * 1000;
+
+/**
+ * Days on the salon's calendar until its trial ends: 1 is "mañana" whatever
+ * the hours. Counted in hours, a trial ending at 21:30 was announced for
+ * "mañana" that same morning.
+ */
+export function calendarDaysLeft(trialEnd: Date, now: Date, timeZone: string | null | undefined): number {
+  const day = (d: Date) => {
+    try {
+      return salonToday(timeZone || DEFAULT_COUNTRY_PACK.defaultTimezone, d);
+    } catch {
+      return salonToday(DEFAULT_COUNTRY_PACK.defaultTimezone, d);
+    }
+  };
+  return Math.round((Date.parse(day(trialEnd)) - Date.parse(day(now))) / DAY_MS);
+}
 
 /**
  * The margin's two emails share trial_notification_logs with T-3/T-1; its
@@ -76,9 +88,8 @@ export function trialDaysOf(createdAt: Date | null | undefined, trialEnd: Date):
  * Sprint 2 / Workstream 2.3 — daily trial-expiry warning cron.
  *
  * Scans for tenants with `subscriptionStatus='trialing'` whose
- * `trialEnd` falls inside the T-3 or T-1 window (now+2.5d..3.5d and
- * now+0.5d..1.5d respectively) and emails the owner a reminder to
- * add a payment method.
+ * `trialEnd` falls three days or one day ahead on the salon's calendar
+ * and emails the owner a reminder to add a payment method.
  *
  * Idempotency: the `TrialNotificationLog` table has a unique index
  * on (tenantId, daysLeft, trialEnd), so a re-run on the same day
@@ -131,7 +142,8 @@ export class TrialExpiryScheduler {
    * The margin after the trial (TRIAL_GRACE_DAYS): an email once the trial
    * has ended ("tienes 3 días para elegir plan") and one the last day
    * ("mañana tu cuenta pasa a modo lectura"). Hourly, so a trial ending at
-   * any hour gets the first in its first hour; each is claimed in
+   * any hour gets the first in its first hour of the day (nobody is written to
+   * at night: withinSendingHours, on the salon's clock); each is claimed in
    * trial_notification_logs before it is sent (once per salon and trial
    * end) and released if the send fails, so the next hour retries.
    *
@@ -165,7 +177,7 @@ export class TrialExpiryScheduler {
     for (const tenant of tenants) {
       if (!tenant.trialEnd) continue;
       const due = graceNoticeDue(tenant.trialEnd, now);
-      if (!due) continue;
+      if (!due || !withinSendingHours(now, tenant.timezone)) continue;
       try {
         if (await this.sendGraceOne({ ...tenant, trialEnd: tenant.trialEnd }, due, now)) sent++;
       } catch (err) {
@@ -302,6 +314,7 @@ export class TrialExpiryScheduler {
       if (!tenant.trialEnd) continue;
       // Each salon in its own morning, so once a day.
       if (!isSalonLocalHour(now, tenant.timezone, TRIAL_WARNING_LOCAL_HOUR)) continue;
+      if (calendarDaysLeft(tenant.trialEnd, now, tenant.timezone) !== daysLeft) continue;
       try {
         await this.sendOne(tenant, daysLeft);
         if (daysLeft === 3) results.t3++;

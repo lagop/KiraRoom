@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, Optional } from "@nestjs/commo
 import { createHash, randomBytes } from "crypto";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { EmailService } from "../notifications/services/email.service";
+import { tellPasswordChanged } from "./password-notice";
 import { hashPassword } from "../saas/saas.helpers";
 import { sessionRevocations } from "./sessions/session-revocations";
 import { AuthRateLimitsService } from "./abuse/auth-rate-limits.service";
@@ -103,13 +104,14 @@ export class PasswordResetService {
       tokenVersion: { increment: 1 },
     };
 
-    const user = await this.prisma.user.findFirst({ where: live, select: { id: true } });
+    const user = await this.prisma.user.findFirst({ where: live, select: { id: true, email: true, firstName: true } });
     if (user) {
       await this.prisma.user.update({
         where: { id: user.id },
         data: { ...cleared, loginAttempts: 0, lockedUntil: null },
       });
       sessionRevocations.revoke({ userId: user.id });
+      tellPasswordChanged(this.email, user, "self", this.logger);
       return;
     }
     throw invalid;

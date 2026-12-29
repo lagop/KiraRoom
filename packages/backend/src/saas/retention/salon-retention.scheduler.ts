@@ -77,7 +77,7 @@ export class SalonRetentionScheduler {
     const enabled = await this.retentionConfig.isEnabled();
     const out: RetentionRun = { enabled, warned: [], anonymized: [], wouldWarn: [], wouldAnonymize: [], failed: [] };
 
-    const candidates: Array<RetentionCandidate & { name: string; deletedAt?: Date | null }> = await runUnscoped(() =>
+    const candidates: Array<RetentionCandidate & { name: string; deletedAt?: Date | null; timezone?: string | null }> = await runUnscoped(() =>
       this.prisma.tenant.findMany({
         where: {
           subscriptionStatus: { in: ["cancelled", "suspended"] },
@@ -89,6 +89,7 @@ export class SalonRetentionScheduler {
           name: true,
           subscriptionStatus: true,
           deletedAt: true,
+          timezone: true,
           readOnlyUntil: true,
           anonymizationWarnedAt: true,
           anonymizationWarnedFor: true,
@@ -134,7 +135,7 @@ export class SalonRetentionScheduler {
     return out;
   }
 
-  private async warn(t: RetentionCandidate & { name: string; deletedAt?: Date | null }, step: RetentionStep, now: Date): Promise<boolean> {
+  private async warn(t: RetentionCandidate & { name: string; deletedAt?: Date | null; timezone?: string | null }, step: RetentionStep, now: Date): Promise<boolean> {
     const claimed = await runUnscoped(() =>
       this.prisma.tenant.updateMany({
         where: {
@@ -160,6 +161,7 @@ export class SalonRetentionScheduler {
           exportUrl: `${base}/dashboard/settings/seguridad`,
           billingUrl: `${base}/dashboard/billing`,
           deleted: !!t.deletedAt,
+          timeZone: t.timezone,
         })
       : { success: false, error: "no owner email" };
     if (!sent.success && !(sent as { skipped?: boolean }).skipped) {

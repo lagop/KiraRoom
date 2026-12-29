@@ -29,11 +29,23 @@ export function networkErrorMessage(method: string | undefined): string {
 export const NETWORK_ERROR_CODE = "NETWORK";
 
 /**
+ * Whether `body` (the failed answer's JSON) is the API's own refusal. A
+ * gateway in between answers with a page, or with nothing.
+ */
+export function isApiAnswer(body: unknown): boolean {
+  const b = body as { statusCode?: unknown; message?: unknown; code?: unknown } | null | undefined;
+  return !!b && typeof b === "object" && (typeof b.statusCode === "number" || !!b.message || typeof b.code === "string");
+}
+
+/**
  * Whether a failed request may have been done all the same: no answer, or a
- * gateway that gave up waiting for the server's.
+ * gateway that gave up waiting for the server's. A 503 the API wrote itself
+ * ("No se ha podido iniciar el pago", `answered`) is an answer: nothing was
+ * done, and it says why.
  */
 export function isLostAnswer(error: unknown): boolean {
-  const e = error as { code?: unknown; status?: unknown } | null | undefined;
+  const e = error as { code?: unknown; status?: unknown; answered?: unknown } | null | undefined;
+  if (e?.answered === true) return false;
   return e?.code === NETWORK_ERROR_CODE || [502, 503, 504].includes(Number(e?.status));
 }
 
