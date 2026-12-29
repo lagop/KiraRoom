@@ -26,6 +26,8 @@ function harness() {
   const notices: Notice[] = [];
   const quiet = { log: () => undefined, warn: () => undefined, error: () => undefined, debug: () => undefined };
   const self = {
+    // The services as booked: these have none kept, so their own name stays.
+    forNotice: async (appointment: unknown) => appointment,
     logger: quiet,
     notificationsService: {
       create: async (dto: { clientId?: string; userId?: string; type: string; title: string; message: string }) => {

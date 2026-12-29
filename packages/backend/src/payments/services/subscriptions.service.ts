@@ -492,6 +492,7 @@ export class SubscriptionsService {
       addons: tenant.addons,
       stripeCustomerId: tenant.stripeCustomerId,
       stripeSubscriptionId: tenant.stripeSubscriptionId,
+      neverContracted: !tenant.stripeSubscriptionId && !tenant.firstPaidAt,
       // What this salon pays: Pro at the founder price when it has it.
       planDetails: { ...planDetails, price: planPriceCents(planDetails, tenant) },
       founderPriceCents: tenant.founderPriceCents ?? null,
@@ -535,6 +536,7 @@ export class SubscriptionsService {
         cancelledAt: true,
         subscriptionCancelAt: true,
         stripeSubscriptionId: true,
+        firstPaidAt: true,
         addons: true,
         timezone: true,
         tenantAddOns: {
@@ -577,6 +579,8 @@ export class SubscriptionsService {
       cancelAt: tenant.subscriptionCancelAt ?? null,
       // A paid subscription exists (it may have been taken in the trial).
       subscribed: !!tenant.stripeSubscriptionId && tenant.subscriptionStatus !== 'cancelled',
+      // Read-only after a trial, not after a subscription: the notice says so.
+      neverContracted: !tenant.stripeSubscriptionId && !tenant.firstPaidAt,
       addOns: addOnKeys,
       addOnFeatures: [...unlocks],
       // The trial's days are counted on the salon's calendar (header chip).

@@ -63,6 +63,8 @@ export interface InvoicePdfInput {
     number: string;
     /** An instant (ISO string or Date); printed as the salon's calendar day. */
     issueDate: string | Date;
+    /** The day of the service, when it is not the issue date. */
+    operationDate?: string | Date | null;
     recipientName: string;
     recipientTaxId?: string | null;
     recipientAddress?: unknown;
@@ -100,6 +102,8 @@ export interface InvoiceDocument {
   number: string;
   /** dd/mm/yyyy on the salon's calendar. */
   issueDate: string;
+  /** dd/mm/yyyy of the service, when it is not the issue date. */
+  operationDate: string | null;
   cancelled: boolean;
   issuer: { name: string; details: string[] };
   recipient: { name: string; details: string[] };
@@ -280,6 +284,7 @@ export function buildInvoiceDocument(input: InvoicePdfInput): InvoiceDocument {
     series: invoice.series,
     number: invoice.number,
     issueDate: formatDateInZone(invoice.issueDate, zone),
+    operationDate: invoice.operationDate ? formatDateInZone(invoice.operationDate, "UTC") : null,
     cancelled: invoice.status === "cancelled",
     issuer: { name: issuerName, details: issuerDetails },
     recipient: { name: invoice.recipientName, details: recipientDetails },

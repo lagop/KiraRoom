@@ -25,6 +25,7 @@ describe("payroll CSV", () => {
           commission: 12345,
           refundAdjustments: -150,
           adjustments: [],
+          salesRate: 12.3,
           paid: 10000,
         },
         {
@@ -37,6 +38,7 @@ describe("payroll CSV", () => {
           commission: 0,
           refundAdjustments: 0,
           adjustments: [],
+          salesRate: 0,
           paid: 0,
         },
       ],

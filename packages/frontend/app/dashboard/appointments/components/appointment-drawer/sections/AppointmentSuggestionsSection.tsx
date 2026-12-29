@@ -23,6 +23,8 @@ export interface AppointmentSuggestionsSectionProps {
   suggestionsError: SuggestionsError | null;
   searched: boolean;
   specificSearch: boolean;
+  /** The day asked about is one the salon does not open. */
+  closedDay?: boolean;
   onGenerate: () => void;
   onSelect: (suggestion: SlotSuggestion) => void;
 }
@@ -36,6 +38,7 @@ export function AppointmentSuggestionsSection({
   suggestionsError,
   searched,
   specificSearch,
+  closedDay = false,
   onGenerate,
   onSelect,
 }: AppointmentSuggestionsSectionProps) {
@@ -88,9 +91,11 @@ export function AppointmentSuggestionsSection({
       {nothingFree && (
         <div className="text-center py-6 text-gray-500">
           <p className="font-medium text-gray-700 mb-1">
-            {specificSearch
-              ? t("appointments.suggestions.noneSpecific")
-              : t("appointments.suggestions.none")}
+            {closedDay
+              ? t("appointments.suggestions.closedDay")
+              : specificSearch
+                ? t("appointments.suggestions.noneSpecific")
+                : t("appointments.suggestions.none")}
           </p>
           <p className="text-sm">{t("appointments.suggestions.noneHint")}</p>
         </div>

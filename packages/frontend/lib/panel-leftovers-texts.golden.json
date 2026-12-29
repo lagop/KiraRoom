@@ -1953,5 +1953,9 @@
     "file": "components/verifactu/verifactu-card.tsx",
     "line": 34,
     "text": "VERI*FACTU"
-  }
+  },
+ {
+  "file": "components/time-off/TimeOffManager.tsx",
+  "text": "Ver todas, pasarlas o avisar"
+ }
 ]

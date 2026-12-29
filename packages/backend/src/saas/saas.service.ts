@@ -674,6 +674,9 @@ export class SaasService {
         tenantName: tenant.name,
         reason: "platform_cancelled",
         readOnlyUntil,
+        timeZone: tenant.timezone,
+        // A trial has no subscription and no charge to talk about.
+        inTrial: tenant.subscriptionStatus === "trialing" && !tenant.stripeSubscriptionId,
         billingUrl: `${this.appBase()}/dashboard/billing`,
       }),
     );

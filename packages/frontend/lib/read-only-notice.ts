@@ -25,6 +25,10 @@ export function readOnlyNotice(
     readOnlyUntil: string | null;
     /** Defaults to true. Admins and staff are told to ask the owner instead. */
     canManageBilling?: boolean;
+    /** Its trial ended and it never had a plan. */
+    neverContracted?: boolean;
+    /** The salon's: the day is the one its emails say. */
+    timezone?: string | null;
   },
   t: Translate = es,
 ): ReadOnlyNotice | null {
@@ -36,13 +40,18 @@ export function readOnlyNotice(
 
   const suspended = status === "suspended";
   const until = ctx.readOnlyUntil
-    ? new Date(ctx.readOnlyUntil).toLocaleDateString(t("libTexts.locale"), { day: "numeric", month: "long", year: "numeric" })
+    ? new Date(ctx.readOnlyUntil).toLocaleDateString(t("libTexts.locale"), {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: ctx.timezone || undefined,
+      })
     : null;
 
   const k = (key: string, params?: Record<string, unknown>) => t(`libTexts.readOnlyNotice.${key}`, params);
   const owner = ctx.canManageBilling ?? true;
   return {
-    title: suspended ? k("suspendedTitle") : k("readOnlyTitle"),
+    title: suspended ? k("suspendedTitle") : ctx.neverContracted ? k("trialOverTitle") : k("readOnlyTitle"),
     body:
       k("body") +
       // The same period as the terms and the emails (audit 7 D7).

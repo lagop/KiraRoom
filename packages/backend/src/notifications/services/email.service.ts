@@ -10,7 +10,7 @@ import { isPlaceholderEmail } from "../../common/placeholder-email";
 import { anonymizationDate } from "../../saas/retention/salon-retention";
 import { escapeHtml } from "../../common/html-escape";
 import { letterEmail } from "./letter-email";
-import { formatMoneyCents, PLAN_LABELS_ES, TRIAL_GRACE_DAYS, type PlanId } from "@kira/shared";
+import { formatMoneyCents, PLAN_LABELS_ES, TRIAL_GRACE_DAYS, type PlanId, DEFAULT_SALON_TIMEZONE } from "@kira/shared";
 
 /**
  * How long a send may take before the caller gives up on it. Resend's client
@@ -163,10 +163,10 @@ export interface AppointmentEmailData {
  * after (saas/retention/salon-retention.ts). The same wording as the terms,
  * the privacy policy and the panel's read-only notice.
  */
-export function retentionSentence(readOnlyUntil: Date): string {
+export function retentionSentence(readOnlyUntil: Date, timeZone?: string | null): string {
   return t("owner.retention", {
-    until: formatLongDateEs(readOnlyUntil),
-    anonymized: formatLongDateEs(anonymizationDate(readOnlyUntil)),
+    until: formatLongDateEs(readOnlyUntil, timeZone),
+    anonymized: formatLongDateEs(anonymizationDate(readOnlyUntil), timeZone),
   });
 }
 
@@ -188,13 +188,15 @@ function trialFiguresSentence(f: { appointments: number; online: number } | unde
 }
 
 /** "23 de noviembre de 2026", in Madrid time so a late-UTC instant shows the right day. */
-export function formatLongDateEs(date: Date, timeZone = "Europe/Madrid"): string {
-  return date.toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone,
-  });
+export function formatLongDateEs(date: Date, timeZone?: string | null): string {
+  const inZone = (tz: string) =>
+    date.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: tz });
+  try {
+    return inZone(timeZone || DEFAULT_SALON_TIMEZONE);
+  } catch {
+    // An unknown time zone name: the default calendar.
+    return inZone(DEFAULT_SALON_TIMEZONE);
+  }
 }
 
 /**
@@ -1689,14 +1691,16 @@ export class EmailService {
     /** End of the read-only window: what the email promises to keep. */
     readOnlyUntil: Date;
     updatePaymentUrl: string;
+    /** The salon's: the dates are the ones its panel shows. */
+    timeZone?: string | null;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
 
     const subject = t("owner.suspended.subject");
-    const formattedDate = formatLongDateEs(data.gracePeriodEndsAt);
-    const keep = retentionSentence(data.readOnlyUntil);
+    const formattedDate = formatLongDateEs(data.gracePeriodEndsAt, data.timeZone);
+    const keep = retentionSentence(data.readOnlyUntil, data.timeZone);
 
     const html = `
 <!DOCTYPE html>
@@ -1774,6 +1778,10 @@ export class EmailService {
     reason: "trial_ended" | "cancelled" | "deletion_requested" | "platform_cancelled" | "courtesy_ended";
     readOnlyUntil: Date;
     billingUrl: string;
+    /** The salon's: the dates are the ones its panel shows. */
+    timeZone?: string | null;
+    /** platform_cancelled: the salon was still in its trial, so no subscription and nothing it was paying. */
+    inTrial?: boolean;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
@@ -1788,7 +1796,9 @@ export class EmailService {
       : deletion
         ? t("owner.readOnly.subjectDeletion")
         : platform
-          ? t("owner.readOnly.subjectPlatform")
+          ? data.inTrial
+            ? t("owner.readOnly.subjectPlatformTrial")
+            : t("owner.readOnly.subjectPlatform")
           : courtesy
             ? t("owner.readOnly.subjectCourtesy")
             : t("owner.readOnly.subjectCancelled");
@@ -1797,7 +1807,9 @@ export class EmailService {
       : deletion
         ? t("owner.readOnly.headingDeletion")
         : platform
-          ? t("owner.readOnly.headingPlatform")
+          ? data.inTrial
+            ? t("owner.readOnly.headingPlatformTrial")
+            : t("owner.readOnly.headingPlatform")
           : courtesy
             ? t("owner.readOnly.headingCourtesy")
             : t("owner.readOnly.headingCancelled");
@@ -1806,17 +1818,19 @@ export class EmailService {
       : deletion
         ? t("owner.readOnly.leadDeletion")
         : platform
-          ? t("owner.readOnly.leadPlatform")
+          ? data.inTrial
+            ? t("owner.readOnly.leadPlatformTrial")
+            : t("owner.readOnly.leadPlatform")
           : courtesy
             ? t("owner.readOnly.leadCourtesy")
             : t("owner.readOnly.leadCancelled");
-    const cta = trial || courtesy ? t("owner.chooseAPlan") : deletion ? t("owner.readOnly.cancelDeletion") : t("owner.reactivate");
+    const cta = trial || courtesy || data.inTrial ? t("owner.chooseAPlan") : deletion ? t("owner.readOnly.cancelDeletion") : t("owner.reactivate");
     const meaning = t("owner.readOnly.meaning");
-    const keep = trial || courtesy
-      ? `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepPlan")}`
+    const keep = trial || courtesy || data.inTrial
+      ? `${retentionSentence(data.readOnlyUntil, data.timeZone)} ${t("owner.readOnly.keepPlan")}`
       : deletion
-        ? `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepDeletion")}`
-        : `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepReactivate")}`;
+        ? `${retentionSentence(data.readOnlyUntil, data.timeZone)} ${t("owner.readOnly.keepDeletion")}`
+        : `${retentionSentence(data.readOnlyUntil, data.timeZone)} ${t("owner.readOnly.keepReactivate")}`;
 
     const html = `
 <!DOCTYPE html>
@@ -2056,11 +2070,12 @@ export class EmailService {
      * sign in, so no links; a copy is asked for by email.
      */
     deleted?: boolean;
+    timeZone?: string | null;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const day = formatLongDateEs(data.anonymizeOn);
+    const day = formatLongDateEs(data.anonymizeOn, data.timeZone);
     const subject = t("owner.anonymization.subject", { date: day, salon: data.tenantName });
     const lines = [
       t("owner.anonymization.what", { date: day }),
@@ -2116,11 +2131,12 @@ export class EmailService {
     tenantName: string;
     endsOn: Date;
     billingUrl: string;
+    timeZone?: string | null;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const day = formatLongDateEs(data.endsOn);
+    const day = formatLongDateEs(data.endsOn, data.timeZone);
     const subject = t("owner.courtesy.subject", { date: day });
     const lines = [
       t("owner.courtesy.ends", { salon: data.tenantName, date: day }),
@@ -3000,6 +3016,32 @@ export class EmailService {
       t("owner.passwordReset.ignore"),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
+  }
+
+  /** The password of a panel account changed: its owner hears of it (auth/password-notice.ts). */
+  async sendPasswordChanged(data: {
+    to: string;
+    name?: string | null;
+    by: "self" | "salon";
+  }): Promise<{ success: boolean; id?: string; error?: string }> {
+    const support = this.configService.get<string>("SUPPORT_EMAIL") || "info@kiraroom.com";
+    const what = data.by === "salon" ? t("owner.passwordChanged.bySalon") : t("owner.passwordChanged.changed");
+    const notYou = t("owner.passwordChanged.notYou", { email: support });
+    const greeting = data.name ? t("email.greeting", { name: this.escapeHtml(data.name) }) : t("email.greetingNoName");
+    const p = (text: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${text}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:32px 16px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+    <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div>
+    ${p(greeting)}${p(what)}${p(this.escapeHtml(notYou))}
+  </div>
+</body>
+</html>`.trim();
+    const text = [data.name ? t("email.greeting", { name: data.name }) : t("email.greetingNoName"), "", what, "", notYou].join("\n");
+    return this.sendEmail({ to: data.to, subject: t("owner.passwordChanged.subject"), html, text });
   }
 
   /** Two-step verification changed on a panel account: its owner hears of it, whoever did it. */

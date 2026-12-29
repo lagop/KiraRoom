@@ -744,6 +744,14 @@ export class WebhooksController {
       return;
     }
 
+    // The first charge of a plan being contracted: nothing was contracted,
+    // and Stripe's page has just told her to try another card. "No hemos
+    // podido cobrar tu suscripción" spoke of one she does not have.
+    if (invoice.billing_reason === "subscription_create") {
+      this.logger.log(`First payment of a new subscription rejected for tenant ${tenant.id}; nothing to do`);
+      return;
+    }
+
     // A grace window opens only from a working account (active or in its
     // trial). Stripe keeps retrying a failed invoice for weeks: a retry
     // that fails after the grace ran out (suspended) or after the account

@@ -279,7 +279,8 @@ function ChannelsSettingsContent() {
             )}
             connected={whatsappConnected}
             on={whatsappConnected}
-            alwaysOn
+            // Not connected yet, it is not "siempre activo".
+            alwaysOn={whatsappConnected}
             action={
               <a
                 href="/dashboard/settings/whatsapp"
@@ -893,7 +894,7 @@ function ReceptionistActivityCard() {
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm">
       <p className="font-medium text-gray-700">
-        {t("billing.channels.activityTitle", { days: stats.days })}
+        {stats.days === 1 ? t("billing.channels.activityTitleOne") : t("billing.channels.activityTitle", { days: stats.days })}
       </p>
       {stats.conversations === 0 ? (
         <p className="mt-2 text-gray-500">{t("billing.channels.activityEmpty")}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
 import { formatMonthShort } from "@/lib/console-metrics";
@@ -37,6 +38,8 @@ export function LineChart({
   color = "#6366f1",
 }: LineChartProps) {
   const t = useTranslations();
+  // Not from the title: with spaces or parentheses url(#…) found nothing and the area was black.
+  const gradientId = `gradient-${useId().replace(/[^\w-]/g, "")}`;
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-48 text-gray-400">
@@ -70,18 +73,19 @@ export function LineChart({
 
   const lastValue = data[data.length - 1]?.value || 0;
   const firstValue = data[0]?.value || 0;
-  const change = firstValue > 0 ? ((lastValue - firstValue) / firstValue) * 100 : 0;
-  const isPositive = change >= 0;
+  // From 0 there is no percentage: "+0,0 %" said nothing had grown.
+  const change = firstValue > 0 ? ((lastValue - firstValue) / firstValue) * 100 : null;
+  const isPositive = (change ?? 0) >= 0;
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4">
       {title && (
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700">{title}</h3>
-          <div className={`flex items-center text-sm ${isPositive ? "text-indigo-600" : "text-red-600"}`}>
+          {change !== null && <div className={`flex items-center text-sm ${isPositive ? "text-indigo-600" : "text-red-600"}`}>
             {isPositive ? <TrendingUp className="w-4 h-4 mr-1" /> : <TrendingDown className="w-4 h-4 mr-1" />}
             {isPositive ? "+" : ""}{change.toLocaleString("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} %
-          </div>
+          </div>}
         </div>
       )}
       <div className="relative" style={{ height }}>
@@ -106,12 +110,12 @@ export function LineChart({
             );
           })}
           <defs>
-            <linearGradient id={`gradient-${title}`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.3} />
               <stop offset="100%" stopColor={color} stopOpacity={0.05} />
             </linearGradient>
           </defs>
-          <path d={areaPathD} fill={`url(#gradient-${title})`} />
+          <path d={areaPathD} fill={`url(#${gradientId})`} />
           <path d={pathD} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           {data.map((d, i) => (
             <g key={i}>

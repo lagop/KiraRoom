@@ -326,3 +326,14 @@ describe("the clients' file", () => {
     expect(lines.join("\n")).not.toContain("secret");
   });
 });
+
+describe("the payments' file", () => {
+  it("writes Bizum as the salon reads it", async () => {
+    const { prisma } = buildPrisma([{ id: "1", method: "bizum", amount: 20, createdAt: new Date("2027-01-15T10:00:00Z") } as any]);
+    const res = mockResponse();
+    await new ExportsService(prisma).stream("tenant-1", "payments", "csv", res);
+    const body = res.chunks.join("") as string;
+    expect(body).toContain("Bizum");
+    expect(body).not.toContain("bizum");
+  });
+});

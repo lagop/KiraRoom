@@ -42,7 +42,7 @@ export function ConflictActions({
   extra,
 }: {
   conflicts: TimeOffConflict[];
-  /** How many to list before "y N más". */
+  /** How many to list before "Ver las N". */
   limit: number;
   /** After something changed (the caller reloads what it shows). */
   onChanged?: () => void;
@@ -57,7 +57,8 @@ export function ConflictActions({
   // Passing one on: tell her that somebody else will see her.
   const [notifyClient, setNotifyClient] = useState(true);
 
-  const listed = conflicts.slice(0, limit);
+  const [showAll, setShowAll] = useState(false);
+  const listed = showAll ? conflicts : conflicts.slice(0, limit);
   const actionable = listed.filter((c) => !outcomes[c.id]?.ok);
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const allTicked = actionable.length > 0 && actionable.every((c) => selected.includes(c.id));
@@ -282,7 +283,11 @@ export function ConflictActions({
           );
         })}
       </ul>
-      {conflicts.length > limit && <p>{t("timeOff.upcoming.more", { count: conflicts.length - limit })}</p>}
+      {!showAll && conflicts.length > limit && (
+        <button type="button" onClick={() => setShowAll(true)} className="font-medium underline">
+          {t("timeOff.upcoming.showAll", { count: conflicts.length })}
+        </button>
+      )}
     </div>
   );
 }

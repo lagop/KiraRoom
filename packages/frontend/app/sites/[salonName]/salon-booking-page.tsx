@@ -334,6 +334,8 @@ export default function SalonBookingPage({
   const [slotsFailed, setSlotsFailed] = useState(false);
   // "Ese horario ya no está disponible" beside the times until she picks
   // another: the toast alone was gone in five seconds.
+  // Why the last try failed, by the button (the toast goes in seconds).
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [slotGone, setSlotGone] = useState<{ time: string; message: string; choice: string } | null>(null);
   // Bumped to ask the server for the slots again (after a failed booking).
   const [slotsRefresh, setSlotsRefresh] = useState(0);
@@ -663,6 +665,7 @@ export default function SalonBookingPage({
       });
       return;
     }
+    setSubmitError(null);
     setLoading(true);
     const paymentSent = paymentToSend(chosenService?.onlinePayment, paymentChoiceValue);
 
@@ -799,14 +802,18 @@ export default function SalonBookingPage({
       // Pass the server's reason through. The slot may have been taken while
       // this form sat open, and "try again" tells the client nothing about
       // whether trying again would help.
-      toast({
-        title: "Error",
-        description:
-          (lost && t("bookingPublic.no_answer")) ||
-          (error instanceof Error && bookingErrorMessage(error.message)) ||
-          t("bookingPublic.booking_failed"),
-        variant: "destructive",
-      });
+      const description =
+        (lost && t("bookingPublic.no_answer")) ||
+        (error instanceof Error && bookingErrorMessage(error.message)) ||
+        t("bookingPublic.booking_failed");
+      toast({ title: "Error", description, variant: "destructive" });
+      // The toast goes in seconds and the note by the hours is off screen
+      // from down here: it stays by the button until she tries again.
+      setSubmitError(
+        error instanceof ApiError && error.status === 409
+          ? `${description.replace(/\.$/, "")}. ${t("bookingPublic.pick_another_time")}`
+          : description,
+      );
       // Ask for the slots again: the one she picked may be gone, and the
       // list on screen would go on offering it. Not without an answer: her own
       // booking may be what took it, and she has to be able to press again.
@@ -1155,7 +1162,7 @@ export default function SalonBookingPage({
               </div>
             )}
 
-            <UnfinishedBookingNotice slug={servedData.slug} t={t} dateLocale={dateLocale} onReturn={() => setGoingToPay(false)} />
+            <UnfinishedBookingNotice slug={servedData.slug} t={t} dateLocale={dateLocale} timeZone={salonData.timezone} onReturn={() => setGoingToPay(false)} />
             <form onSubmit={handleSubmit} className="relative space-y-8">
               <HoneypotField value={website} onChange={setWebsite} />
               {/* Step 1: Client Information */}
@@ -1568,6 +1575,11 @@ export default function SalonBookingPage({
 
               {/* Submit Button */}
               <div className="pt-4 space-y-3">
+                {submitError && (
+                  <p role="alert" data-test="booking-error" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                    {submitError}
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={loading || goingToPay || !isOfferedTime(bookingData.time, availableSlots)}

@@ -366,6 +366,12 @@ export function legacyOpeningWindow(openingHours: unknown): SalonDayWindow | nul
   return { openTime: clockOf(start), closeTime: clockOf(end) };
 }
 
+/** Hired for a later day: nobody can book them before it (Professional.hireDate). */
+export function startsAfter(professional: { hireDate?: Date | string | null }, day: string): boolean {
+  if (!professional.hireDate) return false;
+  return new Date(professional.hireDate).toISOString().slice(0, 10) > day;
+}
+
 /**
  * The salon's open stretches on `date`, with workingWindowsFor's contract:
  *   undefined — the salon recorded no hours: no salon-level limit

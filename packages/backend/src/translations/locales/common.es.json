@@ -7,7 +7,8 @@
     "clientNotFound": "Cliente no encontrado",
     "professionalNotFound": "Profesional no encontrado",
     "serviceNotFound": "Servicio no encontrado",
-    "currencyMismatch": "La moneda de este salón es {currency}"
+    "currencyMismatch": "La moneda de este salón es {currency}",
+    "trialOver": "Tu prueba ha terminado y tu cuenta está en modo solo lectura. Elige un plan en «Plan y suscripción» para volver a hacer cambios."
   },
   "reason": {
     "clientHasHistory": "Esta clienta tiene citas, pagos, compras o saldo en su historial y no se puede eliminar. Desactívala para ocultarla sin perder ese historial.",

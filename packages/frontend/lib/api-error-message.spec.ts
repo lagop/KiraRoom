@@ -10,6 +10,7 @@ import {
   NETWORK_WRITE_MESSAGE,
   TOO_MANY_REQUESTS_MESSAGE,
   apiErrorMessage,
+  isApiAnswer,
   isLostAnswer,
   networkErrorMessage,
 } from "./api-error-message";
@@ -59,6 +60,12 @@ check("no answer: it may have been done", isLostAnswer({ code: "NETWORK", status
 check("a gateway that gave up: too", [502, 503, 504].map((status) => isLostAnswer({ status })), [true, true, true]);
 check("an answer that says no: not", [400, 401, 409, 500].map((status) => isLostAnswer({ status })), [false, false, false, false]);
 check("nothing at all: not", isLostAnswer(undefined), false);
+check("a 503 the API wrote itself: not", isLostAnswer({ status: 503, answered: true }), false);
+check(
+  "the API's answers are told from a gateway's",
+  [{ statusCode: 503, message: "No se ha podido iniciar el pago." }, { code: "X" }, {}, null, undefined, "x"].map(isApiAnswer),
+  [true, true, false, false, false, false],
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

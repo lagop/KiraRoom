@@ -42,12 +42,23 @@ export function parseAppointmentCancelToken(token: string, secret: string): stri
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/** Whether this server signed the link, whatever became of its appointment. */
+export function isAppointmentCancelToken(token: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  return !!env.JWT_SECRET && parseAppointmentCancelToken(token, env.JWT_SECRET) !== null;
+}
+
 /** The public page the link opens; null without a signing secret or for a non-uuid id. */
 export function appointmentCancelUrl(appointmentId: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const secret = env.JWT_SECRET;
   if (!secret || !UUID.test(appointmentId)) return null;
   const appBase = (env.APP_BASE_URL || env.FRONTEND_URL || "https://app.kiraroom.net").replace(/\/+$/, "");
   return `${appBase}/public/cita/${appointmentCancelToken(appointmentId, secret)}`;
+}
+
+/** appointmentCancelUrl naming the salon (`?salon=`): a booking let go unpaid is deleted, and only this says where to book again. */
+export function heldBookingUrl(appointmentId: string, slug?: string | null): string | null {
+  const link = appointmentCancelUrl(appointmentId);
+  return link && slug ? `${link}?salon=${encodeURIComponent(slug)}` : link;
 }
 
 /** Bookings whose notices carry the link: those the client made herself, online. */

@@ -30,6 +30,8 @@ import { ownerAccountFor } from "../../professionals/owner-record";
 import { revokePanelLogin } from "../../professionals/panel-login";
 import { CLIENT_POS_SELECT } from "../../clients/client-select";
 import { FeatureFlagService } from "../../common/feature-flags/feature-flag.service";
+import { EmailService } from "../../notifications/services/email.service";
+import { tellPasswordChanged } from "../../auth/password-notice";
 import { setProfessionalLocations } from "../../multi-location/professional-locations";
 import { sessionRevocations } from "../../auth/sessions/session-revocations";
 import {
@@ -70,6 +72,8 @@ export class AdminProfessionalsService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly flags?: FeatureFlagService,
+    // Tells them their password was changed. Optional: specs leave it out.
+    @Optional() private readonly email?: EmailService,
   ) {}
 
   /**
@@ -151,6 +155,7 @@ export class AdminProfessionalsService {
   async create(createProfessionalDto: CreateInput) {
     const {
       serviceIds: requestedServices,
+      othersKeepServices,
       locationIds: requestedLocations,
       primaryLocationId,
       ...professionalData
@@ -174,7 +179,14 @@ export class AdminProfessionalsService {
     // The owner's own record belongs to their account (owner-record.ts).
     const ownerUserId = await ownerAccountFor(this.prisma, professionalData.tenantId, professionalData);
 
-    const write = (db: Pick<Prisma.TransactionClient, "professional">) =>
+    // Services nobody was ticked for: the whole team does them, and naming
+    // one person took them from the rest on the web without a word.
+    const shared =
+      isActive && othersKeepServices !== false
+        ? await this.servicesOfTheWholeTeam(this.prisma, professionalData.tenantId, serviceIds)
+        : [];
+
+    const write = async (db: Pick<Prisma.TransactionClient, "professional">) =>
       db.professional.create({
         data: {
           tenantId: professionalData.tenantId,
@@ -222,11 +234,37 @@ export class AdminProfessionalsService {
       const created = isActive
         ? await withProfessionalSlot(this.prisma, professionalData.tenantId, write)
         : await write(this.prisma);
+      await this.keepForTheRest(this.prisma, professionalData.tenantId, created.id, shared);
       await this.writeLocations(professionalData.tenantId, created.id, locations);
       return created;
     } catch (error) {
       this.saveError(error, "create");
     }
+  }
+
+  /** Of these services, those with nobody active ticked: done by everyone (offersService). */
+  private async servicesOfTheWholeTeam(db: any, tenantId: string, serviceIds: string[] | undefined): Promise<string[]> {
+    if (!serviceIds || serviceIds.length === 0) return [];
+    const ticked: Array<{ serviceId: string }> = await db.professionalService.findMany({
+      where: { serviceId: { in: serviceIds }, professional: { tenantId, isActive: true } },
+      select: { serviceId: true },
+    });
+    const taken = new Set(ticked.map((l) => l.serviceId));
+    return serviceIds.filter((id) => !taken.has(id));
+  }
+
+  /** The rest of the active team keeps doing these services, now by name. */
+  private async keepForTheRest(db: any, tenantId: string, professionalId: string, serviceIds: string[]): Promise<void> {
+    if (serviceIds.length === 0) return;
+    const rest: Array<{ id: string }> = await db.professional.findMany({
+      where: { tenantId, isActive: true, id: { not: professionalId } },
+      select: { id: true },
+    });
+    if (rest.length === 0) return;
+    await db.professionalService.createMany({
+      data: rest.flatMap((p) => serviceIds.map((serviceId) => ({ professionalId: p.id, serviceId }))),
+      skipDuplicates: true,
+    });
   }
 
   /** Their pending commissions at a percentage other than today's (commission-rate-change.ts). */
@@ -363,6 +401,7 @@ export class AdminProfessionalsService {
       terminationDate,
       tenantId: _tenantId,
       applyRateToPending,
+      othersKeepServices,
       ...fields
     } = updateProfessionalDto;
     const current = await this.prisma.professional.findFirst({
@@ -444,6 +483,8 @@ export class AdminProfessionalsService {
                 await applyRateToOtherPending(tx, tenantId, current, await commissionTermsOf(tx, tenantId));
               }
               if (serviceIds === undefined) return updated;
+              const shared =
+                othersKeepServices !== false ? await this.servicesOfTheWholeTeam(tx, tenantId, serviceIds) : [];
               await tx.professionalService.deleteMany({
                 where: { professionalId: id },
               });
@@ -455,6 +496,7 @@ export class AdminProfessionalsService {
                   })),
                 });
               }
+              await this.keepForTheRest(tx, tenantId, id, shared);
               return updated;
             }, RATE_CHANGE_TX);
 
@@ -572,9 +614,18 @@ export class AdminProfessionalsService {
       // A new password ends the sessions opened with the old one.
       await this.prisma.user.update({
         where: { id: professional.userId! },
-        data: { passwordHash, tokenVersion: { increment: 1 }, loginAttempts: 0, lockedUntil: null },
+        data: {
+          passwordHash,
+          // A reset link they had asked for would put another one back.
+          passwordResetToken: null,
+          passwordResetExpires: null,
+          tokenVersion: { increment: 1 },
+          loginAttempts: 0,
+          lockedUntil: null,
+        },
       });
       sessionRevocations.revoke({ userId: professional.userId! });
+      tellPasswordChanged(this.email, professional.user, "salon", this.logger);
 
       return { success: true, message: "Contraseña actualizada" };
     } catch (error) {
@@ -622,6 +673,8 @@ export class AdminProfessionalsService {
         where: { id: professional.user.id },
         data: {
           passwordHash,
+          passwordResetToken: null,
+          passwordResetExpires: null,
           isActive: true,
           tokenVersion: { increment: 1 },
           loginAttempts: 0,

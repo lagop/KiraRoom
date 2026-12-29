@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { clockAt } from "@/lib/booking-calendar";
 import { formatBookingDate } from "@/lib/public-booking";
 import type { Translate } from "@/lib/translate";
 import { bookingTokenOf, forgetUnfinished, unfinishedBooking, type UnfinishedBooking } from "@/lib/unfinished-booking";
@@ -18,12 +19,15 @@ export function UnfinishedBookingNotice({
   t,
   dateLocale,
   onReturn,
+  timeZone,
 }: {
   slug: string;
   t: Translate;
   dateLocale: string;
   /** "Back" brought the page as she left it, without loading it again. */
   onReturn?: () => void;
+  /** The salon's. */
+  timeZone?: string | null;
 }) {
   const [booking, setBooking] = useState<UnfinishedBooking | null>(null);
   const returned = useRef(onReturn);
@@ -65,10 +69,8 @@ export function UnfinishedBookingNotice({
   }, [slug]);
 
   if (!booking) return null;
-  const until = new Date(booking.holdUntil).toLocaleTimeString(dateLocale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  // On the salon's clock, like the booking's time next to it.
+  const until = clockAt(booking.holdUntil, dateLocale, timeZone) ?? "";
   return (
     <div role="status" data-test="unfinished-booking" className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
       <p className="font-semibold">{t("publicPages.unfinishedBooking.title")}</p>

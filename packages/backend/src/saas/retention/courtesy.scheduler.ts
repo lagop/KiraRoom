@@ -6,6 +6,7 @@ import { runUnscoped } from "../../common/tenancy/tenant.context";
 import { EmailService } from "../../notifications/services/email.service";
 import { MonitoredJob } from "../../common/ops-alerts/ops-alert-sink";
 import { DAY_MS, READ_ONLY_DAYS } from "./salon-retention";
+import { withinSendingHours } from "../../onboarding/sending-hours";
 import { CourtesyCandidate, courtesyStep } from "./courtesy";
 
 const BATCH = 200;
@@ -18,10 +19,11 @@ export interface CourtesyRun {
 }
 
 /**
- * The end of the console's courtesies (courtesy.ts, audit 8 D6). Daily at
- * 04:20 UTC, after the 04:00 billing jobs and before the 04:40 retention job:
+ * The end of the console's courtesies (courtesy.ts, audit 8 D6). Every hour,
+ * each salon by day on its own clock (withinSendingHours): both steps write
+ * to its owner, and the emails arrived at five in the morning:
  * - 3 days before the end, the owner is emailed (claimed by
- *   courtesyWarnedAt; a failed email gives the claim back for the next day);
+ *   courtesyWarnedAt; a failed email gives the claim back for the next hour);
  * - at the end, read-only for READ_ONLY_DAYS like any salon that left
  *   (cancelledAt set, so the figures count it as ended; it never paid, so it
  *   is not paid churn), and the owner is emailed;
@@ -41,15 +43,15 @@ export class CourtesyScheduler {
     private readonly config: ConfigService,
   ) {}
 
-  @Cron("20 4 * * *")
-  @MonitoredJob("CourtesyScheduler.daily")
-  async daily(): Promise<CourtesyRun> {
+  @Cron("20 * * * *")
+  @MonitoredJob("CourtesyScheduler.hourly")
+  async hourly(): Promise<CourtesyRun> {
     return this.run(new Date());
   }
 
   async run(now: Date = new Date()): Promise<CourtesyRun> {
     const out: CourtesyRun = { warned: [], expired: [], converted: [], failed: [] };
-    const rows: Array<CourtesyCandidate & { name: string }> = await runUnscoped(() =>
+    const rows: Array<CourtesyCandidate & { name: string; timezone: string | null }> = await runUnscoped(() =>
       this.prisma.tenant.findMany({
         where: { courtesyUntil: { not: null }, deletedAt: null, anonymizedAt: null },
         select: {
@@ -59,6 +61,7 @@ export class CourtesyScheduler {
           stripeSubscriptionId: true,
           courtesyUntil: true,
           courtesyWarnedAt: true,
+          timezone: true,
         },
         orderBy: { courtesyUntil: "asc" },
         take: BATCH,
@@ -66,7 +69,7 @@ export class CourtesyScheduler {
     );
     for (const t of rows) {
       const step = courtesyStep(t, now);
-      if (!step) continue;
+      if (!step || !withinSendingHours(now, t.timezone)) continue;
       try {
         if (step === "converted" && (await this.clear(t))) out.converted.push(t.id);
         if (step === "expire" && (await this.expire(t, now))) out.expired.push(t.id);
@@ -94,7 +97,7 @@ export class CourtesyScheduler {
     return claimed.count === 1;
   }
 
-  private async expire(t: CourtesyCandidate & { name: string }, now: Date): Promise<boolean> {
+  private async expire(t: CourtesyCandidate & { name: string; timezone?: string | null }, now: Date): Promise<boolean> {
     const readOnlyUntil = new Date(now.getTime() + READ_ONLY_DAYS * DAY_MS);
     const claimed = await runUnscoped(() =>
       this.prisma.tenant.updateMany({
@@ -117,13 +120,13 @@ export class CourtesyScheduler {
     const to = await this.ownerEmail(t.id);
     if (to) {
       await this.email
-        .sendAccountReadOnly({ to, tenantName: t.name, reason: "courtesy_ended", readOnlyUntil, billingUrl: `${this.base()}/dashboard/billing` })
+        .sendAccountReadOnly({ to, tenantName: t.name, reason: "courtesy_ended", readOnlyUntil, timeZone: t.timezone, billingUrl: `${this.base()}/dashboard/billing` })
         .catch((err) => this.logger.warn(`Courtesy-ended email for ${t.id} not sent: ${(err as Error).message}`));
     }
     return true;
   }
 
-  private async warn(t: CourtesyCandidate & { name: string }, now: Date): Promise<boolean> {
+  private async warn(t: CourtesyCandidate & { name: string; timezone?: string | null }, now: Date): Promise<boolean> {
     const claimed = await runUnscoped(() =>
       this.prisma.tenant.updateMany({
         where: { id: t.id, courtesyUntil: t.courtesyUntil, courtesyWarnedAt: null },
@@ -137,6 +140,7 @@ export class CourtesyScheduler {
           to,
           tenantName: t.name,
           endsOn: t.courtesyUntil!,
+          timeZone: t.timezone,
           billingUrl: `${this.base()}/dashboard/billing`,
         })
       : { success: false, error: "no owner email" };

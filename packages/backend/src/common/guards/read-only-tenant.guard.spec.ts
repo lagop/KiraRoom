@@ -1,6 +1,6 @@
 import { ExecutionContext, ForbiddenException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { ReadOnlyTenantGuard } from "./read-only-tenant.guard";
+import { readOnlyException, ReadOnlyTenantGuard, takesBookings } from "./read-only-tenant.guard";
 import { ALLOW_WHEN_READ_ONLY } from "../decorators/allow-when-read-only.decorator";
 
 /**
@@ -41,6 +41,17 @@ describe("ReadOnlyTenantGuard", () => {
         });
       }
     }
+  });
+
+  it("a trial that ended without a plan is not told its subscription was cancelled", () => {
+    expect((readOnlyException("cancelled", true).getResponse() as any).message).toContain("prueba");
+    expect((readOnlyException("cancelled").getResponse() as any).message).not.toContain("prueba");
+  });
+
+  it("a read-only or blocked salon takes no bookings", () => {
+    expect(takesBookings({ subscriptionStatus: "active" } as any)).toBe(true);
+    expect(takesBookings({ subscriptionStatus: "cancelled" } as any)).toBe(false);
+    expect(takesBookings({ subscriptionStatus: "active", blockedAt: new Date() } as any)).toBe(false);
   });
 
   it("lets reads through: the salon can still look and export", () => {

@@ -136,6 +136,9 @@ export default function SaasOverviewPage() {
 
   const statusRows = [
     { label: t("saas.metrics.status_paying"), value: analytics?.payingTenants || 0, tone: "text-indigo-600" },
+    ...(analytics?.activeWithoutBilling
+      ? [{ label: t("saas.metrics.status_courtesy"), value: analytics.activeWithoutBilling, tone: "text-emerald-600" }]
+      : []),
     { label: t("saas.metrics.status_trialing"), value: analytics?.trialTenants || 0, tone: "text-blue-600" },
     { label: t("saas.metrics.status_past_due"), value: analytics?.pastDueTenants || 0, tone: "text-amber-600" },
     { label: t("saas.metrics.status_suspended"), value: analytics?.suspendedTenants || 0, tone: "text-red-600" },

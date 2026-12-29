@@ -11,6 +11,7 @@ import {
 import { Loader2, ChevronRight, X, RotateCcw } from "lucide-react";
 import { useTranslations } from "@/lib/use-translation";
 import {
+  checklistHiddenOn,
   checklistStartsOpen,
   pendingChecklistSteps,
   showChecklistRestore,
@@ -67,7 +68,7 @@ export function OnboardingChecklist() {
 
   const items = data.defs.filter((d) => d.group === "checklist_optional");
   const pendingCount = pendingChecklistSteps(data);
-  if (pendingCount === 0) return null;
+  if (pendingCount === 0 || checklistHiddenOn(pathname)) return null;
 
   if (!open) {
     return (

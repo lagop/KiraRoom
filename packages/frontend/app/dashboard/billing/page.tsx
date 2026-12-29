@@ -562,7 +562,13 @@ function BillingPageContent() {
   // The trial is over and its margin runs: the first charge is immediate.
   const inGrace: boolean = !!sub?.inGrace;
   const graceUntil = sub?.trialAccessUntil ?? trialAccessUntil(sub?.trialEnd)?.toISOString() ?? null;
+  // Its trial (and margin) over without ever having a plan: there is nothing
+  // to reactivate, only a plan to choose.
+  const trialOver =
+    isCancelled && !!sub?.neverContracted && !(graceUntil && new Date(graceUntil).getTime() > Date.now());
   const canBuyAddOns = canBuyAddOnsOf(sub);
+  // Without a plan there is no subscription to cancel: it is the trial she leaves.
+  const cancelLabel = t(isTrialing && !paysSubscription(sub) ? "billing.cancel.ctaTrial" : "billing.cancel.cta");
   // Cancelled at the end of the paid period: still everything until then (B3).
   const cancelsOn = scheduledCancellation(sub);
   const cancelsOnText = cancelsOn ? new Date(cancelsOn).toLocaleDateString(dateLocale) : null;
@@ -652,14 +658,22 @@ function BillingPageContent() {
         <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-red-900">
           <X className="mt-0.5 h-5 w-5" />
           <div className="flex-1 text-sm">
-            <p className="font-semibold">{t("billing.cancelled.title")}</p>
+            <p className="font-semibold">{t(trialOver ? "billing.cancelled.titleTrial" : "billing.cancelled.title")}</p>
             <p>
               {t("billing.cancelled.body", {
                 date: sub?.readOnlyUntil
-                  ? new Date(sub.readOnlyUntil).toLocaleDateString(dateLocale)
+                  ? new Date(sub.readOnlyUntil).toLocaleDateString(dateLocale, { timeZone: ctx.timezone || undefined })
                   : "\u2014",
               })}
             </p>
+            {trialOver ? (
+              <a
+                href="#planes"
+                className="mt-2 inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
+              >
+                {t("libTexts.readOnlyNotice.choosePlan")}
+              </a>
+            ) : (
             <button
               onClick={handleReactivate}
               disabled={working === "reactivate"}
@@ -669,7 +683,8 @@ function BillingPageContent() {
                 ? t("billing.reactivate.doing")
                 : t("billing.reactivate.cta")}
             </button>
-            {!(graceUntil && new Date(graceUntil).getTime() > Date.now()) && (
+            )}
+            {!trialOver && !(graceUntil && new Date(graceUntil).getTime() > Date.now()) && (
               // Out of trial, reactivating is a payment (in the trial or its
               // margin it just returns to the trial).
               <p className="mt-2 text-xs text-red-800">{t("billing.reactivate.hint")}</p>
@@ -726,7 +741,7 @@ function BillingPageContent() {
             >
               {working === "cancel"
                 ? t("billing.cancel.doing")
-                : t("billing.cancel.cta")}
+                : cancelLabel}
             </button>
           )}
         </div>
@@ -792,7 +807,7 @@ function BillingPageContent() {
         <UsageMeters />
       </section>
 
-      <section>
+      <section id="planes" className="scroll-mt-20">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-700">
           {t("billing.changePlan")}
         </h2>
@@ -1056,7 +1071,7 @@ function BillingPageContent() {
           <p className="mt-2">{t("billing.cancel.afterReadOnly")}</p>
           </>
         }
-        confirmLabel={t("billing.cancel.cta")}
+        confirmLabel={cancelLabel}
         cancelLabel={t("billing.cancel.keep")}
         destructive
         onCancel={() => setConfirmCancel(false)}

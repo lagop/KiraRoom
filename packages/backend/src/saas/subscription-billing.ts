@@ -50,7 +50,8 @@ export function summarizeInvoices(rows: BillingInvoiceRow[], months: ConsoleMont
         if (!inMonth(r.paidAt ?? r.invoiceCreatedAt, m)) continue;
         out.collectedCents += r.amountPaidCents;
         out.refundedCents += r.amountRefundedCents;
-        out.paidCount += 1;
+        // An invoice of zero (the trial's, a free month) is not a payment.
+        if (r.amountPaidCents > 0) out.paidCount += 1;
       } else if (r.status === "failed") {
         if (!inMonth(r.failedAt ?? r.invoiceCreatedAt, m)) continue;
         out.failedCount += 1;

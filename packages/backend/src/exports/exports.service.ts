@@ -59,6 +59,7 @@ const SPANISH_FILES: Partial<Record<ExportEntity, string>> = {
 const METHOD_LABELS: Record<string, string> = {
   cash: "Efectivo",
   card: "Tarjeta",
+  bizum: "Bizum",
   bank_transfer: "Transferencia",
   wallet: "Cartera",
   gift_card: "Tarjeta regalo",

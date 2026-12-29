@@ -314,6 +314,8 @@ function AppointmentsPageContent() {
           apt.id === id ? { ...apt, status: newStatus } : apt,
         ),
       );
+      // Only once done: after a failure the reason she wrote is still there.
+      setAskingStatus(null);
     } catch (error) {
       console.error("Error updating appointment status:", error);
       // It used to fail in silence: the badge just did not change. The
@@ -326,7 +328,6 @@ function AppointmentsPageContent() {
       });
     } finally {
       setUpdatingId(null);
-      setAskingStatus(null);
     }
   };
 

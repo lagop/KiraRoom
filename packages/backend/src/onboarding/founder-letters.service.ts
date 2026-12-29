@@ -7,6 +7,7 @@ import { runUnscoped } from "../common/tenancy/tenant.context";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { TRIAL_GRACE_DAYS } from "@kira/shared";
 import { NOT_TEST_APPOINTMENT } from "./test-booking";
 import { OnboardingNudgeService } from "./onboarding-nudge.service";
 import { CLIENT_BOOKING_SOURCES, withinSendingHours } from "./trial-lifecycle-emails.service";
@@ -22,7 +23,7 @@ export type FounderLetterKind = "rescue_why" | "rescue_return" | "recommend";
 
 interface LetterRule {
   kind: FounderLetterKind;
-  /** Days after the trial's end, or after the first payment. */
+  /** Days after the salon's free access ended (leftAt), or after the first payment. */
   days: number;
   since: "trialEnd" | "firstPaidAt";
 }
@@ -37,6 +38,18 @@ export const FOUNDER_LETTERS: ReadonlyArray<LetterRule> = [
   { kind: "rescue_return", days: 31, since: "trialEnd" },
   { kind: "recommend", days: 30, since: "firstPaidAt" },
 ];
+
+/**
+ * When a salon that never paid lost its access: the end of its trial, or of
+ * the courtesy KiraRoom gave it after (its cancellation then, later than the
+ * trial's margin could be). Counted from the trial, "Una semana más" reached
+ * a salon the day after its courtesy ended.
+ */
+export function leftAt(t: { trialEnd: Date | null; cancelledAt: Date | null }): Date | null {
+  if (!t.trialEnd) return t.cancelledAt;
+  const margin = t.trialEnd.getTime() + (TRIAL_GRACE_DAYS + 1) * DAY_MS;
+  return t.cancelledAt && t.cancelledAt.getTime() > margin ? t.cancelledAt : t.trialEnd;
+}
 
 interface LetterTenant {
   id: string;
@@ -87,7 +100,7 @@ export class FounderLettersService {
     return sent;
   }
 
-  private candidates(rule: LetterRule, now: Date): Promise<LetterTenant[]> {
+  private async candidates(rule: LetterRule, now: Date): Promise<LetterTenant[]> {
     const date = {
       gt: new Date(now.getTime() - (rule.days + WINDOW_DAYS) * DAY_MS),
       lte: new Date(now.getTime() - rule.days * DAY_MS),
@@ -95,9 +108,9 @@ export class FounderLettersService {
     const state: Prisma.TenantWhereInput =
       rule.since === "trialEnd"
         ? // Never paid and no plan: the trial ended and that was it.
-          { trialEnd: date, firstPaidAt: null, stripeSubscriptionId: null, subscriptionStatus: { in: ["trialing", "cancelled"] } }
+          { OR: [{ trialEnd: date }, { cancelledAt: date }], firstPaidAt: null, stripeSubscriptionId: null, subscriptionStatus: { in: ["trialing", "cancelled"] } }
         : { firstPaidAt: date, stripeSubscriptionId: { not: null }, subscriptionStatus: "active" };
-    return runUnscoped(() =>
+    const found = await runUnscoped(() =>
       this.prisma.tenant.findMany({
         where: {
           ...state,
@@ -110,11 +123,16 @@ export class FounderLettersService {
           courtesyPlan: null,
           lifecycleEmails: { none: { kind: rule.kind } },
         },
-        select: { id: true, name: true, timezone: true },
+        select: { id: true, name: true, timezone: true, trialEnd: true, cancelledAt: true },
         orderBy: { createdAt: "asc" },
         take: BATCH,
       }),
     );
+    if (rule.since !== "trialEnd") return found;
+    return found.filter((t) => {
+      const left = leftAt(t);
+      return !!left && left > date.gt && left <= date.lte;
+    });
   }
 
   private async sendOne(kind: FounderLetterKind, tenant: LetterTenant, now: Date): Promise<boolean> {

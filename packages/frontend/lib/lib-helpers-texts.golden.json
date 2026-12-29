@@ -1828,5 +1828,13 @@
     "file": "lib/copilot-approval.ts",
     "line": 71,
     "text": "Pendientes"
-  }
+  },
+ {
+  "file": "lib/read-only-notice.ts",
+  "text": "Puedes exportarlos hasta el ¤; 30 días después se anonimizan."
+ },
+ {
+  "file": "lib/read-only-notice.ts",
+  "text": "Tu prueba ha terminado: tu cuenta está en modo solo lectura."
+ }
 ]

@@ -10,6 +10,13 @@ export function isReadOnlyStatus(status: string | null | undefined): boolean {
   return status === "cancelled" || status === "suspended";
 }
 
+/** Whether a salon takes new bookings: not read-only, nor blocked from the console (audit 8 D4). */
+export function takesBookings(
+  tenant: { subscriptionStatus?: string | null; blockedAt?: Date | null } | null | undefined,
+): boolean {
+  return !isReadOnlyStatus(tenant?.subscriptionStatus) && !tenant?.blockedAt;
+}
+
 /**
  * Whether a salon's public page (and widget) is gone: read-only and past
  * its read-only period, or read-only with none (cancelled from the console).
@@ -23,14 +30,20 @@ export function publicPageGone(
   return !tenant.readOnlyUntil || tenant.readOnlyUntil.getTime() <= now.getTime();
 }
 
-/** The refusal a read-only salon gets; same payload as FeatureGuard's. */
-export function readOnlyException(status: string): ForbiddenException {
+/**
+ * The refusal a read-only salon gets, FeatureGuard's too. A salon that never
+ * contracted (`neverContracted`) reads that its trial is over: it has no
+ * subscription that could be cancelled.
+ */
+export function readOnlyException(status: string, neverContracted = false): ForbiddenException {
   const suspended = status === "suspended";
   return new ForbiddenException({
     code: suspended ? "SUBSCRIPTION_SUSPENDED" : "SUBSCRIPTION_CANCELLED",
     message: suspended
       ? t("common.error.subscriptionSuspended")
-      : t("common.error.subscriptionCancelled"),
+      : neverContracted
+        ? t("common.error.trialOver")
+        : t("common.error.subscriptionCancelled"),
     reactivateUrl: "/dashboard/billing",
     upgradeUrl: "/dashboard/billing",
     exportAvailable: true,
@@ -63,6 +76,6 @@ export class ReadOnlyTenantGuard implements CanActivate {
       ctx.getClass(),
     ]);
     if (allowed) return true;
-    throw readOnlyException(user.subscriptionStatus);
+    throw readOnlyException(user.subscriptionStatus, user.neverContracted === true);
   }
 }

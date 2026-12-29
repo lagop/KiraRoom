@@ -16,6 +16,8 @@ import {
 } from '@/lib/professional-specialties';
 import { WeeklyScheduleEditor } from '@/components/professionals/WeeklyScheduleEditor';
 import { TimeOffManager } from '@/components/time-off/TimeOffManager';
+import { HoursConflictDialog } from '@/components/time-off/HoursConflictDialog';
+import type { TimeOffConflict } from '@/lib/time-off';
 import { LocationsPicker } from '@/components/professionals/LocationsPicker';
 import { WebVisibilityFields, type WebNameDisplay } from '@/components/professionals/WebVisibilityFields';
 import { NO_LOCATIONS, locationsOf, locationsPayload, type LocationChoice } from '@/lib/professional-locations';
@@ -86,6 +88,7 @@ function EditProfessionalForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [hoursConflicts, setHoursConflicts] = useState<TimeOffConflict[] | null>(null);
   // Why a save failed when it is not about one field (the server's reason,
   // e.g. the plan's limit). It used to be shown under the email.
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -195,8 +198,13 @@ function EditProfessionalForm() {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    void save(false);
+  };
+
+  /** `sure`: they have seen the appointments the new hours leave outside. */
+  const save = async (sure: boolean) => {
     setSaveSuccess(false);
     setGeneralError(null);
 
@@ -212,6 +220,16 @@ function EditProfessionalForm() {
     setScheduleError(null);
 
     try {
+      if (!sure && scheduleTouched && schedule) {
+        const { conflicts } = await apiClient.previewHours({
+          professionalId,
+          hours: workingHoursFromSchedule(schedule),
+        });
+        if (conflicts.length > 0) {
+          setHoursConflicts(conflicts);
+          return;
+        }
+      }
       // Prepare update payload
       const updateData = {
         firstName: formData.firstName,
@@ -229,7 +247,7 @@ function EditProfessionalForm() {
       };
 
       await apiClient.updateProfessional(professionalId, updateData);
-      
+      setHoursConflicts(null);
       setSaveSuccess(true);
 
       // Redirect after short delay
@@ -241,6 +259,7 @@ function EditProfessionalForm() {
       // A refused schedule comes back with its reason, in Spanish: show it
       // under the schedule rather than as an email error.
       const message = err instanceof Error ? err.message : '';
+      setHoursConflicts(null);
       if (scheduleTouched && /horario|tramo/i.test(message)) {
         setScheduleError(message);
       } else {
@@ -567,6 +586,13 @@ function EditProfessionalForm() {
           </button>
         </div>
       </form>
+
+      <HoursConflictDialog
+        conflicts={hoursConflicts}
+        saving={isSaving}
+        onCancel={() => setHoursConflicts(null)}
+        onConfirm={() => void save(true)}
+      />
 
       {/* Outside the form: each absence is saved on its own, not with "Guardar cambios". */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">

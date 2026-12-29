@@ -89,6 +89,8 @@ interface PayrollReport {
     refundAdjustments?: number;
     /** What the period's payouts paid. */
     paid?: number;
+    /** Earned on the period's sales, in %, before refund adjustments of other sales. */
+    salesRate?: number;
   }[];
   /** Walk-in services sold with no professional named: nobody's commission. */
   unassignedServices?: { count: number; totalSales: number };
@@ -788,7 +790,7 @@ export default function CommissionsPage() {
                           </td>
                           <td className={`${TD} font-medium text-right`}>{formatCurrency(prof.commission)}</td>
                           <td className={`${TD} text-right`}>{prof.paid ? formatCurrency(prof.paid) : "—"}</td>
-                          <td className={`${TD} text-right`}>{commissionShare(prof.commission, prof.totalSales, money)}</td>
+                          <td className={`${TD} text-right`}>{prof.salesRate !== undefined ? formatPercent(prof.salesRate, dateLocale) : commissionShare(prof.commission, prof.totalSales, money)}</td>
                           <td className={`${TD} text-right`}>
                             <button
                               onClick={() => openStatement(prof.id)}

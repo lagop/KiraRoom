@@ -167,3 +167,27 @@ describe("WeeklyDigestScheduler", () => {
     expect(tasks.size).toBe(0);
   });
 });
+
+describe("a week with more than fits in the lists", () => {
+  it("counts them all, lists 20 and says how many more", async () => {
+    const prisma = fakePrisma();
+    const plain = prisma.tenant.findMany;
+    prisma.tenant.findMany = jest.fn(async (args: any) =>
+      args.where.subscriptionStatus === "trialing"
+        ? Array.from({ length: 27 }, (_, i) => ({ id: `t${i}`, name: `Salón ${i}`, trialEnd: days(2), stripeSubscriptionId: null }))
+        : plain(args),
+    );
+    const d = await new WeeklyDigestService(prisma, retention()).build(NOW);
+    expect(d.totals.trialsEnding).toBe(27);
+    expect(d.trialsEnding).toHaveLength(20);
+    expect(renderWeeklyDigestEmail(d).text).toContain("y 7 más");
+  });
+
+  it("reaches the end of the next Monday, after the next email goes out", async () => {
+    const prisma = fakePrisma();
+    await new WeeklyDigestService(prisma, retention()).build(NOW);
+    const where = prisma.tenant.findMany.mock.calls.map((c: any) => c[0].where).find((w: any) => w.trialEnd);
+    expect(where.trialEnd.lte.getTime()).toBeGreaterThan(new Date("2026-11-16T22:00:00Z").getTime());
+    expect(where.trialEnd.lte.getTime()).toBeLessThanOrEqual(new Date("2026-11-16T23:00:00Z").getTime());
+  });
+});

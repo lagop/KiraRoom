@@ -470,7 +470,9 @@ export default function TenantDetailPage() {
             tenant.hasStripeSubscription ? t("saas.console.yes") : t("saas.console.no"),
           )}
           {row(t("saas.console.read_only_until"), formatDateEs(tenant.retention.readOnlyUntil))}
-          {row(t("saas.console.anonymize_on"), formatDateEs(tenant.retention.anonymizeOn))}
+          {tenant.anonymizedAt
+            ? row(t("saas.console.anonymized_on"), formatDateEs(tenant.anonymizedAt))
+            : row(t("saas.console.anonymize_on"), formatDateEs(tenant.retention.anonymizeOn))}
           {row(t("saas.console.warned_at"), formatDateEs(tenant.retention.warnedAt, true))}
           {row(t("saas.console.next_step"), nextStepLabel)}
         </dl>

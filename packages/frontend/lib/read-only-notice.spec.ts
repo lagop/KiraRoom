@@ -23,7 +23,9 @@ const base = { confirmed: true, readOnlyUntil: null as string | null };
 
 const cancelled = readOnlyNotice({ ...base, subscriptionStatus: "cancelled", readOnlyUntil: "2026-11-11T00:00:00.000Z" });
 check("a cancelled salon is told it is read-only", cancelled?.title === "Tu cuenta está en modo solo lectura.", cancelled);
-check("and until when its data can be exported, then anonymised", !!cancelled?.body.includes("Puedes exportarlos hasta el 11 de noviembre de 2026; después se anonimizan."), cancelled?.body);
+check("and until when its data can be exported, then anonymised", !!cancelled?.body.includes("Puedes exportarlos hasta el 11 de noviembre de 2026; 30 días después se anonimizan."), cancelled?.body);
+check("a trial that ended without a plan is not told its subscription is over",
+  readOnlyNotice({ ...base, subscriptionStatus: "cancelled", neverContracted: true })?.title === "Tu prueba ha terminado: tu cuenta está en modo solo lectura.");
 check("and offered a plan", cancelled?.cta === "Elegir un plan", cancelled?.cta);
 
 const suspended = readOnlyNotice({ ...base, subscriptionStatus: "suspended" });

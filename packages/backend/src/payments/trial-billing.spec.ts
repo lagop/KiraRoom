@@ -435,3 +435,15 @@ describe('B10 / N16: the trial-ending email', () => {
     expect(html).not.toContain('14 días');
   });
 });
+
+describe('the first charge of a plan being contracted, rejected', () => {
+  it('opens no margin and sends no email: Stripe has just told her, and there is no subscription yet', async () => {
+    const tenant: any = { id: 't1', name: 'Salón', subscriptionStatus: 'trialing', paymentFailedAt: null };
+    const prisma = tenantPrisma(tenant);
+    const c = webhooks(prisma);
+    await c['handleInvoicePaymentFailed']({ ...failedInvoice(), billing_reason: 'subscription_create' });
+    expect(prisma.tenant.update).not.toHaveBeenCalled();
+    expect(c.email.sendPaymentFailed).not.toHaveBeenCalled();
+    expect(tenant.subscriptionStatus).toBe('trialing');
+  });
+});

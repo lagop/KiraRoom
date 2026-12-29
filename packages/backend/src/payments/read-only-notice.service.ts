@@ -35,7 +35,7 @@ export class ReadOnlyNoticeService {
   /** The salon's name, its owner's address and the billing page; null when there is nobody to write to. */
   private async addressee(tenantId: string, what: string) {
     const tenant = await runUnscoped(() =>
-      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true, deletedAt: true } }),
+      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { name: true, deletedAt: true, timezone: true } }),
     );
     if (!tenant || tenant.deletedAt) return null;
     const owner = await runUnscoped(() =>
@@ -46,7 +46,12 @@ export class ReadOnlyNoticeService {
       return null;
     }
     const baseUrl = appBaseUrl((k) => this.config.get<string>(k));
-    return { to: owner.email, tenantName: tenant.name, billingUrl: `${baseUrl.replace(/\/+$/, "")}/dashboard/billing` };
+    return {
+      to: owner.email,
+      tenantName: tenant.name,
+      billingUrl: `${baseUrl.replace(/\/+$/, "")}/dashboard/billing`,
+      timeZone: tenant.timezone,
+    };
   }
 
   /**

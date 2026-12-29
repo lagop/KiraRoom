@@ -41,7 +41,7 @@ import { rememberUnfinished } from "@/lib/unfinished-booking";
 import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
 import { CalendarLinks } from "@/components/booking/calendar-links";
 import { BOOKING_NOTES_MAX, NotesLeft } from "@/components/booking/notes-left";
-import { isLostAnswer } from "@/lib/api-error-message";
+import { isApiAnswer, isLostAnswer } from "@/lib/api-error-message";
 import { newSaleId } from "@/lib/pos-cart";
 import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { salonPrivacyHref } from "@/lib/salon-legal";
@@ -395,13 +395,13 @@ export default function EmbedWidgetPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).catch(() => null);
-      if (!res || isLostAnswer({ status: res.status })) throw new Error(t("bookingPublic.no_answer"));
+      const refusal = res && !res.ok ? await res.json().catch(() => null) : null;
+      if (!res || isLostAnswer({ status: res.status, answered: isApiAnswer(refusal) })) throw new Error(t("bookingPublic.no_answer"));
       // Any other answer ends this attempt.
       requestId.current = null;
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
         // In Spanish, without NestJS's field path ("clientInfo.").
-        throw new Error(bookingErrorMessage(err.message) || `HTTP ${res.status}`);
+        throw new Error(bookingErrorMessage(refusal?.message) || `HTTP ${res.status}`);
       }
       const appt = await res.json();
       // She has to pay to confirm it: held for her, announced when Stripe
@@ -607,6 +607,7 @@ export default function EmbedWidgetPage() {
               slug={config.tenant.slug}
               t={t}
               dateLocale={dateLocale}
+              timeZone={config.tenant.timezone}
               onReturn={() => setGoingToPay(false)}
             />
             {locations.length > 0 && (

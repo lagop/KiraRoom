@@ -92,6 +92,15 @@ export class UpdateProfessionalDto extends PartialType(CreateProfessionalDto) {
   @IsOptional()
   applyRateToPending?: boolean;
 
+  @ApiProperty({
+    description:
+      'Of the services sent, those nobody was ticked for (done by the whole team): true, the default, keeps the rest of the team on them; false leaves them to this professional only',
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  othersKeepServices?: boolean;
+
   @ApiProperty({ description: 'Hire date', example: '2020-01-01', required: false })
   @IsDateString({}, { message: 'La fecha de alta no es válida.' })
   @IsOptional()

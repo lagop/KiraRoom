@@ -296,9 +296,14 @@ export function renderPlainInvoicePdf(doc: InvoiceDocument, qrUrl?: string | nul
   );
   pages.right(MARGIN + CONTENT_W, top - 50, t("invoice.pdf.issueDate", { date: doc.issueDate }), 10, "F1", GREY);
   let headerBottom = top - 58;
+  if (doc.operationDate) {
+    const line = t("invoice.pdf.operationDate", { date: doc.operationDate });
+    pages.right(MARGIN + CONTENT_W, headerBottom - 6, line, 10, "F1", GREY);
+    headerBottom -= 14;
+  }
   if (doc.cancelled) {
-    pages.right(MARGIN + CONTENT_W, top - 66, t("invoice.pdf.cancelled"), 11, "F2", "0.73 0.11 0.11");
-    headerBottom = top - 72;
+    pages.right(MARGIN + CONTENT_W, headerBottom - 8, t("invoice.pdf.cancelled"), 11, "F2", "0.73 0.11 0.11");
+    headerBottom -= 14;
   }
   pages.y = headerBottom - 10;
 

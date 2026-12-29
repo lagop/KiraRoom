@@ -38,6 +38,7 @@ import { webAddressTaken } from "../web-address/web-address.service";
 import { AuditLogService } from "../saas/audit-log.service";
 import { EmailService } from "../notifications/services/email.service";
 import { randomBytes } from "crypto";
+import { tellPasswordChanged } from "./password-notice";
 import { countryOfTimezone, isKnownSalonTimezone, normalizePlan, suggestedSalonTimezone } from "@kira/shared";
 import { parseJwtDuration, DEFAULT_ACCESS_TOKEN_SECONDS } from "../common/jwt-duration";
 import { AuthSessionsService, SessionStartMeta } from "./sessions/auth-sessions.service";
@@ -1104,6 +1105,9 @@ export class AuthService {
       where: { id: user.id },
       data: {
         passwordHash: await bcrypt.hash(newPassword, Number(process.env.BCRYPT_ROUNDS) || 12),
+        // A reset link asked for before stops working: it would undo this.
+        passwordResetToken: null,
+        passwordResetExpires: null,
         tokenVersion: { increment: 1 },
         loginAttempts: 0,
         lockedUntil: null,
@@ -1112,6 +1116,7 @@ export class AuthService {
     // The other sessions' live sockets close now; this browser reconnects
     // with the tokens below.
     sessionRevocations.revoke({ userId: user.id });
+    tellPasswordChanged(this.email, user, "self", this.logger);
     return this.sessionAfterSignInChange(user.id, device);
   }
 

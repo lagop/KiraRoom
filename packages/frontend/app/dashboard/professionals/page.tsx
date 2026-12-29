@@ -123,6 +123,8 @@ function ProfessionalsPageContent() {
     { professional: Professional; upcoming: number | null } | null
   >(null);
   const [busy, setBusy] = useState(false);
+  // Services nobody was ticked for: whether the rest of the team keeps them.
+  const [othersKeep, setOthersKeep] = useState(true);
 
   // Password change dialog state
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
@@ -188,6 +190,15 @@ function ProfessionalsPageContent() {
     }
   };
 
+  // Ticked here and by nobody else active: the whole team does them today,
+  // and naming one person leaves them to that person on the web.
+  const rest = professionals.filter((p) => p.isActive && p.id !== editingProfessional?.id);
+  const tickedBy = (list: Professional[]) =>
+    new Set(list.flatMap((p) => (p.services ?? []).map((s) => s.serviceId || s.service?.id)));
+  const takenAlready = tickedBy(professionals.filter((p) => p.isActive));
+  const onlyTheirs =
+    rest.length > 0 ? services.filter((s) => formData.serviceIds.includes(s.id) && !takenAlready.has(s.id)) : [];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -232,6 +243,7 @@ function ProfessionalsPageContent() {
         // Always sent, the form having loaded them: an empty list now
         // clears them (the last service could not be unticked).
         updateData.serviceIds = formData.serviceIds;
+        if (onlyTheirs.length > 0) updateData.othersKeepServices = othersKeep;
 
         await (apiClient as any).updateProfessional(
           editingProfessional.id,
@@ -251,11 +263,13 @@ function ProfessionalsPageContent() {
           productCommissionRate: commissionRateForCreate(formData.productCommissionRate),
           hireDate: formData.hireDate ? new Date(formData.hireDate) : undefined,
           serviceIds: formData.serviceIds,
+          ...(onlyTheirs.length > 0 ? { othersKeepServices: othersKeep } : {}),
         });
       }
 
       setShowForm(false);
       setEditingProfessional(null);
+      setOthersKeep(true);
       setFormData({
         firstName: "",
         lastName: "",
@@ -297,6 +311,7 @@ function ProfessionalsPageContent() {
       : [];
 
     setFormError(null);
+    setOthersKeep(true);
     setEditingProfessional(professional);
     setRateToPending(false);
     setPendingRates(null);
@@ -699,6 +714,7 @@ function ProfessionalsPageContent() {
                       setFormData({ ...formData, hireDate: e.target.value })
                     }
                   />
+                  <p className="mt-1 text-xs text-gray-500">{t("professionals.list.hireDateHint")}</p>
                 </div>
               </div>
 
@@ -879,6 +895,22 @@ function ProfessionalsPageContent() {
                     </label>
                   ))}
                 </div>
+                {onlyTheirs.length > 0 && (
+                  <label className="mt-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={othersKeep}
+                      onChange={(e) => setOthersKeep(e.target.checked)}
+                    />
+                    <span>
+                      {t("professionals.list.othersKeep", { services: onlyTheirs.map((s) => s.name).join(", ") })}
+                      <span className="mt-1 block text-xs">
+                        {t(othersKeep ? "professionals.list.othersKeepOn" : "professionals.list.othersKeepOff")}
+                      </span>
+                    </span>
+                  </label>
+                )}
               </div>
 
               <div className="flex items-center space-x-2">

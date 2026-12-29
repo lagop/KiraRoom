@@ -1,7 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { numberOrNull } from "./commission-rate";
 import { keptShare, roundCommission } from "./commission-refunds";
-import { appointmentCommission } from "./appointment-commission";
+import { shareCommission } from "./appointment-commission";
+import { COMMISSION_SHARE_SELECT, commissionShares } from "./commission-shares";
 import { lockProfessionalCommissions } from "./commission-lock";
 import { commissionTermsOf } from "./commission-terms";
 
@@ -48,6 +49,8 @@ const COMMISSION_LINE_KINDS = ["service", "product"];
 export const REFUND_ADJUSTMENT_LABEL = "Ajuste por devolución";
 
 export const appointmentSourceKey = (id: string) => `appointment:${id}`;
+/** The part of a visit's other professional (commission-shares.ts). */
+export const commissionPartSourceKey = (id: string) => `appointment_part:${id}`;
 export const saleLineSourceKey = (id: string) => `sale_line:${id}`;
 
 /**
@@ -107,25 +110,33 @@ export async function recordRefundClawbacks(db: Db, refund: RefundForClawback): 
         commissionRate: true,
         totalAmount: true,
         professional: { select: { commissionRate: true } },
+        ...COMMISSION_SHARE_SELECT,
       },
     });
-    if (apt?.commissionPaid && apt.professionalId) {
+    // Each professional already paid for their part of it.
+    const paid = apt?.professionalId
+      ? commissionShares(apt).filter((s) => (s.main ? apt.commissionPaid : s.part?.commissionPaid))
+      : [];
+    if (paid.length > 0) {
       const { charged, refunded } = await appointmentMoney(db, refund.tenantId, apt.id);
-      const amount = clawbackAmount(
-        appointmentCommission(apt, apt.professional?.commissionRate, await commissionTermsOf(db, refund.tenantId)).amount,
-        charged,
-        Math.max(0, refunded - refund.amount),
-        refunded,
-      );
-      if (amount < 0) {
-        rows.push({
-          tenantId: refund.tenantId,
-          professionalId: apt.professionalId,
-          refundId: refund.refundId,
-          appointmentId: apt.id,
-          sourceKey: appointmentSourceKey(apt.id),
-          amount,
-        });
+      const terms = await commissionTermsOf(db, refund.tenantId);
+      for (const share of paid) {
+        const amount = clawbackAmount(
+          shareCommission(apt, share, share.main ? apt.professional?.commissionRate : null, terms).amount,
+          charged,
+          Math.max(0, refunded - refund.amount),
+          refunded,
+        );
+        if (amount < 0) {
+          rows.push({
+            tenantId: refund.tenantId,
+            professionalId: share.professionalId,
+            refundId: refund.refundId,
+            appointmentId: apt.id,
+            sourceKey: share.part ? commissionPartSourceKey(share.part.id) : appointmentSourceKey(apt.id),
+            amount,
+          });
+        }
       }
     }
   }
@@ -200,9 +211,9 @@ export async function lockCommissionsOfRefund(
   if (refund.appointmentId && db.appointment?.findFirst) {
     const apt = await db.appointment.findFirst({
       where: { id: refund.appointmentId, tenantId: refund.tenantId },
-      select: { professionalId: true },
+      select: { professionalId: true, services: { select: { professionalId: true } } },
     });
-    ids.push(apt?.professionalId);
+    ids.push(apt?.professionalId, ...(apt?.services ?? []).map((s: { professionalId: string | null }) => s.professionalId));
   }
   const lineFilter = refund.saleId
     ? { saleId: refund.saleId }
@@ -249,11 +260,12 @@ async function appointmentMoney(db: Db, tenantId: string, appointmentId: string)
 export async function clawedBackBySource(
   db: Db,
   tenantId: string,
-  items: { appointmentIds?: string[]; lineIds?: string[] },
+  items: { appointmentIds?: string[]; partIds?: string[]; lineIds?: string[] },
 ): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   const keys = [
     ...(items.appointmentIds ?? []).map(appointmentSourceKey),
+    ...(items.partIds ?? []).map(commissionPartSourceKey),
     ...(items.lineIds ?? []).map(saleLineSourceKey),
   ];
   if (keys.length === 0 || !db.commissionAdjustment?.findMany) return out;

@@ -21,6 +21,7 @@ import {
   TimeOffStatusName,
   timeOffInputProblem,
 } from "../time-off-rules";
+import { IsWorkingHours } from "../../professionals/working-hours-input";
 import { clientText as t } from "../../translations/client-texts";
 
 const DATE_MESSAGE = t("timeoff.form.datesInvalid");
@@ -69,6 +70,18 @@ function IsTimeOffRequest(): PropertyDecorator {
       },
     });
   };
+}
+
+/** POST /time-off/hours-preview: new hours of the salon or of one professional, before saving them. */
+export class HoursPreviewDto {
+  @ApiPropertyOptional({ description: "Whose hours change; absent or null: the salon's" })
+  @IsOptional()
+  @IsUUID(undefined, { message: t("timeoff.form.professionalInvalid") })
+  professionalId?: string | null;
+
+  @ApiProperty({ description: "[{ day, openTime, closeTime }], as they would be saved" })
+  @IsWorkingHours()
+  hours!: Array<{ day: string; openTime: string; closeTime: string }>;
 }
 
 /** POST /time-off and POST /time-off/preview. */

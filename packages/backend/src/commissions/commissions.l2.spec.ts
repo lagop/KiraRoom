@@ -7,6 +7,7 @@ import { WalletService } from "../payments/services/wallet.service";
 import { CommissionsService } from "./commissions.service";
 import { applyRateChanges, applyRateToOtherPending, pendingAtOtherRates } from "./commission-rate-change";
 import { commissionTermsOf } from "./commission-terms";
+import { recordRefundClawbacks } from "./commission-clawback";
 import { AuditLogService } from "../saas/audit-log.service";
 
 /**
@@ -194,6 +195,49 @@ describe("appointment commissions (L2, real database)", () => {
     expect(Number(paid.commissionAmount)).toBe(900);
   }, 60_000);
 
+  it("two professionals in one visit: each earns, is paid and is refunded on their own service", async () => {
+    if (!reachable) return;
+    const [ines, pau] = [await newPro(30), await newPro(40)];
+    const apt: any = await book(ines);
+    await db.appointmentService.deleteMany({ where: { appointmentId: apt.id } });
+    await db.appointmentService.createMany({
+      data: [
+        { appointmentId: apt.id, serviceId, professionalId: ines, order: 0, serviceName: "Color raíz", servicePrice: 40, serviceDuration: 20 },
+        { appointmentId: apt.id, serviceId, professionalId: pau, order: 1, serviceName: "Peinado", servicePrice: 20, serviceDuration: 10 },
+      ],
+    });
+    await agenda.complete(OWNER, apt.id);
+    await charge(apt.id);
+    expect(Number((await row(apt.id)).commissionAmount)).toBe(1200); // 40,00 x 30 %
+    const pending = async (id: string) => (await commissions.getCommissionSummary(tenantId, id, later)).pendingCommission;
+    expect([await pending(ines), await pending(pau)]).toEqual([1200, 800]);
+
+    const report = await commissions.getPayrollReport(tenantId, reportFrom, later);
+    expect(report.professionals.find((p) => p.id === ines)).toMatchObject({ totalSales: 4000, commission: 1200 });
+    expect(report.professionals.find((p) => p.id === pau)).toMatchObject({ totalSales: 2000, commission: 800 });
+
+    // The main one paid first: the other's part is still theirs.
+    await commissions.payCommission(tenantId, ines, { expectedAmount: 1200 } as any, later);
+    expect([await pending(ines), await pending(pau)]).toEqual([0, 800]);
+    const paid = await commissions.payCommission(tenantId, pau, { expectedAmount: 800 } as any, later);
+    expect(await pending(pau)).toBe(0);
+    await commissions.undoPayout(tenantId, paid.payoutId!, { id: ownerUser, role: "owner" });
+    expect(await pending(pau)).toBe(800);
+    await commissions.payCommission(tenantId, pau, {} as any, later);
+    const statement = await commissions.getStatement(tenantId, pau, reportFrom, later);
+    expect(statement.lines).toEqual([
+      expect.objectContaining({ serviceName: "Peinado", amount: 2000, commissionAmount: 800, paid: true }),
+    ]);
+
+    // Half refunded after both were paid: half back from each, on their own part.
+    const payment = await db.payment.findFirst({ where: { appointmentId: apt.id } });
+    const refund = await db.refund.create({
+      data: { paymentId: payment.id, amount: 3000, status: "succeeded" },
+    });
+    await recordRefundClawbacks(db, { tenantId, refundId: refund.id, amount: 3000, appointmentId: apt.id, method: "card" });
+    expect([await pending(ines), await pending(pau)]).toEqual([-600, -400]);
+  }, 60_000);
+
   it("an explicit 0 % on the appointment earns 0, stored as 0", async () => {
     if (!reachable) return;
     const pro = await newPro(15);
@@ -302,7 +346,7 @@ describe("appointment commissions (L2, real database)", () => {
     await expect(commissions.undoPayout(tenantId, paid2.payoutId!, owner)).rejects.toBeInstanceOf(ConflictException);
 
     const audit = await db.auditLog.findMany({ where: { tenantId, action: "commission.payout.undone" } });
-    expect(audit).toEqual([
+    expect(audit.filter((a: any) => a.metadata.professionalId === pro)).toEqual([
       expect.objectContaining({
         actorId: ownerUser,
         metadata: expect.objectContaining({ payoutId: paid2.payoutId, professionalId: pro }),

@@ -174,7 +174,8 @@
       "recipientStreet": "Address (street and number)",
       "recipientPostalCode": "Postal code",
       "recipientCity": "Town",
-      "recipientState": "Province"
+      "recipientState": "Province",
+      "operationDate": "Date of service (optional)"
     },
     "form": {
       "subtitle": "Enter the recipient and invoice line details.",
@@ -192,7 +193,8 @@
       "pricesTaxSettingsLink": "Change in Fiscal settings",
       "pricesTaxLoading": "Loading fiscal settings...",
       "pricesTaxUnavailable": "Fiscal settings could not be loaded, so it is unknown whether prices include the tax. Reload the page to issue the invoice.",
-      "addressHint": "Required when the invoice is for a company or a self-employed worker. Not needed for a private client."
+      "addressHint": "Required when the invoice is for a company or a self-employed worker. Not needed for a private client.",
+      "operationDateHint": "The day of the service or delivery, if it is not the invoice date. It is printed on the PDF."
     },
     "empty": "No invoices yet. They are created when an appointment is completed or charged (if automatic invoicing is on in Fiscal settings) or by hand with \"New invoice\".",
     "fiscalSettings": {
@@ -376,6 +378,13 @@
         "legalName": "legal name",
         "address": "tax address (street, postcode and city)"
       }
+    },
+    "visit": {
+      "make": "Issue invoice",
+      "download": "Invoice {number}",
+      "confirmTitle": "Issue the invoice for this visit?",
+      "confirmText": "It is dated today, with the day of the visit as the date of service, in the client's name. It takes a number: afterwards it can only be cancelled or rectified.",
+      "failed": "The invoice could not be issued. Try again."
     }
   },
   "accounting": {
@@ -890,7 +899,8 @@
       "metaResultMissingPermissions": "KiraRoom was not given permission to manage the Page's messages. Nothing was connected; reconnect and accept all the permissions.",
       "metaResultSession": "The Facebook connection was started in another window or expired. Nothing was connected; press \"Connect\" again from here.",
       "metaAccessLost": "Facebook no longer accepts KiraRoom's permission on this Page (it expired or was removed). The receptionist does not answer on Messenger or Instagram: reconnect it.",
-      "telegramAccessLost": "Telegram no longer recognises this bot's token (it was changed or revoked in @BotFather). The receptionist does not answer on Telegram: reconnect it."
+      "telegramAccessLost": "Telegram no longer recognises this bot's token (it was changed or revoked in @BotFather). The receptionist does not answer on Telegram: reconnect it.",
+      "activityTitleOne": "Receptionist activity (last day)"
     },
     "currentPlan": "Current plan",
     "currentPlanLabel": "Your current plan",
@@ -921,7 +931,8 @@
       "descriptionNow": "You will be in read-only mode from now on for 30 days. You can reactivate it from this page in that time.",
       "descriptionTrial": "You have no plan: if you cancel, you lose what is left of your trial right now (until {date}) and go read-only for 30 days. If you just don't want to go on, there is no need to cancel: nothing is charged when the trial ends.",
       "descriptionTrialSubscribed": "You keep everything until your trial ends ({date}) and nothing is charged. Then you will be in read-only mode for 30 days. You can undo the cancellation until then.",
-      "afterReadOnly": "When those 30 days end, your salon's personal data (clients, appointments, conversations and team) is anonymised and cannot be recovered. Export it first if you want to keep it. Invoices already issued are kept, as the law requires."
+      "afterReadOnly": "30 days after that period ends (60 in all), your salon's personal data (clients, appointments, conversations and team) is anonymised and cannot be recovered. Export it first if you want to keep it. Issued invoices are kept, as the law requires.",
+      "ctaTrial": "Leave the trial"
     },
     "reactivate": {
       "cta": "Reactivate plan",
@@ -930,14 +941,15 @@
     },
     "cancelled": {
       "title": "Your subscription is cancelled",
-      "body": "You have read-only mode and data export until {date}."
+      "body": "You have read-only mode and data export until {date}.",
+      "titleTrial": "Your trial has ended"
     },
     "usage": {
       "title": "Plan usage",
       "unlimited": "Unlimited",
       "clients": "Clients",
       "professionals": "Professionals",
-      "appointments": "Appointments this month",
+      "appointments": "Appointments booked this month",
       "capClients": "clients",
       "capProfessionals": "professionals",
       "capAppointments": "appointments"
@@ -1111,9 +1123,9 @@
     "oneDay": "Trial: 1 day left",
     "lastDay": "Trial: last day",
     "title": "The days left in your trial. Choose a plan in Billing whenever you like.",
-    "graceDays": "Grace period: {days} days left",
-    "graceOneDay": "Grace period: 1 day left",
-    "graceLastDay": "Grace period: last day",
+    "graceDays": "Choose a plan: {days} days left",
+    "graceOneDay": "Choose a plan: 1 day left",
+    "graceLastDay": "Choose a plan: last day",
     "graceTitle": "Your trial has ended. Choose a plan in Billing before the grace period ends to keep working without interruption."
   },
   "firstSteps": {
@@ -1432,7 +1444,8 @@
       "appointments_comparison": "Appointments: this month and last",
       "tenant_analytics_title": "Salon analytics",
       "back_to_salons": "Back to salons",
-      "plan": "Plan"
+      "plan": "Plan",
+      "status_courtesy": "Active without paying (courtesy)"
     },
     "platform_revenue": "Platform revenue",
     "total_tenants": "Total salons",
@@ -1769,7 +1782,8 @@
       "count_retention": "retention",
       "count_ai": "AI this month",
       "count_onboarding": "stuck onboardings",
-      "count_bugs": "open bugs"
+      "count_bugs": "open bugs",
+      "more": "and {count} more"
     },
     "console": {
       "status_active": "Active",
@@ -1904,7 +1918,7 @@
       "action_courtesy": "Courtesy",
       "action_block": "Block",
       "action_unblock": "Unblock",
-      "suspend_ok": "Subscription ended",
+      "suspend_ok": "Salon ended",
       "suspend_failed": "The salon was not suspended",
       "courtesy_title": "Courtesy for “{name}”",
       "courtesy_desc": "It works without paying, on the plan you choose, until the end date. It does not count in MRR or as a paying salon. Three days before, the owner is notified; at the end, unless she has chosen a plan, it becomes read-only.",
@@ -1950,7 +1964,9 @@
       "notify_owner": "Email the salon’s owner",
       "owner_emailed": "The salon’s owner was emailed",
       "owner_not_emailed": "The change is done, but the email could not be sent",
-      "reactivate_contract_again": "The plan it had already bought was cancelled in Stripe: it will have to subscribe again."
+      "reactivate_contract_again": "The plan it had already bought was cancelled in Stripe: it will have to subscribe again.",
+      "anonymized_on": "Anonymised on",
+      "suspend_trial_desc": "Ends its trial now: the salon is read-only for 30 days (its team can sign in and export) and the salon's owner gets an email. 30 days later its data is anonymised. Appointments already booked keep their reminder; campaigns and marketing notices stop."
     },
     "support": {
       "title": "Open {name}'s panel as support",
@@ -2280,7 +2296,8 @@
       "title": "Issuer tax ID (NIF): {taxId}",
       "label": "NIF:"
     },
-    "bookingQrAria": "QR code for {url}"
+    "bookingQrAria": "QR code for {url}",
+    "revenue_trend_sub_one": "Last day · {total} in total, without till sales"
   },
   "appointments": {
     "focus_unclosed": "Appointments of past days not closed",
@@ -2593,7 +2610,8 @@
       "none": "No free times for this preference.",
       "noneSpecific": "No free time that day in the chosen time of day.",
       "noneHint": "Try another time of day, another day or \"Next time slot available\", or another professional.",
-      "selected": "Chosen: {date} at {time}"
+      "selected": "Chosen: {date} at {time}",
+      "closedDay": "The salon is closed that day."
     },
     "detail": {
       "back": "Go back",
@@ -3505,7 +3523,11 @@
       "deactivateAccess": "If they use the panel, they lose access and their sessions are closed. When you reactivate them you'll have to give them access again.",
       "deactivateConfirm": "Deactivate",
       "newPassword": "New password",
-      "confirmNewPassword": "Confirm new password"
+      "confirmNewPassword": "Confirm new password",
+      "othersKeep": "The rest of the team keeps doing: {services}",
+      "othersKeepOn": "Until now the whole team did them. Clients can still choose anyone.",
+      "othersKeepOff": "Clients will only be able to book these services with this person.",
+      "hireDateHint": "They cannot be booked online before this date."
     },
     "scheduleProblems": "Check the schedule: some time slots can't be saved.",
     "weeklySchedule": "Weekly schedule",
@@ -3684,7 +3706,8 @@
     "summary_disputes": "Disputes",
     "summary_disputes_none": "None",
     "summary_disputes_count": "{open} open · {lost} lost",
-    "summary_note": "Amounts before Stripe's fees. The details of each payment are in Payments."
+    "summary_note": "Amounts before Stripe's fees. The details of each payment are in Payments.",
+    "summary_title_one": "Last day"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -5460,7 +5483,7 @@
     "intro": "Enter your account's email and we'll send you a link to choose a new password.",
     "send": "Send link",
     "sending": "Sending...",
-    "sent": "If an account uses that email, we've sent it a link. It expires in an hour; check your spam folder too.",
+    "sent": "If there is an account with that email, we have sent you a link. It expires in an hour; check your spam folder too. If you had asked for one recently, use the link in the latest email; if you cannot find it, wait an hour and ask again.",
     "new_title": "Choose a new password",
     "new_password": "New password",
     "confirm": "Repeat the password",
@@ -5785,9 +5808,9 @@
       "help": "They have not been cancelled: move them or let the clients know. They leave this list once moved or cancelled.",
       "absenceReason": "{kind} of {name} ({dates})",
       "closureReason": "Salon closed ({dates})",
-      "more": "and {count} more.",
       "goToAgenda": "Go to the calendar",
-      "closureReasonAt": "{location} closed ({dates})"
+      "closureReasonAt": "{location} closed ({dates})",
+      "showAll": "See all {count} appointments"
     },
     "actions": {
       "pass": "Pass to a free colleague",
@@ -5895,7 +5918,13 @@
       "withdrawnHint": "The manager won't see it any more.",
       "deletedHint": "Appointments will be offered in that time again.",
       "withdraw": "Withdraw",
-      "eachDayHours": "Those hours, on each day of the period."
+      "eachDayHours": "Those hours, on each day of the period.",
+      "seeClashes": "See them all, reassign or notify"
+    },
+    "hours": {
+      "titleOne": "1 appointment falls outside the new hours",
+      "titleMany": "{count} appointments fall outside the new hours",
+      "hint": "They are not cancelled or moved on their own: move them or tell the clients. You can open each one in the calendar before saving."
     }
   },
   "publicChat": {
@@ -6155,7 +6184,7 @@
       "payExpired": "The time to pay has ended and the slot has been released. Please book again.",
       "payOpenFailed": "The payment could not be opened. Please try again in a moment.",
       "holdGoneTitle": "This booking is no longer held",
-      "holdGoneBody": "The time to pay ended and the slot was released. If you paid, we refund the amount automatically. You can book again.",
+      "holdGoneBody": "It was dropped because the payment was not completed in time, and the slot was released. If you paid, the amount is refunded automatically. You can book again.",
       "invalidHelp": "Check that you opened the full link from the notice. If it still fails, call the salon to cancel the appointment.",
       "when": "{date} at {time}",
       "whatFull": "the full service",
@@ -6204,7 +6233,11 @@
       "toChangeDay": "To move it to another day, cancel it and book another, or call the salon.",
       "restAtSalon": "You pay the rest at the salon.",
       "cancelButton": "Cancel my appointment",
-      "paidTooLate": "Your appointment is close, so it can no longer be cancelled online. If you cannot come, call the salon."
+      "paidTooLate": "Your appointment is close, so it can no longer be cancelled online. If you cannot come, call the salon.",
+      "bookAnotherCall": "If you want another appointment, call the salon.",
+      "toChangeDayCall": "To move it to another day, call the salon.",
+      "cancelYes": "Yes, cancel my appointment",
+      "cancelNo": "No, keep it"
     },
     "review": {
       "optedOutTitle": "Done",
@@ -7159,11 +7192,12 @@
       "suspendedTitle": "Your subscription is suspended because of a pending payment.",
       "readOnlyTitle": "Your account is in read-only mode.",
       "body": "You can view and export your data, but not create or change appointments, clients or services, and your page doesn't accept bookings.",
-      "exportUntil": "You can export it until {date}; after that it is anonymised.",
+      "exportUntil": "You can export it until {date}; 30 days later it is anonymised.",
       "askPayment": "Ask the salon's management to update the payment.",
       "askPlan": "Ask the salon's management to choose a plan.",
       "updatePayment": "Update payment",
-      "choosePlan": "Choose a plan"
+      "choosePlan": "Choose a plan",
+      "trialOverTitle": "Your trial has ended: your account is in read-only mode."
     },
     "onlineBooking": {
       "refundFailedTitle": "The online payment couldn't be refunded",
