@@ -392,6 +392,8 @@ export function AppointmentDrawer({
       const refundNotice = onlineRefundNotice(result, t, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev && prev.id === appointment.id ? { ...prev, status: newStatus } : prev));
+      // Money went back: what is paid and what is left are the server's.
+      if (refundNotice) await refreshAppointment();
       // The list behind the drawer showed the old status until reloaded.
       onAppointmentUpdated?.();
     } catch (error) {

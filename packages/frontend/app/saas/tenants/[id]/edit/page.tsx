@@ -8,7 +8,7 @@ import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useToast } from "@/components/ui/use-toast";
 import { SALON_TIMEZONES } from "@kira/shared";
-import { editableStatuses, formatDateEs, tenantStatusKey } from "@/lib/saas-tenant";
+import { courtesyUntilIso, editableStatuses, formatDateEs, tenantStatusKey } from "@/lib/saas-tenant";
 
 interface FormData {
   name: string;
@@ -120,7 +120,11 @@ export default function EditTenantPage() {
       if (key === "trialEnd") continue;
       if (formData[key] !== original[key]) body[key] = formData[key];
     }
-    if (formData.trialEnd) body.trialEnd = new Date(`${formData.trialEnd}T23:59:59`).toISOString();
+    if (formData.trialEnd) {
+      // The end of that day in Spain, not on this device: from the Canaries
+      // the owner's email said the day after.
+      body.trialEnd = courtesyUntilIso(formData.trialEnd) ?? undefined;
+    }
     if (body.slug !== undefined && platformAddress) body.platformAddress = true;
 
     if (tellsOwner && notifyOwner) body.notifyOwner = true;
