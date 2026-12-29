@@ -131,7 +131,7 @@ describe("exports by location (Empresa)", () => {
     const out = res();
     await expect(ctl.appointmentsCsv(req, out, { locationId: OTHER_SALON_LOC })).rejects.toBeInstanceOf(NotFoundException);
     await expect(ctl.paymentsXlsx(req, out, { locationId: OTHER_SALON_LOC })).rejects.toBeInstanceOf(NotFoundException);
-    expect((prisma.location.findFirst.mock.calls as any[])[0][0].where).toEqual({ id: OTHER_SALON_LOC, tenantId: "t1" });
+    expect((prisma.location.findMany.mock.calls as any[])[0][0].where).toEqual({ tenantId: "t1" });
     expect(prisma.appointment.findMany).not.toHaveBeenCalled();
     expect(prisma.payment.findMany).not.toHaveBeenCalled();
     expect(out.chunks).toEqual([]);

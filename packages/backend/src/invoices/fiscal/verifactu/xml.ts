@@ -74,6 +74,8 @@ export interface AltaRecord {
   /** Only for R*: always "I" (por diferencias) here. */
   tipoRectificativa?: "I";
   rectified?: InvoiceId[];
+  /** FechaOperacion ("dd-mm-yyyy"): the day of the service, when it is not the issue date. */
+  fechaOperacion?: string;
   descripcion: string;
   /** FacturaSimplificadaArt7273: a simplified invoice that names its recipient (RD 1619/2012 art. 7.2), sent as F1. */
   simplifiedWithRecipient?: boolean;
@@ -186,6 +188,7 @@ export function registroAlta(r: AltaRecord): string {
               .join(""),
           )
         : "") +
+      (r.fechaOperacion ? el("FechaOperacion", r.fechaOperacion) : "") +
       el("DescripcionOperacion", r.descripcion) +
       (r.simplifiedWithRecipient ? el("FacturaSimplificadaArt7273", "S") : "") +
       (r.recipient ? wrap("Destinatarios", idDestinatario(r.recipient)) : "") +

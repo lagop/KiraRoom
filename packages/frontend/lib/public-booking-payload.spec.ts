@@ -32,6 +32,8 @@ import {
   isClosedDay,
   isOfferedTime,
   localDateString,
+  firstOpenDay,
+  nextOpenDay,
   localTomorrow,
   privacyPolicyUrl,
   slotsState,
@@ -106,6 +108,18 @@ console.log("\n=== local calendar days, not UTC ===");
 const justAfterMidnight = new Date(2026, 10, 1, 0, 30);
 check("today is the local day", localDateString(justAfterMidnight), "2026-11-01");
 check("tomorrow is the next local day", localTomorrow(justAfterMidnight), "2026-11-02");
+// Saturday 26 December 2026; the salon closes on Sundays and Mondays.
+const tueToSat = Object.fromEntries(["tuesday", "wednesday", "thursday", "friday", "saturday"].map((d) => [d, { openTime: "10:00", closeTime: "19:00" }]));
+const aSaturday = new Date(2026, 11, 26, 12, 0);
+const saturdayNight = new Date(2026, 11, 26, 19, 0);
+check("the form starts today while the salon is open", firstOpenDay(tueToSat, [], aSaturday), "2026-12-26");
+check("...before it opens too", firstOpenDay(tueToSat, [], new Date(2026, 11, 26, 7, 0)), "2026-12-26");
+check("...and once closed, on the next open day", firstOpenDay(tueToSat, [], saturdayNight), "2026-12-29");
+check("...or when today is a closure", firstOpenDay(tueToSat, ["2026-12-26"], aSaturday), "2026-12-29");
+check("...past other closures", firstOpenDay(tueToSat, ["2026-12-29", "2026-12-30"], saturdayNight), "2026-12-31");
+check("with no time left today, the next open day", nextOpenDay(tueToSat, [], aSaturday), "2026-12-29");
+check("...and on tomorrow without recorded hours", firstOpenDay(null, [], aSaturday), "2026-12-27");
+check("...or when it never opens", firstOpenDay({ x: { openTime: "1", closeTime: "2" } }, [], aSaturday), "2026-12-27");
 check("tomorrow crosses the month", localTomorrow(new Date(2026, 9, 31, 23, 50)), "2026-11-01");
 check("weekday from the date's own parts: 1 Nov 2026 is a Sunday", weekdayKey("2026-11-01"), "sunday");
 check("2 Nov 2026 is a Monday", weekdayKey("2026-11-02"), "monday");

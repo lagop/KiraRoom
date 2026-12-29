@@ -21,6 +21,7 @@ import {
 import { expiryRun, graceAfterChange } from "./loyalty-expiry";
 import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { clientText as t } from "../translations/client-texts";
+import { clientIdsMatching } from "../clients/client-search";
 
 type TxType = "earn" | "redeem" | "reversal" | "redeem_reversal" | "welcome" | "adjust" | "expire";
 
@@ -403,21 +404,13 @@ export class LoyaltyService {
     const program = await this.prisma.loyaltyProgram.findFirst({ where: { tenantId } });
     if (!program) return [];
     const q = search?.trim();
+    const ids = q ? await clientIdsMatching(this.prisma as any, tenantId, q) : null;
     return this.prisma.loyaltyMember.findMany({
       where: {
         programId: program.id,
         client: {
           tenantId,
-          ...(q
-            ? {
-                OR: [
-                  { firstName: { contains: q, mode: "insensitive" } },
-                  { lastName: { contains: q, mode: "insensitive" } },
-                  { email: { contains: q, mode: "insensitive" } },
-                  { phone: { contains: q } },
-                ],
-              }
-            : {}),
+          ...(ids ? { id: { in: ids } } : {}),
         },
       },
       include: {
@@ -1007,9 +1000,14 @@ export class LoyaltyService {
   async previewSaleDiscount(
     tenantId: string,
     args: { clientId?: string | null; rewardId: string; items: SaleItem[]; subtotalCents: number },
-  ): Promise<{ discountCents: number; pointsSpent: number; rewardName: string }> {
+  ): Promise<{ discountCents: number; pointsSpent: number; rewardName: string; lineIndex: number | null }> {
     const { reward, discountCents } = await this.checkRedemption(tenantId, args);
-    return { discountCents, pointsSpent: reward.pointsCost, rewardName: reward.name };
+    return {
+      discountCents,
+      pointsSpent: reward.pointsCost,
+      rewardName: reward.name,
+      lineIndex: this.rewardLineIndex(reward, args.items),
+    };
   }
 
   /** Throws when the client cannot use the reward now; else what it takes off. */

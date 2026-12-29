@@ -51,6 +51,7 @@ export class GracePeriodScheduler {
         id: true,
         name: true,
         gracePeriodEndsAt: true,
+        timezone: true,
       },
     });
 
@@ -92,6 +93,7 @@ export class GracePeriodScheduler {
             tenant.gracePeriodEndsAt ?? new Date(now.getTime() - MS_PER_DAY),
           readOnlyUntil,
           updatePaymentUrl,
+          timeZone: tenant.timezone,
         });
       } catch (err) {
         this.logger.error(

@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import apiClient, { type PosReceipt } from "@/lib/api";
 import { methodLabel } from "@/lib/payments-format";
 import { euros } from "@/lib/pos-cart";
+import { grossCents, receiptParts, type ReceiptLine } from "@/lib/pos-receipt";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
 
@@ -77,6 +78,42 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
     }
   };
 
+  const parts = receipt ? receiptParts(receipt) : null;
+  const printLine = (l: ReceiptLine, i: number) => (
+    <div key={i} className="mb-1">
+      <div className="flex justify-between gap-2">
+        <span className="break-words">
+          {l.quantity > 1 ? `${l.quantity} × ` : ""}
+          {l.description}
+        </span>
+        <span className="whitespace-nowrap">{euros(grossCents(l), money)}</span>
+      </div>
+      {l.discountCents > 0 && (
+        <div className="flex justify-between text-xs">
+          <span>  Descuento</span>
+          <span>−{euros(l.discountCents, money)}</span>
+        </div>
+      )}
+      {l.visitInvoice && <div className="text-xs">  Factura {l.visitInvoice}</div>}
+      {l.kind === "gift_card" && <div className="text-xs">  Sin impuestos (tarjeta regalo)</div>}
+    </div>
+  );
+  const pointsRow = (cents: number) =>
+    cents > 0 && (
+      <div className="flex justify-between">
+        <span>Descuento por puntos</span>
+        <span>−{euros(cents, money)}</span>
+      </div>
+    );
+  const taxRow = (b: { rate: number; baseCents: number; taxCents: number }) => (
+    <div key={b.rate} className="flex justify-between text-xs">
+      <span>
+        {receipt?.taxLabel} {b.rate} % sobre {euros(b.baseCents, money)}
+      </span>
+      <span>{euros(b.taxCents, money)}</span>
+    </div>
+  );
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 print:static print:bg-transparent print:p-0">
       <style>{`
@@ -128,46 +165,36 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                 </div>
               )}
               <div className="my-2 border-t border-dashed" />
-              {receipt.lines.map((l, i) => (
-                <div key={i} className="mb-1">
-                  <div className="flex justify-between gap-2">
-                    <span className="break-words">
-                      {l.quantity > 1 ? `${l.quantity} × ` : ""}
-                      {l.description}
-                    </span>
-                    {/* Before the loyalty reward: it is taken off once, below, as "Descuento por puntos". */}
-                    <span className="whitespace-nowrap">{euros(l.totalCents + (l.loyaltyDiscountCents ?? 0), money)}</span>
+              {parts?.invoiced.map(printLine)}
+              {pointsRow(parts?.invoicedLoyaltyCents ?? 0)}
+              {parts?.split && receipt.invoice && (
+                <>
+                  {/* The invoice's own total: the visit below is not on it. */}
+                  <div className="flex justify-between font-bold">
+                    <span>Total {receipt.invoice.full ? "factura" : "factura simplificada"}</span>
+                    <span>{euros(receipt.invoice.totalCents ?? 0, money)}</span>
                   </div>
-                  {l.discountCents > 0 && <div className="text-xs">  Descuento −{euros(l.discountCents, money)}</div>}
-                  {l.kind === "gift_card" && <div className="text-xs">  Sin IVA (tarjeta regalo)</div>}
-                </div>
-              ))}
+                  {(receipt.invoice.taxBreakdown ?? []).map(taxRow)}
+                  <div className="text-xs">{receipt.taxNote}</div>
+                  <div className="my-2 border-t border-dashed" />
+                  <div className="font-bold">No incluido en la factura {receipt.invoice.number}</div>
+                  {parts.rest.map(printLine)}
+                  {pointsRow(parts.restLoyaltyCents)}
+                </>
+              )}
               <div className="my-2 border-t border-dashed" />
               {receipt.promotion && receipt.promotion.discountCents > 0 && (
-                <div className="flex justify-between">
-                  <span>Descuento promoción {receipt.promotion.code}</span>
-                  <span>−{euros(receipt.promotion.discountCents, money)}</span>
-                </div>
-              )}
-              {receipt.loyaltyDiscountCents > 0 && (
-                <div className="flex justify-between">
-                  <span>Descuento por puntos</span>
-                  <span>−{euros(receipt.loyaltyDiscountCents, money)}</span>
+                // Already in the lines' discounts: named, not taken off again.
+                <div className="text-xs">
+                  Código {receipt.promotion.code} aplicado: −{euros(receipt.promotion.discountCents, money)}, ya descontado arriba
                 </div>
               )}
               <div className="flex justify-between text-base font-bold">
-                <span>TOTAL</span>
+                <span>{parts?.split ? "TOTAL COBRADO" : "TOTAL"}</span>
                 <span>{euros(receipt.totalCents, money)}</span>
               </div>
-              {receipt.taxBreakdown.map((b) => (
-                <div key={b.rate} className="flex justify-between text-xs">
-                  <span>
-                    {receipt.taxLabel} {b.rate} % sobre {euros(b.baseCents, money)}
-                  </span>
-                  <span>{euros(b.taxCents, money)}</span>
-                </div>
-              ))}
-              <div className="text-xs">{receipt.taxNote}</div>
+              {!parts?.split && receipt.taxBreakdown.map(taxRow)}
+              {receipt.taxNote && <div className="text-xs">{receipt.taxNote}</div>}
               <div className="my-2 border-t border-dashed" />
               {receipt.payments.map((p, i) => (
                 <div key={i} className="flex justify-between">

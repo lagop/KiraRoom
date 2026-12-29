@@ -239,7 +239,7 @@ describe("plan activation from the webhook (B5)", () => {
         delete: jest.fn(async ({ where }: any) => handled.delete(where.id)),
       },
     };
-    c.readOnlyNotices = { notify: jest.fn(async () => undefined) };
+    c.readOnlyNotices = { notify: jest.fn(async () => undefined), notifyPlan: jest.fn(async () => undefined) };
     c.addonsService = { provisionFromStripe: jest.fn(), cancelFromStripe: jest.fn(), syncFromSubscription: jest.fn() };
     const stripe = live
       ? {

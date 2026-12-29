@@ -206,6 +206,15 @@ describe("a booking the salon did not confirm in time (D2)", () => {
     expect(sms.sendBookingNotConfirmed).toHaveBeenCalledTimes(1);
   });
 
+  it("cancelled by herself from the link: her notices do not give it as the reason, and the email has the link", async () => {
+    const { svc, email, sms, appointment } = notices("confirmed");
+    await (svc as any).sendAppointmentCancelledNotifications(appointment, CLIENT_LINK_CANCEL_REASON);
+    const [data, reason] = email.sendAppointmentCancellation.mock.calls[0];
+    expect(reason).toBeUndefined();
+    expect(data).toMatchObject({ cancelledByClient: true, bookingUrl: expect.stringContaining("salon-luna") });
+    expect(sms.sendAppointmentCancellation.mock.calls[0][1]).toBeUndefined();
+  });
+
   it("no SMS when her booking SMS were held back", async () => {
     const { svc, sms, appointment } = notices("pending", "online", { held: true });
     await (svc as any).sendAppointmentCancelledNotifications(appointment, "x", { notConfirmed: true });
@@ -290,6 +299,14 @@ describe("cancelling from the link (D3)", () => {
     expect(info).toMatchObject({ state: "cancelled", canCancel: false });
   });
 
+  it("once cancelled, the page has the link to book again; before, not", async () => {
+    const salon = { ...(base() as any).tenant, slug: "salon-uno" };
+    const live = linkHarness({ ...base(), tenant: salon });
+    expect((await live.svc.describeCancelLink(live.token, new Date("2026-12-01T10:00:00Z")))?.bookingUrl).toBeNull();
+    const gone = linkHarness({ ...base(), tenant: salon, status: "cancelled", serviceId: "svc-1" });
+    expect((await gone.svc.describeCancelLink(gone.token, new Date("2026-12-01T10:00:00Z")))?.bookingUrl).toMatch(/salon-uno.*serviceId=/);
+  });
+
   it("inside minCancelHours nothing changes: call the salon", async () => {
     const { svc, change, token } = linkHarness(base());
     const info = await svc.cancelFromLink(token, new Date("2026-12-09T12:00:00Z"));
@@ -331,6 +348,26 @@ describe("'Cualquier profesional' from the salon page (D4)", () => {
     await svc.createOnline({ tenantId: "t1", serviceId: "s1", professionalId: "" } as any, { ip: "x" });
     expect(prisma.tenant.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "t1", deletedAt: null } }));
     expect(book).toHaveBeenCalledWith("t1", expect.anything(), [], { ip: "x" });
+  });
+
+  it("a booking sent again after a lost answer gets the one already made, before the caps count it", async () => {
+    const { svc, book, prisma } = onlineHarness({ id: "t1" });
+    const made = { id: "apt-1", tenantId: "t1", status: "confirmed", scheduledDate: new Date("2027-01-04"), scheduledTime: "10:00", tenant: {} };
+    prisma.appointment.findUnique = jest.fn(async (_args: any): Promise<any> => made);
+    prisma.appointment.update = jest.fn(async () => ({}));
+    const dto = { tenantId: "t1", serviceId: "s1", professionalId: "", requestId: "6f9f1f0e-8f0b-4f7c-9d53-0c4f0e7a1b2c" } as any;
+    const out: any = await svc.createOnline(dto, { ip: "x" });
+    expect(out).toMatchObject({ id: "apt-1", replayed: true, confirmationEmailSent: false });
+    expect(prisma.appointment.findUnique.mock.calls[0][0].where).toEqual({
+      tenantId_bookingRequestId: { tenantId: "t1", bookingRequestId: dto.requestId },
+    });
+    expect(prisma.appointment.count).not.toHaveBeenCalled();
+    expect(book).not.toHaveBeenCalled();
+
+    // Cancelled since: the attempt is over, and the page may book again.
+    prisma.appointment.findUnique = jest.fn(async () => ({ ...made, status: "cancelled" }));
+    await svc.createOnline(dto, { ip: "x" });
+    expect(book).toHaveBeenCalledTimes(1);
   });
 
   it("refuses an unknown or deleted salon, and no salon at all", async () => {

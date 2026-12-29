@@ -159,7 +159,7 @@ Al cambiar el día o la hora de una cita, KiraRoom avisa a la clienta del cambio
 - **Confirmar:** pasa una cita pendiente a confirmada.
 - **Inicio:** marca que la cita ha empezado (queda «En curso»).
 - **Completar:** la cierra. Una cita completada ya no puede cambiar de estado y, si el salón emite facturas automáticas, se genera la factura.
-- **No se presentó:** solo aparece cuando ya ha llegado la hora de la cita. Se avisa a la clienta. Si al final llega tarde, pulsa **Confirmar** para recuperarla.
+- **No se presentó:** solo aparece cuando ya ha llegado la hora de la cita. Solo lo ve tu equipo: a la clienta no se le envía nada. Si había pagado online, eliges si se lo queda el salón (viene marcado) o se le devuelve. Si al final llega tarde, pulsa **Confirmar** para recuperarla.
 - **Cancelar:** puedes escribir un motivo (opcional). Se avisa a la clienta y, si la cita es más adelante, el hueco se ofrece a la lista de espera.
 
 ## Si la clienta pagó online
@@ -318,7 +318,7 @@ En **Métodos de pago y datos de facturación**, pulsa **Gestionar en Stripe** p
 
 Si pagas una suscripción, mantienes todo hasta el final del periodo que ya has pagado; la pantalla te dice la fecha («Se cancelará el…»). Hasta ese día puedes pulsar **Anular cancelación** y la suscripción se renovará con normalidad.
 
-Cuando termina, el salón pasa a **modo solo lectura** durante 30 días: puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Pasado ese plazo, los datos se anonimizan.
+Cuando termina, el salón pasa a **modo solo lectura** durante 30 días: puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. 30 días después de ese plazo (60 en total), los datos se anonimizan.
 
 Si cancelas durante la prueba sin haber contratado un plan, el modo solo lectura empieza en ese momento.
 

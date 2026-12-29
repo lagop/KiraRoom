@@ -44,7 +44,7 @@ check(
     { amount: 6000, status: "failed" },
     { amount: 6000, status: "paid" },
   ]),
-  { totalCents: 6000, count: 1 },
+  { totalCents: 6000, giftCardCents: 0, count: 1 },
 );
 check(
   "a partial refund comes off; a full one and a pending one do not count",
@@ -53,9 +53,17 @@ check(
     { amount: 4000, status: "refunded", refundedAmount: 4000 },
     { amount: 2500, status: "pending" },
   ]),
-  { totalCents: 2000, count: 1 },
+  { totalCents: 2000, giftCardCents: 0, count: 1 },
 );
-check("nothing is 0", todayPaymentsFigures([]), { totalCents: 0, count: 0 });
+check("nothing is 0", todayPaymentsFigures([]), { totalCents: 0, giftCardCents: 0, count: 0 });
+check(
+  "a 28 € gift card sold and spent the same day is 28 €, not 56 €",
+  todayPaymentsFigures([
+    { amount: 2800, status: "paid", method: "cash" },
+    { amount: 2800, status: "paid", method: "gift_card" },
+  ]),
+  { totalCents: 2800, giftCardCents: 2800, count: 2 },
+);
 
 console.log("\n[remainingToday] by the salon's clock");
 {
@@ -132,8 +140,24 @@ check(
   [
     agendaFocusFromQuery(new URLSearchParams(AGENDA_FOCUS_HREF.pending.split("?")[1])),
     agendaFocusFromQuery(new URLSearchParams(AGENDA_FOCUS_HREF.unpaid.split("?")[1])),
+    agendaFocusFromQuery(new URLSearchParams(AGENDA_FOCUS_HREF.unclosed.split("?")[1])),
   ],
-  ["pending", "unpaid"],
+  ["pending", "unpaid", "unclosed"],
+);
+check(
+  "past and not closed: before today, still pending, confirmed or in progress",
+  (
+    [
+      ["2026-11-02", "pending"],
+      ["2026-11-02", "confirmed"],
+      ["2026-11-02", "in_progress"],
+      ["2026-11-02", "completed"],
+      ["2026-11-02", "cancelled"],
+      ["2026-11-02", "no_show"],
+      ["2026-11-03", "confirmed"],
+    ] as const
+  ).map(([scheduledDate, status]) => matchesAgendaFocus({ scheduledDate, status }, "unclosed", "2026-11-03")),
+  [true, true, true, false, false, false, false],
 );
 {
   const today = "2026-11-03";
@@ -165,6 +189,15 @@ check(
       matchesAgendaFocus(apt({ amountDue: 0 }), "unpaid", today),
     ],
     [true, true, false, false, false, false],
+  );
+  check(
+    "to charge: not a visit of today that has not happened yet",
+    [
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "9:30", status: "confirmed" }), "unpaid", today, "10:30"),
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "17:00", status: "confirmed" }), "unpaid", today, "10:30"),
+      matchesAgendaFocus(apt({ scheduledDate: today, scheduledTime: "17:00", status: "completed" }), "unpaid", today, "10:30"),
+    ],
+    [true, false, true],
   );
 }
 

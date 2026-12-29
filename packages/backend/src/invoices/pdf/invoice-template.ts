@@ -158,6 +158,7 @@ export function renderInvoiceHtml(doc: InvoiceDocument, qrPngDataUrl?: string): 
         series: escapeHtml(doc.series),
       })}</p>
       <p>${t("invoice.pdf.issueDate", { date: escapeHtml(doc.issueDate) })}</p>
+      ${doc.operationDate ? `<p>${t("invoice.pdf.operationDate", { date: escapeHtml(doc.operationDate) })}</p>` : ""}
       ${doc.cancelled ? `<p class="cancelled">${t("invoice.pdf.cancelled")}</p>` : ""}
     </div>
   </header>

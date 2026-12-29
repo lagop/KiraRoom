@@ -332,6 +332,7 @@ describe("staff reach only their own clients", () => {
 describe("one email and one phone however they were typed", () => {
   it("both paths store the email in lower case and the phone in international form", async () => {
     const { prisma, calls } = fakePrisma([ANA]);
+    prisma.$queryRaw = async () => []; // nobody has that phone yet
     const clients = new ClientsService(prisma);
     const admin = new AdminClientsService(prisma);
 
@@ -357,5 +358,41 @@ describe("one email and one phone however they were typed", () => {
     });
     expect(calls.update[0].data.email).toBeUndefined();
     expect(calls.update[0].data.notes).toBe("x");
+  });
+});
+
+describe("a phone already on file", () => {
+  const BODY = { firstName: "Ana", lastName: "Ruiz", phone: "600 111 222" };
+  function setup(found: string | null) {
+    const create = jest.fn(async (_args: any) => ({ id: "c2" }));
+    const prisma: any = {
+      $queryRaw: jest.fn(async () => (found ? [{ id: found }] : [])),
+      tenant: { findUnique: async () => ({ country: "ES" }) },
+      client: { create, findFirst: jest.fn(async () => ({ firstName: "Lola", lastName: "Gil" })) },
+    };
+    return { service: new ClientsService(prisma), create, prisma };
+  }
+  const refusal = (p: Promise<unknown>) => p.then(() => null, (e) => e.getResponse?.() ?? e);
+
+  it("is asked about: the salon's managers are told whose it is, staff are not", async () => {
+    const { service, create, prisma } = setup("c1");
+    expect(await refusal(service.create("t1", BODY as any, { nameHer: true }))).toEqual({
+      code: "CLIENT_PHONE_EXISTS",
+      message: "Ya tienes una ficha con este teléfono: Lola Gil.",
+    });
+    prisma.client.findFirst.mockClear();
+    expect((await refusal(service.create("t1", BODY as any)))?.message).toBe("Ya hay una ficha con este teléfono en el salón.");
+    expect(prisma.client.findFirst).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("goes ahead once confirmed, and without asking when nobody has it", async () => {
+    const shared = setup("c1");
+    await shared.service.create("t1", { ...BODY, allowSamePhone: true } as any);
+    expect(shared.create).toHaveBeenCalledTimes(1);
+    expect(shared.create.mock.calls[0][0].data).not.toHaveProperty("allowSamePhone");
+    const fresh = setup(null);
+    await fresh.service.create("t1", BODY as any);
+    expect(fresh.create).toHaveBeenCalledTimes(1);
   });
 });

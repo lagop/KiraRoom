@@ -6,6 +6,15 @@
 export interface WeeklyDigest {
   generatedAt: string;
   week: string;
+  /** How many there are in all: the lists stop at 20. Absent from an older server. */
+  totals?: {
+    pastDue: number;
+    trialsEnding: number;
+    deletionRequests: number;
+    retention: number;
+    aiSalons: number;
+    onboardingStuck: number;
+  };
   pastDue: { id: string; name: string; paymentFailedAt: string | null; gracePeriodEndsAt: string | null }[];
   trialsEnding: { id: string; name: string; trialEnd: string; hasSubscription: boolean }[];
   deletionRequests: { id: string; name: string; deletionRequestedAt: string }[];
@@ -26,6 +35,20 @@ export interface WeeklyDigest {
   };
 }
 
+/** How many there are of each, not how many the lists carry. */
+export function weeklyTotals(d: WeeklyDigest): NonNullable<WeeklyDigest["totals"]> {
+  return (
+    d.totals ?? {
+      pastDue: d.pastDue.length,
+      trialsEnding: d.trialsEnding.length,
+      deletionRequests: d.deletionRequests.length,
+      retention: d.retention.items.length,
+      aiSalons: d.aiSpend.salons.length,
+      onboardingStuck: d.onboardingStuck.length,
+    }
+  );
+}
+
 export type WeeklyTone = "red" | "amber" | "gray";
 
 export interface WeeklyCount {
@@ -40,19 +63,20 @@ export interface WeeklyCount {
 /** One tile per block. Red: money or data at stake now; amber: soon; gray: nothing. */
 export function weeklyCounts(d: WeeklyDigest): WeeklyCount[] {
   const n = (count: number, tone: WeeklyTone): WeeklyTone => (count > 0 ? tone : "gray");
+  const total = weeklyTotals(d);
   const retentionNow = d.retention.items.filter((r) => r.dueNow).length;
   return [
-    { labelKey: "count_past_due", value: String(d.pastDue.length), anchor: "past-due", tone: n(d.pastDue.length, "red") },
-    { labelKey: "count_trials", value: String(d.trialsEnding.length), anchor: "trials", tone: n(d.trialsEnding.length, "amber") },
-    { labelKey: "count_deletions", value: String(d.deletionRequests.length), anchor: "deletions", tone: n(d.deletionRequests.length, "red") },
+    { labelKey: "count_past_due", value: String(total.pastDue), anchor: "past-due", tone: n(total.pastDue, "red") },
+    { labelKey: "count_trials", value: String(total.trialsEnding), anchor: "trials", tone: n(total.trialsEnding, "amber") },
+    { labelKey: "count_deletions", value: String(total.deletionRequests), anchor: "deletions", tone: n(total.deletionRequests, "red") },
     {
       labelKey: "count_retention",
-      value: String(d.retention.items.length),
+      value: String(total.retention),
       anchor: "retention",
-      tone: n(d.retention.items.length, retentionNow > 0 && d.retention.enabled ? "red" : "amber"),
+      tone: n(total.retention, retentionNow > 0 && d.retention.enabled ? "red" : "amber"),
     },
     { labelKey: "count_ai", value: `${d.aiSpend.totalUsd.toFixed(2)} $`, anchor: "ai", tone: "gray" },
-    { labelKey: "count_onboarding", value: String(d.onboardingStuck.length), anchor: "onboarding", tone: n(d.onboardingStuck.length, "amber") },
+    { labelKey: "count_onboarding", value: String(total.onboardingStuck), anchor: "onboarding", tone: n(total.onboardingStuck, "amber") },
     { labelKey: "count_bugs", value: String(d.openBugReports.count), anchor: "bugs", tone: n(d.openBugReports.count, "amber") },
   ];
 }

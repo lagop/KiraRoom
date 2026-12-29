@@ -150,6 +150,18 @@ describe("publicBookingWindow", () => {
     });
   });
 
+  it("the last day can be booked at any of its hours, the next one at none", () => {
+    // 09:00 in Madrid: counted to the minute, the last day only had its first hours.
+    const now = Date.parse("2026-11-05T08:00:00Z");
+    const s = windowFor({});
+    const window = { timeZone: "Europe/Madrid", minHours: 2, maxHours: 30 * 24 };
+    expect(s.fitsOnlineWindow("2026-12-05", "08:30", window, now)).toBe("ok");
+    expect(s.fitsOnlineWindow("2026-12-05", "20:30", window, now)).toBe("ok");
+    expect(s.fitsOnlineWindow("2026-12-06", "00:00", window, now)).toBe("too-far");
+    expect(s.fitsOnlineWindow("2026-11-05", "10:30", window, now)).toBe("too-soon");
+    expect(s.fitsOnlineWindow("2030-01-01", "10:00", { ...window, maxHours: Infinity }, now)).toBe("ok");
+  });
+
   it("answers only for a service offered online", async () => {
     await expect(windowFor({ isOnlineBookable: false }).publicBookingWindow(TENANT, SERVICE, NOW)).rejects.toThrow(
       "Servicio no encontrado",

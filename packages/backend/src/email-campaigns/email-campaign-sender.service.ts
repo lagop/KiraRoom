@@ -4,7 +4,8 @@ import { Cron, CronExpression } from "@nestjs/schedule";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { clientsWhoRefusedMarketing } from "../consent/marketing-consent";
 import { EmailService, EmailSendResult } from "../notifications/services/email.service";
-import { plainTextPart, withPreheader, withoutPromotion } from "./campaign-content";
+import { googleWriteReviewLink } from "../reviews/google-review-link";
+import { fillCampaignVariables, plainTextPart, withPreheader, withReviewButton, withoutPromotion } from "./campaign-content";
 import { EmailPacer } from "./email-pacer";
 import { EmailSuppressionService } from "./email-suppression.service";
 import { EmailUnsubscribeService } from "./email-unsubscribe.service";
@@ -39,6 +40,7 @@ export function campaignSender(
 type SendingCampaign = {
   id: string;
   tenantId: string;
+  campaignType?: string;
   subject: string;
   previewText: string | null;
   content: string;
@@ -172,6 +174,7 @@ export class EmailCampaignSender {
       select: {
         id: true,
         tenantId: true,
+        campaignType: true,
         subject: true,
         previewText: true,
         content: true,
@@ -245,8 +248,9 @@ export class EmailCampaignSender {
         ? []
         : await this.prisma.client.findMany({
             where: { tenantId, id: { in: clientIds }, status: "active", isTest: false },
-            select: { id: true, lastVisit: true },
+            select: { id: true, lastVisit: true, firstName: true, lastName: true },
           });
+    const nameOf = new Map(clients.map((c) => [c.id, `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim()]));
     const active = new Set(clients.map((c) => c.id));
     const visited = new Set(clients.filter((c) => !!c.lastVisit).map((c) => c.id));
 
@@ -275,7 +279,11 @@ export class EmailCampaignSender {
     const sender = campaignSender(campaign, campaign.tenant);
     // One-shot campaigns have no promotion behind them: a {{discountCode}}
     // typed into one would reach the client as it is.
-    const content = withoutPromotion(campaign.content);
+    let content = withoutPromotion(campaign.content);
+    if (campaign.campaignType === "review_request") {
+      const profile = await this.prisma.googleBusinessProfile.findUnique({ where: { tenantId } });
+      content = withReviewButton(content, googleWriteReviewLink(profile));
+    }
     const limits = await this.quota.limits(tenantId, now);
 
     for (const recipient of recipients) {
@@ -324,11 +332,16 @@ export class EmailCampaignSender {
       await this.pacer.wait();
       outcome.attempted++;
       const unsubscribe = this.unsubscribes.link({ kind: "r", id: recipient.id });
-      const withFooter = this.unsubscribes.withFooter(content, salonName, unsubscribe.pageUrl);
+      const values = { clientName: nameOf.get(recipient.clientId as string) ?? "", salonName };
+      const withFooter = this.unsubscribes.withFooter(
+        fillCampaignVariables(content, values, { html: true }),
+        salonName,
+        unsubscribe.pageUrl,
+      );
       const result: EmailSendResult = await this.emailService.sendEmail({
         to: recipient.email,
-        subject: campaign.subject,
-        html: withPreheader(withFooter, campaign.previewText),
+        subject: fillCampaignVariables(campaign.subject, values, { html: false }),
+        html: withPreheader(withFooter, fillCampaignVariables(campaign.previewText, values, { html: false })),
         text: plainTextPart(withFooter),
         fromName: sender.fromName || undefined,
         replyTo: sender.replyTo,

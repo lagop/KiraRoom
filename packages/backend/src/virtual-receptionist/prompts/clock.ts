@@ -30,13 +30,15 @@ export function salonClock(now: Date, timeZone: string, language: string, days =
   }).format(now);
   const isoDay = (d: Date) =>
     new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-  const weekday = (d: Date) => new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: 'long' }).format(d);
+  const weekday = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'long' });
 
-  // Noon steps avoid landing on the wrong side of a DST change.
+  // Calendar days counted from the salon's date, not from the instant: at
+  // 23:30 before the clocks go forward, "now + 24 h" skips a whole day.
+  const today0 = Date.parse(`${isoDay(now)}T12:00:00.000Z`);
   const upcoming: string[] = [];
   for (let i = 1; i <= days; i++) {
-    const d = new Date(now.getTime() + i * 86_400_000);
-    upcoming.push(`${weekday(d)} ${isoDay(d)}`);
+    const d = new Date(today0 + i * 86_400_000);
+    upcoming.push(`${weekday.format(d)} ${d.toISOString().slice(0, 10)}`);
   }
 
   return language === 'en'

@@ -126,12 +126,12 @@ Ojo: eliminar a una clienta desde la lista no borra sus datos si tiene historial
 ## Apuntar a una clienta
 1. Pulsa **Añadir a la lista**.
 2. Busca a la clienta y elige el servicio.
-3. Si quieres, elige profesional, las fechas que le van bien (**Desde** y **Hasta**) y una nota.
+3. Si quieres, elige profesional, las fechas que le van bien (**Desde** y **Hasta**) y una nota. Si tienes varios locales, elige también el **Local** o deja **Cualquier local**.
 4. Pulsa **Añadir**.
 
 ## Avisar de un hueco
 1. Pulsa **Avisar** junto a la clienta.
-2. Indica fecha, hora y profesional. Si no pones fecha, el mensaje dirá que hay huecos disponibles.
+2. Indica fecha, hora y profesional, y el local si tienes varios: el aviso dirá en cuál es el hueco. Si no pones fecha, el mensaje dirá que hay huecos disponibles.
 3. Pulsa **Enviar aviso**.
 
 Arriba ves por qué canales se puede avisar (email, SMS, WhatsApp) y, en cada clienta, qué pasó con el último aviso.
@@ -287,6 +287,8 @@ Primero el del profesional: **Tasa de comisión** (servicios) y **Comisión de p
 
 ## Sobre qué importe
 En **Ajustes** eliges **Comisión sobre**: **Base sin IVA** o **Precio con IVA**. El cambio se aplica a lo que aún no se ha pagado; los pagos hechos no cambian.
+
+Si cambias un porcentaje, el nuevo cuenta desde ese día: lo hecho antes sigue con el anterior, aunque se cobre después. Si era un error, marca **Aplicarlo también a las comisiones pendientes de pagar** al guardar: cambia lo que estaba con el porcentaje anterior y aún no has pagado.
 
 ## Devoluciones
 Lo que se devuelve deja de generar comisión. Si la devolución llega después de pagar la comisión, aparece un **Ajuste por devolución** que se descuenta en el siguiente pago.

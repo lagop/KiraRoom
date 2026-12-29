@@ -169,6 +169,18 @@ function build(
 
 const OWNER = { id: "u1", role: "owner", tenantId: "t1" };
 
+describe("confirming again after its time (round 5, 24)", () => {
+  it("a no-show undone once she has come sends no «¡Te esperamos!»; one ahead does", async () => {
+    const late = build(S.no_show, { startsInMs: -60 * 60 * 1000 });
+    await late.service.changeStatus(OWNER, "apt-1", S.confirmed);
+    expect(late.row.status).toBe(S.confirmed);
+    expect(late.sent.sendAppointmentConfirmedNotifications).not.toHaveBeenCalled();
+    const ahead = build(S.pending);
+    await ahead.service.changeStatus(OWNER, "apt-1", S.confirmed);
+    expect(ahead.sent.sendAppointmentConfirmedNotifications).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("the dedicated endpoints", () => {
   it("complete: writes over the status it read, invoices, recomputes the cadence, tells the client", async () => {
     const b = build(S.confirmed);
@@ -254,6 +266,7 @@ describe("the dedicated endpoints", () => {
     expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(
       expect.objectContaining({ id: "apt-1" }),
       "Enferma",
+      { refundedCents: 0 },
     );
     expect(b.waitList.onAppointmentCancelled).toHaveBeenCalledWith(
       expect.objectContaining({ tenantId: "t1", serviceId: "s1", professionalId: "p1" }),
@@ -279,7 +292,7 @@ describe("the dedicated endpoints", () => {
     expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(
       expect.objectContaining({ id: "apt-1" }),
       "No podremos atenderte en ese horario.",
-      { rebook: true },
+      { rebook: true, refundedCents: 0 },
     );
     expect(b.waitList.onAppointmentCancelled).not.toHaveBeenCalled();
     await expect(b.service.cancelForTimeOff(OWNER, "apt-1")).rejects.toBeInstanceOf(ConflictException);
@@ -328,8 +341,21 @@ describe("PATCH /appointments/:id with a status", () => {
     const write = b.prisma.appointment.update.mock.calls[0][0];
     expect(write.where).toEqual({ id: "apt-1", tenantId: OWNER.tenantId, status: S.confirmed });
     expect(write.data).toMatchObject({ status: S.cancelled, cancellationReason: "Viaje" });
-    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(expect.anything(), "Viaje");
+    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(expect.anything(), "Viaje", { refundedCents: 0 });
     expect(b.waitList.onAppointmentCancelled).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancelled gives back what was paid online, and the client's notice says how much", async () => {
+    const b = build(S.confirmed);
+    const refundForCancellation = jest.fn().mockResolvedValue({ refundedCents: 2800, failed: 0 });
+    (b.service as any).onlinePayments = { refundForCancellation };
+    await b.service.update(OWNER, "apt-1", { status: S.cancelled, cancellationReason: "Viaje" } as any);
+    expect(refundForCancellation).toHaveBeenCalledTimes(1);
+    expect(refundForCancellation.mock.calls[0].slice(0, 2)).toEqual([
+      expect.objectContaining({ id: "apt-1" }),
+      "Cita cancelada: Viaje",
+    ]);
+    expect(b.sent.sendAppointmentCancelledNotifications).toHaveBeenCalledWith(expect.anything(), "Viaje", { refundedCents: 2800 });
   });
 
   it("completed behaves like complete: invoice, cadence, completion time", async () => {
@@ -345,6 +371,22 @@ describe("PATCH /appointments/:id with a status", () => {
     const b = build(S.confirmed, { startsInMs: -3_600_000 });
     await b.service.update(OWNER, "apt-1", { status: S.no_show } as any);
     expect(b.sent.sendAppointmentNoShowNotifications).toHaveBeenCalledTimes(1);
+  });
+
+  it("a no-show keeps what was paid online, unless the salon chooses to give it back", async () => {
+    const run = async (opts?: { refundOnlinePayment?: boolean }) => {
+      const b = build(S.confirmed, { startsInMs: -3_600_000 });
+      const refundForCancellation = jest.fn().mockResolvedValue({ refundedCents: 1000, failed: 0 });
+      (b.service as any).onlinePayments = { refundForCancellation };
+      const result: any = await b.service.markNoShow(OWNER, "apt-1", opts);
+      return { calls: refundForCancellation.mock.calls, result };
+    };
+    expect((await run()).calls).toHaveLength(0);
+    expect((await run({ refundOnlinePayment: false })).calls).toHaveLength(0);
+    const back = await run({ refundOnlinePayment: true });
+    expect(back.calls).toHaveLength(1);
+    expect(back.calls[0].slice(0, 2)).toEqual([expect.objectContaining({ id: "apt-1" }), "No se presentó"]);
+    expect(back.result.onlineRefund).toEqual({ refundedCents: 1000, failed: 0 });
   });
 
   // A no-show two days ahead closed the appointment and its reminder never

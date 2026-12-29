@@ -11,12 +11,23 @@ import {
   REFUND_ADJUSTMENT_LABEL,
   appointmentSourceKey,
   clawedBackBySource,
+  commissionPartSourceKey,
   saleLineSourceKey,
 } from "./commission-clawback";
 import { CommissionPeriodFilters, commissionPeriodFilters, periodDay } from "./commission-period";
-import { appointmentCommission, commissionCents } from "./appointment-commission";
+import { commissionCents, shareCommission } from "./appointment-commission";
+import {
+  COMMISSION_SHARE_SELECT,
+  CommissionShare,
+  commissionShareOf,
+  commissionShares,
+  ensureCommissionParts,
+  helpedVisitsWhere,
+} from "./commission-shares";
 import { lockProfessionalCommissions } from "./commission-lock";
-import { CommissionBase, CommissionTerms, commissionTermsOf } from "./commission-terms";
+import { applyRateChanges, defaultRateChanges } from "./commission-rate-change";
+import { CommissionBase, CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
+import { taxLabelOf } from "@kira/shared";
 import { salonToday } from "../analytics/analytics-metrics";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { clientText as t } from "../translations/client-texts";
@@ -36,6 +47,14 @@ export interface CommissionEntry {
   clientName: string;
   serviceName: string;
   amount: number;
+  /**
+   * What the percentage applies to (cents). The visit's amount carries the
+   * tax and its commission may not ("Base sin IVA"): 25 euros × 25 % read
+   * as 5.17 with nothing saying why.
+   */
+  base?: number;
+  /** `base` is without the tax: the screen says so. */
+  baseWithoutTax?: boolean;
   commissionRate: number;
   commissionAmount: number;
   paid: boolean;
@@ -67,6 +86,8 @@ export interface CommissionSummary {
   /** The month `paidCommission` covers ("YYYY-MM-DD", both included). */
   paidPeriod?: { start: string; end: string };
   appointments: CommissionEntry[];
+  /** Visits up to today charged but never marked completed: no commission until they are. */
+  chargedNotCompleted?: number;
   /**
    * The salon day ("YYYY-MM-DD") the pending figure runs up to: today, or
    * the "Pagar hasta" day asked for. "Pagar" pays exactly this.
@@ -101,8 +122,29 @@ interface PayoutItems {
     prevRate: number | null;
     prevAmount: number | null;
   }>;
+  /** Their part of someone else's visits, by visit id (commission-shares.ts). */
+  parts?: PayoutItems["appointments"];
   lines: string[];
   adjustments: string[];
+}
+
+/** What "Pagar" stores on a visit, and the others who did part of it. */
+type PendingSnapshot = {
+  rate: number;
+  amount: number;
+  prevRate: number | null;
+  prevAmount: number | null;
+  /** false: their part of someone else's visit. */
+  main: boolean;
+  /** The other professionals whose part is not written yet. */
+  others: string[];
+};
+
+/** The parts of these visits already paid out. */
+function paidPartIds(appointments: any[]): string[] {
+  return appointments.flatMap((a) =>
+    (a.commissionParts ?? []).filter((p: { commissionPaid: boolean }) => p.commissionPaid).map((p: { id: string }) => p.id),
+  );
 }
 
 /** 12345 (cents) -> "123,45 €", for the messages. */
@@ -127,7 +169,8 @@ function dayOf(value: Date | string | null | undefined): string | null {
 /**
  * Commissions come from two places, on the same basis (the salon's
  * "Comisión sobre": the price with or without the tax, commission-terms.ts):
- *   - appointments: completed and paid, the appointment's professional;
+ *   - appointments: completed and paid, each professional on the services
+ *     they did (commission-shares.ts);
  *   - services and products sold at the till without an appointment: the
  *     sale line names the professional who did or sold it (pos.service.ts)
  *     and keeps the base, rate and amount worked out when it was sold.
@@ -159,6 +202,35 @@ type SaleLineRow = {
 
 /** The till line kinds that earn a commission. */
 export const COMMISSION_LINE_KINDS = ["service", "product"];
+
+/**
+ * What a visit's percentage was applied to. Nothing for one paid out with
+ * other terms (the salon has since changed "Comisión sobre"): the base of
+ * today would not explain what was paid.
+ */
+function visitBase(
+  totalAmount: unknown,
+  terms: CommissionTerms,
+  share: number,
+  { rate, amount }: { rate: number; amount: number },
+): Pick<CommissionEntry, "base" | "baseWithoutTax"> {
+  const base = catalogueCommissionBase(Number(totalAmount ?? 0), terms);
+  if (commissionCents(base, rate) !== amount) return {};
+  return { base: Math.round(base * share), baseWithoutTax: terms.base !== "gross" };
+}
+
+/** A paid share's key in the refund adjustments, null while it is not paid out. */
+function paidShareKey(apt: any, share: CommissionShare): string | null {
+  if (share.main) return apt.commissionPaid ? appointmentSourceKey(apt.id) : null;
+  return share.part?.commissionPaid ? commissionPartSourceKey(share.part.id) : null;
+}
+
+/** A visit completed and charged, or with a commission paid out before it was refunded. */
+const EARNED_VISIT = [
+  { paymentStatus: "paid" as const },
+  { commissionPaid: true },
+  { commissionParts: { some: { commissionPaid: true } } },
+];
 
 /** A line's commission and base after its refunds (commission-refunds.ts). */
 function lineFigures(l: SaleLineRow, defaultRate: number) {
@@ -202,6 +274,7 @@ export interface PayrollReport {
     /** false: deactivated ("De baja"), listed for their work in the period. */
     isActive: boolean;
     totalHours: number;
+    /** What the commission is worked out on ("Comisión sobre"): with or without the tax, visits and till alike. */
     totalSales: number;
     /** Of totalSales, the products sold at the till. */
     productSales: number;
@@ -210,6 +283,12 @@ export interface PayrollReport {
     /** "Ajuste por devolución": the period's refund adjustments, summed (0 or negative). */
     refundAdjustments: number;
     adjustments: PayrollAdjustment[];
+    /**
+     * "% sobre ventas": the commission of what is left of the sales after
+     * refunds. `commission` keeps what was paid before a later refund, so
+     * dividing it by the sales gave 41,1 % to someone on 40 %.
+     */
+    salesRate: number;
     /** What the period's payouts paid (by payout date), undone ones left out. */
     paid: number;
   }[];
@@ -252,6 +331,8 @@ export class CommissionsService {
         clientName: "Venta en caja",
         serviceName: l.description,
         amount: f.amount,
+        base: f.amount,
+        baseWithoutTax: Number(l.totalCents ?? 0) > l.commissionBaseCents,
         commissionRate: f.rate,
         commissionAmount: f.commission,
         paid: l.commissionPaid,
@@ -350,25 +431,32 @@ export class CommissionsService {
   ): Promise<{
     entries: CommissionEntry[];
     total: number;
-    snapshots: Map<string, { rate: number; amount: number; prevRate: number | null; prevAmount: number | null }>;
+    snapshots: Map<string, PendingSnapshot>;
   }> {
     const salonTerms = terms ?? (await commissionTermsOf(db, tenantId));
     const ids = filters.ids && filters.ids.length > 0 ? { id: { in: filters.ids } } : {};
     const appointments = await db.appointment.findMany({
       where: {
         tenantId,
-        professionalId: professional.id,
+        // Their own visits, and those of others where they did a service.
+        OR: [
+          { professionalId: professional.id, commissionPaid: false },
+          {
+            ...helpedVisitsWhere(professional.id),
+            commissionParts: { none: { professionalId: professional.id, commissionPaid: true } },
+          },
+        ],
         // A test booking from the onboarding (isTest) earns nobody anything.
         isTest: false,
         status: "completed",
         paymentStatus: "paid",
-        commissionPaid: false,
         ...(filters.scheduledDate ? { scheduledDate: filters.scheduledDate } : {}),
         ...ids,
       },
       include: {
         client: true,
         service: true,
+        ...COMMISSION_SHARE_SELECT,
       },
       orderBy: {
         scheduledDate: "desc",
@@ -377,26 +465,19 @@ export class CommissionsService {
 
     // Partly refunded visits count the share the salon kept (commission-refunds.ts).
     const kept = await appointmentKeptShares(db, tenantId, appointments.map((a: any) => a.id));
-    const snapshots = new Map<string, { rate: number; amount: number; prevRate: number | null; prevAmount: number | null }>();
-    const visits: CommissionEntry[] = appointments.map((apt: any) => {
-      const snapshot = appointmentCommission(apt, professional.commissionRate, salonTerms);
+    const snapshots = new Map<string, PendingSnapshot>();
+    const visits: CommissionEntry[] = appointments.flatMap((apt: any) => {
+      const own = commissionShareOf(apt, professional.id);
+      if (!own) return [];
+      const stored = own.main ? apt : own.part;
       snapshots.set(apt.id, {
-        ...snapshot,
-        prevRate: numberOrNull(apt.commissionRate),
-        prevAmount: numberOrNull(apt.commissionAmount),
+        ...shareCommission(apt, own, professional.commissionRate, salonTerms),
+        prevRate: numberOrNull(stored?.commissionRate),
+        prevAmount: numberOrNull(stored?.commissionAmount),
+        main: own.main,
+        others: own.main ? commissionShares(apt).filter((s) => !s.main && !s.part).map((s) => s.professionalId) : [],
       });
-      const share = kept.get(apt.id) ?? 1;
-      return {
-        id: apt.id,
-        date: apt.scheduledDate,
-        clientName: apt.client ? `${apt.client.firstName} ${apt.client.lastName}` : "Clienta",
-        serviceName: apt.service?.name ?? apt.serviceName ?? "Servicio",
-        amount: Math.round(Number(apt.totalAmount) * share),
-        commissionRate: snapshot.rate,
-        commissionAmount: roundCommission(snapshot.amount * share),
-        paid: !!apt.commissionPaid,
-        source: "appointment" as const,
-      };
+      return [this.visitEntry(apt, own, professional.commissionRate, salonTerms, kept.get(apt.id) ?? 1)];
     });
 
     const sales = this.saleEntries(
@@ -431,6 +512,29 @@ export class CommissionsService {
     return { entries, total, snapshots };
   }
 
+  /** A professional's share of a visit as the summary and the statement list it. */
+  private visitEntry(
+    apt: any,
+    own: CommissionShare,
+    professionalRate: unknown,
+    terms: CommissionTerms,
+    kept: number,
+  ): CommissionEntry {
+    const figures = shareCommission(apt, own, professionalRate, terms);
+    return {
+      id: apt.id,
+      date: apt.scheduledDate,
+      clientName: apt.client ? `${apt.client.firstName} ${apt.client.lastName}` : "Clienta",
+      serviceName: own.serviceName ?? apt.service?.name ?? apt.serviceName ?? "Servicio",
+      amount: Math.round(own.totalAmount * kept),
+      ...visitBase(own.totalAmount, terms, kept, figures),
+      commissionRate: figures.rate,
+      commissionAmount: roundCommission(figures.amount * kept),
+      paid: own.main ? !!apt.commissionPaid : !!own.part?.commissionPaid,
+      source: "appointment" as const,
+    };
+  }
+
   /**
    * Everything up to the end of a salon day: today by default (what "Pagar"
    * pays), or the "Pagar hasta" day asked for.
@@ -445,6 +549,29 @@ export class CommissionsService {
     const end = salonToday(timeZone, now);
     const start = `${end.slice(0, 8)}01`;
     return { start, end, createdAt: commissionPeriodFilters(start, end, timeZone).createdAt ?? {} };
+  }
+
+  /**
+   * Per professional, the visits of the last 90 days charged in full and
+   * still not completed: they earn nothing until someone completes them,
+   * and nothing on this screen said so.
+   */
+  private async chargedNotCompleted(tenantId: string, now: Date, timeZone: string): Promise<Map<string, number>> {
+    const model = (this.prisma as any).appointment;
+    if (!model?.groupBy) return new Map();
+    const today = new Date(`${salonToday(timeZone, now)}T00:00:00.000Z`);
+    const rows: Array<{ professionalId: string; _count: { _all: number } }> = await model.groupBy({
+      by: ["professionalId"],
+      where: {
+        tenantId,
+        isTest: false,
+        paymentStatus: "paid",
+        status: { in: ["confirmed", "in_progress"] },
+        scheduledDate: { gte: new Date(today.getTime() - 90 * 86_400_000), lte: today },
+      },
+      _count: { _all: true },
+    });
+    return new Map((rows ?? []).map((r) => [r.professionalId, r._count._all]));
   }
 
   /** What the payouts (not undone) in a range paid, per professional. */
@@ -524,7 +651,7 @@ export class CommissionsService {
     tenantId: string,
     userId: string,
     now: Date = new Date(),
-  ): Promise<CommissionSummary & { payouts: PayoutView[] }> {
+  ): Promise<CommissionSummary & { payouts: PayoutView[]; taxLabel?: string }> {
     const professional = await this.getProfessionalByUserId(userId, tenantId);
     if (!professional) {
       const timeZone = await this.salonTimeZone(tenantId);
@@ -542,13 +669,18 @@ export class CommissionsService {
         payouts: [],
       };
     }
-    const summary = await this.getCommissionSummary(tenantId, professional.id, now);
+    const [summary, tenant] = await Promise.all([
+      this.getCommissionSummary(tenantId, professional.id, now),
+      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { fiscalSettings: true } }),
+    ]);
     const payouts = (await this.listPayouts(tenantId, { professionalId: professional.id, limit: 24 })).filter(
       (p) => !p.undoneAt,
     );
     // Staff see their payouts, not who in the salon made them nor what can be undone.
     return {
       ...summary,
+      // Named here: the fiscal settings are not for the team to read.
+      taxLabel: taxLabelOf(tenant?.fiscalSettings),
       payouts: payouts.map((p) => ({ ...p, createdByName: null, undoneByName: null, canUndo: false })),
     };
   }
@@ -628,9 +760,22 @@ export class CommissionsService {
         // Visits, grouped by the commission they are paid with (stored on them).
         const groups = new Map<string, { rate: number; amount: number; ids: string[] }>();
         const items: PayoutItems = { appointments: [], lines: [], adjustments: [] };
+        const sharedWith: Parameters<typeof ensureCommissionParts>[2] = [];
         for (const id of idsOf("appointment")) {
-          const s = pending.snapshots.get(id)!;
+          const { main, others, ...s } = pending.snapshots.get(id)!;
+          if (!main) {
+            (items.parts ??= []).push({ id, ...s });
+            continue;
+          }
           items.appointments.push({ id, ...s });
+          sharedWith.push(
+            ...others.map((other) => ({
+              appointmentId: id,
+              professionalId: other,
+              commissionRate: null,
+              commissionAmount: null,
+            })),
+          );
           const key = `${s.rate}|${s.amount}`;
           const group = groups.get(key) ?? { rate: s.rate, amount: s.amount, ids: [] };
           group.ids.push(id);
@@ -645,6 +790,23 @@ export class CommissionsService {
               commissionRate: group.rate,
               commissionAmount: group.amount,
             },
+          });
+          count += result?.count ?? 0;
+        }
+        // The others who did part of those visits still have theirs to be paid.
+        await ensureCommissionParts(tx, tenantId, sharedWith);
+
+        // Their part of other people's visits.
+        const parts = items.parts ?? [];
+        await ensureCommissionParts(
+          tx,
+          tenantId,
+          parts.map((p) => ({ appointmentId: p.id, professionalId, commissionRate: p.prevRate, commissionAmount: p.prevAmount })),
+        );
+        for (const p of parts) {
+          const result = await tx.appointmentCommissionPart.updateMany({
+            where: { tenantId, professionalId, appointmentId: p.id, commissionPaid: false },
+            data: { commissionPaid: true, commissionDate: paidAt, commissionRate: p.rate, commissionAmount: p.amount },
           });
           count += result?.count ?? 0;
         }
@@ -775,6 +937,26 @@ export class CommissionsService {
           });
           counts.appointments += result?.count ?? 0;
         }
+        const parts = items.parts ?? [];
+        for (const p of parts) {
+          const result = await tx.appointmentCommissionPart.updateMany({
+            where: { tenantId, professionalId, appointmentId: p.id, commissionPaid: true },
+            data: {
+              commissionPaid: false,
+              commissionDate: null,
+              commissionRate: p.prevRate,
+              commissionAmount: p.prevAmount,
+            },
+          });
+          counts.appointments += result?.count ?? 0;
+        }
+        const partRows: Array<{ id: string }> =
+          parts.length > 0
+            ? await tx.appointmentCommissionPart.findMany({
+                where: { tenantId, professionalId, appointmentId: { in: parts.map((p) => p.id) } },
+                select: { id: true },
+              })
+            : [];
         const lineIds = items.lines ?? [];
         if (lineIds.length > 0) {
           const result = await tx.posSaleLine.updateMany({
@@ -795,6 +977,7 @@ export class CommissionsService {
         // Clawbacks of refunds given after the payout on its own items.
         const sourceKeys = [
           ...(items.appointments ?? []).map((a) => appointmentSourceKey(a.id)),
+          ...partRows.map((p) => commissionPartSourceKey(p.id)),
           ...lineIds.map(saleLineSourceKey),
         ];
         let removed: Array<{ id: string; refundId: string; sourceKey: string; amount: unknown }> = [];
@@ -897,8 +1080,8 @@ export class CommissionsService {
   /**
    * Every professional's pending commission (the Comisiones summary tab),
    * each as getCommissionSummary works it out: the active ones, and the
-   * deactivated ones that still have something pending ("De baja"), so what
-   * is owed to someone who left can still be paid.
+   * deactivated ones ("De baja") that still have something pending, so what
+   * is owed to someone who left can still be paid, or were paid this month.
    */
   async getAllCommissionSummaries(
     tenantId: string,
@@ -914,6 +1097,8 @@ export class CommissionsService {
     const terms = await commissionTermsOf(this.prisma, tenantId);
     const paidOf = (id: string) => ({ amount: paid.get(id) ?? 0, period: { start: month.start, end: month.end } });
 
+    const notCompleted = await this.chargedNotCompleted(tenantId, now, timeZone);
+
     const summaries: CommissionSummary[] = [];
     // Active first, then those who left.
     const ordered = [
@@ -924,8 +1109,15 @@ export class CommissionsService {
       const active = professional.isActive !== false;
       try {
         const pending = await this.pendingItems(tenantId, professional, cutoff, this.prisma, terms);
-        if (!active && pending.entries.length === 0) continue;
-        summaries.push(this.toSummary(professional, pending, cutoff.day, paidOf(professional.id)));
+        const uncompleted = notCompleted.get(professional.id) ?? 0;
+        // Someone who left stays while there is something to pay, or something
+        // paid this month: without it "Pagado este mes" did not add up.
+        const paidThisMonth = paidOf(professional.id).amount !== 0;
+        if (!active && pending.entries.length === 0 && uncompleted === 0 && !paidThisMonth) continue;
+        summaries.push({
+          ...this.toSummary(professional, pending, cutoff.day, paidOf(professional.id)),
+          ...(uncompleted > 0 ? { chargedNotCompleted: uncompleted } : {}),
+        });
       } catch (error) {
         // One professional's data failing does not hide the others.
         this.logger.error(`Commission summary failed for professional ${professional.id}: ${(error as Error).message}`);
@@ -993,10 +1185,11 @@ export class CommissionsService {
         isTest: false,
         scheduledDate,
         status: "completed",
-        OR: [{ paymentStatus: "paid" }, { commissionPaid: true }],
+        OR: EARNED_VISIT,
       },
       include: {
         professional: true,
+        ...COMMISSION_SHARE_SELECT,
       },
     });
 
@@ -1018,6 +1211,7 @@ export class CommissionsService {
         commission: 0,
         refundAdjustments: 0,
         adjustments: [],
+        salesRate: 0,
         paid: 0,
       };
       professionalMap.set(professionalId, row);
@@ -1038,16 +1232,28 @@ export class CommissionsService {
     const periodLines = await this.saleLines({ tenantId, createdAt });
     const clawedBack = await clawedBackBySource(this.prisma, tenantId, {
       appointmentIds: appointments.filter((a) => a.commissionPaid).map((a) => a.id),
+      partIds: paidPartIds(appointments),
       lineIds: periodLines.filter((l) => l.commissionPaid).map((l) => l.id),
     });
+    // What the sales left after refunds earn, for "% sobre ventas".
+    const earned = new Map<string, number>();
+    const earn = (id: string, cents: number) => earned.set(id, (earned.get(id) ?? 0) + cents);
     for (const apt of appointments) {
-      const existing = rowOf(apt.professionalId);
-      if (!existing) continue;
       const share = kept.get(apt.id) ?? 1;
-      const { amount } = appointmentCommission(apt, apt.professional?.commissionRate, terms);
-      existing.totalSales += Math.round(Number(apt.totalAmount) * share);
-      existing.commission += roundCommission(amount * share);
-      if (apt.commissionPaid) existing.commission += clawedBack.get(appointmentSourceKey(apt.id)) ?? 0;
+      for (const own of commissionShares(apt)) {
+        const existing = rowOf(own.professionalId);
+        if (!existing) continue;
+        const professional = own.main ? apt.professional : professionalById.get(own.professionalId);
+        const { amount } = shareCommission(apt, own, professional?.commissionRate, terms);
+        // On the salon's "Comisión sobre" (with or without the tax), as the
+        // till's lines below: a visit's catalogue price added to them summed
+        // figures with the tax and without it, and the share of them was wrong.
+        existing.totalSales += Math.round(catalogueCommissionBase(own.totalAmount, terms) * share);
+        earn(own.professionalId, roundCommission(amount * share));
+        existing.commission += roundCommission(amount * share);
+        const key = paidShareKey(apt, own);
+        if (key) existing.commission += clawedBack.get(key) ?? 0;
+      }
     }
 
     // Services and products sold at the till in the period.
@@ -1071,6 +1277,7 @@ export class CommissionsService {
         existing.totalSales += after.baseCents;
         if (line.kind === "product") existing.productSales += after.baseCents;
         existing.commission += after.commission;
+        earn(line.professionalId, after.commission);
         if (line.commissionPaid) existing.commission += clawedBack.get(saleLineSourceKey(line.id)) ?? 0;
       }
     }
@@ -1104,6 +1311,7 @@ export class CommissionsService {
     const professionals = [...rows.filter((p) => p.isActive), ...rows.filter((p) => !p.isActive)].map((p) => ({
       ...p,
       commission: roundCommission(p.commission),
+      salesRate: p.totalSales > 0 ? Math.round(((earned.get(p.id) ?? 0) / p.totalSales) * 1000) / 10 : 0,
     }));
 
     return {
@@ -1132,11 +1340,9 @@ export class CommissionsService {
       "De ellas, productos",
       "Ajustes por devolución",
       "Comisión",
-      "Pagado en el período",
+      "Pagos hechos en el período",
       "% sobre ventas",
     ];
-    const share = (commission: number, sales: number) =>
-      csvNumberCell(sales > 0 ? ((commission / sales) * 100).toFixed(1).replace(".", ",") : "0,0");
     const lines = [header.map((h) => csvTextCell(h)).join(";")];
     for (const p of report.professionals) {
       lines.push(
@@ -1148,7 +1354,7 @@ export class CommissionsService {
           csvEuros(p.refundAdjustments),
           csvEuros(p.commission),
           csvEuros(p.paid),
-          share(p.commission, p.totalSales),
+          csvNumberCell(p.salesRate.toFixed(1).replace(".", ",")),
         ].join(";"),
       );
     }
@@ -1203,43 +1409,36 @@ export class CommissionsService {
     const appointments: any[] = await this.prisma.appointment.findMany({
       where: {
         tenantId,
-        professionalId,
+        AND: [{ OR: [{ professionalId }, helpedVisitsWhere(professionalId)] }, { OR: EARNED_VISIT }],
         isTest: false,
         scheduledDate: range.scheduledDate,
         status: "completed",
-        OR: [{ paymentStatus: "paid" }, { commissionPaid: true }],
       },
-      include: { client: true, service: true },
+      include: { client: true, service: true, ...COMMISSION_SHARE_SELECT },
       orderBy: { scheduledDate: "asc" },
     });
     const kept = await appointmentKeptShares(this.prisma, tenantId, appointments.map((a) => a.id));
-    const visits: CommissionEntry[] = appointments.map((apt) => {
-      // A visit paid out keeps what it was paid with, even if refunded since
-      // (the refund's adjustment counts in its own period), as the report.
-      const { rate, amount } = appointmentCommission(apt, professional.commissionRate, terms);
-      const share = kept.get(apt.id) ?? 1;
-      return {
-        id: apt.id,
-        date: apt.scheduledDate,
-        clientName: apt.client ? `${apt.client.firstName} ${apt.client.lastName}` : "Clienta",
-        serviceName: apt.service?.name ?? apt.serviceName ?? "Servicio",
-        amount: Math.round(Number(apt.totalAmount) * share),
-        commissionRate: rate,
-        commissionAmount: roundCommission(amount * share),
-        paid: !!apt.commissionPaid,
-        source: "appointment" as const,
-      };
+    const own = appointments.flatMap((apt) => {
+      const share = commissionShareOf(apt, professionalId);
+      return share ? [{ apt, share, kept: kept.get(apt.id) ?? 1 }] : [];
     });
+    // A visit paid out keeps what it was paid with, even if refunded since
+    // (the refund's adjustment counts in its own period), as the report.
+    const visits: CommissionEntry[] = own.map((o) =>
+      this.visitEntry(o.apt, o.share, professional.commissionRate, terms, o.kept),
+    );
     const periodLines = await this.saleLines({ tenantId, professionalId, createdAt: range.createdAt });
     const clawedBack = await clawedBackBySource(this.prisma, tenantId, {
       appointmentIds: appointments.filter((a) => a.commissionPaid).map((a) => a.id),
+      partIds: paidPartIds(appointments),
       lineIds: periodLines.filter((l) => l.commissionPaid).map((l) => l.id),
     });
     // As the payroll report: what a later refund took back of a paid item
     // is added back here (it counts in the period of its adjustment).
-    for (const v of visits) {
-      if (v.paid) v.commissionAmount += clawedBack.get(appointmentSourceKey(v.id)) ?? 0;
-    }
+    own.forEach((o, i) => {
+      const key = paidShareKey(o.apt, o.share);
+      if (key) visits[i].commissionAmount += clawedBack.get(key) ?? 0;
+    });
     const sales = this.saleEntries(periodLines, rates).reverse();
     for (const s of sales) {
       if (s.paid) s.commissionAmount += clawedBack.get(saleLineSourceKey(s.id)) ?? 0;
@@ -1260,6 +1459,13 @@ export class CommissionsService {
     const sum = (list: Array<{ commissionAmount: number }>) => list.reduce((s, e) => s + e.commissionAmount, 0);
     const earned = sum(lines);
     const adjustmentsTotal = sum(adjustments);
+    // On the salon's "Comisión sobre", visits and till alike, as the payroll
+    // report's sales: it added the visits' prices with the tax to the till's
+    // lines without it, and the two pages gave different figures.
+    const visitSales = own.reduce(
+      (s, o) => s + Math.round(catalogueCommissionBase(o.share.totalAmount, terms) * o.kept),
+      0,
+    );
     return {
       professional: {
         id: professional.id,
@@ -1273,7 +1479,7 @@ export class CommissionsService {
       adjustments,
       payouts,
       totals: {
-        sales: lines.reduce((s, e) => s + e.amount, 0),
+        sales: visitSales + sales.reduce((s, e) => s + e.amount, 0),
         earned,
         adjustments: adjustmentsTotal,
         net: earned + adjustmentsTotal,
@@ -1295,9 +1501,11 @@ export class CommissionsService {
 
   /**
    * Changes the salon's commission terms (owner or admin), audit-logged with
-   * the values before and after. They apply to what is not paid out yet:
-   * visits work their commission out when read, till lines keep what they
-   * were sold with; payouts already made are never rewritten.
+   * the values before and after. A new default rate counts from today: the
+   * work already done by whoever has no rate of their own keeps the old one,
+   * unless `applyRateToPending` asks for the pending too
+   * (commission-rate-change.ts). "Comisión sobre" applies to what is not
+   * paid out yet. Payouts already made are never rewritten.
    */
   async updateSettings(
     tenantId: string,
@@ -1312,11 +1520,13 @@ export class CommissionsService {
     if (Object.keys(data).length === 0) return before;
     await this.prisma.$transaction(async (tx: Db) => {
       await tx.tenant.update({ where: { id: tenantId }, data });
+      const changes = await defaultRateChanges(tx, tenantId, before, dto);
+      await applyRateChanges(tx, tenantId, changes, { includePending: dto.applyRateToPending === true });
       await this.audit(tx, "commission.settings.updated", tenantId, actor, {
         before: { defaultRate: before.defaultRate, productDefaultRate: before.productDefaultRate, base: before.base },
         changes: { ...dto },
       });
-    });
+    }, { timeout: 60_000 });
     return this.getSettings(tenantId);
   }
 

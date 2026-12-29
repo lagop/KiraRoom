@@ -5,6 +5,7 @@ import { runUnscoped } from "../../common/tenancy/tenant.context";
 import { escapeHtml } from "../../common/html-escape";
 import { appBaseUrl } from "../../common/app-base-url";
 import { salonToday } from "../../analytics/analytics-metrics";
+import { endOfSalonDay } from "../../gift-cards/gift-card-expiry";
 import { usagePeriod } from "../../common/telemetry/llm-usage.service";
 import { estimateCostUsd } from "../../virtual-receptionist/providers/anthropic-models";
 import { PlatformRetentionConfigService } from "../../platform/platform-retention-config.service";
@@ -22,6 +23,15 @@ export interface WeeklyDigest {
   generatedAt: string;
   /** ISO week on the Madrid calendar, e.g. 2026-W45. */
   week: string;
+  /** How many there are in all; the lists below stop at WEEKLY_LIST_LIMIT. */
+  totals: {
+    pastDue: number;
+    trialsEnding: number;
+    deletionRequests: number;
+    retention: number;
+    aiSalons: number;
+    onboardingStuck: number;
+  };
   pastDue: { id: string; name: string; paymentFailedAt: string | null; gracePeriodEndsAt: string | null }[];
   trialsEnding: { id: string; name: string; trialEnd: string; hasSubscription: boolean }[];
   deletionRequests: { id: string; name: string; deletionRequestedAt: string }[];
@@ -74,7 +84,9 @@ export class WeeklyDigestService {
   ) {}
 
   async build(now: Date = new Date()): Promise<WeeklyDigest> {
-    const in7 = new Date(now.getTime() + 7 * DAY_MS);
+    // The whole of that day: the next email goes out on Monday at 08:00, and
+    // what ended later that day was in neither.
+    const until = endOfSalonDay(salonToday(CONSOLE_TIME_ZONE, new Date(now.getTime() + 7 * DAY_MS)), CONSOLE_TIME_ZONE);
     const ago7 = new Date(now.getTime() - 7 * DAY_MS);
     const period = usagePeriod(now);
     const retentionOn = await this.retentionConfig.isEnabled();
@@ -85,19 +97,16 @@ export class WeeklyDigestService {
           where: { ...COUNTABLE_TENANT_WHERE, subscriptionStatus: "past_due" },
           select: { id: true, name: true, paymentFailedAt: true, gracePeriodEndsAt: true },
           orderBy: { gracePeriodEndsAt: "asc" },
-          take: WEEKLY_LIST_LIMIT,
         }),
         this.prisma.tenant.findMany({
-          where: { ...COUNTABLE_TENANT_WHERE, subscriptionStatus: "trialing", trialEnd: { gte: now, lte: in7 } },
+          where: { ...COUNTABLE_TENANT_WHERE, subscriptionStatus: "trialing", trialEnd: { gte: now, lte: until } },
           select: { id: true, name: true, trialEnd: true, stripeSubscriptionId: true },
           orderBy: { trialEnd: "asc" },
-          take: WEEKLY_LIST_LIMIT,
         }),
         this.prisma.tenant.findMany({
           where: { ...COUNTABLE_TENANT_WHERE, deletionRequestedAt: { not: null } },
           select: { id: true, name: true, deletionRequestedAt: true },
           orderBy: { deletionRequestedAt: "asc" },
-          take: WEEKLY_LIST_LIMIT,
         }),
         // The same candidates as SalonRetentionScheduler.run.
         this.prisma.tenant.findMany({
@@ -116,7 +125,6 @@ export class WeeklyDigestService {
             anonymizationWarnedFor: true,
           },
           orderBy: { readOnlyUntil: "asc" },
-          take: 200,
         }),
         this.prisma.tenantLlmUsage.findMany({ where: { period } }),
         this.prisma.tenant.findMany({
@@ -128,7 +136,6 @@ export class WeeklyDigestService {
           },
           select: { id: true, name: true, createdAt: true },
           orderBy: { createdAt: "asc" },
-          take: WEEKLY_LIST_LIMIT,
         }),
         this.prisma.bugReport.count({ where: { status: { in: OPEN_BUG_STATUSES } } }),
         this.prisma.bugReport.findMany({
@@ -145,7 +152,7 @@ export class WeeklyDigestService {
     const retentionItems: WeeklyDigest["retention"]["items"] = [];
     for (const t of retentionCandidates) {
       const nowStep = retentionStep(t, now);
-      const step = nowStep ?? retentionStep(t, in7);
+      const step = nowStep ?? retentionStep(t, until);
       if (!step) continue;
       retentionItems.push({
         id: t.id,
@@ -188,31 +195,39 @@ export class WeeklyDigestService {
     return {
       generatedAt: now.toISOString(),
       week: consoleWeek(now),
-      pastDue: pastDue.map((t) => ({
+      totals: {
+        pastDue: pastDue.length,
+        trialsEnding: trials.length,
+        deletionRequests: deletions.length,
+        retention: retentionItems.length,
+        aiSalons: salons.length,
+        onboardingStuck: stuck.length,
+      },
+      pastDue: pastDue.slice(0, WEEKLY_LIST_LIMIT).map((t) => ({
         id: t.id,
         name: t.name,
         paymentFailedAt: iso(t.paymentFailedAt),
         gracePeriodEndsAt: iso(t.gracePeriodEndsAt),
       })),
-      trialsEnding: trials.map((t) => ({
+      trialsEnding: trials.slice(0, WEEKLY_LIST_LIMIT).map((t) => ({
         id: t.id,
         name: t.name,
         trialEnd: t.trialEnd!.toISOString(),
         hasSubscription: !!t.stripeSubscriptionId,
       })),
-      deletionRequests: deletions.map((t) => ({
+      deletionRequests: deletions.slice(0, WEEKLY_LIST_LIMIT).map((t) => ({
         id: t.id,
         name: t.name,
         deletionRequestedAt: t.deletionRequestedAt!.toISOString(),
       })),
-      retention: { enabled: retentionOn, items: retentionItems },
+      retention: { enabled: retentionOn, items: retentionItems.slice(0, WEEKLY_LIST_LIMIT) },
       aiSpend: {
         period,
         totalUsd: Math.round(salons.reduce((s, r) => s + r.usd, 0) * 100) / 100,
         unpricedModels: [...unpriced].sort(),
         salons: salons.slice(0, WEEKLY_LIST_LIMIT),
       },
-      onboardingStuck: stuck.map((t) => ({
+      onboardingStuck: stuck.slice(0, WEEKLY_LIST_LIMIT).map((t) => ({
         id: t.id,
         name: t.name,
         createdAt: t.createdAt.toISOString(),
@@ -239,28 +254,32 @@ const day = (s: string | null) =>
 export function renderWeeklyDigestEmail(d: WeeklyDigest): { subject: string; html: string; text: string } {
   const base = appBaseUrl();
   const salon = (id: string, name: string) => `<a href="${base}/saas/tenants/${escapeHtml(id)}">${escapeHtml(name)}</a>`;
-  const sections: { title: string; empty: string; html: string[]; text: string[] }[] = [
+  const sections: { title: string; empty: string; html: string[]; text: string[]; total?: number }[] = [
     {
-      title: `Pagos fallidos (${d.pastDue.length})`,
+      title: `Pagos fallidos (${d.totals.pastDue})`,
       empty: "Ninguno.",
+      total: d.totals.pastDue,
       html: d.pastDue.map((t) => `${salon(t.id, t.name)}: falló el ${day(t.paymentFailedAt)}, gracia hasta el ${day(t.gracePeriodEndsAt)}`),
       text: d.pastDue.map((t) => `${t.name}: falló el ${day(t.paymentFailedAt)}, gracia hasta el ${day(t.gracePeriodEndsAt)}`),
     },
     {
-      title: `Pruebas que acaban en 7 días (${d.trialsEnding.length})`,
+      title: `Pruebas que acaban en 7 días (${d.totals.trialsEnding})`,
       empty: "Ninguna.",
+      total: d.totals.trialsEnding,
       html: d.trialsEnding.map((t) => `${salon(t.id, t.name)}: ${day(t.trialEnd)}${t.hasSubscription ? " (ya tiene suscripción)" : ""}`),
       text: d.trialsEnding.map((t) => `${t.name}: ${day(t.trialEnd)}${t.hasSubscription ? " (ya tiene suscripción)" : ""}`),
     },
     {
-      title: `Borrados pedidos (${d.deletionRequests.length})`,
+      title: `Borrados pedidos (${d.totals.deletionRequests})`,
       empty: "Ninguno.",
+      total: d.totals.deletionRequests,
       html: d.deletionRequests.map((t) => `${salon(t.id, t.name)}: pedido el ${day(t.deletionRequestedAt)}`),
       text: d.deletionRequests.map((t) => `${t.name}: pedido el ${day(t.deletionRequestedAt)}`),
     },
     {
-      title: `Retención${d.retention.enabled ? "" : " (ensayo: está apagada, no se hace nada)"} (${d.retention.items.length})`,
+      title: `Retención${d.retention.enabled ? "" : " (ensayo: está apagada, no se hace nada)"} (${d.totals.retention})`,
       empty: "Nada esta semana.",
+      total: d.totals.retention,
       html: d.retention.items.map(
         (r) => `${salon(r.id, r.name)}: ${r.kind === "warn" ? "aviso al salón" : "anonimizar"}${r.dueNow ? " (esta noche)" : ""}, anonimización el ${day(r.anonymizeOn)}`,
       ),
@@ -271,22 +290,33 @@ export function renderWeeklyDigestEmail(d: WeeklyDigest): { subject: string; htm
     {
       title: `Gasto de IA en ${d.aiSpend.period}: ${d.aiSpend.totalUsd.toFixed(2)} USD (estimado)`,
       empty: "Sin uso.",
+      total: d.totals.aiSalons,
       html: d.aiSpend.salons.map((s) => `${salon(s.id, s.name)}: ${s.usd.toFixed(2)} USD, ${s.calls} llamadas`),
       text: d.aiSpend.salons.map((s) => `${s.name}: ${s.usd.toFixed(2)} USD, ${s.calls} llamadas`),
     },
     {
-      title: `Arranque sin terminar tras 7 días (${d.onboardingStuck.length})`,
+      title: `Arranque sin terminar tras 7 días (${d.totals.onboardingStuck})`,
       empty: "Ninguno.",
+      total: d.totals.onboardingStuck,
       html: d.onboardingStuck.map((t) => `${salon(t.id, t.name)}: ${t.days} días`),
       text: d.onboardingStuck.map((t) => `${t.name}: ${t.days} días`),
     },
     {
       title: `Reportes de bugs sin resolver (${d.openBugReports.count})`,
       empty: "Ninguno.",
+      total: d.openBugReports.count,
       html: d.openBugReports.latest.map((b) => `${escapeHtml(b.subject)}${b.tenantName ? ` (${escapeHtml(b.tenantName)})` : ""}, ${day(b.createdAt)}`),
       text: d.openBugReports.latest.map((b) => `${b.subject}${b.tenantName ? ` (${b.tenantName})` : ""}, ${day(b.createdAt)}`),
     },
   ];
+
+  // What the lists leave out is said: "20" was read as all there were.
+  for (const s of sections) {
+    const left = (s.total ?? 0) - s.html.length;
+    if (left <= 0) continue;
+    s.html.push(`y ${left} más`);
+    s.text.push(`y ${left} más`);
+  }
 
   const html = `<!DOCTYPE html><html lang="es"><body style="font-family:-apple-system,Segoe UI,sans-serif;color:#0f172a">
 <h2>KiraRoom, esta semana (${escapeHtml(d.week)})</h2>
@@ -306,7 +336,7 @@ ${sections
     ...sections.map((s) => `\n${s.title}\n${s.text.length ? s.text.map((l) => `- ${l}`).join("\n") : s.empty}`),
     `\n${base}/saas/weekly`,
   ].join("\n");
-  const urgent = d.pastDue.length + d.deletionRequests.length + d.retention.items.filter((r) => r.dueNow).length;
+  const urgent = d.totals.pastDue + d.totals.deletionRequests + d.retention.items.filter((r) => r.dueNow).length;
   return {
     subject: `[KiraRoom] Esta semana (${d.week})${urgent > 0 ? `: ${urgent} cosa(s) que mirar` : ""}`,
     html,

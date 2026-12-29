@@ -4,7 +4,9 @@ import { formatMoneyCents } from "@kira/shared";
 import { useState, useEffect } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
+import { visitorName } from "@/lib/appointment-visitor";
+import { dayInZone } from "@/lib/invoice-list";
 
 interface Appointment {
   id: string;
@@ -21,6 +23,8 @@ interface Appointment {
   depositRequired: boolean;
   depositAmount: number | null;
   depositPaid: boolean;
+  /** Who is coming, when an online booking was made for somebody else. */
+  bookedForName?: string | null;
   client: {
     id: string;
     firstName: string;
@@ -61,6 +65,7 @@ export default function AppointmentSelector({
   const t = useTranslations();
   const money = useSalonMoney();
   const dateLocale = useSalonDateLocale();
+  const timeZone = useSalonZone();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -118,6 +123,8 @@ export default function AppointmentSelector({
         searchQuery: searchQuery || undefined,
         startDate: dateFrom,
         endDate: dateTo,
+        // «Todas» brought a year of paid visits only to drop them below.
+        unpaid: "true",
       });
 
       // Filter appointments that need payment. Cancelled and no-show visits
@@ -209,6 +216,11 @@ export default function AppointmentSelector({
     }
   };
 
+  // Easy to tick by mistake in a long list, and both can be right: said, not stopped.
+  const today = dayInZone(Date.now(), timeZone);
+  const later = selectedAppointments.filter((a) => a.scheduledDate.slice(0, 10) > today);
+  const people = new Set(selectedAppointments.map((a) => a.client.id));
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl h-[600px] flex flex-col overflow-hidden">
@@ -290,7 +302,7 @@ export default function AppointmentSelector({
                          <div className="flex justify-between items-start mb-2">
                            <div>
                              <div className="font-medium">
-                               {appointment.client.firstName} {appointment.client.lastName}
+                               {visitorName(appointment)}
                              </div>
                              <div className="text-sm text-gray-500">
                                {appointment.service.name}
@@ -343,6 +355,20 @@ export default function AppointmentSelector({
             <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
               {selectedAppointments.length} {selectedAppointments.length === 1 ? t("pos.appointment_selected").toLowerCase() : t("pos.appointments_selected")} —{" "}
               {formatCurrency(selectedAppointments.reduce((sum, a) => sum + dueOf(a), 0))} {t("pos.amount_due").toLowerCase()}
+            </div>
+          )}
+          {(later.length > 0 || people.size > 1) && (
+            <div role="status" className="mb-3 space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+              {later.map((a) => (
+                <p key={a.id}>{t("pos.future_visit_warning", { name: visitorName(a), date: formatDate(a.scheduledDate) })}</p>
+              ))}
+              {people.size > 1 && (
+                <p>
+                  {t("pos.several_clients_warning", {
+                    names: [...new Set(selectedAppointments.map((a) => visitorName(a)))].join(", "),
+                  })}
+                </p>
+              )}
             </div>
           )}
           <div className="flex justify-end gap-2">

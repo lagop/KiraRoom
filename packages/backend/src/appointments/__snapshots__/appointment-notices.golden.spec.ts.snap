@@ -3,7 +3,7 @@
 exports[`the in-app notices of an appointment, word by word cancelled, with and without a reason: bare 1`] = `
 [
   {
-    "message": "La cita de Cliente con Profesional el jueves, 31 de diciembre de 2026 ha sido cancelada.",
+    "message": "La cita de Servicio de Cliente con Profesional el jueves, 31 de diciembre de 2026 a las 09:00 ha sido cancelada.",
     "title": "Cita Cancelada",
     "to": "owner",
     "type": "appointment_cancelled",
@@ -20,13 +20,13 @@ exports[`the in-app notices of an appointment, word by word cancelled, with and 
     "type": "appointment_cancelled",
   },
   {
-    "message": "La cita con Lucía Pérez el jueves, 5 de marzo de 2026 ha sido cancelada.",
+    "message": "La cita de Corte y peinado con Lucía Pérez el jueves, 5 de marzo de 2026 a las 10:30 ha sido cancelada.",
     "title": "Cita Cancelada",
     "to": "professional",
     "type": "appointment_cancelled",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 ha sido cancelada.",
+    "message": "La cita de Corte y peinado de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido cancelada.",
     "title": "Cita Cancelada",
     "to": "owner",
     "type": "appointment_cancelled",
@@ -43,13 +43,13 @@ exports[`the in-app notices of an appointment, word by word cancelled, with and 
     "type": "appointment_cancelled",
   },
   {
-    "message": "La cita con Lucía Pérez el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: Motivo {raro} $1",
+    "message": "La cita de Servicio con Lucía Pérez el jueves, 5 de marzo de 2026 a las 10:30 ha sido cancelada. Motivo: Motivo {raro} $1",
     "title": "Cita Cancelada",
     "to": "professional",
     "type": "appointment_cancelled",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: Motivo {raro} $1",
+    "message": "La cita de Servicio de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido cancelada. Motivo: Motivo {raro} $1",
     "title": "Cita Cancelada",
     "to": "owner",
     "type": "appointment_cancelled",
@@ -66,13 +66,13 @@ exports[`the in-app notices of an appointment, word by word cancelled, with and 
     "type": "appointment_cancelled",
   },
   {
-    "message": "La cita con Lucía Pérez el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: La profesional está de baja",
+    "message": "La cita de Corte y peinado con Lucía Pérez el jueves, 5 de marzo de 2026 a las 10:30 ha sido cancelada. Motivo: La profesional está de baja",
     "title": "Cita Cancelada",
     "to": "professional",
     "type": "appointment_cancelled",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 ha sido cancelada. Motivo: La profesional está de baja",
+    "message": "La cita de Corte y peinado de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido cancelada. Motivo: La profesional está de baja",
     "title": "Cita Cancelada",
     "to": "owner",
     "type": "appointment_cancelled",
@@ -83,7 +83,7 @@ exports[`the in-app notices of an appointment, word by word cancelled, with and 
 exports[`the in-app notices of an appointment, word by word completed: bare 1`] = `
 [
   {
-    "message": "La cita de   con   ha sido completada.",
+    "message": "La cita de servicio de Cliente con   del jueves, 31 de diciembre de 2026 ha sido completada.",
     "title": "Cita Completada",
     "to": "owner",
     "type": "appointment_completed",
@@ -100,13 +100,13 @@ exports[`the in-app notices of an appointment, word by word completed: full 1`] 
     "type": "appointment_completed",
   },
   {
-    "message": "La cita con Lucía Pérez ha sido marcada como completada.",
+    "message": "La cita de Corte y peinado con Lucía Pérez del jueves, 5 de marzo de 2026 ha sido marcada como completada.",
     "title": "Cita Completada",
     "to": "professional",
     "type": "appointment_completed",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil ha sido completada.",
+    "message": "La cita de Corte y peinado de Lucía Pérez con Marta Gil del jueves, 5 de marzo de 2026 ha sido completada.",
     "title": "Cita Completada",
     "to": "owner",
     "type": "appointment_completed",
@@ -123,13 +123,13 @@ exports[`the in-app notices of an appointment, word by word completed: no servic
     "type": "appointment_completed",
   },
   {
-    "message": "La cita con Lucía Pérez ha sido marcada como completada.",
+    "message": "La cita de servicio con Lucía Pérez del jueves, 5 de marzo de 2026 ha sido marcada como completada.",
     "title": "Cita Completada",
     "to": "professional",
     "type": "appointment_completed",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil ha sido completada.",
+    "message": "La cita de servicio de Lucía Pérez con Marta Gil del jueves, 5 de marzo de 2026 ha sido completada.",
     "title": "Cita Completada",
     "to": "owner",
     "type": "appointment_completed",
@@ -140,7 +140,7 @@ exports[`the in-app notices of an appointment, word by word completed: no servic
 exports[`the in-app notices of an appointment, word by word confirmed: bare 1`] = `
 [
   {
-    "message": "La cita de Cliente con Profesional el jueves, 31 de diciembre de 2026 a las 09:00 ha sido confirmada.",
+    "message": "La cita de Servicio de Cliente con Profesional el jueves, 31 de diciembre de 2026 a las 09:00 ha sido confirmada.",
     "title": "Cita Confirmada",
     "to": "owner",
     "type": "appointment_confirmed",
@@ -163,7 +163,7 @@ exports[`the in-app notices of an appointment, word by word confirmed: full 1`] 
     "type": "appointment_confirmed",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "message": "La cita de Corte y peinado de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
     "title": "Cita Confirmada",
     "to": "owner",
     "type": "appointment_confirmed",
@@ -186,7 +186,7 @@ exports[`the in-app notices of an appointment, word by word confirmed: no servic
     "type": "appointment_confirmed",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
+    "message": "La cita de Servicio de Lucía Pérez con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30 ha sido confirmada.",
     "title": "Cita Confirmada",
     "to": "owner",
     "type": "appointment_confirmed",
@@ -197,7 +197,7 @@ exports[`the in-app notices of an appointment, word by word confirmed: no servic
 exports[`the in-app notices of an appointment, word by word moved to another day or time: bare 1`] = `
 [
   {
-    "message": "La cita de Cliente con Profesional ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 31 de diciembre de 2026 a las 09:00.",
+    "message": "La cita de Servicio de Cliente con Profesional ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 31 de diciembre de 2026 a las 09:00.",
     "title": "Cita Reprogramada",
     "to": "owner",
     "type": "appointment_rescheduled",
@@ -214,13 +214,13 @@ exports[`the in-app notices of an appointment, word by word moved to another day
     "type": "appointment_rescheduled",
   },
   {
-    "message": "La cita con Lucía Pérez ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "message": "La cita de Corte y peinado con Lucía Pérez ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
     "title": "Cita Reprogramada",
     "to": "professional",
     "type": "appointment_rescheduled",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "message": "La cita de Corte y peinado de Lucía Pérez con Marta Gil ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
     "title": "Cita Reprogramada",
     "to": "owner",
     "type": "appointment_rescheduled",
@@ -237,13 +237,13 @@ exports[`the in-app notices of an appointment, word by word moved to another day
     "type": "appointment_rescheduled",
   },
   {
-    "message": "La cita con Lucía Pérez ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "message": "La cita de Servicio con Lucía Pérez ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
     "title": "Cita Reprogramada",
     "to": "professional",
     "type": "appointment_rescheduled",
   },
   {
-    "message": "La cita de Lucía Pérez con Marta Gil ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
+    "message": "La cita de Servicio de Lucía Pérez con Marta Gil ha sido movida del lunes, 2 de marzo de 2026 a las 17:00 al jueves, 5 de marzo de 2026 a las 10:30.",
     "title": "Cita Reprogramada",
     "to": "owner",
     "type": "appointment_rescheduled",
@@ -254,7 +254,7 @@ exports[`the in-app notices of an appointment, word by word moved to another day
 exports[`the in-app notices of an appointment, word by word no-show: bare 1`] = `
 [
   {
-    "message": "Cliente no se presentó a la cita con Profesional el jueves, 31 de diciembre de 2026 a las 09:00.",
+    "message": "Cliente no se presentó a la cita de Servicio con Profesional el jueves, 31 de diciembre de 2026 a las 09:00.",
     "title": "Cliente No Presentado",
     "to": "owner",
     "type": "appointment_no_show",
@@ -271,7 +271,7 @@ exports[`the in-app notices of an appointment, word by word no-show: full 1`] = 
     "type": "appointment_no_show",
   },
   {
-    "message": "Lucía Pérez no se presentó a la cita con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30.",
+    "message": "Lucía Pérez no se presentó a la cita de Corte y peinado con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30.",
     "title": "Cliente No Presentado",
     "to": "owner",
     "type": "appointment_no_show",
@@ -288,7 +288,7 @@ exports[`the in-app notices of an appointment, word by word no-show: no service 
     "type": "appointment_no_show",
   },
   {
-    "message": "Lucía Pérez no se presentó a la cita con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30.",
+    "message": "Lucía Pérez no se presentó a la cita de Servicio con Marta Gil el jueves, 5 de marzo de 2026 a las 10:30.",
     "title": "Cliente No Presentado",
     "to": "owner",
     "type": "appointment_no_show",

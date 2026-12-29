@@ -128,10 +128,17 @@ export function chosenLocation(locations: PublicSalonLocation[], locationId: str
 export function confirmedPlace(
   locations: PublicSalonLocation[],
   locationId: string,
-  booked: { location?: { id?: string; name: string; address?: string | null } | null } | null | undefined,
-): { name: string; address: string } | null {
+  booked:
+    | { location?: { id?: string; name: string; address?: string | null; phone?: string | null } | null }
+    | null
+    | undefined,
+): { name: string; address: string; phone?: string } | null {
   if (locations.length === 0) return null;
-  if (booked?.location?.name) return { name: booked.location.name, address: booked.location.address ?? "" };
+  if (booked?.location?.name) {
+    const { name, address, phone } = booked.location;
+    // Its own phone, when it has one: the one to call about this booking.
+    return { name, address: address ?? "", ...(phone ? { phone } : {}) };
+  }
   const picked = chosenLocation(locations, locationId);
   return picked ? { name: picked.name, address: picked.address ?? "" } : null;
 }

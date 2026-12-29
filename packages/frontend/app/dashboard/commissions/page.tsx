@@ -3,7 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import apiClient, { type CommissionPayout, type CommissionSettings } from "@/lib/api";
+import { RateChangeOption } from "@/components/commissions/RateChangeOption";
 import { useTranslations } from "@/lib/use-translation";
+import { useTaxRegime } from "@/lib/use-tax-regime";
 import { HelpHint } from "@/components/help/help-hint";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
@@ -36,6 +38,9 @@ interface CommissionAppointment {
   clientName: string;
   serviceName: string;
   amount: number;
+  /** What the percentage applies to: the amount, or the amount without the tax. */
+  base?: number;
+  baseWithoutTax?: boolean;
   commissionRate: number;
   commissionAmount: number;
   paid: boolean;
@@ -61,6 +66,8 @@ interface CommissionSummary {
   /** What this month's payouts paid (undone ones left out). */
   paidCommission: number;
   appointments: CommissionAppointment[];
+  /** Visits charged but not completed: no commission until they are. */
+  chargedNotCompleted?: number;
   /** The salon day the pending figure runs up to: what "Pagar" pays. */
   pendingUpTo?: string;
 }
@@ -82,6 +89,8 @@ interface PayrollReport {
     refundAdjustments?: number;
     /** What the period's payouts paid. */
     paid?: number;
+    /** Earned on the period's sales, in %, before refund adjustments of other sales. */
+    salesRate?: number;
   }[];
   /** Walk-in services sold with no professional named: nobody's commission. */
   unassignedServices?: { count: number; totalSales: number };
@@ -111,6 +120,7 @@ const BUTTON_SECONDARY =
 export default function CommissionsPage() {
   const t = useTranslations();
   const money = useSalonMoney();
+  const { label: taxLabel } = useTaxRegime();
   const dateLocale = useSalonDateLocale();
   const [commissions, setCommissions] = useState<CommissionSummary[]>([]);
   const [payrollReport, setPayrollReport] = useState<PayrollReport | null>(
@@ -153,6 +163,8 @@ export default function CommissionsPage() {
   const [statementError, setStatementError] = useState<string | null>(null);
   // "Ajustes".
   const [settings, setSettings] = useState<CommissionSettings | null>(null);
+  // With new default rates: also for what is not paid out yet (off by default).
+  const [rateToPending, setRateToPending] = useState(false);
   const [settingsForm, setSettingsForm] = useState({ defaultRate: "", productDefaultRate: "", base: "net" as "net" | "gross" });
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -349,6 +361,10 @@ export default function CommissionsPage() {
   const defaultRateValue = percentFromField(settingsForm.defaultRate);
   const productRateValue = percentFromField(settingsForm.productDefaultRate);
   const settingsInvalid = defaultRateValue === null || productRateValue === null;
+  const ratesChanged =
+    !!settings &&
+    !settingsInvalid &&
+    (defaultRateValue !== settings.defaultRate || productRateValue !== settings.productDefaultRate);
 
   const saveSettings = async () => {
     if (settingsInvalid) return;
@@ -358,8 +374,10 @@ export default function CommissionsPage() {
         defaultRate: defaultRateValue,
         productDefaultRate: productRateValue,
         base: settingsForm.base,
+        ...(ratesChanged && rateToPending ? { applyRateToPending: true } : {}),
       });
       setSettings(saved);
+      setRateToPending(false);
       toast({ title: t("commissions.settings_saved") });
       await loadCommissions();
     } catch (error) {
@@ -384,6 +402,11 @@ export default function CommissionsPage() {
   const itemsLabel = (n: number) =>
     n === 1 ? t("commissions.item_one") : t("commissions.items", { count: n });
 
+  /** "20,66 sin IVA": what the percentage applies to, when it is not the amount with the tax. */
+  const onBase = (e: CommissionAppointment): string | null =>
+    e.baseWithoutTax && typeof e.base === "number"
+      ? t("commissions.on_base", { amount: formatCurrency(e.base), tax: taxLabel })
+      : null;
   const entryName = (apt: CommissionAppointment) =>
     apt.source === "refund_adjustment"
       ? `${t("commissions.refund_adjustment")}${apt.description ? `: ${apt.description}` : ""}`
@@ -567,6 +590,11 @@ export default function CommissionsPage() {
                         {t("commissions.paid_this_month")}:{" "}
                         {formatCurrency(commission.paidCommission)}
                       </p>
+                      {!!commission.chargedNotCompleted && (
+                        <p className="mt-1 text-sm text-amber-800">
+                          {t("commissions.charged_not_completed", { count: commission.chargedNotCompleted })}
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <button
@@ -625,6 +653,9 @@ export default function CommissionsPage() {
                               <td className={TD}>{entryName(apt)}</td>
                               <td className={`${TD} text-right`}>
                                 {adjustment ? "—" : formatCurrency(apt.amount)}
+                                {!adjustment && onBase(apt) && (
+                                  <span className="block text-xs text-gray-500">{onBase(apt)}</span>
+                                )}
                               </td>
                               <td className={`${TD} text-right`}>
                                 {adjustment ? "—" : formatPercent(apt.commissionRate, dateLocale)}
@@ -759,7 +790,7 @@ export default function CommissionsPage() {
                           </td>
                           <td className={`${TD} font-medium text-right`}>{formatCurrency(prof.commission)}</td>
                           <td className={`${TD} text-right`}>{prof.paid ? formatCurrency(prof.paid) : "—"}</td>
-                          <td className={`${TD} text-right`}>{commissionShare(prof.commission, prof.totalSales, money)}</td>
+                          <td className={`${TD} text-right`}>{prof.salesRate !== undefined ? formatPercent(prof.salesRate, dateLocale) : commissionShare(prof.commission, prof.totalSales, money)}</td>
                           <td className={`${TD} text-right`}>
                             <button
                               onClick={() => openStatement(prof.id)}
@@ -794,6 +825,9 @@ export default function CommissionsPage() {
                     </tbody>
                   </table>
                 </div>
+                <p className="border-t border-gray-100 px-6 py-3 text-xs text-gray-500">
+                  {t("commissions.payroll_figures_hint")}
+                </p>
               </div>
             </>
           )}
@@ -941,6 +975,9 @@ export default function CommissionsPage() {
                   <p className="mt-1 text-xs text-red-600">{t("commissions.invalid_percent")}</p>
                 )}
               </div>
+              {ratesChanged && (
+                <RateChangeOption checked={rateToPending} onChange={setRateToPending} disabled={savingSettings} />
+              )}
               <fieldset>
                 {/* Floated, so the «?» sits beside it outside the legend (the group's name stays short). */}
                 <legend className="float-left mb-1 mr-1 text-sm font-medium text-gray-700">{t("commissions.base_label")}</legend>
@@ -1047,7 +1084,7 @@ export default function CommissionsPage() {
                               </span>
                               <span className="flex items-center gap-3 whitespace-nowrap">
                                 <span className="text-gray-500">
-                                  {formatCurrency(l.amount)} × {formatPercent(l.commissionRate, dateLocale)}
+                                  {onBase(l) ?? formatCurrency(l.amount)} × {formatPercent(l.commissionRate, dateLocale)}
                                 </span>
                                 <span className="font-medium">{formatCurrency(l.commissionAmount)}</span>
                                 {statusBadge(l.paid)}

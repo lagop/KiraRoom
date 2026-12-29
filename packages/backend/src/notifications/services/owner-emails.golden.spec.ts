@@ -282,6 +282,21 @@ const EMAILS: Array<[string, (s: EmailService) => Promise<unknown>]> = [
         }),
     ],
   ),
+  ...(["contracted", "changed", "cancel_scheduled", "cancel_undone"] as const).map(
+    (kind): [string, (s: EmailService) => Promise<unknown>] => [
+      `plan: ${kind}`,
+      (s) =>
+        s.sendPlanNotice({
+          to: TO,
+          tenantName: SALON,
+          kind,
+          planName: "Pro",
+          monthlyCents: 4900,
+          date: new Date("2027-01-11T10:00:00.000Z"),
+          billingUrl: "https://app.example/dashboard/billing",
+        }),
+    ],
+  ),
   [
     "anonymisation warning",
     (s) =>
@@ -308,6 +323,30 @@ const EMAILS: Array<[string, (s: EmailService) => Promise<unknown>]> = [
   [
     "courtesy period ending",
     (s) => s.sendCourtesyEnding({ to: TO, tenantName: SALON, endsOn: new Date("2026-12-15T10:00:00.000Z"), billingUrl: "https://app.example/dashboard/billing" }),
+  ],
+  [
+    "console: longer trial and another plan",
+    (s) => s.sendConsoleChange({ to: TO, tenantName: SALON, billingUrl: "https://app.example/dashboard/billing", changes: [{ kind: "trial", date: new Date("2026-12-15T10:00:00.000Z") }, { kind: "plan", plan: "empresa" }] }),
+  ],
+  [
+    "console: courtesy given",
+    (s) => s.sendConsoleChange({ to: TO, tenantName: SALON, billingUrl: "https://app.example/dashboard/billing", changes: [{ kind: "courtesy", plan: "pro", date: new Date("2026-12-15T10:00:00.000Z") }] }),
+  ],
+  [
+    "console: reactivated on trial",
+    (s) => s.sendConsoleChange({ to: TO, tenantName: SALON, billingUrl: "https://app.example/dashboard/billing", changes: [{ kind: "reactivated_trial", plan: "pro", date: new Date("2026-12-15T10:00:00.000Z") }] }),
+  ],
+  [
+    "console: reactivated on trial, with a plan already contracted",
+    (s) => s.sendConsoleChange({ to: TO, tenantName: SALON, billingUrl: "https://app.example/dashboard/billing", changes: [{ kind: "reactivated_trial", plan: "pro", date: new Date("2026-12-15T10:00:00.000Z"), contractAgain: true }] }),
+  ],
+  [
+    "console: reactivated on courtesy",
+    (s) => s.sendConsoleChange({ to: TO, tenantName: SALON, billingUrl: "https://app.example/dashboard/billing", changes: [{ kind: "reactivated_courtesy", plan: "pro", date: new Date("2026-12-15T10:00:00.000Z") }] }),
+  ],
+  [
+    "console: reactivated after paying",
+    (s) => s.sendConsoleChange({ to: TO, tenantName: SALON, billingUrl: "https://app.example/dashboard/billing", changes: [{ kind: "reactivated_margin", plan: "pro", date: new Date("2026-12-15T10:00:00.000Z") }] }),
   ],
   [
     "support session started",

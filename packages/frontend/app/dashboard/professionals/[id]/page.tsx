@@ -6,6 +6,7 @@ import { Suspense, useState, useEffect } from 'react';
 import { ArrowLeft, Edit, Mail, Phone, Calendar, Percent, Briefcase } from 'lucide-react';
 import apiClient from '@/lib/api';
 import { useTranslations } from '@/lib/use-translation';
+import { shownEmail } from '@/lib/placeholder-email';
 import { useSalonDateLocale } from '@/lib/salon-money';
 import { specialtyLabelKey } from '@/lib/professional-specialties';
 import { effectiveProfessionalRate, formatPercent } from '@/lib/commissions-format';
@@ -214,7 +215,7 @@ function ProfessionalViewContent() {
               </div>
               <div>
                 <p className="text-sm text-gray-500">{t('professionals.fields.email')}</p>
-                <p className="font-medium text-gray-900">{professionalData.email || t('professionals.detailPage.notProvided')}</p>
+                <p className="font-medium text-gray-900">{shownEmail(professionalData.email) || t('professionals.detailPage.notProvided')}</p>
               </div>
             </div>
             <div className="flex items-start space-x-3">

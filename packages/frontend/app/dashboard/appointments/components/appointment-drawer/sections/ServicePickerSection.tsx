@@ -4,6 +4,7 @@ import type { CatalogProfessional, CatalogService } from "../hooks/useAppointmen
 import type { SelectedService } from "../hooks/useAppointmentFormState";
 import type { CatalogUser } from "../hooks/useAppointmentCatalog";
 import { formatEuros } from "../../appointment-drawer.utils";
+import { professionalOptions } from "../../slot-suggestions";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonMoney } from "@/lib/salon-money";
 
@@ -141,10 +142,10 @@ export function ServicePickerSection({
               // Who does this service, and whoever is already picked for it
               // (a professional booking themself for a service not linked
               // to them, with cross-booking on): the select shows the truth.
-              const serviceProfessionals = professionals.filter(
-                (pro) =>
-                  pro.services?.some((ps) => ps.serviceId === service.id) ||
-                  pro.id === selection?.professionalId,
+              const serviceProfessionals = professionalOptions(
+                professionals,
+                service.id,
+                selection?.professionalId,
               );
 
               // For staff users, pre-bind to themselves (with cross-booking
@@ -341,13 +342,7 @@ export function ServicePickerSection({
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
               >
                 <option value="">{labels.selectAProfessional}</option>
-                {professionals
-                  .filter(
-                    (pro) =>
-                      pro.services?.some(
-                        (ps) => ps.serviceId === newAppointment.serviceId,
-                      ) || pro.id === newAppointment.professionalId,
-                  )
+                {professionalOptions(professionals, newAppointment.serviceId, newAppointment.professionalId)
                   .map((professional) => (
                     <option
                       key={professional.id}

@@ -170,7 +170,7 @@ export class OnboardingService {
   // ==================== Sprint 2 / 2.1 — owner wizard ====================
 
   /**
-   * Beauty-salon service templates used by the first step of the
+   * Beauty-salon and barber-shop service templates used by the first step of the
    * owner-facing onboarding wizard. Plain data; the wizard renders
    * checkboxes so the owner can opt-in to seed any of them.
    */
@@ -183,6 +183,10 @@ export class OnboardingService {
     { name: "Tratamiento facial", durationMinutes: 60, price: 55 },
     { name: "Depilación", durationMinutes: 30, price: 20 },
     { name: "Maquillaje", durationMinutes: 45, price: 40 },
+    // Barber shops: there was nothing of theirs to tick.
+    { name: "Corte y barba", durationMinutes: 45, price: 25 },
+    { name: "Arreglo de barba", durationMinutes: 20, price: 12 },
+    { name: "Afeitado", durationMinutes: 30, price: 15 },
   ];
 
   /**

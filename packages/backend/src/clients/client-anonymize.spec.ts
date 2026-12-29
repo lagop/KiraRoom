@@ -215,7 +215,7 @@ describe("anonymizeClients", () => {
     // (A findMany of her appointment ids: the Copilot actions about them go.)
     const appts = calls.filter((c) => c.model === "appointment" && c.method !== "findMany");
     expect(appts.map((c) => c.method)).toEqual(["updateMany"]);
-    expect(appts[0].args.data).toEqual({ notes: null, internalNotes: null, address: null, review: null, feedback: {} });
+    expect(appts[0].args.data).toEqual({ bookedForName: null, notes: null, internalNotes: null, address: null, review: null, feedback: {} });
     // Invoices are never touched: they keep their own recipient snapshot.
     expect(calls.some((c) => c.model === "invoice")).toBe(false);
   });

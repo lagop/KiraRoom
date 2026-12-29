@@ -205,6 +205,23 @@ export class SmsService {
     });
   }
 
+  /** Same day and time, somebody else sees her. */
+  async sendAppointmentProfessionalChanged(
+    data: AppointmentSmsData,
+  ): Promise<{ success: boolean; id?: string; error?: string }> {
+    const said = {
+      from: this.signature(data),
+      date: displayDate(data.date),
+      time: data.time,
+      professional: data.professionalName,
+    };
+    const full = t("sms.professionalChanged", said);
+    return this.sendSms({
+      to: data.clientPhone,
+      body: full.length > 160 ? t("sms.professionalChangedShort", said) : full,
+    });
+  }
+
   /** The number as the SMS goes to it, in E.164 (smsE164). */
   private formatPhoneNumber(phone: string): string {
     return smsE164(phone);

@@ -7,10 +7,13 @@ import { euros } from "@/lib/pos-cart";
 import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { DEFAULT_LOCALE } from "@/lib/date-format";
 import { denominationLabel, discrepancyClass, discrepancyTone } from "@/lib/cash-session";
+import CashCorrectionForm from "./cash-correction-form";
 
 interface CashSessionReportProps {
   session: CashSessionView;
   onClose: () => void;
+  /** A correction was added: the session as it reads now. */
+  onCorrected?: (session: CashSessionView) => void;
 }
 
 /** "01/11/2026 09:30" on the salon's clock. */
@@ -51,7 +54,7 @@ export function useDiscrepancyText() {
  * closed, what they counted and their own movements, with no totals. The
  * server sends them nothing else (session.blind).
  */
-export default function CashSessionReport({ session, onClose }: CashSessionReportProps) {
+export default function CashSessionReport({ session, onClose, onCorrected }: CashSessionReportProps) {
   const t = useTranslations();
   const closed = session.status === "closed";
   const title = session.blind
@@ -82,6 +85,12 @@ export default function CashSessionReport({ session, onClose }: CashSessionRepor
           <div className="my-2 border-t border-dashed" />
           {session.blind ? <BlindSlipBody session={session} /> : <FullReportBody session={session} />}
         </div>
+
+        {!session.blind && session.canCorrect && onCorrected && (
+          <div className="cash-report-actions border-t p-4">
+            <CashCorrectionForm sessionId={session.id} onSaved={onCorrected} />
+          </div>
+        )}
 
         <div className="cash-report-actions flex justify-end gap-2 border-t p-4">
           <button type="button" onClick={onClose} className="rounded border px-4 py-2 text-sm hover:bg-gray-50">
@@ -185,6 +194,7 @@ function BlindSlipBody({ session }: { session: CashSessionBlindView }) {
 function FullReportBody({ session }: { session: CashSessionFullView }) {
   const { t, money, closed, row, header, breakdown, movements, notes } = useReportParts(session);
   const diffText = useDiscrepancyText();
+  const dateLocale = useSalonDateLocale();
   const f = session.figures;
   return (
     <>
@@ -224,15 +234,37 @@ function FullReportBody({ session }: { session: CashSessionFullView }) {
           </div>
         </>
       )}
+      {(session.corrections ?? []).map((c) => (
+        <div key={c.id} className="mt-2 rounded border border-gray-300 px-2 py-1 text-xs" data-test="cash-correction">
+          {row(t("pos.cash_session.correction_title"), euros(c.countedCashCents, money), true)}
+          {row(t("pos.cash_session.difference"), diffText(c.discrepancyCents))}
+          <div className="break-words">{c.note}</div>
+          <div>
+            {salonDateTime(c.createdAt, session.salon.timezone, dateLocale)} · {c.createdBy?.name || t("pos.cash_session.someone")}
+          </div>
+        </div>
+      ))}
       {breakdown}
 
       <div className="my-2 border-t border-dashed" />
       {row(t("pos.cash_session.sales_count"), String(f.sales.count))}
       {f.sales.discountCents > 0 && row(t("pos.cash_session.discounts"), `−${euros(f.sales.discountCents, money)}`)}
       {f.sales.loyaltyDiscountCents > 0 && row(t("pos.cash_session.loyalty_discounts"), `−${euros(f.sales.loyaltyDiscountCents, money)}`)}
-      {row(t("pos.cash_session.gross"), euros(f.sales.grossCents, money), true)}
-      {row(t("pos.cash_session.net"), euros(f.sales.netCents, money))}
+      {/* A gift card's money came in the day it was sold: spent, it is not taken again. */}
+      {(f.sales.giftCardCents ?? 0) > 0 && (
+        <>
+          {row(t("pos.cash_session.sales_total"), euros(f.sales.grossCents, money))}
+          {row(t("pos.cash_session.paid_with_gift_cards"), `−${euros(f.sales.giftCardCents ?? 0, money)}`)}
+        </>
+      )}
+      {row(t("pos.cash_session.gross"), euros(f.sales.collectedCents ?? f.sales.grossCents, money), true)}
+      {row(
+        (f.sales.giftCardCents ?? 0) > 0 ? t("pos.cash_session.net_of_sales") : t("pos.cash_session.net"),
+        euros(f.sales.netCents, money),
+      )}
       {row(t("pos.cash_session.tax"), euros(f.sales.taxCents, money))}
+      {(f.sales.giftCardsSoldCents ?? 0) > 0 &&
+        row(t("pos.cash_session.gift_cards_sold"), euros(f.sales.giftCardsSoldCents ?? 0, money))}
       {f.refunds.count > 0 && row(`${t("pos.cash_session.refunds")} (${f.refunds.count})`, `−${euros(f.refunds.totalCents, money)}`)}
       {f.walletTopUps.count > 0 &&
         row(`${t("pos.cash_session.wallet_top_ups")} (${f.walletTopUps.count})`, euros(f.walletTopUps.totalCents, money))}

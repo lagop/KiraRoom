@@ -40,6 +40,8 @@ export interface DashboardData {
   statusByDays: AppointmentStatusData[];
   /** Paid today less refunds, in cents, and how many payments (the whole salon). */
   todayPaymentsTotal: number;
+  /** Paid today with gift cards: not in the total (their money came in when they were sold). */
+  todayGiftCardCents: number;
   todayPaymentsCount: number;
   /** Active clients; a professional's own (the whole salon). */
   totalClients: number;
@@ -54,6 +56,8 @@ export interface DashboardData {
   occupancy: AnalyticsOccupancy | null;
   pendingConfirmations: HomeSummary["pendingConfirmations"];
   pendingPayments: HomeSummary["pendingPayments"];
+  /** Appointments of earlier days nobody has closed. */
+  pastUnclosed: number;
   unreadNotificationsCount: number;
 }
 
@@ -74,6 +78,7 @@ const EMPTY: DashboardData = {
   dailyMetrics: [],
   statusByDays: [],
   todayPaymentsTotal: 0,
+  todayGiftCardCents: 0,
   todayPaymentsCount: 0,
   totalClients: 0,
   today: "",
@@ -84,6 +89,7 @@ const EMPTY: DashboardData = {
   occupancy: null,
   pendingConfirmations: { total: 0, items: [] },
   pendingPayments: { total: 0, totalDue: 0, items: [] },
+  pastUnclosed: 0,
   unreadNotificationsCount: 0,
 };
 
@@ -157,6 +163,7 @@ export function useDashboardData(locationId: string | null = null) {
         dailyMetrics: overview?.dailyMetrics ?? [],
         statusByDays: (statusByDays as AppointmentStatusData[]) ?? [],
         todayPaymentsTotal: payments.totalCents,
+        todayGiftCardCents: payments.giftCardCents,
         todayPaymentsCount: payments.count,
         totalClients: clients?.total ?? 0,
         today: home?.today ?? "",
@@ -167,6 +174,7 @@ export function useDashboardData(locationId: string | null = null) {
         occupancy: home?.occupancy ?? null,
         pendingConfirmations: home?.pendingConfirmations ?? EMPTY.pendingConfirmations,
         pendingPayments: home?.pendingPayments ?? EMPTY.pendingPayments,
+        pastUnclosed: home?.pastUnclosed ?? 0,
         unreadNotificationsCount: (unread as any)?.count ?? 0,
       });
       setPartialFailures(failed);

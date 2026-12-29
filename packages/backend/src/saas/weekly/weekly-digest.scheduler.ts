@@ -54,11 +54,11 @@ export class WeeklyDigestScheduler {
         where: { name },
         data: {
           result: {
-            pastDue: digest.pastDue.length,
-            trialsEnding: digest.trialsEnding.length,
-            deletionRequests: digest.deletionRequests.length,
-            retention: digest.retention.items.length,
-            onboardingStuck: digest.onboardingStuck.length,
+            pastDue: digest.totals.pastDue,
+            trialsEnding: digest.totals.trialsEnding,
+            deletionRequests: digest.totals.deletionRequests,
+            retention: digest.totals.retention,
+            onboardingStuck: digest.totals.onboardingStuck,
             openBugReports: digest.openBugReports.count,
           },
         },

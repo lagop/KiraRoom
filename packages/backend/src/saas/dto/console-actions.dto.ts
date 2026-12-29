@@ -20,6 +20,27 @@ export class CourtesyTenantDto {
   @IsOptional()
   @IsBoolean({ message: MSG.boolean("anular el borrado pendiente") })
   cancelDeletion?: boolean;
+
+  /** Email the owner what changed (ticked by default in the console). */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean({ message: MSG.boolean("avisar al salón por email") })
+  notifyOwner?: boolean;
+}
+
+/** POST /saas/tenants/:id/reactivate: back from "Suspender" (saas/reactivation.ts). */
+export class ReactivateTenantDto {
+  /** The owner asked "Borrar mi salón" meanwhile: cancelled only when this is true. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean({ message: MSG.boolean("anular el borrado pendiente") })
+  cancelDeletion?: boolean;
+
+  /** Email the owner what changed (ticked by default in the console). */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean({ message: MSG.boolean("avisar al salón por email") })
+  notifyOwner?: boolean;
 }
 
 /** POST /saas/tenants/:id/block (audit 8 D4, abuse). */

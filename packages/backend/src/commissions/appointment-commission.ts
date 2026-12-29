@@ -1,5 +1,12 @@
 import { AppointmentStatus, PaymentStatus } from "@prisma/client";
 import { effectiveCommissionRate, numberOrNull } from "./commission-rate";
+import {
+  COMMISSION_SHARE_SELECT,
+  CommissionShare,
+  commissionShares,
+  ensureCommissionParts,
+  shareCommissionFields,
+} from "./commission-shares";
 import { CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
 
 /**
@@ -31,6 +38,9 @@ import { CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./c
  *   - once paid, the stored amount is what was paid ("Pagar" writes it in
  *     the same transaction) and is never rewritten: the payroll report and
  *     the refund clawback read it.
+ *
+ * Several professionals in one visit: each earns on what they did
+ * (commission-shares.ts); the visit's columns are its main professional's.
  *
  * Amounts are cents, `totalAmount` a catalogue figure
  * (payments/appointment-charge.ts) turned into the commission base by
@@ -70,9 +80,20 @@ export function appointmentCommission(
   return { rate, amount: computed };
 }
 
+/** The rate and the full commission of one professional's share of a visit. */
+export function shareCommission(
+  apt: any,
+  share: CommissionShare,
+  professionalRate: unknown,
+  terms: CommissionTerms,
+): { rate: number; amount: number } {
+  return appointmentCommission(shareCommissionFields(apt, share), professionalRate, terms);
+}
+
 /** What the snapshot reads of an appointment. */
 export const COMMISSION_SNAPSHOT_SELECT = {
   id: true,
+  professionalId: true,
   status: true,
   paymentStatus: true,
   commissionPaid: true,
@@ -81,11 +102,14 @@ export const COMMISSION_SNAPSHOT_SELECT = {
   commissionAmount: true,
   isTest: true,
   professional: { select: { commissionRate: true } },
+  ...COMMISSION_SHARE_SELECT,
 } as const;
 
 type Db = {
   appointment: { findFirst: (args: any) => Promise<any>; updateMany: (args: any) => Promise<{ count: number }> };
   tenant?: { findUnique: (args: any) => Promise<any> };
+  professional?: { findMany: (args: any) => Promise<any[]> };
+  appointmentCommissionPart?: any;
 };
 
 /**
@@ -106,17 +130,54 @@ export async function snapshotAppointmentCommission(
   // A test booking from the onboarding (isTest) earns no commission.
   if (!apt || apt.commissionPaid || apt.isTest) return false;
   if (apt.status !== AppointmentStatus.completed || apt.paymentStatus !== PaymentStatus.paid) return false;
-  const { rate, amount } = appointmentCommission(
-    apt,
-    apt.professional?.commissionRate,
-    terms ?? (await commissionTermsOf(db, tenantId)),
-  );
-  if (numberOrNull(apt.commissionRate) === rate && numberOrNull(apt.commissionAmount) === amount) return false;
+  const salonTerms = terms ?? (await commissionTermsOf(db, tenantId));
+  const [main, ...others] = commissionShares(apt);
+  const wroteParts = await snapshotParts(db, tenantId, apt, others, salonTerms);
+  const { rate, amount } = shareCommission(apt, main, apt.professional?.commissionRate, salonTerms);
+  if (numberOrNull(apt.commissionRate) === rate && numberOrNull(apt.commissionAmount) === amount) return wroteParts;
   const { count } = await db.appointment.updateMany({
     where: { id: appointmentId, tenantId, commissionPaid: false },
     data: { commissionRate: rate, commissionAmount: amount },
   });
-  return count > 0;
+  return count > 0 || wroteParts;
+}
+
+/** The others' parts of a visit: written, or brought up to date while not paid out. */
+async function snapshotParts(
+  db: Db,
+  tenantId: string,
+  apt: any,
+  others: CommissionShare[],
+  terms: CommissionTerms,
+): Promise<boolean> {
+  if (others.length === 0 || !db.appointmentCommissionPart || !db.professional) return false;
+  const rates = new Map(
+    (
+      await db.professional.findMany({
+        where: { tenantId, id: { in: others.map((o) => o.professionalId) } },
+        select: { id: true, commissionRate: true },
+      })
+    ).map((p) => [p.id, p.commissionRate]),
+  );
+  let wrote = false;
+  for (const share of others) {
+    if (share.part?.commissionPaid) continue;
+    const { rate, amount } = shareCommission(apt, share, rates.get(share.professionalId), terms);
+    if (!share.part) {
+      await ensureCommissionParts(db, tenantId, [
+        { appointmentId: apt.id, professionalId: share.professionalId, commissionRate: rate, commissionAmount: amount },
+      ]);
+    } else if (numberOrNull(share.part.commissionRate) === rate && numberOrNull(share.part.commissionAmount) === amount) {
+      continue;
+    } else {
+      await db.appointmentCommissionPart.updateMany({
+        where: { id: share.part.id, tenantId, commissionPaid: false },
+        data: { commissionRate: rate, commissionAmount: amount },
+      });
+    }
+    wrote = true;
+  }
+  return wrote;
 }
 
 /**

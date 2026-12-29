@@ -133,7 +133,7 @@ const screens: { file: string; hook: RegExp; arg: RegExp; helpers: string[] }[] 
     // The payload now says the salon's country (dates leftovers).
     hook: /const dateLocale = dateLocaleOf\(\{ country: info\.country \}\);/,
     arg: /\bdateLocale\b/,
-    helpers: ["formatBookingDate", "toLocaleTimeString"],
+    helpers: ["formatBookingDate", "clockAt"],
   },
   {
     file: "app/sites/[salonName]/components/public-reviews.tsx",

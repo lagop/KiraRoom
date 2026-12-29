@@ -25,7 +25,7 @@ function controller(tenant: any = { id: "t1", subscriptionStatus: "trialing" }) 
       updateMany: jest.fn(async () => ({ count: 1 })),
     },
   };
-  c.readOnlyNotices = { notify: jest.fn(async () => undefined) };
+  c.readOnlyNotices = { notify: jest.fn(async () => undefined), notifyPlan: jest.fn(async () => undefined) };
   c.addonsService = {
     provisionFromStripe: jest.fn(),
     cancelFromStripe: jest.fn(),
@@ -73,6 +73,20 @@ describe("Stripe webhook", () => {
     });
   });
 
+  it("tells the owner in writing, once per purchase: the checkout's event, not the others", async () => {
+    const c = controller();
+    await c.processStripeEvent({ type: "checkout.session.completed", data: { object: session() } });
+    await c.processStripeEvent({ type: "customer.subscription.created", data: { object: subscription() } });
+    await c.processStripeEvent({ type: "customer.subscription.updated", data: { object: subscription() } });
+    expect(c.readOnlyNotices.notifyPlan.mock.calls).toEqual([["t1", "contracted"]]);
+  });
+
+  it("no email for a purchase that was not applied", async () => {
+    const c = controller(null);
+    await c.processStripeEvent({ type: "checkout.session.completed", data: { object: session() } });
+    expect(c.readOnlyNotices.notifyPlan).not.toHaveBeenCalled();
+  });
+
   it("activates on customer.subscription.created, which used to only log", async () => {
     const c = controller();
     await c.processStripeEvent({ type: "customer.subscription.created", data: { object: subscription() } });
@@ -114,6 +128,23 @@ describe("Stripe webhook", () => {
       data: { object: subscription({ status: "canceled" }) },
     });
     expect(c.readOnlyNotices.notify).not.toHaveBeenCalled();
+  });
+
+  // "Suspender" cancels it in Stripe, "Reactivar" gives the salon back its
+  // days, and Stripe's notice of the first arrives after the second.
+  it("ignores the end of a subscription the salon was already let go of", async () => {
+    for (const t of [
+      { subscriptionStatus: "trialing" },
+      { subscriptionStatus: "active", courtesyUntil: new Date(Date.now() + 86_400_000) },
+    ]) {
+      const c = controller({ id: "t1", stripeSubscriptionId: null, ...t });
+      await c.processStripeEvent({
+        type: "customer.subscription.deleted",
+        data: { object: subscription({ status: "canceled" }) },
+      });
+      expect(c.prisma.tenant.updateMany).not.toHaveBeenCalled();
+      expect(c.readOnlyNotices.notify).not.toHaveBeenCalled();
+    }
   });
 
   it("ignores an older subscription ending when the salon pays another one", async () => {

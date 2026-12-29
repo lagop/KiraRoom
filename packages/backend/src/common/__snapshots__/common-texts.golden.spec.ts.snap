@@ -104,7 +104,7 @@ exports[`what the shared code answers with (golden, taken before the move to the
   "notInPlan": {
     "code": "FEATURE_NOT_IN_PLAN",
     "exportAvailable": false,
-    "message": "Feature 'marketing_campaigns' no disponible en tu plan actual.",
+    "message": "Tu plan actual no incluye esta función. Puedes cambiar de plan en «Plan y suscripción».",
     "reactivateUrl": "/dashboard/billing",
     "upgradeUrl": "/dashboard/billing",
   },

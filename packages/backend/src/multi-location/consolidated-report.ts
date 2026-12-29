@@ -10,8 +10,8 @@
  * taken from the appointment when it has one, and otherwise from where its
  * professional works: their only active location, or their primary one when
  * they are assigned to several. Appointments that still have no location (a
- * professional assigned nowhere, or to several with none primary) are
- * reported apart as "sin local asignado" instead of being dropped, so the
+ * professional assigned nowhere, or to several with none primary, or a visit
+ * from before a new location was added) are reported apart as "sin local asignado" instead of being dropped, so the
  * per-location rows always add up to the salon's total.
  *
  * Revenue, appointments and occupancy use the same definitions as the
@@ -58,13 +58,40 @@ export function homeLocations(
   return homes;
 }
 
+/**
+ * From which day a location can have visits that do not say where they were:
+ * the day it was added, or no limit (null) when it is the place the salon
+ * already had (`hasPriorHistory`). A new location used to take the whole past
+ * of the professionals who moved there.
+ */
+export function historyStart(location: { hasPriorHistory?: boolean | null; createdAt?: Date | null }): Date | null {
+  if (location.hasPriorHistory !== false || !location.createdAt) return null;
+  return new Date(`${location.createdAt.toISOString().slice(0, 10)}T00:00:00.000Z`);
+}
+
+/** historyStart by location id, only for the ones that have a limit. */
+export function historyStarts(
+  locations: ReadonlyArray<{ id: string; hasPriorHistory?: boolean | null; createdAt?: Date | null }>,
+): Map<string, Date> {
+  const starts = new Map<string, Date>();
+  for (const l of locations) {
+    const start = historyStart(l);
+    if (start) starts.set(l.id, start);
+  }
+  return starts;
+}
+
 export function locationOf(
-  appointment: { locationId?: string | null; professionalId?: string | null },
+  appointment: { locationId?: string | null; professionalId?: string | null; scheduledDate?: Date | string },
   homes: ReadonlyMap<string, string>,
+  starts: ReadonlyMap<string, Date> = new Map(),
 ): string | null {
   if (appointment.locationId) return appointment.locationId;
-  if (appointment.professionalId) return homes.get(appointment.professionalId) ?? null;
-  return null;
+  const home = appointment.professionalId ? homes.get(appointment.professionalId) : undefined;
+  if (!home) return null;
+  const start = starts.get(home);
+  if (start && appointment.scheduledDate && new Date(appointment.scheduledDate) < start) return null;
+  return home;
 }
 
 export interface LocationReportRow {
@@ -102,7 +129,7 @@ export interface ConsolidatedReport {
 
 export function buildConsolidatedReport(input: {
   period: SalonPeriod;
-  locations: ReadonlyArray<{ id: string; name: string }>;
+  locations: ReadonlyArray<{ id: string; name: string; hasPriorHistory?: boolean; createdAt?: Date }>;
   appointments: ReadonlyArray<AnalyticsAppointment>;
   professionals: ReadonlyArray<{ id: string; workingHours?: unknown }>;
   links: ReadonlyArray<LocationLink>;
@@ -110,17 +137,20 @@ export function buildConsolidatedReport(input: {
   timeOff?: ReadonlyArray<TimeOffBlock>;
   /** The salon's timezone: places a multi-service visit's rows (occupancy). */
   timeZone?: string;
+  /** The salon's own hours: the working time of whoever has none recorded. */
+  openingHours?: unknown;
 }): ConsolidatedReport {
-  const { period, locations, appointments, professionals, links, timeOff = [], timeZone } = input;
+  const { period, locations, appointments, professionals, links, timeOff = [], timeZone, openingHours } = input;
   const activeIds = new Set(locations.map((l) => l.id));
   const homes = homeLocations(links, activeIds);
+  const starts = historyStarts(locations);
 
   const byLocation = new Map<string, AnalyticsAppointment[]>(
     locations.map((l) => [l.id, []]),
   );
   const unassigned: AnalyticsAppointment[] = [];
   for (const a of appointments) {
-    const loc = locationOf(a, homes);
+    const loc = locationOf(a, homes, starts);
     const bucket = loc ? byLocation.get(loc) : undefined;
     (bucket ?? unassigned).push(a);
   }
@@ -133,7 +163,7 @@ export function buildConsolidatedReport(input: {
       locationId: loc.id,
       name: loc.name,
       ...summary,
-      occupancy: occupancy(staff, rows, period, timeOff, timeZone),
+      occupancy: occupancy(staff, rows, period, timeOff, timeZone, openingHours),
       professionals: staff.length,
       clients: new Set(rows.filter((a) => a.status !== "cancelled" && a.clientId).map((a) => a.clientId)).size,
       topServices: topServices(rows, 3),
@@ -151,7 +181,7 @@ export function buildConsolidatedReport(input: {
       completedAppointments: total.completedAppointments,
       paidAppointments: total.paidAppointments,
       avgTicket: total.avgTicket,
-      occupancy: occupancy(professionals, appointments, period, timeOff, timeZone),
+      occupancy: occupancy(professionals, appointments, period, timeOff, timeZone, openingHours),
     },
     perLocation,
     unassigned: { revenue: rest.revenue, appointments: rest.appointments },

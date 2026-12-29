@@ -45,6 +45,8 @@ interface CreateInvoiceInput {
   tenantId: string;
   series?: string;
   issueDate?: Date;
+  /** "YYYY-MM-DD": the day of the service. Kept only when it is not the issue date. */
+  operationDate?: string;
   recipientType?: "client" | "tenant";
   recipientId?: string;
   recipientName: string;
@@ -139,6 +141,13 @@ export interface SimplifiedSaleInvoiceInput {
    * it). For a sale over SIMPLIFIED_INVOICE_MAX_CENTS.
    */
   full?: boolean;
+}
+
+/** An invoice as the panel names it. */
+export interface InvoiceRef {
+  id: string;
+  series: string;
+  number: string;
 }
 
 export interface SimplifiedSaleInvoice extends IssuedInvoice {
@@ -245,6 +254,8 @@ export class InvoiceService {
     // numbering year (invoice-numbering.ts).
     const day = dayOfIssueDate(input.issueDate ?? new Date(), tenant.timezone);
     const issueDate = issueDateOfDay(day);
+    const operationDate =
+      input.operationDate && input.operationDate !== day ? issueDateOfDay(input.operationDate) : null;
     // The issuer as it is now, kept on the invoice: its PDF prints these even
     // if the salon later changes its razón social or NIF.
     const issuer = {
@@ -255,6 +266,7 @@ export class InvoiceService {
       computation,
       series,
       issueDate,
+      operationDate,
       year: Number(day.slice(0, 4)),
       fiscalMode: tenant.fiscalMode,
       issuer,
@@ -301,7 +313,8 @@ export class InvoiceService {
     input: CreateInvoiceInput,
     prepared: Awaited<ReturnType<InvoiceService["prepare"]>>,
   ): Promise<IssuedInvoice & { series: string; number: string }> {
-    const { computation, series, issueDate, year, fiscalMode, issuer, currency, exemptionNote } = prepared;
+    const { computation, series, issueDate, operationDate, year, fiscalMode, issuer, currency, exemptionNote } =
+      prepared;
     const withRecords = this.recordsVerifactu(fiscalMode) && (await this.verifactu!.isActivated(tx, input.tenantId));
     // The salon's chain before the number: always in this order, so two
     // invoices (or a sale with an invoice and a rectificativa) cannot wait for
@@ -314,6 +327,7 @@ export class InvoiceService {
         series,
         number,
         issueDate,
+        ...(operationDate ? { operationDate } : {}),
         recipientType: input.recipientType ?? "client",
         recipientId: input.recipientId,
         recipientName: input.recipientName,
@@ -438,37 +452,8 @@ export class InvoiceService {
    * finds a number ("A2027-000012", "000012", "12"), a client's name or a
    * NIF. Dates are whole days, both ends included.
    */
-  async list(
-    tenantId: string,
-    filters: {
-      series?: string;
-      status?: string;
-      q?: string;
-      dateFrom?: string;
-      dateTo?: string;
-      /** Older names of dateFrom / dateTo, still accepted. */
-      fromDate?: string;
-      toDate?: string;
-      limit?: number;
-      offset?: number;
-      page?: number;
-    },
-  ) {
-    const where: Prisma.InvoiceWhereInput = { tenantId };
-    if (filters.series) where.series = filters.series;
-    if (filters.status) where.status = filters.status as InvoiceStatus;
-    const from = filters.dateFrom ?? filters.fromDate;
-    const to = filters.dateTo ?? filters.toDate;
-    if (from || to) {
-      // An issue date is the salon's day at 00:00 UTC (older ones, an
-      // instant during it): the last day counts whole.
-      where.issueDate = {
-        ...(from ? { gte: issueDateOfDay(from) } : {}),
-        ...(to ? { lt: new Date(issueDateOfDay(to).getTime() + DAY_MS) } : {}),
-      };
-    }
-    const q = filters.q?.trim();
-    if (q) where.OR = invoiceSearch(q);
+  async list(tenantId: string, filters: InvoiceListFilters) {
+    const where = invoiceListWhere(tenantId, filters);
     const take = Math.min(Math.max(Math.trunc(filters.limit ?? 50), 1), 100);
     const skip =
       filters.offset !== undefined
@@ -482,6 +467,63 @@ export class InvoiceService {
       take,
       skip,
       include: { lines: true },
+    });
+  }
+
+  /**
+   * How many invoices the list's filters match, on all its pages, and what
+   * they add up to (tax included, rectificativas subtracted). Cancelled ones
+   * are counted but not added, unless they are what was asked for.
+   */
+  async summary(tenantId: string, filters: InvoiceListFilters) {
+    const where = invoiceListWhere(tenantId, filters);
+    const groups = await this.prisma.invoice.groupBy({
+      by: ["status"],
+      where,
+      _sum: { totalCents: true },
+      _count: { _all: true },
+    });
+    const cancelled = groups.filter((g) => g.status === InvoiceStatus.cancelled);
+    const live = groups.filter((g) => g.status !== InvoiceStatus.cancelled);
+    const count = (rows: typeof groups) => rows.reduce((s, g) => s + g._count._all, 0);
+    const added = filters.status === InvoiceStatus.cancelled ? cancelled : live;
+    return {
+      count: count(groups),
+      cancelledCount: count(cancelled),
+      totalCents: added.reduce((s, g) => s + (g._sum.totalCents ?? 0), 0),
+    };
+  }
+
+  /**
+   * The live invoices that look like the one about to be made by hand: same
+   * recipient (the client's record, the NIF or the name), same total, in the
+   * last DUPLICATE_WINDOW_DAYS. A visit's own invoice cannot be repeated
+   * (sourceId), a manual one could, with no warning. Only told: two equal
+   * visits in a month are two invoices.
+   */
+  async similar(
+    tenantId: string,
+    input: { recipientId?: string; recipientName?: string; recipientTaxId?: string; totalCents: number },
+  ) {
+    const name = input.recipientName?.trim();
+    const taxId = input.recipientTaxId?.replace(/[\s.-]/g, "");
+    const same: Prisma.InvoiceWhereInput[] = [
+      ...(input.recipientId ? [{ recipientId: input.recipientId }] : []),
+      ...(taxId ? [{ recipientTaxId: { equals: taxId, mode: "insensitive" as const } }] : []),
+      ...(name ? [{ recipientName: { equals: name, mode: "insensitive" as const } }] : []),
+    ];
+    if (!same.length || !(input.totalCents > 0)) return [];
+    return this.prisma.invoice.findMany({
+      where: {
+        tenantId,
+        status: { not: InvoiceStatus.cancelled },
+        totalCents: input.totalCents,
+        issueDate: { gte: new Date(Date.now() - DUPLICATE_WINDOW_DAYS * DAY_MS) },
+        OR: same,
+      },
+      orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
+      take: 3,
+      select: { id: true, series: true, number: true, issueDate: true, totalCents: true, currency: true },
     });
   }
 
@@ -511,6 +553,10 @@ export class InvoiceService {
       if (sent !== today && sent !== now.toISOString().slice(0, 10)) {
         throw new BadRequestException(t("invoice.error.issueDateToday", { today: spanishDay(today) }));
       }
+    }
+    // A service still to come is not invoiced as done.
+    if (input.operationDate && input.operationDate > salonDay(new Date(), tenant.timezone)) {
+      throw new BadRequestException(t("invoice.error.operationDateAhead"));
     }
     for (const line of input.lines ?? []) {
       if (!(Number(line.quantity) > 0)) {
@@ -979,8 +1025,12 @@ export class InvoiceService {
       return null;
     }
 
-    const existing = await this.appointmentInvoice(appt.tenantId, appt.id);
-    if (existing) return existing;
+    const existing =
+      (await this.appointmentInvoice(appt.tenantId, appt.id)) ??
+      // Charged at the till with its ticket or invoice: that is the visit's,
+      // and another would declare the same money twice.
+      (options.requested ? await this.saleInvoiceOf(appt.tenantId, appt.id) : null);
+    if (existing) return { id: existing.id };
 
     if (appt.status !== "completed") {
       if (options.requested) {
@@ -1019,6 +1069,7 @@ export class InvoiceService {
           settings,
         ),
         notes: `Generada desde cita ${appt.id}`,
+        operationDate: appt.scheduledDate?.toISOString?.().slice(0, 10),
         source: { type: InvoiceSource.appointment, id: appt.id },
       });
     } catch (err) {
@@ -1026,14 +1077,38 @@ export class InvoiceService {
       // transaction rolled back, number included.
       if (isUniqueViolation(err)) {
         const winner = await this.appointmentInvoice(appt.tenantId, appt.id);
-        if (winner) return winner;
+        if (winner) return { id: winner.id };
       }
       throw err;
     }
   }
 
+  /** The live invoice a visit already has: its own, or the one of the till sale it was charged in. */
+  async ofAppointment(tenantId: string, appointmentId: string): Promise<InvoiceRef | null> {
+    return (
+      (await this.appointmentInvoice(tenantId, appointmentId)) ?? (await this.saleInvoiceOf(tenantId, appointmentId))
+    );
+  }
+
+  private async saleInvoiceOf(tenantId: string, appointmentId: string): Promise<InvoiceRef | null> {
+    const lines = await this.prisma.posSaleLine.findMany({
+      where: { tenantId, appointmentId },
+      select: { saleId: true },
+    });
+    if (lines.length === 0) return null;
+    return this.prisma.invoice.findFirst({
+      where: {
+        tenantId,
+        sourceType: POS_SALE_SOURCE,
+        sourceId: { in: [...new Set(lines.map((l) => l.saleId))] },
+        status: { not: InvoiceStatus.cancelled },
+      },
+      select: { id: true, series: true, number: true },
+    });
+  }
+
   /** The live (not cancelled) invoice of an appointment, if any. */
-  private appointmentInvoice(tenantId: string, appointmentId: string): Promise<{ id: string } | null> {
+  private appointmentInvoice(tenantId: string, appointmentId: string): Promise<InvoiceRef | null> {
     return this.prisma.invoice.findFirst({
       where: {
         tenantId,
@@ -1041,7 +1116,7 @@ export class InvoiceService {
         sourceId: appointmentId,
         status: { not: InvoiceStatus.cancelled },
       },
-      select: { id: true },
+      select: { id: true, series: true, number: true },
     });
   }
 }
@@ -1051,6 +1126,43 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How far back similar() looks for an invoice like the one being made. */
+const DUPLICATE_WINDOW_DAYS = 30;
+
+export interface InvoiceListFilters {
+  series?: string;
+  status?: string;
+  q?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  /** Older names of dateFrom / dateTo, still accepted. */
+  fromDate?: string;
+  toDate?: string;
+  limit?: number;
+  offset?: number;
+  page?: number;
+}
+
+/** What the list and its total share: series, status, days and search. */
+function invoiceListWhere(tenantId: string, filters: InvoiceListFilters): Prisma.InvoiceWhereInput {
+  const where: Prisma.InvoiceWhereInput = { tenantId };
+  if (filters.series) where.series = filters.series;
+  if (filters.status) where.status = filters.status as InvoiceStatus;
+  const from = filters.dateFrom ?? filters.fromDate;
+  const to = filters.dateTo ?? filters.toDate;
+  if (from || to) {
+    // An issue date is the salon's day at 00:00 UTC (older ones, an
+    // instant during it): the last day counts whole.
+    where.issueDate = {
+      ...(from ? { gte: issueDateOfDay(from) } : {}),
+      ...(to ? { lt: new Date(issueDateOfDay(to).getTime() + DAY_MS) } : {}),
+    };
+  }
+  const q = filters.q?.trim();
+  if (q) where.OR = invoiceSearch(q);
+  return where;
+}
 
 /** A cancellation's reason, trimmed: 400 when there is none. */
 function requireReason(reason: string | undefined | null): string {

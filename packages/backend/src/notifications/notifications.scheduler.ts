@@ -9,7 +9,7 @@ import { SmsService } from './services/sms.service';
 import { NotificationsService } from './notifications.service';
 import { NotificationType } from './dto';
 import { WhatsAppTemplateService } from '../whatsapp/whatsapp-template.service';
-import { withBookedService } from '../appointments/appointment-snapshot';
+import { VISIT_NAME_ROWS, withVisitName } from '../appointments/appointment-snapshot';
 import { bookingPlace } from '../multi-location/client-locations';
 import { publicBookingSmsHeld } from '../appointments/public-booking-sms-cap';
 import { NOT_TEST_APPOINTMENT } from '../onboarding/test-booking';
@@ -70,6 +70,8 @@ const reminderInclude = {
   client: true,
   professional: true,
   service: true,
+  // Every service of the visit is named, not only the first.
+  services: VISIT_NAME_ROWS as any,
   tenant: true,
 } satisfies Prisma.AppointmentInclude;
 
@@ -178,7 +180,7 @@ export class NotificationsScheduler {
     // catalog does not reach a reminder for an appointment already made.
     return due
       .filter((a) => a.createdAt.getTime() <= a.startTime!.getTime() - kind.lead)
-      .map((a) => withBookedService(a));
+      .map((a) => withVisitName(a as any) as unknown as ReminderAppointment);
   }
 
   private async runReminders(kind: ReminderKind, now: Date) {
@@ -356,6 +358,7 @@ export class NotificationsScheduler {
       const result = await this.emailService.sendAppointmentReminder({
         clientName: `${appointment.client.firstName} ${appointment.client.lastName}`,
         clientEmail: email,
+        ...(appointment.bookedForName ? { bookedForName: appointment.bookedForName } : {}),
         serviceName: appointment.service.name,
         professionalName: `${appointment.professional.firstName} ${appointment.professional.lastName}`.trim(),
         date: appointment.scheduledDate.toISOString().split('T')[0],

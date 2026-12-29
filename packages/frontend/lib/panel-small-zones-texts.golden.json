@@ -1183,5 +1183,25 @@
     "file": "app/dashboard/professionals/page.tsx",
     "line": 995,
     "text": "Cancelar"
-  }
+  },
+  {
+    "file": "app/dashboard/payments/page.tsx",
+    "text": "¤ con tarjeta regalo, aparte (se contó al venderla)"
+  },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "El resto del equipo sigue haciendo: ¤"
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "Hasta ahora los hacía todo el equipo. Las clientas podrán seguir eligiendo a cualquiera."
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "Las clientas solo podrán reservar estos servicios con esta persona."
+ },
+ {
+  "file": "app/dashboard/professionals/page.tsx",
+  "text": "No se le puede reservar online antes de esta fecha."
+ }
 ]

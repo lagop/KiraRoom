@@ -56,6 +56,13 @@ describe("GET subscription: the plan the salon has", () => {
     expect(sub).toMatchObject({ plan: "esencial", inTrial: true, effectivePlan: "pro", canBuyAddOns: false });
   });
 
+  it("in trial with Empresa contracted: Empresa, not Pro (round 5, 3)", async () => {
+    const subs = service({ plan: "empresa", subscriptionStatus: "trialing", trialEnd: inAWeek });
+    (subs as any).prisma.location = { count: async () => 1 };
+    const sub = await subs.getSubscription("t1");
+    expect(sub).toMatchObject({ plan: "empresa", inTrial: true, effectivePlan: "empresa" });
+  });
+
   it("a trial that has ended is still Pro during its 3-day margin", async () => {
     const sub = await service({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - 1000) }).getSubscription("t1");
     expect(sub).toMatchObject({ inTrial: true, inGrace: true, effectivePlan: "pro" });

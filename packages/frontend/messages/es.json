@@ -71,6 +71,21 @@
     }
   },
   "invoices": {
+    "similar": {
+      "title": "Puede que esta factura ya esté hecha",
+      "body": "{name} ya tiene del último mes, por el mismo importe:",
+      "item": "{number}, del {date}, {amount}",
+      "question": "Si es por otra visita, sigue adelante.",
+      "confirm": "Crear otra factura",
+      "cancel": "Volver"
+    },
+    "summary": {
+      "count_one": "1 factura",
+      "count_other": "{count} facturas",
+      "total": "Total: {amount}",
+      "withoutCancelled": "(sin las anuladas)",
+      "export": "Exportar para la gestoría"
+    },
     "title": "Facturas",
     "subtitle": "Facturas emitidas y rectificativas: búscalas, descárgalas en PDF o envíalas por email.",
     "newInvoice": "Nueva factura",
@@ -155,7 +170,12 @@
       "subtotal": "Subtotal",
       "tax": "{tax}",
       "total": "Total",
-      "notes": "Notas"
+      "notes": "Notas",
+      "recipientStreet": "Domicilio (calle y número)",
+      "recipientPostalCode": "Código postal",
+      "recipientCity": "Población",
+      "recipientState": "Provincia",
+      "operationDate": "Fecha de la operación (opcional)"
     },
     "form": {
       "subtitle": "Completa los datos del receptor y las líneas de la factura.",
@@ -172,7 +192,9 @@
       "pricesExcludeTaxHint": "Precios sin {tax}: el {tax} se suma",
       "pricesTaxSettingsLink": "Cambiar en Ajustes fiscales",
       "pricesTaxLoading": "Cargando los Ajustes fiscales...",
-      "pricesTaxUnavailable": "No se pudieron cargar los Ajustes fiscales: no se sabe si los precios incluyen el impuesto. Recarga la página para emitir la factura."
+      "pricesTaxUnavailable": "No se pudieron cargar los Ajustes fiscales: no se sabe si los precios incluyen el impuesto. Recarga la página para emitir la factura.",
+      "addressHint": "Obligatorio si la factura es para una empresa o un autónomo. Para una particular no hace falta.",
+      "operationDateHint": "El día del servicio o de la entrega, si no es el de la factura. Sale en el PDF."
     },
     "empty": "Aún no hay facturas. Se crean al completar una cita (si tienes activada la facturación automática en Ajustes fiscales), al vender en la caja servicios sin cita o productos, o a mano con «Nueva factura».",
     "fiscalSettings": {
@@ -278,7 +300,8 @@
     "errors": {
       "invalidLines": "Cada línea debe tener descripción, una cantidad mayor que cero y valores válidos.",
       "recipientRequired": "El nombre del receptor es obligatorio.",
-      "createFailed": "No se pudo crear la factura."
+      "createFailed": "No se pudo crear la factura.",
+      "companyAddressRequired": "La factura a una empresa lleva su domicilio: escribe al menos la calle y la población."
     },
     "status": {
       "draft": "Borrador",
@@ -378,9 +401,28 @@
         "legalName": "la razón social",
         "address": "la dirección fiscal (calle, código postal y ciudad)"
       }
+    },
+    "visit": {
+      "make": "Hacer factura",
+      "download": "Factura {number}",
+      "confirmTitle": "¿Hacer la factura de esta visita?",
+      "confirmText": "Sale con fecha de hoy, con el día de la visita como fecha de la operación y a nombre de la clienta. Lleva número: después solo se puede anular o rectificar.",
+      "failed": "No se ha podido hacer la factura. Inténtalo de nuevo."
     }
   },
   "accounting": {
+    "charged": {
+      "charged": "Cobrado en el trimestre",
+      "invoiced": "Facturado",
+      "missingTitle": "Has cobrado {amount} que no están en este borrador",
+      "missingBody": "El borrador solo suma facturas, y ese dinero no tiene ninguna en KiraRoom. Antes de presentarlo, haz las facturas que falten o dale esta cifra a tu gestoría.",
+      "overTitle": "Has facturado {amount} más de lo que has cobrado",
+      "overBody": "Puede ser normal: facturas pendientes de cobro, o cobros hechos fuera de KiraRoom. Revisa también que no haya facturas repetidas.",
+      "match": "Lo cobrado en el trimestre ({charged}) coincide con lo facturado ({invoiced}).",
+      "autoOff": "Las citas no se facturan solas en tu salón.",
+      "autoLink": "Cambiarlo en Ajustes fiscales",
+      "howCounted": "Con impuestos incluidos y restando lo devuelto en el trimestre. No cuenta la venta de tarjetas regalo, sino su uso."
+    },
     "title": "Contabilidad",
     "subtitle": "Lleva tus facturas emitidas a tu programa de contabilidad o a tu gestoría.",
     "programsTitle": "¿Qué programa usáis tú o tu gestoría?",
@@ -708,13 +750,16 @@
       "channelEmailOnly": "Los recordatorios se envían por email. El envío por WhatsApp llegará más adelante."
     },
     "client": {
-      "predictionTitle": "Predicción de rebooking",
+      "everyDays": "Cada {days} días, más o menos",
+      "alreadyPast": "(ya ha pasado)",
+      "wasExpected": "Se la esperaba el",
+      "predictionTitle": "Cuándo suele volver",
       "nextExpected": "Próxima visita estimada",
       "interval": "Intervalo habitual",
       "lastReminder": "Último recordatorio",
       "noData": "Aún no hay suficiente historial para predecir (mínimo {minVisits} visitas).",
       "optedOut": "Este cliente ha pedido no recibir recordatorios automáticos.",
-      "recompute": "Recalcular cadencia",
+      "recompute": "Volver a calcular",
       "disable": "No recordar a este cliente",
       "enable": "Reactivar recordatorios"
     },
@@ -794,13 +839,14 @@
     }
   },
   "billing": {
+    "changePlanError": "No se ha podido cambiar el plan. Inténtalo de nuevo en unos minutos.",
     "title": "Facturación y plan",
     "subtitle": "Gestiona tu suscripción, uso del plan y add-ons.",
     "channels": {
       "title": "Canales del recepcionista virtual",
       "subtitle": "El recepcionista responde con las mismas reglas en tu web, WhatsApp, Facebook Messenger, Instagram y Telegram.",
       "webTitle": "Web (en la app)",
-      "webDescription": "Chat web dentro de la app. Siempre activo.",
+      "webDescription": "Chat web dentro de la app.",
       "whatsappTitle": "WhatsApp",
       "whatsappDescription": "Conecta tu número de WhatsApp Business y el recepcionista atenderá y reservará por WhatsApp, con las mismas reglas que en la web.",
       "alwaysOn": "Siempre activo",
@@ -876,7 +922,8 @@
       "metaResultMissingPermissions": "No diste a KiraRoom el permiso para gestionar los mensajes de la página. No se ha conectado nada; vuelve a conectar y acepta todos los permisos.",
       "metaResultSession": "La conexión con Facebook se empezó en otra ventana o caducó. No se ha conectado nada; vuelve a pulsar «Conectar» desde aquí.",
       "metaAccessLost": "Facebook ya no acepta el permiso de KiraRoom sobre esta página (ha caducado o se ha retirado). La recepcionista no contesta en Messenger ni en Instagram: vuelve a conectarla.",
-      "telegramAccessLost": "Telegram ya no reconoce el token de este bot (se ha cambiado o revocado en @BotFather). La recepcionista no contesta en Telegram: vuelve a conectarlo."
+      "telegramAccessLost": "Telegram ya no reconoce el token de este bot (se ha cambiado o revocado en @BotFather). La recepcionista no contesta en Telegram: vuelve a conectarlo.",
+      "activityTitleOne": "Actividad del recepcionista (último día)"
     },
     "currentPlan": "Plan actual",
     "currentPlanLabel": "Tu plan actual",
@@ -904,7 +951,11 @@
       "undone": "Cancelación anulada: tu suscripción se renovará con normalidad.",
       "undoError": "No se ha podido anular la cancelación.",
       "scheduledToast": "Suscripción cancelada: mantienes todo hasta el {date}.",
-      "descriptionNow": "Pasarás a modo lectura desde ahora durante 30 días. Mientras tanto puedes reactivarla desde esta página."
+      "descriptionNow": "Pasarás a modo lectura desde ahora durante 30 días. Mientras tanto puedes reactivarla desde esta página.",
+      "descriptionTrial": "No tienes ningún plan contratado: si cancelas, pierdes ahora mismo lo que te queda de prueba (hasta el {date}) y pasas a modo lectura durante 30 días. Si solo quieres no seguir, no hace falta que canceles: al acabar la prueba no se te cobra nada.",
+      "descriptionTrialSubscribed": "Mantienes todo hasta el final de tu prueba (el {date}) y no se te cobra nada. Después pasarás a modo lectura durante 30 días. Puedes anular la cancelación hasta entonces.",
+      "afterReadOnly": "30 días después de que acabe ese plazo (60 en total), los datos personales de tu salón (clientas, citas, conversaciones y equipo) se anonimizan y no se pueden recuperar. Expórtalos antes si los quieres conservar. Las facturas emitidas se guardan, como exige la ley.",
+      "ctaTrial": "Dejar la prueba"
     },
     "reactivate": {
       "cta": "Reactivar plan",
@@ -913,14 +964,15 @@
     },
     "cancelled": {
       "title": "Tu suscripción está cancelada",
-      "body": "Tienes modo lectura y opción de exportar datos hasta el {date}."
+      "body": "Tienes modo lectura y opción de exportar datos hasta el {date}.",
+      "titleTrial": "Tu prueba ha terminado"
     },
     "usage": {
       "title": "Uso del plan",
       "unlimited": "Ilimitado",
       "clients": "Clientas",
       "professionals": "Profesionales",
-      "appointments": "Citas este mes",
+      "appointments": "Citas apuntadas este mes",
       "capClients": "clientas",
       "capProfessionals": "profesionales",
       "capAppointments": "citas"
@@ -999,7 +1051,7 @@
     "processing": "Procesando...",
     "checkoutConfirm": "¿Contratar el plan {plan}?",
     "checkoutDevNotice": "El pago no está disponible: Stripe no está configurado.",
-    "checkoutError": "No se pudo iniciar el checkout",
+    "checkoutError": "No se ha podido abrir la página de pago. Inténtalo de nuevo en unos minutos.",
     "cancelError": "Error cancelando",
     "reactivateError": "Error reactivando",
     "portalError": "Error abriendo portal de facturación",
@@ -1013,7 +1065,8 @@
     "graceCheckoutNote": "Tu prueba ha terminado. Si contratas ahora, tu plan empieza hoy y el primer cobro se hace al momento. Tienes hasta el {date} para elegir; después tu cuenta pasará a modo lectura.",
     "checkoutDescription": "Irás a la página de pago segura de Stripe para poner la tarjeta. {price} al mes, precio final, sin impuestos añadidos.",
     "checkoutGo": "Ir al pago",
-    "switchDescription": "{price} al mes, precio final, sin impuestos añadidos. Stripe ajusta el próximo cobro según los días que quedan del período. Si bajas de plan, dejas de tener lo que el nuevo no incluye.",
+    "switchDescription": "{price} al mes, precio final, sin impuestos añadidos. Stripe ajusta el próximo cobro según los días que quedan del período.",
+    "switchDescriptionTrial": "Hoy no se cobra nada: sigues con la prueba hasta el {date}. Ese día se cobran {price} al mes, precio final, sin impuestos añadidos.",
     "back": "Volver",
     "trialPlanBadge": "Tu prueba",
     "checkoutReturn": {
@@ -1029,7 +1082,7 @@
     },
     "finalPrice": "Precios finales, sin impuestos añadidos.",
     "desiredPlanBadge": "El que elegiste",
-    "trialSubscribedNote": "Has contratado el plan {plan}. Sigues con la prueba Pro hasta el {date}; ese día empieza tu plan y llega el primer cobro.",
+    "trialSubscribedNote": "Has contratado el plan {plan}. La prueba sigue hasta el {date}; ese día llega el primer cobro.",
     "limits": {
       "title": "Antes de pasar al plan {plan}",
       "intro": "Tu salón tiene más de lo que permite ese plan. Desactiva lo que sobra y vuelve a intentarlo:",
@@ -1056,7 +1109,15 @@
       "text": "El plan, los complementos y la tarjeta de KiraRoom solo los cambia la cuenta principal del salón, la que lo dio de alta. Pídele a esa persona que entre en Facturación si queréis cambiar de plan o añadir algo.",
       "back": "Volver al panel"
     },
-    "founder_price": "Precio de salón fundador, mientras sigas suscrito"
+    "founder_price": "Precio de salón fundador, mientras sigas suscrito",
+    "noPlan": "Sin plan",
+    "lost": {
+      "intro": "Con el plan {plan} dejas de tener:",
+      "introTrial": "El plan {plan} no incluye esto que tienes ahora en la prueba:",
+      "locationsOne": "1 local de los que pagas: este plan incluye uno solo",
+      "locationsMany": "{count} locales de los que pagas: este plan incluye uno solo",
+      "dataKept": "Lo que ya tengas guardado ahí no se borra: vuelve a estar disponible si subes de plan."
+    }
   },
   "plans": {
     "esencial": "Esencial",
@@ -1085,9 +1146,9 @@
     "oneDay": "Prueba: queda 1 día",
     "lastDay": "Prueba: último día",
     "title": "Los días que te quedan de prueba. Elige un plan en Facturación cuando quieras.",
-    "graceDays": "Margen: quedan {days} días",
-    "graceOneDay": "Margen: queda 1 día",
-    "graceLastDay": "Margen: último día",
+    "graceDays": "Elige plan: quedan {days} días",
+    "graceOneDay": "Elige plan: queda 1 día",
+    "graceLastDay": "Elige plan: último día",
     "graceTitle": "Tu prueba ha terminado. Elige un plan en Facturación antes de que acabe el margen para seguir sin cortes."
   },
   "firstSteps": {
@@ -1134,7 +1195,7 @@
       "topServices": "Servicios más vendidos",
       "noServices": "Sin citas",
       "unassigned": "Sin local asignado",
-      "unassignedHint": "Citas cuyo profesional no tiene un local principal: asígnale uno en Profesionales › «Horario y ausencias» para repartirlas.",
+      "unassignedHint": "Citas cuyo profesional no tiene un local principal (asígnale uno en Profesionales › «Horario y ausencias» para repartirlas) o anteriores a la apertura de un local nuevo.",
       "attributionNote": "Cada cita cuenta en su local; si no tiene, en el local principal de su profesional. La ocupación usa el horario de los profesionales de cada local.",
       "revenueHint": "Importe de las citas cobradas (no canceladas) con fecha en el período.",
       "occupancyHint": "Minutos reservados sobre minutos de trabajo según el horario de los profesionales del local.",
@@ -1152,7 +1213,7 @@
     "downgraded": "Tu plan ya no incluye varios locales. Tus clientes ya no eligen local al reservar (en tu página, el widget y la recepcionista virtual): reservan en el salón, con la dirección de Datos del salón. Las citas ya reservadas en un local lo conservan. Puedes cerrar los locales que ya no uses; para editarlos o abrir otros, vuelve al plan Empresa.",
     "empty": {
       "title": "Aún no tienes locales",
-      "desc": "Crea tu primer local. El plan Empresa funciona desde 1 local; añade más cuando abras otro."
+      "desc": "Empieza por el local que ya tienes, con su dirección, y añade después el nuevo. El plan Empresa funciona desde 1 local."
     },
     "card": {
       "active": "Activo",
@@ -1163,7 +1224,10 @@
       "deactivate": "Desactivar",
       "deactivateConfirm": "¿Desactivar el local «{name}»?",
       "deactivateError": "No se pudo desactivar el local",
-      "deactivateCta": "Desactivar local"
+      "deactivateCta": "Desactivar local",
+      "onlyOpen": "Es tu único local abierto. Para cerrarlo, abre antes otro.",
+      "reactivate": "Reactivar",
+      "reactivateError": "No se pudo reactivar el local"
     },
     "stats": {
       "appointments30d": "Citas (30d)",
@@ -1181,7 +1245,8 @@
         "city": "Ciudad",
         "phone": "Teléfono",
         "email": "Email",
-        "isActive": "Activo"
+        "isActive": "Activo",
+        "hasPriorHistory": "Es el local que ya tenía"
       },
       "save": "Guardar",
       "saving": "Guardando...",
@@ -1190,13 +1255,17 @@
       "isActiveHint": "Los locales inactivos no cuentan para el límite de locales de tu plan. Puedes reactivarlo cuando quieras.",
       "reactivated": "Local reactivado",
       "deactivated": "Local desactivado",
-      "addLocationInBilling": "Añadir un local en Facturación"
+      "addLocationInBilling": "Añadir un local en Plan y suscripción",
+      "hasPriorHistoryHint": "Márcalo si es donde trabajabas antes de añadirlo aquí: se queda con las citas y ventas anteriores. Si acabas de abrirlo, déjalo sin marcar y sus cuentas empiezan hoy."
     },
     "deactivate": {
       "noUpcoming": "No tiene citas pendientes a partir de hoy.",
       "upcomingOne": "Tiene 1 cita pendiente a partir de hoy. Seguirá en la agenda: avisa a la clienta si el local cierra.",
       "upcomingMany": "Tiene {count} citas pendientes a partir de hoy. Seguirán en la agenda: avisa a esas clientas si el local cierra."
-    }
+    },
+    "originalMissing": "Solo tienes registrado «{name}». Si además sigues trabajando en el local de siempre, añádelo también, con su dirección, y marca «Es el local que ya tenía»: así tus clientas pueden elegir entre los dos y cada uno tiene sus cuentas.",
+    "withoutLocation": "Sin ningún local abierto: {names}. Tus clientas eligen primero el local, así que no pueden reservar con estas personas por internet.",
+    "withoutLocationCta": "Asignarles un local en Profesionales › «Horario y ausencias»"
   },
   "common": {
     "save": "Guardar",
@@ -1398,7 +1467,8 @@
       "appointments_comparison": "Citas: este mes y el anterior",
       "tenant_analytics_title": "Analítica del salón",
       "back_to_salons": "Volver a salones",
-      "plan": "Plan"
+      "plan": "Plan",
+      "status_courtesy": "Activos sin pagar (cortesía)"
     },
     "platform_revenue": "Ingresos de plataforma",
     "total_tenants": "Salones totales",
@@ -1618,7 +1688,7 @@
     "active": "Activo",
     "inactive": "Inactivo",
     "toggleSidebar": "Mostrar/ocultar menu",
-    "searchPlaceholder": "Buscar salones, usuarios...",
+    "searchPlaceholder": "Buscar un salón…",
     "notifications": "Notificaciones",
     "adminRole": "Admin SaaS",
     "platformOwner": "Propietario de plataforma",
@@ -1735,7 +1805,8 @@
       "count_retention": "retención",
       "count_ai": "IA este mes",
       "count_onboarding": "arranques parados",
-      "count_bugs": "bugs abiertos"
+      "count_bugs": "bugs abiertos",
+      "more": "y {count} más"
     },
     "console": {
       "status_active": "Activo",
@@ -1752,7 +1823,7 @@
       "edit": "Editar",
       "suspend_title": "¿Suspender «{name}»?",
       "suspend_desc": "Da de baja su suscripción: se cancela ahora su cobro en Stripe, el salón queda 30 días en solo lectura (su equipo puede entrar y exportar) y la dirección del salón recibe un email. 30 días después se anonimizan sus datos. Las citas ya reservadas siguen teniendo recordatorio; las campañas y los avisos de marketing se paran.",
-      "pending_deletion_warning": "La dirección del salón pidió borrarlo el {date}. Si le das cortesía, esa petición se anula.",
+      "pending_deletion_warning": "La dirección del salón pidió borrarlo el {date}. Si sigues, esa petición se anula.",
       "cancel_deletion_checkbox": "Anular también el borrado pendiente",
       "suspended_ok": "Salón suspendido",
       "delete_failed": "No se ha eliminado el salón",
@@ -1870,7 +1941,7 @@
       "action_courtesy": "Cortesía",
       "action_block": "Bloquear",
       "action_unblock": "Desbloquear",
-      "suspend_ok": "Suscripción dada de baja",
+      "suspend_ok": "Salón dado de baja",
       "suspend_failed": "No se ha dado de baja el salón",
       "courtesy_title": "Cortesía para «{name}»",
       "courtesy_desc": "Funciona sin pagar, con el plan que elijas, hasta la fecha de fin. No cuenta en el MRR ni como salón de pago. Tres días antes la dirección del salón recibe un aviso; al acabar, si no ha elegido un plan, pasa a solo lectura.",
@@ -1903,7 +1974,22 @@
       "status_buttons_link": "Ir a la ficha del salón",
       "web_address_change_hint": "La dirección anterior ({old}) seguirá llevando aquí durante 12 meses. No gasta el cambio único del salón.",
       "platform_address": "Dirección de la plataforma",
-      "platform_address_hint": "Solo para salones de la propia plataforma: permite palabras como «kiraroom» o «demo». Queda en el registro de actividad."
+      "platform_address_hint": "Solo para salones de la propia plataforma: permite palabras como «kiraroom» o «demo». Queda en el registro de actividad.",
+      "courtesy_running": "Ya tiene una cortesía hasta el {date}: la fecha que elijas la sustituye. Para quitarla, vuelve a ponerlo «En prueba» desde Editar o usa «Suspender» (pasa a solo lectura).",
+      "action_reactivate": "Reactivar",
+      "reactivate_title": "¿Reactivar «{name}»?",
+      "reactivate_desc": "Deshace la suspensión: su equipo vuelve a poder crear citas y recibir reservas.",
+      "reactivate_trial": "Estaba en prueba: recupera los días que le quedaban, hasta el {date}.",
+      "reactivate_courtesy": "Tenía una cortesía: la recupera, con el plan {plan}, hasta el {date}.",
+      "reactivate_margin": "Su cobro en Stripe quedó cancelado y no se puede recuperar: sigue sin pagar con el plan {plan} hasta el {date}, para que le dé tiempo a contratar otra vez. Si no lo hace, vuelve a solo lectura.",
+      "reactivate_ok": "Salón reactivado",
+      "reactivate_failed": "No se ha reactivado el salón",
+      "notify_owner": "Avisar por email a la dirección del salón",
+      "owner_emailed": "Se ha avisado por email a la dirección del salón",
+      "owner_not_emailed": "El cambio está hecho, pero no se ha podido avisar por email",
+      "reactivate_contract_again": "El plan que ya había contratado quedó cancelado en Stripe: tendrá que contratarlo otra vez.",
+      "anonymized_on": "Anonimizado el",
+      "suspend_trial_desc": "Termina su prueba ahora: el salón queda 30 días en solo lectura (su equipo puede entrar y exportar) y la dirección del salón recibe un email. 30 días después se anonimizan sus datos. Las citas ya reservadas siguen teniendo recordatorio; las campañas y los avisos de marketing se paran."
     },
     "support": {
       "title": "Abrir el panel de {name} como soporte",
@@ -1988,8 +2074,37 @@
         "tenant_block": "Salón bloqueado",
         "tenant_unblock": "Salón desbloqueado",
         "tenant_platform_address": "Dirección de la plataforma",
-        "tenant_web_address_changed": "Dirección web cambiada"
-      }
+        "tenant_web_address_changed": "Dirección web cambiada",
+        "billing_invoices_sync": "Facturas de KiraRoom sincronizadas con Stripe",
+        "client_gdpr_anonymize": "Clienta anonimizada a petición suya",
+        "client_merge": "Fichas de clientas unidas",
+        "commission_payout_created": "Comisiones pagadas",
+        "commission_payout_undone": "Pago de comisiones deshecho",
+        "commission_settings_updated": "Ajustes de comisiones cambiados",
+        "payments_wallet_top_up": "Saldo de una clienta recargado",
+        "payments_wallet_withdrawal": "Saldo de una clienta devuelto",
+        "platform_ai_spend_limit_updated": "Límite de gasto de IA cambiado",
+        "platform_retention_config_updated": "Ajustes de retención de datos cambiados",
+        "pos_cash_movement_created": "Entrada o salida de efectivo en la caja",
+        "pos_cash_session_closed": "Caja cerrada",
+        "pos_cash_session_corrected": "Arqueo de caja corregido",
+        "pos_cash_session_opened": "Caja abierta",
+        "pos_loyalty_not_on_invoice": "Premio de fidelidad que no entró en la factura",
+        "receptionist_conversation_attended": "Conversación de la recepcionista marcada como atendida",
+        "receptionist_conversation_paused": "Recepcionista en pausa en una conversación",
+        "receptionist_conversation_resumed": "Recepcionista reanudada en una conversación",
+        "tenant_deletion_cancelled": "Borrado del salón anulado",
+        "tenant_deletion_requested": "El salón pide que se borre",
+        "tenant_support_access_updated": "Acceso de soporte del salón cambiado",
+        "tenant_founder_price_change": "Precio de salón fundador cambiado",
+        "tenant_internal_change": "Salón marcado o desmarcado como interno",
+        "user_default_password_reset": "Contraseña inicial de una cuenta cambiada",
+        "user_two_factor_reset": "Verificación en dos pasos quitada a una cuenta",
+        "review_approved": "Reseña publicada",
+        "review_rejected": "Reseña rechazada",
+        "support_request": "Consulta enviada a soporte"
+      },
+      "other_action": "Otra acción"
     },
     "forgot_password": "¿Has olvidado la contraseña?",
     "retention_setting": {
@@ -2045,9 +2160,43 @@
       "saved_on": "Salón marcado como fundador",
       "saved_off": "Precio de fundador quitado",
       "failed": "No se pudo cambiar"
+    },
+    "bug_reports": {
+      "status_open": "Abierto",
+      "status_triaged": "Revisado",
+      "status_in_progress": "En curso",
+      "status_resolved": "Resuelto",
+      "status_wont_fix": "No se corregirá",
+      "status_duplicate": "Duplicado",
+      "reply_label": "Responder a quien lo envió",
+      "reply_placeholder": "Se envía por email a {email}",
+      "notify_resolved": "Avisar por email de que está resuelto",
+      "no_email": "Se envió sin cuenta ni email: no hay a quién responder.",
+      "replied_at": "Última respuesta enviada el {date}",
+      "save_and_send": "Guardar y enviar"
+    },
+    "users_page": {
+      "role_saas_owner": "Plataforma",
+      "role_owner": "Titular",
+      "role_admin": "Administración",
+      "role_staff": "Equipo",
+      "role_client": "Clienta",
+      "total": "{total} usuarios en todos los salones",
+      "no_salons": "Ningún salón coincide.",
+      "col_user": "Usuario",
+      "col_salon": "Salón",
+      "col_role": "Rol",
+      "col_status": "Estado",
+      "col_joined": "Alta",
+      "empty": "No hay usuarios.",
+      "showing": "Del {from} al {to} de {total}"
     }
   },
   "dashboard": {
+    "past_unclosed_link": "Ver la lista",
+    "past_unclosed_hint": "Márcalas como completadas, canceladas o no presentadas: hasta entonces no cuentan para las comisiones.",
+    "past_unclosed_other": "{count} citas pasadas sin cerrar.",
+    "past_unclosed_one": "1 cita pasada sin cerrar.",
     "title": "Panel",
     "overview": "Resumen",
     "welcome_back": "Hola de nuevo",
@@ -2107,7 +2256,8 @@
     "vs_same_days_last_month": "vs. mismos días del mes pasado",
     "today_payments": "Cobros de hoy",
     "my_today_payments": "Tus cobros de hoy",
-    "today_payments_hint": "Lo cobrado hoy (día del salón): solo los pagos cobrados, menos lo devuelto. Los pagos fallidos o pendientes no cuentan.",
+    "today_payments_hint": "Lo cobrado hoy (día del salón): solo los pagos cobrados, menos lo devuelto. Los pagos fallidos o pendientes no cuentan. Lo pagado con tarjeta regalo va aparte: ese dinero ya se contó el día que se vendió la tarjeta.",
+    "today_gift_cards": "{amount} con tarjeta regalo, aparte (se contó al venderla)",
     "payments_count_one": "1 pago hoy",
     "payments_count_other": "{count} pagos hoy",
     "to_confirm_sub": "citas pendientes desde hoy",
@@ -2116,8 +2266,8 @@
     "my_clients": "Tus clientas",
     "my_clients_sub": "las que ves en Clientas",
     "active_professionals_sub": "en el equipo",
-    "revenue_trend": "Evolución de ingresos",
-    "revenue_trend_sub": "Últimos {days} días · {total} en total",
+    "revenue_trend": "Evolución de ingresos de citas",
+    "revenue_trend_sub": "Últimos {days} días · {total} en total, sin las ventas en caja",
     "status_last_14_days": "Estado de las citas (últimos 14 días)",
     "todays_schedule": "Agenda de hoy",
     "left_today_zero": "No quedan citas hoy",
@@ -2169,9 +2319,11 @@
       "title": "NIF del emisor: {taxId}",
       "label": "NIF:"
     },
-    "bookingQrAria": "Código QR de {url}"
+    "bookingQrAria": "Código QR de {url}",
+    "revenue_trend_sub_one": "Último día · {total} en total, sin las ventas en caja"
   },
   "appointments": {
+    "focus_unclosed": "Citas de días pasados sin cerrar",
     "title": "Citas",
     "list": "Listado",
     "calendar": "Calendario",
@@ -2197,7 +2349,7 @@
     "service": "Servicio",
     "date": "Fecha",
     "time": "Hora",
-    "start": "Inicio",
+    "start": "Empezar",
     "status": "Estado",
     "price": "Precio",
     "description": "Las citas de tu salón: búscalas, crea nuevas y cambia su estado",
@@ -2232,14 +2384,15 @@
     "reschedule": "Reprogramar",
     "mark_completed": "Marcar como completada",
     "mark_no_show": "Marcar que no se presentó",
-    "cancel_notice": "Se avisará a la clienta de la cancelación y, si es más adelante, el hueco se ofrecerá a la lista de espera.",
-    "cancel_reason": "Motivo (opcional)",
+    "cancel_notice": "Se avisará a la clienta de la cancelación.",
+    "cancel_reason": "Motivo (opcional; la clienta lo leerá en el aviso)",
     "cancel_reason_placeholder": "Por ejemplo: ha avisado de que está enferma",
     "keep_appointment": "Mantener cita",
     "no_show_confirm": "¿Marcar que no se presentó?",
-    "no_show_notice": "Se avisará a la clienta. Si llega tarde, podrás volver a confirmar la cita.",
+    "no_show_notice": "Solo lo verá tu equipo: a la clienta no se le envía nada. Si llega tarde, podrás volver a confirmar la cita.",
     "complete_confirm": "¿Marcar la cita como completada?",
     "complete_notice": "Si el salón emite facturas automáticas, se generará la factura. Una cita completada ya no puede cambiar de estado.",
+    "complete_early": "Esta cita todavía no ha empezado: es el {when}. Si la completas ahora, no podrás deshacerlo.",
     "not_yet": "Todavía no",
     "filter_by_status": "Filtrar por estado",
     "filter_by_professional": "Filtrar por profesional",
@@ -2247,6 +2400,9 @@
     "filter_by_date": "Filtrar por fecha",
     "clear_filters": "Limpiar filtros",
     "drawer": {
+      "newClientMissingLastName": "Faltan los apellidos para añadirla.",
+      "newClientMissingFirstName": "Falta el nombre para añadirla.",
+      "newClientMissingBoth": "Escribe el nombre y los apellidos para añadirla.",
       "loadingDetails": "Cargando detalles de la cita...",
       "todayMorning": "Hoy por la mañana",
       "todayAfternoon": "Hoy por la tarde",
@@ -2260,6 +2416,9 @@
       "eveningAnyHour": "Cualquier hora de tarde",
       "notFound": "Cita no encontrada",
       "selectSuggestionOrDate": "Elige una de las horas libres (o el día y la hora)",
+      "addClient": "Añadir clienta nueva: «{name}»",
+      "chooseClient": "Elige primero la clienta",
+      "chooseService": "Elige al menos un servicio",
       "failedToCreate": "No se ha podido crear la cita",
       "outsideHoursTitle": "¿Crear la cita fuera de horario?",
       "outsideHoursDescription": "Puedes crearla igualmente, por ejemplo para una clienta sin cita o una visita que apuntas después.",
@@ -2282,9 +2441,9 @@
       "assignedTo": "Asignado a: {name}",
       "morning": "Mañana",
       "evening": "Tarde",
-      "crossBookingTitle": "Configuración de asignación profesional",
-      "crossBookingOn": "Los profesionales pueden asignar citas a otros",
-      "crossBookingOff": "Los profesionales solo pueden asignarse a sí mismos",
+      "crossBookingTitle": "Lo que puede hacer tu equipo",
+      "crossBookingOn": "Cada profesional puede poner citas a sus compañeros",
+      "crossBookingOff": "Cada profesional solo puede ponerse citas a sí mismo; tú puedes ponérselas a cualquiera",
       "editSchedule": "Editar fecha y hora",
       "editServices": "Editar servicios",
       "editNotes": "Editar notas",
@@ -2338,6 +2497,15 @@
     "view_profile": "Ver perfil",
     "load_failed": "No se pudieron cargar las citas",
     "statusChangeFailed": "No se ha podido cambiar el estado de la cita.",
+    "notifyChange": {
+      "label": "Avisar a la clienta",
+      "hint": "Le decimos por email quién la atiende ahora (por SMS si no tiene email y tu plan lo incluye).",
+      "passTitle": "¿Pasar la cita a {name}?",
+      "pass": "Pasar",
+      "sentEmail": "Clienta avisada por email",
+      "sentSms": "Clienta avisada por SMS",
+      "notSent": "No se ha podido avisar a la clienta: díselo tú"
+    },
     "calendarView": {
       "test": "Prueba",
       "loading": "Cargando el calendario...",
@@ -2465,7 +2633,8 @@
       "none": "No hay horas libres con esta preferencia.",
       "noneSpecific": "No hay hueco ese día en la franja elegida.",
       "noneHint": "Prueba otra franja, otro día o «Próximo hueco disponible», o elige otro profesional.",
-      "selected": "Elegida: {date} a las {time}"
+      "selected": "Elegida: {date} a las {time}",
+      "closedDay": "El salón cierra ese día."
     },
     "detail": {
       "back": "Volver",
@@ -2493,12 +2662,22 @@
       "keepLabel": "No devolver el pago (cancelación tardía)",
       "awaiting": "Esperando el pago online de la clienta. Se confirma sola al pagar; si no paga, el hueco se libera.",
       "awaitingHeld": "Esperando el pago online de la clienta (hueco guardado hasta las {time}). Se confirma sola al pagar; si no paga, el hueco se libera.",
-      "paidByClient": "La clienta pagó online {kind}: {amount}. En Caja solo se cobra lo que falta."
+      "paidByClient": "La clienta pagó online {kind}: {amount}. En Caja solo se cobra lo que falta.",
+      "noShowQuestion": "¿Qué hacemos con lo que pagó online?",
+      "noShowKeep": "Se lo queda el salón",
+      "noShowRefund": "Devolvérselo a la clienta",
+      "noShowKept": "No se presentó: el salón se queda {kind} que pagó online ({amount}). Si quieres devolverlo, hazlo desde Pagos."
     },
     "serviceOption": "{name} - {price} ({minutes} min)",
     "service_timeline": "Orden de los servicios",
     "drag_to_reorder_click_to_edit": "Arrastra para cambiar el orden; pulsa la hora para cambiarla.",
-    "serial": "Uno tras otro"
+    "serial": "Uno tras otro",
+    "booked_for": "Reservada a nombre de {name}",
+    "commission_section": "Comisión",
+    "deposit_refunded": "devuelta",
+    "deposit_refunding": "devolución en curso",
+    "cancel_notice_wait_list": "Si es más adelante, el hueco se ofrecerá a la lista de espera.",
+    "cancel_notice_wait_list_manual": "El aviso automático de la lista de espera está desactivado: si alguien espera ese hueco, te lo diremos para que le avises tú."
   },
   "settings": {
     "title": "Ajustes",
@@ -2775,10 +2954,10 @@
         "description": "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda"
       },
       "minCancelHours": {
-        "label": "Aviso para cancelar (informativo)",
+        "label": "Antelación mínima para cancelar online",
         "noPolicy": "Sin política",
         "hours": "{hours} horas",
-        "description": "Con cuánta antelación pides que te avisen. La recepcionista virtual lo explica a tus clientes; KiraRoom no cobra nada ni impide cancelar."
+        "description": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
       },
       "cancellationPolicyText": {
         "label": "Política de cancelación (informativa)",
@@ -2824,6 +3003,15 @@
     }
   },
   "clients": {
+    "delete_upcoming": {
+      "one": "Tiene una cita pendiente:",
+      "many": "Tiene {count} citas pendientes:",
+      "stays": "Aunque la borres, sigue en la agenda. Si no va a venir, cancélala antes.",
+      "when": "{day} a las {time}",
+      "with": "{service} con {professional}",
+      "more": "y {count} más",
+      "more_one": "y una más"
+    },
     "title": "Clientas",
     "dashboard": "Clientes",
     "new_client": "Nueva clienta",
@@ -2943,6 +3131,9 @@
     "managers_only": "Solo el propietario o un administrador pueden cambiarlo",
     "client_created": "Clienta añadida",
     "failed_to_create": "Error al añadir la clienta",
+    "same_phone_title": "Ese teléfono ya está en una ficha",
+    "same_phone_desc": "¿Quieres crear otra ficha con el mismo teléfono?",
+    "same_phone_confirm": "Crear otra ficha",
     "failed_to_load": "No se pudieron cargar las clientas",
     "back_to_clients": "Volver a clientas",
     "visit_history": "Historial de citas",
@@ -2982,7 +3173,7 @@
       "clients": {
         "title": "Importar clientes",
         "intro": "Sube la exportación de tu programa anterior (Booksy, Treatwell, Fresha…) o un Excel (.xlsx). Reconocemos columnas como Nombre, Apellidos, Teléfono o Móvil, Email y Fecha de nacimiento. No se duplican las clientas que ya tienes: comparamos el email y el teléfono.",
-        "columns": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Hace falta un teléfono o un email.",
+        "columns": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Sin teléfono ni email también se guarda la ficha, con sus notas, pero no le llegarán avisos.",
         "exportHint": "Si vienes de otro programa, exporta tus clientas a CSV o Excel (.xlsx) y súbelo tal cual (del Excel leemos la primera hoja). Si empiezas de cero, usa la plantilla."
       },
       "services": {
@@ -3220,7 +3411,7 @@
     "remove": "Quitar",
     "services": "Servicios",
     "specialties": "Especialidades",
-    "specialties_comma_separated": "Separadas por comas",
+    "specialties_comma_separated": "Especialidades (separadas por comas)",
     "title": "Profesionales",
     "update_professional": "Actualizar profesional",
     "fields": {
@@ -3355,7 +3546,11 @@
       "deactivateAccess": "Si entra al panel, pierde el acceso y se cierran sus sesiones. Al reactivarlo tendrás que darle acceso de nuevo.",
       "deactivateConfirm": "Desactivar",
       "newPassword": "Nueva contraseña",
-      "confirmNewPassword": "Confirmar nueva contraseña"
+      "confirmNewPassword": "Confirmar nueva contraseña",
+      "othersKeep": "El resto del equipo sigue haciendo: {services}",
+      "othersKeepOn": "Hasta ahora los hacía todo el equipo. Las clientas podrán seguir eligiendo a cualquiera.",
+      "othersKeepOff": "Las clientas solo podrán reservar estos servicios con esta persona.",
+      "hireDateHint": "No se le puede reservar online antes de esta fecha."
     },
     "scheduleProblems": "Revisa el horario: hay tramos que no se pueden guardar.",
     "weeklySchedule": "Horario semanal",
@@ -3377,7 +3572,9 @@
       "shiftStart": "{day}, tramo {n}: inicio",
       "shiftEnd": "{day}, tramo {n}: fin",
       "removeShift": "Quitar el tramo {n} del {day}"
-    }
+    },
+    "optional": "(opcional)",
+    "email_optional_hint": "Solo hace falta si va a entrar al panel; puedes ponerlo más adelante."
   },
   "services": {
     "addNew": "Añadir nuevo servicio",
@@ -3469,7 +3666,11 @@
     "deposit_invalid": "La señal tiene que ser un importe en euros mayor que 0, o un porcentaje entero entre 1 y 100",
     "deposit_above_price": "La señal no puede ser mayor que el precio del servicio",
     "online_price_low": "Para cobrar online, el servicio tiene que costar al menos {amount}",
-    "inactive_badge": "Desactivado"
+    "inactive_badge": "Desactivado",
+    "done_by": "¿Quién hace este servicio?",
+    "done_by_all": "Todo el equipo",
+    "done_by_none": "Sin nadie marcado, este servicio no se podrá reservar.",
+    "done_by_hint": "Puedes cambiarlo después en la ficha de cada profesional."
   },
   "managersOnly": {
     "title": "Esta sección es de la dirección del salón",
@@ -3528,7 +3729,8 @@
     "summary_disputes": "Disputas",
     "summary_disputes_none": "Ninguna",
     "summary_disputes_count": "{open} abiertas · {lost} perdidas",
-    "summary_note": "Importes antes de las comisiones de Stripe. El detalle de cada cobro está en Pagos."
+    "summary_note": "Importes antes de las comisiones de Stripe. El detalle de cada cobro está en Pagos.",
+    "summary_title_one": "Último día"
   },
   "nav": {
     "dashboard": "Panel",
@@ -3585,6 +3787,7 @@
   "Failed to deposit funds": "Failed to deposit funds",
   "Failed to update appointment status": "Failed to update appointment status",
   "analytics": {
+    "refund_month_note": "Las devoluciones se descuentan del mes de la venta, aunque el dinero se devuelva después.",
     "appointment_status": "Estado de las citas",
     "appointment_status_evolution": "Evolución del estado de las citas",
     "appointments": "Citas",
@@ -3624,7 +3827,7 @@
     "returning": "Recurrentes",
     "returning_clients": "Clientas recurrentes",
     "revenue": "Ingresos",
-    "revenue_overview": "Resumen de ingresos",
+    "revenue_overview": "Ingresos de citas",
     "service_popularity": "Popularidad de servicios",
     "this_month": "Este mes",
     "this_week": "Esta semana",
@@ -3678,6 +3881,7 @@
     "location_label": "Local",
     "all_locations": "Todos los locales",
     "location_closed": "{name} (cerrado)",
+    "no_location": "Sin local",
     "export": "Exportar",
     "export_period": "Período: {period}",
     "export_appointments": "Citas del período (CSV)",
@@ -3706,6 +3910,7 @@
   },
   "category": "Categoría",
   "commissions": {
+    "payroll_figures_hint": "Las ventas son la base sobre la que se calcula la comisión. Los pagos hechos en el período pueden ser de comisiones de meses anteriores.",
     "page_title": "Comisiones del equipo",
     "page_subtitle": "Sigue y liquida las comisiones de tu equipo",
     "amount": "Importe",
@@ -3738,7 +3943,8 @@
     "status": "Estado",
     "title": "Comisiones",
     "total_payroll": "Total nóminas",
-    "total_sales": "Ventas totales",
+    "total_sales": "Ventas (base de la comisión)",
+    "charged_not_completed": "Citas cobradas sin completar: {count}. Su comisión contará cuando las marques como completadas.",
     "view_details": "Ver detalles",
     "confirm_mark_all_paid": "¿Seguro que quieres marcar todas las comisiones pendientes como pagadas?",
     "confirm_mark_paid_description": "Se marcará como pagado todo lo pendiente de {name} hasta hoy ({date}), con los ajustes por devolución incluidos: {amount}. Las fechas del informe de nóminas no cuentan aquí.",
@@ -3774,16 +3980,16 @@
     "statement_lines": "Citas y ventas",
     "statement_adjustments": "Ajustes por devolución",
     "statement_payouts": "Pagos del período",
-    "statement_sales": "Ventas",
+    "statement_sales": "Ventas (base de la comisión)",
     "statement_earned": "Comisión generada",
     "statement_net": "Neto del período",
-    "statement_paid": "Pagado en el período",
+    "statement_paid": "Pagos hechos en el período",
     "statement_empty": "Sin movimientos en este período",
     "statement_error": "No se ha podido cargar el extracto",
     "statement_rates": "Comisión de servicios: {service} · de productos: {product}",
     "close": "Cerrar",
     "product": "Producto",
-    "paid_in_period": "Pagado",
+    "paid_in_period": "Pagos hechos en el período",
     "payouts_title": "Historial de pagos",
     "payouts_hint": "Solo se puede deshacer el último pago de cada profesional: sus partidas vuelven a quedar pendientes.",
     "payouts_empty": "Todavía no hay pagos de comisiones",
@@ -3813,6 +4019,14 @@
     "save": "Guardar",
     "saving": "Guardando…",
     "settings_saved": "Ajustes de comisiones guardados",
+    "rate_change": {
+      "from_today": "El porcentaje nuevo cuenta desde hoy. Lo hecho hasta ayer sigue con el anterior, aunque se cobre más tarde.",
+      "also_pending": "Aplicarlo también a las comisiones pendientes de pagar",
+      "also_pending_hint": "Para corregir un porcentaje mal puesto. Cambia lo que aún no has pagado y estaba con el porcentaje anterior; lo que tiene otro y lo ya pagado no se toca. Si no lo marcas ahora, podrás hacerlo después en la ficha de cada profesional.",
+      "other_rates": "Comisiones sin pagar que van a otro porcentaje ({rates}): {count}.",
+      "catch_up": "Pasarlas al porcentaje de ahora",
+      "catch_up_hint": "Cambia todas las que aún no has pagado, también si a alguna le pusiste un porcentaje propio. Lo ya pagado no se toca."
+    },
     "settings_error": "No se han podido guardar los ajustes",
     "settings_load_error": "No se han podido cargar los ajustes de comisiones",
     "invalid_percent": "Indica un porcentaje entre 0 y 100.",
@@ -3821,10 +4035,17 @@
     "my_no_profile": "Tu usuario no está vinculado a una ficha de profesional. Pide al salón que la vincule.",
     "my_payouts": "Tus pagos",
     "my_pending_hint": "Pendiente hasta hoy ({date}), con los ajustes por devolución.",
-    "my_empty": "No tienes comisiones pendientes"
+    "my_empty": "No tienes comisiones pendientes",
+    "on_base": "{amount} sin {tax}"
   },
   "description": "Resumen de comisiones de tu equipo",
   "email_campaigns": {
+    "sendAllCount": {
+      "counting": "Contando cuántas la recibirán…",
+      "none": "Ahora mismo no puede recibirla ninguna clienta.",
+      "one": "La recibirá 1 clienta.",
+      "many": "La recibirán {count} clientas."
+    },
     "title": "Campañas de email",
     "description": "Envía promociones y novedades por email a las clientas que ya han venido, o deja que una campaña de reactivación escriba sola a quien lleva tiempo sin volver.",
     "activate_campaign": "Activar campaña",
@@ -3841,6 +4062,7 @@
     "campaign_type": "Tipo de campaña",
     "complete_all_fields": "Completa todos los campos",
     "content_html": "Contenido HTML",
+    "content_variables": "Puedes usar {{clientName}} y {{salonName}}: cada clienta recibe su nombre y el de tu salón.",
     "create_campaign": "Crear campaña",
     "create_first_campaign": "Crea tu primera campaña",
     "custom": "Personalizado",
@@ -4034,7 +4256,10 @@
       "reengagement_content": "Contenido HTML *",
       "content_placeholder": "<h1>¡Hola {{clientName}}!</h1><p>Hace tiempo que no nos visitas...</p>",
       "reply_to_placeholder": "info@tupeluqueria.com"
-    }
+    },
+    "review_link_added": "Al final del email se añade solo un botón a tu página de reseñas de Google.",
+    "review_link_missing": "Aún no has puesto tu enlace de reseñas de Google: sin él, la campaña no se puede enviar.",
+    "review_link_go": "Ponerlo en Reseñas"
   },
   "loyalty": {
     "active": "Activa",
@@ -4151,7 +4376,7 @@
       "redeemed_of": "canjeada {used} de {max} veces",
       "redeemed": "canjeada {used} veces",
       "valid_until_suffix": " · hasta el {date}",
-      "reward_summary": "{what} · {points} puntos · {used}{until}",
+      "reward_summary": "{what} · {points} · {used}{until}",
       "reward_created": "Recompensa creada",
       "reward_saved": "Recompensa guardada",
       "rewards": "Recompensas",
@@ -4206,10 +4431,10 @@
         "staff": "en el salón"
       },
       "adjust": "Ajustar",
-      "points_added": "Sumados {points} puntos a {name}",
-      "points_taken": "Restados {points} puntos a {name}",
+      "points_added": "Sumados {points} a {name}",
+      "points_taken": "Restados {points} a {name}",
       "adjust_title": "Ajustar puntos de {name}",
-      "adjust_intro": "Tiene <b>{points}</b> puntos. Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos.",
+      "adjust_intro": "Tiene <b>{points}</b>. Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos.",
       "add_or_take": "Sumar o restar",
       "add_option": "Sumar",
       "take_option": "Restar",
@@ -4233,13 +4458,14 @@
       "notMember": "No es socio de {program}.",
       "enrollFailed": "No se pudo dar de alta en fidelización",
       "enroll": "Dar de alta",
-      "points": "<b>{points}</b> puntos",
+      "points": "<b>{points}</b>",
       "lifetime": "· {count} acumulados",
       "redeemable": "Puede canjear en caja: {rewards}",
       "nothingYet": "nada todavía"
     }
   },
   "payments": {
+    "refund_month_note": "Las devoluciones se descuentan del mes de la venta.",
     "all_payments": "Todos los pagos",
     "amount": "Importe",
     "appointments": "Citas",
@@ -4328,6 +4554,7 @@
       "loading": "Cargando…",
       "refresh": "Actualizar",
       "revenueHint": "Cobrado, descontadas las devoluciones",
+      "giftCardsApart": "{amount} con tarjeta regalo, aparte (se contó al venderla)",
       "subscriptionLink": "Tu suscripción a KiraRoom →",
       "client": "Clienta",
       "concept": "Concepto",
@@ -4361,6 +4588,7 @@
     }
   },
   "pos": {
+    "refunded_earlier": "{amount} de ventas de otros días",
     "action": "Acción",
     "add_client": "Añadir clienta",
     "all_dates": "Todas las fechas",
@@ -4436,6 +4664,7 @@
     "today": "Hoy",
     "today_payments": "Cobros de hoy",
     "today_sales": "Ventas de hoy",
+    "gift_cards_apart": "{amount} con tarjeta regalo, aparte (se contó al venderla)",
     "tomorrow": "Mañana",
     "total": "Total",
     "total_amount": "Importe total",
@@ -4448,6 +4677,17 @@
     "products": "Productos",
     "own_sales_only": "Solo ves tus ventas de hoy (las que has cobrado tú y las de tus citas).",
     "cash_session": {
+      "correction_button": "Corregir el recuento",
+      "correction_help": "El cierre se queda como está. Debajo se añade el importe correcto, con la fecha y tu nombre.",
+      "correction_amount": "Efectivo que había de verdad ({currency})",
+      "correction_note": "Qué pasó",
+      "correction_save": "Añadir la corrección",
+      "correction_failed": "No se ha podido guardar la corrección",
+      "correction_title": "Corregido",
+      "corrected_to": "Corregido: {amount} ({difference})",
+      "net_of_sales": "Base de las ventas (sin impuestos)",
+      "paid_with_gift_cards": "Pagado con tarjeta regalo (se contó al venderla)",
+      "sales_total": "Total de las ventas (impuestos incl.)",
       "closed_title": "Caja cerrada",
       "closed_hint": "Abre la caja con el fondo (el cambio que hay en el cajón) para poder cobrar en efectivo. Con tarjeta o Bizum puedes cobrar igualmente.",
       "float_label": "Fondo de caja ({currency})",
@@ -4458,7 +4698,7 @@
       "opened_toast_desc": "Fondo de {amount}.",
       "open_failed": "No se pudo abrir la caja",
       "open_title": "Caja abierta",
-      "open_since": "Abierta por {name} a las {time}",
+      "open_since": "Abierta por {name} el {time}",
       "float": "Fondo",
       "expected_cash": "Efectivo esperado",
       "movement_button": "Movimiento de caja",
@@ -4562,9 +4802,10 @@
       "wallet_top_ups": "Recargas de cartera",
       "wallet_withdrawals_cash": "Retiradas de cartera en efectivo",
       "wallet_withdrawn": "devuelto de carteras",
-      "wallet_withdrawals": "Retiradas de cartera"
+      "wallet_withdrawals": "Retiradas de cartera",
+      "gift_cards_sold": "Tarjetas regalo vendidas (el impuesto va al usarlas)"
     },
-    "loyalty_negative": "Saldo negativo: {points} puntos",
+    "loyalty_negative": "Saldo negativo: {points}",
     "loyalty_negative_help": "Se le devolvió un pago cuyos puntos ya había canjeado: no puede canjear hasta que sus próximas visitas lo compensen.",
     "promo_code": "Código promocional",
     "promo_code_placeholder": "CÓDIGO",
@@ -4574,7 +4815,7 @@
     "promo_line": "Promoción {code}",
     "invoice_skipped_title": "Venta cobrada sin factura",
     "till": {
-      "choose_professional": "Elige quién hizo «{name}»: no tienes ficha de profesional y su comisión no sería de nadie.",
+      "choose_professional": "Elige quién hizo «{name}»: sin profesional, su comisión no sería de nadie.",
       "quote_failed": "No se pudo calcular el total.",
       "limit_invalid": "Límite no válido",
       "limit_invalid_desc": "Escribe un porcentaje entero de 0 a 100.",
@@ -4587,11 +4828,16 @@
       "check_ticket": "Revisa el ticket",
       "summary_change": "· Cambio {amount}",
       "summary_discount": "· Descuento {amount}",
-      "summary_points_spent": "· Canjeados {points} puntos",
-      "summary_points_earned": "· +{points} puntos",
+      "summary_points_spent": "· Canjeados {points}",
+      "summary_points_earned": "· +{points}",
       "summary_gift": "· Entrega: {gift}",
       "summary_gift_card_emailed": "· Tarjeta regalo enviada por email",
       "checkout_retry": "Inténtalo de nuevo: si ya se cobró, no se cobrará dos veces.",
+      "no_answer_title": "No sabemos si se ha cobrado",
+      "already_charged_title": "Esta venta ya estaba cobrada",
+      "already_charged_desc": "Se cobró {amount} ({method}) en el primer intento. No se ha vuelto a cobrar.",
+      "earlier_sale_title": "La venta anterior sí se cobró",
+      "earlier_sale_desc": "Quedaron cobrados {amount} ({method}). Ahora no se ha cobrado nada: revisa el ticket antes de cobrar otra venta.",
       "appointment_fallback": "Cita",
       "appointments_added_one": "{count} cita en el ticket",
       "appointments_added_other": "{count} citas en el ticket",
@@ -4619,13 +4865,13 @@
       "one_more": "Una unidad más de {name}",
       "remove_line": "Quitar {name}",
       "gift_card": "Tarjeta regalo",
-      "no_vat": "· sin IVA",
+      "no_vat": "· sin impuestos",
       "gift_for": "· para {name}",
       "gift_sent_to": "· se envía a {email}",
       "remove_gift_card": "Quitar la tarjeta regalo",
       "points_label": "Puntos:",
       "no_redeem": "No canjear puntos",
-      "reward_option": "{name} ({points} puntos)",
+      "reward_option": "{name} ({points})",
       "no_reward_yet": "Aún no le llega para ninguna recompensa.",
       "staff_limit_hint": "Puedes descontar hasta un {percent} % por línea.",
       "subtotal": "Subtotal",
@@ -4646,7 +4892,16 @@
       "payment_method": "Forma de pago",
       "did_it_label": "Lo hizo",
       "charge": "Cobrar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "client_not_found": "No hay ninguna clienta que coincida con «{query}».",
+      "cashier": "Quien cobra",
+      "doubt_desc": "Se cortó la conexión al cobrar. Compruébalo antes de cobrar otra cosa: si ya se cobró, no se cobrará dos veces.",
+      "doubt_check": "Comprobar si se cobró",
+      "doubt_checking": "Comprobando…",
+      "doubt_not_charged_title": "No se cobró",
+      "doubt_not_charged_desc": "Ese cobro no llegó a registrarse. Puedes cobrarlo otra vez.",
+      "doubt_still_offline": "Sigue sin haber conexión. Vuelve a comprobarlo en un momento.",
+      "quote_offline": "Sin conexión: no se ha podido calcular el total. Lo volvemos a intentar solos."
     },
     "discount_editor": {
       "title_line": "Descuento en la línea",
@@ -4668,7 +4923,7 @@
       "amount_range": "El importe va de {min} a {max}.",
       "email_invalid": "El email no es válido.",
       "title": "Vender tarjeta regalo",
-      "intro": "Se cobra con el resto del ticket. No lleva IVA: se aplica cuando se gaste en un servicio o producto.",
+      "intro": "Se cobra con el resto del ticket. No lleva impuestos: se aplican cuando se gaste en un servicio o producto.",
       "amount_label": "Importe ({currency}) *",
       "name_label": "Para (nombre)",
       "email_label": "Email de quien la recibe",
@@ -4757,7 +5012,9 @@
       "confirm_delete_title": "¿Eliminar el producto «{name}»?",
       "confirm_delete_desc": "Si ya se ha vendido o tiene movimientos de stock, se desactiva en lugar de borrarse: deja de salir en la caja y su historial se conserva.",
       "confirm_delete": "Eliminar producto"
-    }
+    },
+    "future_visit_warning": "{name} viene el {date}: la cita todavía no ha llegado.",
+    "several_clients_warning": "Has elegido citas de clientas distintas ({names}): se cobran juntas en un solo ticket."
   },
   "pos_today": "Pos Today",
   "pos_tomorrow": "Pos Tomorrow",
@@ -4876,6 +5133,7 @@
     "footerLegal": "Aviso legal"
   },
   "bookingPublic": {
+    "pick_another_time": "Elige otra hora.",
     "title": "Reservar cita",
     "step_1": "Selecciona un servicio",
     "step_2": "Elige un profesional",
@@ -4893,6 +5151,11 @@
     "all_professionals": "Ver todo el equipo",
     "select_service_first": "Selecciona primero un servicio",
     "select_time": "Selecciona una hora",
+    "salon_clock": {
+      "canary": "Hora de Canarias",
+      "mainland": "Hora peninsular",
+      "other": "Hora del salón"
+    },
     "confirm_booking": "Confirmar reserva",
     "booking_confirmed": "Reserva confirmada",
     "select_professional_first": "Elige un profesional para ver las horas libres",
@@ -4907,6 +5170,10 @@
     "logged_out": "Sesión cerrada",
     "logged_out_desc": "Has cerrado sesión correctamente.",
     "booking_failed": "No se pudo reservar la cita. Por favor, inténtalo de nuevo.",
+    "no_answer": "Se cortó la conexión. Pulsa otra vez: si la cita ya quedó reservada, te la mostraremos y no se duplicará.",
+    "already_booked": "Tu cita ya había quedado reservada en el primer intento. No se ha hecho otra.",
+    "notes_left": "Te quedan {count} caracteres.",
+    "notes_full": "Has llegado al máximo de {max} caracteres.",
     "step_location": "Elige el local",
     "select_location": "Selecciona un local",
     "booked_at": "Te esperamos en {location}.",
@@ -4922,11 +5189,19 @@
     "summary_date": "Fecha",
     "summary_time": "Hora",
     "summary_location": "Local",
-    "done_email": "Te enviaremos los detalles a {email}.",
+    "done_email": "Te enviaremos los detalles por email. Si ya eres clienta del salón, llegarán al email que tienen en tu ficha.",
     "done_phone": "Si necesitas cambiarla o cancelarla, llama al salón:",
     "done_ref": "Referencia: {ref}",
     "book_another": "Hacer otra reserva",
-    "full_name": "Nombre y apellidos"
+    "full_name": "Nombre y apellidos",
+    "summary_price": "Precio",
+    "done_cancel": "Si ya no puedes venir, cancélala tú aquí:",
+    "done_cancel_until": "Si te has equivocado, puedes cancelarla online hasta las {time}:",
+    "notes": "Comentario para el salón (opcional)",
+    "notes_placeholder": "Algo que el salón deba saber antes de tu cita",
+    "done_cancel_link": "Cancelar mi cita",
+    "done_phone_change": "Si necesitas cambiarla, llama al salón:",
+    "slots_failed": "No se han podido cargar las horas libres."
   },
   "sites": {
     "notFoundTitle": "Salón no encontrado",
@@ -4960,7 +5235,7 @@
     "notTakingBookingsYetTitle": "Este salón está preparando sus reservas online",
     "notTakingBookingsYet": "Vuelve pronto.",
     "notTakingBookingsYetCall": "Mientras tanto, puedes llamar al {phone}.",
-    "cancelOnlineUntil": "Puedes cancelar online hasta {hours} h antes.",
+    "cancelOnlineUntil": "Puedes cancelar online hasta {hours} h antes. Si reservas con menos tiempo, tienes 15 minutos para deshacerla.",
     "callSalon": "Llamar al {phone}",
     "coverAlt": "Foto de {name}",
     "logoAlt": "Logo de {name}",
@@ -5231,7 +5506,7 @@
     "intro": "Escribe el email de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.",
     "send": "Enviar enlace",
     "sending": "Enviando...",
-    "sent": "Si hay una cuenta con ese email, te hemos enviado un enlace. Caduca en una hora; revisa también la carpeta de spam.",
+    "sent": "Si hay una cuenta con ese email, te hemos enviado un enlace. Caduca en una hora; revisa también la carpeta de spam. Si ya lo habías pedido hace poco, usa el enlace del último email; si no lo encuentras, espera una hora y vuelve a pedirlo.",
     "new_title": "Elige una contraseña nueva",
     "new_password": "Contraseña nueva",
     "confirm": "Repite la contraseña",
@@ -5339,6 +5614,8 @@
       "providerFailed": "el proveedor no ha podido enviarlo"
     },
     "notify": {
+      "location": "Local",
+      "noLocation": "Sin indicar el local",
       "title": "Avisar a {name}",
       "help": "Recibirá un mensaje con el hueco que indiques y un enlace para reservarlo en tu web (si el servicio no se reserva online, le pedirá que llame al salón). Si no indicas fecha, el mensaje dirá que hay huecos disponibles.",
       "date": "Fecha",
@@ -5350,6 +5627,8 @@
       "send": "Enviar aviso"
     },
     "addDialog": {
+      "location": "Local",
+      "anyLocation": "Cualquier local",
       "title": "Añadir a la lista de espera",
       "client": "Cliente:",
       "change": "cambiar",
@@ -5552,9 +5831,9 @@
       "help": "No se han cancelado: muévelas o avisa a los clientes. Dejan de salir aquí cuando las mueves o las cancelas.",
       "absenceReason": "{kind} de {name} ({dates})",
       "closureReason": "Salón cerrado ({dates})",
-      "more": "y {count} más.",
       "goToAgenda": "Ir a la agenda",
-      "closureReasonAt": "{location} cerrado ({dates})"
+      "closureReasonAt": "{location} cerrado ({dates})",
+      "showAll": "Ver las {count} citas"
     },
     "actions": {
       "pass": "Pasar a otra profesional libre",
@@ -5662,7 +5941,13 @@
       "withdrawnHint": "El responsable ya no la verá.",
       "deletedHint": "Se volverán a ofrecer citas en ese tiempo.",
       "withdraw": "Retirar",
-      "eachDayHours": "Esas horas, cada día del periodo."
+      "eachDayHours": "Esas horas, cada día del periodo.",
+      "seeClashes": "Ver todas, pasarlas o avisar"
+    },
+    "hours": {
+      "titleOne": "1 cita queda fuera del horario nuevo",
+      "titleMany": "{count} citas quedan fuera del horario nuevo",
+      "hint": "No se cancelan ni se mueven solas: muévelas o avisa a las clientas. Puedes abrir cada una en la agenda antes de guardar."
     }
   },
   "publicChat": {
@@ -5877,6 +6162,12 @@
     "buffer": "Son los minutos que el profesional queda ocupado después de cada cita de este servicio, para limpiar o preparar: en ese tiempo no se le puede dar otra cita."
   },
   "publicPages": {
+    "unfinishedBooking": {
+      "title": "Tienes una reserva sin terminar",
+      "body": "{service}, {date} a las {time}. Te guardamos el hueco hasta las {until}. Si no terminas el pago, la reserva se anula sola.",
+      "continue": "Terminar mi reserva",
+      "hide": "Ocultar"
+    },
     "common": {
       "invalidLink": "Enlace no válido",
       "somethingFailed": "Algo ha fallado",
@@ -5885,7 +6176,8 @@
       "oneMoment": "Un momento…",
       "sending": "Enviando…",
       "salonNotFound": "Salón no encontrado",
-      "salonNotFoundHelp": "No existe ningún salón en esta dirección. Revisa el enlace que te han enviado."
+      "salonNotFoundHelp": "No existe ningún salón en esta dirección. Revisa el enlace que te han enviado.",
+      "retry": "Volver a intentarlo"
     },
     "unsubscribe": {
       "invalidHelp": "Comprueba que has abierto el enlace completo del email. Si sigue fallando, responde al email y pide que no te envíen más.",
@@ -5911,10 +6203,11 @@
       "button": "Salir de la lista de espera"
     },
     "appointment": {
+      "bookAgain": "Reservar otra cita",
       "payExpired": "El tiempo para pagar ha terminado y el hueco se ha liberado. Vuelve a reservar.",
       "payOpenFailed": "No se ha podido abrir el pago. Inténtalo de nuevo en un momento.",
       "holdGoneTitle": "Esta reserva ya no está guardada",
-      "holdGoneBody": "El tiempo para pagar terminó y el hueco se liberó. Si pagaste, te devolvemos el importe automáticamente. Puedes volver a reservar.",
+      "holdGoneBody": "Se anuló porque no se completó el pago a tiempo, y el hueco se liberó. Si pagaste, te devolvemos el importe automáticamente. Puedes volver a reservar.",
       "invalidHelp": "Comprueba que has abierto el enlace completo del aviso. Si sigue fallando, llama al salón para cancelar la cita.",
       "when": "{date} a las {time}",
       "whatFull": "el servicio completo",
@@ -5956,12 +6249,18 @@
       "closedBody": "Ya ha pasado o el salón ya la ha cerrado. Si tienes cualquier duda, llama al salón.",
       "paidTitle": "¡Pago recibido! Tu reserva está hecha",
       "askTitle": "¿Cancelar tu cita?",
+      "graceUntil": "Si te has equivocado al reservar, puedes cancelarla online hasta las {time}.",
       "refundIfCancelled": "Si la cancelas con tiempo, te devolvemos {amount} automáticamente a la tarjeta con la que pagaste (puede tardar unos días en verse).",
       "whatYouPaid": "lo que has pagado",
       "freesSlot": "Si la cancelas, el hueco queda libre para otra persona y avisaremos a {salon}.",
       "toChangeDay": "Para cambiarla de día, cancélala y reserva otra, o llama al salón.",
       "restAtSalon": "El resto lo pagas en el salón.",
-      "cancelButton": "Cancelar mi cita"
+      "cancelButton": "Cancelar mi cita",
+      "paidTooLate": "Falta poco para tu cita, así que ya no se puede cancelar online. Si no puedes venir, llama al salón.",
+      "bookAnotherCall": "Si quieres otra cita, llama al salón.",
+      "toChangeDayCall": "Para cambiarla de día, llama al salón.",
+      "cancelYes": "Sí, cancelar mi cita",
+      "cancelNo": "No, la mantengo"
     },
     "review": {
       "optedOutTitle": "Hecho",
@@ -6030,16 +6329,22 @@
       "dataUse": "{salon} usará tu nombre, teléfono y email para gestionar tu cita y enviarte avisos sobre ella (confirmación, recordatorios y cambios) y, si no marcas la casilla de arriba, promociones por email. <a>Política de privacidad</a>",
       "doneConfirmed": "¡Cita confirmada!",
       "doneRequested": "Solicitud recibida",
-      "confirmedEmail": "Te hemos enviado un email con los datos de tu cita. Si el salón requiere firma de consentimiento, te llegará un enlace en los próximos minutos.",
+      "confirmedEmail": "Te hemos enviado un email con los datos de tu cita.",
       "confirmedPhone": "El salón te contactará en tu teléfono si hay algún cambio.",
       "requestedEmail": "Hemos recibido tu solicitud. El salón te confirmará la cita y te llegará un email cuando lo haga.",
       "requestedPhone": "Hemos recibido tu solicitud. El salón te confirmará la cita por teléfono.",
-      "at": "En {place}",
-      "ref": "Ref: {ref}"
+      "ref": "Ref: {ref}",
+      "cancelLink": "Cancelar mi cita",
+      "slotsFailed": "No se han podido cargar las horas libres."
     },
     "salonSite": {
       "slotsFailed": "No se pudieron cargar los horarios disponibles",
       "minutesInBrackets": "({n} min)"
+    },
+    "calendar": {
+      "title": "Añadir a mi calendario",
+      "google": "Google Calendar",
+      "file": "iPhone, Outlook y otros"
     }
   },
   "helpCenter": {
@@ -6243,7 +6548,9 @@
     "no_movements": "Sin movimientos.",
     "deactivate_title": "¿Desactivar la tarjeta regalo {code}?",
     "deactivate_description": "Ya no se podrá canjear el saldo que le queda ({amount}).",
-    "deactivate_cta": "Desactivar tarjeta regalo"
+    "deactivate_cta": "Desactivar tarjeta regalo",
+    "reactivate": "Reactivar",
+    "reactivated": "Tarjeta regalo reactivada"
   },
   "reviews": {
     "status_pending": "Sin responder",
@@ -6908,15 +7215,16 @@
       "suspendedTitle": "Tu suscripción está suspendida por un pago pendiente.",
       "readOnlyTitle": "Tu cuenta está en modo solo lectura.",
       "body": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.",
-      "exportUntil": "Puedes exportarlos hasta el {date}; después se anonimizan.",
+      "exportUntil": "Puedes exportarlos hasta el {date}; 30 días después se anonimizan.",
       "askPayment": "Pide a la dirección del salón que actualice el pago.",
       "askPlan": "Pide a la dirección del salón que elija un plan.",
       "updatePayment": "Actualizar el pago",
-      "choosePlan": "Elegir un plan"
+      "choosePlan": "Elegir un plan",
+      "trialOverTitle": "Tu prueba ha terminado: tu cuenta está en modo solo lectura."
     },
     "onlineBooking": {
       "refundFailedTitle": "No se pudo devolver el pago online",
-      "refundFailed": "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
+      "refundFailed": "Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
       "refundedTitle": "Pago online devuelto",
       "refunded": "Se han devuelto {amount} a la clienta (puede tardar unos días en verse en su tarjeta).",
       "stateFailed": "La clienta pagó online {what} ({amount}), pero Stripe no pudo devolvérselo. Devuélvelo desde Pagos.",
@@ -7065,7 +7373,9 @@
       "months": "{n} meses",
       "oneDay": "1 día",
       "days": "{n} días",
-      "rule": "Tus puntos caducan si pasan {period} sin visitas"
+      "rule": "Tus puntos caducan si pasan {period} sin visitas",
+      "point": "{n} punto",
+      "points": "{n} puntos"
     },
     "help": {
       "listAnd": "{first} y {last}",

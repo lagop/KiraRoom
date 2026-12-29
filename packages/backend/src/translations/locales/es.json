@@ -1,10 +1,16 @@
 {
   "notifications": {
     "appointment": {
+      "to_confirm": {
+        "title": "Cita por confirmar",
+        "message": "{client} ha pedido cita para {service}, {date} a las {time}. Está pendiente: confírmala o recházala.",
+        "team_message": "{client} ha pedido cita para {service} con {professional}, {date} a las {time}. Está pendiente: confírmala o recházala."
+      },
       "created": {
         "title": "Nueva cita programada",
-        "message": "Tienes una nueva cita programada para {date} a las {time}",
-        "client_message": "Tu cita ha sido programada exitosamente para {date} a las {time}"
+        "message": "Nueva cita de {client}: {service}, {date} a las {time}.",
+        "client_message": "Tu cita ha sido programada exitosamente para {date} a las {time}",
+        "team_message": "Nueva cita de {client} con {professional}: {service}, {date} a las {time}."
       },
       "updated": {
         "title": "Cita actualizada",

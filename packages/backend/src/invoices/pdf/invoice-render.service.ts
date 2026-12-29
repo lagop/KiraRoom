@@ -75,6 +75,7 @@ export class InvoiceRenderService {
         series: invoice.series,
         number: invoice.number,
         issueDate: invoice.issueDate,
+        operationDate: invoice.operationDate,
         recipientName: invoice.recipientName,
         recipientTaxId: invoice.recipientTaxId,
         recipientAddress: invoice.recipientAddress,

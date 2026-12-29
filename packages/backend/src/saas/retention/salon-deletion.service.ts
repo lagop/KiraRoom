@@ -27,6 +27,7 @@ export interface DeletionRestore {
 }
 
 export interface DeletionStatus {
+  timezone?: string | null;
   pending: boolean;
   requestedAt: string | null;
   /** Until when the data can be exported (end of read-only). */
@@ -71,7 +72,7 @@ export class SalonDeletionService {
     const [tenant, user] = await Promise.all([
       this.prisma.tenant.findUnique({
         where: { id: tenantId },
-        select: { deletionRequestedAt: true, readOnlyUntil: true },
+        select: { deletionRequestedAt: true, readOnlyUntil: true, timezone: true },
       }),
       this.prisma.user.findUnique({ where: { id: userId }, select: { twoFactorEnabled: true } }),
     ]);
@@ -83,6 +84,8 @@ export class SalonDeletionService {
       exportUntil: pending && tenant.readOnlyUntil ? tenant.readOnlyUntil.toISOString() : null,
       anonymizeOn: pending && tenant.readOnlyUntil ? anonymizationDate(tenant.readOnlyUntil).toISOString() : null,
       twoFactorRequired: !!user?.twoFactorEnabled,
+      // The dates are shown on the salon's calendar, as in its emails.
+      timezone: tenant.timezone,
     };
   }
 
@@ -135,7 +138,7 @@ export class SalonDeletionService {
       anonymizeOn: anonymizationDate(readOnlyUntil).toISOString(),
       previousStatus: restore.status,
     });
-    await this.notifyOwner(tenantId, tenant.name, readOnlyUntil);
+    await this.notifyOwner(tenantId, tenant.name, readOnlyUntil, tenant.timezone);
     this.logger.warn(`Tenant ${tenantId}: the owner asked to delete it; anonymisation on ${anonymizationDate(readOnlyUntil).toISOString()}`);
     return this.status(tenantId, actor.id);
   }
@@ -218,7 +221,7 @@ export class SalonDeletionService {
     await this.twoFactor.confirmIdentity(userId, c, { password, code: t("subscription.deletion.wrongCode") }, now);
   }
 
-  private async notifyOwner(tenantId: string, tenantName: string, readOnlyUntil: Date) {
+  private async notifyOwner(tenantId: string, tenantName: string, readOnlyUntil: Date, timeZone?: string | null) {
     try {
       const owner = await this.prisma.user.findFirst({ where: { tenantId, role: "owner" }, select: { email: true } });
       if (!owner?.email) return;
@@ -228,6 +231,7 @@ export class SalonDeletionService {
         tenantName,
         reason: "deletion_requested",
         readOnlyUntil,
+        timeZone,
         billingUrl: `${base}/dashboard/settings/seguridad`,
       });
     } catch (err) {

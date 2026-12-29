@@ -38,6 +38,7 @@ import { webAddressTaken } from "../web-address/web-address.service";
 import { AuditLogService } from "../saas/audit-log.service";
 import { EmailService } from "../notifications/services/email.service";
 import { randomBytes } from "crypto";
+import { tellPasswordChanged } from "./password-notice";
 import { countryOfTimezone, isKnownSalonTimezone, normalizePlan, suggestedSalonTimezone } from "@kira/shared";
 import { parseJwtDuration, DEFAULT_ACCESS_TOKEN_SECONDS } from "../common/jwt-duration";
 import { AuthSessionsService, SessionStartMeta } from "./sessions/auth-sessions.service";
@@ -405,6 +406,10 @@ export class AuthService {
     }).catch((err: Error) => {
       this.logger.warn(`welcome email not sent: ${err.message}`);
     });
+
+    // Signing up is the first access: the console said "Nunca" of whoever
+    // had been in since that day.
+    await this.touchLastAccess(user.id, null);
 
     // A browser session, named after the device in «Tus dispositivos».
     const tokens = await this.generateTokens(
@@ -800,6 +805,8 @@ export class AuthService {
             throw new UnauthorizedException("Invalid refresh token");
           }
           await this.assertImpersonatorLive(support);
+        } else {
+          await this.touchLastAccess(user.id, user.lastLoginAt);
         }
 
         return this.generateTokens(
@@ -817,6 +824,22 @@ export class AuthService {
       }
     } catch {
       throw new UnauthorizedException("Invalid refresh token");
+    }
+  }
+
+  /**
+   * "Último acceso" follows the sessions that stay open too: with 60 days of
+   * session, a salon in every day read as gone for weeks (round 5, 7). Once
+   * an hour at most, and never in the way of the session itself. A support
+   * session is not the salon coming in.
+   */
+  private async touchLastAccess(userId: string, last: Date | null | undefined): Promise<void> {
+    const now = new Date();
+    if (last && now.getTime() - last.getTime() < 60 * 60 * 1000) return;
+    try {
+      await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: now } });
+    } catch (err) {
+      this.logger.warn(`last access of ${userId} not saved: ${(err as Error).message}`);
     }
   }
 
@@ -1082,6 +1105,9 @@ export class AuthService {
       where: { id: user.id },
       data: {
         passwordHash: await bcrypt.hash(newPassword, Number(process.env.BCRYPT_ROUNDS) || 12),
+        // A reset link asked for before stops working: it would undo this.
+        passwordResetToken: null,
+        passwordResetExpires: null,
         tokenVersion: { increment: 1 },
         loginAttempts: 0,
         lockedUntil: null,
@@ -1090,6 +1116,7 @@ export class AuthService {
     // The other sessions' live sockets close now; this browser reconnects
     // with the tokens below.
     sessionRevocations.revoke({ userId: user.id });
+    tellPasswordChanged(this.email, user, "self", this.logger);
     return this.sessionAfterSignInChange(user.id, device);
   }
 

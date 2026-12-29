@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { NotifyClientOption } from "@/components/Calendar/NotifyClientOption";
+import { clientNoticeKey } from "@/lib/professional-change";
 import {
   TIME_OFF_CANCEL_REASON,
   agendaLink,
@@ -40,7 +42,7 @@ export function ConflictActions({
   extra,
 }: {
   conflicts: TimeOffConflict[];
-  /** How many to list before "y N más". */
+  /** How many to list before "Ver las N". */
   limit: number;
   /** After something changed (the caller reloads what it shows). */
   onChanged?: () => void;
@@ -52,13 +54,17 @@ export function ConflictActions({
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   const [open, setOpen] = useState<Open | null>(null);
   const [busy, setBusy] = useState(false);
+  // Passing one on: tell her that somebody else will see her.
+  const [notifyClient, setNotifyClient] = useState(true);
 
-  const listed = conflicts.slice(0, limit);
+  const [showAll, setShowAll] = useState(false);
+  const listed = showAll ? conflicts : conflicts.slice(0, limit);
   const actionable = listed.filter((c) => !outcomes[c.id]?.ok);
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const allTicked = actionable.length > 0 && actionable.every((c) => selected.includes(c.id));
 
   const openPass = async (ids: string[]) => {
+    setNotifyClient(true);
     setOpen({ kind: "pass", ids, loading: true, free: [], pick: "" });
     try {
       const lists: FreeProfessionals[] = await Promise.all(ids.map((id) => apiClient.getFreeProfessionalsForAppointment(id)));
@@ -99,8 +105,12 @@ export function ConflictActions({
     if (open?.kind !== "pass" || !open.pick) return;
     const to = open.free.find((p) => p.id === open.pick);
     void run(open.ids, async (id) => {
-      await apiClient.updateAppointment(id, { professionalId: open.pick });
-      return t("timeOff.actions.passed", { name: to?.name ?? "" });
+      const saved = await apiClient.updateAppointment(id, {
+        professionalId: open.pick,
+        ...(notifyClient ? { notifyClient: true } : {}),
+      });
+      const noticeKey = clientNoticeKey(saved?.clientNotice);
+      return [t("timeOff.actions.passed", { name: to?.name ?? "" }), noticeKey ? t(noticeKey) : ""].filter(Boolean).join(". ");
     });
   };
 
@@ -157,6 +167,9 @@ export function ConflictActions({
               <button type="button" onClick={() => setOpen(null)} disabled={busy} className="text-sm underline">
                 {t("timeOff.actions.back")}
               </button>
+              <div className="w-full">
+                <NotifyClientOption checked={notifyClient} onChange={setNotifyClient} disabled={busy} />
+              </div>
             </div>
           )
         ) : (
@@ -270,7 +283,11 @@ export function ConflictActions({
           );
         })}
       </ul>
-      {conflicts.length > limit && <p>{t("timeOff.upcoming.more", { count: conflicts.length - limit })}</p>}
+      {!showAll && conflicts.length > limit && (
+        <button type="button" onClick={() => setShowAll(true)} className="font-medium underline">
+          {t("timeOff.upcoming.showAll", { count: conflicts.length })}
+        </button>
+      )}
     </div>
   );
 }

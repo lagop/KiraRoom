@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { salonCurrencyById, salonCurrencyOrRefuse } from '../common/salon-currency';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { deleteServiceKeepingHistory } from '../common/prisma/history-deletes';
@@ -6,6 +6,7 @@ import { CreateServiceDto, UpdateServiceDto } from './dto';
 import { publicPrice, publicPriceSettings, PublicPriceSettings } from '../common/public-price';
 import { PlatformStripeConfigService } from '../platform/platform-stripe-config.service';
 import { onlinePaymentSettingsProblem } from '../payments/online-payment-policy';
+import { clientText as t } from '../translations/client-texts';
 import { onlinePaymentContextFor, withOnlinePayment } from '../payments/online-payment-context';
 
 /** By category, then by name: the order the panel and the pickers list them. */
@@ -80,6 +81,20 @@ export class ServicesService {
   async create(tenantId: string, createServiceDto: CreateServiceDto) {
     this.assertPaymentSettings(createServiceDto);
     const currency = salonCurrencyOrRefuse(await salonCurrencyById(this.prisma, tenantId), createServiceDto.currency);
+    const professionalIds = await this.salonProfessionalIds(tenantId, createServiceDto.professionalIds);
+    // The very same service again: a save repeated after a lost answer. One
+    // that differs in length or price is another service.
+    const same = await this.prisma.service.findFirst({
+      where: {
+        tenantId,
+        isActive: true,
+        name: { equals: createServiceDto.name.trim(), mode: "insensitive" },
+        duration: createServiceDto.duration,
+        price: createServiceDto.price,
+      },
+      select: { name: true },
+    });
+    if (same) throw new ConflictException(t("service.error.alreadyExists", { name: same.name }));
     // `??`, not `||`: with `||` an explicit false fell through to the
     // default, so a service could never be created inactive or offline-only.
     return this.prisma.service.create({
@@ -103,8 +118,21 @@ export class ServicesService {
         depositAmount: createServiceDto.depositAmount,
         depositPercentage: createServiceDto.depositPercentage,
         allowPrepay: createServiceDto.allowPrepay ?? false,
+        // Who does it: with nobody, it cannot be booked until somebody is ticked.
+        ...(professionalIds.length > 0
+          ? { professionals: { create: professionalIds.map((professionalId) => ({ professionalId })) } }
+          : {}),
       },
     });
+  }
+
+  /** The ones asked for, once each; 400 if one is not an active professional of this salon. */
+  private async salonProfessionalIds(tenantId: string, asked?: string[]): Promise<string[]> {
+    const ids = [...new Set(asked ?? [])];
+    if (ids.length === 0) return [];
+    const own = await this.prisma.professional.count({ where: { id: { in: ids }, tenantId, isActive: true } });
+    if (own !== ids.length) throw new BadRequestException(t("service.form.professionalInvalid"));
+    return ids;
   }
 
   /**

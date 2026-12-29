@@ -30,7 +30,7 @@
     "beforeChanging": "Antes de pasar al plan {plan}: {blockers}",
     "stripeNotConfigured": "Los pagos con Stripe no están configurados en este entorno.",
     "portalNotConfigured": "El portal de facturacion de Stripe no esta configurado en este entorno.",
-    "noStripeCustomer": "El tenant no tiene un cliente de Stripe asociado. Completa un pago primero."
+    "noStripeCustomer": "Todavía no tienes ningún pago con KiraRoom, así que no hay facturas ni tarjeta que gestionar. Contrata un plan primero."
   },
   "addon": {
     "notFound": "Ese complemento no existe",

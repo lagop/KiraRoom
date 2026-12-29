@@ -138,6 +138,11 @@ model Tenant {
   courtesyUntil          DateTime?
   courtesyPlan           SubscriptionPlan?
   courtesyWarnedAt       DateTime?
+  /// What the salon had when "Suspender" ended it from the console, for
+  /// "Reactivar" (saas/reactivation.ts): { at, status, plan, trialEnd,
+  /// courtesyUntil, courtesyPlan, contracted }. It counts only while `at` is still
+  /// cancelledAt: a later end of another kind leaves it without effect.
+  suspendRestore         Json?
   /// Audit 8 D11: one of KiraRoom's own salons (the Platform tenant and our
   /// test salons). Left out of platform figures and alerts
   /// (countableTenantWhere) and allowed to use Stripe test mode. Set from
@@ -292,6 +297,7 @@ model Tenant {
   /// The cash drawer (arqueo): its sessions and the money put in or taken out.
   cashSessions            CashSession[]
   cashMovements           CashMovement[]
+  cashCorrections         CashSessionCorrection[]
 
   /// P1.3 Ã¢â‚¬â€ Onboarding wizard state (one row per tenant)
   onboardingState      OnboardingState?
@@ -908,6 +914,14 @@ model Appointment {
   paymentMethod          String?
   stripePaymentIntentId  String?
   notes                  String?
+  /// Who the visit is for when an online booking, matched to a client by her
+  /// phone or email, was made in another name: a mother's booking for her
+  /// child (booked-for.ts). The client's own record is not touched. Null
+  /// when it is the client herself.
+  bookedForName          String?
+  /// The id the booking page gave this attempt (UUID): sent again after a lost
+  /// answer, it finds this appointment instead of booking another.
+  bookingRequestId       String?
   internalNotes          String?
   cancellationReason     String?
   cancellationPolicy     String?
@@ -949,6 +963,9 @@ model Appointment {
   checkoutSessionId      String?             @unique
   /// "deposit" or "full": what the client is paying online.
   onlinePaymentKind      String?
+  /// When the online payment was taken: a held booking is made then, not when
+  /// she started it (public-cancel-link.ts, the 15 minutes to undo it).
+  onlinePaidAt           DateTime?
   /// The status the booking takes once paid (confirmed, or pending when the
   /// salon approves online bookings itself). While held it is pending.
   statusAfterPayment     AppointmentStatus?
@@ -999,6 +1016,7 @@ model Appointment {
   activities   AppointmentActivity[]
   payments     Payment[]
   services     AppointmentService[]
+  commissionParts AppointmentCommissionPart[]
   /// Restrict, not Cascade: deleting a client, professional or service took
   /// its whole appointment history with it. Records with history are
   /// deactivated instead (see the panel's delete endpoints).
@@ -1008,6 +1026,7 @@ model Appointment {
   tenant       Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId])
+  @@unique([tenantId, bookingRequestId])
   @@index([tenantId, scheduledDate])
   @@index([tenantId, professionalId, scheduledDate])
   @@index([tenantId, clientId])
@@ -1018,6 +1037,28 @@ model Appointment {
   @@index([updatedAt])
   @@index([paymentHoldUntil])
   @@map("appointments")
+}
+
+/// The commission of a professional who did a service of someone else's visit
+/// (commissions/commission-shares.ts). The visit's own commission columns are
+/// those of its main professional, on the rest. A visit paid out before this
+/// table has no rows: its commission stays whole on the main professional.
+model AppointmentCommissionPart {
+  id               String      @id @default(uuid())
+  createdAt        DateTime    @default(now())
+  tenantId         String
+  appointmentId    String
+  appointment      Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  professionalId   String
+  /// As Appointment.commissionRate, commissionAmount, commissionPaid and commissionDate.
+  commissionRate   Decimal?
+  commissionAmount Decimal?
+  commissionPaid   Boolean     @default(false)
+  commissionDate   DateTime?
+
+  @@unique([appointmentId, professionalId])
+  @@index([tenantId, professionalId])
+  @@map("appointment_commission_parts")
 }
 
 model AppointmentActivity {
@@ -2800,11 +2841,16 @@ model Location {
   phone      String?
   email      String?
   isActive   Boolean @default(true)
+  /// The place the salon already had when it was registered here: visits and
+  /// sales from before, which name no location, are its professionals' at
+  /// this one. A new place starts counting when it is created.
+  hasPriorHistory Boolean @default(false)
 
   appointments  Appointment[]
   professionals ProfessionalLocation[]
   /// Closures of this location only.
   timeOff       TimeOff[]
+  waitList      WaitList[]
 
   @@unique([tenantId, slug])
   @@index([tenantId])
@@ -3405,6 +3451,8 @@ model WaitList {
   clientId       String
   serviceId      String
   professionalId String?
+  // The location she waits for (multi-local). Null: any of them.
+  locationId     String?
   // The window when the client is available. Both nullable = "anytime".
   earliestDate   DateTime?
   latestDate     DateTime?
@@ -3429,10 +3477,12 @@ model WaitList {
   notes          String?
   tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location       Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, status])
   @@index([tenantId, serviceId, professionalId])
   @@index([clientId])
+  @@index([locationId])
   @@map("wait_list")
 }
 
@@ -3456,6 +3506,9 @@ model Invoice {
   series    String
   number    String
   issueDate DateTime
+  /// The day the service was done or the goods handed over, when it is not
+  /// the issue date (RD 1619/2012 art. 6.1.i). The salon's day at 00:00 UTC.
+  operationDate DateTime? @db.Date
 
   /// Sujeto (cliente o tenant para facturas simplificadas)
   recipientType    InvoiceRecipient
@@ -3840,6 +3893,9 @@ model BugReport {
   resolvedById String?
   resolvedAt   DateTime?
   resolution   String?         @db.Text
+  /// What was last written to whoever sent it, and when (console).
+  reply        String?         @db.Text
+  repliedAt    DateTime?
   /// When its personal data was removed (audit 8 D14): 12 months after it
   /// was closed (resolvedAt), or when its salon was anonymised.
   anonymizedAt DateTime?
@@ -4534,6 +4590,7 @@ model CashSession {
   countBreakdown    Json?
   tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   movements         CashMovement[]
+  corrections       CashSessionCorrection[]
   sales             PosSale[]
   payments          Payment[]
   refunds           Refund[]
@@ -4542,6 +4599,26 @@ model CashSession {
   @@index([tenantId, openedAt])
   @@index([tenantId, status])
   @@map("cash_sessions")
+}
+
+/// "Corregir el recuento": what was really in the drawer at a close counted
+/// wrong, with why. The close keeps its own figures; corrections are only
+/// added (owner), never edited or removed, and the latest one is the good one.
+model CashSessionCorrection {
+  id               String      @id @default(uuid())
+  createdAt        DateTime    @default(now())
+  tenantId         String
+  sessionId        String
+  countedCashCents Int
+  note             String      @db.VarChar(500)
+  /// Who wrote it. Not a relation: the record outlives the account.
+  createdById      String
+  tenant           Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  session          CashSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@index([tenantId])
+  @@map("cash_session_corrections")
 }
 
 enum CashMovementType {

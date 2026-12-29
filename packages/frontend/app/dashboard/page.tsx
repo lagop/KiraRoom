@@ -19,7 +19,7 @@ import { useSalonMoney } from "@/lib/salon-money";
 import { formatNumber, type MoneyFormat } from "@/lib/money-format";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { formatCents, formatRate } from "@/lib/analytics-format";
-import { countKey, remainingToday } from "@/lib/home-dashboard";
+import { AGENDA_FOCUS_HREF, countKey, remainingToday } from "@/lib/home-dashboard";
 import { DeltaStatCard } from "./components/dashboard/delta-stat-card";
 import { PendingConfirmationsWidget } from "./components/dashboard/pending-confirmations-widget";
 import { PendingPaymentsWidget } from "./components/dashboard/pending-payments-widget";
@@ -181,6 +181,22 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* Visits of earlier days nobody closed: no commission nor invoice until they are. */}
+      {data.pastUnclosed > 0 && (
+        <div
+          data-test="past-unclosed"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+        >
+          <p className="min-w-0 flex-1">
+            <strong>{t(countKey("dashboard.past_unclosed", data.pastUnclosed), { count: data.pastUnclosed })}</strong>{" "}
+            {t("dashboard.past_unclosed_hint")}
+          </p>
+          <Link href={AGENDA_FOCUS_HREF.unclosed} className="shrink-0 font-medium underline hover:no-underline">
+            {t("dashboard.past_unclosed_link")}
+          </Link>
+        </div>
+      )}
+
       {/* Primary KPI row (owner and admins): Analítica's figures, its names and its help texts */}
       {salonFigures && (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -232,7 +248,7 @@ export default function DashboardPage() {
 
       {/* Secondary KPI row */}
       <div
-        className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${salonFigures ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-3"}`}
+        className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${salonFigures ? "lg:grid-cols-3 2xl:grid-cols-5" : "lg:grid-cols-3"}`}
       >
         <DeltaStatCard
           title={paymentsTitle}
@@ -240,7 +256,14 @@ export default function DashboardPage() {
           icon={DollarSign}
           hint={hint(paymentsTitle, t("dashboard.today_payments_hint"))}
           changeLabel={wholeSalon(
-            t(countKey("dashboard.payments_count", data.todayPaymentsCount), { count: data.todayPaymentsCount }),
+            [
+              t(countKey("dashboard.payments_count", data.todayPaymentsCount), { count: data.todayPaymentsCount }),
+              data.todayGiftCardCents > 0
+                ? t("dashboard.today_gift_cards", { amount: formatCents(data.todayGiftCardCents, money) })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
           )}
           iconClassName="bg-emerald-50 text-emerald-600"
         />
@@ -297,7 +320,7 @@ export default function DashboardPage() {
                 {t("dashboard.revenue_trend")}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                {t("dashboard.revenue_trend_sub", {
+                {t(data.dailyMetrics.length === 1 ? "dashboard.revenue_trend_sub_one" : "dashboard.revenue_trend_sub", {
                   days: data.dailyMetrics.length,
                   total: formatCents(data.dailyMetrics.reduce((sum, d) => sum + (d.revenue || 0), 0), money),
                 })}

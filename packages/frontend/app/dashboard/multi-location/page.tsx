@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import apiClient from "../../../lib/api";
-import { Plus, MapPin, Phone, Mail, Trash2, Edit2, BarChart3 } from "lucide-react";
+import { Plus, MapPin, Phone, Mail, Trash2, Edit2, BarChart3, Power } from "lucide-react";
 import { PlanGate } from "@/components/billing/PlanGate";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { getCurrentUser } from "@/lib/utils";
@@ -32,6 +32,8 @@ interface Location {
   phone?: string;
   email?: string;
   isActive: boolean;
+  /** The place the salon already had, not one opened later. */
+  hasPriorHistory?: boolean;
   _count?: { appointments: number; professionals: number };
 }
 
@@ -53,6 +55,8 @@ export default function MultiLocationPage() {
   const [editing, setEditing] = useState<Location | null>(null);
   const [stats, setStats] = useState<Record<string, LocationStats>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
+  // With several open locations, whoever is in none cannot be booked online.
+  const [withoutLocation, setWithoutLocation] = useState<string[]>([]);
   // Creating, editing and the KPIs are Empresa; the list and closing a
   // location are not (a salon that left Empresa can still close one).
   const { enabled: multiLocation, loading: planLoading } = useFeatureAccess("multi_location");
@@ -67,6 +71,10 @@ export default function MultiLocationPage() {
       const data = (await apiClient.request("/locations")) as Location[];
       setLocations(data);
       setLoadError(null);
+      const nowhere = (await apiClient
+        .request("/locations/professionals-without-location")
+        .catch(() => [])) as Array<{ firstName: string; lastName: string }>;
+      setWithoutLocation(nowhere.map((p) => `${p.firstName} ${p.lastName}`.trim()));
     } catch (e: any) {
       // It used to show as "you have no locations yet".
       setLoadError(e?.message || "Error");
@@ -115,6 +123,7 @@ export default function MultiLocationPage() {
 
       {showAdd && (
         <LocationForm
+          first={locations.length === 0}
           onClose={() => setShowAdd(false)}
           onSaved={() => {
             setShowAdd(false);
@@ -126,6 +135,7 @@ export default function MultiLocationPage() {
       {editing && (
         <LocationForm
           location={editing}
+          onlyOpen={editing.isActive && activeCount === 1}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
@@ -149,6 +159,21 @@ export default function MultiLocationPage() {
             {t("multiLocation.downgraded")}
           </p>
           <PlanGate feature="multi_location">{null}</PlanGate>
+        </div>
+      )}
+
+      {!downgraded && locations.length === 1 && locations[0].hasPriorHistory === false && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          {t("multiLocation.originalMissing", { name: locations[0].name })}
+        </p>
+      )}
+
+      {!downgraded && withoutLocation.length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <p>{t("multiLocation.withoutLocation", { names: withoutLocation.join(", ") })}</p>
+          <Link href="/dashboard/professionals" className="mt-1 inline-block font-medium underline">
+            {t("multiLocation.withoutLocationCta")}
+          </Link>
         </div>
       )}
 
@@ -186,6 +211,7 @@ export default function MultiLocationPage() {
               onDeleted={load}
               canManage={multiLocation}
               canDeactivate={isOwner}
+              onlyOpen={loc.isActive && activeCount === 1}
             />
           ))}
         </div>
@@ -217,6 +243,7 @@ function LocationCard({
   onDeleted,
   canManage,
   canDeactivate,
+  onlyOpen,
 }: {
   location: Location;
   stats?: LocationStats;
@@ -228,6 +255,8 @@ function LocationCard({
   canManage: boolean;
   /** The owner (DELETE is owner-only), on any plan. */
   canDeactivate: boolean;
+  /** The only open location: the server does not let it be closed. */
+  onlyOpen: boolean;
 }) {
   const money = useSalonMoney();
   const { toast } = useToast();
@@ -241,6 +270,23 @@ function LocationCard({
     setUpcoming(await upcomingAppointmentsAt(location.id));
     setChecking(false);
     setConfirmDeactivate(true);
+  };
+  const [reactivating, setReactivating] = useState(false);
+  const reactivate = async () => {
+    setReactivating(true);
+    try {
+      await apiClient.request(`/locations/${location.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: true }),
+      });
+      toast({ title: t("multiLocation.form.reactivated") });
+      onDeleted();
+    } catch (e: any) {
+      // At the paid locations the server says where to add one.
+      toast({ title: t("multiLocation.card.reactivateError"), description: e?.message, variant: "destructive" });
+    } finally {
+      setReactivating(false);
+    }
   };
   const performDeactivate = async () => {
     setDeactivating(true);
@@ -360,7 +406,17 @@ function LocationCard({
             </button>
           </>
         )}
-        {location.isActive && canDeactivate && (
+        {!location.isActive && canManage && (
+          <button
+            onClick={reactivate}
+            disabled={reactivating}
+            className="ml-auto inline-flex items-center gap-1 rounded-md border border-violet-200 px-2.5 py-1 text-xs text-violet-700 hover:bg-violet-50 disabled:opacity-50"
+          >
+            <Power className="h-3.5 w-3.5" />
+            {t("multiLocation.card.reactivate")}
+          </button>
+        )}
+        {location.isActive && canDeactivate && !onlyOpen && (
           <button
             onClick={askDeactivate}
             disabled={checking}
@@ -371,6 +427,8 @@ function LocationCard({
           </button>
         )}
       </div>
+
+      {canDeactivate && onlyOpen && <p className="mt-2 text-xs text-gray-500">{t("multiLocation.card.onlyOpen")}</p>}
 
       <ConfirmDialog
         open={confirmDeactivate}
@@ -389,11 +447,17 @@ function LocationCard({
 
 function LocationForm({
   location,
+  first = false,
+  onlyOpen = false,
   onClose,
   onSaved,
   t,
 }: {
   location?: Location;
+  /** The salon's first one: almost always the place it already had. */
+  first?: boolean;
+  /** The only open one: it cannot be switched off. */
+  onlyOpen?: boolean;
   onClose: () => void;
   onSaved: () => void;
   t: T;
@@ -407,6 +471,7 @@ function LocationForm({
     phone: location?.phone ?? "",
     email: location?.email ?? "",
     isActive: location?.isActive ?? true,
+    hasPriorHistory: location?.hasPriorHistory ?? first,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -497,6 +562,18 @@ function LocationForm({
             value={form.email}
             onChange={(v) => setForm((f) => ({ ...f, email: v }))}
           />
+          <label className="flex items-start gap-3 pt-1">
+            <input
+              type="checkbox"
+              checked={form.hasPriorHistory}
+              onChange={(e) => setForm((f) => ({ ...f, hasPriorHistory: e.target.checked }))}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+            />
+            <span>
+              <span className="block text-sm font-medium text-gray-900">{t("multiLocation.form.fields.hasPriorHistory")}</span>
+              <span className="block text-xs text-gray-500">{t("multiLocation.form.hasPriorHistoryHint")}</span>
+            </span>
+          </label>
           {location && (
             <label className="flex items-start gap-3 pt-1">
               <input
@@ -504,6 +581,7 @@ function LocationForm({
                 role="switch"
                 aria-checked={form.isActive}
                 checked={form.isActive}
+                disabled={onlyOpen}
                 onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
                 className="mt-0.5 h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
               />
@@ -511,7 +589,7 @@ function LocationForm({
                 <span className="block text-sm font-medium text-gray-900">
                   {t("multiLocation.form.fields.isActive")}
                 </span>
-                <span className="block text-xs text-gray-500">{t("multiLocation.form.isActiveHint")}</span>
+                <span className="block text-xs text-gray-500">{t(onlyOpen ? "multiLocation.card.onlyOpen" : "multiLocation.form.isActiveHint")}</span>
               </span>
             </label>
           )}

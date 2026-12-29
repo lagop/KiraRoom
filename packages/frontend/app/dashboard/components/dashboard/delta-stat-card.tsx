@@ -66,7 +66,7 @@ export const DeltaStatCard: React.FC<DeltaStatCardProps> = ({
             {title}
             {hint && <InfoHint label={hint.label} text={hint.text} />}
           </p>
-          <p className="text-2xl font-bold text-gray-900 mt-1 truncate">{value}</p>
+          <p className="text-2xl font-bold text-gray-900 mt-1 whitespace-nowrap">{value}</p>
           {hasDelta && (
             <div className={`flex flex-wrap items-center gap-1 mt-2 text-sm ${deltaColor}`}>
               {DeltaIcon && <DeltaIcon className="w-4 h-4" aria-hidden />}

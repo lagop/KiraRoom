@@ -5,6 +5,9 @@ import { AppointmentsService } from "../appointments/appointments.service";
 import { PosService } from "../pos/pos.service";
 import { WalletService } from "../payments/services/wallet.service";
 import { CommissionsService } from "./commissions.service";
+import { applyRateChanges, applyRateToOtherPending, pendingAtOtherRates } from "./commission-rate-change";
+import { commissionTermsOf } from "./commission-terms";
+import { recordRefundClawbacks } from "./commission-clawback";
 import { AuditLogService } from "../saas/audit-log.service";
 
 /**
@@ -192,6 +195,49 @@ describe("appointment commissions (L2, real database)", () => {
     expect(Number(paid.commissionAmount)).toBe(900);
   }, 60_000);
 
+  it("two professionals in one visit: each earns, is paid and is refunded on their own service", async () => {
+    if (!reachable) return;
+    const [ines, pau] = [await newPro(30), await newPro(40)];
+    const apt: any = await book(ines);
+    await db.appointmentService.deleteMany({ where: { appointmentId: apt.id } });
+    await db.appointmentService.createMany({
+      data: [
+        { appointmentId: apt.id, serviceId, professionalId: ines, order: 0, serviceName: "Color raíz", servicePrice: 40, serviceDuration: 20 },
+        { appointmentId: apt.id, serviceId, professionalId: pau, order: 1, serviceName: "Peinado", servicePrice: 20, serviceDuration: 10 },
+      ],
+    });
+    await agenda.complete(OWNER, apt.id);
+    await charge(apt.id);
+    expect(Number((await row(apt.id)).commissionAmount)).toBe(1200); // 40,00 x 30 %
+    const pending = async (id: string) => (await commissions.getCommissionSummary(tenantId, id, later)).pendingCommission;
+    expect([await pending(ines), await pending(pau)]).toEqual([1200, 800]);
+
+    const report = await commissions.getPayrollReport(tenantId, reportFrom, later);
+    expect(report.professionals.find((p) => p.id === ines)).toMatchObject({ totalSales: 4000, commission: 1200 });
+    expect(report.professionals.find((p) => p.id === pau)).toMatchObject({ totalSales: 2000, commission: 800 });
+
+    // The main one paid first: the other's part is still theirs.
+    await commissions.payCommission(tenantId, ines, { expectedAmount: 1200 } as any, later);
+    expect([await pending(ines), await pending(pau)]).toEqual([0, 800]);
+    const paid = await commissions.payCommission(tenantId, pau, { expectedAmount: 800 } as any, later);
+    expect(await pending(pau)).toBe(0);
+    await commissions.undoPayout(tenantId, paid.payoutId!, { id: ownerUser, role: "owner" });
+    expect(await pending(pau)).toBe(800);
+    await commissions.payCommission(tenantId, pau, {} as any, later);
+    const statement = await commissions.getStatement(tenantId, pau, reportFrom, later);
+    expect(statement.lines).toEqual([
+      expect.objectContaining({ serviceName: "Peinado", amount: 2000, commissionAmount: 800, paid: true }),
+    ]);
+
+    // Half refunded after both were paid: half back from each, on their own part.
+    const payment = await db.payment.findFirst({ where: { appointmentId: apt.id } });
+    const refund = await db.refund.create({
+      data: { paymentId: payment.id, amount: 3000, status: "succeeded" },
+    });
+    await recordRefundClawbacks(db, { tenantId, refundId: refund.id, amount: 3000, appointmentId: apt.id, method: "card" });
+    expect([await pending(ines), await pending(pau)]).toEqual([-600, -400]);
+  }, 60_000);
+
   it("an explicit 0 % on the appointment earns 0, stored as 0", async () => {
     if (!reachable) return;
     const pro = await newPro(15);
@@ -227,8 +273,12 @@ describe("appointment commissions (L2, real database)", () => {
     expect(report.professionals.find((p) => p.id === pro)).toMatchObject({ isActive: false, commission: 600 });
 
     await commissions.payCommission(tenantId, pro, { expectedAmount: 600 } as any, later);
-    // Nothing pending any more: no longer listed in the summary.
-    expect((await commissions.getAllCommissionSummaries(tenantId, later)).some((s) => s.professionalId === pro)).toBe(false);
+    // Nothing pending any more: listed through the month of that payment, so
+    // "Pagado este mes" adds up, and gone after it.
+    const paidMonth = await commissions.getAllCommissionSummaries(tenantId, new Date());
+    expect(paidMonth.find((s) => s.professionalId === pro)).toMatchObject({ isActive: false, pendingCommission: 0, paidCommission: 600 });
+    const nextMonth = new Date(Date.now() + 40 * 864e5);
+    expect((await commissions.getAllCommissionSummaries(tenantId, nextMonth)).some((s) => s.professionalId === pro)).toBe(false);
   }, 60_000);
 
   it("two Pagar at once for the same professional: one pays, the other gets a 409, paid once", async () => {
@@ -296,7 +346,7 @@ describe("appointment commissions (L2, real database)", () => {
     await expect(commissions.undoPayout(tenantId, paid2.payoutId!, owner)).rejects.toBeInstanceOf(ConflictException);
 
     const audit = await db.auditLog.findMany({ where: { tenantId, action: "commission.payout.undone" } });
-    expect(audit).toEqual([
+    expect(audit.filter((a: any) => a.metadata.professionalId === pro)).toEqual([
       expect.objectContaining({
         actorId: ownerUser,
         metadata: expect.objectContaining({ payoutId: paid2.payoutId, professionalId: pro }),
@@ -399,4 +449,58 @@ describe("appointment commissions (L2, real database)", () => {
     expect(audit).toHaveLength(2);
     await commissions.updateSettings(tenantId, { defaultRate: 0 } as any, owner);
   }, 60_000);
+
+  it("a new rate counts from the day it is changed; ticked, it also corrects what is pending", async () => {
+    if (!reachable) return;
+    const change = (professionalId: string, from: number, to: number, opts: { includePending?: boolean } = {}) =>
+      db.$transaction(async (tx: any) => {
+        await tx.professional.update({ where: { id: professionalId }, data: { commissionRate: to } });
+        return applyRateChanges(tx, tenantId, [{ professionalId, service: { from, to } }], { now: later, ...opts });
+      });
+    const pending = async (id: string) => (await commissions.getCommissionSummary(tenantId, id, later)).pendingCommission;
+
+    // Two visits done at 10 %: one charged before the change, the other after it.
+    const pro = await newPro(10);
+    const charged: any = await book(pro);
+    await agenda.complete(OWNER, charged.id);
+    await charge(charged.id);
+    const owed: any = await book(pro);
+    await agenda.complete(OWNER, owed.id);
+    expect(await change(pro, 10, 20)).toEqual({ kept: 1, updated: 0 });
+    await charge(owed.id);
+    expect([Number((await row(charged.id)).commissionAmount), Number((await row(owed.id)).commissionAmount)]).toEqual([600, 600]);
+    expect(await pending(pro)).toBe(1200);
+
+    // To correct a mistake: what is not paid out moves to the new rate; what was paid does not.
+    const other = await newPro(10);
+    const paid: any = await book(other);
+    await agenda.complete(OWNER, paid.id);
+    await charge(paid.id);
+    await db.appointment.update({ where: { id: paid.id }, data: { commissionPaid: true } });
+    const wrong: any = await book(other);
+    await agenda.complete(OWNER, wrong.id);
+    await charge(wrong.id);
+    const own: any = await book(other, { commissionRate: 5 });
+    await agenda.complete(OWNER, own.id);
+    await charge(own.id);
+    // Refunded since: it keeps a figure (the refund is taken from it), never none.
+    const refunded: any = await book(other);
+    await agenda.complete(OWNER, refunded.id);
+    await charge(refunded.id);
+    await db.appointment.update({ where: { id: refunded.id }, data: { paymentStatus: "refunded" } });
+    expect(await change(other, 10, 20, { includePending: true })).toEqual({ kept: 0, updated: 2 });
+    expect(
+      await Promise.all([paid, wrong, own, refunded].map(async (a) => (await row(a.id)).commissionAmount?.toString())),
+    ).toEqual(["600", "1200", "300", "1200"]);
+
+    // The box missed that day can be ticked later (round 5, 11): only what is
+    // done and not paid out, whatever its rate, moves to today's.
+    const professional = await db.professional.findUnique({ where: { id: pro } });
+    const terms = await commissionTermsOf(db, tenantId);
+    expect((await pendingAtOtherRates(db, tenantId, professional, terms)).service).toEqual({ rate: 20, others: [{ rate: 10, count: 2 }] });
+    await db.$transaction((tx: any) => applyRateToOtherPending(tx, tenantId, professional, terms));
+    expect(await pending(pro)).toBe(2400);
+    expect((await pendingAtOtherRates(db, tenantId, professional, terms)).service.others).toEqual([]);
+    expect((await row(paid.id)).commissionAmount?.toString()).toBe("600");
+  }, 120_000);
 });

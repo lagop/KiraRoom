@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Users, Search, AlertTriangle, Mail, ChevronDown } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { formatDateEs } from "@/lib/saas-tenant";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -120,10 +121,10 @@ export default function SaasUsersPage() {
   }, [tenants, tenantSearch]);
 
   const selectedTenantName = useMemo(() => {
-    if (!selectedTenant) return "All Salons";
+    if (!selectedTenant) return t("saas.allSalons");
     const tenant = tenants.find(t => t.id === selectedTenant);
-    return tenant?.name || "All Salons";
-  }, [selectedTenant, tenants]);
+    return tenant?.name || t("saas.allSalons");
+  }, [selectedTenant, tenants, t]);
 
   const getRoleBadge = (role: string) => {
     const colors: Record<string, string> = {
@@ -135,7 +136,7 @@ export default function SaasUsersPage() {
     };
     return (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colors[role] || "bg-gray-100 text-gray-800"}`}>
-        {role}
+        {role in colors ? t(`saas.users_page.role_${role}`) : role}
       </span>
     );
   };
@@ -144,8 +145,8 @@ export default function SaasUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 truncate">Users</h1>
-          <p className="text-gray-500 mt-1">{total} total users across all salons</p>
+          <h1 className="text-2xl font-bold text-gray-900 truncate">{t("saas.users")}</h1>
+          <p className="text-gray-500 mt-1">{t("saas.users_page.total", { total })}</p>
         </div>
       </div>
 
@@ -215,7 +216,7 @@ export default function SaasUsersPage() {
                   </button>
                 ))}
                 {filteredTenants.length === 0 && (
-                  <div className="px-4 py-2 text-sm text-gray-500">No salons found</div>
+                  <div className="px-4 py-2 text-sm text-gray-500">{t("saas.users_page.no_salons")}</div>
                 )}
               </div>
             </div>
@@ -241,19 +242,19 @@ export default function SaasUsersPage() {
                 <thead className="bg-gray-50">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">
-                      User
+                      {t("saas.users_page.col_user")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">
-                      Salon
+                      {t("saas.users_page.col_salon")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">
-                      Role
+                      {t("saas.users_page.col_role")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">
-                      Status
+                      {t("saas.users_page.col_status")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">
-                      Joined
+                      {t("saas.users_page.col_joined")}
                     </th>
                   </tr>
                 </thead>
@@ -261,7 +262,7 @@ export default function SaasUsersPage() {
                 {users.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                      No users found.
+                      {t("saas.users_page.empty")}
                     </td>
                   </tr>
                 ) : (
@@ -287,7 +288,7 @@ export default function SaasUsersPage() {
                           href={`/saas/tenants/${user.tenant?.id}`}
                           className="text-sm text-blue-600 hover:underline"
                         >
-                          {user.tenant?.name || "N/A"}
+                          {user.tenant?.name || "—"}
                         </Link>
                       </td>
                       <td className="px-6 py-4">
@@ -309,7 +310,7 @@ export default function SaasUsersPage() {
                         )}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
-                        {new Date(user.createdAt).toLocaleDateString()}
+                        {formatDateEs(user.createdAt)}
                       </td>
                     </tr>
                   ))
@@ -323,7 +324,7 @@ export default function SaasUsersPage() {
           {totalPages > 1 && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-500">
-                Showing {(page - 1) * 10 + 1} to {Math.min(page * 10, total)} of {total} results
+                {t("saas.users_page.showing", { from: (page - 1) * 10 + 1, to: Math.min(page * 10, total), total })}
               </p>
               <div className="flex items-center space-x-2">
                 <button
@@ -331,17 +332,17 @@ export default function SaasUsersPage() {
                   disabled={page === 1}
                   className="px-3 py-2 border border-gray-200 rounded-lg text-sm disabled:opacity-50"
                 >
-                  Previous
+                  {t("saas.audit.previous")}
                 </button>
                 <span className="text-sm">
-                  Page {page} of {totalPages}
+                  {t("saas.audit.page_of", { page, pages: totalPages })}
                 </span>
                 <button
                   onClick={() => setPage(page + 1)}
                   disabled={page === totalPages}
                   className="px-3 py-2 border border-gray-200 rounded-lg text-sm disabled:opacity-50"
                 >
-                  Next
+                  {t("saas.audit.next")}
                 </button>
               </div>
             </div>

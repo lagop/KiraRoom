@@ -26,13 +26,16 @@ import {
   formatEuros,
   mergeActivity,
   sendStatusChange,
+  type OnlinePaymentChoice,
   serverMessage,
+  appointmentStartsAt,
   statusActions,
   toDrawerAppointment,
   type AskedStatus,
 } from '../components/appointment-drawer.utils';
 import { StatusChangeDialog } from '../components/StatusChangeDialog';
 import { isAwaitingOnlinePayment, onlineRefundNotice, paidOnlineCents } from '@/lib/online-booking-state';
+import { shownEmail } from "@/lib/placeholder-email";
 import { AppointmentStatusBadge } from '../components/appointment-drawer/primitives/AppointmentStatusBadge';
 import { PaymentSummaryCard } from '../components/appointment-drawer/cards/PaymentSummaryCard';
 import { SalonTermsCard } from '../components/appointment-drawer/cards/SalonTermsCard';
@@ -123,7 +126,7 @@ export default function AppointmentDetailPage() {
     }
   };
 
-  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: { keepOnlinePayment?: boolean }) => {
+  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: OnlinePaymentChoice) => {
     setUpdating(true);
     try {
       // Cancel, complete and no-show go to their own routes, which send the
@@ -132,6 +135,13 @@ export default function AppointmentDetailPage() {
       const refundNotice = onlineRefundNotice(result, undefined, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev ? { ...prev, status: newStatus } : prev));
+      // Only once done: after a failure the reason she wrote is still there.
+      setAskingStatus(null);
+      // Money went back: what is paid and what is left are the server's.
+      if (refundNotice) {
+        const data = await apiClient.getAppointment(params.id).catch(() => null);
+        if (data) setAppointment(toDrawerAppointment(data));
+      }
     } catch (error) {
       console.error('Error updating appointment status:', error);
       toast({
@@ -141,7 +151,6 @@ export default function AppointmentDetailPage() {
       });
     } finally {
       setUpdating(false);
-      setAskingStatus(null);
     }
   };
 
@@ -288,7 +297,7 @@ export default function AppointmentDetailPage() {
                 {t('appointments.updating')}
               </span>
             ) : (
-              statusActions(appointment.status).map((to) => {
+              statusActions(appointment.status, appointmentStartsAt({ scheduledDate: appointment.date, scheduledTime: appointment.time })).map((to) => {
                 const button = statusButtons[to as AppointmentStatus];
                 if (!button) return null;
                 return (
@@ -416,6 +425,11 @@ export default function AppointmentDetailPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-gray-900">{appointment.client.name}</h3>
+                {appointment.bookedForName && (
+                  <p className="mt-1 text-sm font-medium text-amber-800">
+                    {t('appointments.booked_for', { name: appointment.bookedForName })}
+                  </p>
+                )}
                 <div className="mt-2 space-y-2">
                   {appointment.client.email && (
                     <a
@@ -464,7 +478,7 @@ export default function AppointmentDetailPage() {
                     </span>
                   )}
                   <div className="mt-2 space-y-2">
-                    {appointment.professional.email && (
+                    {shownEmail(appointment.professional.email) && (
                       <a
                         href={`mailto:${appointment.professional.email}`}
                         className="flex items-center text-sm text-gray-600 hover:text-indigo-600 break-all"
@@ -516,6 +530,7 @@ export default function AppointmentDetailPage() {
         loading={updating}
         onCancel={() => setAskingStatus(null)}
         paidOnlineCents={paidOnlineCents(appointment)}
+        startsAt={appointmentStartsAt({ scheduledDate: appointment.date, scheduledTime: appointment.time })}
         onConfirm={(reason, opts) => {
           if (askingStatus) void handleStatusChange(askingStatus, reason, opts);
         }}

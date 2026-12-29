@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/drawer";
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import apiClient, { ApiError } from "@/lib/api";
+import { shownEmail } from "@/lib/placeholder-email";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { currencySymbol } from "@/lib/money-format";
@@ -27,13 +28,16 @@ import {
   salonTermsInvalid,
   salonTermsUpdate,
   sendStatusChange,
+  type OnlinePaymentChoice,
+  missingForNewAppointment,
   serverMessage,
   type AskedStatus,
   type SalonTermsForm,
 } from "../appointment-drawer.utils";
-import { planSlotSearch, type SlotSuggestion } from "../slot-suggestions";
-import { localDay } from "@/components/Calendar/day-grid";
+import { planSlotSearch, professionalOptions, type SlotSuggestion } from "../slot-suggestions";
+import { gridHours, localDay } from "@/components/Calendar/day-grid";
 import { StatusChangeDialog } from "../StatusChangeDialog";
+import { salonClosedOn } from "@/lib/salon-hours";
 import { holdUntilLabel, isAwaitingOnlinePayment, onlineKindLabel, onlineRefundNotice, onlineRefundState, paidOnlineCents } from "@/lib/online-booking-state";
 import { euros } from "@/lib/booking-payment";
 import { LocationSelect } from "@/components/Calendar/LocationSelect";
@@ -70,6 +74,8 @@ import { ServiceCard } from "./cards/ServiceCard";
 import { AddonsCard } from "./cards/AddonsCard";
 import { PaymentSummaryCard } from "./cards/PaymentSummaryCard";
 import { SalonTermsCard } from "./cards/SalonTermsCard";
+import { NotifyClientOption } from "@/components/Calendar/NotifyClientOption";
+import { clientNoticeKey, peopleChanged, peopleOf, type PeopleBefore } from "@/lib/professional-change";
 import type {
   Appointment,
   AppointmentDrawerProps,
@@ -102,6 +108,10 @@ export function AppointmentDrawer({
   const [notesEditMode, setNotesEditMode] = useState(false);
   // Commission and deposit while editing (owner and managers only).
   const [terms, setTerms] = useState<SalonTermsForm | null>(null);
+  // Who did each service when the edit began, and whether the client is told
+  // that somebody else will see her (lib/professional-change.ts).
+  const [peopleBefore, setPeopleBefore] = useState<PeopleBefore | null>(null);
+  const [notifyClient, setNotifyClient] = useState(true);
   // The server's reason when a new appointment is in the past or outside
   // the hours: an owner or manager may confirm it (a walk-in, a visit
   // entered afterwards).
@@ -146,6 +156,8 @@ export function AppointmentDrawer({
     currentUser,
     allowProfessionalCrossBooking,
     timezone,
+    openingHours,
+    addClient,
     refreshAll: refreshCatalog,
   } = useAppointmentCatalog(open);
   const {
@@ -289,7 +301,22 @@ export function AppointmentDrawer({
       allowOutsideHours,
     });
     if (!payload) {
-      toast({ title: t("appointments.drawer.selectSuggestionOrDate"), variant: "destructive" });
+      // What is missing, by name: without a client it asked for the time.
+      const missing = missingForNewAppointment({
+        clientId: newAppointment.clientId,
+        hasService: selectedServices.length > 0 || !!newAppointment.serviceId,
+        date: newAppointment.date,
+        time: newAppointment.time,
+      });
+      toast({
+        title:
+          missing === "client"
+            ? t("appointments.drawer.chooseClient")
+            : missing === "service"
+              ? t("appointments.drawer.chooseService")
+              : t("appointments.drawer.selectSuggestionOrDate"),
+        variant: "destructive",
+      });
       return;
     }
     // Multi-local: the location picked; none, the professional's main one.
@@ -355,7 +382,7 @@ export function AppointmentDrawer({
     }
   };
 
-  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: { keepOnlinePayment?: boolean }) => {
+  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: OnlinePaymentChoice) => {
     if (!appointment) return;
 
     setUpdating(true);
@@ -366,6 +393,10 @@ export function AppointmentDrawer({
       const refundNotice = onlineRefundNotice(result, t, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev && prev.id === appointment.id ? { ...prev, status: newStatus } : prev));
+      // Only once done: after a failure the reason she wrote is still there.
+      setAskingStatus(null);
+      // Money went back: what is paid and what is left are the server's.
+      if (refundNotice) await refreshAppointment();
       // The list behind the drawer showed the old status until reloaded.
       onAppointmentUpdated?.();
     } catch (error) {
@@ -379,7 +410,6 @@ export function AppointmentDrawer({
       });
     } finally {
       setUpdating(false);
-      setAskingStatus(null);
     }
   };
 
@@ -396,9 +426,22 @@ export function AppointmentDrawer({
     });
     setCurrentAddons([...appointment.addons]);
     setTerms(salonTermsForm(appointment));
+    setPeopleBefore(peopleOf(appointment));
+    setNotifyClient(true);
     setNotesEditMode(false);
     setEditMode(true);
   };
+
+  // Offered only when nothing else tells her: a new day or time already does.
+  const offersNotice =
+    editMode &&
+    !!appointment &&
+    (editedAppointment?.date || appointment.date) === appointment.date &&
+    (editedAppointment?.time || appointment.time) === appointment.time &&
+    peopleChanged(peopleBefore, {
+      professional: editedAppointment?.professional ?? appointment.professional,
+      services: appointment.services,
+    });
 
   const leaveEdit = () => {
     const changedRows = editMode;
@@ -519,7 +562,11 @@ export function AppointmentDrawer({
         }));
       }
 
-      await apiClient.updateAppointment(appointment.id, updateData);
+      if (offersNotice && notifyClient) updateData.notifyClient = true;
+
+      const saved = await apiClient.updateAppointment(appointment.id, updateData);
+      const noticeKey = clientNoticeKey(saved?.clientNotice);
+      if (noticeKey) toast({ title: t(noticeKey) });
 
       setEditMode(false);
       setEditedAppointment(null);
@@ -595,6 +642,10 @@ export function AppointmentDrawer({
                 onSearchClear={() => {
                   // Clearing the search also clears the chosen client.
                   setNewAppointment({ ...newAppointment, clientId: "" });
+                }}
+                onCreated={(client) => {
+                  addClient(client);
+                  setNewAppointment((prev) => ({ ...prev, clientId: client.id }));
                 }}
               />
 
@@ -721,6 +772,13 @@ export function AppointmentDrawer({
                   setNewAppointment((prev) => ({ ...prev, date }))
                 }
                 hasServices={selectedServices.length > 0}
+                hoursOf={(day) =>
+                  gridHours({
+                    day,
+                    openingHours,
+                    workingHours: professionals.map((p) => p.workingHours ?? []),
+                  })
+                }
                 labels={{
                   dateTimePreferences: t("appointments.date_time_preferences"),
                   selectATimePreference: t("appointments.drawer.selectATimePreference"),
@@ -751,6 +809,9 @@ export function AppointmentDrawer({
                 suggestionsError={suggestionsError}
                 searched={searched}
                 specificSearch={dateTimePreference.type === "specific"}
+                closedDay={
+                  dateTimePreference.type === "specific" && salonClosedOn(openingHours, dateTimePreference.specificDate)
+                }
                 onGenerate={() => void runSuggestions()}
                 onSelect={handleSelectSuggestion}
               />
@@ -842,7 +903,10 @@ export function AppointmentDrawer({
                     )}
                   </div>
 
-                  <div className="mt-4">
+                  <h3 className="mt-6 text-lg font-semibold text-gray-900 mb-4">
+                    {t("appointments.commission_section")}
+                  </h3>
+                  <div>
                     <label htmlFor="new-appointment-commission" className="block text-sm font-medium text-gray-700 mb-1">
                       {t("appointments.commission_rate")} (%)
                     </label>
@@ -928,12 +992,18 @@ export function AppointmentDrawer({
                   noShow: t("appointments.no_show"),
                 }}
               />
+              {offersNotice && (
+                <div className="mb-6 rounded-lg border border-indigo-200 bg-indigo-50 p-4">
+                  <NotifyClientOption checked={notifyClient} onChange={setNotifyClient} disabled={updating} />
+                </div>
+              )}
               {/* In place, not portalled: the drawer is a modal dialog. */}
               <StatusChangeDialog
                 to={askingStatus}
                 loading={updating}
                 portal={false}
                 paidOnlineCents={paidOnlineCents(appointment)}
+                startsAt={appointment.date && appointment.time ? salonInstant(appointment.date, appointment.time, timezone) : null}
                 onCancel={() => setAskingStatus(null)}
                 onConfirm={(reason, opts) => {
                   if (askingStatus) void handleStatusChange(askingStatus, reason, opts);
@@ -950,10 +1020,15 @@ export function AppointmentDrawer({
               )}
               {paidOnlineCents(appointment) > 0 && (
                 <div data-test="drawer-paid-online" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
-                  {t("appointments.onlinePayment.paidByClient", {
-                    kind: onlineKindLabel(appointment),
-                    amount: euros(paidOnlineCents(appointment), money),
-                  })}
+                  {appointment.status === "no_show"
+                    ? t("appointments.onlinePayment.noShowKept", {
+                        kind: onlineKindLabel(appointment),
+                        amount: euros(paidOnlineCents(appointment), money),
+                      })
+                    : t("appointments.onlinePayment.paidByClient", {
+                        kind: onlineKindLabel(appointment),
+                        amount: euros(paidOnlineCents(appointment), money),
+                      })}
                 </div>
               )}
               {(() => {
@@ -1209,6 +1284,11 @@ export function AppointmentDrawer({
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-gray-900">{appointment.client.name}</h3>
+                        {appointment.bookedForName && (
+                          <p data-test="drawer-booked-for" className="mt-1 text-sm font-medium text-amber-800">
+                            {t("appointments.booked_for", { name: appointment.bookedForName })}
+                          </p>
+                        )}
                         <div className="mt-2 space-y-2">
                           {appointment.client.email && (
                             <a
@@ -1289,14 +1369,11 @@ export function AppointmentDrawer({
                             }}
                             className="border border-gray-300 rounded px-2 py-1 text-sm min-w-0"
                           >
-                            {professionals
-                              .filter((prof) =>
-                                prof.services?.some(
-                                  (ps) =>
-                                    ps.serviceId ===
-                                    (editedAppointment?.service?.id || appointment.service.id),
-                                ),
-                              )
+                            {professionalOptions(
+                              professionals,
+                              editedAppointment?.service?.id || appointment.service.id,
+                              editedAppointment?.professional?.id || appointment.professional.id,
+                            )
                               // Multi-local: those at the location picked (and whoever has it now).
                               .filter(
                                 (prof) =>
@@ -1334,7 +1411,7 @@ export function AppointmentDrawer({
                             </span>
                           )}
                           <div className="mt-2 space-y-2">
-                            {appointment.professional.email && (
+                            {shownEmail(appointment.professional.email) && (
                               <a
                                 href={`mailto:${appointment.professional.email}`}
                                 className="flex items-center text-sm text-gray-600 hover:text-indigo-600 break-all"
@@ -1372,6 +1449,7 @@ export function AppointmentDrawer({
                     editMode={editMode}
                     editedServicePrice={editedAppointment?.service?.price}
                     currentAddons={currentAddons}
+                    canInvoice={manager}
                   />
 
                   <NotesCard

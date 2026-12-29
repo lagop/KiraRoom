@@ -15,7 +15,7 @@ import {
 // only validates (and strips unknown keys from) a class.
 import { UpdateAppointmentDto } from "./dto/update-appointment.dto";
 import { UpdateAppointmentPaymentDto } from "./dto/update-appointment-payment.dto";
-import { CancelAppointmentDto, CompleteAppointmentDto } from "./dto/appointment-status.dto";
+import { CancelAppointmentDto, CompleteAppointmentDto, NoShowAppointmentDto } from "./dto/appointment-status.dto";
 import { AvailableSlotsDto } from "./dto/available-slots.dto";
 import { HomeSummaryService } from "./home-summary.service";
 import { OnlineBookingDto, StaffBookingDto, isHoneypotHit } from "./dto/book-appointment.dto";
@@ -300,8 +300,8 @@ export class AppointmentsController {
   @ApiOperation({ summary: "Mark appointment as no-show" })
   @ApiResponse({ status: 200, description: "Appointment marked as no-show" })
   @ApiResponse({ status: 404, description: "Appointment not found" })
-  async markNoShow(@Req() req: any, @Param("id", ParseUUIDPipe) id: string) {
-    return this.appointmentsService.markNoShow(req.user, id);
+  async markNoShow(@Req() req: any, @Param("id", ParseUUIDPipe) id: string, @Body() body?: NoShowAppointmentDto) {
+    return this.appointmentsService.markNoShow(req.user, id, { refundOnlinePayment: body?.refundOnlinePayment === true });
   }
 
   @Get(":id/activity")

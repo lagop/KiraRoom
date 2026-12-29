@@ -1,5 +1,9 @@
 {
+  "review": {
+    "button": "Dejar mi opinión en Google"
+  },
   "error": {
+    "reviewNeedsLink": "Falta el enlace de reseñas de Google del salón: sin él, el email pide una opinión y no da dónde dejarla. Ponlo en Reseñas y vuelve a intentarlo.",
     "notConfigured": "El envío de emails todavía no está configurado en KiraRoom. Escríbenos y lo revisamos.",
     "campaignNotFound": "Campaña no encontrada",
     "templateNotFound": "Plantilla no encontrada",

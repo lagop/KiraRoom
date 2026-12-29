@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { FeatureFlagService } from "../common/feature-flags/feature-flag.service";
-import { buildConsolidatedReport, ConsolidatedReport, homeLocations, locationOf } from "./consolidated-report";
+import { buildConsolidatedReport, ConsolidatedReport, historyStarts, homeLocations, locationOf } from "./consolidated-report";
 import { CreateLocationDto, UpdateLocationDto } from "./location.dto";
 import {
   AnalyticsAppointment,
@@ -97,7 +97,23 @@ export class MultiLocationService {
         timezone: dto.timezone || "Europe/Madrid",
         phone: dto.phone,
         email: dto.email,
+        hasPriorHistory: dto.hasPriorHistory ?? false,
       },
+    });
+  }
+
+  /**
+   * Active professionals who work at none of the open locations, once there
+   * are two or more: clients choose the location first, so nobody can book
+   * with them online, and nothing said so.
+   */
+  async professionalsWithoutLocation(tenantId: string) {
+    const open = await this.prisma.location.count({ where: { tenantId, isActive: true } });
+    if (open < 2) return [];
+    return this.prisma.professional.findMany({
+      where: { tenantId, isActive: true, locations: { none: { location: { tenantId, isActive: true } } } },
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
     });
   }
 
@@ -164,16 +180,20 @@ export class MultiLocationService {
           status: { in: ["pending", "confirmed"] },
           OR: [{ locationId: id }, { locationId: null }],
         },
-        select: { locationId: true, professionalId: true },
+        select: { locationId: true, professionalId: true, scheduledDate: true },
       }),
       this.prisma.professionalLocation.findMany({
         where: { location: { tenantId } },
         select: { professionalId: true, locationId: true, isPrimary: true },
       }),
-      this.prisma.location.findMany({ where: { tenantId, isActive: true }, select: { id: true } }),
+      this.prisma.location.findMany({
+        where: { tenantId, OR: [{ isActive: true }, { id }] },
+        select: { id: true, hasPriorHistory: true, createdAt: true },
+      }),
     ]);
     const homes = homeLocations(links, new Set([...active.map((l) => l.id), id]));
-    return { upcomingAppointments: appointments.filter((a) => locationOf(a, homes) === id).length };
+    const starts = historyStarts(active);
+    return { upcomingAppointments: appointments.filter((a) => locationOf(a, homes, starts) === id).length };
   }
 
   private async assertNotLastActive(tenantId: string) {
@@ -202,13 +222,13 @@ export class MultiLocationService {
   private async buildReport(
     tenantId: string,
     period: SalonPeriod,
-    extra?: { id: string; name: string },
+    extra?: { id: string; name: string; hasPriorHistory: boolean; createdAt: Date },
   ): Promise<ConsolidatedReport> {
     const [active, appointments, professionals, links, timeOff, tenant] = await Promise.all([
       this.prisma.location.findMany({
         where: { tenantId, isActive: true },
         orderBy: { createdAt: "asc" },
-        select: { id: true, name: true },
+        select: { id: true, name: true, hasPriorHistory: true, createdAt: true },
       }),
       // The columns Analítica reads, so both apply the same definitions
       // (loyalty rewards, multi-service visits).
@@ -225,7 +245,7 @@ export class MultiLocationService {
         select: { professionalId: true, locationId: true, isPrimary: true },
       }),
       timeOffBetween(this.prisma as any, tenantId, period.start, period.end),
-      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } }),
+      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true, openingHours: true } }),
     ]);
     const locations =
       extra && !active.some((l) => l.id === extra.id) ? [...active, extra] : active;
@@ -237,6 +257,7 @@ export class MultiLocationService {
       links,
       timeOff,
       timeZone: tenant?.timezone || "Europe/Madrid",
+      openingHours: tenant?.openingHours,
     });
   }
 
@@ -253,7 +274,12 @@ export class MultiLocationService {
     const loc = await this.get(tenantId, id);
     const today = await this.todayOf(tenantId);
     const period = { start: addDays(today, -29), end: today };
-    const report = await this.buildReport(tenantId, period, { id: loc.id, name: loc.name });
+    const report = await this.buildReport(tenantId, period, {
+      id: loc.id,
+      name: loc.name,
+      hasPriorHistory: loc.hasPriorHistory,
+      createdAt: loc.createdAt,
+    });
     const row = report.perLocation.find((r) => r.locationId === id)!;
     return {
       locationId: id,

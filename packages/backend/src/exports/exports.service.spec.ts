@@ -23,6 +23,9 @@ function buildPrisma(rows: Row[]) {
       professional: { findMany: pagedQuery },
       walletTransaction: { findMany: pagedQuery },
       giftCard: { findMany: pagedQuery },
+      tenant: { findUnique: jest.fn(async () => ({ timezone: "Europe/Madrid", country: "ES", currency: "EUR" })) },
+      // Who said no to promotions (marketing-consent.ts).
+      consent: { findMany: jest.fn(async () => [{ clientId: "2", responses: { accepts: false } }]) },
     },
   } as any;
 }
@@ -63,14 +66,14 @@ describe("ExportsService", () => {
 
       const body = res.chunks.join("");
       expect(res.headers["Content-Type"]).toBe("text/csv; charset=utf-8");
-      expect(res.headers["Content-Disposition"]).toContain("clients-");
+      expect(res.headers["Content-Disposition"]).toContain("clientas-");
       expect(res.headers["Content-Disposition"]).toContain(".csv");
       // Header is present once.
-      const headerCount = (body.match(/id,firstName,lastName,email,phone,createdAt\n?/g) || []).length;
+      const headerCount = (body.match(/Nombre;Apellidos;Teléfono;Email;/g) || []).length;
       expect(headerCount).toBe(1);
       // Data rows are present.
-      expect(body).toContain("Ana,P");
-      expect(body).toContain("Bea,Q");
+      expect(body).toContain("Ana;P");
+      expect(body).toContain("Bea;Q");
       expect(res.ended).toBe(true);
     });
 
@@ -91,11 +94,11 @@ describe("ExportsService", () => {
       await svc.stream(tenantId, "clients", "csv", res);
 
       const body = res.chunks.join("");
-      const headerCount = (body.match(/id,firstName,lastName,email,phone,createdAt\n?/g) || []).length;
+      const headerCount = (body.match(/Nombre;Apellidos;Teléfono;Email;/g) || []).length;
       expect(headerCount).toBe(1);
       // Spot-check rows from both pages.
-      expect(body).toContain("F0,");
-      expect(body).toContain("F1499,");
+      expect(body).toContain("F0;");
+      expect(body).toContain("F1499;");
     });
 
     it("returns an empty body when no data", async () => {
@@ -198,7 +201,7 @@ describe("ExportsService CSV: cells a spreadsheet would run", () => {
     expect(body).toContain(`"'\rCR"`);
     // Ordinary values, a dash inside included, are untouched.
     expect(body).toContain("600 111-222");
-    expect(body).toContain("3,Ana,López,a@x.com,600111222,2026-01-03");
+    expect(body).toContain("Ana;López;600111222;a@x.com;");
   });
 
   it("starts each page on its own line", async () => {
@@ -210,8 +213,8 @@ describe("ExportsService CSV: cells a spreadsheet would run", () => {
 
     const lines = res.chunks.join("").split(/\r?\n/).filter(Boolean);
     expect(lines).toHaveLength(1 + 1001);
-    expect(lines[1000]).toBe("999,F999,,,,");
-    expect(lines[1001]).toBe("1000,F1000,,,,");
+    expect(lines[1000]).toMatch(/^F999;.*;999$/);
+    expect(lines[1001]).toMatch(/^F1000;.*;1000$/);
   });
 });
 
@@ -220,14 +223,19 @@ describe("appointments export date range (S3)", () => {
     const findMany = jest.fn(async () => [
       {
         id: "a1",
-        clientId: "c1",
-        professionalId: "p1",
+        client: { firstName: "Itziar", lastName: "Ramos", phone: "600111222" },
+        bookedForName: "Leire Ramos",
+        professional: { firstName: "Marta", lastName: "Gil" },
         scheduledDate: new Date("2026-10-05T00:00:00.000Z"),
         scheduledTime: "10:30",
-        startTime: null,
-        endTime: "11:30",
+        duration: 60,
         status: "completed",
         totalAmount: 4550,
+        amountPaid: 2000,
+        serviceName: "Corte",
+        service: { name: "Corte (nombre nuevo)" },
+        services: [],
+        createdAt: new Date("2026-10-01T22:15:00.000Z"),
       },
     ]);
     const svc = new ExportsService({ appointment: { findMany } } as any);
@@ -240,9 +248,15 @@ describe("appointments export date range (S3)", () => {
       scheduledDate: { gte: new Date("2026-10-01T00:00:00.000Z"), lt: new Date("2026-11-01T00:00:00.000Z") },
     });
     const body = res.chunks.join("");
-    expect(body).toContain("date,scheduledTime");
-    // The day and the price in euros (it read a column that does not exist).
-    expect(body).toContain("a1,c1,p1,2026-10-05,10:30,,11:30,completed,45.5");
+    const [header, line] = body.split(/\r?\n/);
+    expect(header).toBe(
+      "\uFEFFFecha;Hora;Clienta;A nombre de;Teléfono;Servicios;Profesional;Duración (min);Estado;" +
+        "Importe (€);Pagado (€);Local;Notas;Reservada el;ID de la cita",
+    );
+    // Names instead of internal ids, the service as it was booked, euros, and the salon's own clock.
+    expect(line).toBe(
+      "05/10/2026;10:30;Itziar Ramos;Leire Ramos;600111222;Corte;Marta Gil;60;Completada;45,50;20,00;;;02/10/2026 00:15;a1",
+    );
   });
 
   it("leaves either end open, and refuses days that are not days or a reversed range", () => {
@@ -251,5 +265,75 @@ describe("appointments export date range (S3)", () => {
     expect(appointmentDayFilter(undefined, "2026-10-31")).toEqual({ lt: new Date("2026-11-01T00:00:00.000Z") });
     expect(() => appointmentDayFilter("2026-02-31")).toThrow(BadRequestException);
     expect(() => appointmentDayFilter("2026-10-31", "2026-10-01")).toThrow(BadRequestException);
+  });
+});
+
+describe("the clients' file", () => {
+  const row = {
+    id: "2",
+    firstName: "Itziar",
+    lastName: "Ramos",
+    phone: "600111222",
+    email: "i@x.com",
+    dateOfBirth: new Date("1990-04-23T00:00:00.000Z"),
+    taxId: null,
+    status: "active",
+    notes: "Prefiere tardes",
+    allergies: ["látex", "amoniaco"],
+    medicalConditions: [],
+    tags: ["VIP"],
+    visitCount: 3,
+    lastVisit: new Date("2026-10-05T00:00:00.000Z"),
+    totalSpent: 120.5,
+    createdAt: new Date("2026-01-01T10:00:00.000Z"),
+    passwordHash: "secret",
+  };
+  async function file(rows: Row[]) {
+    const { prisma } = buildPrisma(rows);
+    const res = mockResponse();
+    await new ExportsService(prisma).stream("tenant-1", "clients", "csv", res);
+    return { prisma, lines: (res.chunks.join("") as string).split(/\r?\n/) };
+  }
+
+  it("carries what the salon keeps of each client, and who said no to promotions", async () => {
+    const { lines } = await file([row, { ...row, id: "3", firstName: "Ana", allergies: null, dateOfBirth: null, lastVisit: null }]);
+    expect(lines[0]).toBe(
+      "\uFEFFNombre;Apellidos;Teléfono;Email;Fecha de nacimiento;NIF;Estado;Notas;Alergias;Observaciones de salud;" +
+        "Etiquetas;No quiere promociones por email;Visitas;Última visita;Gastado (€);Fecha de alta;ID de la clienta",
+    );
+    expect(lines[1]).toBe(
+      "Itziar;Ramos;600111222;i@x.com;23/04/1990;;Activa;Prefiere tardes;látex, amoniaco;;VIP;Sí;3;05/10/2026;120,50;01/01/2026;2",
+    );
+    expect(lines[2]).toContain("Ana;Ramos;600111222;i@x.com;;;Activa;Prefiere tardes;;;VIP;No;3;;");
+  });
+
+  it("a phone with its prefix stays a phone; anything else that starts like a formula does not run", async () => {
+    const { lines } = await file([
+      { ...row, phone: "+34 600 111 222" },
+      { ...row, phone: "+34600111222" },
+      { ...row, phone: "+34600111222+cmd|' /C calc'!A0", notes: "+1+1" },
+    ]);
+    expect(lines[1]).toContain(";Ramos;+34 600 111 222;");
+    expect(lines[2]).toContain(";Ramos;+34600111222;");
+    expect(lines[3]).toContain(`;"'+34600111222+cmd|' /C calc'!A0";`);
+    expect(lines[3]).toContain(`;"'+1+1";`);
+  });
+
+  it("reads named columns only: never the password hash or a token", async () => {
+    const { prisma, lines } = await file([row]);
+    const { select } = prisma.client.findMany.mock.calls[0][0];
+    expect(Object.keys(select).some((k) => /password|token/i.test(k))).toBe(false);
+    expect(lines.join("\n")).not.toContain("secret");
+  });
+});
+
+describe("the payments' file", () => {
+  it("writes Bizum as the salon reads it", async () => {
+    const { prisma } = buildPrisma([{ id: "1", method: "bizum", amount: 20, createdAt: new Date("2027-01-15T10:00:00Z") } as any]);
+    const res = mockResponse();
+    await new ExportsService(prisma).stream("tenant-1", "payments", "csv", res);
+    const body = res.chunks.join("") as string;
+    expect(body).toContain("Bizum");
+    expect(body).not.toContain("bizum");
   });
 });

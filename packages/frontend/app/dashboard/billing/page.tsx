@@ -8,7 +8,8 @@ import { useTenantContext } from "@/hooks/useFeatureAccess";
 import { UsageMeters } from "@/components/billing/UsageMeters";
 import { TrialBanner } from "@/components/billing/TrialBanner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { PlanId } from "@/lib/plans";
+import { featuresLost, PlanId } from "@/lib/plans";
+import { humanizeFeature } from "@/components/billing/UpgradeCTA";
 import { empresaLocations, founderPlanPrice, planAction, paysSubscription, scheduledCancellation, subscribedInTrial } from "@/lib/billing-plan";
 import { getCurrentUser } from "@/lib/utils";
 import { safeHttpUrl } from "@/lib/safe-url";
@@ -353,7 +354,7 @@ function BillingPageContent() {
         await load();
         setFlowBanner({ kind: "success", message: t("billing.switchDone", { plan }) });
       } catch (e: any) {
-        setError(e?.message || t("billing.checkoutError"));
+        setError((e?.status < 500 && e?.message) || t("billing.changePlanError"));
       } finally {
         setWorking(null);
         setPendingPlan(null);
@@ -375,7 +376,8 @@ function BillingPageContent() {
       }
       setError(t("billing.checkoutDevNotice"));
     } catch (e: any) {
-      setError(e?.message || t("billing.checkoutError"));
+      // A failure of ours or Stripe's says "Internal server error": no use to her.
+      setError((e?.status < 500 && e?.message) || t("billing.checkoutError"));
     }
     setWorking(null);
     setPendingPlan(null);
@@ -552,12 +554,21 @@ function BillingPageContent() {
   // The plan the salon has now: Pro during the trial, though it is stored
   // as Esencial until it subscribes.
   const shownPlan: PlanId = (sub?.effectivePlan as PlanId) || currentPlan;
+  // The trial given up without ever contracting: she never had a plan, and
+  // the stored "Esencial" is only what every new salon is saved with.
+  const neverContracted = isCancelled && !sub?.stripeSubscriptionId;
   // The trial's access: the trial and its margin after it (TRIAL_GRACE_DAYS).
   const inTrial: boolean = sub?.inTrial ?? hasTrialAccess(sub?.status, sub?.trialEnd);
   // The trial is over and its margin runs: the first charge is immediate.
   const inGrace: boolean = !!sub?.inGrace;
   const graceUntil = sub?.trialAccessUntil ?? trialAccessUntil(sub?.trialEnd)?.toISOString() ?? null;
+  // Its trial (and margin) over without ever having a plan: there is nothing
+  // to reactivate, only a plan to choose.
+  const trialOver =
+    isCancelled && !!sub?.neverContracted && !(graceUntil && new Date(graceUntil).getTime() > Date.now());
   const canBuyAddOns = canBuyAddOnsOf(sub);
+  // Without a plan there is no subscription to cancel: it is the trial she leaves.
+  const cancelLabel = t(isTrialing && !paysSubscription(sub) ? "billing.cancel.ctaTrial" : "billing.cancel.cta");
   // Cancelled at the end of the paid period: still everything until then (B3).
   const cancelsOn = scheduledCancellation(sub);
   const cancelsOnText = cancelsOn ? new Date(cancelsOn).toLocaleDateString(dateLocale) : null;
@@ -580,6 +591,14 @@ function BillingPageContent() {
     const p = planById("empresa");
     return p ? t("landing.pricing.price", { amount: (p.pricePerLocation ?? p.price) / 100 }) : "";
   })();
+  // What the plan about to be taken does not have and the salon has now.
+  const lostFeatures = pendingPlan
+    ? featuresLost(pendingPlan.change ? currentPlan : shownPlan, pendingPlan.planId as PlanId).filter(
+        (f) => !installedAddOns?.some((row) => row?.status === "active" && row?.addOn?.unlocks?.includes?.(f)),
+      )
+    : [];
+  // The locations it pays for beyond the one every plan has.
+  const lostLocations = pendingPlan && pendingPlan.planId !== "empresa" ? Math.max(0, (locations?.paid ?? 1) - 1) : 0;
   const confirmAddOnPrice = (() => {
     const row = confirmAddOn ? addOns?.find((a) => a?.key === confirmAddOn.key) : null;
     return row?.monthlyPriceCents ? formatSubscriptionAmount(row.monthlyPriceCents, row.currency) : "";
@@ -639,14 +658,22 @@ function BillingPageContent() {
         <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-red-900">
           <X className="mt-0.5 h-5 w-5" />
           <div className="flex-1 text-sm">
-            <p className="font-semibold">{t("billing.cancelled.title")}</p>
+            <p className="font-semibold">{t(trialOver ? "billing.cancelled.titleTrial" : "billing.cancelled.title")}</p>
             <p>
               {t("billing.cancelled.body", {
                 date: sub?.readOnlyUntil
-                  ? new Date(sub.readOnlyUntil).toLocaleDateString(dateLocale)
+                  ? new Date(sub.readOnlyUntil).toLocaleDateString(dateLocale, { timeZone: ctx.timezone || undefined })
                   : "\u2014",
               })}
             </p>
+            {trialOver ? (
+              <a
+                href="#planes"
+                className="mt-2 inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
+              >
+                {t("libTexts.readOnlyNotice.choosePlan")}
+              </a>
+            ) : (
             <button
               onClick={handleReactivate}
               disabled={working === "reactivate"}
@@ -656,7 +683,8 @@ function BillingPageContent() {
                 ? t("billing.reactivate.doing")
                 : t("billing.reactivate.cta")}
             </button>
-            {!(graceUntil && new Date(graceUntil).getTime() > Date.now()) && (
+            )}
+            {!trialOver && !(graceUntil && new Date(graceUntil).getTime() > Date.now()) && (
               // Out of trial, reactivating is a payment (in the trial or its
               // margin it just returns to the trial).
               <p className="mt-2 text-xs text-red-800">{t("billing.reactivate.hint")}</p>
@@ -668,7 +696,7 @@ function BillingPageContent() {
       <section className="rounded-lg border border-gray-200 bg-white p-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-            {t(`plans.${shownPlan}`)}
+            {neverContracted ? t("billing.noPlan") : t(`plans.${shownPlan}`)}
           </span>
           <StatusBadge status={sub?.status} t={t} />
           {sub?.trialEnd && isTrialing && !inGrace && (
@@ -713,7 +741,7 @@ function BillingPageContent() {
             >
               {working === "cancel"
                 ? t("billing.cancel.doing")
-                : t("billing.cancel.cta")}
+                : cancelLabel}
             </button>
           )}
         </div>
@@ -729,8 +757,9 @@ function BillingPageContent() {
             <p className="text-sm text-gray-600">
               {t("billing.locations.desc", {
                 price: empresaPriceText,
-                active: sub?.activeLocations ?? 0,
-                activeLabel: t((sub?.activeLocations ?? 0) === 1 ? "billing.locations.activeOne" : "billing.locations.activeMany"),
+                // The salon itself is one, before any other is opened in Multi-local.
+                active: Math.max(1, sub?.activeLocations ?? 1),
+                activeLabel: t((sub?.activeLocations ?? 1) <= 1 ? "billing.locations.activeOne" : "billing.locations.activeMany"),
                 paid: locations.paid,
               })}
             </p>
@@ -778,7 +807,7 @@ function BillingPageContent() {
         <UsageMeters />
       </section>
 
-      <section>
+      <section id="planes" className="scroll-mt-20">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-700">
           {t("billing.changePlan")}
         </h2>
@@ -808,7 +837,7 @@ function BillingPageContent() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {plans?.map((p: any) => {
             // In trial the highlighted card is the Pro of the trial.
-            const isCurrent = p.id === (inTrial ? shownPlan : currentPlan);
+            const isCurrent = !neverContracted && p.id === (inTrial ? shownPlan : currentPlan);
             const action = planAction(sub, p.id);
             const isDesired = desiredPlan === p.id && !paysSubscription(sub);
             return (
@@ -972,9 +1001,42 @@ function BillingPageContent() {
               </ul>
             </div>
           ) : (
-            t(pendingPlan.change ? "billing.switchDescription" : "billing.checkoutDescription", {
-              price: planPriceText(pendingPlan.planId),
-            })
+            <>
+              <p>
+                {pendingPlan.change && trialSubscribed && sub?.trialEnd
+                  ? t("billing.switchDescriptionTrial", {
+                      price: planPriceText(pendingPlan.planId),
+                      date: new Date(sub.trialEnd).toLocaleDateString(dateLocale),
+                    })
+                  : t(pendingPlan.change ? "billing.switchDescription" : "billing.checkoutDescription", {
+                      price: planPriceText(pendingPlan.planId),
+                    })}
+              </p>
+              {/* What is charged today, and when the rest. */}
+              {!pendingPlan.change && inGrace && graceUntil ? (
+                <p className="mt-2">
+                  {t("billing.graceCheckoutNote", { date: new Date(graceUntil).toLocaleDateString(dateLocale) })}
+                </p>
+              ) : !pendingPlan.change && inTrial && sub?.trialEnd ? (
+                <p className="mt-2">
+                  {t("billing.trialCheckoutNote", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })}
+                </p>
+              ) : null}
+              {lostFeatures.length > 0 && (
+                <div className="mt-2">
+                  <p>{t(pendingPlan.change ? "billing.lost.intro" : "billing.lost.introTrial", { plan: t(`plans.${pendingPlan.planId}`) })}</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                    {lostFeatures.map((f) => (
+                      <li key={f}>{humanizeFeature(f, t)}</li>
+                    ))}
+                    {lostLocations > 0 && (
+                      <li>{t(lostLocations === 1 ? "billing.lost.locationsOne" : "billing.lost.locationsMany", { count: lostLocations })}</li>
+                    )}
+                  </ul>
+                  <p className="mt-1">{t("billing.lost.dataKept")}</p>
+                </div>
+              )}
+            </>
           )
         }
         confirmLabel={
@@ -996,15 +1058,20 @@ function BillingPageContent() {
         description={
           // A paid subscription ends with its period (B3); without one
           // (a trial that never subscribed) read-only starts now.
-          paysSubscription(sub) && (sub?.status === "active" || sub?.status === "trialing")
+          <>
+          <p>{paysSubscription(sub) && (sub?.status === "active" || sub?.status === "trialing")
             ? sub?.currentPeriodEnd && !trialSubscribed
               ? t("billing.cancel.description", { date: new Date(sub.currentPeriodEnd).toLocaleDateString(dateLocale) })
               : trialSubscribed && sub?.trialEnd
-                ? t("billing.cancel.description", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
+                ? t("billing.cancel.descriptionTrialSubscribed", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
                 : t("billing.cancel.descriptionNoDate")
-            : t("billing.cancel.descriptionNow")
+            : inTrial && !inGrace && sub?.trialEnd
+              ? t("billing.cancel.descriptionTrial", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
+              : t("billing.cancel.descriptionNow")}</p>
+          <p className="mt-2">{t("billing.cancel.afterReadOnly")}</p>
+          </>
         }
-        confirmLabel={t("billing.cancel.cta")}
+        confirmLabel={cancelLabel}
         cancelLabel={t("billing.cancel.keep")}
         destructive
         onCancel={() => setConfirmCancel(false)}
@@ -1323,7 +1390,7 @@ function AddOnGrid({
                       key={u}
                       className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600"
                     >
-                      {u}
+                      {unlockLabel(u, t)}
                     </span>
                   ))}
                 </div>
@@ -1371,6 +1438,13 @@ function AddOnGrid({
       })}
     </div>
   );
+}
+
+/** What an add-on unlocks, in words: the feature's name, not its internal key. */
+function unlockLabel(key: string, t: ReturnType<typeof useTranslations>): string {
+  const path = `upgradeCta.features.${key}`;
+  const label = t(path);
+  return label === path ? key.replace(/_/g, " ") : label;
 }
 
 // useSearchParams() needs a Suspense boundary for the page to prerender

@@ -26,6 +26,10 @@ import {
 export type { FeatureKey, PlanId };
 export { PARKED_FEATURE_KEYS, PLAN_IDS };
 
+/** What a plan has and another does not, to say it before moving down (parked features are never offered, so never lost). */
+export const featuresLost = (from: PlanId, to: PlanId): FeatureKey[] =>
+  PLAN_FEATURES[from].filter((k) => !planIncludes(to, k) && !PARKED_FEATURE_KEYS.has(k));
+
 /** Kept for call sites that iterate the matrix directly. */
 export const PLAN_MATRIX: Readonly<Record<PlanId, ReadonlyArray<FeatureKey>>> =
   PLAN_FEATURES;

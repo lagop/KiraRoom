@@ -15,6 +15,7 @@ import {
   Matches,
   IsNotEmpty,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -99,6 +100,12 @@ export class CreateInvoiceDto {
   @IsDateString({}, { message: t("invoice.form.issueDateInvalid") })
   issueDate?: string;
 
+  @ApiPropertyOptional({ description: "YYYY-MM-DD: the day of the service, when it is not the issue date" })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: t("invoice.form.operationDateInvalid") })
+  @IsDateString({}, { message: t("invoice.form.operationDateInvalid") })
+  operationDate?: string;
+
   @ApiPropertyOptional({ enum: ["client", "tenant"] })
   @IsOptional()
   @IsEnum(["client", "tenant"])
@@ -143,6 +150,31 @@ export const LISTED_INVOICE_STATUSES = ["issued", "cancelled"] as const;
  * Query of `GET /invoices`. Query strings are strings: numbers are
  * converted (@Type) before they are checked. Newest first, a page at a time.
  */
+/** GET /invoices/similar: who the invoice is for and its total, tax included. */
+export class SimilarInvoicesQueryDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  recipientId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  recipientName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  recipientTaxId?: string;
+
+  @ApiProperty()
+  @Type(() => Number)
+  @IsInt()
+  totalCents: number;
+}
+
 export class ListInvoicesQueryDto {
   @ApiPropertyOptional()
   @IsOptional()

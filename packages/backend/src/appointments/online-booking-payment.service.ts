@@ -202,6 +202,11 @@ export class OnlineBookingPaymentService {
     const link = appointmentCancelUrl(appointment.id);
     if (!link) throw new ServiceUnavailableException(t('appointment.error.paymentsUnavailable'));
 
+    const salon = await this.prisma.tenant
+      ?.findUnique({ where: { id: appointment.tenantId }, select: { slug: true } })
+      .catch(() => null);
+    const at = salon?.slug ? `&salon=${encodeURIComponent(salon.slug)}` : '';
+
     const metadata = {
       kind: BOOKING_KIND,
       appointmentId: appointment.id,
@@ -229,8 +234,8 @@ export class OnlineBookingPaymentService {
           client_reference_id: appointment.id,
           metadata,
           payment_intent_data: { metadata, description: `${plan.serviceName} (reserva online)` },
-          success_url: `${link}?pago=ok`,
-          cancel_url: `${link}?pago=cancelado`,
+          success_url: `${link}?pago=ok${at}`,
+          cancel_url: `${link}?pago=cancelado${at}`,
           expires_at: Math.floor(now.getTime() / 1000) + CHECKOUT_MINUTES * 60,
         },
         {
@@ -314,6 +319,7 @@ export class OnlineBookingPaymentService {
         where: { id: appointment.id, tenantId: appointment.tenantId, paymentHoldUntil: { not: null } },
         data: {
           paymentHoldUntil: null,
+          onlinePaidAt: new Date(),
           status: appointment.statusAfterPayment ?? 'confirmed',
           statusAfterPayment: null,
           amountPaid: Math.round(Number(appointment.amountPaid ?? 0)) + paidCents,

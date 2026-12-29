@@ -59,6 +59,7 @@ exports[`her data: the export and the erasure the note at the top of her export 
 
 exports[`the client forms, message by message CreateClientDto 1`] = `
 [
+  "allowSamePhone must be a boolean value",
   "dateOfBirth must be a valid ISO 8601 date string",
   "email must be an email",
   "firstName must be a string",

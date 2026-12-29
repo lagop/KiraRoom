@@ -41,8 +41,21 @@ const EMPHASIS = /\*\*(.+?)\*\*|\*(\S(?:.*?\S)?)\*/g;
 // [text](/dashboard/...): a panel path, letters, digits and - _ / only.
 const PANEL_LINK = /\[([^\]\n]+)\]\((\/dashboard(?:\/[A-Za-z0-9_\-/]*)?)\)/g;
 
+/**
+ * A link inside a bold ("**Equipo → [Profesionales](/dashboard/...)**") taken
+ * out of it: the links split the text, and each half kept its asterisks. A
+ * link stands out on its own.
+ */
+function linksOutOfBold(text: string): string {
+  return text.replace(/\*\*(.+?)\*\*/g, (whole, inner: string) => {
+    if (inner.search(PANEL_LINK) < 0) return whole;
+    return `**${inner.replace(PANEL_LINK, "**$&**")}**`.replace(/\*\*(\s*)\*\*/g, "$1");
+  });
+}
+
 export function parseInline(text: string, opts: ChatMarkdownOptions = {}): ChatInline[] {
   if (opts.links) {
+    text = linksOutOfBold(text);
     const out: ChatInline[] = [];
     let last = 0;
     for (const m of text.matchAll(PANEL_LINK)) {

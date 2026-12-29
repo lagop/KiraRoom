@@ -59,6 +59,16 @@ describe("SalonBookingAlertsService", () => {
     });
   });
 
+  it("says when the booking waits for the salon to confirm it", async () => {
+    const appointment = { ...(await harness().prisma.appointment.findUnique()), status: "pending" };
+    const t = harness({ appointment });
+    await t.service.notify("booked", "apt-1");
+    expect(t.email.sendSalonBookingAlert).toHaveBeenCalledWith(expect.objectContaining({ kind: "booked", toConfirm: true }));
+    // Cancelling a pending one asks for nothing.
+    await t.service.notify("cancelled", "apt-1");
+    expect(t.email.sendSalonBookingAlert).toHaveBeenLastCalledWith(expect.not.objectContaining({ toConfirm: true }));
+  });
+
   it("a user who turned them off gets none", async () => {
     const t = harness({ off: ["admin"] });
     expect(await t.service.notify("cancelled", "apt-1")).toBe(1);

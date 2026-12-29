@@ -1,10 +1,10 @@
 import { EmailService } from "../notifications/services/email.service";
-import { FOUNDER_LETTERS, FounderLettersService, RECOMMEND_MIN_BOOKINGS } from "./founder-letters.service";
+import { FOUNDER_LETTERS, FounderLettersService, leftAt, RECOMMEND_MIN_BOOKINGS } from "./founder-letters.service";
 
 const DAY = 86_400_000;
 const NOON = new Date("2027-01-20T11:00:00Z");
 
-function setup(opts: { owner?: Record<string, any> | null; bookings?: number; result?: Record<string, any> } = {}) {
+function setup(opts: { tenant?: Record<string, any>; owner?: Record<string, any> | null; bookings?: number; result?: Record<string, any> } = {}) {
   const wheres: Record<string, any>[] = [];
   const claims: string[] = [];
   const sent: Record<string, any>[] = [];
@@ -14,7 +14,7 @@ function setup(opts: { owner?: Record<string, any> | null; bookings?: number; re
       findMany: async ({ where }: any) => {
         wheres.push(where);
         const kind = where.lifecycleEmails.none.kind;
-        return kind === due && !claims.includes(kind) ? [{ id: "t1", name: "Salón Aurora", timezone: "Atlantic/Canary" }] : [];
+        return kind === due && !claims.includes(kind) ? [{ id: "t1", name: "Salón Aurora", timezone: "Atlantic/Canary", trialEnd: new Date(NOON.getTime() - 6 * DAY), cancelledAt: null, ...opts.tenant }] : [];
       },
     },
     user: {
@@ -52,8 +52,20 @@ describe("the founder's letters", () => {
       firstPaidAt: null, stripeSubscriptionId: null, deletedAt: null, blockedAt: null,
       anonymizedAt: null, deletionRequestedAt: null, isInternal: false, courtesyPlan: null,
     });
-    expect(s.wheres[0].trialEnd.lte).toEqual(new Date(NOON.getTime() - 5 * DAY));
+    expect(s.wheres[0].OR[0].trialEnd.lte).toEqual(new Date(NOON.getTime() - 5 * DAY));
+    expect(s.wheres[0].OR[1].cancelledAt.lte).toEqual(new Date(NOON.getTime() - 5 * DAY));
     expect(s.wheres[2]).toMatchObject({ stripeSubscriptionId: { not: null }, subscriptionStatus: "active" });
+  });
+
+  it("after a courtesy, the days count from the end of the courtesy and not from the old trial", async () => {
+    const day = (n: number) => new Date(NOON.getTime() - n * DAY);
+    expect(leftAt({ trialEnd: day(40), cancelledAt: day(6) })).toEqual(day(6));
+    // Read-only when the margin ran out: she left when the trial ended.
+    expect(leftAt({ trialEnd: day(9), cancelledAt: day(6) })).toEqual(day(9));
+    const yesterday = setup({ tenant: { trialEnd: day(6), cancelledAt: day(1) } });
+    expect(await yesterday.service.run(NOON)).toBe(0);
+    const ago = setup({ tenant: { trialEnd: day(40), cancelledAt: day(6) } });
+    expect(await ago.service.run(NOON)).toBe(1);
   });
 
   it("once per salon, by day on her clock", async () => {

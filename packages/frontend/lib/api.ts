@@ -1,6 +1,7 @@
 ﻿// Next.js API Client for Kira Room
 
 import type { PageContext, TaxRegime } from "@kira/shared";
+import type { ChargedVsInvoiced } from "./charged-vs-invoiced";
 import { isStandaloneApp } from "./installed-app";
 import type { PublicSalonPage } from "./salon-seo";
 import type { WorkingHoursEntry } from "./weekly-schedule";
@@ -20,8 +21,9 @@ import type { ActivationFunnel } from "./console-activation";
 import type { MyReferral } from "./referral";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
-import { apiErrorMessage } from "./api-error-message";
+import { NETWORK_ERROR_CODE, apiErrorMessage, isApiAnswer, networkErrorMessage } from "./api-error-message";
 import { readJsonBody } from "./response-body";
+import type { ClientNotice } from "./professional-change";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
 import type { HelpArticleFull, HelpArticleSummary, HelpIndex, SupportAssistantReply, SupportCaseProposal, SupportChatMessage } from "./help";
 
@@ -66,11 +68,14 @@ export class ApiError extends Error {
   status: number;
   /** The server's machine-readable reason, when it sends one (e.g. "OUTSIDE_HOURS"). */
   code?: string;
-  constructor(message: string, status: number, code?: string) {
+  /** The API itself answered (isApiAnswer), not a gateway on the way to it: see isLostAnswer. */
+  answered?: boolean;
+  constructor(message: string, status: number, code?: string, answered?: boolean) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.answered = answered;
   }
 }
 
@@ -283,6 +288,25 @@ export interface HistoryDeleteResult {
   deactivated: boolean;
 }
 
+/** GET /admin/professionals/:id/pending-commission-rates. */
+export interface PendingCommissionRates {
+  service: { rate: number; others: Array<{ rate: number; count: number }> };
+  product: { rate: number; others: Array<{ rate: number; count: number }> };
+}
+
+/** GET /clients/:id/upcoming-appointments: how many, and the next five. */
+export interface ClientUpcomingAppointments {
+  total: number;
+  appointments: Array<{
+    id: string;
+    /** "YYYY-MM-DD", the salon's day. */
+    date: string;
+    time: string;
+    serviceName: string | null;
+    professionalName: string | null;
+  }>;
+}
+
 /** POST /admin/clients/:id/merge: what moved to the record kept, and the sentence to show. */
 export interface ClientMergeResult {
   ok: true;
@@ -327,6 +351,8 @@ export interface SupportAccessStatus {
 }
 
 export interface SalonDeletionStatus {
+  /** The salon's: the dates are said on its calendar. */
+  timezone?: string | null;
   pending: boolean;
   requestedAt: string | null;
   /** Until when the data can be exported. */
@@ -793,6 +819,26 @@ export interface TaxReportDraft {
   /** Amounts in cents; the tipo boxes of the 420 (02, 05...) are percentages. */
   totalsJson: Record<string, number>;
   status: string;
+  /** What the quarter charged against what it invoiced. */
+  charged?: ChargedVsInvoiced;
+}
+
+/** GET /invoices/summary: the invoice list's total, for its filters. */
+export interface InvoiceListSummary {
+  count: number;
+  cancelledCount: number;
+  /** Cents, tax included; cancelled ones left out, unless they are the filter. */
+  totalCents: number;
+}
+
+/** GET /invoices/similar: a recent invoice for the same recipient and total. */
+export interface SimilarInvoice {
+  id: string;
+  series: string;
+  number: string;
+  issueDate: string;
+  totalCents: number;
+  currency?: string | null;
 }
 
 /** GET /tax-reports/modelo-130-income/:year: an autónomo's income for the Modelo 130. Cents, tax not included. */
@@ -890,6 +936,8 @@ export interface Appointment {
   currency: string;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   notes?: string;
+  /** Who is coming, when an online booking was made for somebody else than the client. */
+  bookedForName?: string | null;
   services?: AppointmentService[];
   /** The salon's location it is at (multi-local); null for most salons. */
   locationId?: string | null;
@@ -916,7 +964,12 @@ export interface BookingLocations {
  */
 export type AppointmentUpdate = Partial<Omit<CreateAppointmentDto, "locationId">> & {
   locationId?: string | null;
+  /** Passed to somebody else at the same day and time: tell the client. */
+  notifyClient?: boolean;
 };
+
+/** An edit's answer: with `notifyClient`, whether the client was told. */
+export type UpdatedAppointment = Appointment & { clientNotice?: ClientNotice };
 
 export interface AppointmentService {
   id: string;
@@ -1084,6 +1137,8 @@ export interface ServiceWrite {
   /** 1 to 100; null when the señal is a fixed amount (or none). */
   depositPercentage?: number | null;
   allowPrepay?: boolean;
+  /** Who does it, only when it is created (later, on each professional's page). */
+  professionalIds?: string[];
 }
 
 /** A commission payout, as the "Pagos" tab lists it. Amounts in cents. */
@@ -1174,6 +1229,8 @@ export interface CreateClientDto {
 export interface CreateAppointmentDto {
   /** Ignored by the backend, which decides the salon itself. */
   tenantId?: string;
+  /** Public booking only: the page's id for this attempt, kept until the server answers (a retry books once). */
+  requestId?: string;
   clientId?: string;
   clientInfo?: {
     firstName: string;
@@ -1339,8 +1396,10 @@ export interface Payment {
 
 /** The Pagos page's cards (GET /payments/stats/summary), in cents. */
 export interface PaymentSummary {
-  /** Paid, net of refunds. */
+  /** Paid, net of refunds, without what was paid with gift cards (counted when they were sold). */
   totalRevenue: number;
+  /** Paid with gift cards. */
+  giftCardAmount?: number;
   totalTransactions: number;
   pendingAmount: number;
   refundedAmount: number;
@@ -1358,6 +1417,8 @@ export interface HomeAppointmentRow {
   /** What is still owed (money, tax included), for the visits to charge. */
   amountDue?: number;
   client: { id: string; firstName: string; lastName: string } | null;
+  /** Who is coming, when an online booking was made for somebody else. */
+  bookedForName?: string;
   professional: { id: string; firstName: string; lastName: string } | null;
   service: { id: string; name: string } | null;
 }
@@ -1380,6 +1441,8 @@ export interface HomeSummary {
   pendingConfirmations: { total: number; items: HomeAppointmentRow[] };
   /** Visits up to today still owed: the five latest, how many and how much (cents). */
   pendingPayments: { total: number; totalDue: number; items: HomeAppointmentRow[] };
+  /** Appointments of earlier days still pending, confirmed or in progress. */
+  pastUnclosed?: number;
 }
 
 /** The Pagos page's filters, sent to the list, the summary and the CSV. */
@@ -1492,6 +1555,8 @@ export interface SubscriptionContext {
   cancelAt: string | null;
   /** A paid subscription exists (it may have been taken during the trial). */
   subscribed: boolean;
+  /** It never had a plan: its trial is what ended. Absent from an older server. */
+  neverContracted?: boolean;
   /** Keys of the salon's active add-ons. */
   addOns: string[];
   /** Features those add-ons unlock on top of the plan. */
@@ -2255,6 +2320,8 @@ export interface ApiClientInterface {
     startDate?: string;
     endDate?: string;
     searchQuery?: string;
+    unpaid?: string;
+    unclosed?: string;
   }): Promise<Appointment[]>;
   getAppointment(id: string): Promise<Appointment>;
   getAppointmentActivity(id: string): Promise<any[]>;
@@ -2262,7 +2329,7 @@ export interface ApiClientInterface {
   updateAppointment(
     id: string,
     data: AppointmentUpdate,
-  ): Promise<Appointment>;
+  ): Promise<UpdatedAppointment>;
   getBookingLocations(): Promise<BookingLocations>;
   cancelAppointment(id: string, reason?: string): Promise<Appointment>;
   completeAppointment(id: string, notes?: string): Promise<Appointment>;
@@ -2286,6 +2353,7 @@ export interface ApiClientInterface {
   createClient(data: CreateClientPayload & { tenantId?: string }): Promise<Client>;
   updateClient(id: string, data: UpdateClientPayload, options?: { asStaff?: boolean }): Promise<Client>;
   deleteClient(id: string): Promise<HistoryDeleteResult>;
+  getClientUpcomingAppointments(id: string): Promise<ClientUpcomingAppointments>;
   searchClientsForManager(query: string): Promise<ClientSearchRow[]>;
   mergeClient(targetId: string, sourceClientId: string): Promise<ClientMergeResult>;
   getServices(tenantId?: string): Promise<Service[]>;
@@ -2303,6 +2371,10 @@ export interface ApiClientInterface {
     opts?: { includePending?: boolean },
   ): Promise<TimeOff[]>;
   previewTimeOff(input: TimeOffInput): Promise<{ conflicts: TimeOffConflict[] }>;
+  previewHours(input: {
+    professionalId?: string | null;
+    hours: Array<{ day: string; openTime: string; closeTime: string }>;
+  }): Promise<{ conflicts: TimeOffConflict[] }>;
   createTimeOff(input: TimeOffInput): Promise<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }>;
   deleteTimeOff(id: string): Promise<{ deleted: boolean }>;
   previewUpdateTimeOff(id: string, input: Omit<TimeOffInput, "professionalId">): Promise<{ conflicts: TimeOffConflict[] }>;
@@ -2363,6 +2435,8 @@ export interface ApiClientInterface {
       commissionRate?: number | null;
       /** "Comisión de productos": the same rules. */
       productCommissionRate?: number | null;
+      /** With a new rate: also for what is not paid out yet; otherwise it counts from today. */
+      applyRateToPending?: boolean;
       hireDate?: string;
       isActive: boolean;
       serviceIds?: string[];
@@ -2467,6 +2541,7 @@ export interface ApiClientInterface {
   getPosClients(search?: string): Promise<any[]>;
   getPosDashboard(date?: string): Promise<any>;
   posCheckout(data: any): Promise<PosSale>;
+  getPosSaleOfRequest(requestId: string): Promise<PosSale | null>;
   posQuote(data: any): Promise<PosQuote>;
   getPosSaleProducts(search?: string): Promise<PosSaleProduct[]>;
   getPosReceipt(saleId: string): Promise<PosReceipt>;
@@ -2483,6 +2558,7 @@ export interface ApiClientInterface {
     sessionId: string,
     body: { countedCashCents: number; breakdown?: Record<string, number>; notes?: string },
   ): Promise<CashSessionView>;
+  correctCashSession(sessionId: string, body: { countedCashCents: number; note: string }): Promise<CashSessionView>;
   getCashSessions(params?: { from?: string; to?: string; page?: number; limit?: number }): Promise<CashSessionList>;
   getCashSession(sessionId: string): Promise<CashSessionView>;
   // Products
@@ -2610,6 +2686,8 @@ export interface ApiClientInterface {
   createInvoice(input: {
     series?: string;
     issueDate?: string;
+    /** "YYYY-MM-DD": the day of the service, when it is not the issue date. */
+    operationDate?: string;
     recipientType?: "client" | "tenant";
     recipientId?: string;
     recipientName: string;
@@ -2633,6 +2711,13 @@ export interface ApiClientInterface {
   }): Promise<{ id: string }>;
   /** A page of GET /invoices (lib/invoice-list.ts builds the query and reads the answer). */
   listInvoicesPage(query: Record<string, string>): Promise<unknown>;
+  getInvoicesSummary(query: Record<string, string>): Promise<InvoiceListSummary>;
+  findSimilarInvoices(query: {
+    recipientId?: string;
+    recipientName?: string;
+    recipientTaxId?: string;
+    totalCents: number;
+  }): Promise<SimilarInvoice[]>;
   cancelInvoice(id: string, reason: string): Promise<Invoice>;
   /** A rectificativa of the invoice (series R): the whole of it without lines. */
   rectifyInvoice(
@@ -2738,6 +2823,10 @@ class ApiClient implements ApiClientInterface {
       // sets it and logout clears it only if the request carries credentials.
       credentials: "include",
       ...options,
+    }).catch((error: unknown) => {
+      // Cancelled by the page itself: not a connection problem.
+      if ((error as { name?: string } | null)?.name === "AbortError") throw error;
+      throw new ApiError(networkErrorMessage(options.method), 0, NETWORK_ERROR_CODE);
     });
 
     // A 401 from a sign-in or password-reset form is the answer to what was
@@ -2849,6 +2938,7 @@ class ApiClient implements ApiClientInterface {
         message,
         response.status,
         typeof errorData.code === "string" ? errorData.code : undefined,
+        isApiAnswer(errorData),
       );
     }
     return readJsonBody<T>(response);
@@ -3184,6 +3274,10 @@ class ApiClient implements ApiClientInterface {
     startDate?: string;
     endDate?: string;
     searchQuery?: string;
+    /** "true": only visits still to charge. */
+    unpaid?: string;
+    /** "true": only those still pending, confirmed or in progress. */
+    unclosed?: string;
   }): Promise<Appointment[]> {
     const params = new URLSearchParams();
     if (filters) {
@@ -3225,8 +3319,8 @@ class ApiClient implements ApiClientInterface {
   async updateAppointment(
     id: string,
     data: AppointmentUpdate,
-  ): Promise<Appointment> {
-    return this.request<Appointment>(`/appointments/${id}`, {
+  ): Promise<UpdatedAppointment> {
+    return this.request<UpdatedAppointment>(`/appointments/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
@@ -3258,9 +3352,11 @@ class ApiClient implements ApiClientInterface {
     });
   }
 
-  async markAppointmentNoShow(id: string): Promise<Appointment> {
+  /** `refundOnlinePayment`: the client gets back what she paid online; without it the salon keeps it. */
+  async markAppointmentNoShow(id: string, opts: { refundOnlinePayment?: boolean } = {}): Promise<Appointment> {
     return this.request<Appointment>(`/appointments/${id}/no-show`, {
       method: "PUT",
+      body: JSON.stringify(opts.refundOnlinePayment ? { refundOnlinePayment: true } : {}),
     });
   }
 
@@ -3397,8 +3493,15 @@ class ApiClient implements ApiClientInterface {
   async moveAppointmentService(
     id: string,
     /** minutesDelta: how far it moves, not a clock time (see MoveVisitServiceDto). */
-    data: { scope: "visit" | "service"; minutesDelta: number; professionalId?: string },
-  ): Promise<{ appointmentId: string; moved: number; scheduledDate?: string; scheduledTime?: string; duration?: number }> {
+    data: { scope: "visit" | "service"; minutesDelta: number; professionalId?: string; notifyClient?: boolean },
+  ): Promise<{
+    appointmentId: string;
+    moved: number;
+    scheduledDate?: string;
+    scheduledTime?: string;
+    duration?: number;
+    clientNotice?: ClientNotice;
+  }> {
     return this.request(`/appointment-services/${id}/move`, { method: "PUT", body: JSON.stringify(data) });
   }
 
@@ -3508,6 +3611,11 @@ class ApiClient implements ApiClientInterface {
       method: "PUT",
       body: JSON.stringify(data),
     });
+  }
+
+  /** What she still has booked, shown before deleting her (owner and managers). */
+  async getClientUpcomingAppointments(id: string): Promise<ClientUpcomingAppointments> {
+    return this.request<ClientUpcomingAppointments>(`/clients/${id}/upcoming-appointments`);
   }
 
   async deleteClient(id: string): Promise<HistoryDeleteResult> {
@@ -3624,6 +3732,11 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** Appointments still to happen (today on) of a professional: what deactivating leaves to reassign. */
+  /** Their pending commissions at a percentage other than today's. */
+  async getPendingCommissionRates(id: string): Promise<PendingCommissionRates> {
+    return this.request<PendingCommissionRates>(`/admin/professionals/${id}/pending-commission-rates`);
+  }
+
   async getProfessionalUpcomingCount(id: string): Promise<{ count: number }> {
     return this.request<{ count: number }>(`/admin/professionals/${id}/upcoming-appointments`);
   }
@@ -3645,6 +3758,17 @@ class ApiClient implements ApiClientInterface {
   // The appointments a block would clash with; nothing is saved.
   async previewTimeOff(input: TimeOffInput): Promise<{ conflicts: TimeOffConflict[] }> {
     return this.request<{ conflicts: TimeOffConflict[] }>("/time-off/preview", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
+
+  // The appointments new hours (the salon's, or one professional's) would leave outside.
+  async previewHours(input: {
+    professionalId?: string | null;
+    hours: Array<{ day: string; openTime: string; closeTime: string }>;
+  }): Promise<{ conflicts: TimeOffConflict[] }> {
+    return this.request<{ conflicts: TimeOffConflict[] }>("/time-off/hours-preview", {
       method: "POST",
       body: JSON.stringify(input),
     });
@@ -3832,6 +3956,8 @@ class ApiClient implements ApiClientInterface {
       commissionRate?: number | null;
       /** "Comisión de productos": the same rules. */
       productCommissionRate?: number | null;
+      /** With a new rate: also for what is not paid out yet; otherwise it counts from today. */
+      applyRateToPending?: boolean;
       hireDate?: string;
       isActive: boolean;
       serviceIds?: string[];
@@ -4266,6 +4392,7 @@ class ApiClient implements ApiClientInterface {
     clientId: string;
     serviceId: string;
     professionalId?: string;
+    locationId?: string;
     earliestDate?: string;
     latestDate?: string;
     notes?: string;
@@ -4284,7 +4411,7 @@ class ApiClient implements ApiClientInterface {
   /** "Avisar": really sends the notice and says, channel by channel, what happened. */
   async notifyWaitListEntry(
     id: string,
-    slot: { date?: string; time?: string; professionalId?: string } = {},
+    slot: { date?: string; time?: string; professionalId?: string; locationId?: string } = {},
   ): Promise<WaitListNotifyResult> {
     return this.request(`/wait-list/${id}/notify`, { method: "POST", body: JSON.stringify(slot) });
   }
@@ -4575,7 +4702,10 @@ class ApiClient implements ApiClientInterface {
   }
 
   async updateCommissionSettings(
-    patch: Partial<Pick<CommissionSettings, "defaultRate" | "productDefaultRate" | "base">>,
+    patch: Partial<Pick<CommissionSettings, "defaultRate" | "productDefaultRate" | "base">> & {
+      /** With new default rates: also for what is not paid out yet; otherwise they count from today. */
+      applyRateToPending?: boolean;
+    },
   ): Promise<CommissionSettings> {
     return this.request<CommissionSettings>("/commissions/settings", {
       method: "PATCH",
@@ -4868,6 +4998,12 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** A sale at the till. Send the same `saleId` on a retry: the server records it once. */
+  /** The sale recorded for a request id (`saleId` sent), or null: asked when an answer was lost. */
+  async getPosSaleOfRequest(requestId: string): Promise<PosSale | null> {
+    const { sale } = await this.request<{ sale: PosSale | null }>(`/pos/sales/by-request/${requestId}`);
+    return sale;
+  }
+
   async posCheckout(data: any): Promise<PosSale> {
     return this.request<PosSale>("/pos/checkout", {
       method: "POST",
@@ -4927,6 +5063,14 @@ class ApiClient implements ApiClientInterface {
     body: { countedCashCents: number; breakdown?: Record<string, number>; notes?: string },
   ): Promise<CashSessionView> {
     return this.request<CashSessionView>(`/pos/cash-sessions/${encodeURIComponent(sessionId)}/close`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  /** "Corregir el recuento" of a past close (owner): added to it, the close does not change. */
+  async correctCashSession(sessionId: string, body: { countedCashCents: number; note: string }): Promise<CashSessionView> {
+    return this.request<CashSessionView>(`/pos/cash-sessions/${encodeURIComponent(sessionId)}/corrections`, {
       method: "POST",
       body: JSON.stringify(body),
     });
@@ -5712,8 +5856,19 @@ class ApiClient implements ApiClientInterface {
    * "Cortesía" (audit 8 D6): active without paying, on a plan, until a date.
    * cancelDeletion: the owner asked "Borrar mi salón"; a courtesy cancels it only with this (T4).
    */
-  async courtesySaasTenant(id: string, body: { plan: string; until: string; cancelDeletion?: boolean }): Promise<any> {
+  async courtesySaasTenant(
+    id: string,
+    body: { plan: string; until: string; cancelDeletion?: boolean; notifyOwner?: boolean },
+  ): Promise<any> {
     return this.request(`/saas/tenants/${id}/courtesy`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  /** "Reactivar": undoes a suspension, with the days the salon had left (or a week to contract again). */
+  async reactivateSaasTenant(id: string, body: { cancelDeletion?: boolean; notifyOwner?: boolean }): Promise<any> {
+    return this.request(`/saas/tenants/${id}/reactivate`, {
       method: "POST",
       body: JSON.stringify(body),
     });
@@ -5889,7 +6044,7 @@ class ApiClient implements ApiClientInterface {
 
   async updateSaasBugReport(
     id: string,
-    data: { status: string; resolution?: string },
+    data: { status: string; resolution?: string; reply?: string; notifyReporter?: boolean },
   ): Promise<any> {
     return this.request(`/saas/bug-reports/${id}`, {
       method: "PATCH",
@@ -6418,6 +6573,8 @@ class ApiClient implements ApiClientInterface {
   async createInvoice(input: {
     series?: string;
     issueDate?: string;
+    /** "YYYY-MM-DD": the day of the service, when it is not the issue date. */
+    operationDate?: string;
     recipientType?: "client" | "tenant";
     recipientId?: string;
     recipientName: string;
@@ -6447,6 +6604,20 @@ class ApiClient implements ApiClientInterface {
   async listInvoicesPage(query: Record<string, string>): Promise<unknown> {
     const qs = new URLSearchParams(query).toString();
     return this.request(`/invoices${qs ? `?${qs}` : ""}`);
+  }
+  async getInvoicesSummary(query: Record<string, string>): Promise<InvoiceListSummary> {
+    const qs = new URLSearchParams(query).toString();
+    return this.request(`/invoices/summary${qs ? `?${qs}` : ""}`);
+  }
+  async findSimilarInvoices(query: {
+    recipientId?: string;
+    recipientName?: string;
+    recipientTaxId?: string;
+    totalCents: number;
+  }): Promise<SimilarInvoice[]> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value) params.set(key, String(value));
+    return this.request(`/invoices/similar?${params.toString()}`);
   }
   async rectifyInvoice(
     id: string,
@@ -6496,6 +6667,12 @@ class ApiClient implements ApiClientInterface {
       `/invoices/from-order/${orderId}`,
       { method: "POST" },
     );
+  }
+  /** The invoice a visit already has (its own, or its till sale's), or null. */
+  async getAppointmentInvoice(
+    appointmentId: string,
+  ): Promise<{ invoice: { id: string; series: string; number: string } | null }> {
+    return this.request(`/invoices/of-appointment/${appointmentId}`);
   }
   async generateInvoiceFromAppointment(
     appointmentId: string,
@@ -7383,6 +7560,8 @@ export interface PosSale {
   invoiceSkipped?: { reason: string; missing: string[] };
   /** True when this answer is the first one of a sale sent again. */
   replayed?: boolean;
+  /** How it was paid. */
+  payments?: Array<{ method?: string | null; amount?: number }>;
   [key: string]: unknown;
 }
 
@@ -7409,6 +7588,9 @@ export interface PosReceipt {
     recipientTaxId?: string | null;
     /** VERI*FACTU: what the ticket's tax QR encodes. */
     qrUrl?: string | null;
+    /** What the invoice comes to (its lines: onInvoice), not the whole ticket. */
+    totalCents?: number;
+    taxBreakdown?: Array<{ rate: number; baseCents: number; taxCents: number }>;
   } | null;
   date: string;
   time: string;
@@ -7424,6 +7606,10 @@ export interface PosReceipt {
     loyaltyDiscountCents?: number;
     taxRate: number;
     taxCents: number;
+    /** False: not on the sale's invoice (a visit, a gift card). */
+    onInvoice?: boolean;
+    /** A visit's own invoice number, when it has one. */
+    visitInvoice?: string | null;
   }>;
   taxLabel: string;
   taxNote: string;
@@ -7491,10 +7677,16 @@ export interface CashSessionFigures {
   sales: {
     count: number;
     grossCents: number;
+    /** Of grossCents, paid with gift cards (counted when the card was sold). */
+    giftCardCents?: number;
+    /** The money taken: grossCents without giftCardCents. */
+    collectedCents?: number;
     subtotalCents: number;
     discountCents: number;
     loyaltyDiscountCents: number;
     taxCents: number;
+    /** Gift cards sold: taken, but not in netCents. Missing in older reports. */
+    giftCardsSoldCents?: number;
     netCents: number;
   };
   refunds: { count: number; totalCents: number };
@@ -7526,6 +7718,19 @@ export interface CashSessionFullView extends CashSessionBase {
   expectedCashCents: number | null;
   discrepancyCents: number | null;
   figures: CashSessionFigures;
+  /** Notes the owner added to a close counted wrong, oldest first. */
+  corrections?: CashCorrectionRow[];
+  canCorrect?: boolean;
+}
+
+/** What was really in the drawer, and the difference with it. The close itself keeps its figures. */
+export interface CashCorrectionRow {
+  id: string;
+  createdAt: string;
+  countedCashCents: number;
+  discrepancyCents: number;
+  note: string;
+  createdBy: CashPerson | null;
 }
 
 /**
@@ -7557,6 +7762,7 @@ export interface CashSessionSummary {
   discrepancyCents: number | null;
   openedBy: CashPerson | null;
   closedBy: CashPerson | null;
+  correction?: { countedCashCents: number; discrepancyCents: number } | null;
 }
 
 export interface CashSessionList {
@@ -7596,6 +7802,9 @@ export interface WaitListEntry {
   professionalId: string | null;
   serviceName: string | null;
   professionalName: string | null;
+  /** The location she waits for (multi-local); null: any. */
+  locationId?: string | null;
+  locationName?: string | null;
   earliestDate: string | null;
   latestDate: string | null;
   status: "waiting" | "notified" | "cancelled" | "fulfilled" | "expired";

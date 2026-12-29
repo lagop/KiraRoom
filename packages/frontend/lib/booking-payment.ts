@@ -101,6 +101,8 @@ export interface PaymentRequiredAnswer {
     amountCents: number;
     currency: string;
     checkoutUrl: string;
+    /** The booking's own page: finish paying, or let it go (absent from older servers). */
+    manageUrl?: string | null;
     holdUntil: string;
   };
 }
@@ -116,6 +118,17 @@ export function safeCheckoutUrl(url: string | null | undefined): string | null {
   try {
     const u = new URL(url);
     return u.protocol === "https:" && (u.hostname === "stripe.com" || u.hostname.endsWith(".stripe.com")) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The client's "Cancelar mi cita" page (/public/cita/…), and nothing else. */
+export function safeCancelUrl(url: unknown): string | null {
+  if (typeof url !== "string") return null;
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) && u.pathname.startsWith("/public/cita/") ? url : null;
   } catch {
     return null;
   }

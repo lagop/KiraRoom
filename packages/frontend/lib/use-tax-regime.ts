@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import apiClient, { FiscalSettings } from "./api";
 import {
@@ -10,6 +11,8 @@ import {
   type TaxRegime,
 } from "@kira/shared";
 import { salonDefaultTaxRate } from "./invoice-totals";
+import { getCurrentUser } from "./utils";
+import { isManager } from "./dashboard-nav";
 
 /**
  * The tenant's indirect tax regime, for anything that has to name the tax or
@@ -49,9 +52,16 @@ export function useTaxRegime(): {
   isLoading: boolean;
   isError: boolean;
 } {
+  // The settings are the owner's and the admins' only: for the rest of the
+  // team the request was a 403 on every screen, so it is not made.
+  const [role, setRole] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    setRole(getCurrentUser()?.role ?? null);
+  }, []);
   const settings = useQuery<FiscalSettings>({
     queryKey: ["invoices", "fiscal-settings"],
     queryFn: () => apiClient.getFiscalSettings(),
+    enabled: isManager(role),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -70,7 +80,7 @@ export function useTaxRegime(): {
     pricesIncludeTax: settings.data
       ? settings.data.fiscalSettings?.pricesIncludeTax === true
       : undefined,
-    isLoading: settings.isLoading,
+    isLoading: role === undefined || settings.isLoading,
     isError: settings.isError,
   };
 }

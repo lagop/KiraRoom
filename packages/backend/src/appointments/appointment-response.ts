@@ -111,6 +111,8 @@ export function publicBooking(appointment: any) {
   return {
     id: appointment.id,
     status: appointment.status,
+    // Already booked by this same attempt, whose answer was lost.
+    ...(appointment.replayed === true ? { replayed: true } : {}),
     scheduledDate: appointment.scheduledDate,
     scheduledTime: appointment.scheduledTime,
     service: appointment.service
@@ -131,8 +133,17 @@ export function publicBooking(appointment: any) {
           id: appointment.salonLocation.id,
           name: appointment.salonLocation.name,
           address: formatLocationAddress(appointment.salonLocation),
+          phone: appointment.salonLocation.phone ?? null,
         }
       : null,
+    // "Cancelar mi cita", the link her email carries, while she can still
+    // cancel online (public-cancel-link.ts, liveCancelUrl).
+    ...(typeof appointment.cancelUrl === "string" ? { cancelUrl: appointment.cancelUrl } : {}),
+    ...(typeof appointment.cancelUntil === "string" ? { cancelUntil: appointment.cancelUntil } : {}),
+    // "Añadir a mi calendario" (appointment-calendar.ts).
+    ...(typeof appointment.calendar?.google === "string"
+      ? { calendar: { google: appointment.calendar.google, file: appointment.calendar.file ?? null } }
+      : {}),
     // She has to pay to confirm it (señal / pago anticipado): Stripe's
     // payment page and how long the slot is held. Without it the page showed
     // a plain confirmation and never sent her to pay (2026-11-13).
@@ -150,6 +161,9 @@ function publicPayment(payment: any) {
       amountCents: payment.amountCents,
       currency: payment.currency,
       checkoutUrl: payment.checkoutUrl,
+      // This booking's own page, where Stripe sends her back too: how the
+      // salon's page offers to finish it if she leaves with "back".
+      ...(typeof payment.manageUrl === "string" ? { manageUrl: payment.manageUrl } : {}),
       holdUntil: payment.holdUntil,
     },
   };

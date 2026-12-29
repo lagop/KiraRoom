@@ -128,6 +128,29 @@ const DEFAULT_STEP_DEFS: Array<{
  */
 export const RETIRED_STEP_KEYS: readonly string[] = ["payment_method"];
 
+interface StepOrders {
+  findMany(args: { select: { key: true; order: true } }): Promise<Array<{ key: string; order: number }>>;
+  update(args: { where: { key: string }; data: { order: number } }): Promise<unknown>;
+}
+
+/**
+ * Moves out of the way every row that holds a place another step now has.
+ * `order` is unique, and the steps are written one by one: once the list was
+ * reordered, the first step to take a place still held by another one failed,
+ * and no change after it ever reached a database with the old list. The rows
+ * go below every order in use; the ones still listed get their place next.
+ */
+export async function freeStepOrders(steps: StepOrders): Promise<void> {
+  const wanted = new Map(DEFAULT_STEP_DEFS.map((d) => [d.order, d.key]));
+  const rows = await steps.findMany({ select: { key: true, order: true } });
+  let free = Math.min(0, ...rows.map((r) => r.order)) - 1;
+  for (const row of rows) {
+    const owner = wanted.get(row.order);
+    if (!owner || owner === row.key) continue;
+    await steps.update({ where: { key: row.key }, data: { order: free-- } });
+  }
+}
+
 @Injectable()
 export class OnboardingStepSeeder implements OnModuleInit {
   private readonly logger = new Logger(OnboardingStepSeeder.name);
@@ -136,28 +159,32 @@ export class OnboardingStepSeeder implements OnModuleInit {
 
   async onModuleInit(): Promise<void> {
     try {
-      for (const def of DEFAULT_STEP_DEFS) {
-        await this.prisma.onboardingStepDef.upsert({
-          where: { key: def.key },
-          create: def,
-          update: {
-            order: def.order,
-            group: def.group,
-            titleI18nKey: def.titleI18nKey,
-            descI18nKey: def.descI18nKey,
-            href: def.href,
-            detectName: def.detectName,
-          },
+      // All or nothing: a boot that stopped halfway left the list half old.
+      await this.prisma.$transaction(async (tx) => {
+        await freeStepOrders(tx.onboardingStepDef);
+        for (const def of DEFAULT_STEP_DEFS) {
+          await tx.onboardingStepDef.upsert({
+            where: { key: def.key },
+            create: def,
+            update: {
+              order: def.order,
+              group: def.group,
+              titleI18nKey: def.titleI18nKey,
+              descI18nKey: def.descI18nKey,
+              href: def.href,
+              detectName: def.detectName,
+            },
+          });
+        }
+        await tx.onboardingStepDef.updateMany({
+          where: { key: { in: [...RETIRED_STEP_KEYS] }, enabled: true },
+          data: { enabled: false },
         });
-      }
-      await this.prisma.onboardingStepDef.updateMany({
-        where: { key: { in: [...RETIRED_STEP_KEYS] }, enabled: true },
-        data: { enabled: false },
       });
       this.logger.log(`Seeded ${DEFAULT_STEP_DEFS.length} onboarding step defs`);
     } catch (err) {
       this.logger.warn(
-        `OnboardingStepSeeder skipped (likely no DB yet): ${(err as Error).message}`,
+        `Onboarding steps not refreshed; the ones already in the database stay as they were: ${(err as Error).message}`,
       );
     }
   }

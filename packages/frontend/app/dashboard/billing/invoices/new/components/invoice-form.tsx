@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Loader2, Plus, Trash2 } from "lucide-react";
-import apiClient, { Client } from "@/lib/api";
+import apiClient, { Client, SimilarInvoice } from "@/lib/api";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useSalonDateLocale } from "@/lib/salon-money";
 import { useTranslations } from "@/lib/use-translation";
 import { useTaxRegime } from "@/lib/use-tax-regime";
 import { dayInZone } from "@/lib/invoice-list";
@@ -40,6 +42,17 @@ const emptyLine = (id: string, defaultTaxRate: number): InvoiceLineForm => ({
   discountPct: "0",
   taxRate: String(defaultTaxRate),
 });
+
+const EMPTY_ADDRESS = { street: "", postalCode: "", city: "", state: "" };
+
+/**
+ * A company's NIF (one letter of these and seven digits): its invoice must
+ * carry the address (RD 1619/2012, art. 6.1.e). A person's DNI or NIE does
+ * not tell a self-employed worker from a private client, whose address the
+ * law does not ask for: for them the form only explains it.
+ */
+const isCompanyTaxId = (taxId: string) =>
+  /^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(taxId.toUpperCase().replace(/^ES/, "").replace(/[\s.-]/g, ""));
 
 const inputClassName =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
@@ -93,16 +106,22 @@ export function InvoiceForm() {
   const salonTimezone = tenant.data?.timezone || "Europe/Madrid";
   const [issueDate, setIssueDate] = useState(() => dayInZone(Date.now(), "Europe/Madrid"));
   const [issueDateTouched, setIssueDateTouched] = useState(false);
+  // The day of the service, when it was another one.
+  const [operationDate, setOperationDate] = useState("");
   useEffect(() => {
     if (!issueDateTouched) setIssueDate(dayInZone(Date.now(), salonTimezone));
   }, [salonTimezone, issueDateTouched]);
   const [recipientId, setRecipientId] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [recipientTaxId, setRecipientTaxId] = useState("");
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<InvoiceLineForm[]>(() => [emptyLine("line-1", defaultRate)]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Recent invoices like this one: asked about before issuing it.
+  const [similar, setSimilar] = useState<SimilarInvoice[]>([]);
+  const dateLocale = useSalonDateLocale();
 
   const clients = useQuery<Client[]>({
     queryKey: ["clients"],
@@ -123,6 +142,8 @@ export function InvoiceForm() {
 
   const selectClient = (id: string) => {
     setRecipientId(id);
+    // Another recipient: the address typed for the one before is not theirs.
+    setAddress(EMPTY_ADDRESS);
     const client = clients.data?.find((item) => item.id === id);
     if (client) {
       setRecipientName(`${client.firstName} ${client.lastName}`.trim());
@@ -170,6 +191,11 @@ export function InvoiceForm() {
       return;
     }
 
+    if (isCompanyTaxId(recipientTaxId) && (!address.street.trim() || !address.city.trim())) {
+      setError(t("invoices.errors.companyAddressRequired"));
+      return;
+    }
+
     const validLines =
       lines.length > 0 &&
       lines.every((line) => {
@@ -193,14 +219,45 @@ export function InvoiceForm() {
     }
 
     setIsSubmitting(true);
+    // Another invoice with this recipient and total may be this same visit's.
+    // It is only a warning: if it cannot be checked, the invoice goes on.
+    const alike = await apiClient
+      .findSimilarInvoices({
+        recipientId: recipientId || undefined,
+        recipientName: recipientName.trim(),
+        recipientTaxId: recipientTaxId.trim() || undefined,
+        totalCents: totals.totalCents,
+      })
+      .catch(() => [] as SimilarInvoice[]);
+    if (alike.length) {
+      setSimilar(alike);
+      setIsSubmitting(false);
+      return;
+    }
+    await create();
+  };
+
+  const create = async () => {
+    setSimilar([]);
+    setIsSubmitting(true);
     try {
       await apiClient.createInvoice({
         series: series.trim() || undefined,
         issueDate: issueDate || undefined,
+        operationDate: operationDate || undefined,
         recipientType: "client",
         recipientId: recipientId || undefined,
         recipientName: recipientName.trim(),
         recipientTaxId: recipientTaxId.trim().toUpperCase() || undefined,
+        ...(Object.values(address).some((v) => v.trim())
+          ? {
+              recipientAddress: Object.fromEntries(
+                Object.entries(address)
+                  .map(([key, value]) => [key, value.trim()])
+                  .filter(([, value]) => value),
+              ),
+            }
+          : {}),
         // taxIncluded always sent, true or false: the server never
         // guesses what the form meant.
         lines: lines.map((line) => {
@@ -232,6 +289,31 @@ export function InvoiceForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <IssuerDataBanner />
+      <ConfirmDialog
+        open={similar.length > 0}
+        title={t("invoices.similar.title")}
+        description={
+          <>
+            <p>{t("invoices.similar.body", { name: recipientName.trim() })}</p>
+            <ul className="mt-2 list-disc pl-5 font-medium text-gray-900">
+              {similar.map((inv) => (
+                <li key={inv.id}>
+                  {t("invoices.similar.item", {
+                    number: `${inv.series}${inv.number}`,
+                    date: new Date(inv.issueDate).toLocaleDateString(dateLocale, { timeZone: salonTimezone }),
+                    amount: formatMoney(inv.totalCents),
+                  })}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2">{t("invoices.similar.question")}</p>
+          </>
+        }
+        confirmLabel={t("invoices.similar.confirm")}
+        cancelLabel={t("invoices.similar.cancel")}
+        onCancel={() => setSimilar([])}
+        onConfirm={() => void create()}
+      />
       {error && (
         <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -270,6 +352,23 @@ export function InvoiceForm() {
               }}
               className={inputClassName}
             />
+          </div>
+          <div>
+            <label htmlFor="operationDate" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.operationDate")}
+            </label>
+            <input
+              id="operationDate"
+              type="date"
+              value={operationDate}
+              max={dayInZone(Date.now(), salonTimezone)}
+              onChange={(event) => setOperationDate(event.target.value)}
+              aria-describedby="operationDateHint"
+              className={inputClassName}
+            />
+            <p id="operationDateHint" className="mt-1 text-xs text-gray-500">
+              {t("invoices.form.operationDateHint")}
+            </p>
           </div>
         </div>
       </section>
@@ -323,6 +422,60 @@ export function InvoiceForm() {
               value={recipientTaxId}
               onChange={(event) => setRecipientTaxId(event.target.value.toUpperCase())}
               className={`${inputClassName} uppercase`}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="recipientStreet" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientStreet")}
+              {isCompanyTaxId(recipientTaxId) && " *"}
+            </label>
+            <input
+              id="recipientStreet"
+              value={address.street}
+              maxLength={200}
+              onChange={(event) => setAddress({ ...address, street: event.target.value })}
+              className={inputClassName}
+              aria-describedby="recipientAddressHint"
+            />
+            <p id="recipientAddressHint" className="mt-1 text-xs text-gray-500">
+              {t("invoices.form.addressHint")}
+            </p>
+          </div>
+          <div>
+            <label htmlFor="recipientPostalCode" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientPostalCode")}
+            </label>
+            <input
+              id="recipientPostalCode"
+              value={address.postalCode}
+              maxLength={12}
+              onChange={(event) => setAddress({ ...address, postalCode: event.target.value })}
+              className={inputClassName}
+            />
+          </div>
+          <div>
+            <label htmlFor="recipientCity" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientCity")}
+              {isCompanyTaxId(recipientTaxId) && " *"}
+            </label>
+            <input
+              id="recipientCity"
+              value={address.city}
+              maxLength={100}
+              onChange={(event) => setAddress({ ...address, city: event.target.value })}
+              className={inputClassName}
+            />
+          </div>
+          <div>
+            <label htmlFor="recipientState" className="mb-1 block text-sm font-medium text-gray-700">
+              {t("invoices.fields.recipientState")}
+            </label>
+            <input
+              id="recipientState"
+              value={address.state}
+              maxLength={100}
+              onChange={(event) => setAddress({ ...address, state: event.target.value })}
+              className={inputClassName}
             />
           </div>
         </div>
@@ -465,7 +618,7 @@ export function InvoiceForm() {
             <span>{formatMoney(totals.subtotalCents)}</span>
           </div>
           <div className="flex justify-between text-gray-600">
-            <span>{t("invoices.fields.tax")}</span>
+            <span>{t("invoices.fields.tax", { tax: taxLabel })}</span>
             <span>{formatMoney(totals.taxCents)}</span>
           </div>
           <div className="flex justify-between text-base font-semibold text-gray-900">

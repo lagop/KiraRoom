@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState, useEffect, useRef } from "react";
+import { SalonClockNote } from "@/components/SalonClockNote";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Calendar,
   Clock,
@@ -17,7 +18,7 @@ import {
   CheckCircle,
   Users,
 } from "lucide-react";
-import apiClient from "@/lib/api";
+import apiClient, { ApiError } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { salonLanguage, translatorFor } from "@/lib/use-translation";
 import {
@@ -52,7 +53,8 @@ import {
   isClosedDay,
   isOfferedTime,
   localDateString,
-  localTomorrow,
+  firstOpenDay,
+  nextOpenDay,
   slotsState,
   splitClientName,
   BOOKING_CHOICE_TEXT,
@@ -85,9 +87,18 @@ import {
   bookingNeedsPayment,
   euros,
   paymentToSend,
+  safeCancelUrl,
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { moneyFormatOf } from "@/lib/money-format";
+import { cameBack, keepDraft, takeDraft } from "@/lib/booking-draft";
+import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
+import { CalendarLinks } from "@/components/booking/calendar-links";
+import { BOOKING_NOTES_MAX, NotesLeft } from "@/components/booking/notes-left";
+import { isLostAnswer } from "@/lib/api-error-message";
+import { newSaleId } from "@/lib/pos-cart";
+import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { dateLocaleOf } from "@/lib/date-format";
 import { ChatWidget } from "@/src/components/virtual-receptionist";
 
@@ -101,6 +112,8 @@ interface BookingData {
   time: string;
   /** One of the salon's locations, when it has several (empty otherwise). */
   locationId: string;
+  /** What she wants the salon to know. Optional. */
+  notes: string;
 }
 
 interface SalonData {
@@ -114,6 +127,8 @@ interface SalonData {
   logo: string | null;
   cover: string | null;
   currency: string;
+  /** The salon's time zone: its hours are said in it, wherever she books from. */
+  timezone: string | null;
   /** Instagram and Facebook, from the salon's general settings. */
   social: SocialLink[];
 }
@@ -175,9 +190,18 @@ interface BookedSummary {
   date: string;
   time: string;
   /** Where: the location (multi-local) or the salon's own address. */
-  place: { name: string; address: string } | null;
+  place: { name: string; address: string; phone?: string } | null;
+  /** This same attempt had already booked it (its answer was lost). */
+  replayed: boolean;
   email: string;
   ref: string;
+  /** What she will pay, as the page showed it; empty when it is on request. */
+  price: string;
+  /** "Cancelar mi cita", while she can still cancel online. */
+  cancelUrl: string | null;
+  /** Only the first minutes allow it: until when, on the salon's clock. */
+  cancelUntil: string | null;
+  calendar: BookingCalendar | null;
 }
 
 /**
@@ -196,6 +220,7 @@ function fromPublicPage(page: PublicSalonPage) {
     logo: publicImageSrc(page.logoUrl),
     cover: publicImageSrc(page.coverImageUrl),
     currency: page.currency,
+    timezone: page.timezone ?? null,
     social: socialLinks(page),
   };
   const services: Service[] = page.services.map((s) => ({
@@ -233,7 +258,7 @@ function fromPublicPage(page: PublicSalonPage) {
 
 export default function SalonBookingPage({
   salonName,
-  initialData,
+  initialData: servedData,
   initialReviews,
 }: {
   salonName: string;
@@ -242,6 +267,23 @@ export default function SalonBookingPage({
   initialReviews?: PublicReviews;
 }) {
   const { toast } = useToast();
+  // The page's HTML is kept for minutes (page.tsx, for search engines): a
+  // price, a señal or a professional the salon had just changed went on
+  // showing the old one to whoever was about to book. So the visitor's
+  // browser asks for today's data once, and the HTML is only the start.
+  const [initialData, setInitialData] = useState(servedData);
+  useEffect(() => {
+    let cancelled = false;
+    apiClient
+      .getPublicSalonPage(servedData.slug)
+      .then((fresh) => {
+        if (!cancelled && fresh?.id === servedData.id) setInitialData(fresh);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [servedData.id, servedData.slug]);
   // The salon's language, whoever visits (there was an English/Spanish
   // switch that also changed the visitor's panel language).
   const language = salonLanguage(initialData.language);
@@ -250,7 +292,7 @@ export default function SalonBookingPage({
     document.documentElement.lang = language;
   }, [language]);
   const [loading, setLoading] = useState(false);
-  const [initial] = useState(() => fromPublicPage(initialData));
+  const initial = useMemo(() => fromPublicPage(initialData), [initialData]);
   const salonData: SalonData = initial.salon;
   // How the salon writes money: its country's locale and its currency (Spain/EUR when absent).
   const money = moneyFormatOf({ country: initialData.address?.country, currency: initialData.currency });
@@ -263,7 +305,7 @@ export default function SalonBookingPage({
   const services = initial.services;
   // Two or more locations to book at: the client picks one (or it follows
   // from the professional). None for a salon with one location: no step.
-  const [locations] = useState(() => bookingLocations(initialData));
+  const locations = useMemo(() => bookingLocations(initialData), [initialData]);
   // The booking form offers only what the salon takes online; the price list shows everything.
   const bookableServices = services.filter((s) => s.isOnlineBookable);
   // The prices are final (the server adds the tax to a catalogue written
@@ -288,6 +330,13 @@ export default function SalonBookingPage({
   const privacyHref = salonPrivacyHref(initialData);
   const [availableSlots, setAvailableSlots] = useState<AvailableTimeSlot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  // The slots could not be read: not the same as a day with none left.
+  const [slotsFailed, setSlotsFailed] = useState(false);
+  // "Ese horario ya no está disponible" beside the times until she picks
+  // another: the toast alone was gone in five seconds.
+  // Why the last try failed, by the button (the toast goes in seconds).
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slotGone, setSlotGone] = useState<{ time: string; message: string; choice: string } | null>(null);
   // Bumped to ask the server for the slots again (after a failed booking).
   const [slotsRefresh, setSlotsRefresh] = useState(0);
   // The visitor's own calendar day, set after mount: the server renders in
@@ -306,7 +355,11 @@ export default function SalonBookingPage({
     date: "",
     time: "",
     locationId: "",
+    notes: "",
   });
+  // The day the page proposed, until she picks one: today, when it turns
+  // out to have no time left for the service, gives way to the next open day.
+  const proposedDate = useRef("");
   // The two boxes next to the button, both unticked (BOOKING_CHOICE_TEXT).
   const [refusesMarketingEmail, setRefusesMarketingEmail] = useState(false);
   // What she picked to pay online, for the service it was picked on (a new service starts again).
@@ -327,6 +380,8 @@ export default function SalonBookingPage({
   const [pinnedProfessionalId, setPinnedProfessionalId] = useState("");
   // The booking just made: the form gives way to its summary (R9).
   const [confirmation, setConfirmation] = useState<BookedSummary | null>(null);
+  // The number to call about the booking just made: its location's, else the salon's.
+  const donePhone = confirmation?.place?.phone || salonData.phone;
   const doneRef = useRef<HTMLDivElement>(null);
   // The last day the chosen service can be booked online, from the server.
   const [bookingWindow, setBookingWindow] = useState<{ serviceId: string; lastDay: string } | null>(null);
@@ -365,15 +420,51 @@ export default function SalonBookingPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Default date: tomorrow, in the visitor's calendar. toISOString() gave
+  // Back from another page of this tab: what she had typed is still there
+  // (lib/booking-draft.ts). Before the default date below, which only fills
+  // a date nobody picked.
+  useEffect(() => {
+    try {
+      const draft = cameBack() ? takeDraft(window.sessionStorage, servedData.slug) : null;
+      if (draft && (!draft.serviceId || services.some((s) => s.id === draft.serviceId))) {
+        const today = localDateString();
+        setBookingData((prev) => ({ ...prev, ...draft, date: draft.date >= today ? draft.date : "" }));
+      }
+    } catch {
+      // No storage (private window): an empty form, as before.
+    }
+    // Read once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // This attempt's id, kept until the server answers (see handleSubmit).
+  const requestId = useRef<string | null>(null);
+  const latestBooking = useRef(bookingData);
+  latestBooking.current = bookingData;
+  useEffect(() => {
+    const keep = () => {
+      try {
+        keepDraft(window.sessionStorage, servedData.slug, latestBooking.current);
+      } catch {
+        // Nothing to come back to.
+      }
+    };
+    window.addEventListener("pagehide", keep);
+    return () => window.removeEventListener("pagehide", keep);
+  }, [servedData.slug]);
+
+  // Default date: the first day the salon opens, in the visitor's calendar. toISOString() gave
   // the UTC day, which after midnight in Spain was still today.
   useEffect(() => {
     setToday(localDateString());
-    setBookingData((prev) => ({
-      ...prev,
+    setBookingData((prev) => {
       // A date from the link (see above) wins.
-      date: prev.date || localTomorrow(),
-    }));
+      if (prev.date) return prev;
+      const proposed = firstOpenDay(initialData.openingHours, closedDaysAt(initialData, prev.locationId));
+      proposedDate.current = proposed;
+      return { ...prev, date: proposed };
+    });
+    // Read once, from the page's own data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // How far ahead the chosen service can be booked: the date picker stops
@@ -407,6 +498,7 @@ export default function SalonBookingPage({
     // day: drop it now, so nothing from it can be picked or sent while the
     // new one loads.
     setAvailableSlots([]);
+    setSlotsFailed(false);
     let cancelled = false;
 
     const fetchAvailableSlots = async () => {
@@ -454,6 +546,18 @@ export default function SalonBookingPage({
           time: slot.time,
           available: slot.isAvailable,
         }));
+        // Today was the page's idea, not hers, and has no time left: the
+        // next day the salon opens, once.
+        if (
+          bookingData.date === localDateString() &&
+          bookingData.date === proposedDate.current &&
+          !offered.some((slot) => slot.available)
+        ) {
+          proposedDate.current = "";
+          const next = nextOpenDay(initialData.openingHours, closedDaysAt(initialData, bookingData.locationId));
+          setBookingData((prev) => ({ ...prev, date: next, time: "" }));
+          return;
+        }
         setAvailableSlots(offered);
         // A time picked earlier stays only if this list still offers it
         // (after a failed booking the slot may have been taken).
@@ -465,6 +569,7 @@ export default function SalonBookingPage({
       } catch (error) {
         if (cancelled) return;
         console.error("Error fetching available slots:", error);
+        setSlotsFailed(true);
         toast({
           title: "Error",
           description: t("publicPages.salonSite.slotsFailed"),
@@ -502,7 +607,7 @@ export default function SalonBookingPage({
   ]);
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
 
@@ -560,6 +665,7 @@ export default function SalonBookingPage({
       });
       return;
     }
+    setSubmitError(null);
     setLoading(true);
     const paymentSent = paymentToSend(chosenService?.onlinePayment, paymentChoiceValue);
 
@@ -579,7 +685,9 @@ export default function SalonBookingPage({
       // One box for the name: first word, then the rest (may be empty).
       const { firstName, lastName } = splitClientName(bookingData.clientName);
 
+      requestId.current ??= newSaleId();
       const booked = await apiClient.createAppointment({
+        requestId: requestId.current,
         tenantId: salonData.id,
         // The public endpoint takes no clientId (an anonymous caller must not
         // book as someone else): it finds or creates the client by email or
@@ -600,6 +708,7 @@ export default function SalonBookingPage({
         scheduledTime: bookingData.time,
         // The location she booked at, when the salon has several.
         ...(bookingData.locationId ? { locationId: bookingData.locationId } : {}),
+        ...(bookingData.notes.trim() ? { notes: bookingData.notes.trim() } : {}),
         // Only what she ticked: an unticked box sends nothing.
         // The señal or the whole service, when the service takes payments online.
         ...(paymentSent ? { payment: paymentSent } : {}),
@@ -609,6 +718,8 @@ export default function SalonBookingPage({
         ...(website ? { website } : {}),
       });
 
+      requestId.current = null;
+
       // She has to pay to confirm it: the appointment is held for her and
       // not announced to anyone until Stripe says it is paid. Off to the
       // payment page; she comes back to her appointment's page.
@@ -616,6 +727,13 @@ export default function SalonBookingPage({
         const url = safeCheckoutUrl(booked.payment.checkoutUrl);
         if (!url) throw new Error(BOOKING_PAYMENT_TEXT.payFailed);
         setGoingToPay(true);
+        rememberUnfinished(servedData.slug, {
+          manageUrl: booked.payment.manageUrl ?? undefined,
+          holdUntil: booked.payment.holdUntil,
+          serviceName: chosenService?.name ?? "",
+          date: bookingData.date,
+          time: bookingData.time,
+        });
         window.location.assign(url);
         return;
       }
@@ -632,7 +750,9 @@ export default function SalonBookingPage({
       const service = services.find((s) => s.id === bookingData.serviceId);
       const professional = professionals.find((p) => p.id === bookingData.professionalId);
       const bookedPro = answer?.professional ?? professional;
+      setSlotGone(null);
       setConfirmation({
+        replayed: answer?.replayed === true,
         confirmed: answer?.status === "confirmed",
         serviceName: answer?.service?.name ?? service?.name ?? "",
         professionalName: bookedPro ? `${bookedPro.firstName ?? ""} ${bookedPro.lastName ?? ""}`.trim() : "",
@@ -641,10 +761,17 @@ export default function SalonBookingPage({
         place,
         email: bookingData.clientEmail.trim(),
         ref: typeof answer?.id === "string" ? answer.id.slice(0, 8) : "",
+        price:
+          service && !priceOnRequest(service.price) ? formatPrice(service.price, money.currency, money.locale) : "",
+        cancelUrl: safeCancelUrl(answer?.cancelUrl),
+        cancelUntil: clockAt(answer?.cancelUntil, dateLocale, salonData.timezone),
+        calendar: safeCalendar(answer?.calendar),
       });
 
-      // Reset form, with tomorrow as the date again. The location stays: a
+      // Reset form, with the first open day as the date again. The location stays: a
       // second booking is most likely at the same one.
+      const proposed = firstOpenDay(initialData.openingHours, closedDaysAt(initialData, bookingData.locationId));
+      proposedDate.current = proposed;
       setBookingData((prev) => ({
         clientName: "",
         clientEmail: "",
@@ -652,9 +779,10 @@ export default function SalonBookingPage({
         serviceId: "",
         // A professional's QR code keeps her for the next booking too.
         professionalId: pinnedProfessionalId,
-        date: localTomorrow(),
+        date: proposed,
         time: "",
         locationId: prev.locationId,
+        notes: "",
       }));
       setRefusesMarketingEmail(false);
       setWantsWhatsAppNotices(false);
@@ -662,19 +790,34 @@ export default function SalonBookingPage({
       setWantsWhatsAppPromotions(false);
     } catch (error) {
       console.error("Error booking appointment:", error);
+      // Without an answer the booking may exist: the retry keeps the id, so
+      // the server gives that one back instead of making another. A refusal
+      // is an answer: the next attempt is a new one.
+      const lost = isLostAnswer(error);
+      if (!lost) requestId.current = null;
+      if (error instanceof ApiError && error.status === 409) {
+        setSlotGone({ time: bookingData.time, message: bookingErrorMessage(error.message), choice: slotChoice });
+        setBookingData((prev) => ({ ...prev, time: "" }));
+      }
       // Pass the server's reason through. The slot may have been taken while
       // this form sat open, and "try again" tells the client nothing about
       // whether trying again would help.
-      toast({
-        title: "Error",
-        description:
-          (error instanceof Error && bookingErrorMessage(error.message)) ||
-          t("bookingPublic.booking_failed"),
-        variant: "destructive",
-      });
+      const description =
+        (lost && t("bookingPublic.no_answer")) ||
+        (error instanceof Error && bookingErrorMessage(error.message)) ||
+        t("bookingPublic.booking_failed");
+      toast({ title: "Error", description, variant: "destructive" });
+      // The toast goes in seconds and the note by the hours is off screen
+      // from down here: it stays by the button until she tries again.
+      setSubmitError(
+        error instanceof ApiError && error.status === 409
+          ? `${description.replace(/\.$/, "")}. ${t("bookingPublic.pick_another_time")}`
+          : description,
+      );
       // Ask for the slots again: the one she picked may be gone, and the
-      // list on screen would go on offering it.
-      setSlotsRefresh((n) => n + 1);
+      // list on screen would go on offering it. Not without an answer: her own
+      // booking may be what took it, and she has to be able to press again.
+      if (!lost) setSlotsRefresh((n) => n + 1);
     } finally {
       setLoading(false);
     }
@@ -715,6 +858,7 @@ export default function SalonBookingPage({
   // nothing is (see isClosedDay: a professional with no schedule recorded
   // is bookable any day, so the hours cannot veto a day on their own).
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    proposedDate.current = "";
     setBookingData((prev) => ({
       ...prev,
       date: e.target.value,
@@ -722,6 +866,7 @@ export default function SalonBookingPage({
     }));
   };
 
+  const slotChoice = `${bookingData.serviceId}|${bookingData.professionalId}|${bookingData.date}|${bookingData.locationId}`;
   const slotsView = slotsState({
     serviceId: bookingData.serviceId,
     professionalId: bookingData.professionalId,
@@ -913,6 +1058,11 @@ export default function SalonBookingPage({
                       ? t("bookingPublic.status_confirmed")
                       : t("bookingPublic.status_pending", { salon: salonData?.name ?? "" })}
                   </p>
+                  {confirmation.replayed && (
+                    <p data-test="booking-done-replayed" className="mt-2 text-sm text-gray-700">
+                      {t("bookingPublic.already_booked")}
+                    </p>
+                  )}
                 </div>
                 <dl className="mx-auto grid max-w-md grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-purple-50 p-4 text-left text-sm">
                   <dt className="text-gray-500">{t("bookingPublic.summary_service")}</dt>
@@ -926,7 +1076,16 @@ export default function SalonBookingPage({
                   <dt className="text-gray-500">{t("bookingPublic.summary_date")}</dt>
                   <dd className="font-medium text-gray-900">{formatDate(confirmation.date)}</dd>
                   <dt className="text-gray-500">{t("bookingPublic.summary_time")}</dt>
-                  <dd className="font-medium text-gray-900">{confirmation.time}</dd>
+                  <dd className="font-medium text-gray-900">
+                    {confirmation.time}{" "}
+                    <SalonClockNote t={t} timeZone={salonData.timezone} day={bookingData.date} className="font-normal text-gray-600" />
+                  </dd>
+                  {confirmation.price && (
+                    <>
+                      <dt className="text-gray-500">{t("bookingPublic.summary_price")}</dt>
+                      <dd data-test="booking-done-price" className="font-medium text-gray-900">{confirmation.price}</dd>
+                    </>
+                  )}
                 </dl>
                 {confirmation.place && (
                   <p data-test="booking-done-place" className="text-sm text-gray-700">
@@ -938,16 +1097,31 @@ export default function SalonBookingPage({
                       : t("bookingPublic.booked_at", { location: confirmation.place.name })}
                   </p>
                 )}
+                <CalendarLinks calendar={confirmation.calendar} />
                 {confirmation.email && (
                   <p className="text-sm text-gray-600">
                     {t("bookingPublic.done_email", { email: confirmation.email })}
                   </p>
                 )}
-                {salonData.phone && (
+                {confirmation.cancelUrl && (
+                  <p className="text-sm text-gray-600">
+                    {confirmation.cancelUntil
+                      ? t("bookingPublic.done_cancel_until", { time: confirmation.cancelUntil })
+                      : t("bookingPublic.done_cancel")}{" "}
+                    <a
+                      data-test="booking-done-cancel"
+                      href={confirmation.cancelUrl}
+                      className="font-medium text-purple-700 underline"
+                    >
+                      {t("bookingPublic.done_cancel_link")}
+                    </a>
+                  </p>
+                )}
+                {donePhone && (
                   <p data-test="booking-done-phone" className="text-sm text-gray-600">
-                    {t("bookingPublic.done_phone")}{" "}
-                    <a href={`tel:${salonData.phone.replace(/\s+/g, "")}`} className="font-medium text-purple-700 underline">
-                      {salonData.phone}
+                    {confirmation.cancelUrl ? t("bookingPublic.done_phone_change") : t("bookingPublic.done_phone")}{" "}
+                    <a href={`tel:${donePhone.replace(/\s+/g, "")}`} className="font-medium text-purple-700 underline">
+                      {donePhone}
                     </a>
                   </p>
                 )}
@@ -988,6 +1162,7 @@ export default function SalonBookingPage({
               </div>
             )}
 
+            <UnfinishedBookingNotice slug={servedData.slug} t={t} dateLocale={dateLocale} timeZone={salonData.timezone} onReturn={() => setGoingToPay(false)} />
             <form onSubmit={handleSubmit} className="relative space-y-8">
               <HoneypotField value={website} onChange={setWebsite} />
               {/* Step 1: Client Information */}
@@ -1267,6 +1442,14 @@ export default function SalonBookingPage({
                   <Clock className="w-5 h-5 mr-2 text-purple-600" aria-hidden="true" />
                   {t("bookingPublic.select_time")}
                 </h3>
+                <SalonClockNote t={t} timeZone={salonData.timezone} day={bookingData.date} className="block text-sm text-gray-600" />
+
+                {slotGone?.choice === slotChoice && !bookingData.time && (
+                  <p role="alert" data-test="slot-gone" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                    {slotGone.time && `${slotGone.time}: `}
+                    {slotGone.message.replace(/\.$/, "")}. {t("bookingPublic.pick_another_time")}
+                  </p>
+                )}
 
                 {slotsView === "ready" ? (
                   <div role="group" aria-labelledby="booking-time-heading" className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -1298,9 +1481,40 @@ export default function SalonBookingPage({
                   <div className="text-center py-8 text-gray-500" aria-live="polite">
                     {slotsView === "beyond_window" && lastDay
                       ? t("bookingPublic.beyond_window", { date: formatDate(lastDay) })
-                      : t(`bookingPublic.${slotsView}`)}
+                      : slotsView === "no_slots" && slotsFailed
+                        ? t("bookingPublic.slots_failed")
+                        : t(`bookingPublic.${slotsView}`)}
+                    {slotsView === "no_slots" && slotsFailed && (
+                      <button
+                        type="button"
+                        data-test="slots-retry"
+                        onClick={() => setSlotsRefresh((n) => n + 1)}
+                        className="ml-2 text-purple-700 underline"
+                      >
+                        {t("publicPages.common.retry")}
+                      </button>
+                    )}
                   </div>
                 )}
+              </div>
+
+              {/* What she wants the salon to know, as in the widget. */}
+              <div>
+                <label htmlFor="booking-notes" className="block text-sm font-medium text-gray-700 mb-1">
+                  {t("bookingPublic.notes")}
+                </label>
+                <textarea
+                  id="booking-notes"
+                  name="notes"
+                  value={bookingData.notes}
+                  onChange={handleInputChange}
+                  rows={3}
+                  maxLength={BOOKING_NOTES_MAX}
+                  aria-describedby="booking-notes-left"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
+                  placeholder={t("bookingPublic.notes_placeholder")}
+                />
+                <NotesLeft id="booking-notes-left" length={bookingData.notes.length} t={t} />
               </div>
 
               {/* What she chooses about promotions and notices: both
@@ -1361,6 +1575,11 @@ export default function SalonBookingPage({
 
               {/* Submit Button */}
               <div className="pt-4 space-y-3">
+                {submitError && (
+                  <p role="alert" data-test="booking-error" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                    {submitError}
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={loading || goingToPay || !isOfferedTime(bookingData.time, availableSlots)}

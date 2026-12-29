@@ -8,7 +8,9 @@
 import {
   dayInZone,
   INVOICE_STATUS_FILTERS,
+  invoiceExportHref,
   invoiceListQuery,
+  invoiceSummaryQuery,
   invoicePage,
   parseEuros,
   rectifyBody,
@@ -105,6 +107,17 @@ same("euros typed the Spanish way", [parseEuros("12,50"), parseEuros("12.5"), pa
   "700",
   "NaN",
 ]);
+
+same(
+  "the total asks for the list's filters, from its first page",
+  invoiceSummaryQuery({ q: "Ana", dateFrom: "2027-01-01", dateTo: "", status: "issued" }),
+  invoiceListQuery({ q: "Ana", dateFrom: "2027-01-01", dateTo: "", status: "issued", page: 1 }),
+);
+same(
+  "the export opens on the days being looked at",
+  [invoiceExportHref({ dateFrom: "2027-01-01", dateTo: "2027-03-31" }), invoiceExportHref({ dateFrom: "", dateTo: "" })],
+  ["/dashboard/settings/accounting?from=2027-01-01&to=2027-03-31#libro", "/dashboard/settings/accounting#libro"],
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

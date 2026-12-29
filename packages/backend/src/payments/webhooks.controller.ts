@@ -224,7 +224,12 @@ export class WebhooksController {
           this.logger.log(`Bono de emails checkout ${session.id}: ${result}`);
           break;
         }
-        await this.activatePlan(activationFromCheckout(session));
+        // Once per purchase: the checkout's own event. subscription.created and
+        // every later update come through activatePlan too.
+        const activation = activationFromCheckout(session);
+        if (activation && (await this.activatePlan(activation))) {
+          await this.readOnlyNotices.notifyPlan(activation.tenantId, 'contracted');
+        }
         break;
       }
       // payment_intent.succeeded / payment_failed and charge.refunded used to
@@ -381,7 +386,7 @@ export class WebhooksController {
     // its own errors.
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
-      select: { id: true, subscriptionStatus: true, stripeSubscriptionId: true } });
+      select: { id: true, subscriptionStatus: true, stripeSubscriptionId: true, courtesyUntil: true } });
     if (!tenant) return;
 
     if (subscription.status === 'active') {
@@ -402,10 +407,15 @@ export class WebhooksController {
       }
     } else if (subscription.status === 'canceled') {
       // An older subscription ending (the salon has since paid for
-      // another one) must not lock the account or email the owner.
-      if (tenant.stripeSubscriptionId && tenant.stripeSubscriptionId !== subscription.id) {
+      // another one) must not lock the account or email the owner. Nor one
+      // that is no longer the salon's: "Suspender" cancels it and
+      // "Reactivar" or "Cortesía" lets go of it, and Stripe's notice may
+      // arrive after that.
+      const letGo =
+        !tenant.stripeSubscriptionId && (tenant.subscriptionStatus === 'trialing' || !!tenant.courtesyUntil);
+      if (letGo || (tenant.stripeSubscriptionId && tenant.stripeSubscriptionId !== subscription.id)) {
         this.logger.log(
-          `Ignoring cancellation of ${subscription.id} for tenant ${tenantId}: its current subscription is ${tenant.stripeSubscriptionId}`,
+          `Ignoring cancellation of ${subscription.id} for tenant ${tenantId}: its current subscription is ${tenant.stripeSubscriptionId ?? 'none'}`,
         );
         return;
       }
@@ -463,15 +473,16 @@ export class WebhooksController {
     return livemodeOf(this.platformStripe?.mode?.() ?? 'none');
   }
 
-  private async activatePlan(activation: PlanActivation | null) {
-    if (!activation) return;
+  /** Whether it was applied: false for a stale event, a duplicate or an unknown salon. */
+  private async activatePlan(activation: PlanActivation | null): Promise<boolean> {
+    if (!activation) return false;
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: activation.tenantId },
       select: { id: true, subscriptionStatus: true, stripeSubscriptionId: true, trialEnd: true },
     });
     if (!tenant) {
       this.logger.warn(`Plan activation for unknown tenant ${activation.tenantId}`);
-      return;
+      return false;
     }
 
     const stripe = this.platformStripe?.client() ?? null;
@@ -483,7 +494,7 @@ export class WebhooksController {
         this.logger.log(
           `Ignoring stale activation of ${activation.subscriptionId} for tenant ${tenant.id}: it is ${live?.status ?? 'gone'} in Stripe`,
         );
-        return;
+        return false;
       }
       current = {
         ...fromLive,
@@ -500,7 +511,7 @@ export class WebhooksController {
         this.logger.error(
           `Not reactivating tenant ${tenant.id}: the salon cancelled subscription ${subscriptionId}, which ${stripe ? 'Stripe still reports as live' : 'this event reports as active'}; check it in the Stripe dashboard`,
         );
-        return;
+        return false;
       }
     } else if (subscriptionId && stored && tenant.subscriptionStatus !== 'cancelled') {
       const storedSubscription = stripe ? await this.retrieveSubscription(stripe, stored) : null;
@@ -509,7 +520,7 @@ export class WebhooksController {
         : true;
       if (storedLive) {
         await this.cancelDuplicate(stripe, tenant.id, subscriptionId, stored);
-        return;
+        return false;
       }
     }
 
@@ -541,6 +552,7 @@ export class WebhooksController {
     this.logger.log(
       `Tenant ${tenant.id}: ${tenant.subscriptionStatus} -> ${status} on plan ${current.plan ?? '(unchanged)'}`,
     );
+    return true;
   }
 
   /** The subscription as Stripe has it now; null when Stripe has no such subscription. */
@@ -729,6 +741,14 @@ export class WebhooksController {
       this.logger.warn(
         `No Tenant found for Stripe customer ${customerId}; skipping payment-failed handling.`,
       );
+      return;
+    }
+
+    // The first charge of a plan being contracted: nothing was contracted,
+    // and Stripe's page has just told her to try another card. "No hemos
+    // podido cobrar tu suscripción" spoke of one she does not have.
+    if (invoice.billing_reason === "subscription_create") {
+      this.logger.log(`First payment of a new subscription rejected for tenant ${tenant.id}; nothing to do`);
       return;
     }
 

@@ -389,6 +389,21 @@ exports[`what the wizard writes that stays in the code the example services it o
     "name": "Maquillaje",
     "price": 40,
   },
+  {
+    "durationMinutes": 45,
+    "name": "Corte y barba",
+    "price": 25,
+  },
+  {
+    "durationMinutes": 20,
+    "name": "Arreglo de barba",
+    "price": 12,
+  },
+  {
+    "durationMinutes": 30,
+    "name": "Afeitado",
+    "price": 15,
+  },
 ]
 `;
 

@@ -8,6 +8,7 @@ describe("bug-report retention (audit 8 D14)", () => {
   it("strips subject, description, email, URL and context, and dates it", () => {
     const now = new Date("2026-11-04T10:00:00Z");
     expect(strippedBugReportData(now)).toEqual({
+      reply: null,
       subject: "[eliminado]",
       description: "[eliminado]",
       email: null,

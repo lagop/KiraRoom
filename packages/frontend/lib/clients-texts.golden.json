@@ -52,7 +52,7 @@
   {
     "file": "app/dashboard/clients/import/page.tsx",
     "line": 63,
-    "text": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Hace falta un teléfono o un email."
+    "text": "Nombre (o Cliente / Nombre completo), Apellidos, Teléfono o Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (o LOPD): un «no» queda guardado y esa clienta no recibe campañas. Sin teléfono ni email también se guarda la ficha, con sus notas, pero no le llegarán avisos."
   },
   {
     "file": "app/dashboard/clients/import/page.tsx",

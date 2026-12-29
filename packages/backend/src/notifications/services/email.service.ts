@@ -10,7 +10,7 @@ import { isPlaceholderEmail } from "../../common/placeholder-email";
 import { anonymizationDate } from "../../saas/retention/salon-retention";
 import { escapeHtml } from "../../common/html-escape";
 import { letterEmail } from "./letter-email";
-import { formatMoneyCents, TRIAL_GRACE_DAYS } from "@kira/shared";
+import { formatMoneyCents, PLAN_LABELS_ES, TRIAL_GRACE_DAYS, type PlanId, DEFAULT_SALON_TIMEZONE } from "@kira/shared";
 
 /**
  * How long a send may take before the caller gives up on it. Resend's client
@@ -95,6 +95,8 @@ export interface BatchEmailOptions {
 export interface AppointmentEmailData {
   clientName: string;
   clientEmail: string;
+  /** Who the visit is for, when she booked it for somebody else (appointments/booked-for.ts). */
+  bookedForName?: string;
   serviceName: string;
   professionalName: string;
   date: string;
@@ -110,9 +112,11 @@ export interface AppointmentEmailData {
   locationName?: string;
   /**
    * The salon's booking page, when the email invites to book again (a
-   * cancellation because the professional is away or the salon is closed).
+   * cancellation, of an online booking or for time off or a closure).
    */
   bookingUrl?: string;
+  /** The client cancelled it herself: nothing to apologise for. */
+  cancelledByClient?: boolean;
   /**
    * The booking waits for the salon to confirm it: the confirmation email
    * says the request was received ("te confirmará la cita"), not that the
@@ -133,6 +137,20 @@ export interface AppointmentEmailData {
    */
   minCancelHours?: number;
   /**
+   * Booked inside that deadline: the cancel link works only for the first
+   * minutes, until this time ("10:15", the salon's clock).
+   */
+  cancelUntil?: string;
+  /** "Añadir a mi calendario" (appointments/appointment-calendar.ts). */
+  calendar?: { google: string; file: string | null };
+  /** Paid online before the visit: its price, what she paid and what is left, written as the salon writes money. */
+  total?: string;
+  paid?: string;
+  due?: string;
+  /** Cancelled after paying online: what went back to her card, and what did not. */
+  refunded?: string;
+  notRefunded?: string;
+  /**
    * Not used: the appointment emails are in Spanish. No caller knows the
    * salon's language today, and the dates they pass are already Spanish.
    */
@@ -145,10 +163,10 @@ export interface AppointmentEmailData {
  * after (saas/retention/salon-retention.ts). The same wording as the terms,
  * the privacy policy and the panel's read-only notice.
  */
-export function retentionSentence(readOnlyUntil: Date): string {
+export function retentionSentence(readOnlyUntil: Date, timeZone?: string | null): string {
   return t("owner.retention", {
-    until: formatLongDateEs(readOnlyUntil),
-    anonymized: formatLongDateEs(anonymizationDate(readOnlyUntil)),
+    until: formatLongDateEs(readOnlyUntil, timeZone),
+    anonymized: formatLongDateEs(anonymizationDate(readOnlyUntil), timeZone),
   });
 }
 
@@ -170,13 +188,15 @@ function trialFiguresSentence(f: { appointments: number; online: number } | unde
 }
 
 /** "23 de noviembre de 2026", in Madrid time so a late-UTC instant shows the right day. */
-export function formatLongDateEs(date: Date, timeZone = "Europe/Madrid"): string {
-  return date.toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone,
-  });
+export function formatLongDateEs(date: Date, timeZone?: string | null): string {
+  const inZone = (tz: string) =>
+    date.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: tz });
+  try {
+    return inZone(timeZone || DEFAULT_SALON_TIMEZONE);
+  } catch {
+    // An unknown time zone name: the default calendar.
+    return inZone(DEFAULT_SALON_TIMEZONE);
+  }
 }
 
 /**
@@ -226,6 +246,12 @@ const cardDefault = () => ({
   titleColor: "#111827",
   accent: "#667eea",
 });
+
+/** What the platform's console changed in a salon (sendConsoleChange). */
+export type ConsoleChange =
+  | { kind: "trial"; date: Date }
+  | { kind: "plan"; plan: PlanId }
+  | { kind: "courtesy" | "reactivated_trial" | "reactivated_courtesy" | "reactivated_margin"; plan: PlanId; date: Date; contractAgain?: boolean };
 
 @Injectable()
 export class EmailService {
@@ -456,6 +482,7 @@ export class EmailService {
 
   /** "Puedes cancelar online hasta 24 h antes.", when the email has a cancel link and the salon no policy text. */
   private cancelDeadline(data: AppointmentEmailData): string {
+    if (data.cancelUrl && data.cancelUntil) return t("email.appointment.cancelUntil", { time: data.cancelUntil });
     if (!data.cancelUrl || data.minCancelHours === undefined || data.minCancelHours === null) return "";
     const hours = Math.max(0, Math.round(Number(data.minCancelHours)));
     if (!Number.isFinite(hours)) return "";
@@ -494,31 +521,48 @@ export class EmailService {
   /**
    * A booking the salon did not confirm in time (pending-booking-expiry):
    * it has been cancelled, and the client is told so, with a link to book
-   * again when the salon has a booking page.
+   * again when the salon has a booking page. `declined`: the salon said no
+   * to the request itself, with its reason if it gave one.
    */
   async sendBookingNotConfirmed(
     data: AppointmentEmailData,
+    opts: { declined?: boolean; reason?: string } = {},
   ): Promise<{ success: boolean; id?: string; error?: string }> {
+    const intro = (salon: string) =>
+      opts.declined
+        ? t("email.appointment.notConfirmed.introDeclined", { salon })
+        : t("email.appointment.notConfirmed.intro", { salon });
     return this.sendEmail({
       to: data.clientEmail,
       subject: t("email.appointment.notConfirmed.subject", { salon: data.salonName }),
       ...this.salonSender(data),
       html: this.appointmentHtml(data, {
         title: t("email.appointment.notConfirmed.title"),
-        intro: t("email.appointment.notConfirmed.intro", { salon: this.escapeHtml(data.salonName) }),
+        intro: intro(this.escapeHtml(data.salonName)),
         card: { title: t("email.appointment.notConfirmed.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
-        rows: this.appointmentRows(data),
-        closing: data.bookingUrl
-          ? t("email.appointment.notConfirmed.closingWithLink", this.linkTo(data.bookingUrl))
-          : t("email.appointment.notConfirmed.closing"),
+        rows: [...this.appointmentRows(data), [t("email.appointment.rows.reason"), opts.reason || undefined]],
+        closing: [
+          this.refundNote(data, this.escapeHtml(data.salonName)),
+          data.bookingUrl
+            ? t("email.appointment.notConfirmed.closingWithLink", this.linkTo(data.bookingUrl))
+            : t("email.appointment.notConfirmed.closing"),
+        ]
+          .filter(Boolean)
+          .join(" "),
       }),
       text: this.appointmentText(data, {
         title: t("email.appointment.notConfirmed.title"),
-        intro: t("email.appointment.notConfirmed.intro", { salon: data.salonName }),
+        intro: intro(data.salonName),
         cardTitle: t("email.appointment.notConfirmed.cardTitle"),
-        closing: data.bookingUrl
-          ? t("email.appointment.notConfirmed.closingWithUrl", { url: data.bookingUrl })
-          : t("email.appointment.notConfirmed.closing"),
+        extraRows: opts.reason ? [`${t("email.appointment.rows.reason")}: ${opts.reason}`] : [],
+        closing: [
+          this.refundNote(data, data.salonName),
+          data.bookingUrl
+            ? t("email.appointment.notConfirmed.closingWithUrl", { url: data.bookingUrl })
+            : t("email.appointment.notConfirmed.closing"),
+        ]
+          .filter(Boolean)
+          .join(" "),
       }),
     });
   }
@@ -585,6 +629,44 @@ export class EmailService {
       subject,
       html: this.generateRescheduledHtml(data, oldDate, oldTime),
       text: this.generateRescheduledText(data, oldDate, oldTime),
+      ...this.salonSender(data),
+    });
+  }
+
+  /** Same day and time, somebody else sees her ("Avisar a la clienta" when an appointment is passed on). */
+  async sendAppointmentProfessionalChanged(
+    data: AppointmentEmailData,
+  ): Promise<{ success: boolean; id?: string; error?: string }> {
+    const said = {
+      title: t("email.appointment.professionalChanged.title"),
+      intro: t("email.appointment.professionalChanged.intro"),
+      closing: t("email.appointment.professionalChanged.closing"),
+    };
+    return this.sendEmail({
+      to: data.clientEmail,
+      subject: t("email.appointment.professionalChanged.subject", {
+        salon: data.salonName,
+        professional: data.professionalName,
+      }),
+      html: this.appointmentHtml(data, {
+        title: said.title,
+        intro: said.intro,
+        card: {
+          title: t("email.appointment.professionalChanged.cardTitle"),
+          background: "#f0fdf4",
+          border: "#bbf7d0",
+          titleColor: "#166534",
+          accent: "#4ade80",
+        },
+        rows: this.appointmentRows(data),
+        closing: `${said.closing}${this.cancelHtml(data)}`,
+      }),
+      text: this.appointmentText(data, {
+        title: said.title,
+        intro: said.intro,
+        cardTitle: t("email.appointment.professionalChanged.cardTitle"),
+        closing: `${said.closing}${this.cancelText(data)}`,
+      }),
       ...this.salonSender(data),
     });
   }
@@ -725,6 +807,8 @@ export class EmailService {
   async sendSalonBookingAlert(data: {
     to: string;
     kind: "booked" | "cancelled";
+    /** Booked, and waiting for the salon to confirm it. */
+    toConfirm?: boolean;
     tenantName: string;
     clientName: string;
     serviceName: string | null;
@@ -746,11 +830,20 @@ export class EmailService {
     ]
       .filter(Boolean)
       .join(" ");
-    const subject = booked
+    const toConfirm = booked && data.toConfirm === true;
+    const said = (names: { client: string; salon: string }) =>
+      toConfirm
+        ? t("owner.bookingAlert.toConfirm", names)
+        : booked
+          ? t("owner.bookingAlert.booked", names)
+          : t("owner.bookingAlert.cancelled", names);
+    const subject = toConfirm
+      ? t("owner.bookingAlert.subjectToConfirm", { client: data.clientName, when })
+      : booked
       ? t("owner.bookingAlert.subjectBooked", { client: data.clientName, when })
       : t("owner.bookingAlert.subjectCancelled", { client: data.clientName, when });
     const who = { client: strong(this.escapeHtml(data.clientName)), salon: strong(this.escapeHtml(data.tenantName)) };
-    const lead = booked ? t("owner.bookingAlert.booked", who) : t("owner.bookingAlert.cancelled", who);
+    const lead = said(who);
     const html = `
 <!DOCTYPE html>
 <html lang="es">
@@ -769,7 +862,7 @@ export class EmailService {
             <tr><td style="background:#4f46e5;border-radius:8px;">
               <a href="${this.escapeHtml(data.appointmentUrl)}"
                  style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
-                ${t("owner.bookingAlert.button")}
+                ${toConfirm ? t("owner.bookingAlert.buttonToConfirm") : t("owner.bookingAlert.button")}
               </a>
             </td></tr>
           </table>
@@ -785,13 +878,13 @@ export class EmailService {
 </body>
 </html>`.trim();
     const text = [
-      booked
-        ? t("owner.bookingAlert.booked", { client: data.clientName, salon: data.tenantName })
-        : t("owner.bookingAlert.cancelled", { client: data.clientName, salon: data.tenantName }),
+      said({ client: data.clientName, salon: data.tenantName }),
       what,
       when,
       "",
-      t("owner.bookingAlert.buttonText", { url: data.appointmentUrl }),
+      toConfirm
+        ? t("owner.bookingAlert.buttonToConfirmText", { url: data.appointmentUrl })
+        : t("owner.bookingAlert.buttonText", { url: data.appointmentUrl }),
       "",
       t("owner.bookingAlert.whyText", { url: data.settingsUrl }),
     ].join("\n");
@@ -1528,6 +1621,62 @@ export class EmailService {
   }
 
   /**
+   * What the console writes back to whoever sent a report: a reply, that it
+   * is resolved, or both. The answer comes back to KiraRoom's own mailbox.
+   */
+  async sendBugReportReply(data: {
+    to: string;
+    reportId: string;
+    subject: string;
+    resolved: boolean;
+    reply: string | null;
+  }): Promise<{ success: boolean; id?: string; error?: string }> {
+    const shortId = data.reportId.slice(0, 8);
+    const excerpt = bugReportExcerpt(data.subject);
+    const subject = data.resolved
+      ? t("owner.bugReply.subject.resolved", { id: shortId })
+      : data.reply
+        ? t("owner.bugReply.subject.answered", { id: shortId })
+        : t("owner.bugReply.subject.closed", { id: shortId });
+    const opening = (excerpt: string) =>
+      data.resolved
+        ? t("owner.bugReply.resolved", { excerpt })
+        : data.reply
+          ? t("owner.bugReply.answered", { excerpt })
+          : t("owner.bugReply.closed", { excerpt });
+    const p = (inner: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${inner}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div>
+          ${p(t("email.greetingNoName"))}
+          ${p(opening(`<em>${this.escapeHtml(excerpt)}</em>`))}
+          ${data.reply ? p(this.escapeHtml(data.reply).replace(/\r?\n/g, "<br>")) : ""}
+          ${p(t("owner.bugReply.more"))}
+          <p style="font-size:13px;color:#94a3b8;margin:0;">${t("owner.bugAck.tracking", { id: strong(shortId) })}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`.trim();
+    const text = [
+      opening(`"${excerpt}"`),
+      ...(data.reply ? ["", data.reply] : []),
+      "",
+      t("owner.bugReply.more"),
+      t("owner.bugAck.tracking", { id: shortId }),
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text, replyTo: FOUNDER_REPLY_TO });
+  }
+
+  /**
    * Final-stage payment-failed notification. Sent by
    * `GracePeriodScheduler` when the 7-day grace period expires and
    * the tenant flips from `past_due` to `suspended`. Tone is
@@ -1542,14 +1691,16 @@ export class EmailService {
     /** End of the read-only window: what the email promises to keep. */
     readOnlyUntil: Date;
     updatePaymentUrl: string;
+    /** The salon's: the dates are the ones its panel shows. */
+    timeZone?: string | null;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
 
     const subject = t("owner.suspended.subject");
-    const formattedDate = formatLongDateEs(data.gracePeriodEndsAt);
-    const keep = retentionSentence(data.readOnlyUntil);
+    const formattedDate = formatLongDateEs(data.gracePeriodEndsAt, data.timeZone);
+    const keep = retentionSentence(data.readOnlyUntil, data.timeZone);
 
     const html = `
 <!DOCTYPE html>
@@ -1627,6 +1778,10 @@ export class EmailService {
     reason: "trial_ended" | "cancelled" | "deletion_requested" | "platform_cancelled" | "courtesy_ended";
     readOnlyUntil: Date;
     billingUrl: string;
+    /** The salon's: the dates are the ones its panel shows. */
+    timeZone?: string | null;
+    /** platform_cancelled: the salon was still in its trial, so no subscription and nothing it was paying. */
+    inTrial?: boolean;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
@@ -1641,7 +1796,9 @@ export class EmailService {
       : deletion
         ? t("owner.readOnly.subjectDeletion")
         : platform
-          ? t("owner.readOnly.subjectPlatform")
+          ? data.inTrial
+            ? t("owner.readOnly.subjectPlatformTrial")
+            : t("owner.readOnly.subjectPlatform")
           : courtesy
             ? t("owner.readOnly.subjectCourtesy")
             : t("owner.readOnly.subjectCancelled");
@@ -1650,7 +1807,9 @@ export class EmailService {
       : deletion
         ? t("owner.readOnly.headingDeletion")
         : platform
-          ? t("owner.readOnly.headingPlatform")
+          ? data.inTrial
+            ? t("owner.readOnly.headingPlatformTrial")
+            : t("owner.readOnly.headingPlatform")
           : courtesy
             ? t("owner.readOnly.headingCourtesy")
             : t("owner.readOnly.headingCancelled");
@@ -1659,17 +1818,19 @@ export class EmailService {
       : deletion
         ? t("owner.readOnly.leadDeletion")
         : platform
-          ? t("owner.readOnly.leadPlatform")
+          ? data.inTrial
+            ? t("owner.readOnly.leadPlatformTrial")
+            : t("owner.readOnly.leadPlatform")
           : courtesy
             ? t("owner.readOnly.leadCourtesy")
             : t("owner.readOnly.leadCancelled");
-    const cta = trial || courtesy ? t("owner.chooseAPlan") : deletion ? t("owner.readOnly.cancelDeletion") : t("owner.reactivate");
+    const cta = trial || courtesy || data.inTrial ? t("owner.chooseAPlan") : deletion ? t("owner.readOnly.cancelDeletion") : t("owner.reactivate");
     const meaning = t("owner.readOnly.meaning");
-    const keep = trial || courtesy
-      ? `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepPlan")}`
+    const keep = trial || courtesy || data.inTrial
+      ? `${retentionSentence(data.readOnlyUntil, data.timeZone)} ${t("owner.readOnly.keepPlan")}`
       : deletion
-        ? `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepDeletion")}`
-        : `${retentionSentence(data.readOnlyUntil)} ${t("owner.readOnly.keepReactivate")}`;
+        ? `${retentionSentence(data.readOnlyUntil, data.timeZone)} ${t("owner.readOnly.keepDeletion")}`
+        : `${retentionSentence(data.readOnlyUntil, data.timeZone)} ${t("owner.readOnly.keepReactivate")}`;
 
     const html = `
 <!DOCTYPE html>
@@ -1732,6 +1893,167 @@ export class EmailService {
   }
 
   /**
+   * The owner contracted a plan, moved to another one, or cancelled it (or
+   * undid that): what it is now, what it costs and from when.
+   */
+  async sendPlanNotice(data: {
+    to: string;
+    tenantName: string;
+    kind: "contracted" | "changed" | "cancel_scheduled" | "cancel_undone";
+    planName: string;
+    monthlyCents: number;
+    /** contracted, changed, cancel_undone: the next charge. cancel_scheduled: when it ends. */
+    date?: Date | null;
+    /** Still in the free trial: a change costs nothing until it ends. */
+    inTrial?: boolean;
+    billingUrl: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (await this.shouldSkipBouncedUser(data.to)) {
+      return { success: false, skipped: true, error: "email_bounced" };
+    }
+    const plan = data.planName;
+    const price = formatMoneyCents(data.monthlyCents);
+    const date = data.date ? formatLongDateEs(data.date) : null;
+    const texts = {
+      contracted: {
+        subject: t("owner.plan.subjectContracted", { plan }),
+        lines: [
+          t("owner.plan.contracted", { plan, price }),
+          date ? t("owner.plan.nextCharge", { date }) : null,
+        ],
+      },
+      changed: {
+        subject: t("owner.plan.subjectChanged", { plan }),
+        lines: [
+          t("owner.plan.changed", { plan, price }),
+          data.inTrial ? (date ? t("owner.plan.nextCharge", { date }) : null) : t("owner.plan.changedProration"),
+        ],
+      },
+      cancel_scheduled: {
+        subject: t("owner.plan.subjectCancelScheduled", { plan }),
+        lines: [
+          date
+            ? data.inTrial
+          ? t("owner.plan.cancelScheduledTrial", { plan, date })
+          : t("owner.plan.cancelScheduled", { plan, date })
+            : t("owner.plan.cancelScheduledNoDate", { plan }),
+          t("owner.plan.cancelAfter"),
+          t("owner.plan.cancelAfterData"),
+        ],
+      },
+      cancel_undone: {
+        subject: t("owner.plan.subjectCancelUndone", { plan }),
+        lines: [
+          t("owner.plan.cancelUndone", { plan, price }),
+          date ? t("owner.plan.nextCharge", { date }) : null,
+        ],
+      },
+    }[data.kind];
+    const lines = texts.lines.filter((l): l is string => !!l);
+    const { html, text } = this.ownerPlanMail(lines, data, t("owner.plan.see"), t("owner.plan.notYou"));
+    return this.sendEmail({ to: data.to, subject: texts.subject, html, text });
+  }
+
+  /** A notice about the salon's plan: its lines, the salon, the button to Facturación and a last line. */
+  private ownerPlanMail(
+    lines: string[],
+    data: { tenantName: string; billingUrl: string },
+    cta: string,
+    foot: string,
+  ): { html: string; text: string } {
+    const p = (inner: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${inner}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div>
+          ${p(t("email.greetingNoName"))}
+          ${lines.map((l) => p(this.escapeHtml(l))).join("\n          ")}
+          ${p(t("owner.readOnly.account", { salon: strong(this.escapeHtml(data.tenantName)) }))}
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+            <tr><td style="background:#4f46e5;border-radius:8px;">
+              <a href="${data.billingUrl}"
+                 style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">
+                ${cta}
+              </a>
+            </td></tr>
+          </table>
+          <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;">
+            ${foot}
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`.trim();
+    const text = [
+      ...lines.flatMap((l) => [l, ""]),
+      t("owner.readOnly.account", { salon: data.tenantName }),
+      "",
+      `${cta}:`,
+      data.billingUrl,
+      "",
+      foot,
+    ].join("\n");
+    return { html, text };
+  }
+
+  /**
+   * KiraRoom changed something of the salon from its console (the trial's
+   * end, a courtesy, the plan, a suspension undone): what it has now and
+   * until when. The owner found out by chance, or not at all.
+   */
+  async sendConsoleChange(data: {
+    to: string;
+    tenantName: string;
+    changes: ConsoleChange[];
+    billingUrl: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (data.changes.length === 0 || (await this.shouldSkipBouncedUser(data.to))) {
+      return { success: false, skipped: true, error: data.changes.length === 0 ? "nothing_to_say" : "email_bounced" };
+    }
+    const said = data.changes.map((c) => {
+      const date = "date" in c ? formatLongDateEs(c.date) : "";
+      const plan = "plan" in c ? PLAN_LABELS_ES[c.plan] : "";
+      const otherwise = t("owner.console.otherwise");
+      switch (c.kind) {
+        case "trial":
+          return { subject: t("owner.console.subjectTrial", { date }), lines: [t("owner.console.trial", { date })] };
+        case "plan":
+          return { subject: t("owner.plan.subjectChanged", { plan }), lines: [t("owner.console.plan", { plan })] };
+        case "courtesy":
+          return {
+            subject: t("owner.console.subjectCourtesy", { date }),
+            lines: [t("owner.console.courtesy", { plan, date }), t("owner.console.courtesyEnd"), otherwise],
+          };
+        case "reactivated_trial":
+          return {
+            subject: t("owner.console.subjectReactivated"),
+            lines: [t("owner.console.reactivatedTrial", { date }), ...(c.contractAgain ? [t("owner.console.contractAgain")] : [])],
+          };
+        case "reactivated_courtesy":
+          return {
+            subject: t("owner.console.subjectReactivated"),
+            lines: [t("owner.console.reactivatedCourtesy", { plan, date }), t("owner.console.courtesyEnd"), otherwise],
+          };
+        case "reactivated_margin":
+          return {
+            subject: t("owner.console.subjectReactivated"),
+            lines: [t("owner.console.reactivatedMargin", { plan }), t("owner.console.chooseBefore", { date }), otherwise],
+          };
+      }
+    });
+    const { html, text } = this.ownerPlanMail(said.flatMap((s) => s.lines), data, t("owner.plan.see"), t("owner.console.help"));
+    return this.sendEmail({ to: data.to, subject: said[0].subject, html, text });
+  }
+
+  /**
    * 7 days before a read-only salon's data is anonymised (audit 7 D7,
    * saas/retention/salon-retention.scheduler.ts): what will go, what stays,
    * and that exporting or choosing a plan before then keeps everything.
@@ -1748,11 +2070,12 @@ export class EmailService {
      * sign in, so no links; a copy is asked for by email.
      */
     deleted?: boolean;
+    timeZone?: string | null;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const day = formatLongDateEs(data.anonymizeOn);
+    const day = formatLongDateEs(data.anonymizeOn, data.timeZone);
     const subject = t("owner.anonymization.subject", { date: day, salon: data.tenantName });
     const lines = [
       t("owner.anonymization.what", { date: day }),
@@ -1808,11 +2131,12 @@ export class EmailService {
     tenantName: string;
     endsOn: Date;
     billingUrl: string;
+    timeZone?: string | null;
   }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
     if (await this.shouldSkipBouncedUser(data.to)) {
       return { success: false, skipped: true, error: "email_bounced" };
     }
-    const day = formatLongDateEs(data.endsOn);
+    const day = formatLongDateEs(data.endsOn, data.timeZone);
     const subject = t("owner.courtesy.subject", { date: day });
     const lines = [
       t("owner.courtesy.ends", { salon: data.tenantName, date: day }),
@@ -2152,6 +2476,7 @@ export class EmailService {
 
   private appointmentRows(data: AppointmentEmailData): Array<[string, string | undefined]> {
     return [
+      [t("email.appointment.rows.bookedFor"), data.bookedForName || undefined],
       [t("email.appointment.rows.service"), data.serviceName],
       [t("email.appointment.rows.professional"), data.professionalName],
       [t("email.appointment.rows.date"), displayDate(data.date)],
@@ -2159,15 +2484,73 @@ export class EmailService {
       // Which of the salon's locations (multi-local); its address is
       // salonAddress, under the salon's name.
       [t("email.appointment.rows.location"), data.locationName || undefined],
+      ...this.moneyRows(data),
     ];
   }
 
-  private generateConfirmationHtml(data: AppointmentEmailData): string {
+  private moneyRows(data: AppointmentEmailData): Array<[string, string | undefined]> {
+    return [
+      [t("email.appointment.rows.total"), data.total],
+      [t("email.appointment.rows.paid"), data.paid],
+      [t("email.appointment.rows.due"), data.due],
+      [t("email.appointment.rows.refunded"), data.refunded],
+      [t("email.appointment.rows.notRefunded"), data.notRefunded],
+    ];
+  }
+
+  /** After a cancellation: when the refund arrives, or whom to ask when there was none. */
+  private refundNote(data: AppointmentEmailData, salon: string): string {
+    return [
+      data.refunded ? t("email.appointment.refundedNote", { amount: data.refunded }) : null,
+      data.notRefunded ? t("email.appointment.notRefundedNote", { amount: data.notRefunded, salon }) : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  /** " Cancelar mi cita. Puedes cancelar online hasta 24 h antes.", or nothing without a link. */
+  private cancelHtml(data: AppointmentEmailData): string {
     const deadline = this.cancelDeadline(data);
     const link = data.cancelUrl ? this.linkTo(data.cancelUrl) : null;
-    const cancel = link
+    return link
       ? ` ${link.linkStart}${t("email.appointment.cancelLink")}${link.linkEnd}${deadline ? ` ${deadline}` : ""}`
       : "";
+  }
+
+  /** The same in the plain-text version. */
+  private cancelText(data: AppointmentEmailData): string {
+    const deadline = this.cancelDeadline(data);
+    return data.cancelUrl
+      ? `\n${t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
+      : "";
+  }
+
+  /** "Añadir a mi calendario: Google Calendar · iPhone, Outlook y otros", on its own line; nothing without links. */
+  private calendarHtml(data: AppointmentEmailData): string {
+    if (!data.calendar) return "";
+    const google = this.linkTo(data.calendar.google);
+    const file = data.calendar.file ? this.linkTo(data.calendar.file) : null;
+    const links = [
+      `${google.linkStart}${t("email.appointment.calendarGoogle")}${google.linkEnd}`,
+      file ? `${file.linkStart}${t("email.appointment.calendarFile")}${file.linkEnd}` : "",
+    ].filter(Boolean);
+    return `<br><br>📅 ${t("email.appointment.calendar")} ${links.join(" · ")}`;
+  }
+
+  /** The same in the plain-text version. */
+  private calendarText(data: AppointmentEmailData): string {
+    if (!data.calendar) return "";
+    return [
+      `\n\n${t("email.appointment.calendar")}`,
+      `${t("email.appointment.calendarGoogle")}: ${data.calendar.google}`,
+      data.calendar.file ? `${t("email.appointment.calendarFile")}: ${data.calendar.file}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  private generateConfirmationHtml(data: AppointmentEmailData): string {
+    const cancel = this.cancelHtml(data);
     if (data.pending) {
       return this.appointmentHtml(data, {
         title: t("email.appointment.pending.title"),
@@ -2182,7 +2565,7 @@ export class EmailService {
       intro: t("email.appointment.confirmed.intro"),
       card: cardDefault(),
       rows: this.appointmentRows(data),
-      closing: `${t("email.appointment.confirmed.closing")}${cancel}`,
+      closing: `${t("email.appointment.confirmed.closing")}${cancel}${this.calendarHtml(data)}`,
     });
   }
 
@@ -2207,9 +2590,16 @@ export class EmailService {
       intro: t("email.appointment.cancelled.intro"),
       card: { title: t("email.appointment.cancelled.cardTitle"), background: "#fef2f2", border: "#fecaca", titleColor: "#991b1b", accent: "#f87171" },
       rows: [...this.appointmentRows(data), [t("email.appointment.rows.reason"), reason || undefined]],
-      closing: data.bookingUrl
-        ? t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
-        : t("email.appointment.cancelled.closing"),
+      closing: [
+        this.refundNote(data, this.escapeHtml(data.salonName)),
+        data.bookingUrl
+          ? data.cancelledByClient
+            ? t("email.appointment.cancelled.ownClosingWithLink", this.linkTo(data.bookingUrl))
+            : t("email.appointment.cancelled.closingWithLink", this.linkTo(data.bookingUrl))
+          : t("email.appointment.cancelled.closing"),
+      ]
+        .filter(Boolean)
+        .join(" "),
     });
   }
 
@@ -2220,7 +2610,7 @@ export class EmailService {
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       card: { title: t("email.appointment.rescheduled.cardTitle"), background: "#f0fdf4", border: "#bbf7d0", titleColor: "#166534", accent: "#4ade80" },
       rows: this.appointmentRows(data),
-      closing: t("email.appointment.rescheduled.closing"),
+      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelHtml(data)}${this.calendarHtml(data)}`,
     });
   }
 
@@ -2242,11 +2632,15 @@ export class EmailService {
       ...(parts.previous ? [t("email.appointment.beforeText", { previous: parts.previous }), ""] : []),
       parts.cardTitle.toUpperCase(),
       "-".repeat(parts.cardTitle.length),
+      ...(data.bookedForName ? [`${t("email.appointment.rows.bookedFor")}: ${data.bookedForName}`] : []),
       `${t("email.appointment.rows.service")}: ${data.serviceName}`,
       `${t("email.appointment.rows.professional")}: ${data.professionalName}`,
       `${t("email.appointment.rows.date")}: ${displayDate(data.date)}`,
       `${t("email.appointment.rows.time")}: ${data.time}`,
       ...(data.locationName ? [`${t("email.appointment.rows.location")}: ${data.locationName}`] : []),
+      ...this.moneyRows(data)
+        .filter(([, value]) => value)
+        .map(([label, value]) => `${label}: ${value}`),
       ...(parts.extraRows ?? []),
       "",
       parts.closing,
@@ -2260,10 +2654,7 @@ export class EmailService {
   }
 
   private generateConfirmationText(data: AppointmentEmailData): string {
-    const deadline = this.cancelDeadline(data);
-    const cancel = data.cancelUrl
-      ? `\n${t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
-      : "";
+    const cancel = this.cancelText(data);
     if (data.pending) {
       return this.appointmentText(data, {
         title: t("email.appointment.pending.title"),
@@ -2276,7 +2667,7 @@ export class EmailService {
       title: t("email.appointment.confirmed.title"),
       intro: t("email.appointment.confirmed.intro"),
       cardTitle: t("email.appointment.confirmed.cardTitleText"),
-      closing: `${t("email.appointment.confirmed.closing")}${cancel}`,
+      closing: `${t("email.appointment.confirmed.closing")}${cancel}${this.calendarText(data)}`,
     });
   }
 
@@ -2296,9 +2687,16 @@ export class EmailService {
       intro: t("email.appointment.cancelled.intro"),
       cardTitle: t("email.appointment.cancelled.cardTitleText"),
       extraRows: reason ? [`${t("email.appointment.rows.reason")}: ${reason}`] : [],
-      closing: data.bookingUrl
-        ? t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
-        : t("email.appointment.cancelled.closing"),
+      closing: [
+        this.refundNote(data, data.salonName),
+        data.bookingUrl
+          ? data.cancelledByClient
+            ? t("email.appointment.cancelled.ownClosingWithUrl", { url: data.bookingUrl })
+            : t("email.appointment.cancelled.closingWithUrl", { url: data.bookingUrl })
+          : t("email.appointment.cancelled.closing"),
+      ]
+        .filter(Boolean)
+        .join(" "),
     });
   }
 
@@ -2308,7 +2706,7 @@ export class EmailService {
       intro: t("email.appointment.rescheduled.intro"),
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       cardTitle: t("email.appointment.rescheduled.cardTitleText"),
-      closing: t("email.appointment.rescheduled.closing"),
+      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelText(data)}${this.calendarText(data)}`,
     });
   }
 
@@ -2618,6 +3016,32 @@ export class EmailService {
       t("owner.passwordReset.ignore"),
     ].join("\n");
     return this.sendEmail({ to: data.to, subject, html, text });
+  }
+
+  /** The password of a panel account changed: its owner hears of it (auth/password-notice.ts). */
+  async sendPasswordChanged(data: {
+    to: string;
+    name?: string | null;
+    by: "self" | "salon";
+  }): Promise<{ success: boolean; id?: string; error?: string }> {
+    const support = this.configService.get<string>("SUPPORT_EMAIL") || "info@kiraroom.com";
+    const what = data.by === "salon" ? t("owner.passwordChanged.bySalon") : t("owner.passwordChanged.changed");
+    const notYou = t("owner.passwordChanged.notYou", { email: support });
+    const greeting = data.name ? t("email.greeting", { name: this.escapeHtml(data.name) }) : t("email.greetingNoName");
+    const p = (text: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${text}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:32px 16px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
+    <div style="font-size:24px;font-weight:700;margin-bottom:24px;">KiraRoom</div>
+    ${p(greeting)}${p(what)}${p(this.escapeHtml(notYou))}
+  </div>
+</body>
+</html>`.trim();
+    const text = [data.name ? t("email.greeting", { name: data.name }) : t("email.greetingNoName"), "", what, "", notYou].join("\n");
+    return this.sendEmail({ to: data.to, subject: t("owner.passwordChanged.subject"), html, text });
   }
 
   /** Two-step verification changed on a panel account: its owner hears of it, whoever did it. */

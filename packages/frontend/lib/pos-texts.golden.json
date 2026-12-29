@@ -87,7 +87,7 @@
  {
   "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
   "line": 51,
-  "text": "Se cobra con el resto del ticket. No lleva IVA: se aplica cuando se gaste en un servicio o producto."
+  "text": "Se cobra con el resto del ticket. No lleva impuestos: se aplican cuando se gaste en un servicio o producto."
  },
  {
   "file": "app/dashboard/pos/components/gift-card-sale-dialog.tsx",
@@ -197,7 +197,7 @@
  {
   "file": "app/dashboard/pos/components/sale-receipt.tsx",
   "line": 137,
-  "text": "Sin IVA (tarjeta regalo)"
+  "text": "Sin impuestos (tarjeta regalo)"
  },
  {
   "file": "app/dashboard/pos/components/sale-receipt.tsx",
@@ -372,7 +372,7 @@
  {
   "file": "app/dashboard/pos/page.tsx",
   "line": 215,
-  "text": "Elige quién hizo «¤»: no tienes ficha de profesional y su comisión no sería de nadie."
+  "text": "Elige quién hizo «¤»: sin profesional, su comisión no sería de nadie."
  },
  {
   "file": "app/dashboard/pos/page.tsx",
@@ -462,7 +462,7 @@
  {
   "file": "app/dashboard/pos/page.tsx",
   "line": 597,
-  "text": "Elige quién hizo «¤»: no tienes ficha de profesional y su comisión no sería de nadie."
+  "text": "Elige quién hizo «¤»: sin profesional, su comisión no sería de nadie."
  },
  {
   "file": "app/dashboard/pos/page.tsx",
@@ -622,7 +622,7 @@
  {
   "file": "app/dashboard/pos/page.tsx",
   "line": 1052,
-  "text": "· sin IVA"
+  "text": "· sin impuestos"
  },
  {
   "file": "app/dashboard/pos/page.tsx",

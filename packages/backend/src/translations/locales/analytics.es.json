@@ -1,4 +1,5 @@
 {
+  "noLocation": "Sin local",
   "error": {
     "rangeInvalid": "El período no es válido. Usa uno de: {ranges}.",
     "datesInvalid": "startDate y endDate deben ser fechas reales con formato AAAA-MM-DD, entre los años 2000 y 2100.",

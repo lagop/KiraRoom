@@ -214,3 +214,17 @@ describe("the booking confirmation email", () => {
     expect(data).not.toHaveProperty("salonAddress");
   });
 });
+
+describe("bookingPlace: where the client really has to go", () => {
+  it("names a closed location: its appointments were not moved", async () => {
+    const d = db([CENTRO, { ...NORTE, isActive: false }], []);
+    expect(await bookingPlace(d, "t1", "l-norte")).toMatchObject({ name: "Norte" });
+    // The one left open too: the salon's own address is another matter.
+    expect(await bookingPlace(d, "t1", "l-centro")).toMatchObject({ name: "Centro" });
+    expect((d.location.findMany.mock.calls[0] as any[])[0].where).toEqual({ tenantId: "t1" });
+  });
+  it("the only location on file, when it is not the place the salon already had", async () => {
+    expect(await bookingPlace(db([{ ...CENTRO, hasPriorHistory: false }], []), "t1", "l-centro")).toMatchObject({ name: "Centro" });
+    expect(await bookingPlace(db([{ ...CENTRO, hasPriorHistory: true }], []), "t1", "l-centro")).toBeNull();
+  });
+});

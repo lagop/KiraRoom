@@ -69,7 +69,7 @@ export class ClientsController {
     // Staff do not choose the status: a new client starts active.
     const dto =
       user.role === UserRole.staff ? { ...createClientDto, status: undefined } : createClientDto;
-    return this.clientsService.create(user.tenantId, dto);
+    return this.clientsService.create(user.tenantId, dto, { nameHer: user.role !== UserRole.staff });
   }
 
   @Get()
@@ -142,6 +142,14 @@ export class ClientsController {
   async findOne(@CurrentUser() user: any, @Param("id", ParseUUIDPipe) id: string) {
     const scope = await this.scopeOrNotFound(user);
     return this.clientsService.findOne(user.tenantId, id, scope);
+  }
+
+  @Get(":id/upcoming-appointments")
+  @Roles(UserRole.owner, UserRole.admin)
+  @ApiOperation({ summary: "The appointments still to happen, shown before deleting a client: { total, appointments } (the next five)" })
+  @ApiResponse({ status: 404, description: "Client not found" })
+  async upcomingAppointments(@CurrentUser() user: any, @Param("id", ParseUUIDPipe) id: string) {
+    return this.clientsService.upcomingAppointments(user.tenantId, id);
   }
 
   @Put(":id")

@@ -17,6 +17,8 @@ import {
 } from "./dto";
 import { AppointmentStatus, UserRole } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
+import { randomUUID } from "crypto";
+import { placeholderEmail, realEmail } from "../../common/placeholder-email";
 import * as bcrypt from "bcryptjs";
 import { withProfessionalSlot } from "../../professionals/professional-limit";
 import {
@@ -24,11 +26,21 @@ import {
   optionalDateUpdate,
   requiredDateUpdate,
 } from "../../professionals/optional-fields";
+import { ownerAccountFor } from "../../professionals/owner-record";
 import { revokePanelLogin } from "../../professionals/panel-login";
 import { CLIENT_POS_SELECT } from "../../clients/client-select";
 import { FeatureFlagService } from "../../common/feature-flags/feature-flag.service";
+import { EmailService } from "../../notifications/services/email.service";
+import { tellPasswordChanged } from "../../auth/password-notice";
 import { setProfessionalLocations } from "../../multi-location/professional-locations";
 import { sessionRevocations } from "../../auth/sessions/session-revocations";
+import {
+  applyRateChanges,
+  applyRateToOtherPending,
+  pendingAtOtherRates,
+  professionalRateChange,
+} from "../../commissions/commission-rate-change";
+import { commissionTermsOf } from "../../commissions/commission-terms";
 
 /** The most the team list returns at once: every salon's whole team fits. */
 export const MAX_PROFESSIONALS_PAGE = 200;
@@ -39,6 +51,9 @@ export const PROFESSIONAL_EMAIL_TAKEN =
 export const LOGIN_EMAIL_TAKEN =
   "Ese email ya es de otra cuenta de KiraRoom, así que no puede ser con el que este profesional entra al panel. Pon un email propio del profesional.";
 const SERVICE_MISSING = "Alguno de los servicios elegidos ya no existe. Recarga la página y vuelve a elegirlos.";
+
+/** Applying a rate to what is pending may touch months of visits, one by one. */
+const RATE_CHANGE_TX = { timeout: 60_000 };
 
 /** Statuses of an appointment still to happen: what deactivating leaves without a professional. */
 const UPCOMING_STATUSES: AppointmentStatus[] = [
@@ -57,6 +72,8 @@ export class AdminProfessionalsService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly flags?: FeatureFlagService,
+    // Tells them their password was changed. Optional: specs leave it out.
+    @Optional() private readonly email?: EmailService,
   ) {}
 
   /**
@@ -138,6 +155,7 @@ export class AdminProfessionalsService {
   async create(createProfessionalDto: CreateInput) {
     const {
       serviceIds: requestedServices,
+      othersKeepServices,
       locationIds: requestedLocations,
       primaryLocationId,
       ...professionalData
@@ -158,15 +176,28 @@ export class AdminProfessionalsService {
       throw new NotFoundException("Salón no encontrado");
     }
 
-    const write = (db: Pick<Prisma.TransactionClient, "professional">) =>
+    // The owner's own record belongs to their account (owner-record.ts).
+    const ownerUserId = await ownerAccountFor(this.prisma, professionalData.tenantId, professionalData);
+
+    // Services nobody was ticked for: the whole team does them, and naming
+    // one person took them from the rest on the web without a word.
+    const shared =
+      isActive && othersKeepServices !== false
+        ? await this.servicesOfTheWholeTeam(this.prisma, professionalData.tenantId, serviceIds)
+        : [];
+
+    const write = async (db: Pick<Prisma.TransactionClient, "professional">) =>
       db.professional.create({
         data: {
           tenantId: professionalData.tenantId,
+          ...(ownerUserId ? { userId: ownerUserId } : {}),
           firstName: professionalData.firstName,
           // Optional (the wizard's "Apellidos (opcional)"); the column is not
           // nullable, and every "firstName lastName" trims or tolerates "".
           lastName: (professionalData.lastName ?? "").trim(),
-          email: professionalData.email,
+          // Optional too: the column is not nullable and is unique in the
+          // salon, so without one it gets a stand-in of its own.
+          email: professionalData.email?.trim() || placeholderEmail(`pro-${randomUUID()}`),
           phone: professionalData.phone,
           profileImage: professionalData.profileImage,
           bio: professionalData.bio,
@@ -203,11 +234,47 @@ export class AdminProfessionalsService {
       const created = isActive
         ? await withProfessionalSlot(this.prisma, professionalData.tenantId, write)
         : await write(this.prisma);
+      await this.keepForTheRest(this.prisma, professionalData.tenantId, created.id, shared);
       await this.writeLocations(professionalData.tenantId, created.id, locations);
       return created;
     } catch (error) {
       this.saveError(error, "create");
     }
+  }
+
+  /** Of these services, those with nobody active ticked: done by everyone (offersService). */
+  private async servicesOfTheWholeTeam(db: any, tenantId: string, serviceIds: string[] | undefined): Promise<string[]> {
+    if (!serviceIds || serviceIds.length === 0) return [];
+    const ticked: Array<{ serviceId: string }> = await db.professionalService.findMany({
+      where: { serviceId: { in: serviceIds }, professional: { tenantId, isActive: true } },
+      select: { serviceId: true },
+    });
+    const taken = new Set(ticked.map((l) => l.serviceId));
+    return serviceIds.filter((id) => !taken.has(id));
+  }
+
+  /** The rest of the active team keeps doing these services, now by name. */
+  private async keepForTheRest(db: any, tenantId: string, professionalId: string, serviceIds: string[]): Promise<void> {
+    if (serviceIds.length === 0) return;
+    const rest: Array<{ id: string }> = await db.professional.findMany({
+      where: { tenantId, isActive: true, id: { not: professionalId } },
+      select: { id: true },
+    });
+    if (rest.length === 0) return;
+    await db.professionalService.createMany({
+      data: rest.flatMap((p) => serviceIds.map((serviceId) => ({ professionalId: p.id, serviceId }))),
+      skipDuplicates: true,
+    });
+  }
+
+  /** Their pending commissions at a percentage other than today's (commission-rate-change.ts). */
+  async pendingCommissionRates(tenantId: string, id: string) {
+    const professional = await this.prisma.professional.findFirst({
+      where: { id, tenantId },
+      select: { id: true, commissionRate: true, productCommissionRate: true },
+    });
+    if (!professional) throw new NotFoundException(PROFESSIONAL_NOT_FOUND);
+    return pendingAtOtherRates(this.prisma, tenantId, professional, await commissionTermsOf(this.prisma, tenantId));
   }
 
   /**
@@ -333,20 +400,41 @@ export class AdminProfessionalsService {
       hireDate,
       terminationDate,
       tenantId: _tenantId,
+      applyRateToPending,
+      othersKeepServices,
       ...fields
     } = updateProfessionalDto;
     const current = await this.prisma.professional.findFirst({
       where: { id, tenantId },
-      select: { isActive: true, email: true, user: { select: { id: true, role: true, email: true } } },
+      select: {
+        id: true,
+        isActive: true,
+        email: true,
+        commissionRate: true,
+        productCommissionRate: true,
+        user: { select: { id: true, role: true, email: true } },
+      },
     });
     if (!current) throw new NotFoundException(PROFESSIONAL_NOT_FOUND);
+    // A new percentage counts from today: what they already did keeps the
+    // old one, unless the owner asks for the pending too (commission-rate-change.ts).
+    const rateChange =
+      fields.commissionRate !== undefined || fields.productCommissionRate !== undefined
+        ? professionalRateChange(current, fields, await commissionTermsOf(this.prisma, tenantId))
+        : null;
+    // The same percentage, and the box ticked: what is pending at an earlier one takes it.
+    const catchUp = !rateChange && applyRateToPending === true;
     const serviceIds = await this.salonServiceIds(tenantId, requestedServices);
     const locations = await this.salonLocationIds(tenantId, requestedLocations, primaryLocationId);
+    // Their email put on a record nobody signs in with: the owner's own (owner-record.ts).
+    const ownerUserId =
+      !current.user && fields.email ? await ownerAccountFor(this.prisma, tenantId, { email: fields.email }) : null;
 
     // Dates arrive as "YYYY-MM-DD" from the forms; Prisma wants a Date. Raw,
     // every edit from the team list that carried the hire date was a 400.
     const professionalData = {
       ...fields,
+      ...(ownerUserId ? { userId: ownerUserId } : {}),
       hireDate: requiredDateUpdate(hireDate),
       terminationDate: optionalDateUpdate(terminationDate),
     };
@@ -378,7 +466,7 @@ export class AdminProfessionalsService {
       // empty list is "none" (it used to be ignored, so the last service
       // could never be unticked).
       const professional =
-        serviceIds === undefined
+        serviceIds === undefined && !rateChange && !catchUp
           ? await this.prisma.professional.update({
               where: { id, tenantId },
               data: professionalData,
@@ -388,6 +476,15 @@ export class AdminProfessionalsService {
                 where: { id, tenantId },
                 data: professionalData,
               });
+              if (rateChange) {
+                await applyRateChanges(tx, tenantId, [rateChange], { includePending: applyRateToPending === true });
+              }
+              if (catchUp) {
+                await applyRateToOtherPending(tx, tenantId, current, await commissionTermsOf(tx, tenantId));
+              }
+              if (serviceIds === undefined) return updated;
+              const shared =
+                othersKeepServices !== false ? await this.servicesOfTheWholeTeam(tx, tenantId, serviceIds) : [];
               await tx.professionalService.deleteMany({
                 where: { professionalId: id },
               });
@@ -399,8 +496,9 @@ export class AdminProfessionalsService {
                   })),
                 });
               }
+              await this.keepForTheRest(tx, tenantId, id, shared);
               return updated;
-            });
+            }, RATE_CHANGE_TX);
 
       await this.writeLocations(tenantId, id, locations);
       if (moveLogin) {
@@ -516,9 +614,18 @@ export class AdminProfessionalsService {
       // A new password ends the sessions opened with the old one.
       await this.prisma.user.update({
         where: { id: professional.userId! },
-        data: { passwordHash, tokenVersion: { increment: 1 }, loginAttempts: 0, lockedUntil: null },
+        data: {
+          passwordHash,
+          // A reset link they had asked for would put another one back.
+          passwordResetToken: null,
+          passwordResetExpires: null,
+          tokenVersion: { increment: 1 },
+          loginAttempts: 0,
+          lockedUntil: null,
+        },
       });
       sessionRevocations.revoke({ userId: professional.userId! });
+      tellPasswordChanged(this.email, professional.user, "salon", this.logger);
 
       return { success: true, message: "Contraseña actualizada" };
     } catch (error) {
@@ -550,7 +657,7 @@ export class AdminProfessionalsService {
         "Este profesional está desactivado. Actívalo primero y luego dale acceso al panel.",
       );
     }
-    const email = professional.email?.trim().toLowerCase();
+    const email = realEmail(professional.email)?.toLowerCase();
     if (!email) {
       throw new BadRequestException("Pon un email en la ficha: es con el que entrará al panel.");
     }
@@ -566,6 +673,8 @@ export class AdminProfessionalsService {
         where: { id: professional.user.id },
         data: {
           passwordHash,
+          passwordResetToken: null,
+          passwordResetExpires: null,
           isActive: true,
           tokenVersion: { increment: 1 },
           loginAttempts: 0,

@@ -197,11 +197,14 @@ export const TENANT_MODEL_ON_ERASURE: Readonly<Record<string, "deleted" | "clean
   // agency are sent with it. Deleting it is the owner's open question.
   FiscalCertificate: "kept",
   // Money and figures, with no personal data of their own.
+  // Who earned what of a visit: the salon's accounts, with no name in it.
+  AppointmentCommissionPart: "kept",
   Payment: "kept",
   PosSale: "kept",
   PosSaleLine: "kept",
   PosDiscount: "kept",
   CashMovement: "kept",
+  CashSessionCorrection: "kept",
   ClientWallet: "kept",
   LoyaltyProgram: "kept",
   LoyaltyTransaction: "kept",
@@ -438,6 +441,7 @@ export class GdprService {
           // calendar feeds' version goes up so no old feed link works.
           features: { icsFeed: { version: icsVersion + 1 } },
           deletionRestore: Prisma.DbNull,
+          suspendRestore: Prisma.DbNull,
           anonymizedAt: tenant.anonymizedAt ?? now,
           deletedAt: tenant.deletedAt ?? now,
         },

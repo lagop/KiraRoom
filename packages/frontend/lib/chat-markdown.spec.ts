@@ -106,6 +106,17 @@ check("bold around a link keeps working", parseInline("**Paso 1:** abre [Ayuda](
   { text: " abre " },
   { text: "Ayuda", href: "/dashboard/ayuda/cierre-de-caja" },
 ]);
+check("a link inside the bold leaves no asterisks", parseInline("Está en **Equipo → [Profesionales](/dashboard/professionals)**.", { links: true }), [
+  { text: "Está en " },
+  { text: "Equipo → ", bold: true },
+  { text: "Profesionales", href: "/dashboard/professionals" },
+  { text: "." },
+]);
+check("a bold that is only a link", parseInline("**[Caja](/dashboard/pos)** y **listo**", { links: true }), [
+  { text: "Caja", href: "/dashboard/pos" },
+  { text: " y " },
+  { text: "listo", bold: true },
+]);
 check("an outside address is never a link", parseInline("[premio](https://evil.example)", { links: true }), [
   { text: "[premio](https://evil.example)" },
 ]);

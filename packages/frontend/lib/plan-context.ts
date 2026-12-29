@@ -15,7 +15,7 @@ import { inTrialGrace, trialAccessUntil } from "@kira/shared";
 
 export interface PlanContextView {
   plan: PlanId;
-  /** What the salon uses now: Pro during the trial (and its margin), else its plan. */
+  /** What the salon uses now: Pro during the trial (and its margin; Empresa if contracted), else its plan. */
   effectivePlan: PlanId;
   /** The trial's access: the trial itself and the margin after it (TRIAL_GRACE_DAYS). */
   inTrial: boolean;
@@ -27,6 +27,8 @@ export interface PlanContextView {
   subscriptionStatus: string;
   /** A paid subscription exists (it may have been taken during the trial). */
   subscribed: boolean;
+  /** It never had a plan: read-only after its trial, not after a subscription. */
+  neverContracted: boolean;
   cancelledAt: string | null;
   readOnlyUntil: string | null;
   /** Features the salon's active add-ons unlock on top of its plan. */
@@ -40,7 +42,7 @@ export function planContextFromServer(sub: SubscriptionContext): PlanContextView
   const inTrial = !!sub.inTrial;
   return {
     plan,
-    effectivePlan: sub.effectivePlan ? normalizePlan(sub.effectivePlan) : inTrial ? "pro" : plan,
+    effectivePlan: sub.effectivePlan ? normalizePlan(sub.effectivePlan) : inTrial && plan !== "empresa" ? "pro" : plan,
     inTrial,
     trialEnd: sub.trialEnd ?? null,
     // The server says it; an older backend did not, so it is derived then.
@@ -48,6 +50,7 @@ export function planContextFromServer(sub: SubscriptionContext): PlanContextView
     trialAccessUntil: sub.trialAccessUntil ?? trialAccessUntil(sub.trialEnd)?.toISOString() ?? null,
     subscriptionStatus: sub.status ?? "cancelled",
     subscribed: !!sub.subscribed,
+    neverContracted: sub.neverContracted === true,
     cancelledAt: sub.cancelledAt ?? null,
     readOnlyUntil: sub.readOnlyUntil ?? null,
     addOnFeatures: Array.isArray(sub.addOnFeatures) ? sub.addOnFeatures : [],

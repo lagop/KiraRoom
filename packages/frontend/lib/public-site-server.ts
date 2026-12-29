@@ -1,5 +1,6 @@
 import type { PublicSalonPage } from "./salon-seo";
 import type { SalonLegal } from "./salon-legal";
+import { unstable_cache } from "next/cache";
 
 /**
  * Server-side reads of the public site API, for server components, the
@@ -22,22 +23,39 @@ const SERVER_API_URL = (
 export const SALON_PAGE_REVALIDATE_SECONDS = 300;
 
 /**
+ * A salon read, reused for the window above. "Not there" replaces the page
+ * that was: fetch's own cache keeps only a 200, so when a salon was deleted
+ * its last good page was served until the server restarted (round 5, 6). An
+ * error is thrown and keeps the page there was.
+ *
+ * "Not there" is never taken from the cache, though: a salon that opens now
+ * would not be seen for the rest of the window.
+ */
+async function readSalon<T>(kind: "page" | "legal", slug: string): Promise<T | null> {
+  const ask = async (): Promise<T | null> => {
+    const res = await fetch(`${SERVER_API_URL}/public-site/${kind}/${encodeURIComponent(slug)}`, {
+      headers: { accept: "application/json" },
+      cache: "no-store",
+    });
+    if (res.status === 404 || res.status === 410) return null;
+    if (!res.ok) {
+      // Thrown, not turned into "not found": a 404 would tell search engines
+      // the salon is gone because the API had a bad minute.
+      throw new Error(`public-site/${kind}/${slug} answered ${res.status}`);
+    }
+    return (await res.json()) as T;
+  };
+  const kept = await unstable_cache(ask, ["public-site", kind, slug], { revalidate: SALON_PAGE_REVALIDATE_SECONDS })();
+  return kept ?? (await ask());
+}
+
+/**
  * The salon's page data, or null when there is no such salon, or it is gone
  * (410: past its read-only period). The proxy answers 410 itself for a
  * gone salon (salonGone); this is the fallback if it could not ask.
  */
 export async function fetchPublicSalonPage(slug: string): Promise<PublicSalonPage | null> {
-  const res = await fetch(`${SERVER_API_URL}/public-site/page/${encodeURIComponent(slug)}`, {
-    headers: { accept: "application/json" },
-    next: { revalidate: SALON_PAGE_REVALIDATE_SECONDS },
-  });
-  if (res.status === 404 || res.status === 410) return null;
-  if (!res.ok) {
-    // Thrown, not turned into "not found": a 404 would tell search engines
-    // the salon is gone because the API had a bad minute.
-    throw new Error(`public-site/page/${slug} answered ${res.status}`);
-  }
-  return (await res.json()) as PublicSalonPage;
+  return readSalon<PublicSalonPage>("page", slug);
 }
 
 export interface SitemapSalon {
@@ -96,11 +114,5 @@ export async function fetchPublicReviews(tenantId: string): Promise<PublicReview
  * is no such salon or it is gone.
  */
 export async function fetchSalonLegal(slug: string): Promise<SalonLegal | null> {
-  const res = await fetch(`${SERVER_API_URL}/public-site/legal/${encodeURIComponent(slug)}`, {
-    headers: { accept: "application/json" },
-    next: { revalidate: SALON_PAGE_REVALIDATE_SECONDS },
-  });
-  if (res.status === 404 || res.status === 410) return null;
-  if (!res.ok) throw new Error(`public-site/legal/${slug} answered ${res.status}`);
-  return (await res.json()) as SalonLegal;
+  return readSalon<SalonLegal>("legal", slug);
 }

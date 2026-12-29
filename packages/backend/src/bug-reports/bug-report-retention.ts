@@ -34,6 +34,7 @@ export function strippedBugReportData(now: Date): Prisma.BugReportUpdateManyMuta
     description: REMOVED,
     email: null,
     currentUrl: null,
+    reply: null,
     context: {},
     anonymizedAt: now,
   };

@@ -14,6 +14,7 @@ import {
   PLAN_PRICE_EUR,
   PlanId,
 } from "../../lib/plans";
+import { useTenantContext } from "../../hooks/useFeatureAccess";
 import { useTranslations } from "@/lib/use-translation";
 import { RichText } from "@/components/rich-text";
 
@@ -108,6 +109,7 @@ function ReadOnlyFeatureNotice({
   readOnlyUntil: string | null;
 }) {
   const t = useTranslations();
+  const ctx = useTenantContext();
   // Read after mount (localStorage): only the owner can choose a plan.
   const [role, setRole] = useState<string | null | undefined>(undefined);
   useEffect(() => setRole(getCurrentUser()?.role ?? null), []);
@@ -115,6 +117,8 @@ function ReadOnlyFeatureNotice({
     confirmed: true,
     subscriptionStatus: status,
     readOnlyUntil,
+    neverContracted: ctx.neverContracted,
+    timezone: ctx.timezone,
     canManageBilling: canManageBilling(role),
   }, t);
   if (!notice) return null;
@@ -143,7 +147,7 @@ function isPlanAtLeast(current: PlanId, required: PlanId): boolean {
   return order.indexOf(current) >= order.indexOf(required);
 }
 
-function humanizeFeature(feature: FeatureKey, t: (key: string) => string): string {
+export function humanizeFeature(feature: FeatureKey, t: (key: string) => string): string {
   const map: Record<FeatureKey, string> = {
     whatsapp_notifications: "upgradeCta.features.whatsapp_notifications",
     sms_notifications: "upgradeCta.features.sms_notifications",

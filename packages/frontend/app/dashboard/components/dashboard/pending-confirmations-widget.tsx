@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { AlertCircle, Clock, User } from "lucide-react";
 import { formatDay } from "@/lib/analytics-format";
+import { visitorName } from "@/lib/appointment-visitor";
 import { AGENDA_FOCUS_HREF, personName } from "@/lib/home-dashboard";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale } from "@/lib/salon-money";
@@ -65,7 +66,7 @@ export const PendingConfirmationsWidget: React.FC<PendingConfirmationsWidgetProp
                   </div>
                   <div className="min-w-0">
                     <p className="font-medium text-gray-900 text-sm truncate">
-                      {personName(apt.client) || t("dashboard.unknown_client")}
+                      {visitorName(apt) || t("dashboard.unknown_client")}
                     </p>
                     <p className="text-xs text-gray-500 truncate">{apt.service?.name ?? "—"}</p>
                   </div>

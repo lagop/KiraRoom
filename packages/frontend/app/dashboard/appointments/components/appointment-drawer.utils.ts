@@ -541,11 +541,17 @@ export function statusLabelKey(status: string): string | null {
   return status in NEXT_STATUSES ? `appointments.status_${status}` : null;
 }
 
+/** What happens with what the client paid online: a cancellation gives it back unless kept; a no-show keeps it unless given back. */
+export interface OnlinePaymentChoice {
+  keepOnlinePayment?: boolean;
+  refundOnlinePayment?: boolean;
+}
+
 /** The API calls a status change may use (a subset of the panel's client). */
 export interface StatusChangeApi {
   cancelAppointment(id: string, reason?: string, opts?: { keepOnlinePayment?: boolean }): Promise<unknown>;
   completeAppointment(id: string): Promise<unknown>;
-  markAppointmentNoShow(id: string): Promise<unknown>;
+  markAppointmentNoShow(id: string, opts?: { refundOnlinePayment?: boolean }): Promise<unknown>;
   // The panel client types its edit body without `status`; any body will do here.
   updateAppointment(id: string, data: object): Promise<unknown>;
 }
@@ -560,7 +566,7 @@ export function sendStatusChange(
   id: string,
   to: AppointmentStatusValue,
   reason?: string,
-  opts?: { keepOnlinePayment?: boolean },
+  opts?: OnlinePaymentChoice,
 ): Promise<unknown> {
   switch (to) {
     case "cancelled":
@@ -570,13 +576,45 @@ export function sendStatusChange(
     case "completed":
       return api.completeAppointment(id);
     case "no_show":
-      return api.markAppointmentNoShow(id);
+      return opts?.refundOnlinePayment
+        ? api.markAppointmentNoShow(id, { refundOnlinePayment: true })
+        : api.markAppointmentNoShow(id);
     default:
       return api.updateAppointment(id, { status: to });
   }
 }
 
 /** The server's reason for a refusal (a 409 on a transition), if it gave one. */
+/** What was typed in "Buscar clienta", as the start of a new client: a phone number, or a name and surnames. */
+export function newClientFromSearch(search: string): { firstName: string; lastName: string; phone: string; email: string } {
+  const text = search.trim();
+  const empty = { firstName: "", lastName: "", phone: "", email: "" };
+  if (/^[+\d][\d\s().-]*$/.test(text)) return { ...empty, phone: text };
+  if (text.includes("@")) return { ...empty, email: text };
+  const [firstName = "", ...rest] = text.split(/\s+/);
+  return { ...empty, firstName, lastName: rest.join(" ") };
+}
+
+/** Whether a client matches what is typed: by name, accents aside, or by phone. */
+export function clientMatches(client: { name: string; phone?: string | null }, search: string): boolean {
+  const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (plain(client.name).includes(plain(search.trim()))) return true;
+  const digits = search.replace(/\D/g, "");
+  return digits.length >= 3 && (client.phone ?? "").replace(/\D/g, "").includes(digits);
+}
+
+/** What "Nueva cita" still needs, in the order the form asks for it; null: nothing. */
+export function missingForNewAppointment(form: {
+  clientId: string;
+  hasService: boolean;
+  date: string;
+  time: string;
+}): "client" | "service" | "time" | null {
+  if (!form.clientId) return "client";
+  if (!form.hasService) return "service";
+  return form.date && form.time ? null : "time";
+}
+
 export function serverMessage(error: unknown): string | undefined {
   const message = error instanceof Error ? error.message.trim() : "";
   return message || undefined;
@@ -696,6 +734,7 @@ export function toDrawerAppointment(
     status: data.status,
     price: Number(data.price) || 0,
     notes: data.notes || "",
+    bookedForName: data.bookedForName ?? null,
     locationId: data.locationId ?? null,
     commissionRate: numberOrNull(data.commissionRate),
     professionalCommissionRate: numberOrNull(data.professional?.commissionRate),

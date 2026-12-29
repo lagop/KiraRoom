@@ -6,6 +6,7 @@ import { useTranslations } from "@/lib/use-translation";
 import apiClient, { TaxReportDraft } from "@/lib/api";
 import { lastClosedQuarter } from "@/lib/modelo-420";
 import { modelo303Deadline, modelo303Rows } from "@/lib/modelo-303";
+import { ChargedNotice } from "./charged-notice";
 
 /**
  * The quarterly IVA return (Modelo 303) of a salon under IVA, as a draft with
@@ -103,6 +104,7 @@ export function Modelo303Card() {
 
       {rows && (
         <div className="mt-4 space-y-4">
+          <ChargedNotice charged={draft?.charged} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <thead className="text-xs text-gray-500">

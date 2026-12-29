@@ -18,7 +18,7 @@ function webhooks(prisma: any, extra: Record<string, any> = {}) {
   c.platformStripe = { client: () => null, current: () => ({ webhookSecret: '' }) };
   c.prisma = prisma;
   c.email = { sendPaymentFailed: jest.fn().mockResolvedValue({ success: true }) };
-  c.readOnlyNotices = { notify: jest.fn().mockResolvedValue(undefined) };
+  c.readOnlyNotices = { notify: jest.fn().mockResolvedValue(undefined), notifyPlan: jest.fn(async () => undefined) };
   c.messageBundles = { creditTopUp: jest.fn().mockResolvedValue({ newBalance: 1 }) };
   c.addonsService = { syncFromSubscription: jest.fn() };
   Object.assign(c, extra);
@@ -433,5 +433,17 @@ describe('B10 / N16: the trial-ending email', () => {
     expect(text).toContain('1 de noviembre de 2026');
     expect(html).toContain('<strong>30 días</strong>');
     expect(html).not.toContain('14 días');
+  });
+});
+
+describe('the first charge of a plan being contracted, rejected', () => {
+  it('opens no margin and sends no email: Stripe has just told her, and there is no subscription yet', async () => {
+    const tenant: any = { id: 't1', name: 'Salón', subscriptionStatus: 'trialing', paymentFailedAt: null };
+    const prisma = tenantPrisma(tenant);
+    const c = webhooks(prisma);
+    await c['handleInvoicePaymentFailed']({ ...failedInvoice(), billing_reason: 'subscription_create' });
+    expect(prisma.tenant.update).not.toHaveBeenCalled();
+    expect(c.email.sendPaymentFailed).not.toHaveBeenCalled();
+    expect(tenant.subscriptionStatus).toBe('trialing');
   });
 });

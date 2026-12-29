@@ -13,7 +13,10 @@ import { AnalyticsService } from "./analytics.service";
 import {
   appointmentLocationWhere,
   isLocationId,
+  inLocation,
   locationScopeOf,
+  noLocationScopeOf,
+  professionalLocationWhere,
   tillLocationWhere,
 } from "./analytics-location";
 import { comparisonPeriod, parseRangeKey, windowPeriods } from "./analytics-metrics";
@@ -109,11 +112,11 @@ describe("a location's scope", () => {
     });
   });
 
-  it("keeps only its professionals' services at the till (products have no location)", () => {
+  it("keeps what its professionals sold at the till, products too", () => {
     expect(tillLocationWhere(undefined, ["service", "product"])).toEqual({ kind: { in: ["service", "product"] } });
     expect(tillLocationWhere({ locationId: LOC_A, name: "Centro", professionalIds: ["ana"] }, ["service", "product"])).toEqual({
-      kind: "service",
-      professionalId: { in: ["ana"] },
+      kind: { in: ["service", "product"] },
+      AND: [{ OR: [{ professionalId: { in: ["ana"] } }] }],
     });
   });
 
@@ -156,12 +159,7 @@ function makePrisma(plan: string) {
       ),
     },
     location: {
-      findFirst: jest.fn(async (args: any) =>
-        locations.find((l) => l.id === args.where.id && l.tenantId === args.where.tenantId) ?? null,
-      ),
-      findMany: jest.fn(async (args: any) =>
-        locations.filter((l) => l.tenantId === args.where.tenantId && l.isActive).map((l) => ({ id: l.id })),
-      ),
+      findMany: jest.fn(async (args: any) => locations.filter((l) => l.tenantId === args.where.tenantId)),
     },
     professionalLocation: {
       findMany: jest.fn(async () => [
@@ -234,11 +232,11 @@ describe("the overview by range and location", () => {
       isActive: true,
       id: { in: ["ana"] },
     });
-    // The till: Ana's services, no products.
+    // The till: what Ana sold.
     expect((prisma.posSaleLine.findMany.mock.calls as any[])[0][0].where).toMatchObject({
       tenantId: "t1",
-      kind: "service",
-      professionalId: { in: ["ana"] },
+      kind: { in: ["service", "product"] },
+      AND: [{ OR: [{ professionalId: { in: ["ana"] } }] }],
     });
   });
 
@@ -263,7 +261,7 @@ describe("the overview by range and location", () => {
     await expect(ctl.getOverview(req, undefined, "this_month", OTHER_SALON_LOC)).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect((prisma.location.findFirst.mock.calls as any[])[0][0].where).toEqual({ id: OTHER_SALON_LOC, tenantId: "t1" });
+    expect((prisma.location.findMany.mock.calls as any[])[0][0].where).toEqual({ tenantId: "t1" });
     expect(prisma.appointment.findMany).not.toHaveBeenCalled();
     await expect(ctl.getClientInsights(req, "3", undefined, OTHER_SALON_LOC)).rejects.toBeInstanceOf(NotFoundException);
     await expect(ctl.getAppointmentRates(req, "7", undefined, OTHER_SALON_LOC)).rejects.toBeInstanceOf(NotFoundException);
@@ -278,6 +276,67 @@ describe("the overview by range and location", () => {
     );
     const pro = setup("pro");
     await expect(pro.ctl.getOverview(req, undefined, undefined, LOC_A)).rejects.toBeInstanceOf(ForbiddenException);
-    expect(pro.prisma.location.findFirst).not.toHaveBeenCalled();
+    expect(pro.prisma.location.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("Sin local: what belongs to no location", () => {
+  const opened = new Date("2027-03-10T09:00:00.000Z");
+  const day = new Date("2027-03-10T00:00:00.000Z");
+  const locations = [
+    { id: LOC_A, name: "Centro", isActive: true, hasPriorHistory: true, createdAt: opened },
+    { id: LOC_B, name: "Norte", isActive: true, hasPriorHistory: false, createdAt: opened },
+  ];
+  const links = [
+    { professionalId: "ana", locationId: LOC_A, isPrimary: true },
+    { professionalId: "bea", locationId: LOC_B, isPrimary: true },
+  ];
+  const scopes = [
+    locationScopeOf(locations[0], links, [LOC_A, LOC_B]),
+    locationScopeOf(locations[1], links, [LOC_A, LOC_B]),
+    noLocationScopeOf("Sin local", locations, links),
+  ];
+
+  it("every visit is in exactly one of them", () => {
+    const visits = [
+      { locationId: LOC_A, professionalId: "bea", scheduledDate: "2027-03-01" },
+      { locationId: null, professionalId: "ana", scheduledDate: "2027-03-01" },
+      { locationId: null, professionalId: "bea", scheduledDate: "2027-03-01" }, // before Norte opened
+      { locationId: null, professionalId: "bea", scheduledDate: "2027-03-10" },
+      { locationId: null, professionalId: "eva", scheduledDate: "2027-03-10" }, // works nowhere
+    ];
+    expect(visits.map((v) => scopes.map((s) => inLocation(v, s)).indexOf(true))).toEqual([0, 0, 2, 1, 2]);
+    for (const v of visits) expect(scopes.filter((s) => inLocation(v, s))).toHaveLength(1);
+  });
+
+  it("asks the database for the same", () => {
+    expect(appointmentLocationWhere(scopes[1])).toEqual({
+      OR: [
+        { locationId: LOC_B },
+        { locationId: null, professionalId: { in: ["bea"] }, scheduledDate: { gte: day } },
+      ],
+    });
+    expect(appointmentLocationWhere(scopes[2])).toEqual({
+      OR: [
+        { locationId: null, professionalId: { notIn: ["ana", "bea"] } },
+        { locationId: null, professionalId: "bea", scheduledDate: { lt: day } },
+      ],
+    });
+    // At the till, also what was sold with nobody on it.
+    expect(tillLocationWhere(scopes[2], ["product"])).toEqual({
+      kind: { in: ["product"] },
+      AND: [{ OR: [
+        { professionalId: null },
+        { professionalId: { notIn: ["ana", "bea"] } },
+        { professionalId: "bea", createdAt: { lt: day } },
+      ] }],
+    });
+    expect(professionalLocationWhere(scopes[2])).toEqual({ id: { notIn: ["ana", "bea"] } });
+  });
+
+  it("is asked for with locationId=none, on Empresa only", async () => {
+    const out: any = await setup("empresa").ctl.getOverview(req, undefined, "this_month", "none");
+    expect(out.location).toEqual({ id: "none", name: "Sin local" });
+    await expect(setup("pro").ctl.getOverview(req, undefined, "this_month", "none")).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

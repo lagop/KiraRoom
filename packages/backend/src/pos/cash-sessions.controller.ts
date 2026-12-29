@@ -1,8 +1,10 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import { Roles, SALON_MANAGERS, SALON_TEAM } from '../auth/decorators/roles.decorator';
 import { CashSessionsService } from './cash-sessions.service';
 import {
+  CashCorrectionDto,
   CashMovementDto,
   CashSessionListQueryDto,
   CloseCashSessionDto,
@@ -55,6 +57,13 @@ export class CashSessionsController {
   @Roles(...SALON_TEAM)
   async close(@Req() req: any, @Param('id', ParseUUIDPipe) id: string, @Body() body: CloseCashSessionDto) {
     return this.cashSessions.close(req.user.tenantId, id, this.actor(req), body);
+  }
+
+  @Post(':id/corrections')
+  @ApiOperation({ summary: 'Note what was really in the drawer at a close counted wrong (owner); the close itself does not change' })
+  @Roles(UserRole.owner)
+  async addCorrection(@Req() req: any, @Param('id', ParseUUIDPipe) id: string, @Body() body: CashCorrectionDto) {
+    return this.cashSessions.addCorrection(req.user.tenantId, id, this.actor(req), body);
   }
 
   @Get()

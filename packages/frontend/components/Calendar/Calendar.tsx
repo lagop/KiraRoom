@@ -18,7 +18,7 @@ import { Professional, Appointment } from "./types";
 import { AppointmentBlock } from "./AppointmentBlock";
 import { fetchCalendarData, fetchSalonSettings, transformToCalendarFormat, type SalonSettings } from "./calendar.service";
 import { FALLBACK_SALON_TIMEZONE, salonClock, salonTime } from "./salon-time";
-import { dateOfDay, gridHours, holdsSlot, initialScrollMinutes, localDay, minutesToTop, salonClosedWeekday, salonClosureOn, visibleProfessionals } from "./day-grid";
+import { dateOfDay, gridHours, holdsSlot, initialScrollMinutes, localDay, minutesToTop, ownColumns, salonClosedWeekday, salonClosureOn, visibleProfessionals } from "./day-grid";
 import type { TimeOff } from "@/lib/time-off";
 import { SalonTimeZoneProvider } from "./SalonTimeZone";
 import { useToast } from "@/components/ui/use-toast";
@@ -27,6 +27,9 @@ import apiClient from "../../lib/api";
 import { SlotClickData } from "./TimeSlot";
 import { DRAG_START, droppedOnProfessional, minutesFromDrag, moveErrorText, planMove, serviceOnlyEffect, type MovePlan, type ServiceOnlyEffect } from "./drag-move";
 import { MoveVisitDialog, type MoveScope } from "./MoveVisitDialog";
+import { NotifyClientOption } from "./NotifyClientOption";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { clientNoticeKey, type ClientNotice } from "@/lib/professional-change";
 import { getCurrentUser } from "@/lib/utils";
 import { NewAppointmentPopover } from "./NewAppointmentPopover";
 import { EditAppointmentPopover } from "./EditAppointmentPopover";
@@ -50,6 +53,17 @@ import { appointmentsAtLocation, columnsAtLocation } from "@/lib/panel-booking-l
  * on every render, the fetch depended on it, and every re-render of the page
  * refetched the day (spinner, scroll back to the top, open popovers reset).
  */
+/** Somebody else's column, same time. */
+const passesOn = (moving: Appointment, plan: Extract<MovePlan, { kind: "move" }>): boolean =>
+  plan.professionalId !== moving.professionalId && plan.start.getTime() === new Date(moving.start).getTime();
+
+/** "Movida a las 11:00", and whether the client was told of the new professional. */
+const movedText = (time: string, notice: ClientNotice | null | undefined, t: ReturnType<typeof useTranslations>): string => {
+  const key = clientNoticeKey(notice);
+  const moved = t("appointments.calendarView.movedTo", { time });
+  return key ? `${moved}. ${t(key)}` : moved;
+};
+
 export const Calendar: React.FC<{
   /** The day shown, "yyyy-MM-dd" (today when empty). */
   day?: string;
@@ -58,8 +72,11 @@ export const Calendar: React.FC<{
   onAppointmentUpdated?: () => void;
   /** The agenda's location filter (multi-local); empty: every location. */
   locationId?: string;
+  /** Changes when an appointment was changed outside (the drawer): the day is redrawn in place. */
+  refreshKey?: number;
 }> = ({
   locationId,
+  refreshKey = 0,
   day: externalDay,
   onDayChange: externalOnDayChange,
   onAppointmentClick,
@@ -103,6 +120,13 @@ export const Calendar: React.FC<{
     plan: Extract<MovePlan, { kind: "move" }>;
     effect: ServiceOnlyEffect;
   } | null>(null);
+  // Dropped on somebody else's column at the same time: confirmed first,
+  // with "Avisar a la clienta" (a new time already tells her).
+  const [pendingPass, setPendingPass] = useState<{
+    moving: Appointment;
+    plan: Extract<MovePlan, { kind: "move" }>;
+  } | null>(null);
+  const [notifyClient, setNotifyClient] = useState(true);
   // Mobile-first calendar: prefer the chronological list (agenda) on
   // phones, the multi-column day grid on tablets/desktops. Falls back
   // to agenda during SSR (window undefined) so the initial markup
@@ -184,6 +208,15 @@ export const Calendar: React.FC<{
 
   const fetchData = useCallback(() => load(day, true), [load, day]);
 
+  // What the drawer changed is drawn at once: it kept the old hour until the
+  // page was reloaded, and the next booking was given over it (round 5, 10).
+  const drawnKey = useRef(refreshKey);
+  useEffect(() => {
+    if (drawnKey.current === refreshKey) return;
+    drawnKey.current = refreshKey;
+    void fetchData();
+  }, [refreshKey, fetchData]);
+
   // Only the professionals who work here (an inactive one only while they
   // still have appointments that day), over the hours they and the salon open.
   // Multi-local, one location picked: its appointments, and the columns of
@@ -196,7 +229,7 @@ export const Calendar: React.FC<{
   const columns = useMemo(
     () =>
       columnsAtLocation(
-        visibleProfessionals(professionals, shownAppointments),
+        ownColumns(visibleProfessionals(professionals, shownAppointments), getCurrentUser(), shownAppointments),
         bookingLocations,
         locationId,
         shownAppointments,
@@ -253,19 +286,20 @@ export const Calendar: React.FC<{
 
   /** Moves one service of a multi-service visit on the server, then redraws the day. */
   const moveVisit = useCallback(
-    async (moving: Appointment, plan: Extract<MovePlan, { kind: "move" }>, scope: MoveScope) => {
+    async (moving: Appointment, plan: Extract<MovePlan, { kind: "move" }>, scope: MoveScope, tellClient = false) => {
       try {
         setIsUpdating(true);
         // How far, not where to: the server moves every service of the visit
         // by the same amount and re-reads each on the salon's clock.
-        await apiClient.moveAppointmentService(moving.appointmentServiceId as string, {
+        const moved = await apiClient.moveAppointmentService(moving.appointmentServiceId as string, {
           scope,
+          ...(tellClient ? { notifyClient: true } : {}),
           minutesDelta: Math.round((plan.start.getTime() - new Date(moving.start).getTime()) / 60_000),
           professionalId: plan.professionalId,
         });
         toast({
           title: t(scope === "visit" ? "appointments.calendarView.visitMoved" : "appointments.calendarView.serviceMoved"),
-          description: t("appointments.calendarView.movedTo", { time: salonTime(plan.start, timeZone) }),
+          description: movedText(salonTime(plan.start, timeZone), moved?.clientNotice, t),
         });
         // Every service of the visit may have moved: redraw from the server.
         await fetchData();
@@ -279,6 +313,50 @@ export const Calendar: React.FC<{
     // t is a new function on every render, and only reads the language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [toast, fetchData, onAppointmentUpdated, timeZone],
+  );
+
+  /** Moves a whole appointment, drawn at once and put back if the server refuses. */
+  const moveAppointment = useCallback(
+    async (moving: Appointment, plan: Extract<MovePlan, { kind: "move" }>, tellClient = false) => {
+      // Optimistic: the block moves now and comes back if the server refuses.
+      const original = { ...moving };
+      setAppointments((prev) =>
+        prev.map((a) =>
+          a.id === moving.id
+            ? { ...a, professionalId: plan.professionalId, start: plan.start.toISOString(), end: plan.end.toISOString() }
+            : a,
+        ),
+      );
+
+      try {
+        setIsUpdating(true);
+        // The whole appointment. Its id was taken from the block id by
+        // cutting at the last dash, which for a plain UUID cut off its last
+        // group: every single-service move failed. The appointment keeps a
+        // day and time on the salon's clock, so the moved instant is read on
+        // that clock (the browser's could be an hour away).
+        const at = salonClock(plan.start, timeZone);
+        const saved = await apiClient.updateAppointment(moving.appointmentId ?? moving.id, {
+          professionalId: plan.professionalId,
+          scheduledDate: at.day,
+          scheduledTime: at.time,
+          ...(tellClient ? { notifyClient: true } : {}),
+        });
+        toast({
+          title: t("appointments.calendarView.appointmentMoved"),
+          description: movedText(at.time, saved?.clientNotice, t),
+        });
+        onAppointmentUpdated?.();
+      } catch (error) {
+        setAppointments((prev) => prev.map((a) => (a.id === moving.id ? original : a)));
+        toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error, t), variant: "destructive" });
+      } finally {
+        setIsUpdating(false);
+      }
+    },
+    // t is a new function on every render, and only reads the language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [toast, onAppointmentUpdated, timeZone],
   );
 
   const handleDragEnd = useCallback(
@@ -323,48 +401,21 @@ export const Calendar: React.FC<{
           return;
         }
         const minutesDelta = Math.round((plan.start.getTime() - new Date(moving.start).getTime()) / 60_000);
+        setNotifyClient(true);
         setPendingVisitMove({ moving, plan, effect: serviceOnlyEffect(visit, moving.id, minutesDelta, t) });
         return;
       }
 
-      // Optimistic: the block moves now and comes back if the server refuses.
-      const original = { ...moving };
-      setAppointments((prev) =>
-        prev.map((a) =>
-          a.id === moving.id
-            ? { ...a, professionalId: plan.professionalId, start: plan.start.toISOString(), end: plan.end.toISOString() }
-            : a,
-        ),
-      );
-
-      try {
-        setIsUpdating(true);
-        // The whole appointment. Its id was taken from the block id by
-        // cutting at the last dash, which for a plain UUID cut off its last
-        // group: every single-service move failed. The appointment keeps a
-        // day and time on the salon's clock, so the moved instant is read on
-        // that clock (the browser's could be an hour away).
-        const at = salonClock(plan.start, timeZone);
-        await apiClient.updateAppointment(moving.appointmentId ?? moving.id, {
-          professionalId: plan.professionalId,
-          scheduledDate: at.day,
-          scheduledTime: at.time,
-        });
-        toast({
-          title: t("appointments.calendarView.appointmentMoved"),
-          description: t("appointments.calendarView.movedTo", { time: at.time }),
-        });
-        onAppointmentUpdated?.();
-      } catch (error) {
-        setAppointments((prev) => prev.map((a) => (a.id === moving.id ? original : a)));
-        toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error, t), variant: "destructive" });
-      } finally {
-        setIsUpdating(false);
+      if (passesOn(moving, plan)) {
+        setNotifyClient(true);
+        setPendingPass({ moving, plan });
+        return;
       }
+      await moveAppointment(moving, plan);
     },
     // t is a new function on every render, and only reads the language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [appointments, toast, onAppointmentUpdated, moveVisit, timeZone]
+    [appointments, toast, moveVisit, moveAppointment]
   );
 
   const handleSlotClick = useCallback((data: SlotClickData) => {
@@ -519,10 +570,29 @@ export const Calendar: React.FC<{
             onConfirm={(scope) => {
               const { moving, plan } = pendingVisitMove;
               setPendingVisitMove(null);
-              void moveVisit(moving, plan, scope);
+              void moveVisit(moving, plan, scope, passesOn(moving, plan) && notifyClient);
             }}
-          />
+          >
+            {passesOn(pendingVisitMove.moving, pendingVisitMove.plan) && (
+              <NotifyClientOption checked={notifyClient} onChange={setNotifyClient} />
+            )}
+          </MoveVisitDialog>
         )}
+        <ConfirmDialog
+          open={!!pendingPass}
+          title={t("appointments.notifyChange.passTitle", {
+            name: professionals.find((p) => p.id === pendingPass?.plan.professionalId)?.name ?? "",
+          })}
+          description={<NotifyClientOption checked={notifyClient} onChange={setNotifyClient} />}
+          confirmLabel={t("appointments.notifyChange.pass")}
+          onCancel={() => setPendingPass(null)}
+          onConfirm={() => {
+            if (!pendingPass) return;
+            const { moving, plan } = pendingPass;
+            setPendingPass(null);
+            void moveAppointment(moving, plan, notifyClient);
+          }}
+        />
         <DragOverlay>
           {activeAppointment && (
             <AppointmentBlock

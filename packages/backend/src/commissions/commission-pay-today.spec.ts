@@ -20,6 +20,8 @@ function inRange(value: Date, f: any): boolean {
 
 function matches(row: Row, where: Row, dateField: string): boolean {
   return Object.entries(where).every(([key, cond]) => {
+    // Their own visits, or others' where they did a service (none here).
+    if (key === "OR") return cond.some((c: Row) => !c.services && matches(row, c, dateField));
     if (key === "isTest") return (row.isTest ?? false) === cond; // rows without it are not test bookings
     if (key === dateField) return inRange(row[key], cond);
     if (cond && typeof cond === "object" && "in" in cond) return (cond.in as unknown[]).includes(row[key]);
@@ -135,5 +137,19 @@ describe("Pagar pays exactly what the dialog shows", () => {
     expect(shown).toBe(-150);
     expect(await svc.payCommission("t1", "p1", { expectedAmount: -150 }, NOW)).toMatchObject({ count: 1, totalAmount: -150 });
     expect(adjustments[0].settled).toBe(true);
+  });
+});
+
+describe("someone who left", () => {
+  it("stays in the summary the month they were paid, so the total paid adds up; not with nothing at all", async () => {
+    const { svc, prisma } = setup();
+    prisma.professional.findMany.mockResolvedValue([
+      { id: "p1", firstName: "Lucía", lastName: "M", commissionRate: 10, isActive: true },
+      { id: "p8", firstName: "Marta", lastName: "P", commissionRate: 10, isActive: false },
+      { id: "p9", firstName: "Inés", lastName: "T", commissionRate: 10, isActive: false },
+    ]);
+    jest.spyOn(svc as any, "paidByProfessional").mockResolvedValue(new Map([["p8", 4500]]));
+    const all = await svc.getAllCommissionSummaries("t1", NOW);
+    expect(all.map((s) => s.professionalId)).toEqual(["p1", "p8"]);
   });
 });

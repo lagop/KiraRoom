@@ -154,6 +154,16 @@ class BookingSlotDto {
 /** POST /appointments: the public site, the widget, the client portal. */
 export class OnlineBookingDto extends BookingSlotDto {
   /**
+   * The page's id for this attempt, the same until the server answers. When
+   * the answer was lost and she presses again, the booking it already made
+   * comes back instead of a second one (bookOnline).
+   */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  requestId?: string;
+
+  /**
    * What she chooses to pay when the salon takes online payments: the señal
    * or the whole service. The salon's rules decide what is allowed; this
    * only picks between what they allow.

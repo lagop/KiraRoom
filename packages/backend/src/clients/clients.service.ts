@@ -1,10 +1,11 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   BadRequestException,
   ForbiddenException,
 } from "@nestjs/common";
-import { Prisma } from "@prisma/client";
+import { AppointmentStatus, Prisma } from "@prisma/client";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { CreateClientDto, UpdateClientDto } from "./dto";
 import { clientText as t } from "../translations/client-texts";
@@ -27,8 +28,10 @@ import {
   type ClientListQuery,
   type ClientPage,
 } from "./client-search";
-import { countryForPhone, normalizeClientEmail } from "./client-contact";
+import { countryForPhone, findClientIdByPhone, normalizeClientEmail } from "./client-contact";
 import { clientAsStaffSees, clientReachWhere } from "./client-reach";
+import { salonToday } from "../analytics/analytics-metrics";
+import { salonInstant } from "../appointments/salon-time";
 
 /**
  * Whose clients a caller may reach. Owner/admin: {} (the whole salon).
@@ -81,7 +84,28 @@ export function tagsFilter(tags?: string[] | null): Prisma.ClientWhereInput | nu
 export class ClientsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(tenantId: string, dto: CreateClientDto) {
+  /**
+   * A phone already on file is asked about first (409 CLIENT_PHONE_EXISTS):
+   * the same client typed twice, or a save repeated after a lost answer,
+   * made a second file without a word. A family can share one, so the team
+   * may go ahead (`allowSamePhone`). `opts.nameHer`: whether the caller may
+   * read whose phone it is (staff only see their own clients).
+   */
+  async create(tenantId: string, input: CreateClientDto, opts: { nameHer?: boolean } = {}) {
+    const { allowSamePhone, ...dto } = input;
+    if (dto.phone && !allowSamePhone) {
+      const id = await findClientIdByPhone(this.prisma, tenantId, dto.phone);
+      if (id) {
+        const other = opts.nameHer
+          ? await this.prisma.client.findFirst({ where: { id, tenantId }, select: { firstName: true, lastName: true } })
+          : null;
+        const name = `${other?.firstName ?? ""} ${other?.lastName ?? ""}`.trim();
+        throw new ConflictException({
+          code: "CLIENT_PHONE_EXISTS",
+          message: name ? t("clientfile.error.phoneOfNamed", { name }) : t("clientfile.error.phoneExists"),
+        });
+      }
+    }
     const country = await countryForPhone(this.prisma, tenantId, dto.phone);
     const data = buildClientCreateData(tenantId, dto, country);
     try {
@@ -304,6 +328,52 @@ export class ClientsService {
     } catch (error) {
       rethrowClientWriteError(error);
     }
+  }
+
+  /**
+   * What she still has booked, for the dialog that deletes her: deleting a
+   * client leaves her appointments in the agenda (she is deactivated), and
+   * the salon did not know there was one next week.
+   */
+  async upcomingAppointments(tenantId: string, id: string) {
+    const client = await this.prisma.client.findFirst({
+      where: { id, tenantId },
+      select: { id: true, tenant: { select: { timezone: true } } },
+    });
+    if (!client) throw new NotFoundException(t("common.error.clientNotFound"));
+    const timeZone = client.tenant.timezone;
+    const today = new Date(`${salonToday(timeZone)}T00:00:00.000Z`);
+    const rows = await this.prisma.appointment.findMany({
+      where: {
+        tenantId,
+        clientId: id,
+        scheduledDate: { gte: today },
+        status: { in: [AppointmentStatus.pending, AppointmentStatus.confirmed] },
+      },
+      select: {
+        id: true,
+        scheduledDate: true,
+        scheduledTime: true,
+        serviceName: true,
+        service: { select: { name: true } },
+        professional: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: [{ scheduledDate: "asc" }, { scheduledTime: "asc" }],
+    });
+    // Today's that have started are not ahead any more.
+    const ahead = rows.filter(
+      (r) => salonInstant(r.scheduledDate, r.scheduledTime || "23:59", timeZone).getTime() > Date.now(),
+    );
+    return {
+      total: ahead.length,
+      appointments: ahead.slice(0, 5).map((r) => ({
+        id: r.id,
+        date: r.scheduledDate.toISOString().slice(0, 10),
+        time: r.scheduledTime,
+        serviceName: r.serviceName || r.service?.name || null,
+        professionalName: r.professional ? `${r.professional.firstName} ${r.professional.lastName}`.trim() : null,
+      })),
+    };
   }
 
   /** History survives the delete: see common/prisma/history-deletes.ts. */

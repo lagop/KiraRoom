@@ -190,7 +190,11 @@ const read = (rel: string) => fs.readFileSync(path.join(__dirname, "..", rel), "
 const page = read("app/dashboard/solicitudes-ausencia/page.tsx");
 check("the card and the approval dialog both offer the actions", (page.match(/<ConflictActions/g) ?? []).length === 2);
 const actions = read("components/time-off/ConflictActions.tsx");
-check("passing is the usual move, with the professional picked", actions.includes("apiClient.updateAppointment(id, { professionalId: open.pick })"));
+check(
+  "passing is the usual move, with the professional picked",
+  /apiClient\.updateAppointment\(id, \{\s+professionalId: open\.pick,/.test(actions),
+);
+check("the client is told unless it is unticked", actions.includes("...(notifyClient ? { notifyClient: true } : {})"));
 check("cancelling goes through the time off route (no wait list, a link to book again)", actions.includes("apiClient.cancelAppointmentForTimeOff(id, reason)"));
 const es = JSON.parse(read("messages/es.json")).timeOff.actions;
 const en = JSON.parse(read("messages/en.json")).timeOff.actions;

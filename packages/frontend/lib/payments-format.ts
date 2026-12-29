@@ -68,6 +68,8 @@ export function paymentConcept(p: PaymentLike): string {
   const service = p.appointment?.service?.name;
   if (service) return service;
   const desc = (p.description ?? "").trim();
+  // The till writes "Venta en caja: Corte" or "Venta rápida: Champú" itself.
+  if (/^Venta (en caja|rápida)\b/i.test(desc)) return desc;
   const sale = desc.replace(/^POS Sale:\s*/i, "");
   if (p.metadata?.posSaleId || sale !== desc) return sale ? `Venta en caja: ${sale}` : "Venta en caja";
   return desc || "—";

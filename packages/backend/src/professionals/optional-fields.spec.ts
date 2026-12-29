@@ -22,9 +22,11 @@ function setup(stored: Record<string, unknown> = { id: "pro-1", tenantId: "t1", 
   const create = jest.fn(async (args: any) => ({ id: "pro-1", ...args.data }));
   const prisma: any = {
     // findUnique null: no plan limit to check. findFirst: the salon exists.
-    tenant: { findUnique: async () => null, findFirst: async () => ({ id: "t1" }) },
+    tenant: { findUnique: async () => ({ timezone: "Europe/Madrid" }), findFirst: async () => ({ id: "t1" }) },
     professional: { findFirst: async () => stored, update, create, count: async () => 0 },
+    user: { findFirst: async () => null },
     professionalService: { deleteMany: jest.fn(), createMany: jest.fn() },
+    appointment: { updateMany: jest.fn(async () => ({ count: 0 })) },
     $executeRaw: jest.fn(async () => 1),
   };
   prisma.$transaction = async (fn: any) => fn(prisma);

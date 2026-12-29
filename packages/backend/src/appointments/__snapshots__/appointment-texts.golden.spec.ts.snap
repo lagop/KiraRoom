@@ -75,8 +75,15 @@ exports[`appointment forms, message by message MoveVisitServiceDto 1`] = `
   "minutesDelta must be an integer number",
   "minutesDelta must not be greater than 1440",
   "minutesDelta must not be less than -1440",
+  "notifyClient must be a boolean value",
   "professionalId must be a UUID",
   "scope must be one of the following values: visit, service",
+]
+`;
+
+exports[`appointment forms, message by message NoShowAppointmentDto 1`] = `
+[
+  "Indica si se devuelve el pago online (sí o no).",
 ]
 `;
 
@@ -107,6 +114,7 @@ exports[`appointment forms, message by message OnlineBookingDto 1`] = `
   "Los apellidos son demasiado largos (máximo 100 caracteres)",
   "Tus datos de contacto no son válidos",
   "payment must be one of the following values: deposit, full",
+  "requestId must be a UUID",
   "website must be a string",
   "website must be shorter than or equal to 500 characters",
 ]
@@ -180,6 +188,7 @@ exports[`appointment forms, message by message UpdateAppointmentDto 1`] = `
   "each value in nested property services must be either object or array",
   "notes must be a string",
   "notes must be shorter than or equal to 5000 characters",
+  "notifyClient must be a boolean value",
   "professionalId must be a UUID",
   "quantity must be an integer number",
   "quantity must not be greater than 99",

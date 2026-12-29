@@ -381,7 +381,7 @@ describe("freedSlotBookable (the wait list's check)", () => {
 
   it("an appointment off the slot grid counts when a free start falls inside its time", async () => {
     const { svc } = build({ professionals: [{ id: ANA, workingHours: MON_10_TO_14 }] });
-    expect(await svc.freedSlotBookable(TENANT_ID, day, ANA, SERVICE_ID, "10:10", 60)).toBe(true);
+    expect(await svc.freedSlotBookable(TENANT_ID, day, ANA, SERVICE_ID, "10:10", 60)).toBe("10:30");
     // 13:10 for 10 minutes holds no grid start, and 13:30 for an hour runs past 14:00.
     expect(await svc.freedSlotBookable(TENANT_ID, day, ANA, SERVICE_ID, "13:10", 10)).toBe(false);
   });

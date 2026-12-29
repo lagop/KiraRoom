@@ -35,6 +35,9 @@ import {
   LocationScope,
   appointmentLocationWhere,
   locationScopeOf,
+  NO_LOCATION,
+  noLocationScopeOf,
+  professionalLocationWhere,
   tillLocationWhere,
 } from "./analytics-location";
 import { timeOffBetween } from "../time-off/time-off-query";
@@ -101,8 +104,8 @@ export interface AnalyticsOverview {
   range: string | null;
   /**
    * The location the figures are cut to (Empresa, `locationId`), null for the
-   * whole salon. With one, tillSales holds only the services its
-   * professionals did (products have no location).
+   * whole salon. With one, tillSales holds only what its professionals sold;
+   * id "none" is what belongs to no location.
    */
   location: { id: string; name: string } | null;
   timezone: string;
@@ -204,26 +207,36 @@ export class AnalyticsService {
     return tenant?.timezone || DEFAULT_TIMEZONE;
   }
 
+  /** The salon's own hours: the working time of whoever has none recorded (occupancy). */
+  private async openingHoursOf(tenantId: string): Promise<unknown> {
+    const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { openingHours: true } });
+    return tenant?.openingHours;
+  }
+
   async todayFor(tenantId: string): Promise<{ today: string; timezone: string }> {
     const timezone = await this.timezoneOf(tenantId);
     return { today: salonToday(timezone), timezone };
   }
 
   /**
-   * The scope of one of the salon's locations (Empresa's location filter):
-   * 404 when the location is not this salon's.
+   * The scope of one of the salon's locations (Empresa's location filter),
+   * or of what has none ("none"): 404 when the location is not this salon's.
    */
   async locationScope(tenantId: string, locationId: string): Promise<LocationScope> {
-    const [location, active, links] = await Promise.all([
-      this.prisma.location.findFirst({ where: { id: locationId, tenantId }, select: { id: true, name: true } }),
-      this.prisma.location.findMany({ where: { tenantId, isActive: true }, select: { id: true } }),
+    const [locations, links] = await Promise.all([
+      this.prisma.location.findMany({
+        where: { tenantId },
+        select: { id: true, name: true, isActive: true, hasPriorHistory: true, createdAt: true },
+      }),
       this.prisma.professionalLocation.findMany({
         where: { location: { tenantId } },
         select: { professionalId: true, locationId: true, isPrimary: true },
       }),
     ]);
+    if (locationId === NO_LOCATION) return noLocationScopeOf(t("analytics.noLocation"), locations, links);
+    const location = locations.find((l) => l.id === locationId);
     if (!location) throw new NotFoundException(t("analytics.error.locationNotFound"));
-    return locationScopeOf(location, links, active.map((l) => l.id));
+    return locationScopeOf(location, links, locations.filter((l) => l.isActive).map((l) => l.id));
   }
 
   /** Appointments scheduled in the period (of the location, with a scope), with what every metric needs. */
@@ -267,7 +280,7 @@ export class AnalyticsService {
   /** Active professionals (those working at the location, with a scope): occupancy's working time. */
   private async activeProfessionals(tenantId: string, scope?: LocationScope) {
     return this.prisma.professional.findMany({
-      where: { tenantId, isActive: true, ...(scope ? { id: { in: scope.professionalIds } } : {}) },
+      where: { tenantId, isActive: true, ...professionalLocationWhere(scope) },
       select: { id: true, workingHours: true },
     });
   }
@@ -281,12 +294,13 @@ export class AnalyticsService {
   async getTodayOccupancy(tenantId: string, scope?: LocationScope): Promise<Occupancy> {
     const { today, timezone } = await this.todayFor(tenantId);
     const period = { start: today, end: today };
-    const [rows, professionals, timeOff] = await Promise.all([
+    const [rows, professionals, timeOff, openingHours] = await Promise.all([
       this.loadAppointments(tenantId, period, scope),
       this.activeProfessionals(tenantId, scope),
       timeOffBetween(this.prisma as any, tenantId, today, today),
+      this.openingHoursOf(tenantId),
     ]);
-    return occupancy(professionals, rows, period, timeOff, timezone);
+    return occupancy(professionals, rows, period, timeOff, timezone, openingHours);
   }
 
   /**
@@ -295,8 +309,8 @@ export class AnalyticsService {
    * (REFUNDABLE_KINDS, what the till itself sells), each with what is left
    * of it after refunds (centsLeft). A visit charged at the till is a line
    * of kind "appointment" and is the appointment's revenue; gift cards sold
-   * are counted when they pay for something. With a location, only the
-   * services its professionals did (tillLocationWhere).
+   * are counted when they pay for something. With a location, only
+   * what its professionals sold (tillLocationWhere).
    */
   private async tillLines(tenantId: string, period: SalonPeriod, timezone: string, scope?: LocationScope) {
     const lines = await this.prisma.posSaleLine.findMany({
@@ -412,7 +426,7 @@ export class AnalyticsService {
       },
       rates: closedRates(current, today),
       tillSales,
-      occupancy: occupancy(professionals, current, period, timeOff, timezone),
+      occupancy: occupancy(professionals, current, period, timeOff, timezone, await this.openingHoursOf(tenantId)),
       revenueData: monthlyRevenue(current, period),
       servicePopularity: servicePopularity(current, 10),
       appointmentStatus: this.statusBreakdown(current),

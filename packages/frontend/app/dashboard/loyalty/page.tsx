@@ -15,7 +15,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichText, bold } from "@/components/rich-text";
 import { useToast } from "@/components/ui/use-toast";
 import { EMPTY_REWARD_FORM, RewardForm, adjustmentOf, rewardFormOf, rewardPayload } from "@/lib/loyalty-rewards";
-import { balanceClass, expiryMonths, expiryOptions, expiryRuleText, isNegativeBalance } from "@/lib/loyalty-points";
+import { balanceClass, expiryMonths, expiryOptions, expiryRuleText, isNegativeBalance, pointsText } from "@/lib/loyalty-points";
 import { useTranslations } from "@/lib/use-translation";
 import { currencySymbol, formatMoneyCents, formatMoneyShort, type MoneyFormat } from "@/lib/money-format";
 import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
@@ -456,7 +456,7 @@ function RewardsSection({
     const until = r.expiresAt
       ? t("loyalty.screen.valid_until_suffix", { date: new Date(r.expiresAt).toLocaleDateString(dateLocale) })
       : "";
-    return t("loyalty.screen.reward_summary", { what, points: r.pointsCost, used, until });
+    return t("loyalty.screen.reward_summary", { what, points: pointsText(r.pointsCost, t), used, until });
   };
 
   const create = async (e: React.FormEvent) => {
@@ -1242,8 +1242,8 @@ function AdjustPointsDialog({
       toast({
         title:
           out.points > 0
-            ? t("loyalty.screen.points_added", { points: out.points, name })
-            : t("loyalty.screen.points_taken", { points: -out.points, name }),
+            ? t("loyalty.screen.points_added", { points: pointsText(out.points, t), name })
+            : t("loyalty.screen.points_taken", { points: pointsText(-out.points, t), name }),
       });
       onDone();
     } catch (err) {
@@ -1257,7 +1257,7 @@ function AdjustPointsDialog({
     <Modal title={t("loyalty.screen.adjust_title", { name })} onClose={() => !saving && onClose()}>
       <form onSubmit={submit} className="space-y-4 text-sm">
         <p className="text-gray-600">
-          <RichText text={t("loyalty.screen.adjust_intro")} params={{ points: member.currentPoints }} marks={bold} />
+          <RichText text={t("loyalty.screen.adjust_intro")} params={{ points: pointsText(member.currentPoints, t) }} marks={bold} />
         </p>
         <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
           <legend className="sr-only">{t("loyalty.screen.add_or_take")}</legend>

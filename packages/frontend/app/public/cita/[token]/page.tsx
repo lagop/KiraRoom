@@ -8,6 +8,8 @@ import { euros, paymentReturn, safeCheckoutUrl } from "@/lib/booking-payment";
 import { publicPageText as t } from "@/lib/translate";
 import { dateLocaleOf } from "@/lib/date-format";
 import { moneyFormatOf } from "@/lib/money-format";
+import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
+import { CalendarLinks } from "@/components/booking/calendar-links";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -18,11 +20,20 @@ interface CancelLinkInfo {
   canCancel: boolean;
   salonName: string;
   salonPhone: string | null;
+  /** Which of the salon's locations, when it has several. */
+  place?: { name: string; address: string | null } | null;
+  /** The salon's time zone: the hours are said in it. */
+  timezone?: string | null;
   serviceName: string | null;
   professionalName: string | null;
   date: string;
   time: string;
   minCancelHours: number;
+  bookingUrl?: string | null;
+  acceptsBookings?: boolean;
+  /** Just booked, inside minCancelHours: until when it can be undone. */
+  graceUntil?: string | null;
+  calendar?: BookingCalendar | null;
   /** Online payment at booking: held while she pays, paid, or none. */
   payment: {
     state: "none" | "awaiting" | "paid";
@@ -44,7 +55,8 @@ const POLL_TIMES = 20;
 /**
  * "Cancelar mi cita": the page the link in the confirmation email or SMS of
  * an online booking opens. The client cancels without an account, outside
- * the salon's minimum notice; inside it she is asked to call the salon.
+ * the salon's minimum notice or in the first minutes after booking; later
+ * she is asked to call the salon.
  * No rescheduling here.
  *
  * Opening it cancels nothing: mail scanners and link previews follow links,
@@ -54,7 +66,7 @@ export default function CancelAppointmentPage() {
   const params = useParams<{ token: string }>();
   const token = params?.token as string;
   const [info, setInfo] = useState<CancelLinkInfo | null>(null);
-  const [error, setError] = useState<"invalid" | "generic" | null>(null);
+  const [error, setError] = useState<"invalid" | "gone" | "generic" | null>(null);
   const [sending, setSending] = useState(false);
   const [justCancelled, setJustCancelled] = useState(false);
   // Back from Stripe: "ok" (she paid, the notice may still be on its way) or "cancelado".
@@ -64,20 +76,30 @@ export default function CancelAppointmentPage() {
   const [payError, setPayError] = useState<string | null>(null);
   // She let go of a booking that was only held: nothing was charged, nobody was told.
   const [releasedHold, setReleasedHold] = useState(false);
+  // Its booking was let go unpaid; where to book again, when the link says the salon.
+  const [goneUrl, setGoneUrl] = useState<string | null>(null);
+  // Just paid: a first press on "Cancelar mi cita" asks before cancelling.
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     setBack(paymentReturn(window.location.search));
   }, []);
 
   useEffect(() => {
-    fetch(`${API}/public/appointments/${encodeURIComponent(token)}`)
+    const salon = new URLSearchParams(window.location.search).get("salon");
+    fetch(`${API}/public/appointments/${encodeURIComponent(token)}${salon ? `?salon=${encodeURIComponent(salon)}` : ""}`)
       .then(async (r) => {
         if (r.status === 404) throw new Error("invalid");
+        if (r.status === 410) {
+          const body = (await r.json().catch(() => null)) as { bookingUrl?: string | null } | null;
+          setGoneUrl(body?.bookingUrl ?? null);
+          throw new Error("gone");
+        }
         if (!r.ok) throw new Error("generic");
         return r.json();
       })
       .then((data: CancelLinkInfo) => setInfo(data))
-      .catch((err) => setError(err.message === "invalid" ? "invalid" : "generic"));
+      .catch((err) => setError(err.message === "invalid" || err.message === "gone" ? err.message : "generic"));
   }, [token]);
 
   // She paid and came back: the confirmation is Stripe's notice to the server,
@@ -144,19 +166,28 @@ export default function CancelAppointmentPage() {
       <>
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto" aria-hidden="true" />
         <h1 className="font-semibold">
-          {error === "invalid"
-            ? back
-              ? t("publicPages.appointment.holdGoneTitle")
-              : t("publicPages.common.invalidLink")
-            : t("publicPages.common.somethingFailed")}
+          {error === "gone"
+            ? t("publicPages.appointment.holdGoneTitle")
+            : error === "invalid"
+              ? t("publicPages.common.invalidLink")
+              : t("publicPages.common.somethingFailed")}
         </h1>
         <p className="text-sm text-gray-500">
-          {error === "invalid"
-            ? back
-              ? t("publicPages.appointment.holdGoneBody")
-              : t("publicPages.appointment.invalidHelp")
-            : t("publicPages.common.tryAgainSoon")}
+          {error === "gone"
+            ? t("publicPages.appointment.holdGoneBody")
+            : error === "invalid"
+              ? t("publicPages.appointment.invalidHelp")
+              : t("publicPages.common.tryAgainSoon")}
         </p>
+        {error === "gone" && goneUrl && /^https?:\/\//.test(goneUrl) && (
+          <a
+            href={goneUrl}
+            data-test="book-again"
+            className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+          >
+            {t("publicPages.appointment.bookAgain")}
+          </a>
+        )}
       </>,
     );
   }
@@ -176,6 +207,7 @@ export default function CancelAppointmentPage() {
   // Sentences that follow one another in a paragraph, those that apply.
   const sentences = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
   const paid = info.payment.state === "paid";
+  const graceUntil = clockAt(info.graceUntil, dateLocale, info.timezone);
   const details = (
     <dl
       data-test="cancel-details"
@@ -197,6 +229,15 @@ export default function CancelAppointmentPage() {
       )}
       <dt className="text-gray-500">{t("publicPages.appointment.labelWhen")}</dt>
       <dd className="font-medium text-gray-900">{when}</dd>
+      {info.place && (
+        <>
+          <dt className="text-gray-500">{t("bookingPublic.summary_location")}</dt>
+          <dd data-test="cancel-place" className="font-medium text-gray-900">
+            {info.place.name}
+            {info.place.address ? ` · ${info.place.address}` : ""}
+          </dd>
+        </>
+      )}
       {info.payment.state === "paid" && amount && (
         <>
           <dt className="text-gray-500">{t("publicPages.appointment.labelPaid")}</dt>
@@ -237,9 +278,7 @@ export default function CancelAppointmentPage() {
         </div>,
       );
     }
-    const until = info.payment.holdUntil
-      ? new Date(info.payment.holdUntil).toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
-      : null;
+    const until = clockAt(info.payment.holdUntil, dateLocale, info.timezone);
     return shell(
       <div data-test="payment-pending" className="space-y-4">
         <CreditCard className="w-10 h-10 text-purple-600 mx-auto" aria-hidden="true" />
@@ -307,10 +346,42 @@ export default function CancelAppointmentPage() {
               ? sentences(
                   t("publicPages.appointment.salonTold", { salon: info.salonName }),
                   amount && t("publicPages.appointment.refundToCard", { amount }),
-                  t("publicPages.appointment.bookAnother"),
+                  info.acceptsBookings === false
+                    ? t("publicPages.appointment.bookAnotherCall")
+                    : t("publicPages.appointment.bookAnother"),
                 )
               : t("publicPages.appointment.nothingElse")}
         </p>
+        {info.bookingUrl && /^https?:\/\//.test(info.bookingUrl) && (
+          <a
+            href={info.bookingUrl}
+            data-test="book-again"
+            className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50"
+          >
+            {t("publicPages.appointment.bookAgain")}
+          </a>
+        )}
+      </div>,
+    );
+  }
+
+  // Just back from paying for a visit so near that it can no longer be
+  // cancelled online: first that it is paid and booked, then the rest. The
+  // page opened with "Ya no se puede cancelar online" and never said so.
+  if (info.state === "too_late" && paid && back === "ok") {
+    return shell(
+      <div role="status" data-test="paid-too-late" className="space-y-4">
+        <Check className="w-12 h-12 text-green-600 mx-auto" aria-hidden="true" />
+        <h1 className="text-xl font-semibold">{t("publicPages.appointment.paidTitle")}</h1>
+        {details}
+        <CalendarLinks calendar={safeCalendar(info.calendar)} />
+        <p className="text-sm text-gray-600">
+          {sentences(
+            info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
+            t("publicPages.appointment.paidTooLate"),
+          )}
+        </p>
+        {callSalon}
       </div>,
     );
   }
@@ -364,26 +435,59 @@ export default function CancelAppointmentPage() {
         {paid && back === "ok" ? t("publicPages.appointment.paidTitle") : t("publicPages.appointment.askTitle")}
       </h1>
       {details}
+      {paid && back === "ok" && <CalendarLinks calendar={safeCalendar(info.calendar)} />}
       <p className="text-sm text-gray-600">
         {sentences(
+          graceUntil && t("publicPages.appointment.graceUntil", { time: graceUntil }),
           paid
             ? t("publicPages.appointment.refundIfCancelled", {
                 amount: amount || t("publicPages.appointment.whatYouPaid"),
               })
             : t("publicPages.appointment.freesSlot", { salon: info.salonName }),
-          t("publicPages.appointment.toChangeDay"),
+          info.acceptsBookings === false
+            ? t("publicPages.appointment.toChangeDayCall")
+            : t("publicPages.appointment.toChangeDay"),
           paid && info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
         )}
       </p>
-      <button
-        type="button"
-        onClick={cancel}
-        disabled={sending}
-        data-test="cancel-confirm"
-        className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-      >
-        {sending ? t("publicPages.common.oneMoment") : t("publicPages.appointment.cancelButton")}
-      </button>
+      {paid && back === "ok" && !asking ? (
+        // She came to read that it is booked: the button only asks.
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          data-test="cancel-ask"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50"
+        >
+          {t("publicPages.appointment.cancelButton")}
+        </button>
+      ) : (
+        <>
+          {asking && <p className="text-sm font-medium text-gray-900">{t("publicPages.appointment.askTitle")}</p>}
+          <button
+            type="button"
+            onClick={cancel}
+            disabled={sending}
+            data-test="cancel-confirm"
+            className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+          >
+            {sending
+              ? t("publicPages.common.oneMoment")
+              : asking
+                ? t("publicPages.appointment.cancelYes")
+                : t("publicPages.appointment.cancelButton")}
+          </button>
+          {asking && (
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              disabled={sending}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 disabled:opacity-60"
+            >
+              {t("publicPages.appointment.cancelNo")}
+            </button>
+          )}
+        </>
+      )}
     </div>,
   );
 }

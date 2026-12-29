@@ -8,6 +8,8 @@ import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
 import { WAIT_LIST_FILTERS, WAIT_LIST_STATUS_KEY, WaitListStatus, closedNote, isOpenStatus } from "@/lib/wait-list-status";
 import { useTranslations } from "@/lib/use-translation";
+import { useBookingLocations } from "@/lib/use-booking-locations";
+import { hasLocations, keepIfWorksAt, professionalsAtLocation, type BookingLocations } from "@/lib/panel-booking-locations";
 
 /**
  * Wait-list for fully booked services. "Avisar" really sends the notice
@@ -71,6 +73,7 @@ export default function WaitListPage() {
     setRole(getCurrentUser()?.role ?? null);
   }, []);
   const manager = isManager(role);
+  const bookingLocations = useBookingLocations();
 
   const [services, setServices] = useState<Named[]>([]);
   const [professionals, setProfessionals] = useState<Named[]>([]);
@@ -232,7 +235,7 @@ export default function WaitListPage() {
                             professional: e.professionalName,
                           })
                         : (e.serviceName ?? t("waitList.entry.service"))}{" "}
-                      ·{" "}
+                      · {e.locationName && `${e.locationName} · `}
                       {e.earliestDate || e.latestDate
                         ? `${e.earliestDate ? new Date(e.earliestDate).toLocaleDateString(dateFmt) : "…"} – ${
                             e.latestDate ? new Date(e.latestDate).toLocaleDateString(dateFmt) : "…"
@@ -303,6 +306,7 @@ export default function WaitListPage() {
         <AddDialog
           services={services}
           professionals={professionals}
+          bookingLocations={bookingLocations}
           clients={clients}
           onClose={() => setShowAdd(false)}
           onSaved={() => {
@@ -317,6 +321,7 @@ export default function WaitListPage() {
         <NotifyDialog
           entry={notifying}
           professionals={professionals}
+          bookingLocations={bookingLocations}
           onClose={() => setNotifying(null)}
           onDone={(r) => {
             setResults((prev) => ({ ...prev, [notifying.id]: r }));
@@ -389,15 +394,53 @@ function NoticeOutcome({ result, entry }: { result?: WaitListNotifyResult; entry
   );
 }
 
+/** "Centro", in a salon with several (none otherwise). */
+function LocationSelect({
+  data,
+  value,
+  onChange,
+  empty,
+  label,
+}: {
+  data: BookingLocations;
+  value: string;
+  onChange: (locationId: string) => void;
+  /** The option for none; left out when one must be picked. */
+  empty?: string;
+  label: string;
+}) {
+  if (!hasLocations(data)) return null;
+  return (
+    <label className="block text-sm">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full rounded-md border px-2 py-1.5"
+        data-test="wait-list-location"
+      >
+        {empty !== undefined && <option value="">{empty}</option>}
+        {data.locations.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function NotifyDialog({
   entry,
   professionals,
+  bookingLocations,
   onClose,
   onDone,
   onError,
 }: {
   entry: WaitListEntry;
   professionals: Named[];
+  bookingLocations: BookingLocations;
   onClose: () => void;
   onDone: (r: WaitListNotifyResult) => void;
   onError: (e: string | null) => void;
@@ -406,6 +449,9 @@ function NotifyDialog({
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [professionalId, setProfessionalId] = useState(entry.professionalId ?? "");
+  // Where the slot is: the location she waits for, unless that one has closed.
+  const hers = bookingLocations.locations.find((l) => l.id === entry.locationId)?.id ?? "";
+  const [locationId, setLocationId] = useState(hers);
   const [sending, setSending] = useState(false);
 
   const send = async (ev: React.FormEvent) => {
@@ -416,6 +462,7 @@ function NotifyDialog({
         ...(date ? { date } : {}),
         ...(date && time ? { time } : {}),
         ...(professionalId ? { professionalId } : {}),
+        ...(locationId ? { locationId } : {}),
       });
       onError(null);
       onDone(r);
@@ -444,11 +491,21 @@ function NotifyDialog({
             <input type="time" value={time} onChange={(e) => setTime(e.target.value)} disabled={!date} className="mt-1 w-full rounded-md border px-2 py-1.5" />
           </label>
         </div>
+        <LocationSelect
+          data={bookingLocations}
+          value={locationId}
+          label={t("waitList.notify.location")}
+          empty={hers ? undefined : t("waitList.notify.noLocation")}
+          onChange={(id) => {
+            setLocationId(id);
+            setProfessionalId((p) => keepIfWorksAt(bookingLocations, p, id));
+          }}
+        />
         <label className="block text-sm">
           {t("waitList.notify.professional")}
           <select value={professionalId} onChange={(e) => setProfessionalId(e.target.value)} className="mt-1 w-full rounded-md border px-2 py-1.5">
             <option value="">{t("waitList.notify.anyProfessional")}</option>
-            {professionals.map((p) => (
+            {professionalsAtLocation(professionals, bookingLocations, locationId).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
@@ -471,6 +528,7 @@ function NotifyDialog({
 function AddDialog({
   services,
   professionals,
+  bookingLocations,
   clients,
   onClose,
   onSaved,
@@ -478,6 +536,7 @@ function AddDialog({
 }: {
   services: Named[];
   professionals: Named[];
+  bookingLocations: BookingLocations;
   clients: Array<{ id: string; firstName: string; lastName: string; email?: string; phone?: string }>;
   onClose: () => void;
   onSaved: () => void;
@@ -488,6 +547,7 @@ function AddDialog({
   const [clientId, setClientId] = useState("");
   const [serviceId, setServiceId] = useState("");
   const [professionalId, setProfessionalId] = useState("");
+  const [locationId, setLocationId] = useState("");
   const [earliestDate, setEarliest] = useState("");
   const [latestDate, setLatest] = useState("");
   const [notes, setNotes] = useState("");
@@ -509,6 +569,7 @@ function AddDialog({
         clientId,
         serviceId,
         ...(professionalId ? { professionalId } : {}),
+        ...(locationId ? { locationId } : {}),
         ...(earliestDate ? { earliestDate } : {}),
         ...(latestDate ? { latestDate } : {}),
         ...(notes ? { notes } : {}),
@@ -557,9 +618,19 @@ function AddDialog({
             </option>
           ))}
         </select>
+        <LocationSelect
+          data={bookingLocations}
+          value={locationId}
+          label={t("waitList.addDialog.location")}
+          empty={t("waitList.addDialog.anyLocation")}
+          onChange={(id) => {
+            setLocationId(id);
+            setProfessionalId((p) => keepIfWorksAt(bookingLocations, p, id));
+          }}
+        />
         <select value={professionalId} onChange={(e) => setProfessionalId(e.target.value)} className="w-full rounded-md border px-3 py-2 text-sm">
           <option value="">{t("waitList.addDialog.anyProfessional")}</option>
-          {professionals.map((p) => (
+          {professionalsAtLocation(professionals, bookingLocations, locationId).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>

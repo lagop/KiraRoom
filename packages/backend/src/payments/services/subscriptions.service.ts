@@ -426,10 +426,16 @@ export class SubscriptionsService {
     return 'esencial';
   }
 
-  /** Compute the effective plan key used to evaluate features. */
+  /**
+   * Compute the effective plan key used to evaluate features. The trial is
+   * Pro, unless the salon has already contracted Empresa: it then has what it
+   * chose from that day. It was held at Pro until the trial ended, and
+   * Multi-local, what she had contracted it for, came out blank (round 5, 3).
+   */
   effectivePlan(plan: string | null | undefined, inTrial: boolean): PlanId {
-    if (inTrial) return 'pro';
-    return this.normalizePlan(plan);
+    const own = this.normalizePlan(plan);
+    if (inTrial && own !== 'empresa') return 'pro';
+    return own;
   }
 
   /**
@@ -486,6 +492,7 @@ export class SubscriptionsService {
       addons: tenant.addons,
       stripeCustomerId: tenant.stripeCustomerId,
       stripeSubscriptionId: tenant.stripeSubscriptionId,
+      neverContracted: !tenant.stripeSubscriptionId && !tenant.firstPaidAt,
       // What this salon pays: Pro at the founder price when it has it.
       planDetails: { ...planDetails, price: planPriceCents(planDetails, tenant) },
       founderPriceCents: tenant.founderPriceCents ?? null,
@@ -529,6 +536,7 @@ export class SubscriptionsService {
         cancelledAt: true,
         subscriptionCancelAt: true,
         stripeSubscriptionId: true,
+        firstPaidAt: true,
         addons: true,
         timezone: true,
         tenantAddOns: {
@@ -571,6 +579,8 @@ export class SubscriptionsService {
       cancelAt: tenant.subscriptionCancelAt ?? null,
       // A paid subscription exists (it may have been taken in the trial).
       subscribed: !!tenant.stripeSubscriptionId && tenant.subscriptionStatus !== 'cancelled',
+      // Read-only after a trial, not after a subscription: the notice says so.
+      neverContracted: !tenant.stripeSubscriptionId && !tenant.firstPaidAt,
       addOns: addOnKeys,
       addOnFeatures: [...unlocks],
       // The trial's days are counted on the salon's calendar (header chip).
@@ -802,6 +812,23 @@ export class SubscriptionsService {
     } catch (err) {
       console.warn('Could not expire open plan checkouts for tenant', tenantId, err);
     }
+  }
+
+  /** The plan's name and what the salon pays each month, for the owner's emails (null: no such salon). */
+  async planTerms(tenantId: string): Promise<{ planName: string; monthlyCents: number; periodEnd: Date | null; trialEnd: Date | null; cancelAt: Date | null } | null> {
+    const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId } });
+    if (!tenant) return null;
+    const planId = this.normalizePlan(tenant.plan);
+    const plan = this.plans[planId];
+    const locations = planId === 'empresa' ? Math.max(1, tenant.maxLocations ?? 1) : 1;
+    return {
+      planName: plan.name,
+      monthlyCents: planPriceCents(plan, tenant) * locations,
+      periodEnd: tenant.currentPeriodEnd ?? null,
+      // Subscribed during the trial: nothing is charged until it ends.
+      trialEnd: tenant.subscriptionStatus === 'trialing' ? tenant.trialEnd ?? null : null,
+      cancelAt: tenant.subscriptionCancelAt ?? null,
+    };
   }
 
   /**

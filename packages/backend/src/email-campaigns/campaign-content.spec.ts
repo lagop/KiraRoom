@@ -1,9 +1,12 @@
 import {
+  fillCampaignVariables,
+  hasLink,
   plainTextPart,
   promotionUsable,
   subjectWithoutPromotion,
   usablePromotionWhere,
   withPreheader,
+  withReviewButton,
   withoutPromotion,
 } from "./campaign-content";
 import { htmlToText } from "../common/html-to-text";
@@ -104,5 +107,38 @@ describe("plain-text part", () => {
 
   it("does not repeat a link whose text is its address", () => {
     expect(htmlToText('<a href="https://x.example.test">https://x.example.test</a>')).toBe("https://x.example.test");
+  });
+});
+
+describe("withReviewButton (a \"Solicitar reseña\" campaign)", () => {
+  const link = "https://search.google.com/local/writereview?placeid=ChIJabc&x=1";
+
+  it("adds the salon's Google link as a button, inside the body when there is one", () => {
+    const out = withReviewButton("<html><body><p>Hola</p></body></html>", link);
+    expect(out).toMatch(/<p>Hola<\/p><p .*placeid=ChIJabc&amp;x=1.*Dejar mi opinión en Google<\/a><\/p><\/body>/);
+    expect(plainTextPart(withReviewButton("<p>Hola</p>", link))).toContain(link);
+  });
+
+  it("does not repeat a link the salon already wrote, nor invent one", () => {
+    const own = `<p><a href="${link}">Aquí</a></p>`;
+    expect(withReviewButton(own, link)).toBe(own);
+    expect(withReviewButton("<p>Hola</p>", null)).toBe("<p>Hola</p>");
+  });
+
+  it("hasLink: any link of the salon's own", () => {
+    expect(hasLink("<p>Hola</p>")).toBe(false);
+    expect(hasLink('<a class="b" href="https://g.page/r/x">Aquí</a>')).toBe(true);
+    expect(hasLink("Entra en https://g.page/r/x")).toBe(true);
+  });
+});
+
+describe("fillCampaignVariables", () => {
+  const values = { clientName: "Ana & Eva", salonName: "Salón <Sol>" };
+  it("writes the names, escaped in the HTML and as they are in the subject", () => {
+    expect(fillCampaignVariables("<p>Hola {{clientName}}, de {{ salonName }}</p>", values, { html: true })).toBe(
+      "<p>Hola Ana &amp; Eva, de Salón &lt;Sol&gt;</p>",
+    );
+    expect(fillCampaignVariables("{{clientName}}: {{salonName}}", values, { html: false })).toBe("Ana & Eva: Salón <Sol>");
+    expect(fillCampaignVariables(null, values, { html: false })).toBe("");
   });
 });

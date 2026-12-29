@@ -116,7 +116,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
           dayIsToday && "bg-indigo-50",
         )}
       >
-        <p className="font-medium capitalize text-gray-900">{dayLabel}</p>
+        <p className="font-medium first-letter:uppercase text-gray-900">{dayLabel}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {dayIsToday ? t("appointments.calendarView.todayPrefix") : ""}
           {totalForDay === 0

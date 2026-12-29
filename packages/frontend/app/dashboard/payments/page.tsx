@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { getCurrentUser } from "@/lib/utils";
 import { isManager } from "@/lib/dashboard-nav";
+import { AppointmentInvoiceButton } from "@/components/invoices/appointment-invoice-button";
 import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
 import {
   PAYMENT_METHOD_LABELS,
@@ -72,6 +73,8 @@ export default function PaymentsPage() {
     setRole(getCurrentUser()?.role ?? null);
   }, []);
   const manager = isManager(role);
+  // Issuing an invoice is the owner's or an admin's.
+  const canInvoice = role === "owner" || role === "admin";
 
   const [payments, setPayments] = useState<Payment[]>([]);
   const [summary, setSummary] = useState<PaymentSummary | null>(null);
@@ -233,6 +236,11 @@ export default function PaymentsPage() {
               <div className="text-sm font-medium text-gray-500">{t("payments.total_revenue")}</div>
               <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalRevenue, money)}</div>
               <div className="mt-1 text-xs text-gray-500">{t("payments.list.revenueHint")}</div>
+              {(summary.giftCardAmount ?? 0) > 0 && (
+                <div className="mt-1 text-xs text-gray-500">
+                  {t("payments.list.giftCardsApart", { amount: formatEuros(summary.giftCardAmount ?? 0, money) })}
+                </div>
+              )}
             </div>
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.total_transactions")}</div>
@@ -245,6 +253,7 @@ export default function PaymentsPage() {
             <div className="rounded-lg bg-white p-6 shadow">
               <div className="text-sm font-medium text-gray-500">{t("payments.refunded")}</div>
               <div className="text-2xl font-bold text-gray-500">{formatEuros(summary.refundedAmount, money)}</div>
+              <div className="mt-1 text-xs text-gray-500">{t("payments.refund_month_note")}</div>
             </div>
           </div>
           {summary.byMethod.length > 0 && (
@@ -451,7 +460,10 @@ export default function PaymentsPage() {
                             </span>
                           </td>
                           {manager && (
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <td className="space-x-3 whitespace-nowrap px-4 py-3 text-right">
+                              {canInvoice && payment.appointmentId && payment.status === "paid" && refunded === 0 && (
+                                <AppointmentInvoiceButton appointmentId={payment.appointmentId} />
+                              )}
                               {canRefund && (
                                 <button
                                   onClick={() => setRefunding(payment)}

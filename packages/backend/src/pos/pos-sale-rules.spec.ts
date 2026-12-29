@@ -94,6 +94,7 @@ function harness(opts: { fiscal?: Row; clients?: Row[]; stock?: number; appointm
       }),
     },
     inventoryTransaction: { create: jest.fn(async ({ data }: any) => (movements.push(data), data)) },
+    refund: { aggregate: jest.fn(async () => ({ _sum: { amount: null } })) },
     client: {
       findFirst: jest.fn(async ({ where }: any) => clients.find((c) => c.id === where.id && c.tenantId === where.tenantId) ?? null),
     },
@@ -648,13 +649,60 @@ describe("staff see only their own sales", () => {
     expect(t.prisma.payment.findMany.mock.calls[0][0].include.refunds).toEqual({ where: { status: "succeeded" }, select: { amount: true } });
 
     const dash = await t.pos.getDashboard("t1", "2026-11-01", OWNER);
-    expect(dash).toMatchObject({ totalSales: 5500, refundedAmount: 4500 });
+    expect(dash).toMatchObject({ totalSales: 5500, refundedAmount: 4500, refundedEarlierAmount: 0 });
+    // Given back that day of an earlier day's sale: refunded, but not off the day's sales.
+    t.prisma.refund.aggregate.mockResolvedValue({ _sum: { amount: 1800 } });
+    expect(await t.pos.getDashboard("t1", "2026-11-01", OWNER)).toMatchObject({
+      totalSales: 5500,
+      refundedAmount: 6300,
+      refundedEarlierAmount: 1800,
+    });
+    const asked = t.prisma.refund.aggregate.mock.calls[0][0].where;
+    expect(asked.payment).toMatchObject({ tenantId: "t1", createdAt: { lt: asked.createdAt.gte } });
     expect(dash.paymentBreakdown).toEqual(
       expect.arrayContaining([
         { method: "cash", amount: 2500, count: 1 },
         { method: "card", amount: 3000, count: 1 },
       ]),
     );
+  });
+
+  it("a gift card sold and spent the same day counts once in the day's sales", async () => {
+    const t = harness();
+    const at = new Date("2026-11-01T09:30:00Z");
+    t.prisma.payment.findMany = jest.fn(async () => [
+      { id: "g1", amount: 2800, method: "cash", type: "gift_card", status: "paid", createdAt: at, appointmentId: null, metadata: {} },
+      { id: "g2", amount: 2800, method: "gift_card", status: "paid", createdAt: at, appointmentId: null, metadata: {} },
+    ]);
+    const report = await t.pos.getDailyReport("t1", "2026-11-01", OWNER);
+    expect(report.summary).toMatchObject({ totalSales: 2800, giftCardAmount: 2800, totalTransactions: 2 });
+    expect(report.hourlySales[10].amount).toBe(2800);
+    expect(await t.pos.getDashboard("t1", "2026-11-01", OWNER)).toMatchObject({ totalSales: 2800, giftCardAmount: 2800 });
+  });
+
+  it("receipt: says which lines its invoice is for, and what the invoice comes to", async () => {
+    const t = harness();
+    t.prisma.posSale.findFirst = jest.fn(async () => ({
+      id: "s1", tenantId: "t1", invoiceId: "i1", createdAt: new Date("2026-11-01T09:30:00Z"), totalCents: 2600,
+      subtotalCents: 2600, discountCents: 0, loyaltyDiscountCents: 0, promotionDiscountCents: 0, changeCents: 0, result: {},
+    }));
+    const row = { quantity: 1, discountCents: 0, loyaltyDiscountCents: 0, taxRate: 21 };
+    t.prisma.posSaleLine.findMany = jest.fn(async () => [
+      { ...row, kind: "appointment", appointmentId: "a1", description: "Corte", unitPriceCents: 1400, totalCents: 1400, taxCents: 243 },
+      { ...row, kind: "product", description: "Champú", unitPriceCents: 1200, totalCents: 1200, taxCents: 208 },
+    ]);
+    t.prisma.invoice.findFirst = jest.fn(async () => ({ id: "i1", series: "T", number: "000001", totalCents: 1200 }));
+    t.prisma.invoice.findMany = jest.fn(async () => [{ sourceId: "a1", series: "A", number: "000007" }]);
+
+    const receipt = await t.pos.getReceipt("t1", "s1", OWNER);
+    expect(receipt.totalCents).toBe(2600);
+    expect(receipt.invoice).toMatchObject({ number: "T000001", totalCents: 1200, taxBreakdown: [{ rate: 21, baseCents: 992, taxCents: 208 }] });
+    expect(receipt.lines.map((l: any) => [l.description, l.onInvoice, l.visitInvoice])).toEqual([
+      ["Corte", false, "A000007"],
+      ["Champú", true, null],
+    ]);
+    // Only this salon's live invoices of the visits on the ticket.
+    expect(t.prisma.invoice.findMany.mock.calls[0][0].where).toMatchObject({ tenantId: "t1", sourceId: { in: ["a1"] }, status: { not: "cancelled" } });
   });
 
   it("receipt: staff only of the sales they recorded (403 in Spanish)", async () => {

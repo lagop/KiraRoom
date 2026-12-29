@@ -324,7 +324,7 @@ exports[`why a refund cannot go back to a card each reason 1`] = `
     "an expired card",
     {
       "error": "Bad Request",
-      "message": "La tarjeta regalo ha caducado: devuelve el importe por otro medio",
+      "message": "La tarjeta regalo ha caducado. Amplía su caducidad en Tarjetas regalo y vuelve a hacer la devolución: el importe volverá a su saldo.",
       "statusCode": 400,
     },
   ],
@@ -332,7 +332,7 @@ exports[`why a refund cannot go back to a card each reason 1`] = `
     "a card switched off with money on it",
     {
       "error": "Bad Request",
-      "message": "La tarjeta regalo no está activa: devuelve el importe por otro medio",
+      "message": "La tarjeta regalo está desactivada. Reactívala en Tarjetas regalo y vuelve a hacer la devolución: el importe volverá a su saldo.",
       "statusCode": 400,
     },
   ],

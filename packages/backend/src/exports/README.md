@@ -34,13 +34,19 @@ Every query is scoped by `req.user.tenantId`. The controller never accepts a ten
 
 ```
 Content-Type: text/csv; charset=utf-8
-Content-Disposition: attachment; filename="clients-2026-08-13.csv"
+Content-Disposition: attachment; filename="clientas-2026-08-13.csv"
 ```
 
 ```
 Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-Content-Disposition: attachment; filename="clients-2026-08-13.xlsx"
+Content-Disposition: attachment; filename="clientas-2026-08-13.xlsx"
 ```
+
+## Files the salon opens itself
+
+`clients`, `appointments` and `payments` (`clientas-`, `citas-`, `pagos-`) are read by people, not programs: Spanish headings, names instead of internal ids, amounts in the salon's money with its sign in the heading, days and hours on the salon's clock. Their CSV uses `;` and starts with a BOM, so Excel in Spanish opens it in columns with its accents. The id goes last. The other entities keep the plain comma-separated shape.
+
+`clientas` includes notes, allergies and health remarks: it is the salon's own copy of its client file, downloadable by the owner and admins only. Columns are read by name, never the whole row, so a password hash or token cannot get in.
 
 ## Adding a new entity
 

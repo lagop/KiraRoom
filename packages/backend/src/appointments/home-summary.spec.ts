@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from "@nestjs/common";
-import { HOME_LIST_SIZE, HomeSummaryService, inLocation, salonNow } from "./home-summary.service";
+import { inLocation } from "../analytics/analytics-location";
+import { HOME_LIST_SIZE, HomeSummaryService, salonNow } from "./home-summary.service";
 
 /**
  * GET /appointments/home (Inicio). The page kept the first five of every
@@ -39,6 +40,7 @@ function apt(id: string, day: string, time: string, status: string, extra: Recor
 function build({
   todays = [] as any[],
   pendingCount = 0,
+  unclosedCount = 0,
   pendingRows = [] as any[],
   owed = [] as any[],
   professional = { id: "p-ana" } as { id: string } | null,
@@ -65,7 +67,7 @@ function build({
     appointment: {
       count: async (args: any) => {
         calls.count.push(args);
-        return pendingCount;
+        return args.where.scheduledDate.lt ? unclosedCount : pendingCount;
       },
       findMany: async (args: any) => {
         calls.findMany.push(args);
@@ -175,6 +177,35 @@ describe("HomeSummaryService.getHome", () => {
     expect(query.orderBy).toEqual([{ scheduledDate: "asc" }, { scheduledTime: "asc" }]);
     expect(query.take).toBe(HOME_LIST_SIZE);
     expect(calls.count[0].where).toEqual(query.where);
+  });
+
+  it("past visits nobody closed: counted before the salon's today, for whoever sees them", async () => {
+    const { service, calls } = build({ unclosedCount: 7 });
+    expect((await service.getHome(OWNER, {}, LATE_EVENING_UTC)).pastUnclosed).toBe(7);
+    expect(calls.count[1].where).toEqual({
+      tenantId: TENANT,
+      isTest: false,
+      status: { in: ["pending", "confirmed", "in_progress"] },
+      scheduledDate: { lt: new Date("2026-11-04T00:00:00.000Z") },
+    });
+    // A professional: only their own agenda's.
+    const staff = build({ unclosedCount: 2 });
+    expect((await staff.service.getHome(STAFF, {}, LATE_EVENING_UTC)).pastUnclosed).toBe(2);
+    expect(JSON.stringify(staff.calls.count[1].where)).toContain("p-ana");
+  });
+
+  it("to charge: not today's visits that have not happened yet", async () => {
+    // 09:30Z on 4 November: 10:30 in Madrid.
+    const owed = [
+      apt("earlier", "2026-11-04", "9:30", "confirmed", { amountDue: 1000 }),
+      apt("later", "2026-11-04", "17:00", "confirmed", { amountDue: 2000 }),
+      apt("later-pending", "2026-11-04", "12:00", "pending", { amountDue: 2000 }),
+      apt("later-done", "2026-11-04", "11:00", "completed", { amountDue: 4000 }),
+    ];
+    const { service } = build({ owed });
+    const home = await service.getHome(OWNER, {}, new Date("2026-11-04T09:30:00Z"));
+    expect(home.pendingPayments).toMatchObject({ total: 2, totalDue: 5000 });
+    expect(home.pendingPayments.items.map((r) => r.id)).toEqual(["later-done", "earlier"]);
   });
 
   it("to charge: every owed visit counted and added up, the five latest shown", async () => {

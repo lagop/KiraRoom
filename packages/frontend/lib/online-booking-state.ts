@@ -95,6 +95,23 @@ const cents0 = (v: unknown): number => {
 };
 
 /**
+ * How the deposit stands, as the end of an "appointments.*" text: paid (it
+ * stays marked as paid on the appointment even after a cancellation gives it
+ * back, so what was refunded online is looked at first), or still pending.
+ */
+export function depositStateKey(
+  appointment: unknown,
+): "deposit_refunded" | "deposit_refunding" | "deposit_paid" | "deposit_pending" {
+  const a = fields(appointment);
+  if (!a.depositPaid) return "deposit_pending";
+  const p = a.onlinePayment;
+  const paid = cents0(p?.paidCents);
+  if (paid > 0 && cents0(p?.refundedCents) >= paid) return "deposit_refunded";
+  if (paid > 0 && cents0(p?.refundedCents) + cents0(p?.refundPendingCents) >= paid) return "deposit_refunding";
+  return "deposit_paid";
+}
+
+/**
  * What became of the online payment once it was given back (a cancellation),
  * for the appointment's file: amountPaid is 0 by then and the file said
  * nothing. Null while nothing was given back nor asked back.

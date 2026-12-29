@@ -32,6 +32,14 @@ export class MultiLocationController {
     return this.service.list(req.user.tenantId);
   }
 
+  // Before ":id", which would take it for a location.
+  @Get("professionals-without-location")
+  @ApiOperation({ summary: "Profesionales activos sin ningún local abierto" })
+  @Roles(...SALON_MANAGERS)
+  professionalsWithoutLocation(@Req() req: any) {
+    return this.service.professionalsWithoutLocation(req.user.tenantId);
+  }
+
   @Get(":id")
   @ApiOperation({ summary: "Obtener un local" })
   @Roles(...SALON_MANAGERS)

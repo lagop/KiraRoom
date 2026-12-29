@@ -11,7 +11,7 @@ import { parseMonthsParam } from "./platform-metrics";
 import { CreateTenantDto } from "./dto/create-tenant.dto";
 import { UpdateTenantDto } from "./dto/update-tenant.dto";
 import { TenantFilterDto } from "./dto/tenant-filter.dto";
-import { BlockTenantDto, CourtesyTenantDto } from "./dto/console-actions.dto";
+import { BlockTenantDto, CourtesyTenantDto, ReactivateTenantDto } from "./dto/console-actions.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { SaasOwnerGuard } from "./guards/saas-owner.guard";
 import { SaasOwner } from "./decorators/saas-owner.decorator";
@@ -137,7 +137,15 @@ export class SaasController {
   @ApiOperation({ summary: "Courtesy: active without paying on a plan until a date (SaaS Owner only)" })
   @ApiResponse({ status: 409, description: "The owner asked to delete it: send cancelDeletion to cancel that too" })
   async courtesyTenant(@Req() req: any, @Param("id", ParseUUIDPipe) id: string, @Body() body: CourtesyTenantDto) {
-    return this.saasService.courtesyTenant(id, { plan: body.plan, until: body.until, cancelDeletion: body.cancelDeletion }, req.user);
+    return this.saasService.courtesyTenant(id, { plan: body.plan, until: body.until, cancelDeletion: body.cancelDeletion, notifyOwner: body.notifyOwner }, req.user);
+  }
+
+  @Post("tenants/:id/reactivate")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Undo a suspension: the trial or courtesy days it had left, or a week to contract again (SaaS Owner only)" })
+  @ApiResponse({ status: 409, description: "The owner asked to delete it: send cancelDeletion to cancel that too" })
+  async reactivateTenant(@Req() req: any, @Param("id", ParseUUIDPipe) id: string, @Body() body: ReactivateTenantDto) {
+    return this.saasService.reactivateTenant(id, { cancelDeletion: body.cancelDeletion, notifyOwner: body.notifyOwner }, req.user);
   }
 
   @Get("analytics/overview")

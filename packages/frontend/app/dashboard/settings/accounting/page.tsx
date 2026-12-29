@@ -87,6 +87,18 @@ export default function AccountingSettingsPage() {
     setFrom(quarterStartOf(today));
     setTo(today);
   }, [tenant.data, salonTimeZone, datesTouched]);
+  // Facturas' «Exportar» arrives with the days being looked at (?from=&to=)
+  // and lands on the export, once the page has loaded.
+  const ready = !status.isLoading;
+  useEffect(() => {
+    if (!ready || window.location.hash !== "#libro") return;
+    const params = new URLSearchParams(window.location.search);
+    const day = (name: string) => (/^\d{4}-\d{2}-\d{2}$/.test(params.get(name) ?? "") ? params.get(name)! : "");
+    if (day("from")) setFrom(day("from"));
+    if (day("to")) setTo(day("to"));
+    if (day("from") || day("to")) setDatesTouched(true);
+    document.getElementById("libro")?.scrollIntoView();
+  }, [ready]);
   const [exportError, setExportError] = useState<string | null>(null);
   const exportBook = useMutation({
     mutationFn: (format: "csv" | "xlsx") => apiClient.downloadAccountingInvoiceBook(from, to, format),
@@ -352,7 +364,7 @@ export default function AccountingSettingsPage() {
       </section>
 
       {/* Export for Sage, A3, NCS and any gestoría */}
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <section id="libro" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <h2 className="text-base font-semibold text-gray-900">{t("accounting.exportTitle")}</h2>
         <p className="mt-1 text-sm text-gray-600">
           {t("accounting.exportIntro", { tax: "IVA / IGIC / IPSI" })}

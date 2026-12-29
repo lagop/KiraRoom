@@ -29,7 +29,8 @@
     "legalNameMax": "La razón social no puede tener más de 200 caracteres.",
     "cancelReason": "Indica el motivo de la anulación.",
     "cancelReasonMax": "El motivo no puede tener más de 500 caracteres.",
-    "emailInvalid": "El email no es válido"
+    "emailInvalid": "El email no es válido",
+    "operationDateInvalid": "La fecha de la operación no es válida."
   },
   "error": {
     "seriesReserved": "La serie \"{series}\" está reservada: R es la de las rectificativas y T la de los tickets. Usa otra serie.",
@@ -48,7 +49,8 @@
     "cancelledNoRectify": "La factura {invoice} está anulada: no se puede rectificar",
     "appointmentNotFound": "Cita no encontrada",
     "appointmentNotCompleted": "Solo se puede facturar una cita completada.",
-    "rateNotInRegime": "El tipo de {tax} del {rate} % no existe. Los tipos de {tax} son: {list} %."
+    "rateNotInRegime": "El tipo de {tax} del {rate} % no existe. Los tipos de {tax} son: {list} %.",
+    "operationDateAhead": "La fecha de la operación no puede ser posterior a hoy."
   },
   "rectification": {
     "noLines": "La factura original no tiene líneas que rectificar",
@@ -130,6 +132,7 @@
       }
     },
     "page": "Página {page} de {total}",
-    "continued": "{title} {number} (continuación)"
+    "continued": "{title} {number} (continuación)",
+    "operationDate": "Fecha de la operación: {date}"
   }
 }

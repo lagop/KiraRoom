@@ -4,6 +4,7 @@
  * Run: npx ts-node --project tsconfig.test.json --transpile-only lib/onboarding-wizard.spec.ts
  */
 import {
+  checklistHiddenOn,
   checklistStartsOpen,
   nextDay,
   completionCardStep,
@@ -77,6 +78,10 @@ check("no data yet: not settled", onboardingSettled(null), false);
 check("starts folded on the home too (Primeros pasos is the guide there)", checklistStartsOpen("/dashboard", false), false);
 check("stays folded on the home once folded", checklistStartsOpen("/dashboard", true), false);
 check("starts folded elsewhere", checklistStartsOpen("/dashboard/pos", false), false);
+check("the pill does not cover the till's buttons", checklistHiddenOn("/dashboard/pos"), true);
+check("nor the calendar's", checklistHiddenOn("/dashboard/appointments/calendar"), true);
+check("on the home it shows", checklistHiddenOn("/dashboard"), false);
+check("and on the services", checklistHiddenOn("/dashboard/services"), false);
 
 check("restore shown when closed with steps pending", showChecklistRestore({ ...base, checklistDismissed: true }), true);
 check(

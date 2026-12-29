@@ -301,7 +301,7 @@ exports[`emails to the client, letter by letter appointment: cancellation 1`] = 
           </tr>
         </table>
         <p style="margin: 30px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
-          ¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web.
+          ¿Quieres reservar otra cita? Escríbenos o llámanos.
         </p>
       </td>
     </tr>
@@ -339,7 +339,7 @@ Profesional: Lucía Pérez
 Fecha: lunes, 2 de noviembre de 2026
 Hora: 10:30
 
-¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web.
+¿Quieres reservar otra cita? Escríbenos o llámanos.
 
 Salón Lucía
 Dirección: Calle Mayor 1, Madrid

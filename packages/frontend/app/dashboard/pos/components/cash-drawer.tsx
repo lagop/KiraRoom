@@ -81,6 +81,7 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
   // Reports and history
   const [report, setReport] = useState<CashSessionView | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyVersion, setHistoryVersion] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -566,8 +567,19 @@ export default function CashDrawer({ refreshKey, onStateChange }: CashDrawerProp
         onConfirm={() => void closeDrawer()}
       />
 
-      {historyOpen && <CashHistory onClose={() => setHistoryOpen(false)} onView={(s) => setReport(s)} />}
-      {report && <CashSessionReport session={report} onClose={() => setReport(null)} />}
+      {historyOpen && <CashHistory key={historyVersion} onClose={() => setHistoryOpen(false)} onView={(s) => setReport(s)} />}
+      {report && (
+        <CashSessionReport
+          session={report}
+          onClose={() => setReport(null)}
+          onCorrected={(s) => {
+            setReport(s);
+            // The history behind it and the float offered next time follow.
+            setHistoryVersion((v) => v + 1);
+            void load();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -675,6 +687,14 @@ function CashHistory({ onClose, onView }: { onClose: () => void; onView: (s: Cas
                           </span>
                         ) : (
                           "—"
+                        )}
+                        {s.correction && (
+                          <div className="mt-1 text-xs text-gray-600">
+                            {t("pos.cash_session.corrected_to", {
+                              amount: euros(s.correction.countedCashCents, money),
+                              difference: diffText(s.correction.discrepancyCents),
+                            })}
+                          </div>
                         )}
                       </td>
                       <td className="py-1 text-right">

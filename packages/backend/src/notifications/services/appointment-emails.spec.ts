@@ -203,3 +203,35 @@ describe("the location, at a salon with several (multi-local)", () => {
     expect(calls[0].text).not.toContain("Local:");
   });
 });
+
+describe("what the simulation of salons and clients missed in them", () => {
+  it("a changed appointment carries its price and the link to cancel it, like the confirmation", async () => {
+    const { service, calls } = makeService();
+    const more = data({ total: "25,00 €", cancelUrl: "https://app.example.test/public/cita/tok" });
+    await service.sendAppointmentRescheduled(more, "2026-10-30", "17:00");
+    await service.sendAppointmentConfirmation(more);
+    for (const { html, text } of calls) {
+      expect(html).toContain("25,00 €");
+      expect(html).toContain("https://app.example.test/public/cita/tok");
+      expect(text).toContain("https://app.example.test/public/cita/tok");
+    }
+  });
+
+  it("a request the salon turns down is not told as a cancelled appointment", async () => {
+    const { service, calls } = makeService();
+    await service.sendBookingNotConfirmed(data(), { declined: true, reason: "Ese día no abrimos" });
+    const { subject, html, text } = calls[0];
+    expect(html).toContain("Salón Lucía no puede darte la cita que pediste");
+    for (const part of [html, text]) expect(part).toContain("Ese día no abrimos");
+    for (const part of [subject, html, text]) expect(part).not.toMatch(/cita cancelada|ha sido cancelada/i);
+  });
+
+  it("says who the visit is for when it was booked for somebody else, escaped", async () => {
+    const { service, calls } = makeService();
+    await service.sendAppointmentConfirmation(data({ bookedForName: MARKUP }));
+    await service.sendAppointmentConfirmation(data());
+    expect(calls[0].html).toContain("A nombre de");
+    expect(calls[0].html).not.toContain(MARKUP);
+    expect(calls[1].html).not.toContain("A nombre de");
+  });
+});

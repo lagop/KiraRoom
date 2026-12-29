@@ -4,12 +4,17 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import apiClient from "@/lib/api";
+import { formatPercent } from "@/lib/commissions-format";
+import { useSalonDateLocale } from "@/lib/salon-money";
+import { shownEmail } from "@/lib/placeholder-email";
+import type { PendingCommissionRates } from "@/lib/api";
 import { Card } from "@/src/components/ui/Card";
 import { Button } from "@/src/components/ui/Button";
 import { Input } from "@/src/components/ui/Input";
 import { Plus, Pencil, Trash2, Power, CalendarClock } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { RateChangeOption } from "@/components/commissions/RateChangeOption";
 import { useTranslations } from "@/lib/use-translation";
 import { HelpHint } from "@/components/help/help-hint";
 import { PanelAccessBlock } from "@/src/components/team/panel-access";
@@ -62,6 +67,7 @@ function ProfessionalsPageContent() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const t = useTranslations();
+  const rateLocale = useSalonDateLocale();
   const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +94,23 @@ function ProfessionalsPageContent() {
   // The rate as the modal opened it: an update sends it only when changed.
   const [initialCommissionRate, setInitialCommissionRate] = useState("");
   const [initialProductCommissionRate, setInitialProductCommissionRate] = useState("");
+  // With a new rate: also for what is not paid out yet (off by default).
+  const [rateToPending, setRateToPending] = useState(false);
+  const [pendingRates, setPendingRates] = useState<PendingCommissionRates | null>(null);
+  const rateChanged =
+    !!editingProfessional &&
+    (commissionRateForUpdate(formData.commissionRate, initialCommissionRate) !== undefined ||
+      commissionRateForUpdate(formData.productCommissionRate, initialProductCommissionRate) !== undefined);
+
+  // Pending at a percentage she no longer has: the box was not ticked the day it changed.
+  const otherRates = pendingRates ? [...pendingRates.service.others, ...pendingRates.product.others] : [];
+  const pendingAtOther =
+    editingProfessional && !rateChanged && otherRates.length > 0
+      ? {
+          count: otherRates.reduce((n, o) => n + o.count, 0),
+          rates: [...new Set(otherRates.map((o) => formatPercent(o.rate, rateLocale)))].join(", "),
+        }
+      : null;
 
   // Why the drawer's save failed, shown inside the drawer: the page's own
   // error banner is behind it (the drawer covers the whole screen).
@@ -100,6 +123,8 @@ function ProfessionalsPageContent() {
     { professional: Professional; upcoming: number | null } | null
   >(null);
   const [busy, setBusy] = useState(false);
+  // Services nobody was ticked for: whether the rest of the team keeps them.
+  const [othersKeep, setOthersKeep] = useState(true);
 
   // Password change dialog state
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
@@ -165,6 +190,15 @@ function ProfessionalsPageContent() {
     }
   };
 
+  // Ticked here and by nobody else active: the whole team does them today,
+  // and naming one person leaves them to that person on the web.
+  const rest = professionals.filter((p) => p.isActive && p.id !== editingProfessional?.id);
+  const tickedBy = (list: Professional[]) =>
+    new Set(list.flatMap((p) => (p.services ?? []).map((s) => s.serviceId || s.service?.id)));
+  const takenAlready = tickedBy(professionals.filter((p) => p.isActive));
+  const onlyTheirs =
+    rest.length > 0 ? services.filter((s) => formData.serviceIds.includes(s.id) && !takenAlready.has(s.id)) : [];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -180,7 +214,8 @@ function ProfessionalsPageContent() {
         const updateData: Record<string, any> = {};
 
         if (formData.firstName) updateData.firstName = formData.firstName;
-        if (formData.lastName) updateData.lastName = formData.lastName;
+        // Optional, so it can be emptied.
+        updateData.lastName = formData.lastName.trim();
         if (formData.email) updateData.email = formData.email;
         if (formData.phone) updateData.phone = formData.phone;
         if (formData.profileImage)
@@ -202,11 +237,13 @@ function ProfessionalsPageContent() {
         );
         if (productCommissionRate !== undefined)
           updateData.productCommissionRate = productCommissionRate;
+        if ((rateChanged || pendingAtOther) && rateToPending) updateData.applyRateToPending = true;
         if (formData.hireDate) updateData.hireDate = formData.hireDate;
         updateData.isActive = formData.isActive;
         // Always sent, the form having loaded them: an empty list now
         // clears them (the last service could not be unticked).
         updateData.serviceIds = formData.serviceIds;
+        if (onlyTheirs.length > 0) updateData.othersKeepServices = othersKeep;
 
         await (apiClient as any).updateProfessional(
           editingProfessional.id,
@@ -216,7 +253,7 @@ function ProfessionalsPageContent() {
         await (apiClient as any).createProfessional({
           firstName: formData.firstName,
           lastName: formData.lastName,
-          email: formData.email,
+          email: formData.email.trim() || undefined,
           phone: formData.phone || undefined,
           profileImage: formData.profileImage || undefined,
           bio: formData.bio || undefined,
@@ -226,11 +263,13 @@ function ProfessionalsPageContent() {
           productCommissionRate: commissionRateForCreate(formData.productCommissionRate),
           hireDate: formData.hireDate ? new Date(formData.hireDate) : undefined,
           serviceIds: formData.serviceIds,
+          ...(onlyTheirs.length > 0 ? { othersKeepServices: othersKeep } : {}),
         });
       }
 
       setShowForm(false);
       setEditingProfessional(null);
+      setOthersKeep(true);
       setFormData({
         firstName: "",
         lastName: "",
@@ -272,13 +311,21 @@ function ProfessionalsPageContent() {
       : [];
 
     setFormError(null);
+    setOthersKeep(true);
     setEditingProfessional(professional);
+    setRateToPending(false);
+    setPendingRates(null);
+    // Only an aid: without it the form works as before.
+    apiClient
+      .getPendingCommissionRates(professional.id)
+      .then((rates) => setPendingRates(rates))
+      .catch(() => undefined);
     setInitialCommissionRate(commissionRateFieldValue(professional.commissionRate));
     setInitialProductCommissionRate(commissionRateFieldValue(professional.productCommissionRate));
     setFormData({
       firstName: professional.firstName,
       lastName: professional.lastName,
-      email: professional.email,
+      email: shownEmail(professional.email),
       phone: professional.phone || "",
       profileImage: professional.profileImage || "",
       bio: professional.bio || "",
@@ -428,6 +475,9 @@ function ProfessionalsPageContent() {
     }
   };
 
+  // One they already have is not taken away here; without one, it can wait.
+  const emailNeeded = !!editingProfessional && !!shownEmail(editingProfessional.email);
+
   return (
     <div className="p-6">
       <div className="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -475,7 +525,7 @@ function ProfessionalsPageContent() {
                         {professional.firstName} {professional.lastName}
                       </h3>
                       <p className="text-gray-500 text-sm break-words">
-                        {professional.email}
+                        {shownEmail(professional.email)}
                       </p>
                     </div>
                     <span
@@ -553,7 +603,7 @@ function ProfessionalsPageContent() {
                   <PanelAccessBlock
                     professionalId={professional.id}
                     name={`${professional.firstName} ${professional.lastName}`}
-                    email={professional.email}
+                    email={shownEmail(professional.email)}
                     access={professional.panelAccess}
                   />
                 </div>
@@ -603,21 +653,20 @@ function ProfessionalsPageContent() {
 
                 <div>
                   <label className="block text-sm font-medium mb-1">
-                    {t("professionals.last_name")} *
+                    {t("professionals.last_name")} {t("professionals.optional")}
                   </label>
                   <Input
                     value={formData.lastName}
                     onChange={(e) =>
                       setFormData({ ...formData, lastName: e.target.value })
                     }
-                    required
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-1">
-                  {t("professionals.email")} *
+                  {t("professionals.email")}{emailNeeded ? " *" : ` ${t("professionals.optional")}`}
                 </label>
                 <Input
                   type="email"
@@ -625,8 +674,11 @@ function ProfessionalsPageContent() {
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
                   }
-                  required
+                  required={emailNeeded}
                 />
+                {!emailNeeded && (
+                  <p className="mt-1 text-xs text-gray-500">{t("professionals.email_optional_hint")}</p>
+                )}
                 {editingProfessional?.panelAccess?.status === "active" && (
                   <button
                     type="button"
@@ -662,6 +714,7 @@ function ProfessionalsPageContent() {
                       setFormData({ ...formData, hireDate: e.target.value })
                     }
                   />
+                  <p className="mt-1 text-xs text-gray-500">{t("professionals.list.hireDateHint")}</p>
                 </div>
               </div>
 
@@ -784,6 +837,15 @@ function ProfessionalsPageContent() {
                 </div>
               </div>
 
+              {(rateChanged || pendingAtOther) && (
+                <RateChangeOption
+                  checked={rateToPending}
+                  onChange={setRateToPending}
+                  disabled={saving}
+                  pending={pendingAtOther ?? undefined}
+                />
+              )}
+
               <div>
                 <label className="block text-sm font-medium mb-1">
                   {t("professionals.specialties_comma_separated")}
@@ -833,6 +895,22 @@ function ProfessionalsPageContent() {
                     </label>
                   ))}
                 </div>
+                {onlyTheirs.length > 0 && (
+                  <label className="mt-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={othersKeep}
+                      onChange={(e) => setOthersKeep(e.target.checked)}
+                    />
+                    <span>
+                      {t("professionals.list.othersKeep", { services: onlyTheirs.map((s) => s.name).join(", ") })}
+                      <span className="mt-1 block text-xs">
+                        {t(othersKeep ? "professionals.list.othersKeepOn" : "professionals.list.othersKeepOff")}
+                      </span>
+                    </span>
+                  </label>
+                )}
               </div>
 
               <div className="flex items-center space-x-2">
@@ -855,7 +933,7 @@ function ProfessionalsPageContent() {
                 </p>
               )}
               {editingProfessional?.panelAccess?.status === "active" &&
-                formData.email.trim().toLowerCase() !== (editingProfessional.email ?? "").trim().toLowerCase() && (
+                formData.email.trim().toLowerCase() !== shownEmail(editingProfessional.email).toLowerCase() && (
                   <p className="text-xs text-amber-700 -mt-2">
                     {t("professionals.list.emailChangeNote")}
                   </p>

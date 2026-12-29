@@ -76,6 +76,13 @@ describe("PasswordResetService.reset", () => {
     });
   });
 
+  it("tells her by email that it was changed", async () => {
+    const p = prisma({ user: { id: "u1", email: "ana@salon.test", firstName: "Ana" } });
+    const mail = { ...email(), sendPasswordChanged: jest.fn(async () => ({ success: true })) };
+    await new PasswordResetService(p, mail).reset("a".repeat(64), "nueva-clave-1");
+    expect(mail.sendPasswordChanged).toHaveBeenCalledWith({ to: "ana@salon.test", name: "Ana", by: "self" });
+  });
+
   it("sets no client password, even with a link sent before accounts were removed", async () => {
     const p = prisma({ client: { id: "c1" } });
     await expect(new PasswordResetService(p, email()).reset("b".repeat(64), "nueva-clave-1")).rejects.toMatchObject({

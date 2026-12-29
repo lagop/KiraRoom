@@ -6,6 +6,7 @@ import {
   minutesOf,
   salonWindowsFor,
   subtractWindows,
+  startsAfter,
   workingWindowsFor,
 } from '../../appointments/working-hours';
 import { availableWindows, dayBlocks, salonClosedOn, type TimeOffBlock } from '../../time-off/time-off-rules';
@@ -121,6 +122,7 @@ export function freeGapsOfDay(input: {
   const gaps: DayGap[] = [];
 
   for (const prof of input.professionals) {
+    if (startsAfter(prof, input.day)) continue;
     const busy: ShiftWindow[] = input.busy
       .filter((b) => b.professionalId === prof.id)
       .map((b) => {
@@ -196,7 +198,7 @@ export async function loadProfessionalGaps(
       ...(q.professionalIds ? { id: { in: q.professionalIds } } : {}),
       ...(q.locationId ? { locations: { some: { locationId: q.locationId } } } : {}),
     },
-    select: { id: true, firstName: true, workingHours: true },
+    select: { id: true, firstName: true, workingHours: true, hireDate: true },
   });
   if (professionals.length === 0) return { gaps: [], professionals };
 
@@ -263,6 +265,8 @@ export interface WaitListCandidate {
   serviceMinutes: number | null;
   /** The professional she asked for, if any. */
   professionalId: string | null;
+  /** Who works at the location she waits for; null = any location will do. */
+  atHerLocation?: string[] | null;
   earliestDay: string | null;
   latestDay: string | null;
   createdAt: Date;
@@ -297,6 +301,7 @@ export function suggestForGaps<G extends { date: string; minutes: number; profes
         (c.earliestDay === null || c.earliestDay <= gap.date) &&
         (c.latestDay === null || c.latestDay >= gap.date) &&
         (c.professionalId === null || c.professionalId === gap.professionalId) &&
+        (!c.atHerLocation || c.atHerLocation.includes(gap.professionalId)) &&
         (c.performedBy.length === 0 || c.performedBy.includes(gap.professionalId)) &&
         (c.serviceMinutes === null || c.serviceMinutes <= gap.minutes),
     );
@@ -344,6 +349,7 @@ export async function loadWaitListCandidates(
     clientId: string;
     serviceId: string;
     professionalId: string | null;
+    locationId?: string | null;
     earliestDate: Date | null;
     latestDate: Date | null;
     createdAt: Date;
@@ -367,6 +373,7 @@ export async function loadWaitListCandidates(
       clientId: true,
       serviceId: true,
       professionalId: true,
+      locationId: true,
       earliestDate: true,
       latestDate: true,
       createdAt: true,
@@ -393,6 +400,13 @@ export async function loadWaitListCandidates(
     },
   });
   const byId = new Map(services.map((s) => [s.id, s]));
+  const locationIds = [...new Set(live.map((r) => r.locationId).filter(Boolean))] as string[];
+  const links: Array<{ professionalId: string; locationId: string }> = locationIds.length
+    ? await prisma.professionalLocation.findMany({
+        where: { locationId: { in: locationIds }, location: { tenantId: q.tenantId } },
+        select: { professionalId: true, locationId: true },
+      })
+    : [];
 
   return live.map((r) => {
     const s = byId.get(r.serviceId);
@@ -404,6 +418,7 @@ export async function loadWaitListCandidates(
       serviceName: s?.name ?? null,
       serviceMinutes: s && Number(s.duration) > 0 ? Number(s.duration) : null,
       professionalId: r.professionalId,
+      atHerLocation: r.locationId ? links.filter((l) => l.locationId === r.locationId).map((l) => l.professionalId) : null,
       earliestDay: r.earliestDate ? r.earliestDate.toISOString().slice(0, 10) : null,
       latestDay: r.latestDate ? r.latestDate.toISOString().slice(0, 10) : null,
       createdAt: r.createdAt,

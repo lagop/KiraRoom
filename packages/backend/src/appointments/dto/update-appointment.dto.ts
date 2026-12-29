@@ -96,6 +96,13 @@ export class UpdateAppointmentDto {
   @Type(() => AppointmentAddonDto)
   addons?: AppointmentAddonDto[];
 
+  @ApiPropertyOptional({
+    description: 'Passed to another professional at the same day and time: tell the client. Left out: she is not told',
+  })
+  @IsOptional()
+  @IsBoolean()
+  notifyClient?: boolean;
+
   @ApiPropertyOptional({ description: 'Cancellation reason' })
   @IsString()
   @MaxLength(1000)

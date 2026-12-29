@@ -268,6 +268,12 @@ export default function SaasAnalyticsPage() {
               <span className="text-gray-600">{t("saas.metrics.status_paying")}</span>
               <span className="font-semibold text-indigo-600">{analytics.payingTenants}</span>
             </div>
+            {analytics.activeWithoutBilling > 0 && (
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600">{t("saas.metrics.status_courtesy")}</span>
+                <span className="font-semibold text-emerald-600">{analytics.activeWithoutBilling}</span>
+              </div>
+            )}
             <div className="flex justify-between items-center">
               <span className="text-gray-600">{t("saas.metrics.status_trialing")}</span>
               <span className="font-semibold text-blue-600">{analytics.trialTenants}</span>

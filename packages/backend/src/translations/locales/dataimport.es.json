@@ -4,7 +4,12 @@
     "fileEmpty": "El archivo está vacío",
     "tooManyRows": "El archivo tiene más de 5.000 filas: divídelo en varios.",
     "excelTooBig": "El archivo Excel es demasiado grande por dentro para leerlo. Divídelo en varios o guárdalo como CSV.",
-    "excelUnreadable": "No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV."
+    "excelUnreadable": "No hemos podido leer el archivo Excel. Si es un .xls antiguo, ábrelo y guárdalo como .xlsx o como CSV.",
+    "mainColumnMissing": {
+      "clients": "No encontramos la columna con el nombre de la clienta. Las columnas que vemos son: {columns}. Ponle el título «Nombre» a la que lo tenga y vuelve a subir el archivo.",
+      "services": "No encontramos la columna con el nombre del servicio. Las columnas que vemos son: {columns}. Ponle el título «Servicio» a la que lo tenga y vuelve a subir el archivo.",
+      "appointments": "No encontramos la columna con la fecha de la cita. Las columnas que vemos son: {columns}. Ponle el título «Fecha» a la que la tenga y vuelve a subir el archivo."
+    }
   },
   "column": {
     "name": "nombre",
@@ -22,7 +27,6 @@
   },
   "reason": {
     "nameMissing": "Falta el nombre",
-    "contactMissing": "Hace falta un teléfono o un email",
     "emailInvalid": "Email no válido",
     "phoneInvalid": "Teléfono no válido",
     "dateUnknown": "Fecha no reconocida",
@@ -52,15 +56,23 @@
   },
   "note": {
     "sharedPhone": "Comparte teléfono con {name}: se crea como clienta aparte",
+    "noContact": "Sin teléfono ni email: no le llegarán avisos",
+    "noContactNamesake": "Sin teléfono ni email, y ya hay otra ficha con ese nombre: se crea aparte",
+    "joinedToNoContact": "Es la ficha «{name}», que no tenía teléfono ni email: se le añade",
     "marketingRefusal": "No acepta publicidad: se guardará en su ficha",
     "cancelledElsewhere": "Cancelada en el otro programa",
     "alreadyPast": "Ya ha pasado",
     "newClient": "Cliente nuevo",
     "newClientSharedPhone": "Cliente nuevo (comparte teléfono con {name})",
-    "joinedToService": "Unida a «{service}»"
+    "joinedToService": "Unida a «{service}»",
+    "overlaps": "Coincide con otra cita de {professional}: {name}, a las {time}"
   },
   "warning": {
+    "noContact": "Fichas sin teléfono ni email: {count}. Se guardan con sus notas, pero no les llegará ningún aviso ni recordatorio hasta que añadas uno.",
     "monthFirstBirthDates": "Las fechas de nacimiento del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.",
-    "monthFirstDates": "Las fechas del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien."
+    "monthFirstDates": "Las fechas del archivo están en formato mes/día (americano): las hemos leído así. Revisa en la vista previa que salen bien.",
+    "unusedColumns": "No hemos reconocido estas columnas y no se importan: {columns}. Si necesitas alguna, cámbiale el título por el de la plantilla y vuelve a subir el archivo.",
+    "totalsRow": "Hemos dejado fuera la fila con el total: no es una clienta.",
+    "overlaps": "Citas que coinciden en hora con otra de la misma profesional: {count} (filas {rows}). Se importan igual: revísalas en la agenda."
   }
 }

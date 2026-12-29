@@ -301,6 +301,23 @@ describe("occupancy", () => {
     expect(occupancy([{ id: "p1", workingHours: [] }], [], week).rate).toBeNull();
   });
 
+  it("a professional with no hours of their own works the salon's (they are booked in them)", () => {
+    const openingHours = [
+      { day: "monday", openTime: "10:00", closeTime: "14:00" },
+      { day: "friday", openTime: "10:00", closeTime: "20:00" },
+    ];
+    const result = occupancy(
+      [{ id: "p1", workingHours: [] }, { id: "p2", workingHours: [{ day: "monday", openTime: "09:00", closeTime: "11:00" }] }],
+      [{ professionalId: "p1", duration: 210, status: "completed", scheduledDate: "2026-09-28" }],
+      week,
+      [],
+      "Europe/Madrid",
+      openingHours,
+    );
+    // p1: 4 h + 10 h of the salon; p2: their own 2 h, not the salon's.
+    expect(result).toEqual({ bookedMinutes: 210, availableMinutes: 960, rate: 21.9, professionalsWithSchedule: 2 });
+  });
+
   it("counts every shift of a split day, and not the gap between them", () => {
     // 10:00–14:00 + 17:00–20:00 is 7 hours. Reading only the first entry gave
     // 4, and the widest window (10:00–20:00) would give 10.

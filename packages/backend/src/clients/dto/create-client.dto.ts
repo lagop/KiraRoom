@@ -3,6 +3,7 @@ import {
   IsString,
   IsEmail,
   IsOptional,
+  IsBoolean,
   IsDateString,
   IsIn,
   IsNotEmpty,
@@ -20,6 +21,12 @@ export class CreateClientDto {
   @IsString()
   @IsOptional()
   tenantId?: string;
+
+  /** The team saw that the phone is already another client's and wants a second file (a family's phone). */
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  allowSamePhone?: boolean;
 
   @ApiProperty({ description: 'First name' })
   @IsString()

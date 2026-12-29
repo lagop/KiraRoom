@@ -1,5 +1,6 @@
 "use client";
 
+import { SalonClockNote } from "@/components/SalonClockNote";
 import { useEffect, useRef, useState } from "react";
 import { BookingPaymentChoice } from "@/components/booking/payment-choice";
 import {
@@ -10,6 +11,7 @@ import {
   bookingNeedsPayment,
   euros,
   paymentToSend,
+  safeCancelUrl,
   safeCheckoutUrl,
 } from "@/lib/booking-payment";
 import { useParams } from "next/navigation";
@@ -35,6 +37,13 @@ import {
 import { EMBED_THEME_ATTR, embedTheme } from "@/lib/embed-theme";
 import { moneyFormatOf } from "@/lib/money-format";
 import { dateLocaleOf } from "@/lib/date-format";
+import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
+import { CalendarLinks } from "@/components/booking/calendar-links";
+import { BOOKING_NOTES_MAX, NotesLeft } from "@/components/booking/notes-left";
+import { isApiAnswer, isLostAnswer } from "@/lib/api-error-message";
+import { newSaleId } from "@/lib/pos-cart";
+import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { salonPrivacyHref } from "@/lib/salon-legal";
 import { postEmbedHeight } from "@/lib/embed-snippet";
 import { HoneypotField } from "@/components/booking/honeypot-field";
@@ -154,6 +163,10 @@ interface WidgetConfig {
   bookingReady?: boolean;
 }
 
+/** "Marta Gil", or "" when there is nobody to name. */
+const personName = (p?: { firstName?: string | null; lastName?: string | null } | null) =>
+  [p?.firstName, p?.lastName].filter(Boolean).join(" ").trim();
+
 interface Slot {
   time: string;
   available: boolean;
@@ -177,6 +190,8 @@ export default function EmbedWidgetPage() {
   const [date, setDate] = useState("");
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  // The slots could not be read: not the same as a day with none left.
+  const [slotsFailed, setSlotsFailed] = useState(false);
   // Bumped to ask for the slots again (after a failed booking).
   const [slotsRefresh, setSlotsRefresh] = useState(0);
   // The visitor's calendar day, set after mount (not the server's UTC one).
@@ -186,6 +201,8 @@ export default function EmbedWidgetPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const requestId = useRef<string | null>(null);
+  const [bookedReplayed, setBookedReplayed] = useState(false);
   // The hidden field for bots (HoneypotField): a person leaves it empty.
   const [website, setWebsite] = useState("");
   // The two boxes, both unticked (BOOKING_CHOICE_TEXT).
@@ -201,8 +218,15 @@ export default function EmbedWidgetPage() {
   // "confirmed", or waiting for the salon to confirm it (the salon's setting
   // applies to the widget too): the end screen must not call a request booked.
   const [bookedConfirmed, setBookedConfirmed] = useState(false);
+  // "Cancelar mi cita", while she can still cancel online.
+  const [bookedCancelUrl, setBookedCancelUrl] = useState<string | null>(null);
+  // Only the first minutes allow it: until when, on her clock.
+  const [bookedCancelUntil, setBookedCancelUntil] = useState<string | null>(null);
+  const [bookedCalendar, setBookedCalendar] = useState<BookingCalendar | null>(null);
   // Where the server booked it (POST /appointments answers with the location).
-  const [bookedPlace, setBookedPlace] = useState<{ name: string; address: string } | null>(null);
+  const [bookedPlace, setBookedPlace] = useState<{ name: string; address: string; phone?: string } | null>(null);
+  // What the end screen sums up, from what the server booked.
+  const [booked, setBooked] = useState<{ service: string; professional: string; date: string; time: string } | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   // The last day the chosen service can be booked online (GET
   // /appointments/booking-window): the date picker stops there.
@@ -277,6 +301,7 @@ export default function EmbedWidgetPage() {
 
   useEffect(() => {
     setSlots([]);
+    setSlotsFailed(false);
     if (
       !config ||
       !serviceId ||
@@ -304,7 +329,10 @@ export default function EmbedWidgetPage() {
     // At that location (multi-local): only the times of who works there.
     if (locationId) params.append("locationId", locationId);
     fetch(`${API}/appointments/available-slots?${params.toString()}`)
-      .then(async (r) => (r.ok ? r.json() : []))
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data: Slot[]) => {
         if (cancelled) return;
         const free = data.filter((s: any) => s.isAvailable ?? s.available ?? true);
@@ -313,7 +341,9 @@ export default function EmbedWidgetPage() {
         setTime((prev) => (prev && !free.some((s) => s.time === prev) ? "" : prev));
       })
       .catch(() => {
-        if (!cancelled) setSlots([]);
+        if (cancelled) return;
+        setSlots([]);
+        setSlotsFailed(true);
       })
       .finally(() => {
         if (!cancelled) setSlotsLoading(false);
@@ -335,7 +365,10 @@ export default function EmbedWidgetPage() {
     try {
       // "Ana" is Ana with no last name, not "Ana Ana".
       const { firstName, lastName } = splitClientName(name);
+      requestId.current ??= newSaleId();
       const body = {
+        // Kept until the server answers: a retry after a lost answer gets the booking already made.
+        requestId: requestId.current,
         tenantId: config.tenant.id,
         serviceId,
         professionalId,
@@ -361,11 +394,14 @@ export default function EmbedWidgetPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
-      });
+      }).catch(() => null);
+      const refusal = res && !res.ok ? await res.json().catch(() => null) : null;
+      if (!res || isLostAnswer({ status: res.status, answered: isApiAnswer(refusal) })) throw new Error(t("bookingPublic.no_answer"));
+      // Any other answer ends this attempt.
+      requestId.current = null;
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
         // In Spanish, without NestJS's field path ("clientInfo.").
-        throw new Error(bookingErrorMessage(err.message) || `HTTP ${res.status}`);
+        throw new Error(bookingErrorMessage(refusal?.message) || `HTTP ${res.status}`);
       }
       const appt = await res.json();
       // She has to pay to confirm it: held for her, announced when Stripe
@@ -376,6 +412,13 @@ export default function EmbedWidgetPage() {
         const url = safeCheckoutUrl(appt.payment.checkoutUrl);
         if (!url) throw new Error(BOOKING_PAYMENT_TEXT.payFailed);
         setGoingToPay(true);
+        rememberUnfinished(config.tenant.slug, {
+          manageUrl: appt.payment.manageUrl ?? undefined,
+          holdUntil: appt.payment.holdUntil,
+          serviceName: config.services.find((s) => s.id === serviceId)?.name ?? "",
+          date,
+          time,
+        });
         try {
           (window.top ?? window).location.assign(url);
         } catch {
@@ -385,13 +428,25 @@ export default function EmbedWidgetPage() {
       }
       setBookingId(appt.id);
       setBookedConfirmed(appt?.status === "confirmed");
+      setBookedCancelUrl(safeCancelUrl(appt?.cancelUrl));
+      setBookedCancelUntil(clockAt(appt?.cancelUntil, dateLocaleOf(config.tenant), config.tenant.timezone));
+      setBookedReplayed(appt?.replayed === true);
+      setBookedCalendar(safeCalendar(appt?.calendar));
       setBookedPlace(confirmedPlace(bookingLocations(config), locationId, appt));
+      setBooked({
+        service: appt?.service?.name ?? config.services.find((s) => s.id === serviceId)?.name ?? "",
+        professional: personName(appt?.professional ?? config.professionals.find((x) => x.id === professionalId)),
+        date: appt?.scheduledDate ? String(appt.scheduledDate).slice(0, 10) : date,
+        time: appt?.scheduledTime ?? time,
+      });
       setStep("done");
     } catch (err: any) {
       setBookingError(err.message || t("publicPages.widget.bookFailed"));
       // The slot may have been taken meanwhile: ask again, and a time no
-      // longer free is dropped (see the slots effect).
-      setSlotsRefresh((n) => n + 1);
+      // longer free is dropped (see the slots effect). Not without an answer
+      // (the id is kept then): her own booking may be what took it, and she
+      // has to be able to press again.
+      if (!requestId.current) setSlotsRefresh((n) => n + 1);
     } finally {
       setSubmitting(false);
     }
@@ -421,6 +476,7 @@ export default function EmbedWidgetPage() {
   }
 
   const selectedService = config.services.find((s) => s.id === serviceId);
+  const selectedProfessional = config.professionals.find((x) => x.id === professionalId);
   const dueNow = amountDueNow(
     selectedService?.onlinePayment,
     paymentPick && paymentPick.serviceId === serviceId ? paymentPick.value : null,
@@ -547,6 +603,13 @@ export default function EmbedWidgetPage() {
         )}
         {takesBookings && step === "select" && (
           <div className="space-y-6">
+            <UnfinishedBookingNotice
+              slug={config.tenant.slug}
+              t={t}
+              dateLocale={dateLocale}
+              timeZone={config.tenant.timezone}
+              onReturn={() => setGoingToPay(false)}
+            />
             {locations.length > 0 && (
               <div data-test="widget-location-step">
                 <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
@@ -672,6 +735,9 @@ export default function EmbedWidgetPage() {
                   onChange={(e) => setDate(e.target.value)}
                   className="w-full md:w-1/3 border border-gray-300 rounded-lg px-3 py-2"
                 />
+                {date && slots.length > 0 && (
+                  <SalonClockNote t={t} timeZone={config.tenant.timezone} day={date} className="mt-3 block text-sm text-gray-600" />
+                )}
                 {date && (
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
                     {slots.length === 0 && (
@@ -680,7 +746,19 @@ export default function EmbedWidgetPage() {
                           ? t("publicPages.widget.onlyUntil", { date: formatBookingDate(lastDay, dateLocale) })
                           : slotsLoading
                             ? t("publicPages.widget.searching")
-                            : t("publicPages.widget.noSlots")}
+                            : slotsFailed
+                              ? t("publicPages.widget.slotsFailed")
+                              : t("publicPages.widget.noSlots")}
+                        {slotsFailed && !slotsLoading && (
+                          <button
+                            type="button"
+                            data-test="widget-slots-retry"
+                            onClick={() => setSlotsRefresh((n) => n + 1)}
+                            className="ml-2 text-purple-700 underline"
+                          >
+                            {t("publicPages.common.retry")}
+                          </button>
+                        )}
                       </div>
                     )}
                     {slots.map((slot) => (
@@ -712,8 +790,12 @@ export default function EmbedWidgetPage() {
           <form onSubmit={handleSubmit} className="relative space-y-4">
             <HoneypotField value={website} onChange={setWebsite} />
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
-              <strong>{selectedService?.name}</strong> · {time || "--:--"} · {date}
+              <strong>{selectedService?.name}</strong>
+              {selectedProfessional && ` · ${personName(selectedProfessional)}`}
               {locationHere && ` · ${locationHere.name}`}
+              <br />
+              {date ? formatBookingDate(date, dateLocale) : ""} · {time || "--:--"}
+              {selectedService && ` · ${priceLabel(selectedService)}`}
             </div>
             {!time && (
               <div className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
@@ -773,8 +855,11 @@ export default function EmbedWidgetPage() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
+              maxLength={BOOKING_NOTES_MAX}
+              aria-describedby="widget-notes-left"
               className="w-full border border-gray-300 rounded-lg px-3 py-2"
             />
+            <NotesLeft id="widget-notes-left" length={notes.length} t={t} />
             {config.whatsappNotices && (
               <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
                 <input
@@ -889,10 +974,56 @@ export default function EmbedWidgetPage() {
                   ? t("publicPages.widget.requestedEmail")
                   : t("publicPages.widget.requestedPhone")}
             </p>
-            {bookedPlace && (
-              <p data-test="widget-booked-at" className="text-sm text-gray-700">
-                {t("publicPages.widget.at", { place: bookedPlace.name })}
-                {bookedPlace.address ? ` · ${bookedPlace.address}` : ""}
+            {bookedReplayed && <p className="text-sm text-gray-700">{t("bookingPublic.already_booked")}</p>}
+            {booked && (
+              <dl
+                data-test="widget-booked-summary"
+                className="mx-auto grid w-fit max-w-full grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-gray-50 p-4 text-left text-sm"
+              >
+                <dt className="text-gray-500">{t("bookingPublic.summary_service")}</dt>
+                <dd className="font-medium text-gray-900">{booked.service}</dd>
+                {booked.professional && (
+                  <>
+                    <dt className="text-gray-500">{t("bookingPublic.summary_professional")}</dt>
+                    <dd className="font-medium text-gray-900">{booked.professional}</dd>
+                  </>
+                )}
+                <dt className="text-gray-500">{t("bookingPublic.summary_date")}</dt>
+                <dd className="font-medium text-gray-900">{formatBookingDate(booked.date, dateLocale)}</dd>
+                <dt className="text-gray-500">{t("bookingPublic.summary_time")}</dt>
+                <dd className="font-medium text-gray-900">
+                  {booked.time}{" "}
+                  <SalonClockNote t={t} timeZone={config.tenant.timezone} day={date} className="font-normal text-gray-600" />
+                </dd>
+                <dt className="text-gray-500">{t("bookingPublic.summary_location")}</dt>
+                <dd data-test="widget-booked-at" className="font-medium text-gray-900">
+                  {bookedPlace ? bookedPlace.name : config.tenant.name}
+                  {bookedPlace?.address ? ` · ${bookedPlace.address}` : ""}
+                  {bookedPlace?.phone ? ` · ${bookedPlace.phone}` : ""}
+                </dd>
+                {selectedService && !priceOnRequest(selectedService.price) && (
+                  <>
+                    <dt className="text-gray-500">{t("bookingPublic.summary_price")}</dt>
+                    <dd data-test="widget-booked-price" className="font-medium text-gray-900">
+                      {priceLabel(selectedService)}
+                    </dd>
+                  </>
+                )}
+              </dl>
+            )}
+            <CalendarLinks calendar={bookedCalendar} />
+            {bookedCancelUrl && (
+              <p className="text-sm text-gray-600">
+                {bookedCancelUntil && `${t("bookingPublic.done_cancel_until", { time: bookedCancelUntil })} `}
+                <a
+                  data-test="widget-cancel-link"
+                  href={bookedCancelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-700 underline"
+                >
+                  {t("publicPages.widget.cancelLink")}
+                </a>
               </p>
             )}
             {bookingId && (

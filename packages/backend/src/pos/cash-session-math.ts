@@ -1,3 +1,4 @@
+import { isMoneyReceived } from '../payments/money-received';
 import { clientText as t } from '../translations/client-texts';
 
 /**
@@ -59,6 +60,8 @@ export interface SessionInput {
   sales: SessionSaleRow[];
   /** The tax inside the session's sale lines (gift cards carry none). */
   taxCents: number;
+  /** Of the sales, gift cards sold: money taken, not yet a sale with its tax. */
+  giftCardsSoldCents?: number;
   movements: SessionMovementRow[];
   /** Wallet top-ups: they count in their method (cash in the drawer, card at the terminal), not as sales. */
   walletTopUps?: SessionWalletTopUpRow[];
@@ -106,12 +109,18 @@ export interface SessionFigures {
     count: number;
     /** What the sales charged, tax included, after discounts. */
     grossCents: number;
+    /** Of grossCents, paid with gift cards: money counted the day each card was sold. */
+    giftCardCents: number;
+    /** The money taken for the sales: grossCents without giftCardCents. */
+    collectedCents: number;
     /** Before the till's discounts and points. */
     subtotalCents: number;
     discountCents: number;
     loyaltyDiscountCents: number;
     taxCents: number;
-    /** Gross minus tax. */
+    /** Of grossCents, gift cards sold: their tax comes when they are spent. */
+    giftCardsSoldCents: number;
+    /** What the tax is worked out on: gross minus tax and minus the gift cards sold. */
     netCents: number;
   };
   refunds: { count: number; totalCents: number };
@@ -186,6 +195,7 @@ export function sessionFigures(input: SessionInput): SessionFigures {
   const movementsOut = sum(input.movements.filter((m) => m.type === 'out'), (m) => m.amountCents);
   const change = sum(input.sales, (s) => s.changeCents);
   const gross = sum(input.sales, (s) => s.totalCents);
+  const byGiftCard = sum(input.payments.filter((p) => !isMoneyReceived(p.method)), (p) => p.amount);
 
   const rank = (method: string) => {
     const i = METHOD_ORDER.indexOf(method);
@@ -216,11 +226,14 @@ export function sessionFigures(input: SessionInput): SessionFigures {
     sales: {
       count: input.sales.length,
       grossCents: gross,
+      giftCardCents: byGiftCard,
+      collectedCents: gross - byGiftCard,
       subtotalCents: sum(input.sales, (s) => s.subtotalCents),
       discountCents: sum(input.sales, (s) => s.discountCents),
       loyaltyDiscountCents: sum(input.sales, (s) => s.loyaltyDiscountCents),
       taxCents: input.taxCents,
-      netCents: gross - input.taxCents,
+      giftCardsSoldCents: input.giftCardsSoldCents ?? 0,
+      netCents: gross - input.taxCents - (input.giftCardsSoldCents ?? 0),
     },
     refunds: { count: input.refunds.length, totalCents: sum(input.refunds, (r) => r.amount) },
     walletTopUps: { count: topUps.length, totalCents: sum(topUps, (t) => t.amount) },

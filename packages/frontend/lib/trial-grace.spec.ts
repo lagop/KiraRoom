@@ -118,7 +118,7 @@ for (const lang of ["es", "en"]) {
   );
 }
 const es = JSON.parse(fs.readFileSync(path.join(__dirname, "../messages/es.json"), "utf8"));
-check("es: «Margen: quedan {days} días»", es.trialChip?.graceDays === "Margen: quedan {days} días");
+check("es: «Elige plan: quedan {days} días»", es.trialChip?.graceDays === "Elige plan: quedan {days} días");
 check("es: «Prueba terminada · margen»", es.saas?.console?.status_trialing_grace === "Prueba terminada · margen");
 
 console.log("the console");

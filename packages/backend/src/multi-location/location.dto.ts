@@ -61,6 +61,14 @@ export class CreateLocationDto {
   @IsString()
   @MaxLength(200)
   email?: string;
+
+  /**
+   * The place the salon already had when it added it here: the visits from
+   * before, which say no location, are its own. False for one just opened.
+   */
+  @IsOptional()
+  @IsBoolean()
+  hasPriorHistory?: boolean;
 }
 
 export class UpdateLocationDto extends PartialType(CreateLocationDto) {

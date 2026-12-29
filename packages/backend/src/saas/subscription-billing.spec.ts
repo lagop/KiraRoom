@@ -44,6 +44,13 @@ describe("summarizeInvoices", () => {
   });
 });
 
+describe("an invoice of zero", () => {
+  it("is not counted as a paid one (the trial's, a free month)", () => {
+    const out = summarizeInvoices([row({ amountPaidCents: 0 }), row({})] as any, months);
+    expect(out.find((m) => m.month === "2026-10")?.paidCount).toBe(1);
+  });
+});
+
 describe("the mode", () => {
   it("shows the mode the platform keys are in, unless asked otherwise; test never passes for takings", () => {
     expect(parseBillingMode(undefined, "live")).toBe("live");

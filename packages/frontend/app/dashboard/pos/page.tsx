@@ -3,9 +3,11 @@
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useState, useEffect, useMemo, useRef } from "react";
 import apiClient from "@/lib/api";
-import type { ClientLoyaltySummary, PosQuote, PosSaleProduct, Professional } from "@/lib/api";
+import { NewClientForm } from "../appointments/components/appointment-drawer/sections/NewClientForm";
+import type { ClientLoyaltySummary, PosQuote, PosSale, PosSaleProduct, Professional } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
-import { useSalonMoney } from "@/lib/salon-money";
+import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
+import { visitorName } from "@/lib/appointment-visitor";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
@@ -17,7 +19,7 @@ import SaleReceipt from "./components/sale-receipt";
 import GiftCardSaleDialog from "./components/gift-card-sale-dialog";
 import CashDrawer from "./components/cash-drawer";
 import { drawerProblem } from "@/lib/cash-session";
-import { balanceClass, isNegativeBalance } from "@/lib/loyalty-points";
+import { balanceClass, isNegativeBalance, pointsText } from "@/lib/loyalty-points";
 import { IssuerDataBanner } from "@/components/invoices/issuer-data-banner";
 import { applyDiscounts, discountProblem, staffLimitProblem, type DiscountSpec } from "@/lib/pos-discounts";
 import {
@@ -39,6 +41,7 @@ import {
   type TenderRow,
 } from "@/lib/pos-cart";
 import { authStorage } from "@/lib/auth-storage";
+import { isLostAnswer } from "@/lib/api-error-message";
 
 /**
  * La caja (TPV). Every amount here is money in cents, tax included: what
@@ -68,9 +71,13 @@ interface Client {
 interface POSSummary {
   date: string;
   totalSales: number;
+  /** Paid with gift cards today: not in totalSales (counted when they were sold). */
+  giftCardAmount?: number;
   totalTransactions: number;
   pendingPayments: number;
   refundedAmount: number;
+  /** Of refundedAmount, charged on earlier days. */
+  refundedEarlierAmount?: number;
   paymentBreakdown: { method: string; amount: number; count: number }[];
   topServices: { name: string; count: number; revenue: number }[];
   /** Only this team member's sales (staff). */
@@ -106,6 +113,8 @@ const QUICK_METHODS: TenderMethod[] = ["cash", "card", "bizum", "bank_transfer"]
 export default function POSPage() {
   const t = useTranslations();
   const money = useSalonMoney();
+  const dateLocale = useSalonDateLocale();
+  const timeZone = useSalonZone();
   const { toast } = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [products, setProducts] = useState<PosSaleProduct[]>([]);
@@ -122,6 +131,10 @@ export default function POSPage() {
   const [summary, setSummary] = useState<POSSummary | null>(null);
   const [clientSearch, setClientSearch] = useState("");
   const [showClientSearch, setShowClientSearch] = useState(false);
+  // What the last search that answered was for: none found is said, and she can be added here.
+  const [searchedFor, setSearchedFor] = useState("");
+  const [addingClient, setAddingClient] = useState(false);
+  const clientSearchSeq = useRef(0);
   const [todayPayments, setTodayPayments] = useState<TodayPayment[]>([]);
   // The payment being refunded ("Devolver"), in the refund dialog.
   const [pendingVoid, setPendingVoid] = useState<TodayPayment | null>(null);
@@ -141,7 +154,7 @@ export default function POSPage() {
     service: Service;
     method: TenderMethod;
     saleId: string;
-    /** Who did it, when the cashier is not a professional (commissions). */
+    /** Who did it; empty: whoever charges, if they are a professional (commissions). */
     professionalId?: string;
   } | null>(null);
 
@@ -252,6 +265,9 @@ export default function POSPage() {
   const [quote, setQuote] = useState<PosQuote | null>(null);
   const [quoteKey, setQuoteKey] = useState<string>("");
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  // Asked again by itself when the connection was lost: nothing was charged,
+  // and the ticket stayed blocked until something in it changed.
+  const [quoteTry, setQuoteTry] = useState(0);
   const ticketBody = useMemo(
     () => ({
       clientId: selectedClient?.id,
@@ -273,6 +289,7 @@ export default function POSPage() {
       return;
     }
     let alive = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     const timer = setTimeout(() => {
       apiClient
         .posQuote(ticketBody)
@@ -286,15 +303,21 @@ export default function POSPage() {
           if (!alive) return;
           setQuote(null);
           setQuoteKey("");
+          if (isLostAnswer(e)) {
+            setQuoteError(t("pos.till.quote_offline"));
+            retry = setTimeout(() => setQuoteTry((n) => n + 1), 3000);
+            return;
+          }
           setQuoteError(e instanceof Error ? e.message : t("pos.till.quote_failed"));
         });
     }, 250);
     return () => {
       alive = false;
       clearTimeout(timer);
+      clearTimeout(retry);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bodyKey, empty, issue]);
+  }, [bodyKey, empty, issue, quoteTry]);
   const quoteFresh = !!quote && quoteKey === bodyKey;
   // What is charged: the server's total (shown from the local ticket while it loads).
   const dueCents = quoteFresh ? quote!.total : Math.max(0, ticket.totalCents + giftCardsCents);
@@ -304,12 +327,69 @@ export default function POSPage() {
   const tenderIssue = empty ? null : tenderProblem(tenders, dueCents, t) ?? (drawerIssueKey ? t(drawerIssueKey) : null);
   const invoiceProblem = quoteFresh ? quote!.invoice.problem ?? null : null;
 
-  // The sale's id: the same while the same ticket is retried, a new one
-  // for any other ticket (POST /pos/checkout records each id once).
+  // The sale's id: the same while the same ticket is retried, however it is
+  // paid (the key is the ticket without its payments), a new one for any
+  // other ticket (POST /pos/checkout records each id once).
   const attempt = useRef<{ key: string; saleId: string } | null>(null);
   const saleIdFor = (key: string) => {
     if (!attempt.current || attempt.current.key !== key) attempt.current = { key, saleId: newSaleId() };
     return attempt.current.saleId;
+  };
+  // A sale whose answer was lost: it may be charged. Until that is known,
+  // nothing else is charged in its place (a changed ticket, a quick sale).
+  const inDoubt = useRef<string | null>(null);
+  // The same, drawn: the notice went after a few seconds and nothing on the
+  // ticket said that a charge was unknown (round 5, 18).
+  const [doubtId, setDoubtId] = useState<string | null>(null);
+  const [checkingDoubt, setCheckingDoubt] = useState(false);
+  const setDoubt = (saleId: string | null) => {
+    inDoubt.current = saleId;
+    setDoubtId(saleId);
+  };
+  const paidWith = (sale: PosSale) =>
+    [...new Set((sale.payments ?? []).filter((p) => Number(p.amount) > 0).map((p) => p.method))]
+      .map((m) => (m && m in TENDER_LABEL_KEYS ? t(TENDER_LABEL_KEYS[m as keyof typeof TENDER_LABEL_KEYS]) : ""))
+      .filter(Boolean)
+      .join(" + ");
+  /** False when the earlier sale did go through: it is shown and nothing is charged now. */
+  const earlierSaleSettled = async (saleId: string): Promise<boolean> => {
+    if (!inDoubt.current || inDoubt.current === saleId) return true;
+    const earlier = await apiClient.getPosSaleOfRequest(inDoubt.current);
+    setDoubt(null);
+    if (!earlier) return true;
+    toast({
+      title: t("pos.till.earlier_sale_title"),
+      description: t("pos.till.earlier_sale_desc", { amount: formatEuros(earlier.total, money), method: paidWith(earlier) }),
+      variant: "destructive",
+    });
+    setReceiptOf({ saleId: earlier.saleId, email: null });
+    await refreshAfterSale();
+    return false;
+  };
+  /** "Comprobar": whether the sale without an answer was charged. */
+  const checkDoubt = async () => {
+    const saleId = inDoubt.current;
+    if (!saleId) return;
+    setCheckingDoubt(true);
+    try {
+      const sale = await apiClient.getPosSaleOfRequest(saleId);
+      setDoubt(null);
+      if (!sale) {
+        toast({ title: t("pos.till.doubt_not_charged_title"), description: t("pos.till.doubt_not_charged_desc") });
+        return;
+      }
+      if (attempt.current?.saleId === saleId) resetTicket();
+      toast({
+        title: t("pos.till.already_charged_title"),
+        description: t("pos.till.already_charged_desc", { amount: formatEuros(sale.total, money), method: paidWith(sale) }),
+      });
+      setReceiptOf({ saleId: sale.saleId, email: null });
+      await refreshAfterSale();
+    } catch {
+      toast({ title: t("pos.till.no_answer_title"), description: t("pos.till.doubt_still_offline"), variant: "destructive" });
+    } finally {
+      setCheckingDoubt(false);
+    }
   };
 
   const saveStaffLimit = async () => {
@@ -461,12 +541,17 @@ export default function POSPage() {
   };
 
   const searchClients = async (query: string) => {
-    if (!query) {
+    const request = ++clientSearchSeq.current;
+    if (!query.trim()) {
       setClients([]);
+      setSearchedFor("");
       return;
     }
     try {
-      setClients(await apiClient.getPosClients(query));
+      const found = await apiClient.getPosClients(query);
+      if (request !== clientSearchSeq.current) return;
+      setClients(found);
+      setSearchedFor(query);
     } catch (error) {
       console.error("Failed to search clients:", error);
     }
@@ -531,18 +616,20 @@ export default function POSPage() {
     if (empty || !quoteFresh) return;
     const payments = tendersForServer(tenders);
     const body = { ...ticketBody, payments };
-    const saleId = saleIdFor(JSON.stringify(body));
+    const saleId = saleIdFor(JSON.stringify(ticketBody));
     try {
       setProcessing(true);
+      if (!(await earlierSaleSettled(saleId))) return;
       const result = await apiClient.posCheckout({ ...body, saleId });
+      setDoubt(null);
       const pts = result?.loyalty;
       const summary =
         `${formatEuros(result.total, money)}` +
         (result.change ? ` ${t("pos.till.summary_change", { amount: formatEuros(result.change, money) })}` : "") +
         (result.discount?.total ? ` ${t("pos.till.summary_discount", { amount: formatEuros(result.discount.total, money) })}` : "") +
         (result.promotion ? ` · ${t("pos.promo_line", { code: result.promotion.code })} −${formatEuros(result.promotion.discount, money)}` : "") +
-        (pts?.pointsSpent ? ` ${t("pos.till.summary_points_spent", { points: pts.pointsSpent })}` : "") +
-        (pts?.pointsEarned ? ` ${t("pos.till.summary_points_earned", { points: pts.pointsEarned })}` : "") +
+        (pts?.pointsSpent ? ` ${t("pos.till.summary_points_spent", { points: pointsText(pts.pointsSpent, t) })}` : "") +
+        (pts?.pointsEarned ? ` ${t("pos.till.summary_points_earned", { points: pointsText(pts.pointsEarned, t) })}` : "") +
         (pts?.gift ? ` ${t("pos.till.summary_gift", { gift: pts.gift })}` : "") +
         (result.giftCards?.some((g) => g.emailSent) ? ` ${t("pos.till.summary_gift_card_emailed")}` : "");
       // A loyalty reward a visit's issued invoice could not take: the owner
@@ -565,16 +652,26 @@ export default function POSPage() {
                 ),
               ].join(" "),
             }
-          : { title: t("pos.sale_completed"), description: summary },
+          : result.replayed
+            ? {
+                title: t("pos.till.already_charged_title"),
+                description: t("pos.till.already_charged_desc", {
+                  amount: formatEuros(result.total, money),
+                  method: paidWith(result),
+                }),
+              }
+            : { title: t("pos.sale_completed"), description: summary },
       );
       setReceiptOf({ saleId: result.saleId, email: selectedClient?.email ?? null });
       resetTicket();
       await refreshAfterSale();
     } catch (error: any) {
       // The same ticket sent again keeps its sale id: recorded once.
+      const lost = isLostAnswer(error);
+      if (lost && !inDoubt.current) setDoubt(saleId);
       toast({
-        title: t("pos.checkout_failed"),
-        description: error?.message || t("pos.till.checkout_retry"),
+        title: lost ? t("pos.till.no_answer_title") : t("pos.checkout_failed"),
+        description: lost ? t("pos.till.checkout_retry") : error?.message || t("pos.till.checkout_retry"),
         variant: "destructive",
       });
       // The drawer may have been closed from another till meanwhile.
@@ -607,6 +704,10 @@ export default function POSPage() {
     }
     try {
       setProcessing(true);
+      if (!(await earlierSaleSettled(quickSale.saleId))) {
+        setQuickSale(null);
+        return;
+      }
       const result = await apiClient.posQuickSale({
         serviceId: quickSale.service.id,
         paymentMethod: quickSale.method,
@@ -614,12 +715,13 @@ export default function POSPage() {
         saleId: quickSale.saleId,
         ...(quickSale.professionalId ? { professionalId: quickSale.professionalId } : {}),
       });
+      setDoubt(null);
       const clientName = selectedClient ? `${selectedClient.firstName} ${selectedClient.lastName}` : t("pos.walk_in");
       const quickSkipped = result.invoiceSkipped?.reason;
       toast({
         title: quickSkipped ? t("pos.invoice_skipped_title") : t("pos.quick_sale_completed"),
         description:
-          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total, money)} (${t(TENDER_LABEL_KEYS[quickSale.method])})` +
+          `${clientName} · ${quickSale.service.name} · ${formatEuros(result.total, money)} (${result.replayed ? paidWith(result) : t(TENDER_LABEL_KEYS[quickSale.method])})` +
           (quickSkipped ? `. ${quickSkipped}` : ""),
         ...(quickSkipped ? { variant: "destructive" as const } : {}),
       });
@@ -627,7 +729,13 @@ export default function POSPage() {
       setReceiptOf({ saleId: result.saleId, email: selectedClient?.email ?? null });
       await refreshAfterSale();
     } catch (error: any) {
-      toast({ title: t("pos.quick_sale_failed"), description: error?.message, variant: "destructive" });
+      const lost = isLostAnswer(error);
+      if (lost && !inDoubt.current) setDoubt(quickSale.saleId);
+      toast({
+        title: lost ? t("pos.till.no_answer_title") : t("pos.quick_sale_failed"),
+        description: lost ? t("pos.till.checkout_retry") : error?.message,
+        variant: "destructive",
+      });
     } finally {
       setProcessing(false);
     }
@@ -656,7 +764,7 @@ export default function POSPage() {
           kind: "appointment",
           serviceId: a.service?.id,
           appointmentId: a.id,
-          name: `${a.service?.name ?? t("pos.till.appointment_fallback")} (${a.client.firstName} ${a.client.lastName})`,
+          name: `${a.service?.name ?? t("pos.till.appointment_fallback")} (${visitorName(a)})`,
           // What is still owed, tax included (a deposit already counts).
           unitCents: a.amountDue ?? a.chargeTotal ?? a.totalAmount,
         });
@@ -668,7 +776,7 @@ export default function POSPage() {
       title: t(appointments.length === 1 ? "pos.till.appointments_added_one" : "pos.till.appointments_added_other", {
         count: appointments.length,
       }),
-      description: `${appointments.map((a: any) => `${a.client.firstName} ${a.client.lastName}`).join(", ")} — ${formatEuros(due, money)}`,
+      description: `${appointments.map((a: any) => visitorName(a)).join(", ")} — ${formatEuros(due, money)}`,
     });
   };
 
@@ -767,6 +875,11 @@ export default function POSPage() {
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{summary.ownSalesOnly ? t("pos.till.your_sales_today") : t("pos.today_sales")}</div>
               <div className="text-2xl font-bold text-green-600">{formatEuros(summary.totalSales, money)}</div>
+              {(summary.giftCardAmount ?? 0) > 0 && (
+                <div className="mt-1 text-xs text-gray-500">
+                  {t("pos.gift_cards_apart", { amount: formatEuros(summary.giftCardAmount ?? 0, money) })}
+                </div>
+              )}
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.transactions")}</div>
@@ -775,6 +888,11 @@ export default function POSPage() {
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.refunded")}</div>
               <div className="text-2xl font-bold text-red-600">{formatEuros(summary.refundedAmount, money)}</div>
+              {(summary.refundedEarlierAmount ?? 0) > 0 && (
+                <div className="text-xs text-gray-500">
+                  {t("pos.refunded_earlier", { amount: formatEuros(summary.refundedEarlierAmount ?? 0, money) })}
+                </div>
+              )}
             </div>
             <div className="bg-white p-4 rounded-lg shadow">
               <div className="text-sm text-gray-500">{t("pos.cash")}</div>
@@ -942,6 +1060,29 @@ export default function POSPage() {
                         ))}
                       </div>
                     )}
+                    {addingClient ? (
+                      <NewClientForm
+                        search={clientSearch}
+                        onCreated={(_shown, created) => {
+                          setSelectedClient(created);
+                          setAddingClient(false);
+                          setShowClientSearch(false);
+                          setClientSearch("");
+                          setClients([]);
+                          setSearchedFor("");
+                        }}
+                        onCancel={() => setAddingClient(false)}
+                      />
+                    ) : (
+                      searchedFor && (
+                        <div className="mt-2 text-sm text-gray-600">
+                          {clients.length === 0 && <p>{t("pos.till.client_not_found", { query: searchedFor })}</p>}
+                          <button type="button" onClick={() => setAddingClient(true)} className="mt-1 font-medium text-blue-600 hover:underline">
+                            {t("clients.add_new_client")}
+                          </button>
+                        </div>
+                      )
+                    )}
                   </div>
                 )}
               </div>
@@ -1080,7 +1221,7 @@ export default function POSPage() {
                   </div>
                   {isNegativeBalance(loyalty.member.currentPoints) && (
                     <div role="note" className="mb-1 text-xs text-red-700">
-                      <strong>{t("pos.loyalty_negative", { points: loyalty.member.currentPoints })}.</strong>{" "}
+                      <strong>{t("pos.loyalty_negative", { points: pointsText(loyalty.member.currentPoints, t) })}.</strong>{" "}
                       {t("pos.loyalty_negative_help")}
                     </div>
                   )}
@@ -1091,7 +1232,7 @@ export default function POSPage() {
                         .filter((r) => r.redeemable)
                         .map((r) => (
                           <option key={r.id} value={r.id}>
-                            {t("pos.till.reward_option", { name: r.name, points: r.pointsCost })}
+                            {t("pos.till.reward_option", { name: r.name, points: pointsText(r.pointsCost, t) })}
                           </option>
                         ))}
                     </select>
@@ -1219,6 +1360,21 @@ export default function POSPage() {
                     disabled={processing}
                   />
                   {tenderIssue && quoteFresh && <div className="mt-2 text-xs text-amber-700">{tenderIssue}</div>}
+                </div>
+              )}
+
+              {doubtId && (
+                <div role="alert" data-test="sale-in-doubt" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  <p className="font-semibold">{t("pos.till.no_answer_title")}</p>
+                  <p className="mt-1">{t("pos.till.doubt_desc")}</p>
+                  <button
+                    type="button"
+                    onClick={() => void checkDoubt()}
+                    disabled={checkingDoubt || processing}
+                    className="mt-2 rounded border border-amber-400 bg-white px-3 py-1.5 font-medium hover:bg-amber-100 disabled:opacity-50"
+                  >
+                    {checkingDoubt ? t("pos.till.doubt_checking") : t("pos.till.doubt_check")}
+                  </button>
                 </div>
               )}
 
@@ -1592,9 +1748,10 @@ export default function POSPage() {
                       {payment.id.slice(0, 8)}...
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-500">
-                      {new Date(payment.createdAt).toLocaleTimeString([], {
+                      {new Date(payment.createdAt).toLocaleTimeString(dateLocale, {
                         hour: "2-digit",
                         minute: "2-digit",
+                        timeZone,
                       })}
                     </td>
                     <td className="px-4 py-2 text-sm text-gray-900">
@@ -1787,7 +1944,8 @@ export default function POSPage() {
                   ))}
                 </select>
               </label>
-              {mustChooseProfessional && (
+              {/* A manager who also does services charges for others too: always asked (round 5, 12). */}
+              {isAdmin && professionals.length > 0 && (
                 <label className="flex items-center gap-2 text-sm">
                   {t("pos.till.did_it_label")}
                   <select
@@ -1796,8 +1954,8 @@ export default function POSPage() {
                     onChange={(e) => setQuickSale({ ...quickSale, professionalId: e.target.value || undefined })}
                     className="rounded border px-2 py-1"
                   >
-                    <option value="" disabled>
-                      {t("pos.till.choose_who_did")}
+                    <option value="" disabled={mustChooseProfessional}>
+                      {t(mustChooseProfessional ? "pos.till.choose_who_did" : "pos.till.cashier")}
                     </option>
                     {professionals.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1806,6 +1964,11 @@ export default function POSPage() {
                     ))}
                   </select>
                 </label>
+              )}
+              {doubtId === quickSale.saleId && (
+                <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+                  {t("pos.till.no_answer_title")}. {t("pos.till.checkout_retry")}
+                </p>
               )}
             </div>
           ) : null

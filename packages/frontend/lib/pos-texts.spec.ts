@@ -45,7 +45,16 @@ const enPos = flatten((en as any).pos, "pos.");
 
 // The groups this move added inside "pos".
 const MOVED_GROUPS = ["till", "discount_editor", "gift_card_sale", "tender", "receipt", "product_list"];
-const moved = Object.keys(esPos).filter((k) => MOVED_GROUPS.includes(k.split(".")[1]));
+// Written after the move: a sale whose answer never arrived (28 December 2026).
+const ADDED_LATER = ["no_answer_title", "already_charged_title", "already_charged_desc", "earlier_sale_title", "earlier_sale_desc"].map(
+  (k) => `pos.till.${k}`,
+);
+// Round 5 (29 December 2026): searching a client, who did a quick sale, a doubt that stays on the ticket.
+const ROUND_5 = ["quote_offline", "client_not_found", "cashier", "doubt_desc", "doubt_check", "doubt_checking", "doubt_not_charged_title", "doubt_not_charged_desc", "doubt_still_offline"].map(
+  (k) => `pos.till.${k}`,
+);
+ADDED_LATER.push(...ROUND_5);
+const moved = Object.keys(esPos).filter((k) => MOVED_GROUPS.includes(k.split(".")[1]) && !ADDED_LATER.includes(k));
 
 const root = path.join(__dirname, "..");
 function zoneFiles(dir: string): string[] {
@@ -82,10 +91,12 @@ check(
     "cash-drawer.tsx: t(movementIssue",
     'cash-session-report.tsx: t(tone === "short" ? "pos.cash_session.short" : "pos.cash_sess',
     "page.tsx: t(TENDER_LABEL_KEYS[m]",
+    "page.tsx: t(TENDER_LABEL_KEYS[m as keyof typeof TENDER_LABEL_KEYS]", // a sale already charged, by its methods
     "page.tsx: t(TENDER_LABEL_KEYS[quickSale.method]",
     'page.tsx: t(appointments.length === 1 ? "pos.till.appointments_added_one',
     "page.tsx: t(closedDrawer",
     "page.tsx: t(drawerIssueKey",
+    "page.tsx: t(mustChooseProfessional ? \"pos.till.choose_who_did\" : \"pos.ti",
     "tender-panel.tsx: t(TENDER_LABEL_KEYS[m]",
     "tender-panel.tsx: t(TENDER_LABEL_KEYS[row.method]",
   ].sort(),
@@ -127,7 +138,10 @@ const joined: Record<string, string> = {
   "pos.till.appointments_added_one": was("¤ ¤ en el ticket").replace("¤ ¤", "¤ cita"),
   "pos.till.appointments_added_other": was("¤ ¤ en el ticket").replace("¤ ¤", "¤ citas"),
   // {r.name} ({r.pointsCost} puntos)
-  "pos.till.reward_option": `¤ (¤ ${was("puntos)")}`,
+  // The number comes with its word (pointsText, loyalty-points.ts): "1 punto".
+  "pos.till.reward_option": "¤ (¤)",
+  "pos.till.summary_points_spent": "· Canjeados ¤",
+  "pos.till.summary_points_earned": "· +¤",
   // Puedes descontar hasta un {maxStaffDiscount} % por línea.
   "pos.till.staff_limit_hint": `${was("Puedes descontar hasta un")} ¤ ${was("% por línea.")}`,
   // Descuento por puntos ({quote!.loyalty.rewardName})
@@ -187,7 +201,7 @@ check("a value goes in", tEs("pos.till.charge_amount", { amount: "12,00 €" }),
 check(
   "the professional warning, as it read before",
   tEs("pos.till.choose_professional", { name: "Corte" }),
-  "Elige quién hizo «Corte»: no tienes ficha de profesional y su comisión no sería de nadie.",
+  "Elige quién hizo «Corte»: sin profesional, su comisión no sería de nadie.",
 );
 check("a payment method in English", tEn("pos.tender.method_bank_transfer"), "Bank transfer");
 check("the products page in English", tEn("pos.product_list.title"), "Products and stock");

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { agendaFocusFromQuery, matchesAgendaFocus, type AgendaFocus } from "@/lib/home-dashboard";
+import { appointmentsListQuery, isWholeDay, clientAppointmentsQuery, shiftMonth } from "@/lib/appointments-list-query";
+import { getCurrentUser } from "@/lib/utils";
 import { ImportLink } from "@/components/import-link";
 import {
   Search,
@@ -25,7 +27,7 @@ import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import type { MoneyFormat } from "@/lib/money-format";
 import { useToast } from "@/components/ui/use-toast";
 import { Calendar as CalendarComponent } from "../../../components/Calendar/Calendar";
-import { dateOfDay, localDay } from "../../../components/Calendar/day-grid";
+import { localDay } from "../../../components/Calendar/day-grid";
 import { AppointmentDrawer } from "./components/appointment-drawer";
 import {
   appointmentTotalCents,
@@ -34,6 +36,7 @@ import {
   formatCents,
   formatShortDay,
   sendStatusChange,
+  type OnlinePaymentChoice,
   serverMessage,
   statusActions,
   appointmentStartsAt,
@@ -41,6 +44,7 @@ import {
 } from "./components/appointment-drawer.utils";
 import { StatusChangeDialog } from "./components/StatusChangeDialog";
 import { isAwaitingOnlinePayment, onlineRefundNotice, paidOnlineCents } from "@/lib/online-booking-state";
+import { visitorName } from "@/lib/appointment-visitor";
 import { LocationSelect } from "@/components/Calendar/LocationSelect";
 import { useBookingLocations } from "@/lib/use-booking-locations";
 import { appointmentLocation, hasLocations } from "@/lib/panel-booking-locations";
@@ -77,21 +81,7 @@ interface Appointment extends ApiAppointment {
   service?: string | { id: string; name: string };
 }
 
-const getClientName = (client: Appointment["client"]) => {
-  if (!client) return "—";
-  if (typeof client === "string") return client;
-  return `${client.firstName} ${client.lastName}`;
-};
-
-const getClientEmail = (client: Appointment["client"]) => {
-  if (!client || typeof client === "string") return "";
-  return client.email || "";
-};
-
-const getClientPhone = (client: Appointment["client"]) => {
-  if (!client || typeof client === "string") return "";
-  return client.phone || "";
-};
+const getClientName = (appointment: Appointment) => visitorName(appointment, "—");
 
 const getServiceName = (service: Appointment["service"]) => {
   if (!service) return "—";
@@ -138,12 +128,6 @@ const getAllProfessionalNames = (appointment: Appointment) => {
 const getTotalPrice = (appointment: Appointment, money: MoneyFormat) =>
   formatCents(appointmentTotalCents(appointment as any), money);
 
-/** Whether an appointment falls in the month shown (its calendar day, not a UTC instant). */
-const inMonth = (appointment: Appointment, month: Date) => {
-  const day = dateOfDay(String(appointment.scheduledDate));
-  return day.getMonth() === month.getMonth() && day.getFullYear() === month.getFullYear();
-};
-
 // Function to parse time string to minutes since midnight
 const parseTimeToMinutes = (timeStr: string): number => {
   const [time, period] = timeStr.split(" ");
@@ -165,6 +149,7 @@ function AppointmentsPageContent() {
   // midnight in Madrid it was still yesterday, and in America, after the
   // evening, already tomorrow.
   const today = localDay();
+  const clockNow = new Date().toTimeString().slice(0, 5);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<"list" | "calendar">("list");
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -185,6 +170,8 @@ function AppointmentsPageContent() {
   >(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerRefreshKey, setDrawerRefreshKey] = useState(0);
+  // The calendar loads its own day: bumped when the drawer changes something.
+  const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
 
   // Client search feature for list view
   const [clientSearchOpen, setClientSearchOpen] = useState(false);
@@ -192,11 +179,14 @@ function AppointmentsPageContent() {
   const [clientSearchResults, setClientSearchResults] = useState<Appointment[]>(
     [],
   );
-  const [hasSearched, setHasSearched] = useState(false);
+  // What the results on screen answer: the term and the month asked for.
+  const [searchedFor, setSearchedFor] = useState<{ term: string; month: Date } | null>(null);
+  const [searching, setSearching] = useState(false);
 
   // Inicio's "Ver todas": ?status=pending lists the appointments to confirm
   // from today on, ?paymentStatus=pending the visits not charged up to today
-  // (the agenda used to ignore both and show today's day).
+  // (the agenda used to ignore both and show today's day), ?unclosed=past
+  // those of earlier days nobody has closed.
   const [focus, setFocus] = useState<AgendaFocus | null>(null);
   useEffect(() => {
     const next = agendaFocusFromQuery(searchParams);
@@ -225,12 +215,26 @@ function AppointmentsPageContent() {
     setDrawerOpen(true);
   }, [searchParams]);
 
+  // Only the day, the month or Inicio's list on screen (appointments-list-query.ts).
+  // The last request wins: a slow answer for a day already left is dropped.
+  const listRequest = useRef(0);
   const fetchAppointments = async () => {
+    // A year half typed in the date: wait for the rest of it.
+    if (!focus && dateFilter && !isWholeDay(dateFilter)) {
+      listRequest.current++;
+      setLoading(false);
+      return;
+    }
+    const request = ++listRequest.current;
     try {
       setLoadError(null);
-      const data = await apiClient.getAppointments();
+      const data = await apiClient.getAppointments(
+        appointmentsListQuery({ focus, day: dateFilter, month: currentDate, today }),
+      );
+      if (request !== listRequest.current) return;
       setAppointments(data as unknown as Appointment[]);
     } catch (error) {
+      if (request !== listRequest.current) return;
       // No invented diary. This used to show six fake appointments (Sarah
       // Johnson with John Smith, January 2026) with no warning, and a status
       // change on one of them then failed on its non-UUID id.
@@ -238,13 +242,43 @@ function AppointmentsPageContent() {
       setAppointments([]);
       setLoadError(serverMessage(error) ?? "");
     } finally {
-      setLoading(false);
+      if (request === listRequest.current) setLoading(false);
     }
   };
 
+  // The month counts only while no day is picked. The calendar asks for its own day.
+  const monthShown = dateFilter || focus ? "" : `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
   useEffect(() => {
-    fetchAppointments();
-  }, [view]);
+    if (view !== "list") return;
+    setLoading(true);
+    void fetchAppointments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, focus, dateFilter, monthShown]);
+
+  // What the filters offer: the salon's team and services, not only those of
+  // the day on screen. A professional is offered those of their own agenda.
+  const [catalogue, setCatalogue] = useState<{ professionals: string[]; services: string[] }>({
+    professionals: [],
+    services: [],
+  });
+  useEffect(() => {
+    if (getCurrentUser()?.role === "staff") return;
+    let left = false;
+    Promise.all([apiClient.getProfessionalsPublic(), apiClient.getServices()])
+      .then(([professionals, services]) => {
+        if (left) return;
+        const rows = ((services as any)?.data ?? services) as Array<{ name: string }>;
+        setCatalogue({
+          professionals: professionals.map((p) => getProfessionalName(p as any)),
+          services: rows.map((s) => s.name),
+        });
+      })
+      // The filters still offer what is on screen.
+      .catch((error) => console.error("Error loading the filters:", error));
+    return () => {
+      left = true;
+    };
+  }, []);
 
   // Cancelling and a no-show tell the client, and completing is final and
   // may issue an invoice, so they are asked first (cancelling with an
@@ -266,7 +300,7 @@ function AppointmentsPageContent() {
     id: string,
     newStatus: AppointmentStatus,
     reason?: string,
-    opts?: { keepOnlinePayment?: boolean },
+    opts?: OnlinePaymentChoice,
   ) => {
     setUpdatingId(id);
     try {
@@ -280,6 +314,8 @@ function AppointmentsPageContent() {
           apt.id === id ? { ...apt, status: newStatus } : apt,
         ),
       );
+      // Only once done: after a failure the reason she wrote is still there.
+      setAskingStatus(null);
     } catch (error) {
       console.error("Error updating appointment status:", error);
       // It used to fail in silence: the badge just did not change. The
@@ -292,7 +328,6 @@ function AppointmentsPageContent() {
       });
     } finally {
       setUpdatingId(null);
-      setAskingStatus(null);
     }
   };
 
@@ -361,46 +396,74 @@ function AppointmentsPageContent() {
   const formatMonth = (date: Date) =>
     date.toLocaleDateString(dateLocale, { month: "long", year: "numeric" });
 
-  const navigateMonth = (direction: "prev" | "next") => {
-    setCurrentDate((prev) => {
-      const newDate = new Date(prev);
-      if (direction === "prev") {
-        newDate.setMonth(newDate.getMonth() - 1);
-      } else {
-        newDate.setMonth(newDate.getMonth() + 1);
-      }
-      return newDate;
-    });
-  };
+  const navigateMonth = (direction: "prev" | "next") =>
+    setCurrentDate((prev) => shiftMonth(prev, direction === "prev" ? -1 : 1));
 
-  // Client search for the list view: name, email or phone, in the month shown.
-  const handleClientSearch = () => {
-    if (!clientSearchTerm.trim()) {
+  /** "‹ marzo de 2026 ›": the month searched, or listed when no day is picked. */
+  const monthSelector = (
+    <div className="flex items-center space-x-2">
+      <button
+        type="button"
+        onClick={() => navigateMonth("prev")}
+        className="p-2 hover:bg-gray-100 rounded-lg"
+        aria-label={t("appointments.previous_month")}
+        title={t("appointments.previous_month")}
+      >
+        <ChevronLeft className="w-5 h-5 text-gray-600" />
+      </button>
+      <div className="flex items-center">
+        <Calendar className="w-5 h-5 text-gray-400 mr-2" />
+        <span className="inline-block font-semibold text-gray-900 first-letter:uppercase">
+          {formatMonth(currentDate)}
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={() => navigateMonth("next")}
+        className="p-2 hover:bg-gray-100 rounded-lg"
+        aria-label={t("appointments.next_month")}
+        title={t("appointments.next_month")}
+      >
+        <ChevronRight className="w-5 h-5 text-gray-600" />
+      </button>
+    </div>
+  );
+
+  // Client search for the list view: name, email or phone, in the month
+  // shown. The server searches, as in Clientas (accents and spaces ignored).
+  const searchRequest = useRef(0);
+  const handleClientSearch = async () => {
+    const term = clientSearchTerm.trim();
+    const request = ++searchRequest.current;
+    if (!term) {
       setClientSearchResults([]);
-      setHasSearched(false);
+      setSearchedFor(null);
+      setSearching(false);
       return;
     }
-
-    setHasSearched(true);
-    const term = clientSearchTerm.toLowerCase();
-    const results = appointments.filter((apt) => {
-      const matchesSearch =
-        getClientName(apt.client).toLowerCase().includes(term) ||
-        getClientEmail(apt.client).toLowerCase().includes(term) ||
-        getClientPhone(apt.client).toLowerCase().includes(term);
-      return matchesSearch && inMonth(apt, currentDate);
-    });
-
-    setClientSearchResults(results);
+    const month = currentDate;
+    setSearching(true);
+    try {
+      const found = await apiClient.getAppointments(clientAppointmentsQuery(term, month));
+      if (request !== searchRequest.current) return;
+      setClientSearchResults(found as unknown as Appointment[]);
+      setSearchedFor({ term, month });
+    } catch (error) {
+      if (request !== searchRequest.current) return;
+      setClientSearchResults([]);
+      setSearchedFor(null);
+      toast({ title: t("appointments.load_failed"), description: serverMessage(error), variant: "destructive" });
+    } finally {
+      if (request === searchRequest.current) setSearching(false);
+    }
   };
 
-  // Extract unique professionals and services for dropdowns
   const uniqueProfessionals = Array.from(
-    new Set(appointments.flatMap((apt) => getAllProfessionalNames(apt))),
+    new Set([...catalogue.professionals, ...appointments.flatMap((apt) => getAllProfessionalNames(apt))]),
   ).sort();
 
   const uniqueServices = Array.from(
-    new Set(appointments.flatMap((apt) => getAllServiceNames(apt))),
+    new Set([...catalogue.services, ...appointments.flatMap((apt) => getAllServiceNames(apt))]),
   ).sort();
 
   // The row of an appointment happening now: only today's, at this hour.
@@ -440,7 +503,7 @@ function AppointmentsPageContent() {
       return false;
     }
 
-    if (focus && !matchesAgendaFocus(apt, focus, today)) {
+    if (focus && !matchesAgendaFocus(apt, focus, today, clockNow)) {
       return false;
     }
 
@@ -451,40 +514,15 @@ function AppointmentsPageContent() {
       }
     }
 
-    // Month filter (only while the client search is open)
-    if (clientSearchOpen && !inMonth(apt, currentDate)) {
-      return false;
-    }
-
     return true;
   });
 
-  // Sort appointments by status priority then by time (morning to evening)
-  const getStatusPriority = (status: AppointmentStatus): number => {
-    const priorities: Record<AppointmentStatus, number> = {
-      pending: 1,
-      confirmed: 2,
-      in_progress: 3,
-      completed: 4,
-      cancelled: 5,
-      no_show: 6,
-    };
-    return priorities[status] || 7;
-  };
-
-  const sortedAppointments = filteredAppointments.sort((a, b) => {
-    // Days apart in Inicio's lists: to confirm soonest first, to charge latest first.
-    if (focus) {
-      const byDay = String(a.scheduledDate).slice(0, 10).localeCompare(String(b.scheduledDate).slice(0, 10));
-      const byTime = parseTimeToMinutes(a.scheduledTime) - parseTimeToMinutes(b.scheduledTime);
-      return focus === "unpaid" ? -byDay || -byTime : byDay || byTime;
-    }
-    const aPriority = getStatusPriority(a.status as AppointmentStatus);
-    const bPriority = getStatusPriority(b.status as AppointmentStatus);
-    if (aPriority !== bPriority) {
-      return aPriority - bPriority;
-    }
-    return parseTimeToMinutes(a.scheduledTime) - parseTimeToMinutes(b.scheduledTime);
+  // By day and time. It sorted by status first: confirming the 9:00 visit
+  // sent it below the last one of the day. Inicio's "sin cobrar", latest first.
+  const sortedAppointments = [...filteredAppointments].sort((a, b) => {
+    const byDay = String(a.scheduledDate).slice(0, 10).localeCompare(String(b.scheduledDate).slice(0, 10));
+    const byTime = parseTimeToMinutes(a.scheduledTime) - parseTimeToMinutes(b.scheduledTime);
+    return focus === "unpaid" || focus === "unclosed" ? -byDay || -byTime : byDay || byTime;
   });
 
   const openAppointment = (id: string) => {
@@ -557,7 +595,7 @@ function AppointmentsPageContent() {
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-medium text-gray-900 truncate">{getClientName(appointment.client)}</p>
+              <p className="font-medium text-gray-900 truncate">{getClientName(appointment)}</p>
               <p className="text-sm text-gray-700 truncate">{getAllServiceNames(appointment).join(", ")}</p>
               <p className="text-sm text-gray-500 truncate">{getAllProfessionalNames(appointment).join(", ")}</p>
             </div>
@@ -587,7 +625,7 @@ function AppointmentsPageContent() {
     const cell = compact ? "px-4 py-3" : "px-6 py-4";
     const head = `text-left ${compact ? "px-4 py-2" : "px-6 py-3"} text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap`;
     return (
-      <div className="hidden md:block overflow-x-auto">
+      <div className="relative hidden md:block overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
@@ -621,7 +659,7 @@ function AppointmentsPageContent() {
                     </div>
                     <div className="ml-3 min-w-0">
                       <p className="font-medium text-gray-900 truncate max-w-[12rem]">
-                        {getClientName(appointment.client)}
+                        {getClientName(appointment)}
                       </p>
                     </div>
                   </div>
@@ -740,33 +778,7 @@ function AppointmentsPageContent() {
         {clientSearchOpen && (
           <div className="mt-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:space-x-4">
-              {/* Month Selector */}
-              <div className="flex items-center space-x-2">
-                <button
-                  type="button"
-                  onClick={() => navigateMonth("prev")}
-                  className="p-2 hover:bg-gray-100 rounded-lg"
-                  aria-label={t("appointments.previous_month")}
-                  title={t("appointments.previous_month")}
-                >
-                  <ChevronLeft className="w-5 h-5 text-gray-600" />
-                </button>
-                <div className="flex items-center">
-                  <Calendar className="w-5 h-5 text-gray-400 mr-2" />
-                  <span className="font-semibold text-gray-900 first-letter:uppercase">
-                    {formatMonth(currentDate)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigateMonth("next")}
-                  className="p-2 hover:bg-gray-100 rounded-lg"
-                  aria-label={t("appointments.next_month")}
-                  title={t("appointments.next_month")}
-                >
-                  <ChevronRight className="w-5 h-5 text-gray-600" />
-                </button>
-              </div>
+              {monthSelector}
 
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -777,7 +789,7 @@ function AppointmentsPageContent() {
                   value={clientSearchTerm}
                   onChange={(e) => setClientSearchTerm(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") handleClientSearch();
+                    if (e.key === "Enter") void handleClientSearch();
                   }}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 />
@@ -785,19 +797,20 @@ function AppointmentsPageContent() {
 
               <button
                 type="button"
-                onClick={handleClientSearch}
+                onClick={() => void handleClientSearch()}
+                disabled={searching}
                 className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
               >
                 {t("appointments.search")}
               </button>
             </div>
 
-            {clientSearchResults.length > 0 && (
+            {searchedFor && clientSearchResults.length > 0 && (
               <div className="mt-4">
                 <p className="text-sm font-medium text-gray-700 mb-2">
                   {t("appointments.found_appointments_for", {
                     count: clientSearchResults.length,
-                    date: formatMonth(currentDate),
+                    date: formatMonth(searchedFor.month),
                   })}
                 </p>
                 <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -807,14 +820,13 @@ function AppointmentsPageContent() {
               </div>
             )}
 
-            {hasSearched &&
-              clientSearchTerm &&
+            {searchedFor &&
               clientSearchResults.length === 0 && (
                 <div className="mt-4 p-4 bg-yellow-50 rounded-lg">
                   <p className="text-sm text-yellow-800">
                     {t("appointments.no_appointments_found", {
-                      term: clientSearchTerm,
-                      date: formatMonth(currentDate),
+                      term: searchedFor.term,
+                      date: formatMonth(searchedFor.month),
                     })}
                   </p>
                 </div>
@@ -981,9 +993,14 @@ function AppointmentsPageContent() {
         </div>
       </div>
 
+      {/* No day picked: the list is a month, and says which. */}
+      {view === "list" && !focus && !dateFilter && !clientSearchOpen && (
+        <div data-test="list-month" className="flex justify-center">{monthSelector}</div>
+      )}
+
       {/* Appointments List or Calendar View */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        {loading ? (
+        {loading && view === "list" ? (
           <div className="p-8 text-center text-gray-500">
             <div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full mx-auto"></div>
             <p className="mt-2">{t("appointments.loading_appointments")}</p>
@@ -1007,10 +1024,8 @@ function AppointmentsPageContent() {
               day={dateFilter}
               onDayChange={setDateFilter}
               onAppointmentClick={openAppointment}
-              onAppointmentUpdated={() => {
-                fetchAppointments();
-                setDrawerRefreshKey((prev) => prev + 1);
-              }}
+              onAppointmentUpdated={() => setDrawerRefreshKey((prev) => prev + 1)}
+              refreshKey={calendarRefreshKey}
             />
           </div>
         )}
@@ -1023,7 +1038,10 @@ function AppointmentsPageContent() {
           setDrawerOpen(open);
           if (!open) setDrawerStartsInEdit(false);
         }}
-        onAppointmentUpdated={fetchAppointments}
+        onAppointmentUpdated={() => {
+          void fetchAppointments();
+          setCalendarRefreshKey((prev) => prev + 1);
+        }}
         refreshKey={drawerRefreshKey}
         startInEditMode={drawerStartsInEdit}
       />
@@ -1033,6 +1051,7 @@ function AppointmentsPageContent() {
         loading={!!askingStatus && updatingId === askingStatus.id}
         onCancel={() => setAskingStatus(null)}
         paidOnlineCents={paidOnlineCents(appointments.find((a) => a.id === askingStatus?.id))}
+        startsAt={appointmentStartsAt(appointments.find((a) => a.id === askingStatus?.id) ?? {})}
         onConfirm={(reason, opts) => {
           if (askingStatus) void updateStatus(askingStatus.id, askingStatus.to, reason, opts);
         }}

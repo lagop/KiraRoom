@@ -1,17 +1,30 @@
 {
+  "calendar": {
+    "title": "{service} en {salon}",
+    "visit": "Cita",
+    "phone": "Teléfono: {phone}"
+  },
   "email": {
     "greeting": "Hola {name},",
     "greetingNoName": "Hola,",
     "sentTo": "Este email se ha enviado a {email}",
     "appointment": {
       "rows": {
+        "bookedFor": "A nombre de",
         "service": "Servicio",
         "professional": "Profesional",
         "date": "Fecha",
         "time": "Hora",
         "location": "Local",
-        "reason": "Motivo"
+        "reason": "Motivo",
+        "total": "Precio",
+        "paid": "Pagado online",
+        "due": "Pendiente, en el salón",
+        "refunded": "Devuelto a tu tarjeta",
+        "notRefunded": "Pagado online, no devuelto"
       },
+      "refundedNote": "La devolución de {amount} puede tardar unos días en aparecer en tu cuenta.",
+      "notRefundedNote": "No se han devuelto los {amount} que pagaste online. Si tienes dudas, habla con {salon}.",
       "before": "Antes:",
       "beforeText": "ANTES: {previous}",
       "previous": "{date} a las {time}",
@@ -22,6 +35,10 @@
       "cancelLinkText": "Cancelar mi cita: {url}",
       "cancelDeadlineHours": "Puedes cancelar online hasta {hours} h antes.",
       "cancelDeadlineNow": "Puedes cancelar online hasta la hora de la cita.",
+      "cancelUntil": "Si te has equivocado al reservar, puedes cancelarla online hasta las {time}. Después, llama al salón.",
+      "calendar": "Añadir a mi calendario:",
+      "calendarGoogle": "Google Calendar",
+      "calendarFile": "iPhone, Outlook y otros",
       "confirmed": {
         "subject": "Tu cita en {salon} está confirmada",
         "title": "Cita confirmada",
@@ -40,6 +57,7 @@
         "subject": "{salon} no ha podido confirmar tu cita",
         "title": "Cita no confirmada",
         "intro": "{salon} no ha podido confirmar tu cita a tiempo y se ha anulado. Estos eran sus datos:",
+        "introDeclined": "{salon} no puede darte la cita que pediste. Estos eran sus datos:",
         "cardTitle": "Solicitud anulada",
         "closingWithLink": "Sentimos las molestias. {linkStart}Pide otra cita{linkEnd} cuando te venga bien, o llama al salón.",
         "closingWithUrl": "Sentimos las molestias. Pide otra cita cuando te venga bien: {url}",
@@ -64,7 +82,9 @@
         "cardTitleText": "Cita cancelada",
         "closingWithLink": "Sentimos las molestias. {linkStart}Reserva otra cita{linkEnd} cuando te venga bien, o escríbenos.",
         "closingWithUrl": "Sentimos las molestias. Reserva otra cita cuando te venga bien: {url}",
-        "closing": "¿Quieres reservar otra cita? Escríbenos o llámanos, o reserva en nuestra web."
+        "ownClosingWithLink": "Si quieres otra cita, {linkStart}resérvala aquí{linkEnd} cuando te venga bien.",
+        "ownClosingWithUrl": "Si quieres otra cita, resérvala cuando te venga bien: {url}",
+        "closing": "¿Quieres reservar otra cita? Escríbenos o llámanos."
       },
       "rescheduled": {
         "subject": "Tu cita en {salon} ha cambiado: {date} a las {time}",
@@ -73,6 +93,13 @@
         "cardTitle": "✅ Nueva cita",
         "cardTitleText": "Nueva cita",
         "closing": "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos."
+      },
+      "professionalChanged": {
+        "subject": "Tu cita en {salon}: ahora te atiende {professional}",
+        "title": "Cambio de profesional",
+        "intro": "Ha cambiado quién te atiende en tu cita. El día y la hora son los mismos:",
+        "cardTitle": "Tu cita",
+        "closing": "Si prefieres otra persona u otro día, contáctanos."
       }
     },
     "points": {
@@ -121,7 +148,9 @@
     "cancelledWithReason": "{from}: Tu cita del {date} ha sido cancelada. Motivo: {reason}. Para pedir otra cita, contáctanos.",
     "cancelledShort": "{from}: Cita del {date} cancelada. Contáctanos para pedir otra.",
     "rescheduled": "{from}: Tu cita ha cambiado al {date} a las {time}. {service} con {professional}.",
-    "rescheduledShort": "{from}: Cita cambiada al {date} a las {time}. {service}."
+    "rescheduledShort": "{from}: Cita cambiada al {date} a las {time}. {service}.",
+    "professionalChanged": "{from}: En tu cita del {date} a las {time} ahora te atiende {professional}. El día y la hora no cambian.",
+    "professionalChangedShort": "{from}: En tu cita del {date} a las {time} te atenderá otra persona del equipo."
   },
   "inApp": {
     "reminderSoon": {

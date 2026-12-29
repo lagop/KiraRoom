@@ -47,6 +47,9 @@ import {
   getTotalPrice,
   transformAddons,
   appointmentStartsAt,
+  clientMatches,
+  missingForNewAppointment,
+  newClientFromSearch,
 } from "./appointment-drawer.utils";
 
 let pass = 0;
@@ -76,6 +79,20 @@ function checkTrue(label: string, actual: boolean): void {
     console.log(msg);
     failures.push(msg);
   }
+}
+
+// "Nueva cita": what is missing by name, and a client who is not on file yet.
+{
+  const form = { clientId: "c1", hasService: true, date: "2027-01-08", time: "12:00" };
+  check("no client: it asks for her, not for the time", missingForNewAppointment({ ...form, clientId: "", time: "" }), "client");
+  check("no service", missingForNewAppointment({ ...form, hasService: false, time: "" }), "service");
+  check("no time", missingForNewAppointment({ ...form, time: "" }), "time");
+  check("nothing missing", missingForNewAppointment(form), null);
+  check("a name typed", newClientFromSearch(" Vera  de la Cruz "), { firstName: "Vera", lastName: "de la Cruz", phone: "", email: "" });
+  check("a phone typed", newClientFromSearch("+34 600 11 22 33"), { firstName: "", lastName: "", phone: "+34 600 11 22 33", email: "" });
+  checkTrue("found without the accent", clientMatches({ name: "Lucía Pérez" }, "lucia"));
+  checkTrue("found by her phone", clientMatches({ name: "Vera", phone: "+34 600 112 233" }, "600 11"));
+  checkTrue("another is not", !clientMatches({ name: "Vera", phone: null }, "Eva"));
 }
 
 // ----- addMinutesToTime -----
@@ -449,13 +466,16 @@ checkTrue("an unknown status offers nothing", statusActions("archived").length =
   const api = {
     cancelAppointment: (id: string, reason?: string) => (calls.push(`cancel ${id} ${reason ?? "-"}`), Promise.resolve()),
     completeAppointment: (id: string) => (calls.push(`complete ${id}`), Promise.resolve()),
-    markAppointmentNoShow: (id: string) => (calls.push(`no-show ${id}`), Promise.resolve()),
+    markAppointmentNoShow: (id: string, opts?: { refundOnlinePayment?: boolean }) => (
+      calls.push(`no-show ${id}${opts?.refundOnlinePayment ? " refund" : ""}`), Promise.resolve()
+    ),
     updateAppointment: (id: string, data: { status: string }) => (calls.push(`patch ${id} ${data.status}`), Promise.resolve()),
   };
   void sendStatusChange(api, "a1", "cancelled", "  Enferma ");
   void sendStatusChange(api, "a1", "cancelled", "   ");
   void sendStatusChange(api, "a1", "completed");
   void sendStatusChange(api, "a1", "no_show");
+  void sendStatusChange(api, "a1", "no_show", undefined, { refundOnlinePayment: true });
   void sendStatusChange(api, "a1", "confirmed");
   void sendStatusChange(api, "a1", "in_progress");
   check("each change goes to the route that owns it", calls, [
@@ -463,6 +483,7 @@ checkTrue("an unknown status offers nothing", statusActions("archived").length =
     "cancel a1 -",
     "complete a1",
     "no-show a1",
+    "no-show a1 refund",
     "patch a1 confirmed",
     "patch a1 in_progress",
   ]);

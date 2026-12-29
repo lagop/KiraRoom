@@ -71,6 +71,21 @@
     }
   },
   "invoices": {
+    "similar": {
+      "title": "This invoice may already exist",
+      "body": "{name} already has, from the last month and for the same amount:",
+      "item": "{number}, {date}, {amount}",
+      "question": "If it is for another visit, go ahead.",
+      "confirm": "Make another invoice",
+      "cancel": "Go back"
+    },
+    "summary": {
+      "count_one": "1 invoice",
+      "count_other": "{count} invoices",
+      "total": "Total: {amount}",
+      "withoutCancelled": "(cancelled ones left out)",
+      "export": "Export for the accountant"
+    },
     "title": "Invoices",
     "subtitle": "Issued and corrective invoices: search them, download them as PDF or email them.",
     "newInvoice": "New invoice",
@@ -155,7 +170,12 @@
       "subtotal": "Subtotal",
       "tax": "{tax}",
       "total": "Total",
-      "notes": "Notes"
+      "notes": "Notes",
+      "recipientStreet": "Address (street and number)",
+      "recipientPostalCode": "Postal code",
+      "recipientCity": "Town",
+      "recipientState": "Province",
+      "operationDate": "Date of service (optional)"
     },
     "form": {
       "subtitle": "Enter the recipient and invoice line details.",
@@ -172,7 +192,9 @@
       "pricesExcludeTaxHint": "Prices without {tax}: {tax} is added on top",
       "pricesTaxSettingsLink": "Change in Fiscal settings",
       "pricesTaxLoading": "Loading fiscal settings...",
-      "pricesTaxUnavailable": "Fiscal settings could not be loaded, so it is unknown whether prices include the tax. Reload the page to issue the invoice."
+      "pricesTaxUnavailable": "Fiscal settings could not be loaded, so it is unknown whether prices include the tax. Reload the page to issue the invoice.",
+      "addressHint": "Required when the invoice is for a company or a self-employed worker. Not needed for a private client.",
+      "operationDateHint": "The day of the service or delivery, if it is not the invoice date. It is printed on the PDF."
     },
     "empty": "No invoices yet. They are created when an appointment is completed or charged (if automatic invoicing is on in Fiscal settings) or by hand with \"New invoice\".",
     "fiscalSettings": {
@@ -278,7 +300,8 @@
     "errors": {
       "invalidLines": "Each line must have a description, a quantity greater than zero, and valid values.",
       "recipientRequired": "The recipient name is required.",
-      "createFailed": "The invoice could not be created."
+      "createFailed": "The invoice could not be created.",
+      "companyAddressRequired": "An invoice to a company carries its address: write at least the street and the town."
     },
     "status": {
       "draft": "Draft",
@@ -378,9 +401,28 @@
         "legalName": "legal name",
         "address": "tax address (street, postcode and city)"
       }
+    },
+    "visit": {
+      "make": "Issue invoice",
+      "download": "Invoice {number}",
+      "confirmTitle": "Issue the invoice for this visit?",
+      "confirmText": "It is dated today, with the day of the visit as the date of service, in the client's name. It takes a number: afterwards it can only be cancelled or rectified.",
+      "failed": "The invoice could not be issued. Try again."
     }
   },
   "accounting": {
+    "charged": {
+      "charged": "Charged in the quarter",
+      "invoiced": "Invoiced",
+      "missingTitle": "You charged {amount} that is not in this draft",
+      "missingBody": "The draft only adds up invoices, and that money has none in KiraRoom. Before filing it, make the missing invoices or give this figure to your accountant.",
+      "overTitle": "You invoiced {amount} more than you charged",
+      "overBody": "This can be normal: invoices still to be paid, or payments taken outside KiraRoom. Check too that no invoice is repeated.",
+      "match": "What was charged in the quarter ({charged}) matches what was invoiced ({invoiced}).",
+      "autoOff": "Appointments are not invoiced automatically in your salon.",
+      "autoLink": "Change it in Tax settings",
+      "howCounted": "Taxes included, less what was refunded in the quarter. Selling a gift card does not count; using it does."
+    },
     "title": "Accounting",
     "subtitle": "Get your issued invoices into your accounting software or to your accountant.",
     "programsTitle": "Which program do you or your accountant use?",
@@ -708,13 +750,16 @@
       "channelEmailOnly": "Reminders are sent by email. WhatsApp sending will come later."
     },
     "client": {
-      "predictionTitle": "Rebooking prediction",
+      "everyDays": "Every {days} days or so",
+      "alreadyPast": "(already past)",
+      "wasExpected": "Was expected on",
+      "predictionTitle": "When they usually come back",
       "nextExpected": "Estimated next visit",
       "interval": "Typical interval",
       "lastReminder": "Last reminder",
       "noData": "Not enough history yet (minimum {minVisits} visits).",
       "optedOut": "This client has opted out of automatic reminders.",
-      "recompute": "Recompute cadence",
+      "recompute": "Work it out again",
       "disable": "Don't remind this client",
       "enable": "Re-enable reminders"
     },
@@ -794,6 +839,7 @@
     }
   },
   "billing": {
+    "changePlanError": "The plan could not be changed. Please try again in a few minutes.",
     "title": "Billing and plan",
     "subtitle": "Manage your subscription, plan usage and",
     "channels": {
@@ -876,7 +922,8 @@
       "metaResultMissingPermissions": "KiraRoom was not given permission to manage the Page's messages. Nothing was connected; reconnect and accept all the permissions.",
       "metaResultSession": "The Facebook connection was started in another window or expired. Nothing was connected; press \"Connect\" again from here.",
       "metaAccessLost": "Facebook no longer accepts KiraRoom's permission on this Page (it expired or was removed). The receptionist does not answer on Messenger or Instagram: reconnect it.",
-      "telegramAccessLost": "Telegram no longer recognises this bot's token (it was changed or revoked in @BotFather). The receptionist does not answer on Telegram: reconnect it."
+      "telegramAccessLost": "Telegram no longer recognises this bot's token (it was changed or revoked in @BotFather). The receptionist does not answer on Telegram: reconnect it.",
+      "activityTitleOne": "Receptionist activity (last day)"
     },
     "currentPlan": "Current plan",
     "currentPlanLabel": "Your current plan",
@@ -904,7 +951,11 @@
       "undone": "Cancellation undone: your subscription will renew as usual.",
       "undoError": "The cancellation could not be undone.",
       "scheduledToast": "Subscription cancelled: you keep everything until {date}.",
-      "descriptionNow": "You will be in read-only mode from now on for 30 days. You can reactivate it from this page in that time."
+      "descriptionNow": "You will be in read-only mode from now on for 30 days. You can reactivate it from this page in that time.",
+      "descriptionTrial": "You have no plan: if you cancel, you lose what is left of your trial right now (until {date}) and go read-only for 30 days. If you just don't want to go on, there is no need to cancel: nothing is charged when the trial ends.",
+      "descriptionTrialSubscribed": "You keep everything until your trial ends ({date}) and nothing is charged. Then you will be in read-only mode for 30 days. You can undo the cancellation until then.",
+      "afterReadOnly": "30 days after that period ends (60 in all), your salon's personal data (clients, appointments, conversations and team) is anonymised and cannot be recovered. Export it first if you want to keep it. Issued invoices are kept, as the law requires.",
+      "ctaTrial": "Leave the trial"
     },
     "reactivate": {
       "cta": "Reactivate plan",
@@ -913,14 +964,15 @@
     },
     "cancelled": {
       "title": "Your subscription is cancelled",
-      "body": "You have read-only mode and data export until {date}."
+      "body": "You have read-only mode and data export until {date}.",
+      "titleTrial": "Your trial has ended"
     },
     "usage": {
       "title": "Plan usage",
       "unlimited": "Unlimited",
       "clients": "Clients",
       "professionals": "Professionals",
-      "appointments": "Appointments this month",
+      "appointments": "Appointments booked this month",
       "capClients": "clients",
       "capProfessionals": "professionals",
       "capAppointments": "appointments"
@@ -999,7 +1051,7 @@
     "processing": "Processing...",
     "checkoutConfirm": "Subscribe to the {plan} plan?",
     "checkoutDevNotice": "Payment is not available: Stripe is not configured.",
-    "checkoutError": "Could not start checkout",
+    "checkoutError": "The payment page could not be opened. Please try again in a few minutes.",
     "cancelError": "Error cancelling",
     "reactivateError": "Error reactivating",
     "portalError": "Error opening billing portal",
@@ -1013,7 +1065,8 @@
     "graceCheckoutNote": "Your trial has ended. If you subscribe now, your plan starts today and you are charged at once. You have until {date} to choose; after that your account becomes read-only.",
     "checkoutDescription": "You will go to Stripe's secure payment page to enter your card. {price} a month, final price with no taxes added.",
     "checkoutGo": "Go to payment",
-    "switchDescription": "{price} a month, final price with no taxes added. Stripe adjusts your next charge for the days left in the period. If you move down, you lose what the new plan does not include.",
+    "switchDescription": "{price} a month, final price with no taxes added. Stripe adjusts your next charge for the days left in the period.",
+    "switchDescriptionTrial": "Nothing is charged today: your trial goes on until {date}. That day {price} per month is charged, final price, no taxes added.",
     "back": "Back",
     "trialPlanBadge": "Your trial",
     "checkoutReturn": {
@@ -1029,7 +1082,7 @@
     },
     "finalPrice": "Final prices, no taxes added.",
     "desiredPlanBadge": "Your pick",
-    "trialSubscribedNote": "You have subscribed to {plan}. You keep the Pro trial until {date}; your plan and the first charge start that day.",
+    "trialSubscribedNote": "You have subscribed to {plan}. Your trial goes on until {date}; the first charge is that day.",
     "limits": {
       "title": "Before moving to {plan}",
       "intro": "Your salon has more than that plan allows. Deactivate the rest and try again:",
@@ -1056,7 +1109,15 @@
       "text": "The KiraRoom plan, add-ons and card can only be changed by the salon's main account, the one that signed it up. Ask that person to go to Billing if you want to change plan or add something.",
       "back": "Back to the dashboard"
     },
-    "founder_price": "Founding salon price, for as long as you stay subscribed"
+    "founder_price": "Founding salon price, for as long as you stay subscribed",
+    "noPlan": "No plan",
+    "lost": {
+      "intro": "With the {plan} plan you no longer have:",
+      "introTrial": "The {plan} plan does not include these, which you have now in the trial:",
+      "locationsOne": "1 of the locations you pay for: this plan includes only one",
+      "locationsMany": "{count} of the locations you pay for: this plan includes only one",
+      "dataKept": "What you already have saved there is not deleted: it is back if you move up again."
+    }
   },
   "plans": {
     "esencial": "Esencial",
@@ -1085,9 +1146,9 @@
     "oneDay": "Trial: 1 day left",
     "lastDay": "Trial: last day",
     "title": "The days left in your trial. Choose a plan in Billing whenever you like.",
-    "graceDays": "Grace period: {days} days left",
-    "graceOneDay": "Grace period: 1 day left",
-    "graceLastDay": "Grace period: last day",
+    "graceDays": "Choose a plan: {days} days left",
+    "graceOneDay": "Choose a plan: 1 day left",
+    "graceLastDay": "Choose a plan: last day",
     "graceTitle": "Your trial has ended. Choose a plan in Billing before the grace period ends to keep working without interruption."
   },
   "firstSteps": {
@@ -1134,7 +1195,7 @@
       "topServices": "Top services",
       "noServices": "No appointments",
       "unassigned": "No location",
-      "unassignedHint": "Appointments whose professional has no primary location: assign one in Professionals to split them.",
+      "unassignedHint": "Appointments whose professional has no main location (give them one in Professionals › “Schedule and time off” to place them) or from before a new location opened.",
       "attributionNote": "Each appointment counts at its location; if it has none, at its professional's primary location. Occupancy uses the working hours of each location's professionals.",
       "revenueHint": "Amount of paid (not cancelled) appointments dated in the period.",
       "occupancyHint": "Booked minutes over working minutes per the schedules of the location's professionals.",
@@ -1152,7 +1213,7 @@
     "downgraded": "Your plan no longer includes several locations. Clients no longer pick a location when booking (on your page, the widget and the virtual receptionist): they book at the salon, with the address in Salon details. Appointments already booked at a location keep it. You can close the locations you no longer use; to edit them or open others, go back to the Enterprise plan.",
     "empty": {
       "title": "You don't have any locations yet",
-      "desc": "Create your first location. The Enterprise plan works from 1 location; add more when you open another."
+      "desc": "Start with the location you already have, with its address, and add the new one next. The Empresa plan works from 1 location."
     },
     "card": {
       "active": "Active",
@@ -1163,7 +1224,10 @@
       "deactivate": "Deactivate",
       "deactivateConfirm": "Deactivate the location “{name}”?",
       "deactivateError": "Could not deactivate the location",
-      "deactivateCta": "Deactivate location"
+      "deactivateCta": "Deactivate location",
+      "onlyOpen": "It is your only open location. To close it, open another one first.",
+      "reactivate": "Reactivate",
+      "reactivateError": "The location could not be reactivated"
     },
     "stats": {
       "appointments30d": "Appointments (30d)",
@@ -1181,7 +1245,8 @@
         "city": "City",
         "phone": "Phone",
         "email": "Email",
-        "isActive": "Active"
+        "isActive": "Active",
+        "hasPriorHistory": "It is the location I already had"
       },
       "save": "Save",
       "saving": "Saving...",
@@ -1190,13 +1255,17 @@
       "isActiveHint": "Inactive locations don't count towards your plan's location limit. You can reactivate it at any time.",
       "reactivated": "Location reactivated",
       "deactivated": "Location deactivated",
-      "addLocationInBilling": "Add a location in Billing"
+      "addLocationInBilling": "Add a location in Plan & subscription",
+      "hasPriorHistoryHint": "Tick it if you worked there before adding it here: it keeps the earlier appointments and sales. If you have just opened it, leave it unticked and its figures start today."
     },
     "deactivate": {
       "noUpcoming": "It has no upcoming appointments.",
       "upcomingOne": "It has 1 upcoming appointment. It stays in the calendar: let the client know if the location closes.",
       "upcomingMany": "It has {count} upcoming appointments. They stay in the calendar: let those clients know if the location closes."
-    }
+    },
+    "originalMissing": "Only “{name}” is registered. If you still work at your original location, add it too, with its address, and tick “It is the location I already had”: clients can then choose between both and each has its own figures.",
+    "withoutLocation": "With no open location: {names}. Clients choose the location first, so they cannot book online with these people.",
+    "withoutLocationCta": "Give them a location in Professionals › “Schedule and time off”"
   },
   "common": {
     "save": "Save",
@@ -1398,7 +1467,8 @@
       "appointments_comparison": "Appointments: this month and last",
       "tenant_analytics_title": "Salon analytics",
       "back_to_salons": "Back to salons",
-      "plan": "Plan"
+      "plan": "Plan",
+      "status_courtesy": "Active without paying (courtesy)"
     },
     "platform_revenue": "Platform revenue",
     "total_tenants": "Total salons",
@@ -1618,7 +1688,7 @@
     "active": "Active",
     "inactive": "Inactive",
     "toggleSidebar": "Toggle sidebar",
-    "searchPlaceholder": "Search salons, users...",
+    "searchPlaceholder": "Find a salon…",
     "notifications": "Notifications",
     "adminRole": "SaaS Admin",
     "platformOwner": "Platform Owner",
@@ -1735,7 +1805,8 @@
       "count_retention": "retention",
       "count_ai": "AI this month",
       "count_onboarding": "stuck onboardings",
-      "count_bugs": "open bugs"
+      "count_bugs": "open bugs",
+      "more": "and {count} more"
     },
     "console": {
       "status_active": "Active",
@@ -1752,7 +1823,7 @@
       "edit": "Edit",
       "suspend_title": "Suspend “{name}”?",
       "suspend_desc": "Ends its subscription: its Stripe billing is cancelled now, the salon is read-only for 30 days (its team can sign in and export) and the owner gets an email. 30 days later its data is anonymised. Appointments already booked keep their reminders; campaigns and marketing messages stop.",
-      "pending_deletion_warning": "The owner asked to delete this salon on {date}. Giving it a courtesy cancels that request.",
+      "pending_deletion_warning": "The owner asked to delete this salon on {date}. Going on cancels that request.",
       "cancel_deletion_checkbox": "Also cancel the pending deletion",
       "suspended_ok": "Salon suspended",
       "delete_failed": "The salon was not deleted",
@@ -1870,7 +1941,7 @@
       "action_courtesy": "Courtesy",
       "action_block": "Block",
       "action_unblock": "Unblock",
-      "suspend_ok": "Subscription ended",
+      "suspend_ok": "Salon ended",
       "suspend_failed": "The salon was not suspended",
       "courtesy_title": "Courtesy for “{name}”",
       "courtesy_desc": "It works without paying, on the plan you choose, until the end date. It does not count in MRR or as a paying salon. Three days before, the owner is notified; at the end, unless she has chosen a plan, it becomes read-only.",
@@ -1903,7 +1974,22 @@
       "status_buttons_link": "Go to the salon's page",
       "web_address_change_hint": "The previous address ({old}) keeps leading here for 12 months. It does not use up the owner's one-time change.",
       "platform_address": "Platform address",
-      "platform_address_hint": "Only for the platform's own salons: allows words such as “kiraroom” or “demo”. It is recorded in the activity log."
+      "platform_address_hint": "Only for the platform's own salons: allows words such as “kiraroom” or “demo”. It is recorded in the activity log.",
+      "courtesy_running": "It already has a courtesy until {date}: the date you choose replaces it. To remove it, set it back to “Trial” from Edit or use “Suspend” (it becomes read-only).",
+      "action_reactivate": "Reactivate",
+      "reactivate_title": "Reactivate “{name}”?",
+      "reactivate_desc": "Undoes the suspension: its team can create appointments and take bookings again.",
+      "reactivate_trial": "It was on trial: it gets back the days it had left, until {date}.",
+      "reactivate_courtesy": "It had a courtesy: it gets it back, on the {plan} plan, until {date}.",
+      "reactivate_margin": "Its Stripe charge was cancelled and cannot be recovered: it goes on without paying, on the {plan} plan, until {date}, so it has time to subscribe again. Otherwise it goes back to read-only.",
+      "reactivate_ok": "Salon reactivated",
+      "reactivate_failed": "The salon was not reactivated",
+      "notify_owner": "Email the salon’s owner",
+      "owner_emailed": "The salon’s owner was emailed",
+      "owner_not_emailed": "The change is done, but the email could not be sent",
+      "reactivate_contract_again": "The plan it had already bought was cancelled in Stripe: it will have to subscribe again.",
+      "anonymized_on": "Anonymised on",
+      "suspend_trial_desc": "Ends its trial now: the salon is read-only for 30 days (its team can sign in and export) and the salon's owner gets an email. 30 days later its data is anonymised. Appointments already booked keep their reminder; campaigns and marketing notices stop."
     },
     "support": {
       "title": "Open {name}'s panel as support",
@@ -1988,8 +2074,37 @@
         "tenant_block": "Salon blocked",
         "tenant_unblock": "Salon unblocked",
         "tenant_platform_address": "Platform address",
-        "tenant_web_address_changed": "Web address changed"
-      }
+        "tenant_web_address_changed": "Web address changed",
+        "billing_invoices_sync": "KiraRoom invoices synced with Stripe",
+        "client_gdpr_anonymize": "Client anonymised at their request",
+        "client_merge": "Client records merged",
+        "commission_payout_created": "Commissions paid",
+        "commission_payout_undone": "Commission payout undone",
+        "commission_settings_updated": "Commission settings changed",
+        "payments_wallet_top_up": "Client wallet topped up",
+        "payments_wallet_withdrawal": "Client wallet withdrawn",
+        "platform_ai_spend_limit_updated": "AI spend limit changed",
+        "platform_retention_config_updated": "Data retention settings changed",
+        "pos_cash_movement_created": "Cash put in or taken out",
+        "pos_cash_session_closed": "Till closed",
+        "pos_cash_session_corrected": "Till count corrected",
+        "pos_cash_session_opened": "Till opened",
+        "pos_loyalty_not_on_invoice": "Loyalty reward left off the invoice",
+        "receptionist_conversation_attended": "Receptionist conversation marked as attended",
+        "receptionist_conversation_paused": "Receptionist paused in a conversation",
+        "receptionist_conversation_resumed": "Receptionist resumed in a conversation",
+        "tenant_deletion_cancelled": "Salon deletion cancelled",
+        "tenant_deletion_requested": "Salon deletion requested",
+        "tenant_support_access_updated": "Salon support access changed",
+        "tenant_founder_price_change": "Founding-salon price changed",
+        "tenant_internal_change": "Salon marked or unmarked as internal",
+        "user_default_password_reset": "Initial password of an account changed",
+        "user_two_factor_reset": "Two-step verification removed from an account",
+        "review_approved": "Review published",
+        "review_rejected": "Review rejected",
+        "support_request": "Support request sent"
+      },
+      "other_action": "Other action"
     },
     "forgot_password": "Forgot your password?",
     "retention_setting": {
@@ -2045,9 +2160,43 @@
       "saved_on": "Salon marked as founder",
       "saved_off": "Founder price removed",
       "failed": "It could not be changed"
+    },
+    "bug_reports": {
+      "status_open": "Open",
+      "status_triaged": "Triaged",
+      "status_in_progress": "In progress",
+      "status_resolved": "Resolved",
+      "status_wont_fix": "Will not fix",
+      "status_duplicate": "Duplicate",
+      "reply_label": "Reply to whoever sent it",
+      "reply_placeholder": "Sent by email to {email}",
+      "notify_resolved": "Tell them by email that it is resolved",
+      "no_email": "Sent without an account or an email: there is no one to reply to.",
+      "replied_at": "Last reply sent on {date}",
+      "save_and_send": "Save and send"
+    },
+    "users_page": {
+      "role_saas_owner": "Platform",
+      "role_owner": "Owner",
+      "role_admin": "Admin",
+      "role_staff": "Team",
+      "role_client": "Client",
+      "total": "{total} users across all salons",
+      "no_salons": "No salon matches.",
+      "col_user": "User",
+      "col_salon": "Salon",
+      "col_role": "Role",
+      "col_status": "Status",
+      "col_joined": "Joined",
+      "empty": "No users found.",
+      "showing": "{from} to {to} of {total}"
     }
   },
   "dashboard": {
+    "past_unclosed_link": "See the list",
+    "past_unclosed_hint": "Mark them as completed, cancelled or no-show: until then they do not count towards commissions.",
+    "past_unclosed_other": "{count} past appointments not closed.",
+    "past_unclosed_one": "1 past appointment not closed.",
     "title": "Dashboard",
     "overview": "Overview",
     "welcome_back": "Welcome back",
@@ -2107,7 +2256,8 @@
     "vs_same_days_last_month": "vs. same days last month",
     "today_payments": "Today's payments",
     "my_today_payments": "Your payments today",
-    "today_payments_hint": "Charged today (the salon's day): paid payments only, less refunds. Failed or pending payments do not count.",
+    "today_payments_hint": "Charged today (the salon's day): paid payments only, less refunds. Failed or pending payments do not count. What was paid with a gift card goes apart: that money was counted the day the card was sold.",
+    "today_gift_cards": "{amount} by gift card, apart (counted when sold)",
     "payments_count_one": "1 payment today",
     "payments_count_other": "{count} payments today",
     "to_confirm_sub": "pending appointments from today on",
@@ -2116,8 +2266,8 @@
     "my_clients": "Your clients",
     "my_clients_sub": "the ones you see in Clients",
     "active_professionals_sub": "in the team",
-    "revenue_trend": "Revenue trend",
-    "revenue_trend_sub": "Last {days} days · {total} in total",
+    "revenue_trend": "Appointment revenue trend",
+    "revenue_trend_sub": "Last {days} days · {total} in total, till sales not included",
     "status_last_14_days": "Appointment status (last 14 days)",
     "todays_schedule": "Today's schedule",
     "left_today_zero": "No appointments left today",
@@ -2169,9 +2319,11 @@
       "title": "Issuer tax ID (NIF): {taxId}",
       "label": "NIF:"
     },
-    "bookingQrAria": "QR code for {url}"
+    "bookingQrAria": "QR code for {url}",
+    "revenue_trend_sub_one": "Last day · {total} in total, without till sales"
   },
   "appointments": {
+    "focus_unclosed": "Appointments of past days not closed",
     "title": "Appointments",
     "list": "List",
     "calendar": "Calendar",
@@ -2232,14 +2384,15 @@
     "reschedule": "Reschedule",
     "mark_completed": "Mark as completed",
     "mark_no_show": "Mark as no-show",
-    "cancel_notice": "The client will be told, and if the slot is still ahead it will be offered to the wait-list.",
-    "cancel_reason": "Reason (optional)",
+    "cancel_notice": "The client will be told about the cancellation.",
+    "cancel_reason": "Reason (optional; the client will read it in the notice)",
     "cancel_reason_placeholder": "For example: she called in sick",
     "keep_appointment": "Keep appointment",
     "no_show_confirm": "Mark as a no-show?",
-    "no_show_notice": "The client will be told. If they arrive late, you can confirm the appointment again.",
+    "no_show_notice": "Only your team will see it: nothing is sent to the client. If they arrive late, you can confirm the appointment again.",
     "complete_confirm": "Mark the appointment as completed?",
     "complete_notice": "If the salon issues invoices automatically, the invoice will be generated. A completed appointment cannot change status again.",
+    "complete_early": "This appointment has not started yet: it is on {when}. If you complete it now, you cannot undo it.",
     "not_yet": "Not yet",
     "filter_by_status": "Filter by status",
     "filter_by_professional": "Filter by professional",
@@ -2247,6 +2400,9 @@
     "filter_by_date": "Filter by date",
     "clear_filters": "Clear filters",
     "drawer": {
+      "newClientMissingLastName": "The last name is missing.",
+      "newClientMissingFirstName": "The first name is missing.",
+      "newClientMissingBoth": "Enter the first and last name to add them.",
       "loadingDetails": "Loading appointment details...",
       "todayMorning": "Today, morning",
       "todayAfternoon": "Today, afternoon",
@@ -2260,6 +2416,9 @@
       "eveningAnyHour": "Any evening hour",
       "notFound": "Appointment not found",
       "selectSuggestionOrDate": "Pick one of the free times (or a day and time)",
+      "addClient": "Add new client: «{name}»",
+      "chooseClient": "Choose the client first",
+      "chooseService": "Choose at least one service",
       "failedToCreate": "Could not create the appointment",
       "outsideHoursTitle": "Create the appointment outside hours?",
       "outsideHoursDescription": "You can create it anyway, for example for a walk-in or a visit you are entering afterwards.",
@@ -2282,9 +2441,9 @@
       "assignedTo": "Assigned to: {name}",
       "morning": "Morning",
       "evening": "Afternoon",
-      "crossBookingTitle": "Professional assignment setting",
-      "crossBookingOn": "Professionals may book for colleagues",
-      "crossBookingOff": "Professionals may only book for themselves",
+      "crossBookingTitle": "What your team may do",
+      "crossBookingOn": "Each professional may book for colleagues",
+      "crossBookingOff": "Each professional may only book for themselves; you may book for anyone",
       "editSchedule": "Edit date and time",
       "editServices": "Edit services",
       "editNotes": "Edit notes",
@@ -2338,6 +2497,15 @@
     "view_profile": "View Profile",
     "load_failed": "Could not load appointments",
     "statusChangeFailed": "The appointment status could not be changed.",
+    "notifyChange": {
+      "label": "Tell the client",
+      "hint": "We email her who will see her now (by SMS if she has no email and your plan includes it).",
+      "passTitle": "Pass the appointment to {name}?",
+      "pass": "Pass on",
+      "sentEmail": "Client told by email",
+      "sentSms": "Client told by SMS",
+      "notSent": "The client could not be told: let her know yourself"
+    },
     "calendarView": {
       "test": "Test",
       "loading": "Loading the calendar...",
@@ -2465,7 +2633,8 @@
       "none": "No free times for this preference.",
       "noneSpecific": "No free time that day in the chosen time of day.",
       "noneHint": "Try another time of day, another day or \"Next time slot available\", or another professional.",
-      "selected": "Chosen: {date} at {time}"
+      "selected": "Chosen: {date} at {time}",
+      "closedDay": "The salon is closed that day."
     },
     "detail": {
       "back": "Go back",
@@ -2493,12 +2662,22 @@
       "keepLabel": "Don't refund the payment (late cancellation)",
       "awaiting": "Waiting for the client's online payment. It confirms itself when she pays; if she doesn't, the slot is released.",
       "awaitingHeld": "Waiting for the client's online payment (slot held until {time}). It confirms itself when she pays; if she doesn't, the slot is released.",
-      "paidByClient": "The client paid online {kind}: {amount}. Only the rest is charged at the till."
+      "paidByClient": "The client paid online {kind}: {amount}. Only the rest is charged at the till.",
+      "noShowQuestion": "What about what she paid online?",
+      "noShowKeep": "The salon keeps it",
+      "noShowRefund": "Give it back to the client",
+      "noShowKept": "No-show: the salon keeps {kind} paid online ({amount}). To give it back, go to Payments."
     },
     "serviceOption": "{name} - {price} ({minutes} min)",
     "service_timeline": "Order of services",
     "drag_to_reorder_click_to_edit": "Drag to reorder; click a time to change it.",
-    "serial": "One after another"
+    "serial": "One after another",
+    "booked_for": "Booked in the name of {name}",
+    "commission_section": "Commission",
+    "deposit_refunded": "refunded",
+    "deposit_refunding": "refund in progress",
+    "cancel_notice_wait_list": "If the slot is still ahead, it will be offered to the wait-list.",
+    "cancel_notice_wait_list_manual": "The wait-list's automatic notice is off: if someone is waiting for that slot, we will tell you so you can let them know."
   },
   "settings": {
     "title": "Settings",
@@ -2775,10 +2954,10 @@
         "description": "How often a free time is offered on your booking page, the widget, the virtual receptionist and the diary's suggestions"
       },
       "minCancelHours": {
-        "label": "Cancellation notice (for information)",
+        "label": "Minimum notice to cancel online",
         "noPolicy": "No policy",
         "hours": "{hours} hours",
-        "description": "How far ahead you ask to be told. The virtual receptionist explains it to your clients; KiraRoom charges nothing and does not stop anyone cancelling."
+        "description": "With less notice, your clients can no longer cancel from the link in the email and have to call you, except in the 15 minutes after booking, in case they made a mistake. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
       },
       "cancellationPolicyText": {
         "label": "Cancellation policy (for information)",
@@ -2824,6 +3003,15 @@
     }
   },
   "clients": {
+    "delete_upcoming": {
+      "one": "She has an upcoming appointment:",
+      "many": "She has {count} upcoming appointments:",
+      "stays": "Even if you delete her, it stays in the calendar. If she is not coming, cancel it first.",
+      "when": "{day} at {time}",
+      "with": "{service} with {professional}",
+      "more": "and {count} more",
+      "more_one": "and one more"
+    },
     "title": "Clients",
     "dashboard": "Clients",
     "new_client": "New client",
@@ -2943,6 +3131,9 @@
     "managers_only": "Only the owner or an admin can change it",
     "client_created": "Client added",
     "failed_to_create": "Failed to add the client",
+    "same_phone_title": "That phone is already on file",
+    "same_phone_desc": "Do you want to create another file with the same phone?",
+    "same_phone_confirm": "Create another file",
     "failed_to_load": "Could not load the clients",
     "back_to_clients": "Back to clients",
     "visit_history": "Appointment history",
@@ -2982,7 +3173,7 @@
       "clients": {
         "title": "Import clients",
         "intro": "Upload the export from your previous software (Booksy, Treatwell, Fresha…) or an Excel file (.xlsx). We recognise columns such as Nombre, Apellidos, Teléfono or Móvil, Email and Fecha de nacimiento. Clients you already have are not duplicated: we compare the email and the phone.",
-        "columns": "Nombre (or Cliente / Nombre completo), Apellidos, Teléfono or Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (or LOPD): a «no» is recorded and that client gets no campaigns. A phone or an email is needed.",
+        "columns": "Nombre (or Cliente / Nombre completo), Apellidos, Teléfono or Móvil, Email, Fecha de nacimiento, Notas, Acepta publicidad (or LOPD): a «no» is recorded and that client gets no campaigns. Without a phone or email the client is saved too, with her notes, but gets no notices.",
         "exportHint": "If you come from other software, export your clients to CSV or Excel (.xlsx) and upload it as it is (we read the first sheet of the Excel file). If you are starting from scratch, use the template."
       },
       "services": {
@@ -3220,7 +3411,7 @@
     "remove": "Remove",
     "services": "Services",
     "specialties": "Specialties",
-    "specialties_comma_separated": "Specialties Comma Separated",
+    "specialties_comma_separated": "Specialties (separated by commas)",
     "title": "Professionals",
     "update_professional": "Update Professional",
     "fields": {
@@ -3355,7 +3546,11 @@
       "deactivateAccess": "If they use the panel, they lose access and their sessions are closed. When you reactivate them you'll have to give them access again.",
       "deactivateConfirm": "Deactivate",
       "newPassword": "New password",
-      "confirmNewPassword": "Confirm new password"
+      "confirmNewPassword": "Confirm new password",
+      "othersKeep": "The rest of the team keeps doing: {services}",
+      "othersKeepOn": "Until now the whole team did them. Clients can still choose anyone.",
+      "othersKeepOff": "Clients will only be able to book these services with this person.",
+      "hireDateHint": "They cannot be booked online before this date."
     },
     "scheduleProblems": "Check the schedule: some time slots can't be saved.",
     "weeklySchedule": "Weekly schedule",
@@ -3377,7 +3572,9 @@
       "shiftStart": "{day}, shift {n}: start",
       "shiftEnd": "{day}, shift {n}: end",
       "removeShift": "Remove shift {n} on {day}"
-    }
+    },
+    "optional": "(optional)",
+    "email_optional_hint": "Only needed to sign in to the panel; you can add it later."
   },
   "services": {
     "addNew": "Add New Service",
@@ -3469,7 +3666,11 @@
     "deposit_invalid": "The deposit must be an amount in euros above 0, or a whole percentage between 1 and 100",
     "deposit_above_price": "The deposit cannot be more than the service price",
     "online_price_low": "To take payments online, the service must cost at least {amount}",
-    "inactive_badge": "Inactive"
+    "inactive_badge": "Inactive",
+    "done_by": "Who does this service?",
+    "done_by_all": "The whole team",
+    "done_by_none": "With nobody ticked, this service cannot be booked.",
+    "done_by_hint": "You can change it later on each professional's page."
   },
   "managersOnly": {
     "title": "This section is for the salon's management",
@@ -3528,7 +3729,8 @@
     "summary_disputes": "Disputes",
     "summary_disputes_none": "None",
     "summary_disputes_count": "{open} open · {lost} lost",
-    "summary_note": "Amounts before Stripe's fees. The details of each payment are in Payments."
+    "summary_note": "Amounts before Stripe's fees. The details of each payment are in Payments.",
+    "summary_title_one": "Last day"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -3585,6 +3787,7 @@
   "Failed to deposit funds": "Failed to deposit funds",
   "Failed to update appointment status": "Failed to update appointment status",
   "analytics": {
+    "refund_month_note": "Refunds are taken off the month of the sale, even if the money is given back later.",
     "appointment_status": "Appointment Status",
     "appointment_status_evolution": "Appointment Status Evolution",
     "appointments": "Appointments",
@@ -3624,7 +3827,7 @@
     "returning": "Returning",
     "returning_clients": "Returning Clients",
     "revenue": "Revenue",
-    "revenue_overview": "Revenue Overview",
+    "revenue_overview": "Appointment revenue",
     "service_popularity": "Service Popularity",
     "this_month": "This Month",
     "this_week": "This Week",
@@ -3678,6 +3881,7 @@
     "location_label": "Location",
     "all_locations": "All locations",
     "location_closed": "{name} (closed)",
+    "no_location": "No location",
     "export": "Export",
     "export_period": "Period: {period}",
     "export_appointments": "Appointments of the period (CSV)",
@@ -3706,6 +3910,7 @@
   },
   "category": "Category",
   "commissions": {
+    "payroll_figures_hint": "Sales are the base the commission is worked out on. Payouts made in the period may be for commissions of earlier months.",
     "page_title": "Staff commissions",
     "page_subtitle": "Track and manage staff commission payments",
     "amount": "Amount",
@@ -3738,7 +3943,8 @@
     "status": "Status",
     "title": "Commissions",
     "total_payroll": "Total Payroll",
-    "total_sales": "Total Sales",
+    "total_sales": "Sales (commission base)",
+    "charged_not_completed": "Paid appointments not completed: {count}. Their commission counts once you mark them as completed.",
     "view_details": "View Details",
     "confirm_mark_all_paid": "Are you sure you want to mark all pending commissions as paid?",
     "confirm_mark_paid_description": "Everything pending for {name} up to today ({date}), refund adjustments included, will be marked as paid: {amount}. The payroll report's dates do not apply here.",
@@ -3774,16 +3980,16 @@
     "statement_lines": "Appointments and sales",
     "statement_adjustments": "Refund adjustments",
     "statement_payouts": "Payouts in the period",
-    "statement_sales": "Sales",
+    "statement_sales": "Sales (commission base)",
     "statement_earned": "Commission earned",
     "statement_net": "Net for the period",
-    "statement_paid": "Paid in the period",
+    "statement_paid": "Payouts made in the period",
     "statement_empty": "Nothing in this period",
     "statement_error": "Could not load the statement",
     "statement_rates": "Service commission: {service} · products: {product}",
     "close": "Close",
     "product": "Product",
-    "paid_in_period": "Paid",
+    "paid_in_period": "Payouts made in the period",
     "payouts_title": "Payout history",
     "payouts_hint": "Only each professional's latest payout can be undone: its items become pending again.",
     "payouts_empty": "No commission payouts yet",
@@ -3813,6 +4019,14 @@
     "save": "Save",
     "saving": "Saving…",
     "settings_saved": "Commission settings saved",
+    "rate_change": {
+      "from_today": "The new percentage counts from today. Work done up to yesterday keeps the previous one, even if it is charged later.",
+      "also_pending": "Also apply it to commissions not paid out yet",
+      "also_pending_hint": "To correct a wrong percentage. It changes what you have not paid out yet and had the previous percentage; what has another one and what is already paid stay as they are. If you do not tick it now, you can do it later on each professional's record.",
+      "other_rates": "Unpaid commissions at another percentage ({rates}): {count}.",
+      "catch_up": "Move them to the current percentage",
+      "catch_up_hint": "It changes every one you have not paid yet, including any you gave its own percentage. What is already paid is not touched."
+    },
     "settings_error": "Could not save the settings",
     "settings_load_error": "Could not load the commission settings",
     "invalid_percent": "Enter a percentage between 0 and 100.",
@@ -3821,10 +4035,17 @@
     "my_no_profile": "Your user is not linked to a professional profile. Ask the salon to link it.",
     "my_payouts": "Your payouts",
     "my_pending_hint": "Pending up to today ({date}), refund adjustments included.",
-    "my_empty": "You have no pending commissions"
+    "my_empty": "You have no pending commissions",
+    "on_base": "{amount} without {tax}"
   },
   "description": "Description",
   "email_campaigns": {
+    "sendAllCount": {
+      "counting": "Counting how many will get it…",
+      "none": "No client can receive it right now.",
+      "one": "1 client will get it.",
+      "many": "{count} clients will get it."
+    },
     "title": "Email campaigns",
     "description": "Email promotions and news to clients who have already visited, or let a win-back campaign write on its own to those who have not come back in a while.",
     "activate_campaign": "Activate campaign",
@@ -3841,6 +4062,7 @@
     "campaign_type": "Campaign type",
     "complete_all_fields": "Fill in every field",
     "content_html": "HTML content",
+    "content_variables": "You can use {{clientName}} and {{salonName}}: each client gets her name and your salon's.",
     "create_campaign": "Create campaign",
     "create_first_campaign": "Create your first campaign",
     "custom": "Custom",
@@ -4034,7 +4256,10 @@
       "reengagement_content": "HTML content *",
       "content_placeholder": "<h1>Hi {{clientName}}!</h1><p>It has been a while since your last visit...</p>",
       "reply_to_placeholder": "info@yoursalon.com"
-    }
+    },
+    "review_link_added": "A button to your Google reviews page is added at the end of the email.",
+    "review_link_missing": "You have not set your Google reviews link yet: the campaign cannot be sent without it.",
+    "review_link_go": "Set it in Reviews"
   },
   "loyalty": {
     "active": "Active",
@@ -4151,7 +4376,7 @@
       "redeemed_of": "redeemed {used} of {max} times",
       "redeemed": "redeemed {used} times",
       "valid_until_suffix": " · until {date}",
-      "reward_summary": "{what} · {points} points · {used}{until}",
+      "reward_summary": "{what} · {points} · {used}{until}",
       "reward_created": "Reward created",
       "reward_saved": "Reward saved",
       "rewards": "Rewards",
@@ -4206,10 +4431,10 @@
         "staff": "at the salon"
       },
       "adjust": "Adjust",
-      "points_added": "Added {points} points to {name}",
-      "points_taken": "Took {points} points from {name}",
+      "points_added": "Added {points} to {name}",
+      "points_taken": "Took {points} from {name}",
       "adjust_title": "Adjust {name}'s points",
-      "adjust_intro": "They have <b>{points}</b> points. Adjustments are for corrections: points from visits and sales are added automatically.",
+      "adjust_intro": "They have <b>{points}</b>. Adjustments are for corrections: points from visits and sales are added automatically.",
       "add_or_take": "Add or take away",
       "add_option": "Add",
       "take_option": "Take away",
@@ -4233,13 +4458,14 @@
       "notMember": "Not a member of {program}.",
       "enrollFailed": "Could not sign up for loyalty",
       "enroll": "Sign up",
-      "points": "<b>{points}</b> points",
+      "points": "<b>{points}</b>",
       "lifetime": "· {count} earned in total",
       "redeemable": "Can redeem at the till: {rewards}",
       "nothingYet": "nothing yet"
     }
   },
   "payments": {
+    "refund_month_note": "Refunds are taken off the month of the sale.",
     "all_payments": "All Payments",
     "amount": "Amount",
     "appointments": "Appointments",
@@ -4328,6 +4554,7 @@
       "loading": "Loading…",
       "refresh": "Refresh",
       "revenueHint": "Collected, minus refunds",
+      "giftCardsApart": "{amount} by gift card, apart (counted when sold)",
       "subscriptionLink": "Your KiraRoom subscription →",
       "client": "Client",
       "concept": "Item",
@@ -4361,6 +4588,7 @@
     }
   },
   "pos": {
+    "refunded_earlier": "{amount} from sales of other days",
     "action": "Action",
     "add_client": "Add Client",
     "all_dates": "All Dates",
@@ -4436,6 +4664,7 @@
     "today": "Today",
     "today_payments": "Today Payments",
     "today_sales": "Today Sales",
+    "gift_cards_apart": "{amount} by gift card, apart (counted when sold)",
     "tomorrow": "Tomorrow",
     "total": "Total",
     "total_amount": "Total Amount",
@@ -4448,6 +4677,17 @@
     "products": "Products",
     "own_sales_only": "You only see your own sales today.",
     "cash_session": {
+      "correction_button": "Correct the count",
+      "correction_help": "The close stays as it is. The right amount is added below it, with the date and your name.",
+      "correction_amount": "Cash that was really there ({currency})",
+      "correction_note": "What happened",
+      "correction_save": "Add the correction",
+      "correction_failed": "The correction could not be saved",
+      "correction_title": "Corrected",
+      "corrected_to": "Corrected: {amount} ({difference})",
+      "net_of_sales": "Sales net of tax",
+      "paid_with_gift_cards": "Paid with gift cards (counted when sold)",
+      "sales_total": "Sales total (tax incl.)",
       "closed_title": "Till closed",
       "closed_hint": "Open the till with the float (the change in the drawer) to take cash. Card and Bizum can still be taken.",
       "float_label": "Float ({currency})",
@@ -4458,7 +4698,7 @@
       "opened_toast_desc": "Float of {amount}.",
       "open_failed": "Could not open the till",
       "open_title": "Till open",
-      "open_since": "Opened by {name} at {time}",
+      "open_since": "Opened by {name} on {time}",
       "float": "Float",
       "expected_cash": "Expected cash",
       "movement_button": "Cash in/out",
@@ -4562,9 +4802,10 @@
       "wallet_top_ups": "Wallet top-ups",
       "wallet_withdrawals_cash": "Wallet withdrawals in cash",
       "wallet_withdrawn": "handed back from wallets",
-      "wallet_withdrawals": "Wallet withdrawals"
+      "wallet_withdrawals": "Wallet withdrawals",
+      "gift_cards_sold": "Gift cards sold (taxed when used)"
     },
-    "loyalty_negative": "Negative balance: {points} points",
+    "loyalty_negative": "Negative balance: {points}",
     "loyalty_negative_help": "A payment whose points they had already redeemed was refunded: they cannot redeem until their next visits pay it off.",
     "promo_code": "Promo code",
     "promo_code_placeholder": "CODE",
@@ -4574,7 +4815,7 @@
     "promo_line": "Promotion {code}",
     "invoice_skipped_title": "Sale charged without an invoice",
     "till": {
-      "choose_professional": "Choose who did «{name}»: you have no professional profile, so the commission would go to nobody.",
+      "choose_professional": "Choose who did «{name}»: with no professional, the commission would go to nobody.",
       "quote_failed": "The total could not be worked out.",
       "limit_invalid": "Invalid limit",
       "limit_invalid_desc": "Enter a whole percentage from 0 to 100.",
@@ -4587,11 +4828,16 @@
       "check_ticket": "Check the ticket",
       "summary_change": "· Change {amount}",
       "summary_discount": "· Discount {amount}",
-      "summary_points_spent": "· {points} points redeemed",
-      "summary_points_earned": "· +{points} points",
+      "summary_points_spent": "· {points} redeemed",
+      "summary_points_earned": "· +{points}",
       "summary_gift": "· Hand over: {gift}",
       "summary_gift_card_emailed": "· Gift card sent by email",
       "checkout_retry": "Try again: if it was already charged, it will not be charged twice.",
+      "no_answer_title": "We don't know if it was charged",
+      "already_charged_title": "This sale was already charged",
+      "already_charged_desc": "{amount} was charged ({method}) at the first attempt. It has not been charged again.",
+      "earlier_sale_title": "The previous sale was charged",
+      "earlier_sale_desc": "{amount} was charged ({method}). Nothing has been charged now: check the ticket before charging another sale.",
       "appointment_fallback": "Appointment",
       "appointments_added_one": "{count} appointment on the ticket",
       "appointments_added_other": "{count} appointments on the ticket",
@@ -4619,13 +4865,13 @@
       "one_more": "One more {name}",
       "remove_line": "Remove {name}",
       "gift_card": "Gift card",
-      "no_vat": "· no VAT",
+      "no_vat": "· no tax",
       "gift_for": "· for {name}",
       "gift_sent_to": "· sent to {email}",
       "remove_gift_card": "Remove the gift card",
       "points_label": "Points:",
       "no_redeem": "Do not redeem points",
-      "reward_option": "{name} ({points} points)",
+      "reward_option": "{name} ({points})",
       "no_reward_yet": "Not enough points for any reward yet.",
       "staff_limit_hint": "You can discount up to {percent} % per line.",
       "subtotal": "Subtotal",
@@ -4646,7 +4892,16 @@
       "payment_method": "Payment method",
       "did_it_label": "Done by",
       "charge": "Charge",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "client_not_found": "No client matches “{query}”.",
+      "cashier": "Whoever charges",
+      "doubt_desc": "The connection was lost while charging. Check it before charging anything else: if it was charged, it will not be charged twice.",
+      "doubt_check": "Check whether it was charged",
+      "doubt_checking": "Checking…",
+      "doubt_not_charged_title": "It was not charged",
+      "doubt_not_charged_desc": "That charge was never recorded. You can charge it again.",
+      "doubt_still_offline": "There is still no connection. Check again in a moment.",
+      "quote_offline": "No connection: the total could not be worked out. We are trying again."
     },
     "discount_editor": {
       "title_line": "Discount on the line",
@@ -4668,7 +4923,7 @@
       "amount_range": "The amount must be between {min} and {max}.",
       "email_invalid": "The email is not valid.",
       "title": "Sell gift card",
-      "intro": "Charged with the rest of the ticket. No VAT: it applies when it is spent on a service or product.",
+      "intro": "Charged with the rest of the ticket. No tax: it applies when it is spent on a service or product.",
       "amount_label": "Amount ({currency}) *",
       "name_label": "For (name)",
       "email_label": "Recipient's email",
@@ -4757,7 +5012,9 @@
       "confirm_delete_title": "Delete the product «{name}»?",
       "confirm_delete_desc": "If it has been sold or has stock movements, it is deactivated instead of deleted: it stops showing in the till and its history is kept.",
       "confirm_delete": "Delete product"
-    }
+    },
+    "future_visit_warning": "{name} is coming on {date}: the visit has not taken place yet.",
+    "several_clients_warning": "You have chosen visits of different clients ({names}): they are charged together on one ticket."
   },
   "pos_today": "Pos Today",
   "pos_tomorrow": "Pos Tomorrow",
@@ -4876,6 +5133,7 @@
     "footerLegal": "Legal notice"
   },
   "bookingPublic": {
+    "pick_another_time": "Please pick another time.",
     "title": "Book an appointment",
     "step_1": "Choose a service",
     "step_2": "Choose a professional",
@@ -4893,6 +5151,11 @@
     "all_professionals": "See the whole team",
     "select_service_first": "Choose a service first",
     "select_time": "Choose a time",
+    "salon_clock": {
+      "canary": "Canary Islands time",
+      "mainland": "Mainland Spain time",
+      "other": "Salon's local time"
+    },
     "confirm_booking": "Confirm booking",
     "booking_confirmed": "Booking confirmed",
     "select_professional_first": "Choose a professional to see the free times",
@@ -4907,6 +5170,10 @@
     "logged_out": "Signed out",
     "logged_out_desc": "You have signed out.",
     "booking_failed": "The appointment could not be booked. Please try again.",
+    "no_answer": "The connection dropped. Press again: if the appointment was already booked, we will show it and it will not be duplicated.",
+    "already_booked": "Your appointment was already booked at the first attempt. No other one was made.",
+    "notes_left": "{count} characters left.",
+    "notes_full": "You have reached the {max} character limit.",
     "step_location": "Choose a location",
     "select_location": "Select a location",
     "booked_at": "See you at {location}.",
@@ -4922,11 +5189,19 @@
     "summary_date": "Date",
     "summary_time": "Time",
     "summary_location": "Location",
-    "done_email": "We will send the details to {email}.",
+    "done_email": "We will email you the details. If you are already a client of the salon, they go to the email address it has on file for you.",
     "done_phone": "To change or cancel it, call the salon:",
     "done_ref": "Reference: {ref}",
     "book_another": "Make another booking",
-    "full_name": "Full name"
+    "full_name": "Full name",
+    "summary_price": "Price",
+    "done_cancel": "If you can no longer make it, cancel it yourself here:",
+    "done_cancel_until": "Booked by mistake? You can cancel it online until {time}:",
+    "notes": "Note for the salon (optional)",
+    "notes_placeholder": "Anything the salon should know before your appointment",
+    "done_cancel_link": "Cancel my appointment",
+    "done_phone_change": "To change it, call the salon:",
+    "slots_failed": "The free times could not be loaded."
   },
   "sites": {
     "notFoundTitle": "Salon not found",
@@ -4960,7 +5235,7 @@
     "notTakingBookingsYetTitle": "This salon is getting its online booking ready",
     "notTakingBookingsYet": "Check back soon.",
     "notTakingBookingsYetCall": "Meanwhile, you can call {phone}.",
-    "cancelOnlineUntil": "You can cancel online up to {hours} h before.",
+    "cancelOnlineUntil": "You can cancel online up to {hours} h before. If you book later than that, you have 15 minutes to undo it.",
     "callSalon": "Call {phone}",
     "coverAlt": "Photo of {name}",
     "logoAlt": "{name} logo",
@@ -5231,7 +5506,7 @@
     "intro": "Enter your account's email and we'll send you a link to choose a new password.",
     "send": "Send link",
     "sending": "Sending...",
-    "sent": "If an account uses that email, we've sent it a link. It expires in an hour; check your spam folder too.",
+    "sent": "If there is an account with that email, we have sent you a link. It expires in an hour; check your spam folder too. If you had asked for one recently, use the link in the latest email; if you cannot find it, wait an hour and ask again.",
     "new_title": "Choose a new password",
     "new_password": "New password",
     "confirm": "Repeat the password",
@@ -5339,6 +5614,8 @@
       "providerFailed": "the provider could not send it"
     },
     "notify": {
+      "location": "Location",
+      "noLocation": "Do not say which location",
       "title": "Notify {name}",
       "help": "They will get a message with the slot you give and a link to book it on your website (if the service cannot be booked online, it asks them to call the salon). With no date, the message says there are slots available.",
       "date": "Date",
@@ -5350,6 +5627,8 @@
       "send": "Send notice"
     },
     "addDialog": {
+      "location": "Location",
+      "anyLocation": "Any location",
       "title": "Add to the waiting list",
       "client": "Client:",
       "change": "change",
@@ -5552,9 +5831,9 @@
       "help": "They have not been cancelled: move them or let the clients know. They leave this list once moved or cancelled.",
       "absenceReason": "{kind} of {name} ({dates})",
       "closureReason": "Salon closed ({dates})",
-      "more": "and {count} more.",
       "goToAgenda": "Go to the calendar",
-      "closureReasonAt": "{location} closed ({dates})"
+      "closureReasonAt": "{location} closed ({dates})",
+      "showAll": "See all {count} appointments"
     },
     "actions": {
       "pass": "Pass to a free colleague",
@@ -5662,7 +5941,13 @@
       "withdrawnHint": "The manager won't see it any more.",
       "deletedHint": "Appointments will be offered in that time again.",
       "withdraw": "Withdraw",
-      "eachDayHours": "Those hours, on each day of the period."
+      "eachDayHours": "Those hours, on each day of the period.",
+      "seeClashes": "See them all, reassign or notify"
+    },
+    "hours": {
+      "titleOne": "1 appointment falls outside the new hours",
+      "titleMany": "{count} appointments fall outside the new hours",
+      "hint": "They are not cancelled or moved on their own: move them or tell the clients. You can open each one in the calendar before saving."
     }
   },
   "publicChat": {
@@ -5877,6 +6162,12 @@
     "buffer": "The minutes the professional stays busy after each appointment for this service, to clean or prepare: no other appointment can be given to them in that time."
   },
   "publicPages": {
+    "unfinishedBooking": {
+      "title": "You have an unfinished booking",
+      "body": "{service}, {date} at {time}. We're holding the slot until {until}. If you don't finish paying, the booking is cancelled.",
+      "continue": "Finish my booking",
+      "hide": "Hide"
+    },
     "common": {
       "invalidLink": "Invalid link",
       "somethingFailed": "Something went wrong",
@@ -5885,7 +6176,8 @@
       "oneMoment": "One moment…",
       "sending": "Sending…",
       "salonNotFound": "Salon not found",
-      "salonNotFoundHelp": "There is no salon at this address. Check the link you were sent."
+      "salonNotFoundHelp": "There is no salon at this address. Check the link you were sent.",
+      "retry": "Try again"
     },
     "unsubscribe": {
       "invalidHelp": "Check that you opened the full link from the email. If it still fails, reply to the email and ask them to stop sending you messages.",
@@ -5911,10 +6203,11 @@
       "button": "Leave the wait list"
     },
     "appointment": {
+      "bookAgain": "Book another appointment",
       "payExpired": "The time to pay has ended and the slot has been released. Please book again.",
       "payOpenFailed": "The payment could not be opened. Please try again in a moment.",
       "holdGoneTitle": "This booking is no longer held",
-      "holdGoneBody": "The time to pay ended and the slot was released. If you paid, we refund the amount automatically. You can book again.",
+      "holdGoneBody": "It was dropped because the payment was not completed in time, and the slot was released. If you paid, the amount is refunded automatically. You can book again.",
       "invalidHelp": "Check that you opened the full link from the notice. If it still fails, call the salon to cancel the appointment.",
       "when": "{date} at {time}",
       "whatFull": "the full service",
@@ -5956,12 +6249,18 @@
       "closedBody": "It has already passed or the salon has closed it. If you have any questions, call the salon.",
       "paidTitle": "Payment received! Your booking is made",
       "askTitle": "Cancel your appointment?",
+      "graceUntil": "If you booked by mistake, you can cancel it online until {time}.",
       "refundIfCancelled": "If you cancel in time, we refund {amount} automatically to the card you paid with (it can take a few days to show).",
       "whatYouPaid": "what you have paid",
       "freesSlot": "If you cancel, the slot becomes free for someone else and we will tell {salon}.",
       "toChangeDay": "To move it to another day, cancel it and book another, or call the salon.",
       "restAtSalon": "You pay the rest at the salon.",
-      "cancelButton": "Cancel my appointment"
+      "cancelButton": "Cancel my appointment",
+      "paidTooLate": "Your appointment is close, so it can no longer be cancelled online. If you cannot come, call the salon.",
+      "bookAnotherCall": "If you want another appointment, call the salon.",
+      "toChangeDayCall": "To move it to another day, call the salon.",
+      "cancelYes": "Yes, cancel my appointment",
+      "cancelNo": "No, keep it"
     },
     "review": {
       "optedOutTitle": "Done",
@@ -6030,16 +6329,22 @@
       "dataUse": "{salon} will use your name, phone and email to manage your appointment and send you notices about it (confirmation, reminders and changes) and, unless you tick the box above, promotions by email. <a>Privacy policy</a>",
       "doneConfirmed": "Appointment confirmed!",
       "doneRequested": "Request received",
-      "confirmedEmail": "We have sent you an email with the details of your appointment. If the salon needs a signed consent, you will get a link in the next few minutes.",
+      "confirmedEmail": "We have sent you an email with the details of your appointment.",
       "confirmedPhone": "The salon will contact you by phone if anything changes.",
       "requestedEmail": "We have received your request. The salon will confirm the appointment and you will get an email when it does.",
       "requestedPhone": "We have received your request. The salon will confirm the appointment by phone.",
-      "at": "At {place}",
-      "ref": "Ref: {ref}"
+      "ref": "Ref: {ref}",
+      "cancelLink": "Cancel my appointment",
+      "slotsFailed": "The free times could not be loaded."
     },
     "salonSite": {
       "slotsFailed": "The available times could not be loaded",
       "minutesInBrackets": "({n} min)"
+    },
+    "calendar": {
+      "title": "Add to my calendar",
+      "google": "Google Calendar",
+      "file": "iPhone, Outlook and others"
     }
   },
   "helpCenter": {
@@ -6243,7 +6548,9 @@
     "no_movements": "No movements.",
     "deactivate_title": "Deactivate gift card {code}?",
     "deactivate_description": "Its remaining balance ({amount}) can no longer be redeemed.",
-    "deactivate_cta": "Deactivate gift card"
+    "deactivate_cta": "Deactivate gift card",
+    "reactivate": "Reactivate",
+    "reactivated": "Gift card reactivated"
   },
   "reviews": {
     "status_pending": "Not answered",
@@ -6908,15 +7215,16 @@
       "suspendedTitle": "Your subscription is suspended because of a pending payment.",
       "readOnlyTitle": "Your account is in read-only mode.",
       "body": "You can view and export your data, but not create or change appointments, clients or services, and your page doesn't accept bookings.",
-      "exportUntil": "You can export it until {date}; after that it is anonymised.",
+      "exportUntil": "You can export it until {date}; 30 days later it is anonymised.",
       "askPayment": "Ask the salon's management to update the payment.",
       "askPlan": "Ask the salon's management to choose a plan.",
       "updatePayment": "Update payment",
-      "choosePlan": "Choose a plan"
+      "choosePlan": "Choose a plan",
+      "trialOverTitle": "Your trial has ended: your account is in read-only mode."
     },
     "onlineBooking": {
       "refundFailedTitle": "The online payment couldn't be refunded",
-      "refundFailed": "The appointment was cancelled, but Stripe couldn't refund the client. Refund it by hand from Payments.",
+      "refundFailed": "Stripe could not give the money back to the client. Give it back by hand from Payments.",
       "refundedTitle": "Online payment refunded",
       "refunded": "{amount} was refunded to the client (it can take a few days to show on their card).",
       "stateFailed": "The client paid {what} online ({amount}), but Stripe couldn't refund it. Refund it from Payments.",
@@ -7065,7 +7373,9 @@
       "months": "{n} months",
       "oneDay": "1 day",
       "days": "{n} days",
-      "rule": "Your points expire after {period} without a visit"
+      "rule": "Your points expire after {period} without a visit",
+      "point": "{n} point",
+      "points": "{n} points"
     },
     "help": {
       "listAnd": "{first} and {last}",

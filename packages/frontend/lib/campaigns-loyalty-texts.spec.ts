@@ -139,9 +139,11 @@ const EXCEPTIONS: Record<string, { params: Record<string, string>; old: string }
   // <option>15 días</option> … <option>90 días</option>: one sentence now.
   "email_campaigns.screen.days_option": { params: { days: "15" }, old: "15 días" },
 };
+// Changed since: the number comes with its word, "1 punto" (pointsText, loyalty-points.ts).
+const CHANGED = new Set(["reward_summary", "points_added", "points_taken", "adjust_intro"].map((k) => `loyalty.screen.${k}`));
 check(
   "every moved Spanish sentence is a text the screens showed before",
-  moved.filter((k) => !goldenTexts.has(norm(esAll[k])) && !EXCEPTIONS[k]),
+  moved.filter((k) => !goldenTexts.has(norm(esAll[k])) && !EXCEPTIONS[k] && !CHANGED.has(k)),
   [],
 );
 for (const [key, { params, old }] of Object.entries(EXCEPTIONS)) {
@@ -155,12 +157,14 @@ check(
   "a reward's line, as it read before",
   S("loyalty.screen.reward_summary", {
     what: S("loyalty.screen.discount_percent_off", { percent: 10 }),
-    points: 200,
+    points: "200 puntos",
     used: S("loyalty.screen.redeemed_of", { used: 3, max: 50 }),
     until: S("loyalty.screen.valid_until_suffix", { date: "31/12/2026" }),
   }),
   "10 % de descuento · 200 puntos · canjeada 3 de 50 veces · hasta el 31/12/2026",
 );
+check("points added", S("loyalty.screen.points_added", { points: "1 punto", name: "Ana" }), "Sumados 1 punto a Ana");
+check("points taken", S("loyalty.screen.points_taken", { points: "5 puntos", name: "Ana" }), "Restados 5 puntos a Ana");
 check(
   "the members tab, as it read before",
   `${S("loyalty.screen.tab_members")} (4)`,
@@ -173,11 +177,11 @@ check(
 );
 check(
   "the adjust dialog's first line, as it read before",
-  richSegments(esAll["loyalty.screen.adjust_intro"], { points: 120 }),
+  richSegments(esAll["loyalty.screen.adjust_intro"], { points: "120 puntos" }),
   [
     { text: "Tiene " },
-    { tag: "b", text: "120" },
-    { text: " puntos. Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos." },
+    { tag: "b", text: "120 puntos" },
+    { text: ". Los ajustes son para corregir: los puntos de las visitas y las ventas se suman solos." },
   ],
 );
 check(

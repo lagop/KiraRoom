@@ -74,6 +74,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             select: {
               plan: true,
               subscriptionStatus: true,
+              stripeSubscriptionId: true,
+              firstPaidAt: true,
               deletedAt: true,
               blockedAt: true,
               allowSupportAccess: true,
@@ -134,6 +136,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         tenantId: user.tenantId,
         plan: user.tenant?.plan || 'basic',
         subscriptionStatus: user.tenant?.subscriptionStatus || 'trialing',
+        // Read-only after its trial, not after a subscription (ReadOnlyTenantGuard).
+        neverContracted: !!user.tenant && !user.tenant.stripeSubscriptionId && !user.tenant.firstPaidAt,
         // Forward impersonation claims (set only by POST /auth/impersonate
         // via generateTokens' extraClaims argument) so req.user.impersonatedBy
         // is populated on every backend request from an impersonated session.

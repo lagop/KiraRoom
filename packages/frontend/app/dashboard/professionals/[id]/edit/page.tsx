@@ -6,6 +6,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { ArrowLeft, Save, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api';
+import { shownEmail } from '@/lib/placeholder-email';
 import { useTranslations } from '@/lib/use-translation';
 import {
   currentSpecialty,
@@ -15,6 +16,8 @@ import {
 } from '@/lib/professional-specialties';
 import { WeeklyScheduleEditor } from '@/components/professionals/WeeklyScheduleEditor';
 import { TimeOffManager } from '@/components/time-off/TimeOffManager';
+import { HoursConflictDialog } from '@/components/time-off/HoursConflictDialog';
+import type { TimeOffConflict } from '@/lib/time-off';
 import { LocationsPicker } from '@/components/professionals/LocationsPicker';
 import { WebVisibilityFields, type WebNameDisplay } from '@/components/professionals/WebVisibilityFields';
 import { NO_LOCATIONS, locationsOf, locationsPayload, type LocationChoice } from '@/lib/professional-locations';
@@ -79,11 +82,13 @@ function EditProfessionalForm() {
   const [services, setServices] = useState<Service[]>([]);
   // The specialty as stored: shown as it is (free text included), required
   // only if there is one, and sent only when changed (lib/professional-specialties).
+  const [hadEmail, setHadEmail] = useState(false);
   const [originalSpecialty, setOriginalSpecialty] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [hoursConflicts, setHoursConflicts] = useState<TimeOffConflict[] | null>(null);
   // Why a save failed when it is not about one field (the server's reason,
   // e.g. the plan's limit). It used to be shown under the email.
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -128,6 +133,7 @@ function EditProfessionalForm() {
           // Extract service IDs from the nested structure
           const serviceIds = (professional as any).services?.map((ps: any) => ps.serviceId || ps.service?.id).filter(Boolean) || [];
            
+          setHadEmail(!!shownEmail(professional.email));
           const specialty = currentSpecialty(professional.specialties);
           setOriginalSpecialty(specialty);
           setWasActive(!!professional.isActive);
@@ -136,7 +142,7 @@ function EditProfessionalForm() {
             webShowPhoto: (professional as any).webShowPhoto !== false,
             firstName: professional.firstName || '',
             lastName: professional.lastName || '',
-            email: professional.email || '',
+            email: shownEmail(professional.email),
             phone: professional.phone || '',
             specialty,
             status: professional.isActive ? 'active' : 'inactive',
@@ -167,12 +173,10 @@ function EditProfessionalForm() {
       newErrors.firstName = t('professionals.validation.firstNameRequired');
     }
 
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = t('professionals.validation.lastNameRequired');
-    }
-
+    // Surname and email are optional (as in the wizard); an email they have
+    // already is not taken away here.
     if (!formData.email.trim()) {
-      newErrors.email = t('professionals.validation.emailRequired');
+      if (hadEmail) newErrors.email = t('professionals.validation.emailRequired');
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = t('professionals.validation.emailInvalid');
     }
@@ -194,8 +198,13 @@ function EditProfessionalForm() {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    void save(false);
+  };
+
+  /** `sure`: they have seen the appointments the new hours leave outside. */
+  const save = async (sure: boolean) => {
     setSaveSuccess(false);
     setGeneralError(null);
 
@@ -211,11 +220,21 @@ function EditProfessionalForm() {
     setScheduleError(null);
 
     try {
+      if (!sure && scheduleTouched && schedule) {
+        const { conflicts } = await apiClient.previewHours({
+          professionalId,
+          hours: workingHoursFromSchedule(schedule),
+        });
+        if (conflicts.length > 0) {
+          setHoursConflicts(conflicts);
+          return;
+        }
+      }
       // Prepare update payload
       const updateData = {
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email,
+        email: formData.email.trim() || undefined,
         phone: formData.phone || undefined,
         specialties: specialtiesForSave(originalSpecialty, formData.specialty),
         bio: formData.bio || undefined,
@@ -228,7 +247,7 @@ function EditProfessionalForm() {
       };
 
       await apiClient.updateProfessional(professionalId, updateData);
-      
+      setHoursConflicts(null);
       setSaveSuccess(true);
 
       // Redirect after short delay
@@ -240,6 +259,7 @@ function EditProfessionalForm() {
       // A refused schedule comes back with its reason, in Spanish: show it
       // under the schedule rather than as an email error.
       const message = err instanceof Error ? err.message : '';
+      setHoursConflicts(null);
       if (scheduleTouched && /horario|tramo/i.test(message)) {
         setScheduleError(message);
       } else {
@@ -328,7 +348,7 @@ function EditProfessionalForm() {
             {/* Last Name */}
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-                {t('professionals.fields.lastName')} *
+                {t('professionals.fields.lastName')} {t('professionals.optional')}
               </label>
               <input
                 type="text"
@@ -349,7 +369,7 @@ function EditProfessionalForm() {
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                {t('professionals.fields.email')} *
+                {t('professionals.fields.email')}{hadEmail ? ' *' : ` ${t('professionals.optional')}`}
               </label>
               <input
                 type="email"
@@ -566,6 +586,13 @@ function EditProfessionalForm() {
           </button>
         </div>
       </form>
+
+      <HoursConflictDialog
+        conflicts={hoursConflicts}
+        saving={isSaving}
+        onCancel={() => setHoursConflicts(null)}
+        onConfirm={() => void save(true)}
+      />
 
       {/* Outside the form: each absence is saved on its own, not with "Guardar cambios". */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">

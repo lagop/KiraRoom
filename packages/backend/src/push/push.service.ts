@@ -6,10 +6,12 @@ import { runUnscoped } from "../common/tenancy/tenant.context";
 import { clientText as t } from "../translations/client-texts";
 import { sessionRevocations } from "../auth/sessions/session-revocations";
 import { isTestBooking } from "../onboarding/test-booking";
+import { visitorLabel } from "../appointments/booked-for";
 import { PushConfig, pushConfigFrom } from "./push-config";
 import { isAllowedPushEndpoint } from "./push-endpoint";
 import { appointmentPushPayload, PushEvent, PushPayload, PUSH_EVENTS, testPushPayload } from "./push-message";
 import { isPushManager, pickPushRecipients, PushSubscriptionRow, SessionState } from "./push-recipients";
+import { VISIT_NAME_ROWS, visitServiceName } from "../appointments/appointment-snapshot";
 
 /** How long the push service may take before we give up on a device (ms). */
 export const PUSH_SEND_TIMEOUT_MS = 5_000;
@@ -244,12 +246,13 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
           scheduledDate: true,
           scheduledTime: true,
           serviceName: true,
+          bookedForName: true,
           professionalId: true,
           client: { select: { firstName: true, lastName: true, isTest: true } },
           service: { select: { name: true } },
           professional: { select: { firstName: true, userId: true } },
           services: {
-            select: { status: true, professional: { select: { userId: true } } },
+            select: { ...VISIT_NAME_ROWS.select, professional: { select: { userId: true } } },
           },
           tenant: { select: { timezone: true, deletedAt: true, blockedAt: true } },
         },
@@ -316,7 +319,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     if (plan.send.length === 0) return 0;
 
     const timeZone = appointment.tenant?.timezone || "Europe/Madrid";
-    const clientName = [appointment.client?.firstName, appointment.client?.lastName].filter(Boolean).join(" ").trim();
+    const clientName = visitorLabel(appointment, "");
     const results = await Promise.all(
       plan.send.map(({ subscription, scope }) =>
         this.deliver(
@@ -332,7 +335,7 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
             oldTime: opts.oldTime ?? null,
             showDetails: subscription.showDetails,
             clientName,
-            serviceName: appointment.serviceName || appointment.service?.name || null,
+            serviceName: visitServiceName(appointment, "") || null,
             professionalFirstName: appointment.professional?.firstName ?? null,
           }),
         ),

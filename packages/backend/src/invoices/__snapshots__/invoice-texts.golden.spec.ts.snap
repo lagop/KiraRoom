@@ -65,6 +65,7 @@ exports[`invoice PDF, word by word a full invoice, cancelled, with discounts and
       <h1>Factura</h1>
       <p>Número: <strong>A2026-000012</strong> (serie A)</p>
       <p>Fecha de expedición: 31/10/2026</p>
+      
       <p class="cancelled">ANULADA</p>
     </div>
   </header>
@@ -236,6 +237,7 @@ exports[`invoice PDF, word by word a full invoice, cancelled, with discounts and
     },
   ],
   "number": "2026-000012",
+  "operationDate": null,
   "recipient": {
     "details": [
       "NIF: 12345678Z",
@@ -455,6 +457,7 @@ exports[`invoice PDF, word by word a rectifying invoice that names the original 
       <p>Número: <strong>R2026-000002</strong> (serie R)</p>
       <p>Fecha de expedición: 02/11/2026</p>
       
+      
     </div>
   </header>
 
@@ -563,6 +566,7 @@ exports[`invoice PDF, word by word a rectifying invoice that names the original 
     },
   ],
   "number": "2026-000002",
+  "operationDate": null,
   "recipient": {
     "details": [
       "NIF: 12345678Z",
@@ -715,6 +719,7 @@ exports[`invoice PDF, word by word a rectifying invoice with only a free note: t
       <p>Número: <strong>R2026-000002</strong> (serie R)</p>
       <p>Fecha de expedición: 02/11/2026</p>
       
+      
     </div>
   </header>
 
@@ -823,6 +828,7 @@ exports[`invoice PDF, word by word a rectifying invoice with only a free note: t
     },
   ],
   "number": "2026-000002",
+  "operationDate": null,
   "recipient": {
     "details": [
       "NIF: 12345678Z",
@@ -975,6 +981,7 @@ exports[`invoice PDF, word by word a simplified invoice in the Canaries: the HTM
       <p>Número: <strong>T000001</strong> (serie T)</p>
       <p>Fecha de expedición: 31/10/2026</p>
       
+      
     </div>
   </header>
 
@@ -1071,6 +1078,7 @@ exports[`invoice PDF, word by word a simplified invoice in the Canaries: the con
     },
   ],
   "number": "000001",
+  "operationDate": null,
   "recipient": {
     "details": [],
     "name": "Cliente de mostrador",
@@ -1155,6 +1163,7 @@ exports[`invoice forms, message by message CreateInvoiceDto 1`] = `
   "La cantidad tiene que ser un número.",
   "La factura necesita al menos una línea.",
   "La fecha de expedición no es válida.",
+  "La fecha de la operación no es válida.",
   "La serie no puede tener más de 10 caracteres.",
   "La serie solo puede tener letras y números.",
   "description must be a string",
@@ -1267,6 +1276,17 @@ exports[`invoice forms, message by message SendInvoiceEmailDto 1`] = `
 [
   "El email no es válido",
   "to must be shorter than or equal to 254 characters",
+]
+`;
+
+exports[`invoice forms, message by message SimilarInvoicesQueryDto 1`] = `
+[
+  "recipientId must be a UUID",
+  "recipientName must be a string",
+  "recipientName must be shorter than or equal to 200 characters",
+  "recipientTaxId must be a string",
+  "recipientTaxId must be shorter than or equal to 30 characters",
+  "totalCents must be an integer number",
 ]
 `;
 

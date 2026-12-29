@@ -88,6 +88,7 @@ function makePrismaMock() {
     order: { findUnique: async () => null },
     appointment: { findUnique: jest.fn(async () => null as any) },
     verifactuRecord: { count: async () => 0, findFirst: async () => null },
+    posSaleLine: { findMany: jest.fn(async () => [] as any[]) },
   };
 
   // Invoice number and invoice are created in one transaction. Like Postgres,
@@ -213,6 +214,24 @@ describe("InvoiceService.fromAppointment", () => {
     const lastNumber = () => [...m.sequences.values()][0]?.lastNumber ?? 0;
     return { m, svc, lastNumber };
   }
+
+  it("says the day the visit was done when the invoice is issued later", async () => {
+    const { m, svc } = setup({ scheduledDate: new Date("2026-03-05T00:00:00.000Z") });
+    await svc.fromAppointment("appt-1");
+    expect(m.invoices[0].operationDate.toISOString().slice(0, 10)).toBe("2026-03-05");
+  });
+
+  it("finds the invoice of a visit, also when it was charged and invoiced at the till", async () => {
+    const { m, svc } = setup();
+    expect(await svc.ofAppointment("tenant-1", "appt-1")).toBeNull();
+    m.prisma.posSaleLine.findMany.mockResolvedValue([{ saleId: "sale-9" }]);
+    await svc.ofAppointment("tenant-1", "appt-1");
+    expect(m.prisma.invoice.findFirst).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ tenantId: "tenant-1", sourceId: { in: ["sale-9"] } }) }),
+    );
+    await svc.fromAppointment("appt-1");
+    expect(await svc.ofAppointment("tenant-1", "appt-1")).toMatchObject({ id: "inv-1" });
+  });
 
   it("issues one invoice linked to the appointment; a salon without the setting keeps 21 % on top", async () => {
     const { m, svc } = setup();

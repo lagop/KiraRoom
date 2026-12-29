@@ -4,7 +4,7 @@
  *
  * Run: npx ts-node --project tsconfig.test.json --transpile-only lib/online-booking-state.spec.ts
  */
-import { holdUntilLabel, isAwaitingOnlinePayment, onlineKindLabel, onlineRefundNotice, paidOnlineCents, onlineRefundState } from "./online-booking-state";
+import { depositStateKey, holdUntilLabel, isAwaitingOnlinePayment, onlineKindLabel, onlineRefundNotice, paidOnlineCents, onlineRefundState } from "./online-booking-state";
 
 let pass = 0;
 let fail = 0;
@@ -72,6 +72,14 @@ check(
   "a prepaid visit counts what she paid, tax included (chargeTotal)",
   paidOnlineCents({ onlinePaymentKind: "full", totalAmount: 4500, chargeTotal: 5445, amountPaid: 5445 }) === 5445,
 );
+
+console.log("\n[how the deposit stands]");
+const online = (refundedCents: number, refundPendingCents = 0) => ({ ...paidDeposit, onlinePayment: { paidCents: 1500, refundedCents, refundPendingCents, refundFailed: false, refundedAt: null } });
+check("pending until paid", depositStateKey(held) === "deposit_pending");
+check("paid, at the till or online", depositStateKey(paidDeposit) === "deposit_paid" && depositStateKey(online(0)) === "deposit_paid");
+check("given back: not \"pagada\"", depositStateKey(online(1500)) === "deposit_refunded");
+check("on its way back", depositStateKey(online(0, 1500)) === "deposit_refunding");
+check("part of it given back: still paid", depositStateKey(online(500)) === "deposit_paid");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);
