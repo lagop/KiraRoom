@@ -125,6 +125,8 @@ export interface AppointmentEmailData {
   pending?: boolean;
   /** The client's "Cancelar mi cita" page (appointments/public-cancel-link.ts), when she may use it. */
   cancelUrl?: string;
+  /** That page also lets her change the day (appointments/client-move.ts). */
+  canMove?: boolean;
   /**
    * The salon's contact email (Tenant.email): replies go there, not to the
    * platform's sender. Empty: no Reply-To.
@@ -800,13 +802,15 @@ export class EmailService {
 
   /**
    * To the salon's owner and admins (audit 7 D12): a client booked online
-   * (salon page, widget, virtual receptionist) or cancelled her appointment
-   * herself, with a link to it in the panel. Each user can turn these off
+   * (salon page, widget, virtual receptionist) or cancelled or moved her
+   * appointment herself, with a link to it in the panel. Each user can turn these off
    * in Ajustes > Seguridad (SALON_BOOKING_ALERT, salon-booking-alerts.ts).
    */
   async sendSalonBookingAlert(data: {
     to: string;
-    kind: "booked" | "cancelled";
+    kind: "booked" | "cancelled" | "moved";
+    /** Moved: the day and time it was at. */
+    from?: { date: string; time: string };
     /** Booked, and waiting for the salon to confirm it. */
     toConfirm?: boolean;
     tenantName: string;
@@ -836,12 +840,22 @@ export class EmailService {
         ? t("owner.bookingAlert.toConfirm", names)
         : booked
           ? t("owner.bookingAlert.booked", names)
-          : t("owner.bookingAlert.cancelled", names);
+          : data.kind === "moved"
+            ? t("owner.bookingAlert.moved", names)
+            : t("owner.bookingAlert.cancelled", names);
     const subject = toConfirm
       ? t("owner.bookingAlert.subjectToConfirm", { client: data.clientName, when })
       : booked
       ? t("owner.bookingAlert.subjectBooked", { client: data.clientName, when })
-      : t("owner.bookingAlert.subjectCancelled", { client: data.clientName, when });
+      : data.kind === "moved"
+        ? t("owner.bookingAlert.subjectMoved", { client: data.clientName, when })
+        : t("owner.bookingAlert.subjectCancelled", { client: data.clientName, when });
+    const before =
+      data.kind === "moved" && data.from
+        ? t("owner.bookingAlert.before", {
+            when: t("owner.dateTime", { date: displayDate(data.from.date), time: data.from.time }),
+          })
+        : null;
     const who = { client: strong(this.escapeHtml(data.clientName)), salon: strong(this.escapeHtml(data.tenantName)) };
     const lead = said(who);
     const html = `
@@ -856,7 +870,7 @@ export class EmailService {
           <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:16px;">KiraRoom</div>
           <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0;">${lead}</p>
           <p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;">
-            ${what ? `${this.escapeHtml(what)}<br>` : ""}<strong>${this.escapeHtml(when)}</strong>
+            ${what ? `${this.escapeHtml(what)}<br>` : ""}<strong>${this.escapeHtml(when)}</strong>${before ? `<br><span style="color:#64748b;">${this.escapeHtml(before)}</span>` : ""}
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
             <tr><td style="background:#4f46e5;border-radius:8px;">
@@ -881,6 +895,7 @@ export class EmailService {
       said({ client: data.clientName, salon: data.tenantName }),
       what,
       when,
+      ...(before ? [before] : []),
       "",
       toConfirm
         ? t("owner.bookingAlert.buttonToConfirmText", { url: data.appointmentUrl })
@@ -2513,7 +2528,7 @@ export class EmailService {
     const deadline = this.cancelDeadline(data);
     const link = data.cancelUrl ? this.linkTo(data.cancelUrl) : null;
     return link
-      ? ` ${link.linkStart}${t("email.appointment.cancelLink")}${link.linkEnd}${deadline ? ` ${deadline}` : ""}`
+      ? ` ${link.linkStart}${data.canMove ? t("email.appointment.moveOrCancelLink") : t("email.appointment.cancelLink")}${link.linkEnd}${deadline ? ` ${deadline}` : ""}`
       : "";
   }
 
@@ -2521,7 +2536,7 @@ export class EmailService {
   private cancelText(data: AppointmentEmailData): string {
     const deadline = this.cancelDeadline(data);
     return data.cancelUrl
-      ? `\n${t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
+      ? `\n${data.canMove ? t("email.appointment.moveOrCancelLinkText", { url: data.cancelUrl }) : t("email.appointment.cancelLinkText", { url: data.cancelUrl })}${deadline ? `\n${deadline}` : ""}`
       : "";
   }
 
@@ -2610,7 +2625,7 @@ export class EmailService {
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       card: { title: t("email.appointment.rescheduled.cardTitle"), background: "#f0fdf4", border: "#bbf7d0", titleColor: "#166534", accent: "#4ade80" },
       rows: this.appointmentRows(data),
-      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelHtml(data)}${this.calendarHtml(data)}`,
+      closing: `${data.pending ? `${t("email.appointment.rescheduled.pending")} ` : ""}${t("email.appointment.rescheduled.closing")}${this.cancelHtml(data)}${this.calendarHtml(data)}`,
     });
   }
 
@@ -2706,7 +2721,7 @@ export class EmailService {
       intro: t("email.appointment.rescheduled.intro"),
       previous: t("email.appointment.previous", { date: displayDate(oldDate), time: oldTime }),
       cardTitle: t("email.appointment.rescheduled.cardTitleText"),
-      closing: `${t("email.appointment.rescheduled.closing")}${this.cancelText(data)}${this.calendarText(data)}`,
+      closing: `${data.pending ? `${t("email.appointment.rescheduled.pending")} ` : ""}${t("email.appointment.rescheduled.closing")}${this.cancelText(data)}${this.calendarText(data)}`,
     });
   }
 

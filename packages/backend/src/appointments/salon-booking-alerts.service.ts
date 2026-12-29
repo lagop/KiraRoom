@@ -21,7 +21,7 @@ const ALERT_ROLES = ["owner", "admin"] as const;
 /**
  * Audit 7 D12: the salon's owner and admins learn by email when a client
  * books online (salon page, widget, virtual receptionist: bookOnline) and
- * when she cancels her appointment herself (the cancel link). Short, in
+ * when she cancels or moves her appointment herself (the cancel link). Short, in
  * Spanish, with a link to the appointment. Each user turns them off in
  * Ajustes > Seguridad. Never fails the booking or the cancellation: a
  * failure is logged.
@@ -38,16 +38,25 @@ export class SalonBookingAlertsService {
   ) {}
 
   /** Returns how many were sent (for tests and logs). */
-  async notify(kind: "booked" | "cancelled", appointmentId: string): Promise<number> {
+  async notify(
+    kind: "booked" | "cancelled" | "moved",
+    appointmentId: string,
+    /** Moved: where it was. */
+    from?: { date: string; time: string },
+  ): Promise<number> {
     try {
-      return await this.send(kind, appointmentId);
+      return await this.send(kind, appointmentId, from);
     } catch (err) {
       this.logger.warn(`Salon ${kind} alert for appointment ${appointmentId} not sent: ${(err as Error).message}`);
       return 0;
     }
   }
 
-  private async send(kind: "booked" | "cancelled", appointmentId: string): Promise<number> {
+  private async send(
+    kind: "booked" | "cancelled" | "moved",
+    appointmentId: string,
+    from?: { date: string; time: string },
+  ): Promise<number> {
     const appointment: any = await runUnscoped(() =>
       (this.prisma.appointment.findUnique as any)({
         where: { id: appointmentId },
@@ -77,6 +86,7 @@ export class SalonBookingAlertsService {
       kind,
       // The salon confirms its online bookings by hand: this one waits for it.
       ...(kind === "booked" && appointment.status === "pending" ? { toConfirm: true } : {}),
+      ...(kind === "moved" && from ? { from } : {}),
       tenantName: appointment.tenant?.name || "tu salón",
       clientName,
       serviceName: appointment.serviceName || appointment.service?.name || null,

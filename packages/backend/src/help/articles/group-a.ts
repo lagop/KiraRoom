@@ -162,6 +162,9 @@ Al cambiar el día o la hora de una cita, KiraRoom avisa a la clienta del cambio
 - **No se presentó:** solo aparece cuando ya ha llegado la hora de la cita. Solo lo ve tu equipo: a la clienta no se le envía nada. Si había pagado online, eliges si se lo queda el salón (viene marcado) o se le devuelve. Si al final llega tarde, pulsa **Confirmar** para recuperarla.
 - **Cancelar:** puedes escribir un motivo (opcional). Se avisa a la clienta y, si la cita es más adelante, el hueco se ofrece a la lista de espera.
 
+## Si la clienta quiere cambiarla ella
+Quien reservó online puede cambiar el día o la hora desde el enlace de su email, una sola vez y con la misma antelación que para cancelar. Elige entre las horas que tu salón ofrece online; el servicio y lo que pagó se mantienen. Te llega un aviso y el hueco que deja se ofrece a la lista de espera. Para otro cambio, o si en la visita participan varias profesionales, tiene que llamarte.
+
 ## Si la clienta pagó online
 Al cancelar, lo que pagó online se le devuelve automáticamente. Si es una cancelación tardía y quieres quedártelo, marca **No devolver el pago (cancelación tardía)** antes de confirmar.
 

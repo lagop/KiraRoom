@@ -1,8 +1,9 @@
-import { Controller, GoneException, Get, Header, HttpCode, HttpStatus, NotFoundException, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, GoneException, Get, Header, HttpCode, HttpStatus, NotFoundException, Param, Post, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
 import { Public } from "../auth/decorators/public.decorator";
 import { AppointmentsService } from "./appointments.service";
+import { ClientMoveDto, ClientMoveSlotsDto } from "./dto/client-move.dto";
 import { isAppointmentCancelToken } from "./public-cancel-link";
 import { rebookUrl } from "../web-domain/rebook-url";
 import { clientText as t } from "../translations/client-texts";
@@ -15,7 +16,8 @@ import { clientText as t } from "../translations/client-texts";
  *
  * Public: whoever has the notice has the link, and the link is signed. GET
  * only describes, so a mail scanner that follows links cancels nothing; the
- * page's button sends the POST. No rescheduling here.
+ * page's button sends the POST. She may also move it to another day or time,
+ * once (client-move.ts).
  */
 @ApiTags("Appointments (public)")
 @Public()
@@ -64,6 +66,25 @@ export class PublicAppointmentController {
     const out = await this.appointments.payAgainFromLink(token);
     if (!out) throw new GoneException(t("appointment.error.payTimeOver"));
     return out;
+  }
+
+  @Get(":token/move-slots")
+  @Throttle({ default: { ttl: 60_000, limit: 60 } })
+  @ApiOperation({ summary: "The times of a day the client may move her appointment to" })
+  async moveSlots(@Param("token") token: string, @Query() query: ClientMoveSlotsDto) {
+    const out = await this.appointments.moveSlotsFromLink(token, query.date);
+    if (!out) throw new NotFoundException(t("appointment.error.linkInvalid"));
+    return out;
+  }
+
+  @Post(":token/move")
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @ApiOperation({ summary: "The client moves her appointment to another day or time, once" })
+  async move(@Param("token") token: string, @Body() to: ClientMoveDto) {
+    const info = await this.appointments.moveFromLink(token, to);
+    if (!info) throw new NotFoundException(t("appointment.error.linkInvalid"));
+    return info;
   }
 
   @Post(":token/cancel")

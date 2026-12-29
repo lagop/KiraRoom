@@ -221,6 +221,8 @@ export default function EmbedWidgetPage() {
   const [bookedConfirmed, setBookedConfirmed] = useState(false);
   // "Cancelar mi cita", while she can still cancel online.
   const [bookedCancelUrl, setBookedCancelUrl] = useState<string | null>(null);
+  // That link also lets her change the day.
+  const [bookedCanMove, setBookedCanMove] = useState(false);
   // Only the first minutes allow it: until when, on her clock.
   const [bookedCancelUntil, setBookedCancelUntil] = useState<string | null>(null);
   const [bookedCalendar, setBookedCalendar] = useState<BookingCalendar | null>(null);
@@ -430,6 +432,7 @@ export default function EmbedWidgetPage() {
       setBookingId(appt.id);
       setBookedConfirmed(appt?.status === "confirmed");
       setBookedCancelUrl(safeCancelUrl(appt?.cancelUrl));
+      setBookedCanMove(appt?.canMove === true);
       setBookedCancelUntil(clockAt(appt?.cancelUntil, dateLocaleOf(config.tenant), config.tenant.timezone));
       setBookedReplayed(appt?.replayed === true);
       setBookedCalendar(safeCalendar(appt?.calendar));
@@ -1024,7 +1027,7 @@ export default function EmbedWidgetPage() {
                   rel="noopener noreferrer"
                   className="text-purple-700 underline"
                 >
-                  {t("publicPages.widget.cancelLink")}
+                  {bookedCanMove ? t("bookingPublic.done_move_link") : t("publicPages.widget.cancelLink")}
                 </a>
               </p>
             )}

@@ -628,6 +628,7 @@ export const CREATED_ACTIVITY = "appointment_created";
 const ACTIVITY_KEYS: Record<string, string> = {
   [CREATED_ACTIVITY]: "created",
   appointment_updated: "updated",
+  appointment_moved_by_client: "moved_by_client",
   appointment_cancelled: "cancelled",
   appointment_completed: "completed",
   appointment_no_show: "no_show",

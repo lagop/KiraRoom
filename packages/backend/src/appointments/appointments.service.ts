@@ -110,6 +110,8 @@ import { takesBookings } from "../common/guards/read-only-tenant.guard";
 import { assertSalonBookingReady } from "../public-site/booking-availability";
 import type { OnlineBookingDto, StaffBookingDto } from "./dto/book-appointment.dto";
 import { UpdateAppointmentDto } from "./dto/update-appointment.dto";
+import type { ClientMoveDto, ClientMoveSlot } from "./dto/client-move.dto";
+import { type ClientMoveState, anyoneMayTakeIt, clientMoveState } from "./client-move";
 import type { UpdateAppointmentPaymentDto } from "./dto/update-appointment-payment.dto";
 import { appointmentTotalCents, assertVisitChargeable } from "../payments/appointment-payment";
 import { moneyOfCatalogueCents, salonTaxBasis, type SalonTaxBasis } from "../payments/appointment-charge";
@@ -250,6 +252,8 @@ export interface CancelLinkInfo {
   acceptsBookings: boolean;
   /** Inside minCancelHours but just booked: until when it can be undone (ISO instant). Null otherwise. */
   graceUntil: string | null;
+  /** "Cambiar de día" (client-move.ts): whether she may, and the salon days she may pick from. */
+  move: { state: ClientMoveState; firstDay: string | null; lastDay: string | null };
   /** "Añadir a mi calendario", while it is confirmed and ahead. */
   calendar: CalendarLinks | null;
   /** Online payment at booking: held while she pays, paid, or none. */
@@ -450,6 +454,9 @@ const PUBLIC_BOOKING_INCLUDE = {
   },
 } as const;
 
+/** The visit's rows for a notice: its name, and who does each (clientMoveState). */
+const VISIT_NOTICE_ROWS = { ...VISIT_NAME_ROWS, select: { ...VISIT_NAME_ROWS.select, professionalId: true } } as const;
+
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
@@ -582,7 +589,7 @@ export class AppointmentsService {
     if (!appointment || isTestBooking(appointment)) return appointment;
     if (Array.isArray(appointment.services)) return withVisitName(appointment);
     const services = await Promise.resolve(
-      this.prisma.appointmentService?.findMany?.({ where: { appointmentId: appointment.id }, ...(VISIT_NAME_ROWS as any) }),
+      this.prisma.appointmentService?.findMany?.({ where: { appointmentId: appointment.id }, ...(VISIT_NOTICE_ROWS as any) }),
     ).catch(() => null);
     return withVisitName(Array.isArray(services) ? { ...appointment, services } : appointment);
   }
@@ -853,6 +860,7 @@ export class AppointmentsService {
       cancelUrl: liveCancelUrl(appointment) ?? null,
       // Booked so near that only the first minutes allow it: until when.
       cancelUntil: onlineCancelTimes(appointment).graceUntil?.toISOString() ?? null,
+      canMove: clientMoveState(appointment as any) === "open",
       calendar: await this.calendarFor(appointment),
     });
   }
@@ -884,6 +892,7 @@ export class AppointmentsService {
       confirmationSmsSent: false,
       cancelUrl: liveCancelUrl(appointment) ?? null,
       cancelUntil: onlineCancelTimes(appointment).graceUntil?.toISOString() ?? null,
+      canMove: clientMoveState(appointment) === "open",
     };
     if (appointment.paymentHoldUntil && !appointment.depositPaid) {
       const checkoutUrl = (await this.onlinePayments?.reopenCheckoutUrl(appointment)) ?? null;
@@ -1105,8 +1114,12 @@ export class AppointmentsService {
     serviceId: string,
     time: string,
     db?: any,
+    moving?: { appointmentId: string; durationMinutes: number },
   ): Promise<boolean> {
-    const slots = await this.getAvailableSlots(tenantId, date, professionalId, serviceId, undefined, undefined, { db });
+    const slots = await this.getAvailableSlots(tenantId, date, professionalId, serviceId, undefined, undefined, {
+      db,
+      ...(moving && { moving }),
+    });
     return !!slots.find((s: { time: string; isAvailable: boolean }) => s.time === time)?.isAvailable;
   }
 
@@ -1126,6 +1139,8 @@ export class AppointmentsService {
     locationId?: string,
     /** The booking's transaction, when it holds the day's lock (inBookingTransaction). */
     db: any = this.prisma,
+    /** An appointment being moved (getAvailableSlots). */
+    moving?: { appointmentId: string; durationMinutes: number },
   ): Promise<string> {
     const here = locationId ? await professionalsAt(db, tenantId, locationId) : null;
     const active: Array<{ id: string; services: Array<{ serviceId: string }> }> = await db.professional.findMany({
@@ -1143,7 +1158,7 @@ export class AppointmentsService {
       (p) => (allowed.length === 0 || allowed.includes(p.id)) && (!here || here.has(p.id)),
     );
     for (const candidate of candidates) {
-      if (await this.isSlotFree(tenantId, date, candidate.id, serviceId, time, db)) return candidate.id;
+      if (await this.isSlotFree(tenantId, date, candidate.id, serviceId, time, db, moving)) return candidate.id;
     }
     throw new ConflictException(t("appointment.error.slotTaken"));
   }
@@ -2098,6 +2113,12 @@ export class AppointmentsService {
     user: any,
     id: string,
     updateAppointmentDto: UpdateAppointmentDto,
+    /**
+     * The client's own move, from her link (moveFromLink): `check` runs under
+     * the booking lock with the panel's checks, and it is written only over
+     * the status it was read with and if she had not moved it before.
+     */
+    clientMove?: { at: Date; check: (db: any) => Promise<void> },
   ) {
     const appointment = await this.findOne(user, id);
 
@@ -2428,6 +2449,11 @@ export class AppointmentsService {
         }
       }
     }
+    if (clientMove) {
+      updateData.clientMovedAt = clientMove.at;
+      lockDays.add(target.day);
+      slotChecks.unshift(clientMove.check);
+    }
 
     // The appointment's own time: the visit's first service, its length,
     // its end, its price (unless it is history: visit-sync.ts).
@@ -2527,9 +2553,11 @@ export class AppointmentsService {
         return db.appointment.update({
           // A status change is written only over the status it was checked
           // against (see changeStatus).
-          where: (statusTo
-            ? { id, tenantId: user.tenantId, status: oldStatus }
-            : { id, tenantId: user.tenantId }) as any,
+          where: (clientMove
+            ? { id, tenantId: user.tenantId, status: oldStatus, clientMovedAt: null }
+            : statusTo
+              ? { id, tenantId: user.tenantId, status: oldStatus }
+              : { id, tenantId: user.tenantId }) as any,
           data: updateData,
           include: {
             client: true,
@@ -2564,12 +2592,12 @@ export class AppointmentsService {
             rowWrites.length > 0 ? await this.prisma.$transaction(write) : await write(this.prisma);
         }
       } catch (err) {
-        if (statusTo && isStaleWrite(err)) throw concurrentChange();
+        if ((statusTo || clientMove) && isStaleWrite(err)) throw concurrentChange();
         throw err;
       }
 
       // Log activity for this update
-      await this.logAppointmentActivity(id, "appointment_updated", user, {
+      await this.logAppointmentActivity(id, clientMove ? "appointment_moved_by_client" : "appointment_updated", user, {
         changes: updateData,
       });
 
@@ -2686,7 +2714,129 @@ export class AppointmentsService {
     if (!found) return null;
     const info = this.cancelLinkInfo(found, now);
     const ahead = info.state === "cancellable" || info.state === "too_late";
-    return { ...info, calendar: ahead ? await this.calendarFor(found) : null };
+    return {
+      ...info,
+      move: await this.moveDaysOf(found, info.move, now),
+      calendar: ahead ? await this.calendarFor(found) : null,
+    };
+  }
+
+  /** The days "Cambiar de día" offers: from today to the last the service can be booked online. */
+  private async moveDaysOf(appointment: any, move: CancelLinkInfo["move"], now: Date): Promise<CancelLinkInfo["move"]> {
+    if (move.state !== "open") return move;
+    const window = await this.onlineBookingWindow(appointment.tenantId, appointment.serviceId);
+    if (!window) return { ...move, state: "call" };
+    return {
+      state: "open",
+      firstDay: salonDayAndTime(new Date(now.getTime() + window.minHours * 3_600_000), window.timeZone).day,
+      lastDay: this.lastBookableDay(window, now.getTime()),
+    };
+  }
+
+  /**
+   * The times she may move her appointment to on a day: with her
+   * professional, and with somebody else of the team when hers is not free
+   * (`other`). The booking pages' own availability, leaving out the
+   * appointment itself. `cancellable`: she could still cancel it online there.
+   */
+  async moveSlotsFromLink(token: string, day: string, now: Date = new Date()): Promise<{ slots: ClientMoveSlot[] } | null> {
+    const found = await this.appointmentForCancelLink(token);
+    if (!found) return null;
+    const info = this.cancelLinkInfo(found, now);
+    if (info.move.state !== "open") return { slots: [] };
+    const date = new Date(`${day}T00:00:00.000Z`);
+    const opts = {
+      onlineWindow: true,
+      locationId: found.locationId ?? undefined,
+      moving: { appointmentId: found.id, durationMinutes: Number(found.duration) },
+    };
+    const free = async (professionalId?: string): Promise<string[]> =>
+      (
+        await this.getAvailableSlots(found.tenantId, date, professionalId, found.serviceId, undefined, undefined, {
+          ...opts,
+          ...(professionalId ? {} : { widgetInstanceId: found.widgetInstanceId ?? undefined }),
+        })
+      ).map((slot: { time: string }) => slot.time);
+    const hers = new Set(await free(found.professionalId));
+    const others = anyoneMayTakeIt(found) ? (await free()).filter((time) => !hers.has(time)) : [];
+    const cancellable = (time: string) =>
+      onlineCancelTimes({ scheduledDate: day, scheduledTime: time, tenant: found.tenant }, now.getTime()).open;
+    return {
+      slots: [...[...hers].map((time) => ({ time, other: false })), ...others.map((time) => ({ time, other: true }))]
+        // Where it already is.
+        .filter((slot) => !(day === info.date && slot.time === info.time))
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .map((slot) => ({ ...slot, cancellable: cancellable(slot.time) })),
+    };
+  }
+
+  /**
+   * She moves her appointment from the link (client-move.ts): the panel's own
+   * move (update), so the notices, reminders and services follow, after
+   * checking under the booking lock that the time is still offered online.
+   * The salon is told, and the time she leaves goes to the wait list.
+   */
+  async moveFromLink(token: string, to: ClientMoveDto, now: Date = new Date()): Promise<CancelLinkInfo | null> {
+    const found = await this.appointmentForCancelLink(token);
+    if (!found) return null;
+    const info = this.cancelLinkInfo(found, now);
+    // Moved, cancelled or too late meanwhile: the page shows how it stands.
+    if (info.move.state !== "open" || (to.date === info.date && to.time === info.time)) {
+      return this.describeCancelLink(token, now);
+    }
+    const { tenantId, serviceId } = found;
+    const window = await this.onlineBookingWindow(tenantId, serviceId);
+    if (!window) throw new ConflictException(t("appointment.error.slotTaken"));
+    const fit = this.fitsOnlineWindow(to.date, to.time, window, now.getTime());
+    if (fit === "too-soon") throw new ConflictException(t("appointment.error.tooSoonOnline"));
+    if (fit === "too-far") {
+      throw new BadRequestException(t("appointment.error.tooFarOnline", { days: window.maxHours / 24 }));
+    }
+
+    const date = new Date(`${to.date}T00:00:00.000Z`);
+    const locationId: string | undefined = found.locationId ?? undefined;
+    const moving = { appointmentId: found.id as string, durationMinutes: Number(found.duration) };
+    const freeFor = async (professionalId: string, db?: any) =>
+      (
+        await this.getAvailableSlots(tenantId, date, professionalId, serviceId, undefined, undefined, {
+          db,
+          locationId,
+          moving,
+          onlineWindow: true,
+        })
+      ).some((slot: { time: string }) => slot.time === to.time);
+    let professionalId: string = found.professionalId;
+    // Somebody else only when she saw that it would be.
+    if (to.otherProfessional && anyoneMayTakeIt(found) && !(await freeFor(professionalId))) {
+      const widget = found.widgetInstanceId
+        ? await this.prisma.widgetInstance.findFirst({
+            where: { id: found.widgetInstanceId, tenantId },
+            select: { professionals: true },
+          })
+        : null;
+      professionalId = await this.findFreeProfessional(
+        tenantId, date, serviceId, to.time, widget?.professionals ?? [], locationId, undefined, moving,
+      );
+    }
+    const actor = { role: "system", tenantId, via: "client_cancel_link" };
+    await this.update(
+      actor,
+      found.id,
+      {
+        scheduledDate: date.toISOString(),
+        scheduledTime: to.time,
+        ...(professionalId !== found.professionalId ? { professionalId } : {}),
+      } as unknown as UpdateAppointmentDto,
+      {
+        at: now,
+        check: async (db) => {
+          if (!(await freeFor(professionalId, db))) throw new ConflictException(t("appointment.error.slotTaken"));
+        },
+      },
+    );
+    this.offerFreedSlot(found);
+    void this.salonAlerts?.notify("moved", found.id, { date: info.date, time: info.time });
+    return this.describeCancelLink(token, now);
   }
 
   /**
@@ -2775,8 +2925,8 @@ export class AppointmentsService {
     const appointment: any = await (this.prisma.appointment.findUnique as any)({
       where: { id },
       include: {
-        service: { select: { name: true } },
-        services: VISIT_NAME_ROWS as any,
+        service: { select: { name: true, isActive: true, isOnlineBookable: true } },
+        services: VISIT_NOTICE_ROWS as any,
         professional: { select: { firstName: true, lastName: true, webNameDisplay: true } },
         tenant: {
           select: {
@@ -2865,6 +3015,11 @@ export class AppointmentsService {
           ? rebookUrl(appointment.tenant.slug, appointment.serviceId)
           : null,
       graceUntil: state === "cancellable" ? (graceUntil?.toISOString() ?? null) : null,
+      move: {
+        state: state === "cancellable" ? clientMoveState(appointment, now.getTime()) : "off",
+        firstDay: null,
+        lastDay: null,
+      },
       calendar: null,
       payment,
       country: appointment.tenant?.country ?? null,
@@ -4012,6 +4167,11 @@ export class AppointmentsService {
       widgetInstanceId?: string;
       /** The booking's transaction, when it holds the day's lock (inBookingTransaction). */
       db?: any;
+      /**
+       * An appointment being moved: its own time does not count as taken, and
+       * it needs the length it was booked with, not the service's of today.
+       */
+      moving?: { appointmentId: string; durationMinutes: number };
     } = {},
   ) {
     const db = opts.db ?? this.prisma;
@@ -4121,7 +4281,7 @@ export class AppointmentsService {
         throw new NotFoundException("Service not found");
       }
 
-      serviceDuration = service.duration;
+      serviceDuration = opts.moving?.durationMinutes || service.duration;
       serviceCleanup = cleanupMinutesOf(service);
       serviceRow = service as any;
     }
@@ -4197,6 +4357,7 @@ export class AppointmentsService {
     const existingAppointments = await db.appointment.findMany({
       where: {
         tenantId,
+        ...(opts.moving ? { id: { not: opts.moving.appointmentId } } : {}),
         scheduledDate: {
           gte: startOfDay,
           lte: endOfDay,
@@ -4522,7 +4683,7 @@ export class AppointmentsService {
       const pending = appointment.status === AppointmentStatus.pending;
       // Booked online by the client: her notices carry "Cancelar mi cita".
       const cancelUrl = liveCancelUrl(appointment);
-      const extra = { ...(pending ? { pending: true } : {}), ...(cancelUrl ? { cancelUrl } : {}) };
+      const extra = { ...(pending ? { pending: true } : {}), ...this.linkForEmail(appointment, cancelUrl) };
 
       // Check client notification preferences before sending
       const canSendEmail =
@@ -5215,6 +5376,12 @@ export class AppointmentsService {
     }
   }
 
+  /** Her link in an email, and whether it also lets her change the day (client-move.ts). */
+  private linkForEmail(appointment: any, cancelUrl?: string): { cancelUrl?: string; canMove?: boolean } {
+    if (!cancelUrl) return {};
+    return { cancelUrl, ...(clientMoveState(appointment) === "open" ? { canMove: true } : {}) };
+  }
+
   /**
    * Send notifications when an appointment is rescheduled
    * Notifies: Client, Professional, Admin
@@ -5292,7 +5459,8 @@ export class AppointmentsService {
               time: appointment.scheduledTime,
               salonName,
               // The price and her cancel link, as in the confirmation this one replaces.
-              ...(cancelUrl ? { cancelUrl } : {}),
+              ...this.linkForEmail(appointment, cancelUrl),
+              ...(appointment.status === AppointmentStatus.pending ? { pending: true } : {}),
               ...this.paidMoneyForEmail(appointment),
               ...(await this.emailPlace(appointment)),
               ...(await this.cancelDeadlineForEmail(appointment)),
@@ -5530,7 +5698,7 @@ export class AppointmentsService {
           ...said,
           ...visitorForEmail(appointment),
           clientEmail: email,
-          ...(cancelUrl ? { cancelUrl } : {}),
+          ...this.linkForEmail(appointment, cancelUrl),
           ...this.paidMoneyForEmail(appointment),
           ...(await this.emailPlace(appointment)),
           ...(await this.cancelDeadlineForEmail(appointment)),
@@ -5721,7 +5889,7 @@ export class AppointmentsService {
             date: dateStr,
             time: appointment.scheduledTime,
             salonName,
-            ...(cancelUrl ? { cancelUrl } : {}),
+            ...this.linkForEmail(appointment, cancelUrl),
             ...this.paidMoneyForEmail(appointment),
             // Which location and its address, when the salon has several.
             ...(await this.emailPlace(appointment)),
