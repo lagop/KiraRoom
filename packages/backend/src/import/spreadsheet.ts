@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { Readable } from "stream";
 import { inflateRawSync } from "zlib";
+import { HEADER_SEARCH_ROWS, HeaderScore, Table, TableRow, columnNames, headerPosition, namedRow } from "./table";
 import { clientText as t } from "../translations/client-texts";
 
 /**
@@ -32,7 +33,7 @@ import { clientText as t } from "../translations/client-texts";
  */
 
 /** More rows than this is refused anyway (see ImportService); stop early. */
-const MAX_ROWS = 5000;
+export const MAX_ROWS = 5000;
 /** One file inside the .xlsx, uncompressed. */
 export const MAX_ENTRY_BYTES = 20 * 1024 * 1024;
 /** All of them together, uncompressed. */
@@ -45,7 +46,11 @@ const MAX_ENTRIES = 2000;
 const tooBig = () => t("dataimport.error.excelTooBig");
 const unreadable = () => t("dataimport.error.excelUnreadable");
 
-export async function readXlsxRows(buffer: Buffer): Promise<Record<string, string>[]> {
+/**
+ * The first sheet's rows. `score` tells which of the first rows names the
+ * columns (table.ts); without it, the first one does.
+ */
+export async function readXlsx(buffer: Buffer, score: HeaderScore = () => 0): Promise<Table> {
   const entries = checkZip(buffer);
 
   // The streaming reader needs the shared strings, styles and workbook
@@ -66,9 +71,23 @@ export async function readXlsxRows(buffer: Buffer): Promise<Record<string, strin
   const r = reader as unknown as { model?: unknown };
   if (!r.model) r.model = {};
 
-  const headers = new Map<number, string>();
-  const rows: Record<string, string>[] = [];
-  let seenHeader = false;
+  // The first rows wait until it is known which of them names the columns.
+  const waiting: TableRow[] = [];
+  let names: Map<number, string> | null = null;
+  const table: Table = { rows: [], numbers: [] };
+  const take = (row: TableRow) => {
+    const out = namedRow(row, names!);
+    if (!out) return;
+    table.rows.push(out);
+    table.numbers.push(row.n);
+    if (table.rows.length > MAX_ROWS) throw new SpreadsheetError(t("dataimport.error.tooManyRows"));
+  };
+  const settleHeader = () => {
+    if (names || waiting.length === 0) return;
+    const at = headerPosition(waiting, score);
+    names = columnNames(waiting[at]);
+    for (const row of waiting.splice(0).slice(at + 1)) take(row);
+  };
   let sheets = 0;
   try {
     // Only the first sheet is read. The others are let through (the zip
@@ -77,35 +96,24 @@ export async function readXlsxRows(buffer: Buffer): Promise<Record<string, strin
       const first = sheets++ === 0;
       for await (const row of worksheet as unknown as AsyncIterable<ExcelJS.Row>) {
         if (!first) continue;
-        if (!seenHeader) {
-          seenHeader = true;
-          // Header row: like the CSV parser, the first row names the columns.
-          // An empty header leaves its column out; a repeated one gets "_1",
-          // "_2" (what papaparse does), so the first of them is the one matched.
-          const used = new Map<string, number>();
-          row.eachCell({ includeEmpty: false }, (c, col) => {
-            const name = cellText(c.value).trim();
-            if (!name) return;
-            const n = used.get(name) ?? 0;
-            used.set(name, n + 1);
-            headers.set(col, n === 0 ? name : `${name}_${n}`);
-          });
-          continue;
-        }
-        const out: Record<string, string> = {};
-        for (const [col, name] of headers) out[name] = cellText(row.getCell(col).value).trim();
-        if (!Object.values(out).some((v) => v.length > 0)) continue;
-        rows.push(out);
-        if (rows.length > MAX_ROWS) {
-          throw new SpreadsheetError(t("dataimport.error.tooManyRows"));
-        }
+        const cells = new Map<number, string>();
+        row.eachCell({ includeEmpty: false }, (c, col) => {
+          if (names && !names.has(col)) return;
+          const text = cellText(c.value).trim();
+          if (text) cells.set(col, text);
+        });
+        if (cells.size === 0) continue;
+        const read = { n: row.number, cells };
+        if (names) take(read);
+        else if (waiting.push(read) >= HEADER_SEARCH_ROWS) settleHeader();
       }
     }
+    settleHeader();
   } catch (err) {
     if (err instanceof SpreadsheetError) throw err;
     throw new SpreadsheetError(unreadable());
   }
-  return rows;
+  return table;
 }
 
 export class SpreadsheetError extends Error {}
@@ -202,7 +210,7 @@ interface ZipEntry {
 
 /**
  * A new zip with the checked entries only, the worksheets last (see
- * readXlsxRows). Its headers are written here: ExcelJS's streaming reader
+ * readXlsx). Its headers are written here: ExcelJS's streaming reader
  * goes by each entry's local header and never looks at the central directory,
  * so passing the original ones on let a file say "stored, 3 MB" in the
  * directory checkZip reads and "deflated" in the header the reader obeys,

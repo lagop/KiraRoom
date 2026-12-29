@@ -1613,6 +1613,62 @@ export class EmailService {
   }
 
   /**
+   * What the console writes back to whoever sent a report: a reply, that it
+   * is resolved, or both. The answer comes back to KiraRoom's own mailbox.
+   */
+  async sendBugReportReply(data: {
+    to: string;
+    reportId: string;
+    subject: string;
+    resolved: boolean;
+    reply: string | null;
+  }): Promise<{ success: boolean; id?: string; error?: string }> {
+    const shortId = data.reportId.slice(0, 8);
+    const excerpt = bugReportExcerpt(data.subject);
+    const subject = data.resolved
+      ? t("owner.bugReply.subject.resolved", { id: shortId })
+      : data.reply
+        ? t("owner.bugReply.subject.answered", { id: shortId })
+        : t("owner.bugReply.subject.closed", { id: shortId });
+    const opening = (excerpt: string) =>
+      data.resolved
+        ? t("owner.bugReply.resolved", { excerpt })
+        : data.reply
+          ? t("owner.bugReply.answered", { excerpt })
+          : t("owner.bugReply.closed", { excerpt });
+    const p = (inner: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${inner}</p>`;
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <div style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:24px;">KiraRoom</div>
+          ${p(t("email.greetingNoName"))}
+          ${p(opening(`<em>${this.escapeHtml(excerpt)}</em>`))}
+          ${data.reply ? p(this.escapeHtml(data.reply).replace(/\r?\n/g, "<br>")) : ""}
+          ${p(t("owner.bugReply.more"))}
+          <p style="font-size:13px;color:#94a3b8;margin:0;">${t("owner.bugAck.tracking", { id: strong(shortId) })}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`.trim();
+    const text = [
+      opening(`"${excerpt}"`),
+      ...(data.reply ? ["", data.reply] : []),
+      "",
+      t("owner.bugReply.more"),
+      t("owner.bugAck.tracking", { id: shortId }),
+    ].join("\n");
+    return this.sendEmail({ to: data.to, subject, html, text, replyTo: FOUNDER_REPLY_TO });
+  }
+
+  /**
    * Final-stage payment-failed notification. Sent by
    * `GracePeriodScheduler` when the 7-day grace period expires and
    * the tenant flips from `past_due` to `suspended`. Tone is
@@ -1856,8 +1912,13 @@ export class EmailService {
       cancel_scheduled: {
         subject: t("owner.plan.subjectCancelScheduled", { plan }),
         lines: [
-          date ? t("owner.plan.cancelScheduled", { plan, date }) : t("owner.plan.cancelScheduledNoDate", { plan }),
+          date
+            ? data.inTrial
+          ? t("owner.plan.cancelScheduledTrial", { plan, date })
+          : t("owner.plan.cancelScheduled", { plan, date })
+            : t("owner.plan.cancelScheduledNoDate", { plan }),
           t("owner.plan.cancelAfter"),
+          t("owner.plan.cancelAfterData"),
         ],
       },
       cancel_undone: {

@@ -919,7 +919,9 @@
       "undoError": "No se ha podido anular la cancelación.",
       "scheduledToast": "Suscripción cancelada: mantienes todo hasta el {date}.",
       "descriptionNow": "Pasarás a modo lectura desde ahora durante 30 días. Mientras tanto puedes reactivarla desde esta página.",
-      "descriptionTrial": "No tienes ningún plan contratado: si cancelas, pierdes ahora mismo lo que te queda de prueba (hasta el {date}) y pasas a modo lectura durante 30 días. Si solo quieres no seguir, no hace falta que canceles: al acabar la prueba no se te cobra nada."
+      "descriptionTrial": "No tienes ningún plan contratado: si cancelas, pierdes ahora mismo lo que te queda de prueba (hasta el {date}) y pasas a modo lectura durante 30 días. Si solo quieres no seguir, no hace falta que canceles: al acabar la prueba no se te cobra nada.",
+      "descriptionTrialSubscribed": "Mantienes todo hasta el final de tu prueba (el {date}) y no se te cobra nada. Después pasarás a modo lectura durante 30 días. Puedes anular la cancelación hasta entonces.",
+      "afterReadOnly": "Al acabar esos 30 días, los datos personales de tu salón (clientas, citas, conversaciones y equipo) se anonimizan y no se pueden recuperar. Expórtalos antes si los quieres conservar. Las facturas emitidas se guardan, como exige la ley."
     },
     "reactivate": {
       "cta": "Reactivar plan",
@@ -1028,8 +1030,8 @@
     "graceCheckoutNote": "Tu prueba ha terminado. Si contratas ahora, tu plan empieza hoy y el primer cobro se hace al momento. Tienes hasta el {date} para elegir; después tu cuenta pasará a modo lectura.",
     "checkoutDescription": "Irás a la página de pago segura de Stripe para poner la tarjeta. {price} al mes, precio final, sin impuestos añadidos.",
     "checkoutGo": "Ir al pago",
-    "switchDescription": "{price} al mes, precio final, sin impuestos añadidos. Stripe ajusta el próximo cobro según los días que quedan del período. Si bajas de plan, dejas de tener lo que el nuevo no incluye.",
-    "switchDescriptionTrial": "Hoy no se cobra nada: sigues con la prueba Pro hasta el {date}. Ese día empieza el plan nuevo y se cobran {price} al mes, precio final, sin impuestos añadidos.",
+    "switchDescription": "{price} al mes, precio final, sin impuestos añadidos. Stripe ajusta el próximo cobro según los días que quedan del período.",
+    "switchDescriptionTrial": "Hoy no se cobra nada: sigues con la prueba hasta el {date}. Ese día se cobran {price} al mes, precio final, sin impuestos añadidos.",
     "back": "Volver",
     "trialPlanBadge": "Tu prueba",
     "checkoutReturn": {
@@ -1045,7 +1047,7 @@
     },
     "finalPrice": "Precios finales, sin impuestos añadidos.",
     "desiredPlanBadge": "El que elegiste",
-    "trialSubscribedNote": "Has contratado el plan {plan}. Sigues con la prueba Pro hasta el {date}; ese día empieza tu plan y llega el primer cobro.",
+    "trialSubscribedNote": "Has contratado el plan {plan}. La prueba sigue hasta el {date}; ese día llega el primer cobro.",
     "limits": {
       "title": "Antes de pasar al plan {plan}",
       "intro": "Tu salón tiene más de lo que permite ese plan. Desactiva lo que sobra y vuelve a intentarlo:",
@@ -1073,7 +1075,14 @@
       "back": "Volver al panel"
     },
     "founder_price": "Precio de salón fundador, mientras sigas suscrito",
-    "noPlan": "Sin plan"
+    "noPlan": "Sin plan",
+    "lost": {
+      "intro": "Con el plan {plan} dejas de tener:",
+      "introTrial": "El plan {plan} no incluye esto que tienes ahora en la prueba:",
+      "locationsOne": "1 local de los que pagas: este plan incluye uno solo",
+      "locationsMany": "{count} locales de los que pagas: este plan incluye uno solo",
+      "dataKept": "Lo que ya tengas guardado ahí no se borra: vuelve a estar disponible si subes de plan."
+    }
   },
   "plans": {
     "esencial": "Esencial",
@@ -1643,7 +1652,7 @@
     "active": "Activo",
     "inactive": "Inactivo",
     "toggleSidebar": "Mostrar/ocultar menu",
-    "searchPlaceholder": "Buscar salones, usuarios...",
+    "searchPlaceholder": "Buscar un salón…",
     "notifications": "Notificaciones",
     "adminRole": "Admin SaaS",
     "platformOwner": "Propietario de plataforma",
@@ -1928,7 +1937,8 @@
       "status_buttons_link": "Ir a la ficha del salón",
       "web_address_change_hint": "La dirección anterior ({old}) seguirá llevando aquí durante 12 meses. No gasta el cambio único del salón.",
       "platform_address": "Dirección de la plataforma",
-      "platform_address_hint": "Solo para salones de la propia plataforma: permite palabras como «kiraroom» o «demo». Queda en el registro de actividad."
+      "platform_address_hint": "Solo para salones de la propia plataforma: permite palabras como «kiraroom» o «demo». Queda en el registro de actividad.",
+      "courtesy_running": "Ya tiene una cortesía hasta el {date}: la fecha que elijas la sustituye. Para quitarla, vuelve a ponerlo «En prueba» desde Editar o usa «Suspender» (pasa a solo lectura)."
     },
     "support": {
       "title": "Abrir el panel de {name} como soporte",
@@ -2013,8 +2023,37 @@
         "tenant_block": "Salón bloqueado",
         "tenant_unblock": "Salón desbloqueado",
         "tenant_platform_address": "Dirección de la plataforma",
-        "tenant_web_address_changed": "Dirección web cambiada"
-      }
+        "tenant_web_address_changed": "Dirección web cambiada",
+        "billing_invoices_sync": "Facturas de KiraRoom sincronizadas con Stripe",
+        "client_gdpr_anonymize": "Clienta anonimizada a petición suya",
+        "client_merge": "Fichas de clientas unidas",
+        "commission_payout_created": "Comisiones pagadas",
+        "commission_payout_undone": "Pago de comisiones deshecho",
+        "commission_settings_updated": "Ajustes de comisiones cambiados",
+        "payments_wallet_top_up": "Saldo de una clienta recargado",
+        "payments_wallet_withdrawal": "Saldo de una clienta devuelto",
+        "platform_ai_spend_limit_updated": "Límite de gasto de IA cambiado",
+        "platform_retention_config_updated": "Ajustes de retención de datos cambiados",
+        "pos_cash_movement_created": "Entrada o salida de efectivo en la caja",
+        "pos_cash_session_closed": "Caja cerrada",
+        "pos_cash_session_corrected": "Arqueo de caja corregido",
+        "pos_cash_session_opened": "Caja abierta",
+        "pos_loyalty_not_on_invoice": "Premio de fidelidad que no entró en la factura",
+        "receptionist_conversation_attended": "Conversación de la recepcionista marcada como atendida",
+        "receptionist_conversation_paused": "Recepcionista en pausa en una conversación",
+        "receptionist_conversation_resumed": "Recepcionista reanudada en una conversación",
+        "tenant_deletion_cancelled": "Borrado del salón anulado",
+        "tenant_deletion_requested": "El salón pide que se borre",
+        "tenant_support_access_updated": "Acceso de soporte del salón cambiado",
+        "tenant_founder_price_change": "Precio de salón fundador cambiado",
+        "tenant_internal_change": "Salón marcado o desmarcado como interno",
+        "user_default_password_reset": "Contraseña inicial de una cuenta cambiada",
+        "user_two_factor_reset": "Verificación en dos pasos quitada a una cuenta",
+        "review_approved": "Reseña publicada",
+        "review_rejected": "Reseña rechazada",
+        "support_request": "Consulta enviada a soporte"
+      },
+      "other_action": "Otra acción"
     },
     "forgot_password": "¿Has olvidado la contraseña?",
     "retention_setting": {
@@ -2070,6 +2109,36 @@
       "saved_on": "Salón marcado como fundador",
       "saved_off": "Precio de fundador quitado",
       "failed": "No se pudo cambiar"
+    },
+    "bug_reports": {
+      "status_open": "Abierto",
+      "status_triaged": "Revisado",
+      "status_in_progress": "En curso",
+      "status_resolved": "Resuelto",
+      "status_wont_fix": "No se corregirá",
+      "status_duplicate": "Duplicado",
+      "reply_label": "Responder a quien lo envió",
+      "reply_placeholder": "Se envía por email a {email}",
+      "notify_resolved": "Avisar por email de que está resuelto",
+      "no_email": "Se envió sin cuenta ni email: no hay a quién responder.",
+      "replied_at": "Última respuesta enviada el {date}",
+      "save_and_send": "Guardar y enviar"
+    },
+    "users_page": {
+      "role_saas_owner": "Plataforma",
+      "role_owner": "Titular",
+      "role_admin": "Administración",
+      "role_staff": "Equipo",
+      "role_client": "Clienta",
+      "total": "{total} usuarios en todos los salones",
+      "no_salons": "Ningún salón coincide.",
+      "col_user": "Usuario",
+      "col_salon": "Salón",
+      "col_role": "Rol",
+      "col_status": "Estado",
+      "col_joined": "Alta",
+      "empty": "No hay usuarios.",
+      "showing": "Del {from} al {to} de {total}"
     }
   },
   "dashboard": {
@@ -2263,7 +2332,7 @@
     "reschedule": "Reprogramar",
     "mark_completed": "Marcar como completada",
     "mark_no_show": "Marcar que no se presentó",
-    "cancel_notice": "Se avisará a la clienta de la cancelación y, si es más adelante, el hueco se ofrecerá a la lista de espera.",
+    "cancel_notice": "Se avisará a la clienta de la cancelación.",
     "cancel_reason": "Motivo (opcional; la clienta lo leerá en el aviso)",
     "cancel_reason_placeholder": "Por ejemplo: ha avisado de que está enferma",
     "keep_appointment": "Mantener cita",
@@ -2549,7 +2618,9 @@
     "booked_for": "Reservada a nombre de {name}",
     "commission_section": "Comisión",
     "deposit_refunded": "devuelta",
-    "deposit_refunding": "devolución en curso"
+    "deposit_refunding": "devolución en curso",
+    "cancel_notice_wait_list": "Si es más adelante, el hueco se ofrecerá a la lista de espera.",
+    "cancel_notice_wait_list_manual": "El aviso automático de la lista de espera está desactivado: si alguien espera ese hueco, te lo diremos para que le avises tú."
   },
   "settings": {
     "title": "Ajustes",
@@ -2880,7 +2951,9 @@
       "many": "Tiene {count} citas pendientes:",
       "stays": "Aunque la borres, sigue en la agenda. Si no va a venir, cancélala antes.",
       "when": "{day} a las {time}",
-      "with": "{service} con {professional}"
+      "with": "{service} con {professional}",
+      "more": "y {count} más",
+      "more_one": "y una más"
     },
     "title": "Clientas",
     "dashboard": "Clientes",
@@ -3281,7 +3354,7 @@
     "remove": "Quitar",
     "services": "Servicios",
     "specialties": "Especialidades",
-    "specialties_comma_separated": "Separadas por comas",
+    "specialties_comma_separated": "Especialidades (separadas por comas)",
     "title": "Profesionales",
     "update_professional": "Actualizar profesional",
     "fields": {
@@ -3438,7 +3511,9 @@
       "shiftStart": "{day}, tramo {n}: inicio",
       "shiftEnd": "{day}, tramo {n}: fin",
       "removeShift": "Quitar el tramo {n} del {day}"
-    }
+    },
+    "optional": "(opcional)",
+    "email_optional_hint": "Solo hace falta si va a entrar al panel; puedes ponerlo más adelante."
   },
   "services": {
     "addNew": "Añadir nuevo servicio",
@@ -3885,7 +3960,10 @@
     "rate_change": {
       "from_today": "El porcentaje nuevo cuenta desde hoy. Lo hecho hasta ayer sigue con el anterior, aunque se cobre más tarde.",
       "also_pending": "Aplicarlo también a las comisiones pendientes de pagar",
-      "also_pending_hint": "Para corregir un porcentaje mal puesto. Cambia lo que aún no has pagado y estaba con el porcentaje anterior; lo que tiene otro y lo ya pagado no se toca."
+      "also_pending_hint": "Para corregir un porcentaje mal puesto. Cambia lo que aún no has pagado y estaba con el porcentaje anterior; lo que tiene otro y lo ya pagado no se toca. Si no lo marcas ahora, podrás hacerlo después en la ficha de cada profesional.",
+      "other_rates": "Comisiones sin pagar que van a otro porcentaje ({rates}): {count}.",
+      "catch_up": "Pasarlas al porcentaje de ahora",
+      "catch_up_hint": "Cambia todas las que aún no has pagado, también si a alguna le pusiste un porcentaje propio. Lo ya pagado no se toca."
     },
     "settings_error": "No se han podido guardar los ajustes",
     "settings_load_error": "No se han podido cargar los ajustes de comisiones",
@@ -4662,7 +4740,8 @@
       "wallet_top_ups": "Recargas de cartera",
       "wallet_withdrawals_cash": "Retiradas de cartera en efectivo",
       "wallet_withdrawn": "devuelto de carteras",
-      "wallet_withdrawals": "Retiradas de cartera"
+      "wallet_withdrawals": "Retiradas de cartera",
+      "gift_cards_sold": "Tarjetas regalo vendidas (el impuesto va al usarlas)"
     },
     "loyalty_negative": "Saldo negativo: {points}",
     "loyalty_negative_help": "Se le devolvió un pago cuyos puntos ya había canjeado: no puede canjear hasta que sus próximas visitas lo compensen.",
@@ -4724,7 +4803,7 @@
       "one_more": "Una unidad más de {name}",
       "remove_line": "Quitar {name}",
       "gift_card": "Tarjeta regalo",
-      "no_vat": "· sin IVA",
+      "no_vat": "· sin impuestos",
       "gift_for": "· para {name}",
       "gift_sent_to": "· se envía a {email}",
       "remove_gift_card": "Quitar la tarjeta regalo",
@@ -4751,7 +4830,16 @@
       "payment_method": "Forma de pago",
       "did_it_label": "Lo hizo",
       "charge": "Cobrar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "client_not_found": "No hay ninguna clienta que coincida con «{query}».",
+      "cashier": "Quien cobra",
+      "doubt_desc": "Se cortó la conexión al cobrar. Compruébalo antes de cobrar otra cosa: si ya se cobró, no se cobrará dos veces.",
+      "doubt_check": "Comprobar si se cobró",
+      "doubt_checking": "Comprobando…",
+      "doubt_not_charged_title": "No se cobró",
+      "doubt_not_charged_desc": "Ese cobro no llegó a registrarse. Puedes cobrarlo otra vez.",
+      "doubt_still_offline": "Sigue sin haber conexión. Vuelve a comprobarlo en un momento.",
+      "quote_offline": "Sin conexión: no se ha podido calcular el total. Lo volvemos a intentar solos."
     },
     "discount_editor": {
       "title_line": "Descuento en la línea",
@@ -4773,7 +4861,7 @@
       "amount_range": "El importe va de {min} a {max}.",
       "email_invalid": "El email no es válido.",
       "title": "Vender tarjeta regalo",
-      "intro": "Se cobra con el resto del ticket. No lleva IVA: se aplica cuando se gaste en un servicio o producto.",
+      "intro": "Se cobra con el resto del ticket. No lleva impuestos: se aplican cuando se gaste en un servicio o producto.",
       "amount_label": "Importe ({currency}) *",
       "name_label": "Para (nombre)",
       "email_label": "Email de quien la recibe",

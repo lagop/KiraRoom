@@ -129,6 +129,9 @@ export class BugReportService {
       // the log used to say "accepted" for a notice that never left (D13).
       const sent = await this.email.sendEmail({
         to: recipient,
+        // Answering the notice answers whoever wrote it: only a signed-in
+        // account's own address, never one typed in the form.
+        ...(input.accountEmail ? { replyTo: input.accountEmail } : {}),
         subject: `[KiraRoom ${input.kind === "support" ? "soporte" : "bug"}] ${input.subject} (${id.slice(0, 8)})`,
         html: `<pre style="font-family: ui-monospace, monospace; white-space: pre-wrap;">${escapeHtml(body)}</pre>`,
       });

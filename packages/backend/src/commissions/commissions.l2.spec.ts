@@ -5,7 +5,8 @@ import { AppointmentsService } from "../appointments/appointments.service";
 import { PosService } from "../pos/pos.service";
 import { WalletService } from "../payments/services/wallet.service";
 import { CommissionsService } from "./commissions.service";
-import { applyRateChanges } from "./commission-rate-change";
+import { applyRateChanges, applyRateToOtherPending, pendingAtOtherRates } from "./commission-rate-change";
+import { commissionTermsOf } from "./commission-terms";
 import { AuditLogService } from "../saas/audit-log.service";
 
 /**
@@ -447,5 +448,15 @@ describe("appointment commissions (L2, real database)", () => {
     expect(
       await Promise.all([paid, wrong, own, refunded].map(async (a) => (await row(a.id)).commissionAmount?.toString())),
     ).toEqual(["600", "1200", "300", "1200"]);
+
+    // The box missed that day can be ticked later (round 5, 11): only what is
+    // done and not paid out, whatever its rate, moves to today's.
+    const professional = await db.professional.findUnique({ where: { id: pro } });
+    const terms = await commissionTermsOf(db, tenantId);
+    expect((await pendingAtOtherRates(db, tenantId, professional, terms)).service).toEqual({ rate: 20, others: [{ rate: 10, count: 2 }] });
+    await db.$transaction((tx: any) => applyRateToOtherPending(tx, tenantId, professional, terms));
+    expect(await pending(pro)).toBe(2400);
+    expect((await pendingAtOtherRates(db, tenantId, professional, terms)).service.others).toEqual([]);
+    expect((await row(paid.id)).commissionAmount?.toString()).toBe("600");
   }, 120_000);
 });

@@ -42,7 +42,8 @@ export default function AuditLogPage() {
   const actionLabel = (action: string) => {
     const key = auditActionKey(action);
     const label = t(key);
-    return label === key ? action : label;
+    // The code itself is in the details.
+    return label === key ? t("saas.audit.other_action") : label;
   };
 
   const load = useCallback(async () => {
@@ -125,7 +126,7 @@ export default function AuditLogPage() {
             <option value="">{t("saas.audit.all_actions")}</option>
             {actions.map((a) => (
               <option key={a} value={a}>
-                {actionLabel(a)}
+                {t(auditActionKey(a)) === auditActionKey(a) ? `${actionLabel(a)} (${a})` : actionLabel(a)}
               </option>
             ))}
           </select>
@@ -187,7 +188,6 @@ export default function AuditLogPage() {
                     </td>
                     <td className="px-4 py-3 text-gray-900">
                       <div>{actionLabel(r.action)}</div>
-                      <div className="text-xs text-gray-400 font-mono">{r.action}</div>
                     </td>
                     <td className="px-4 py-3 text-gray-700">
                       <div>{auditPersonLabel(r.actor)}</div>
@@ -213,7 +213,7 @@ export default function AuditLogPage() {
                     <tr>
                       <td colSpan={5} className="px-4 pb-4">
                         <pre className="bg-gray-50 rounded-lg p-3 text-xs text-gray-700 overflow-x-auto whitespace-pre-wrap break-all">
-                          {JSON.stringify(r.metadata ?? {}, null, 2)}
+                          {JSON.stringify({ action: r.action, ...(r.metadata ?? {}) }, null, 2)}
                         </pre>
                       </td>
                     </tr>

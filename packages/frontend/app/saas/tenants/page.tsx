@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { PLAN_BADGE_CLASSES } from "@kira/shared";
 import {
   Building2,
@@ -145,7 +146,16 @@ function ProgressCell({
   );
 }
 
+/** useSearchParams needs a Suspense boundary for the static build. */
 export default function TenantsPage() {
+  return (
+    <Suspense fallback={null}>
+      <TenantsList />
+    </Suspense>
+  );
+}
+
+function TenantsList() {
   const t = useTranslations();
   const { toast } = useToast();
   // The tenant about to be deleted, confirmed in the panel's dialog.
@@ -202,8 +212,14 @@ export default function TenantsPage() {
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  // The header's search box comes here (?search=).
+  const asked = useSearchParams()?.get("search") ?? "";
+  const [search, setSearch] = useState(asked);
+  useEffect(() => {
+    setSearch(asked);
+    setPage(1);
+  }, [asked]);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   // SaaS admins can toggle this on to surface soft-deleted tenants in

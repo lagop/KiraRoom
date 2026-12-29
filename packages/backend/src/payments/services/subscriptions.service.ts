@@ -426,10 +426,16 @@ export class SubscriptionsService {
     return 'esencial';
   }
 
-  /** Compute the effective plan key used to evaluate features. */
+  /**
+   * Compute the effective plan key used to evaluate features. The trial is
+   * Pro, unless the salon has already contracted Empresa: it then has what it
+   * chose from that day. It was held at Pro until the trial ended, and
+   * Multi-local, what she had contracted it for, came out blank (round 5, 3).
+   */
   effectivePlan(plan: string | null | undefined, inTrial: boolean): PlanId {
-    if (inTrial) return 'pro';
-    return this.normalizePlan(plan);
+    const own = this.normalizePlan(plan);
+    if (inTrial && own !== 'empresa') return 'pro';
+    return own;
   }
 
   /**

@@ -8,7 +8,8 @@ import { useTenantContext } from "@/hooks/useFeatureAccess";
 import { UsageMeters } from "@/components/billing/UsageMeters";
 import { TrialBanner } from "@/components/billing/TrialBanner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { PlanId } from "@/lib/plans";
+import { featuresLost, PlanId } from "@/lib/plans";
+import { humanizeFeature } from "@/components/billing/UpgradeCTA";
 import { empresaLocations, founderPlanPrice, planAction, paysSubscription, scheduledCancellation, subscribedInTrial } from "@/lib/billing-plan";
 import { getCurrentUser } from "@/lib/utils";
 import { safeHttpUrl } from "@/lib/safe-url";
@@ -584,6 +585,14 @@ function BillingPageContent() {
     const p = planById("empresa");
     return p ? t("landing.pricing.price", { amount: (p.pricePerLocation ?? p.price) / 100 }) : "";
   })();
+  // What the plan about to be taken does not have and the salon has now.
+  const lostFeatures = pendingPlan
+    ? featuresLost(pendingPlan.change ? currentPlan : shownPlan, pendingPlan.planId as PlanId).filter(
+        (f) => !installedAddOns?.some((row) => row?.status === "active" && row?.addOn?.unlocks?.includes?.(f)),
+      )
+    : [];
+  // The locations it pays for beyond the one every plan has.
+  const lostLocations = pendingPlan && pendingPlan.planId !== "empresa" ? Math.max(0, (locations?.paid ?? 1) - 1) : 0;
   const confirmAddOnPrice = (() => {
     const row = confirmAddOn ? addOns?.find((a) => a?.key === confirmAddOn.key) : null;
     return row?.monthlyPriceCents ? formatSubscriptionAmount(row.monthlyPriceCents, row.currency) : "";
@@ -733,8 +742,9 @@ function BillingPageContent() {
             <p className="text-sm text-gray-600">
               {t("billing.locations.desc", {
                 price: empresaPriceText,
-                active: sub?.activeLocations ?? 0,
-                activeLabel: t((sub?.activeLocations ?? 0) === 1 ? "billing.locations.activeOne" : "billing.locations.activeMany"),
+                // The salon itself is one, before any other is opened in Multi-local.
+                active: Math.max(1, sub?.activeLocations ?? 1),
+                activeLabel: t((sub?.activeLocations ?? 1) <= 1 ? "billing.locations.activeOne" : "billing.locations.activeMany"),
                 paid: locations.paid,
               })}
             </p>
@@ -997,6 +1007,20 @@ function BillingPageContent() {
                   {t("billing.trialCheckoutNote", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })}
                 </p>
               ) : null}
+              {lostFeatures.length > 0 && (
+                <div className="mt-2">
+                  <p>{t(pendingPlan.change ? "billing.lost.intro" : "billing.lost.introTrial", { plan: t(`plans.${pendingPlan.planId}`) })}</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                    {lostFeatures.map((f) => (
+                      <li key={f}>{humanizeFeature(f, t)}</li>
+                    ))}
+                    {lostLocations > 0 && (
+                      <li>{t(lostLocations === 1 ? "billing.lost.locationsOne" : "billing.lost.locationsMany", { count: lostLocations })}</li>
+                    )}
+                  </ul>
+                  <p className="mt-1">{t("billing.lost.dataKept")}</p>
+                </div>
+              )}
             </>
           )
         }
@@ -1019,15 +1043,18 @@ function BillingPageContent() {
         description={
           // A paid subscription ends with its period (B3); without one
           // (a trial that never subscribed) read-only starts now.
-          paysSubscription(sub) && (sub?.status === "active" || sub?.status === "trialing")
+          <>
+          <p>{paysSubscription(sub) && (sub?.status === "active" || sub?.status === "trialing")
             ? sub?.currentPeriodEnd && !trialSubscribed
               ? t("billing.cancel.description", { date: new Date(sub.currentPeriodEnd).toLocaleDateString(dateLocale) })
               : trialSubscribed && sub?.trialEnd
-                ? t("billing.cancel.description", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
+                ? t("billing.cancel.descriptionTrialSubscribed", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
                 : t("billing.cancel.descriptionNoDate")
             : inTrial && !inGrace && sub?.trialEnd
               ? t("billing.cancel.descriptionTrial", { date: new Date(sub.trialEnd).toLocaleDateString(dateLocale) })
-              : t("billing.cancel.descriptionNow")
+              : t("billing.cancel.descriptionNow")}</p>
+          <p className="mt-2">{t("billing.cancel.afterReadOnly")}</p>
+          </>
         }
         confirmLabel={t("billing.cancel.cta")}
         cancelLabel={t("billing.cancel.keep")}

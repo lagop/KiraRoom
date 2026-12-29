@@ -1,7 +1,7 @@
 import { BadRequestException, ValidationPipe } from "@nestjs/common";
 import ExcelJS from "exceljs";
 import { ImportService } from "./import.service";
-import { cellText, readXlsxRows } from "./spreadsheet";
+import { cellText, readXlsx } from "./spreadsheet";
 
 /**
  * The importer only accepted CSV, so a salon whose previous program exports
@@ -142,7 +142,7 @@ describe("xlsx import", () => {
       ],
       [["Otra hoja"], ["no se lee"]],
     ]);
-    expect(await readXlsxRows(file)).toEqual([{ Nombre: "Ana", Nombre_1: "Duplicada", Teléfono: "612345678" }]);
+    expect((await readXlsx(file)).rows).toEqual([{ Nombre: "Ana", Nombre_1: "Duplicada", Teléfono: "612345678" }]);
   });
 
   it("refuses a file that is not an .xlsx, and an empty one, with a message the salon can act on", async () => {
@@ -251,7 +251,7 @@ describe("xlsx import: oversized files", () => {
   it("refuses an entry that unpacks past 20 MB, before ExcelJS opens it", async () => {
     const bomb = zip([{ name: "xl/sharedStrings.xml", data: zeros(25 * MB) }]);
     expect(bomb.length).toBeLessThan(100 * 1024);
-    await expect(readXlsxRows(bomb)).rejects.toThrow(/demasiado grande por dentro/);
+    await expect(readXlsx(bomb)).rejects.toThrow(/demasiado grande por dentro/);
   });
 
   it("refuses entries that together unpack past 50 MB", async () => {
@@ -260,12 +260,12 @@ describe("xlsx import: oversized files", () => {
       { name: "b.xml", data: zeros(18 * MB) },
       { name: "c.xml", data: zeros(18 * MB) },
     ]);
-    await expect(readXlsxRows(bomb)).rejects.toThrow(/demasiado grande por dentro/);
+    await expect(readXlsx(bomb)).rejects.toThrow(/demasiado grande por dentro/);
   });
 
   it("does not trust the sizes the headers declare", async () => {
     const liar = zip([{ name: "xl/worksheets/sheet1.xml", data: zeros(25 * MB), declare: 1000 }]);
-    await expect(readXlsxRows(liar)).rejects.toThrow(/demasiado grande por dentro/);
+    await expect(readXlsx(liar)).rejects.toThrow(/demasiado grande por dentro/);
   });
 
   /**
@@ -295,7 +295,7 @@ describe("xlsx import: oversized files", () => {
       return original.apply(this, args);
     });
     try {
-      await readXlsxRows(bomb).catch(() => undefined);
+      await readXlsx(bomb).catch(() => undefined);
     } finally {
       push.mockRestore();
     }
@@ -306,7 +306,7 @@ describe("xlsx import: oversized files", () => {
     const hidden = zip([{ name: "xl/sharedStrings.xml", data: zeros(MB) }]);
     hidden.writeUInt16LE(0, hidden.length - 22 + 8);
     hidden.writeUInt16LE(0, hidden.length - 22 + 10);
-    await expect(readXlsxRows(hidden)).rejects.toThrow(/Excel/);
+    await expect(readXlsx(hidden)).rejects.toThrow(/Excel/);
   });
 
   it("goes through ImportService as a 400 with the message", async () => {
@@ -317,13 +317,13 @@ describe("xlsx import: oversized files", () => {
 
   it("cuts a cell to 1,000 characters", async () => {
     const file = await xlsx([[["Nombre", "Notas"], ["Ana", "x".repeat(50_000)]]]);
-    const [row] = await readXlsxRows(file);
+    const [row] = (await readXlsx(file)).rows;
     expect(row.Notas).toHaveLength(1000);
   });
 
   it("stops past 5,000 rows with the usual message", async () => {
     const rows: Cell[][] = [["Nombre", "Teléfono"]];
     for (let i = 0; i < 5002; i++) rows.push([`Clienta ${i}`, 600000000 + i]);
-    await expect(readXlsxRows(await xlsx([rows]))).rejects.toThrow(/más de 5.000 filas/);
+    await expect(readXlsx(await xlsx([rows]))).rejects.toThrow(/más de 5.000 filas/);
   });
 });

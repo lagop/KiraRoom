@@ -15,7 +15,7 @@ import { inTrialGrace, trialAccessUntil } from "@kira/shared";
 
 export interface PlanContextView {
   plan: PlanId;
-  /** What the salon uses now: Pro during the trial (and its margin), else its plan. */
+  /** What the salon uses now: Pro during the trial (and its margin; Empresa if contracted), else its plan. */
   effectivePlan: PlanId;
   /** The trial's access: the trial itself and the margin after it (TRIAL_GRACE_DAYS). */
   inTrial: boolean;
@@ -40,7 +40,7 @@ export function planContextFromServer(sub: SubscriptionContext): PlanContextView
   const inTrial = !!sub.inTrial;
   return {
     plan,
-    effectivePlan: sub.effectivePlan ? normalizePlan(sub.effectivePlan) : inTrial ? "pro" : plan,
+    effectivePlan: sub.effectivePlan ? normalizePlan(sub.effectivePlan) : inTrial && plan !== "empresa" ? "pro" : plan,
     inTrial,
     trialEnd: sub.trialEnd ?? null,
     // The server says it; an older backend did not, so it is derived then.

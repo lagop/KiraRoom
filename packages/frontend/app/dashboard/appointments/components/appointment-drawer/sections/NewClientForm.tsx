@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { MarketingRefusalCheckbox, recordNewClientRefusal } from "@/components/marketing/marketing-refusal-checkbox";
-import apiClient, { ApiError } from "@/lib/api";
+import apiClient, { ApiError, type Client } from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
 import { newClientFromSearch, serverMessage } from "../../appointment-drawer.utils";
@@ -19,7 +19,7 @@ export function NewClientForm({
 }: {
   /** What was being looked for: a name, or a phone number. */
   search: string;
-  onCreated: (client: CatalogClient) => void;
+  onCreated: (client: CatalogClient, created: Client) => void;
   onCancel: () => void;
 }) {
   const t = useTranslations();
@@ -54,7 +54,7 @@ export function NewClientForm({
         name: `${created.firstName} ${created.lastName}`,
         email: created.email ?? undefined,
         phone: created.phone ?? undefined,
-      });
+      }, created);
     } catch (error) {
       if (error instanceof ApiError && error.code === "CLIENT_PHONE_EXISTS") {
         setSamePhone(error.message);

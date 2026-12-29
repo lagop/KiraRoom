@@ -1057,7 +1057,7 @@ exports[`a service file, row by row the preview 1`] = `
     "totalRows": 7,
     "updateCount": 1,
   },
-  "warnings": "no warnings field",
+  "warnings": [],
 }
 `;
 

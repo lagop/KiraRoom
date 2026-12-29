@@ -25,10 +25,10 @@ export function headerKey(h: string): string {
 const CLIENT_ALIASES: Record<string, string[]> = {
   firstName: ["firstname", "nombre", "nombres", "givenname", "primernombre"],
   lastName: ["lastname", "apellido", "apellidos", "surname", "familyname"],
-  fullName: ["fullname", "nombrecompleto", "nombreyapellidos", "cliente", "client", "customer", "name"],
+  fullName: ["fullname", "nombrecompleto", "nombreyapellidos", "cliente", "clienta", "client", "customer", "name"],
   phone: ["phone", "telefono", "telefonomovil", "movil", "mobile", "mobilephone", "celular", "tel", "phonenumber", "numerodetelefono", "whatsapp"],
   email: ["email", "mail", "correo", "correoelectronico", "emailaddress"],
-  dateOfBirth: ["dateofbirth", "birthdate", "birthday", "fechadenacimiento", "nacimiento", "cumpleanos", "fechanacimiento"],
+  dateOfBirth: ["dateofbirth", "birthdate", "birthday", "fechadenacimiento", "nacimiento", "cumpleanos", "fechanacimiento", "fechanac", "fechadenac", "fecnac", "fnac", "fnacimiento", "fecnacimiento", "fechacumpleanos", "fechadecumpleanos", "cumple", "dob"],
   notes: ["notes", "note", "notas", "nota", "observaciones", "comentarios", "comments"],
   gender: ["gender", "genero", "sexo"],
   marketing: [
@@ -76,6 +76,58 @@ function mapColumns(headers: string[], aliases: Record<string, string[]>): Recor
   return found;
 }
 
+/** What a file is imported as: which names its columns may have. */
+export type FileKind = "clients" | "services" | "appointments";
+
+const aliasesOf = (kind: FileKind) =>
+  kind === "clients" ? CLIENT_ALIASES : kind === "services" ? SERVICE_ALIASES : APPOINTMENT_ALIASES;
+
+/** How many of the import's fields these names are: how the header is told from a title above it (table.ts). */
+export function headerScore(kind: FileKind, names: string[]): number {
+  return Object.keys(mapColumns(names, aliasesOf(kind))).length;
+}
+
+/** Whether the file has the column no row can do without: the client's or the service's name, or the date. */
+export function hasMainColumn(kind: FileKind, rows: Record<string, unknown>[]): boolean {
+  const cols = mapColumns(Object.keys(rows[0] ?? {}), aliasesOf(kind));
+  if (kind === "clients") return !!(cols.firstName || cols.fullName);
+  return !!(kind === "services" ? cols.name : cols.date);
+}
+
+/**
+ * The columns with something in them that no field takes. "Fecha nac." was
+ * one, and a salon lost every birthday without a word (round 5, 4).
+ */
+export function unusedColumns(kind: FileKind, rows: Record<string, unknown>[]): string[] {
+  const names = Object.keys(rows[0] ?? {});
+  const used = new Set(Object.values(mapColumns(names, aliasesOf(kind))));
+  return names.filter((n) => !used.has(n) && rows.some((r) => cell(r, n)));
+}
+
+/**
+ * A whole name in one cell: "Inés García Martín", or surnames first with a
+ * comma, "GARCÍA MARTÍN, Inés", as many programs list them. The comma was
+ * not read, so she was called "GARCÍA", and her appointments, written the
+ * other way round, made a second client of her (round 5, 1).
+ */
+export function splitName(whole: string): { firstName: string; lastName: string } {
+  const comma = whole.indexOf(",");
+  if (comma > 0) {
+    const lastName = whole.slice(0, comma).trim().replace(/\s+/g, " ");
+    const firstName = whole.slice(comma + 1).trim().replace(/\s+/g, " ");
+    if (firstName && lastName) return { firstName, lastName };
+  }
+  const parts = whole.replace(/,/g, " ").split(/\s+/).filter(Boolean);
+  return { firstName: parts.shift() ?? "", lastName: parts.join(" ") };
+}
+
+/** The sum some programs add at the end ("TOTAL CLIENTES: 615"): not a person (round 5, 16). */
+export function isTotalsRow(row: { firstName: string; lastName?: string; phone?: string; email?: string }): boolean {
+  if (row.phone || row.email) return false;
+  const whole = `${row.firstName} ${row.lastName ?? ""}`.trim();
+  return /^(sub)?total(es)?\b\s*[:=]?\s*((de|n[uú]mero|registros?|client[ea]s?|filas?)\b\s*[:=]?\s*)*[\d.,]*$/i.test(whole);
+}
+
 const cell = (row: Record<string, unknown>, col?: string) => (col ? String(row[col] ?? "").trim() : "");
 
 export interface ClientRow {
@@ -100,22 +152,21 @@ export interface ClientRow {
 export interface ReadInfo {
   /** Its dates are month/day (an export in US English) and were read so (monthFirstDates). */
   monthFirst?: boolean;
+  /** The birth date's column, to say which of its dates were not understood. */
+  birthDateColumn?: string;
 }
 
 export function readClientRows(rows: Record<string, unknown>[], country = "ES", info: ReadInfo = {}): ClientRow[] {
   const cols = mapColumns(Object.keys(rows[0] ?? {}), CLIENT_ALIASES);
   const monthFirst = monthFirstDates(rows.map((r) => cell(r, cols.dateOfBirth)));
   info.monthFirst = monthFirst;
+  info.birthDateColumn = cols.dateOfBirth;
   // A single "Nombre" column with no "Apellidos" next to it is the full name.
   const fullNameCol = cols.fullName ?? (!cols.lastName ? cols.firstName : undefined);
   return rows.map((row) => {
     let firstName = cell(row, cols.firstName);
     let lastName = cell(row, cols.lastName);
-    if (fullNameCol) {
-      const parts = cell(row, fullNameCol).split(/\s+/).filter(Boolean);
-      firstName = parts.shift() ?? "";
-      lastName = parts.join(" ");
-    }
+    if (fullNameCol) ({ firstName, lastName } = splitName(cell(row, fullNameCol)));
     const rawPhone = cell(row, cols.phone);
     const action = cell(row, cols.action).toLowerCase();
     return {
@@ -275,7 +326,7 @@ export function categoryFor(text: string): ServiceRow["category"] {
 const APPOINTMENT_ALIASES: Record<string, string[]> = {
   date: ["date", "fecha", "dia", "day", "fechacita", "fechadelacita", "appointmentdate", "fechayhora", "fechahora", "datetime", "startdate"],
   time: ["time", "hora", "horainicio", "horadeinicio", "inicio", "horacita", "starttime", "start", "desde"],
-  fullName: ["cliente", "client", "customer", "nombrecliente", "nombredelcliente", "clientname", "customername", "nombrecompleto", "fullname"],
+  fullName: ["cliente", "clienta", "client", "customer", "nombrecliente", "nombreclienta", "nombredelcliente", "nombredelaclienta", "clientname", "customername", "nombrecompleto", "fullname"],
   firstName: ["nombre", "firstname"],
   lastName: ["apellidos", "apellido", "lastname", "surname"],
   phone: CLIENT_ALIASES.phone,
@@ -318,11 +369,7 @@ export function readAppointmentRows(
   return rows.map((r) => {
     let firstName = cell(r, cols.firstName);
     let lastName = cell(r, cols.lastName);
-    if (fullNameCol) {
-      const parts = cell(r, fullNameCol).split(/\s+/).filter(Boolean);
-      firstName = parts.shift() ?? "";
-      lastName = parts.join(" ");
-    }
+    if (fullNameCol) ({ firstName, lastName } = splitName(cell(r, fullNameCol)));
     // "05/10/2026 10:30" in one column, or date and time apart.
     const rawDate = cell(r, cols.date);
     const [datePart, ...rest] = rawDate.split(/[\sT]+/);

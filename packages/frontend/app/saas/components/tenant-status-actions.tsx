@@ -175,6 +175,9 @@ export function TenantStatusDialog({
   const description = (
     <div className="space-y-3">
       <p>{t(`saas.console.${action}_desc`)}</p>
+      {action === "courtesy" && tenant.courtesyUntil && (
+        <p>{t("saas.console.courtesy_running", { date: formatDateEs(tenant.courtesyUntil) })}</p>
+      )}
       {action === "block" && (
         <label className="block">
           <span className="block text-sm font-medium text-gray-700 mb-1">{t("saas.console.block_reason")}</span>

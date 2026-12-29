@@ -159,7 +159,7 @@ Al cambiar el día o la hora de una cita, KiraRoom avisa a la clienta del cambio
 - **Confirmar:** pasa una cita pendiente a confirmada.
 - **Inicio:** marca que la cita ha empezado (queda «En curso»).
 - **Completar:** la cierra. Una cita completada ya no puede cambiar de estado y, si el salón emite facturas automáticas, se genera la factura.
-- **No se presentó:** solo aparece cuando ya ha llegado la hora de la cita. Se avisa a la clienta. Si al final llega tarde, pulsa **Confirmar** para recuperarla.
+- **No se presentó:** solo aparece cuando ya ha llegado la hora de la cita. Solo lo ve tu equipo: a la clienta no se le envía nada. Si al final llega tarde, pulsa **Confirmar** para recuperarla.
 - **Cancelar:** puedes escribir un motivo (opcional). Se avisa a la clienta y, si la cita es más adelante, el hueco se ofrece a la lista de espera.
 
 ## Si la clienta pagó online

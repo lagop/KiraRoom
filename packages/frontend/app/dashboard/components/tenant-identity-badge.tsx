@@ -37,7 +37,7 @@ export function TenantIdentityBadge({ role }: { role?: string | null }) {
     <span
       title={t("dashboard.taxIdBadge.title", { taxId })}
       aria-label={t("dashboard.taxIdBadge.title", { taxId })}
-      className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2 sm:px-2.5 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-200 flex-shrink-0"
+      className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2 sm:px-2.5 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-200 flex-shrink-0"
     >
       <ShieldCheck className="h-3 w-3 flex-shrink-0" />
       <span className="hidden sm:inline">{t("dashboard.taxIdBadge.label")}</span>

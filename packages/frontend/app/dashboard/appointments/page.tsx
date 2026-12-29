@@ -169,6 +169,8 @@ function AppointmentsPageContent() {
   >(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerRefreshKey, setDrawerRefreshKey] = useState(0);
+  // The calendar loads its own day: bumped when the drawer changes something.
+  const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
 
   // Client search feature for list view
   const [clientSearchOpen, setClientSearchOpen] = useState(false);
@@ -621,7 +623,7 @@ function AppointmentsPageContent() {
     const cell = compact ? "px-4 py-3" : "px-6 py-4";
     const head = `text-left ${compact ? "px-4 py-2" : "px-6 py-3"} text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap`;
     return (
-      <div className="hidden md:block overflow-x-auto">
+      <div className="relative hidden md:block overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
@@ -1021,6 +1023,7 @@ function AppointmentsPageContent() {
               onDayChange={setDateFilter}
               onAppointmentClick={openAppointment}
               onAppointmentUpdated={() => setDrawerRefreshKey((prev) => prev + 1)}
+              refreshKey={calendarRefreshKey}
             />
           </div>
         )}
@@ -1033,7 +1036,10 @@ function AppointmentsPageContent() {
           setDrawerOpen(open);
           if (!open) setDrawerStartsInEdit(false);
         }}
-        onAppointmentUpdated={fetchAppointments}
+        onAppointmentUpdated={() => {
+          void fetchAppointments();
+          setCalendarRefreshKey((prev) => prev + 1);
+        }}
         refreshKey={drawerRefreshKey}
         startInEditMode={drawerStartsInEdit}
       />

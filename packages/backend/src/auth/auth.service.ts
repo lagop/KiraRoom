@@ -406,6 +406,10 @@ export class AuthService {
       this.logger.warn(`welcome email not sent: ${err.message}`);
     });
 
+    // Signing up is the first access: the console said "Nunca" of whoever
+    // had been in since that day.
+    await this.touchLastAccess(user.id, null);
+
     // A browser session, named after the device in «Tus dispositivos».
     const tokens = await this.generateTokens(
       user.id,
@@ -800,6 +804,8 @@ export class AuthService {
             throw new UnauthorizedException("Invalid refresh token");
           }
           await this.assertImpersonatorLive(support);
+        } else {
+          await this.touchLastAccess(user.id, user.lastLoginAt);
         }
 
         return this.generateTokens(
@@ -817,6 +823,22 @@ export class AuthService {
       }
     } catch {
       throw new UnauthorizedException("Invalid refresh token");
+    }
+  }
+
+  /**
+   * "Último acceso" follows the sessions that stay open too: with 60 days of
+   * session, a salon in every day read as gone for weeks (round 5, 7). Once
+   * an hour at most, and never in the way of the session itself. A support
+   * session is not the salon coming in.
+   */
+  private async touchLastAccess(userId: string, last: Date | null | undefined): Promise<void> {
+    const now = new Date();
+    if (last && now.getTime() - last.getTime() < 60 * 60 * 1000) return;
+    try {
+      await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: now } });
+    } catch (err) {
+      this.logger.warn(`last access of ${userId} not saved: ${(err as Error).message}`);
     }
   }
 

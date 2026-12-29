@@ -14,6 +14,7 @@ import {
 import apiClient from "@/lib/api";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { useTranslations } from "@/lib/use-translation";
+import { formatDateEs } from "@/lib/saas-tenant";
 
 interface BugReport {
   id: string;
@@ -33,6 +34,8 @@ interface BugReport {
     | "duplicate";
   resolution: string | null;
   resolvedAt: string | null;
+  reply?: string | null;
+  repliedAt?: string | null;
   tenant: { id: string; name: string; slug: string } | null;
   author: {
     id: string;
@@ -176,7 +179,7 @@ export default function SaasBugReportsPage() {
                   : `${STATUS_STYLES[s]} border-transparent hover:opacity-80`)
               }
             >
-              {s} ({stats[s] ?? 0})
+              {t(`saas.bug_reports.status_${s}`)} ({stats[s] ?? 0})
             </button>
           ))}
         </div>
@@ -272,7 +275,7 @@ export default function SaasBugReportsPage() {
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[r.status]}`}
                         >
-                          {r.status}
+                          {t(`saas.bug_reports.status_${r.status}`)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-700">
@@ -363,7 +366,12 @@ function BugReportDrawer({
   hasPrev: boolean;
   hasNext: boolean;
 }) {
+  const t = useTranslations();
   const [status, setStatus] = useState<BugReport["status"]>(report.status);
+  // What is written to whoever sent it; the notes below stay internal.
+  const [reply, setReply] = useState("");
+  const [notify, setNotify] = useState(false);
+  const reporterEmail = report.author?.email ?? report.email;
   const [resolution, setResolution] = useState(report.resolution ?? "");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -373,7 +381,15 @@ function BugReportDrawer({
   useEffect(() => {
     setStatus(report.status);
     setResolution(report.resolution ?? "");
+    setReply("");
+    setNotify(false);
   }, [report]);
+
+  // Resolved: they are told, unless it is unticked.
+  const chooseStatus = (next: BugReport["status"]) => {
+    setStatus(next);
+    setNotify(next === "resolved" && report.status !== "resolved" && !!reporterEmail);
+  };
 
   const save = async () => {
     setSaving(true);
@@ -382,11 +398,15 @@ function BugReportDrawer({
       await apiClient.updateSaasBugReport(report.id, {
         status,
         resolution: resolution || undefined,
+        ...(reply.trim() ? { reply: reply.trim() } : {}),
+        ...(notify ? { notifyReporter: true } : {}),
       });
+      setReply("");
+      setNotify(false);
       await onUpdated();
     } catch (err) {
       console.error("Error saving report:", err);
-      setSaveError("No se pudo guardar el cambio");
+      setSaveError(err instanceof Error && err.message ? err.message : "No se pudo guardar el cambio");
     } finally {
       setSaving(false);
     }
@@ -526,7 +546,7 @@ function BugReportDrawer({
                 {STATUS_OPTIONS.map((s) => (
                   <button
                     key={s}
-                    onClick={() => setStatus(s)}
+                    onClick={() => chooseStatus(s)}
                     className={
                       "px-3 py-1 rounded-full text-xs font-medium border " +
                       (status === s
@@ -534,7 +554,7 @@ function BugReportDrawer({
                         : `${STATUS_STYLES[s]} border-transparent hover:opacity-80`)
                     }
                   >
-                    {s}
+                    {t(`saas.bug_reports.status_${s}`)}
                   </button>
                 ))}
               </div>
@@ -548,9 +568,42 @@ function BugReportDrawer({
                 value={resolution}
                 onChange={(e) => setResolution(e.target.value)}
                 rows={3}
-                placeholder="¿Qué se hizo? ¿Por qué wont_fix?"
+                placeholder="¿Qué se hizo? Si no se va a corregir, ¿por qué? (no se envía a nadie)"
                 className="mt-1 w-full text-sm border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+            </div>
+
+            <div>
+              <label className="text-xs font-medium text-gray-500 uppercase" htmlFor="bug-reply">
+                {t("saas.bug_reports.reply_label")}
+              </label>
+              {reporterEmail ? (
+                <>
+                  <textarea
+                    id="bug-reply"
+                    value={reply}
+                    onChange={(e) => setReply(e.target.value)}
+                    rows={4}
+                    maxLength={4000}
+                    placeholder={t("saas.bug_reports.reply_placeholder", { email: reporterEmail })}
+                    className="mt-1 w-full text-sm border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  {status === "resolved" && !reply.trim() && (
+                    <label className="mt-1 flex items-center gap-2 text-sm text-gray-700">
+                      <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+                      {t("saas.bug_reports.notify_resolved")}
+                    </label>
+                  )}
+                </>
+              ) : (
+                <p className="mt-1 text-sm text-gray-500">{t("saas.bug_reports.no_email")}</p>
+              )}
+              {report.repliedAt && (
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("saas.bug_reports.replied_at", { date: formatDateEs(report.repliedAt, true) })}
+                  {report.reply ? `: «${report.reply}»` : ""}
+                </p>
+              )}
             </div>
 
             {report.resolvedAt && (
@@ -576,7 +629,7 @@ function BugReportDrawer({
                 disabled={saving}
                 className="px-4 py-2 text-sm bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50"
               >
-                {saving ? "Guardando…" : "Guardar cambios"}
+                {saving ? "Guardando…" : reply.trim() || notify ? t("saas.bug_reports.save_and_send") : "Guardar cambios"}
               </button>
             </div>
           </div>

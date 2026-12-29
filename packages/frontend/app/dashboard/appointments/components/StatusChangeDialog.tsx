@@ -7,6 +7,7 @@ import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
 import type { AskedStatus } from "./appointment-drawer.utils";
 import { euros } from "@/lib/booking-payment";
+import apiClient from "@/lib/api";
 
 /**
  * Asks before the status changes that cannot be taken back lightly:
@@ -52,6 +53,20 @@ export function StatusChangeDialog({
     }
   }, [to]);
 
+  // Whether a freed slot is offered by itself: said only when it is so.
+  const [autoNotify, setAutoNotify] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (to !== "cancelled") return;
+    let stale = false;
+    apiClient
+      .getWaitListSettings()
+      .then((s) => !stale && setAutoNotify(!!s?.autoNotify))
+      .catch(() => !stale && setAutoNotify(null));
+    return () => {
+      stale = true;
+    };
+  }, [to]);
+
   if (!to || typeof document === "undefined") return null;
 
   const dialog =
@@ -61,7 +76,10 @@ export function StatusChangeDialog({
         title={t("appointments.cancel_appointment_confirm")}
         description={
           <div className="space-y-3">
-            <p>{t("appointments.cancel_notice")}</p>
+            <p>
+              {t("appointments.cancel_notice")}
+              {autoNotify !== null && ` ${t(autoNotify ? "appointments.cancel_notice_wait_list" : "appointments.cancel_notice_wait_list_manual")}`}
+            </p>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-gray-700">
                 {t("appointments.cancel_reason")}

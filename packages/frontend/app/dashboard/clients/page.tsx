@@ -419,8 +419,8 @@ function ClientsPageContent() {
       </div>
 
       {/* Search and Filters */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <div className="relative w-full sm:flex-1 sm:max-w-md">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
+        <div className="relative w-full lg:flex-1 lg:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" aria-hidden="true" />
           <input
             type="search"
@@ -721,6 +721,16 @@ function ClientsPageContent() {
                   {herUpcoming.appointments.map((a) => (
                     <li key={a.id}>{upcomingLine(a, dateLocale, t)}</li>
                   ))}
+                  {herUpcoming.total > herUpcoming.appointments.length && (
+                    <li>
+                      {t(
+                        herUpcoming.total - herUpcoming.appointments.length === 1
+                          ? "clients.delete_upcoming.more_one"
+                          : "clients.delete_upcoming.more",
+                        { count: herUpcoming.total - herUpcoming.appointments.length },
+                      )}
+                    </li>
+                  )}
                 </ul>
                 <p className="mt-1">{t("clients.delete_upcoming.stays")}</p>
               </div>

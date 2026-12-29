@@ -522,6 +522,12 @@ export class SaasService {
       }
       // Extending: the trial jobs read currentPeriodEnd too.
       if (patch.trialEnd) out.currentPeriodEnd = patch.trialEnd;
+      // Back to its trial: the courtesy ends here. Left there, the salon was
+      // in trial with a courtesy badge, and nothing could take it off (round 5, 9).
+      if (statusChanged && existing.courtesyUntil) {
+        Object.assign(out, { courtesyUntil: null, courtesyPlan: null, courtesyWarnedAt: null });
+        if (!patch.trialEnd) out.currentPeriodEnd = trialEnd;
+      }
     } else if (patch.trialEnd && patch.trialEnd.getTime() <= now.getTime() && from === "trialing" && !statusChanged) {
       throw new BadRequestException(CONSOLE_EDIT_MESSAGES.trialEndPast);
     }

@@ -17,6 +17,8 @@ import {
 } from "./dto";
 import { AppointmentStatus, UserRole } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
+import { randomUUID } from "crypto";
+import { placeholderEmail, realEmail } from "../../common/placeholder-email";
 import * as bcrypt from "bcryptjs";
 import { withProfessionalSlot } from "../../professionals/professional-limit";
 import {
@@ -30,7 +32,12 @@ import { CLIENT_POS_SELECT } from "../../clients/client-select";
 import { FeatureFlagService } from "../../common/feature-flags/feature-flag.service";
 import { setProfessionalLocations } from "../../multi-location/professional-locations";
 import { sessionRevocations } from "../../auth/sessions/session-revocations";
-import { applyRateChanges, professionalRateChange } from "../../commissions/commission-rate-change";
+import {
+  applyRateChanges,
+  applyRateToOtherPending,
+  pendingAtOtherRates,
+  professionalRateChange,
+} from "../../commissions/commission-rate-change";
 import { commissionTermsOf } from "../../commissions/commission-terms";
 
 /** The most the team list returns at once: every salon's whole team fits. */
@@ -176,7 +183,9 @@ export class AdminProfessionalsService {
           // Optional (the wizard's "Apellidos (opcional)"); the column is not
           // nullable, and every "firstName lastName" trims or tolerates "".
           lastName: (professionalData.lastName ?? "").trim(),
-          email: professionalData.email,
+          // Optional too: the column is not nullable and is unique in the
+          // salon, so without one it gets a stand-in of its own.
+          email: professionalData.email?.trim() || placeholderEmail(`pro-${randomUUID()}`),
           phone: professionalData.phone,
           profileImage: professionalData.profileImage,
           bio: professionalData.bio,
@@ -218,6 +227,16 @@ export class AdminProfessionalsService {
     } catch (error) {
       this.saveError(error, "create");
     }
+  }
+
+  /** Their pending commissions at a percentage other than today's (commission-rate-change.ts). */
+  async pendingCommissionRates(tenantId: string, id: string) {
+    const professional = await this.prisma.professional.findFirst({
+      where: { id, tenantId },
+      select: { id: true, commissionRate: true, productCommissionRate: true },
+    });
+    if (!professional) throw new NotFoundException(PROFESSIONAL_NOT_FOUND);
+    return pendingAtOtherRates(this.prisma, tenantId, professional, await commissionTermsOf(this.prisma, tenantId));
   }
 
   /**
@@ -364,6 +383,8 @@ export class AdminProfessionalsService {
       fields.commissionRate !== undefined || fields.productCommissionRate !== undefined
         ? professionalRateChange(current, fields, await commissionTermsOf(this.prisma, tenantId))
         : null;
+    // The same percentage, and the box ticked: what is pending at an earlier one takes it.
+    const catchUp = !rateChange && applyRateToPending === true;
     const serviceIds = await this.salonServiceIds(tenantId, requestedServices);
     const locations = await this.salonLocationIds(tenantId, requestedLocations, primaryLocationId);
     // Their email put on a record nobody signs in with: the owner's own (owner-record.ts).
@@ -406,7 +427,7 @@ export class AdminProfessionalsService {
       // empty list is "none" (it used to be ignored, so the last service
       // could never be unticked).
       const professional =
-        serviceIds === undefined && !rateChange
+        serviceIds === undefined && !rateChange && !catchUp
           ? await this.prisma.professional.update({
               where: { id, tenantId },
               data: professionalData,
@@ -418,6 +439,9 @@ export class AdminProfessionalsService {
               });
               if (rateChange) {
                 await applyRateChanges(tx, tenantId, [rateChange], { includePending: applyRateToPending === true });
+              }
+              if (catchUp) {
+                await applyRateToOtherPending(tx, tenantId, current, await commissionTermsOf(tx, tenantId));
               }
               if (serviceIds === undefined) return updated;
               await tx.professionalService.deleteMany({
@@ -582,7 +606,7 @@ export class AdminProfessionalsService {
         "Este profesional está desactivado. Actívalo primero y luego dale acceso al panel.",
       );
     }
-    const email = professional.email?.trim().toLowerCase();
+    const email = realEmail(professional.email)?.toLowerCase();
     if (!email) {
       throw new BadRequestException("Pon un email en la ficha: es con el que entrará al panel.");
     }

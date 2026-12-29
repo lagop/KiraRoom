@@ -18,7 +18,7 @@ interface PlanGateProps {
  * fallback).
  */
 export function PlanGate({ feature, fallback, children }: PlanGateProps) {
-  const { enabled, loading, plan, inTrial, readOnly, subscriptionStatus, readOnlyUntil } =
+  const { enabled, loading, effectivePlan, inTrial, readOnly, subscriptionStatus, readOnlyUntil } =
     useFeatureAccess(feature);
 
   if (loading) {
@@ -37,7 +37,9 @@ export function PlanGate({ feature, fallback, children }: PlanGateProps) {
   return (
     <UpgradeCTA
       feature={feature}
-      plan={plan}
+      // What the salon has now, not what is stored: a card compared with a
+      // plan not yet in force was drawn as nothing, a blank page.
+      plan={effectivePlan}
       inTrial={inTrial}
       readOnly={readOnly ? { status: subscriptionStatus, readOnlyUntil } : null}
     />

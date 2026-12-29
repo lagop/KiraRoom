@@ -285,6 +285,12 @@ export interface HistoryDeleteResult {
   deactivated: boolean;
 }
 
+/** GET /admin/professionals/:id/pending-commission-rates. */
+export interface PendingCommissionRates {
+  service: { rate: number; others: Array<{ rate: number; count: number }> };
+  product: { rate: number; others: Array<{ rate: number; count: number }> };
+}
+
 /** GET /clients/:id/upcoming-appointments: how many, and the next five. */
 export interface ClientUpcomingAppointments {
   total: number;
@@ -3710,6 +3716,11 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** Appointments still to happen (today on) of a professional: what deactivating leaves to reassign. */
+  /** Their pending commissions at a percentage other than today's. */
+  async getPendingCommissionRates(id: string): Promise<PendingCommissionRates> {
+    return this.request<PendingCommissionRates>(`/admin/professionals/${id}/pending-commission-rates`);
+  }
+
   async getProfessionalUpcomingCount(id: string): Promise<{ count: number }> {
     return this.request<{ count: number }>(`/admin/professionals/${id}/upcoming-appointments`);
   }
@@ -5995,7 +6006,7 @@ class ApiClient implements ApiClientInterface {
 
   async updateSaasBugReport(
     id: string,
-    data: { status: string; resolution?: string },
+    data: { status: string; resolution?: string; reply?: string; notifyReporter?: boolean },
   ): Promise<any> {
     return this.request(`/saas/bug-reports/${id}`, {
       method: "PATCH",
@@ -7628,6 +7639,8 @@ export interface CashSessionFigures {
     discountCents: number;
     loyaltyDiscountCents: number;
     taxCents: number;
+    /** Gift cards sold: taken, but not in netCents. Missing in older reports. */
+    giftCardsSoldCents?: number;
     netCents: number;
   };
   refunds: { count: number; totalCents: number };

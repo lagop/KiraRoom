@@ -3858,6 +3858,9 @@ model BugReport {
   resolvedById String?
   resolvedAt   DateTime?
   resolution   String?         @db.Text
+  /// What was last written to whoever sent it, and when (console).
+  reply        String?         @db.Text
+  repliedAt    DateTime?
   /// When its personal data was removed (audit 8 D14): 12 months after it
   /// was closed (resolvedAt), or when its salon was anonymised.
   anonymizedAt DateTime?
