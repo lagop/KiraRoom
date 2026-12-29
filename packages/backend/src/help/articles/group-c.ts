@@ -173,6 +173,7 @@ En [Servicios](/dashboard/services), en cada servicio:
 
 - **No pedir señal a clientas que ya han venido**: se reconoce a la clienta por su correo y su teléfono a la vez; si ya tiene una visita completada, reserva sin señal.
 - La señal se devuelve si la clienta cancela con la antelación de **Aviso para cancelar**, en [Ajustes](/dashboard/settings), pestaña Servicios.
+- Si no se presenta, el salón se queda la señal, salvo que elijas devolverla al marcar **No se presentó**.
 - Mientras paga, se le guarda el hueco 30 minutos.
 
 El detalle de cada cobro está en [Pagos](/dashboard/payments).`,

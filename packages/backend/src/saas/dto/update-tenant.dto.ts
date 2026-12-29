@@ -150,6 +150,12 @@ export class UpdateTenantDto {
   @IsBoolean({ message: MSG.boolean("dirección de la plataforma") })
   platformAddress?: boolean;
 
+  /** Email the owner a new plan or trial end. Never stored. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean({ message: MSG.boolean("avisar al salón por email") })
+  notifyOwner?: boolean;
+
   // P2A — Spanish fiscal compliance.
 
   @ApiPropertyOptional({ example: "B12345678", description: "Spanish tax ID (NIF/CIF/NIE). Required when fiscalMode != 'none'." })

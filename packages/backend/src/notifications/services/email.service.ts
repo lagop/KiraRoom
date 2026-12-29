@@ -10,7 +10,7 @@ import { isPlaceholderEmail } from "../../common/placeholder-email";
 import { anonymizationDate } from "../../saas/retention/salon-retention";
 import { escapeHtml } from "../../common/html-escape";
 import { letterEmail } from "./letter-email";
-import { formatMoneyCents, TRIAL_GRACE_DAYS } from "@kira/shared";
+import { formatMoneyCents, PLAN_LABELS_ES, TRIAL_GRACE_DAYS, type PlanId } from "@kira/shared";
 
 /**
  * How long a send may take before the caller gives up on it. Resend's client
@@ -244,6 +244,12 @@ const cardDefault = () => ({
   titleColor: "#111827",
   accent: "#667eea",
 });
+
+/** What the platform's console changed in a salon (sendConsoleChange). */
+export type ConsoleChange =
+  | { kind: "trial"; date: Date }
+  | { kind: "plan"; plan: PlanId }
+  | { kind: "courtesy" | "reactivated_trial" | "reactivated_courtesy" | "reactivated_margin"; plan: PlanId; date: Date; contractAgain?: boolean };
 
 @Injectable()
 export class EmailService {
@@ -1930,7 +1936,17 @@ export class EmailService {
       },
     }[data.kind];
     const lines = texts.lines.filter((l): l is string => !!l);
-    const cta = t("owner.plan.see");
+    const { html, text } = this.ownerPlanMail(lines, data, t("owner.plan.see"), t("owner.plan.notYou"));
+    return this.sendEmail({ to: data.to, subject: texts.subject, html, text });
+  }
+
+  /** A notice about the salon's plan: its lines, the salon, the button to Facturación and a last line. */
+  private ownerPlanMail(
+    lines: string[],
+    data: { tenantName: string; billingUrl: string },
+    cta: string,
+    foot: string,
+  ): { html: string; text: string } {
     const p = (inner: string) => `<p style="font-size:15px;line-height:1.6;margin:0 0 16px 0;">${inner}</p>`;
     const html = `
 <!DOCTYPE html>
@@ -1954,7 +1970,7 @@ export class EmailService {
             </td></tr>
           </table>
           <p style="font-size:13px;color:#64748b;line-height:1.5;margin:0;">
-            ${t("owner.plan.notYou")}
+            ${foot}
           </p>
         </td></tr>
       </table>
@@ -1969,9 +1985,58 @@ export class EmailService {
       `${cta}:`,
       data.billingUrl,
       "",
-      t("owner.plan.notYou"),
+      foot,
     ].join("\n");
-    return this.sendEmail({ to: data.to, subject: texts.subject, html, text });
+    return { html, text };
+  }
+
+  /**
+   * KiraRoom changed something of the salon from its console (the trial's
+   * end, a courtesy, the plan, a suspension undone): what it has now and
+   * until when. The owner found out by chance, or not at all.
+   */
+  async sendConsoleChange(data: {
+    to: string;
+    tenantName: string;
+    changes: ConsoleChange[];
+    billingUrl: string;
+  }): Promise<{ success: boolean; id?: string; error?: string; skipped?: boolean }> {
+    if (data.changes.length === 0 || (await this.shouldSkipBouncedUser(data.to))) {
+      return { success: false, skipped: true, error: data.changes.length === 0 ? "nothing_to_say" : "email_bounced" };
+    }
+    const said = data.changes.map((c) => {
+      const date = "date" in c ? formatLongDateEs(c.date) : "";
+      const plan = "plan" in c ? PLAN_LABELS_ES[c.plan] : "";
+      const otherwise = t("owner.console.otherwise");
+      switch (c.kind) {
+        case "trial":
+          return { subject: t("owner.console.subjectTrial", { date }), lines: [t("owner.console.trial", { date })] };
+        case "plan":
+          return { subject: t("owner.plan.subjectChanged", { plan }), lines: [t("owner.console.plan", { plan })] };
+        case "courtesy":
+          return {
+            subject: t("owner.console.subjectCourtesy", { date }),
+            lines: [t("owner.console.courtesy", { plan, date }), t("owner.console.courtesyEnd"), otherwise],
+          };
+        case "reactivated_trial":
+          return {
+            subject: t("owner.console.subjectReactivated"),
+            lines: [t("owner.console.reactivatedTrial", { date }), ...(c.contractAgain ? [t("owner.console.contractAgain")] : [])],
+          };
+        case "reactivated_courtesy":
+          return {
+            subject: t("owner.console.subjectReactivated"),
+            lines: [t("owner.console.reactivatedCourtesy", { plan, date }), t("owner.console.courtesyEnd"), otherwise],
+          };
+        case "reactivated_margin":
+          return {
+            subject: t("owner.console.subjectReactivated"),
+            lines: [t("owner.console.reactivatedMargin", { plan }), t("owner.console.chooseBefore", { date }), otherwise],
+          };
+      }
+    });
+    const { html, text } = this.ownerPlanMail(said.flatMap((s) => s.lines), data, t("owner.plan.see"), t("owner.console.help"));
+    return this.sendEmail({ to: data.to, subject: said[0].subject, html, text });
   }
 
   /**

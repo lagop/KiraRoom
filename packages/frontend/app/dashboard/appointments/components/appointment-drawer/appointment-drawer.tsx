@@ -28,6 +28,7 @@ import {
   salonTermsInvalid,
   salonTermsUpdate,
   sendStatusChange,
+  type OnlinePaymentChoice,
   missingForNewAppointment,
   serverMessage,
   type AskedStatus,
@@ -380,7 +381,7 @@ export function AppointmentDrawer({
     }
   };
 
-  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: { keepOnlinePayment?: boolean }) => {
+  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: OnlinePaymentChoice) => {
     if (!appointment) return;
 
     setUpdating(true);
@@ -1012,10 +1013,15 @@ export function AppointmentDrawer({
               )}
               {paidOnlineCents(appointment) > 0 && (
                 <div data-test="drawer-paid-online" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
-                  {t("appointments.onlinePayment.paidByClient", {
-                    kind: onlineKindLabel(appointment),
-                    amount: euros(paidOnlineCents(appointment), money),
-                  })}
+                  {appointment.status === "no_show"
+                    ? t("appointments.onlinePayment.noShowKept", {
+                        kind: onlineKindLabel(appointment),
+                        amount: euros(paidOnlineCents(appointment), money),
+                      })
+                    : t("appointments.onlinePayment.paidByClient", {
+                        kind: onlineKindLabel(appointment),
+                        amount: euros(paidOnlineCents(appointment), money),
+                      })}
                 </div>
               )}
               {(() => {

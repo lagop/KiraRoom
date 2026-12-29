@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Save } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
+import { useToast } from "@/components/ui/use-toast";
 import { SALON_TIMEZONES } from "@kira/shared";
 import { editableStatuses, formatDateEs, tenantStatusKey } from "@/lib/saas-tenant";
 
@@ -48,6 +49,7 @@ export default function EditTenantPage() {
   const t = useTranslations();
   const params = useParams();
   const router = useRouter();
+  const { toast } = useToast();
   const tenantId = (params?.id as string) ?? "";
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -57,6 +59,8 @@ export default function EditTenantPage() {
   const [currentTrialEnd, setCurrentTrialEnd] = useState<string | null>(null);
   // D7: a platform word or brand name in the address, for the platform's own salons.
   const [platformAddress, setPlatformAddress] = useState(false);
+  // A new plan or trial end is told to the owner by email, unless unticked.
+  const [notifyOwner, setNotifyOwner] = useState(true);
   const [original, setOriginal] = useState<FormData>(EMPTY);
   const [formData, setFormData] = useState<FormData>(EMPTY);
 
@@ -100,6 +104,11 @@ export default function EditTenantPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const tellsOwner =
+    formData.plan !== original.plan ||
+    !!formData.trialEnd ||
+    (formData.subscriptionStatus === "trialing" && original.subscriptionStatus !== "trialing");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -114,8 +123,13 @@ export default function EditTenantPage() {
     if (formData.trialEnd) body.trialEnd = new Date(`${formData.trialEnd}T23:59:59`).toISOString();
     if (body.slug !== undefined && platformAddress) body.platformAddress = true;
 
+    if (tellsOwner && notifyOwner) body.notifyOwner = true;
+
     try {
-      await apiClient.updateSaasTenant(tenantId, body);
+      const saved = await apiClient.updateSaasTenant(tenantId, body);
+      if (saved?.ownerEmailed !== undefined) {
+        toast({ title: t(saved.ownerEmailed ? "saas.console.owner_emailed" : "saas.console.owner_not_emailed") });
+      }
       router.push(`/saas/tenants/${tenantId}`);
     } catch (err) {
       console.error("Error updating tenant:", err);
@@ -348,6 +362,12 @@ export default function EditTenantPage() {
               </div>
             )}
           </div>
+          {tellsOwner && (
+            <label className="mt-4 flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" checked={notifyOwner} onChange={(e) => setNotifyOwner(e.target.checked)} />
+              {t("saas.console.notify_owner")}
+            </label>
+          )}
           {deletionRequestedAt && (
             <p className="mt-4 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               {t("saas.console.pending_deletion_notice", { date: formatDateEs(deletionRequestedAt) })}

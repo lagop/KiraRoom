@@ -386,7 +386,7 @@ export class WebhooksController {
     // its own errors.
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
-      select: { id: true, subscriptionStatus: true, stripeSubscriptionId: true } });
+      select: { id: true, subscriptionStatus: true, stripeSubscriptionId: true, courtesyUntil: true } });
     if (!tenant) return;
 
     if (subscription.status === 'active') {
@@ -407,10 +407,15 @@ export class WebhooksController {
       }
     } else if (subscription.status === 'canceled') {
       // An older subscription ending (the salon has since paid for
-      // another one) must not lock the account or email the owner.
-      if (tenant.stripeSubscriptionId && tenant.stripeSubscriptionId !== subscription.id) {
+      // another one) must not lock the account or email the owner. Nor one
+      // that is no longer the salon's: "Suspender" cancels it and
+      // "Reactivar" or "Cortesía" lets go of it, and Stripe's notice may
+      // arrive after that.
+      const letGo =
+        !tenant.stripeSubscriptionId && (tenant.subscriptionStatus === 'trialing' || !!tenant.courtesyUntil);
+      if (letGo || (tenant.stripeSubscriptionId && tenant.stripeSubscriptionId !== subscription.id)) {
         this.logger.log(
-          `Ignoring cancellation of ${subscription.id} for tenant ${tenantId}: its current subscription is ${tenant.stripeSubscriptionId}`,
+          `Ignoring cancellation of ${subscription.id} for tenant ${tenantId}: its current subscription is ${tenant.stripeSubscriptionId ?? 'none'}`,
         );
         return;
       }

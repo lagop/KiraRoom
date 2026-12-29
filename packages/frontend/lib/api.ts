@@ -3338,9 +3338,11 @@ class ApiClient implements ApiClientInterface {
     });
   }
 
-  async markAppointmentNoShow(id: string): Promise<Appointment> {
+  /** `refundOnlinePayment`: the client gets back what she paid online; without it the salon keeps it. */
+  async markAppointmentNoShow(id: string, opts: { refundOnlinePayment?: boolean } = {}): Promise<Appointment> {
     return this.request<Appointment>(`/appointments/${id}/no-show`, {
       method: "PUT",
+      body: JSON.stringify(opts.refundOnlinePayment ? { refundOnlinePayment: true } : {}),
     });
   }
 
@@ -5829,8 +5831,19 @@ class ApiClient implements ApiClientInterface {
    * "Cortesía" (audit 8 D6): active without paying, on a plan, until a date.
    * cancelDeletion: the owner asked "Borrar mi salón"; a courtesy cancels it only with this (T4).
    */
-  async courtesySaasTenant(id: string, body: { plan: string; until: string; cancelDeletion?: boolean }): Promise<any> {
+  async courtesySaasTenant(
+    id: string,
+    body: { plan: string; until: string; cancelDeletion?: boolean; notifyOwner?: boolean },
+  ): Promise<any> {
     return this.request(`/saas/tenants/${id}/courtesy`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  /** "Reactivar": undoes a suspension, with the days the salon had left (or a week to contract again). */
+  async reactivateSaasTenant(id: string, body: { cancelDeletion?: boolean; notifyOwner?: boolean }): Promise<any> {
+    return this.request(`/saas/tenants/${id}/reactivate`, {
       method: "POST",
       body: JSON.stringify(body),
     });

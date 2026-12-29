@@ -81,6 +81,12 @@ exports[`appointment forms, message by message MoveVisitServiceDto 1`] = `
 ]
 `;
 
+exports[`appointment forms, message by message NoShowAppointmentDto 1`] = `
+[
+  "Indica si se devuelve el pago online (sí o no).",
+]
+`;
+
 exports[`appointment forms, message by message OnlineBookingDto 1`] = `
 [
   "El local no es válido",

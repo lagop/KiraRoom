@@ -312,7 +312,7 @@ const CATEGORY_WORDS: [ServiceRow["category"], RegExp][] = [
   ["massage", /masaje|massage|drenaje|quiromasaje/],
   ["facial", /facial|cara|rostro|cejas|pesta[nñ]as|limpieza de cutis|microblading|lifting/],
   ["body", /corporal|depila|cera|laser|l[aá]ser|body|presoterapia|anticelul/],
-  ["hair", /pelo|cabello|corte|color|tinte|mechas|peinado|brushing|keratina|alisado|barba|hair|balayage|recogido|permanente/],
+  ["hair", /pelo|cabello|corte|color|tinte|mechas|peinado|brushing|keratina|alisado|barba|afeitado|hair|balayage|recogido|permanente/],
 ];
 
 export function categoryFor(text: string): ServiceRow["category"] {

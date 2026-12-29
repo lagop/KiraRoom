@@ -47,7 +47,7 @@ function tenantRow(over: Record<string, unknown> = {}) {
   } as any;
 }
 
-function makeService(row: any, opts: { stripeFails?: boolean } = {}) {
+function makeService(row: any, opts: { stripeFails?: boolean; emailFails?: boolean } = {}) {
   const tenants = new Map<string, any>([[row.id, row]]);
   const audit: any[] = [];
   const stripe = { calls: 0, paused: [] as boolean[] };
@@ -102,6 +102,10 @@ function makeService(row: any, opts: { stripeFails?: boolean } = {}) {
       emails.push(d);
       return { success: true };
     },
+    sendConsoleChange: async (d: any) => {
+      emails.push(d);
+      return { success: !opts.emailFails };
+    },
   };
   const auditLog: any = { record: async (action: string, params: any) => { audit.push({ action, ...params }); return { id: `a-${audit.length}` }; } };
   const real = new SaasService(prisma, null as any, auditLog, subscriptions, undefined, email, undefined);
@@ -110,6 +114,7 @@ function makeService(row: any, opts: { stripeFails?: boolean } = {}) {
   svc.updateTenant = (id: string, dto: any, actor: any = ACTOR) => real.updateTenant(id, dto, actor);
   svc.suspendTenant = (id: string, actor: any = ACTOR) => real.suspendTenant(id, actor);
   svc.courtesyTenant = (id: string, input: any, actor: any = ACTOR) => real.courtesyTenant(id, input, actor);
+  svc.reactivateTenant = (id: string, input: any = {}, actor: any = ACTOR) => real.reactivateTenant(id, input, actor);
   svc.blockTenant = (id: string, reason: string, actor: any = ACTOR) => real.blockTenant(id, reason, actor);
   svc.unblockTenant = (id: string, actor: any = ACTOR) => real.unblockTenant(id, actor);
   return { svc, tenants, audit, stripe, prisma, emails, redirects, userUpdates };
@@ -527,5 +532,117 @@ describe("T5: the console's GDPR erasure", () => {
     const { svc, calls } = makeGdpr(tenantRow({ subscriptionStatus: "active", deletedAt: new Date() }));
     await svc.anonymize("t-1", "saas-1", undefined, { confirmName: "salón lucía" });
     expect(calls).toContain("anonymize:true");
+  });
+});
+
+describe("Reactivar: back from Suspender", () => {
+  const days = (d: Date) => Math.round((d.getTime() - Date.now()) / DAY);
+
+  it("a salon on trial gets back the days it had left", async () => {
+    const { svc, tenants, audit, emails } = makeService(tenantRow({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() + 9 * DAY) }));
+    const suspended = await svc.suspendTenant("t-1");
+    expect(suspended.reactivation).toMatchObject({ kind: "trial", plan: "pro" });
+    expect(suspended).not.toHaveProperty("suspendRestore");
+    // Ten days pass read-only.
+    const t = tenants.get("t-1");
+    t.cancelledAt = new Date(t.cancelledAt.getTime() - 10 * DAY);
+    t.suspendRestore = { ...t.suspendRestore, at: t.cancelledAt.toISOString(), trialEnd: new Date(new Date(t.suspendRestore.trialEnd).getTime() - 10 * DAY).toISOString() };
+    const back = await svc.reactivateTenant("t-1", { notifyOwner: true });
+    expect(t).toMatchObject({ subscriptionStatus: "trialing", readOnlyUntil: null, cancelledAt: null, courtesyUntil: null, suspendRestore: Prisma.DbNull });
+    expect(days(t.trialEnd)).toBe(9);
+    expect(t.currentPeriodEnd).toEqual(t.trialEnd);
+    expect(back).toMatchObject({ ownerEmailed: true, reactivation: null });
+    expect(emails.at(-1).changes).toEqual([{ kind: "reactivated_trial", plan: "pro", date: t.trialEnd, contractAgain: undefined }]);
+    expect(audit.at(-1)).toMatchObject({ action: "tenant.reactivate", metadata: { reactivation: { kind: "trial" } } });
+  });
+
+  it("a paying one gets a week without charge on its plan, and no Stripe subscription", async () => {
+    const { svc, tenants, stripe } = makeService(tenantRow({ plan: "empresa", stripeSubscriptionId: "sub_1" }));
+    await svc.suspendTenant("t-1");
+    const back = await svc.reactivateTenant("t-1");
+    const t = tenants.get("t-1");
+    expect(t).toMatchObject({ subscriptionStatus: "active", plan: "empresa", courtesyPlan: "empresa", courtesyWarnedAt: null, stripeSubscriptionId: null });
+    expect(days(t.courtesyUntil)).toBe(7);
+    expect(stripe.calls).toBe(1);
+    // Not asked to tell the owner: nothing said about an email.
+    expect(back).not.toHaveProperty("ownerEmailed");
+  });
+
+  it("one on a courtesy goes on with it; a trial already over gets the week", async () => {
+    const courtesy = makeService(tenantRow({ courtesyUntil: new Date(Date.now() + 40 * DAY), courtesyPlan: "empresa" }));
+    await courtesy.svc.suspendTenant("t-1");
+    await courtesy.svc.reactivateTenant("t-1");
+    expect(courtesy.tenants.get("t-1")).toMatchObject({ subscriptionStatus: "active", courtesyPlan: "empresa" });
+    expect(days(courtesy.tenants.get("t-1").courtesyUntil)).toBe(40);
+
+    // On trial with a plan already contracted: that was cancelled in Stripe too.
+    const contracted = makeService(tenantRow({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() + 5 * DAY), stripeSubscriptionId: "sub_1" }));
+    expect((await contracted.svc.suspendTenant("t-1")).reactivation).toMatchObject({ kind: "trial", contractAgain: true });
+    await contracted.svc.reactivateTenant("t-1", { notifyOwner: true });
+    expect(contracted.tenants.get("t-1").stripeSubscriptionId).toBeNull();
+    expect(contracted.emails.at(-1).changes[0]).toMatchObject({ kind: "reactivated_trial", contractAgain: true });
+
+    // An old courtesy without its own plan: the salon's.
+    const noPlan = makeService(tenantRow({ plan: "empresa", courtesyUntil: new Date(Date.now() + 5 * DAY) }));
+    await noPlan.svc.suspendTenant("t-1");
+    await noPlan.svc.reactivateTenant("t-1");
+    expect(noPlan.tenants.get("t-1").plan).toBe("empresa");
+
+    const over = makeService(tenantRow({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() - DAY) }));
+    await over.svc.suspendTenant("t-1");
+    await over.svc.reactivateTenant("t-1");
+    expect(over.tenants.get("t-1").subscriptionStatus).toBe("active");
+    expect(days(over.tenants.get("t-1").courtesyUntil)).toBe(7);
+  });
+
+  it("is not offered to a salon that ended any other way, whose 30 days passed, or blocked", async () => {
+    const at = new Date(Date.now() - DAY);
+    const kept = { at: at.toISOString(), status: "active", plan: "pro", trialEnd: null, courtesyUntil: null, courtesyPlan: null };
+    const base = { subscriptionStatus: "cancelled", cancelledAt: at, readOnlyUntil: new Date(Date.now() + 29 * DAY), suspendRestore: kept };
+    for (const over of [
+      { suspendRestore: null },
+      // Suspended once, back, and later cancelled by its owner.
+      { cancelledAt: new Date(at.getTime() + 1000) },
+      { readOnlyUntil: new Date(Date.now() - 1000) },
+    ]) {
+      const { svc, tenants } = makeService(tenantRow({ ...base, ...over }));
+      await expect(svc.reactivateTenant("t-1")).rejects.toThrow(/no se puede reactivar/);
+      expect(tenants.get("t-1").subscriptionStatus).toBe("cancelled");
+    }
+    const blocked = makeService(tenantRow({ ...base, blockedAt: new Date() }));
+    await expect(blocked.svc.reactivateTenant("t-1")).rejects.toThrow(/bloqueado/);
+  });
+
+  it("with a deletion asked by the owner needs the explicit checkbox", async () => {
+    const { svc, tenants } = makeService(tenantRow({ stripeSubscriptionId: "sub_1" }));
+    await svc.suspendTenant("t-1");
+    tenants.get("t-1").deletionRequestedAt = new Date();
+    await expect(svc.reactivateTenant("t-1")).rejects.toThrow(ConflictException);
+    await svc.reactivateTenant("t-1", { cancelDeletion: true });
+    expect(tenants.get("t-1")).toMatchObject({ subscriptionStatus: "active", deletionRequestedAt: null });
+  });
+});
+
+describe("the owner is told what the console changed", () => {
+  it("a longer trial and another plan, in one email, and nothing when unticked or unrelated", async () => {
+    const end = new Date(Date.now() + 20 * DAY);
+    const { svc, emails } = makeService(tenantRow({ subscriptionStatus: "trialing", trialEnd: new Date(Date.now() + 3 * DAY) }));
+    await svc.updateTenant("t-1", { name: "Lucía", notifyOwner: true } as any);
+    expect(emails).toHaveLength(0);
+    await svc.updateTenant("t-1", { plan: "empresa", trialEnd: end } as any);
+    expect(emails).toHaveLength(0);
+    const later = new Date(Date.now() + 25 * DAY);
+    const saved = await svc.updateTenant("t-1", { plan: "pro", trialEnd: later, notifyOwner: true } as any);
+    expect(saved.ownerEmailed).toBe(true);
+    expect(emails).toHaveLength(1);
+    expect(emails[0].changes).toEqual([{ kind: "trial", date: later }, { kind: "plan", plan: "pro" }]);
+  });
+
+  it("a courtesy, and says so when the email did not leave: the courtesy stands", async () => {
+    const until = new Date(Date.now() + 20 * DAY);
+    const { svc, tenants } = makeService(tenantRow({ subscriptionStatus: "cancelled" }), { emailFails: true });
+    const out = await svc.courtesyTenant("t-1", { plan: "pro", until, notifyOwner: true });
+    expect(out.ownerEmailed).toBe(false);
+    expect(tenants.get("t-1").subscriptionStatus).toBe("active");
   });
 });

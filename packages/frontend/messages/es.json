@@ -1786,7 +1786,7 @@
       "edit": "Editar",
       "suspend_title": "¿Suspender «{name}»?",
       "suspend_desc": "Da de baja su suscripción: se cancela ahora su cobro en Stripe, el salón queda 30 días en solo lectura (su equipo puede entrar y exportar) y la dirección del salón recibe un email. 30 días después se anonimizan sus datos. Las citas ya reservadas siguen teniendo recordatorio; las campañas y los avisos de marketing se paran.",
-      "pending_deletion_warning": "La dirección del salón pidió borrarlo el {date}. Si le das cortesía, esa petición se anula.",
+      "pending_deletion_warning": "La dirección del salón pidió borrarlo el {date}. Si sigues, esa petición se anula.",
       "cancel_deletion_checkbox": "Anular también el borrado pendiente",
       "suspended_ok": "Salón suspendido",
       "delete_failed": "No se ha eliminado el salón",
@@ -1938,7 +1938,19 @@
       "web_address_change_hint": "La dirección anterior ({old}) seguirá llevando aquí durante 12 meses. No gasta el cambio único del salón.",
       "platform_address": "Dirección de la plataforma",
       "platform_address_hint": "Solo para salones de la propia plataforma: permite palabras como «kiraroom» o «demo». Queda en el registro de actividad.",
-      "courtesy_running": "Ya tiene una cortesía hasta el {date}: la fecha que elijas la sustituye. Para quitarla, vuelve a ponerlo «En prueba» desde Editar o usa «Suspender» (pasa a solo lectura)."
+      "courtesy_running": "Ya tiene una cortesía hasta el {date}: la fecha que elijas la sustituye. Para quitarla, vuelve a ponerlo «En prueba» desde Editar o usa «Suspender» (pasa a solo lectura).",
+      "action_reactivate": "Reactivar",
+      "reactivate_title": "¿Reactivar «{name}»?",
+      "reactivate_desc": "Deshace la suspensión: su equipo vuelve a poder crear citas y recibir reservas.",
+      "reactivate_trial": "Estaba en prueba: recupera los días que le quedaban, hasta el {date}.",
+      "reactivate_courtesy": "Tenía una cortesía: la recupera, con el plan {plan}, hasta el {date}.",
+      "reactivate_margin": "Su cobro en Stripe quedó cancelado y no se puede recuperar: sigue sin pagar con el plan {plan} hasta el {date}, para que le dé tiempo a contratar otra vez. Si no lo hace, vuelve a solo lectura.",
+      "reactivate_ok": "Salón reactivado",
+      "reactivate_failed": "No se ha reactivado el salón",
+      "notify_owner": "Avisar por email a la dirección del salón",
+      "owner_emailed": "Se ha avisado por email a la dirección del salón",
+      "owner_not_emailed": "El cambio está hecho, pero no se ha podido avisar por email",
+      "reactivate_contract_again": "El plan que ya había contratado quedó cancelado en Stripe: tendrá que contratarlo otra vez."
     },
     "support": {
       "title": "Abrir el panel de {name} como soporte",
@@ -2609,7 +2621,11 @@
       "keepLabel": "No devolver el pago (cancelación tardía)",
       "awaiting": "Esperando el pago online de la clienta. Se confirma sola al pagar; si no paga, el hueco se libera.",
       "awaitingHeld": "Esperando el pago online de la clienta (hueco guardado hasta las {time}). Se confirma sola al pagar; si no paga, el hueco se libera.",
-      "paidByClient": "La clienta pagó online {kind}: {amount}. En Caja solo se cobra lo que falta."
+      "paidByClient": "La clienta pagó online {kind}: {amount}. En Caja solo se cobra lo que falta.",
+      "noShowQuestion": "¿Qué hacemos con lo que pagó online?",
+      "noShowKeep": "Se lo queda el salón",
+      "noShowRefund": "Devolvérselo a la clienta",
+      "noShowKept": "No se presentó: el salón se queda {kind} que pagó online ({amount}). Si quieres devolverlo, hazlo desde Pagos."
     },
     "serviceOption": "{name} - {price} ({minutes} min)",
     "service_timeline": "Orden de los servicios",
@@ -7151,7 +7167,7 @@
     },
     "onlineBooking": {
       "refundFailedTitle": "No se pudo devolver el pago online",
-      "refundFailed": "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
+      "refundFailed": "Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos.",
       "refundedTitle": "Pago online devuelto",
       "refunded": "Se han devuelto {amount} a la clienta (puede tardar unos días en verse en su tarjeta).",
       "stateFailed": "La clienta pagó online {what} ({amount}), pero Stripe no pudo devolvérselo. Devuélvelo desde Pagos.",

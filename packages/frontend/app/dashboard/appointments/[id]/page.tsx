@@ -26,6 +26,7 @@ import {
   formatEuros,
   mergeActivity,
   sendStatusChange,
+  type OnlinePaymentChoice,
   serverMessage,
   appointmentStartsAt,
   statusActions,
@@ -125,7 +126,7 @@ export default function AppointmentDetailPage() {
     }
   };
 
-  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: { keepOnlinePayment?: boolean }) => {
+  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: OnlinePaymentChoice) => {
     setUpdating(true);
     try {
       // Cancel, complete and no-show go to their own routes, which send the
