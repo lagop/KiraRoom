@@ -1,5 +1,15 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`till forms, message by message CashCorrectionDto 1`] = `
+[
+  "El efectivo contado no es válido.",
+  "El efectivo contado no puede ser negativo.",
+  "El efectivo contado va en céntimos: un número entero.",
+  "Escribe qué pasó.",
+  "note must be shorter than or equal to 500 characters",
+]
+`;
+
 exports[`till forms, message by message CashMovementDto 1`] = `
 [
   "El importe debe ser mayor que 0.",

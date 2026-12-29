@@ -29,6 +29,10 @@ export class WaitListCreateDto {
   @IsOptional() @IsUUID("all", { message: t("waitlist.form.professionalInvalid") })
   professionalId?: string | null;
 
+  /** The location she waits for (multi-local); none: any of them. */
+  @IsOptional() @IsUUID("all", { message: t("waitlist.form.locationInvalid") })
+  locationId?: string | null;
+
   @IsOptional() @IsDateString({}, DATE)
   earliestDate?: string | null;
 
@@ -63,6 +67,10 @@ export class NotifyWaitListDto {
 
   @IsOptional() @IsUUID("all", { message: t("waitlist.form.professionalInvalid") })
   professionalId?: string;
+
+  /** Where the slot is (multi-local). None: the location she waits for, if she said one. */
+  @IsOptional() @IsUUID("all", { message: t("waitlist.form.locationInvalid") })
+  locationId?: string;
 }
 
 export class WaitListSettingsDto {

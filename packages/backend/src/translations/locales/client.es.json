@@ -93,6 +93,13 @@
         "cardTitle": "✅ Nueva cita",
         "cardTitleText": "Nueva cita",
         "closing": "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos."
+      },
+      "professionalChanged": {
+        "subject": "Tu cita en {salon}: ahora te atiende {professional}",
+        "title": "Cambio de profesional",
+        "intro": "Ha cambiado quién te atiende en tu cita. El día y la hora son los mismos:",
+        "cardTitle": "Tu cita",
+        "closing": "Si prefieres otra persona u otro día, contáctanos."
       }
     },
     "points": {
@@ -141,7 +148,9 @@
     "cancelledWithReason": "{from}: Tu cita del {date} ha sido cancelada. Motivo: {reason}. Para pedir otra cita, contáctanos.",
     "cancelledShort": "{from}: Cita del {date} cancelada. Contáctanos para pedir otra.",
     "rescheduled": "{from}: Tu cita ha cambiado al {date} a las {time}. {service} con {professional}.",
-    "rescheduledShort": "{from}: Cita cambiada al {date} a las {time}. {service}."
+    "rescheduledShort": "{from}: Cita cambiada al {date} a las {time}. {service}.",
+    "professionalChanged": "{from}: En tu cita del {date} a las {time} ahora te atiende {professional}. El día y la hora no cambian.",
+    "professionalChangedShort": "{from}: En tu cita del {date} a las {time} te atenderá otra persona del equipo."
   },
   "inApp": {
     "reminderSoon": {

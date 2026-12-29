@@ -253,4 +253,20 @@ describe("the cash drawer (L2, real database)", () => {
     expect(closed.expectedCashCents).toBe(sold * 4000);
     expect(linked._sum.amount ?? 0).toBe(sold * 4000);
   }, 120_000);
+
+  it("a close counted wrong: the owner's correction goes under it, in the report and the history", async () => {
+    if (!reachable) return;
+    const session = await drawer.open(tenantId, owner, { openingFloatCents: 3000 });
+    await drawer.close(tenantId, session.id, owner, { countedCashCents: 1000 });
+    await drawer.addCorrection(tenantId, session.id, owner, { countedCashCents: 2500, note: "Conté mal" });
+    const report = (await drawer.addCorrection(tenantId, session.id, owner, { countedCashCents: 3000, note: "Y faltaba esto" })) as CashSessionFullView;
+    expect(report).toMatchObject({ countedCashCents: 1000, discrepancyCents: -2000 });
+    expect(report.corrections.map((c) => [c.countedCashCents, c.discrepancyCents, c.note, c.createdBy?.name])).toEqual([
+      [2500, -500, "Conté mal", "Ana Caja"],
+      [3000, 0, "Y faltaba esto", "Ana Caja"],
+    ]);
+    const history = await drawer.list(tenantId, { page: 1, limit: 50 } as any);
+    expect(history.sessions.find((s: any) => s.id === session.id)).toMatchObject({ discrepancyCents: -2000, correction: { countedCashCents: 3000, discrepancyCents: 0 } });
+    expect((await drawer.current(tenantId, staff)).lastClosed).toMatchObject({ countedCashCents: 3000 });
+  }, 60_000);
 });

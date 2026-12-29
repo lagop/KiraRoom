@@ -112,7 +112,11 @@ Para meter o sacar dinero (cambio, pago a un proveedor, ingreso en el banco), pu
 
 Si no eres de la dirección del salón, no ves lo esperado ni la diferencia: solo cuentas y escribes el efectivo. Después puedes imprimir tu justificante y la dirección revisa el cierre.
 
-La dirección ve todos los cierres en **Historial de cajas**, con fechas, y puede abrirlos e imprimirlos.`,
+La dirección ve todos los cierres en **Historial de cajas**, con fechas, y puede abrirlos e imprimirlos.
+
+## Si se contó mal
+
+Un cierre no se puede cambiar. La persona propietaria del salón puede abrirlo en **Historial de cajas** y pulsar **Corregir el recuento**: escribe el efectivo que había de verdad y qué pasó. La nota queda debajo del cierre con la fecha y su nombre.`,
   },
   {
     slug: 'ver-cobros-y-devolver',

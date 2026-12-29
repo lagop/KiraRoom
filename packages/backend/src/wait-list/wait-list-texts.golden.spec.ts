@@ -217,6 +217,8 @@ function world(w: World = {}) {
       findMany: async () => [],
     },
     user: { findMany: async () => [{ id: "u-owner" }] },
+    location: { findMany: async () => [] },
+    professionalLocation: { findMany: async () => [] },
     $executeRaw: async () => 1,
   };
   prisma.$transaction = async (fn: any) => fn(prisma);

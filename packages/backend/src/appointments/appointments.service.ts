@@ -8,7 +8,7 @@ import {
   Logger,
   Optional,
 } from "@nestjs/common";
-import { DEFAULT_COUNTRY_PACK, DEFAULT_SALON_TIMEZONE } from "@kira/shared";
+import { countryPackOf, DEFAULT_COUNTRY_PACK, DEFAULT_SALON_TIMEZONE } from "@kira/shared";
 import { clientText as t } from "../translations/client-texts";
 import { salonHasSmsNotices } from "../notifications/sms-plan-gate";
 import { PrismaService } from "../common/prisma/prisma.service";
@@ -65,6 +65,8 @@ import {
   planVisitMove,
   visitSpan,
 } from "./visit-move";
+import { VisitTeam, professionalChanged, visitTeamText } from "./professional-change";
+import { realEmail } from "../common/placeholder-email";
 import {
   BusyBlock,
   VISIT_ROW_ORDER,
@@ -1528,6 +1530,7 @@ export class AppointmentsService {
           clientId: appointment.clientId,
           serviceId: appointment.serviceId,
           professionalId: appointment.professionalId ?? null,
+          locationId: appointment.locationId ?? null,
         })
         .catch((err) => {
           this.logger.warn(
@@ -2582,7 +2585,15 @@ export class AppointmentsService {
         await this.commissionAfterChange(user.tenantId, id);
       }
 
-      return this.enrichAppointment(updatedAppointment, await this.chargeBasisOf(updatedAppointment.tenantId));
+      // Passed to somebody else at the same day and time: the salon chose
+      // whether to tell her. A move already tells her, with the new name.
+      const clientNotice =
+        dto.notifyClient === true && !isRescheduled && !statusTo
+          ? await this.tellClientOfNewProfessional(user.tenantId, id, appointment)
+          : null;
+
+      const answer = this.enrichAppointment(updatedAppointment, await this.chargeBasisOf(updatedAppointment.tenantId));
+      return clientNotice ? Object.assign(answer, { clientNotice }) : answer;
     } catch (error) {
       console.error("Error updating appointment:", error);
       // A refusal (consent missing, forbidden) keeps its status and message.
@@ -3260,9 +3271,10 @@ export class AppointmentsService {
         professionalId: cancelled.professionalId,
         date: cancelled.scheduledDate,
         time: cancelled.scheduledTime,
+        locationId: cancelled.locationId ?? null,
         // Time off or a closure may be why it was cancelled: then the slot is
         // not free, and nobody on the wait list is offered it.
-        slotBookable: (professionalId) =>
+        slotBookable: (professionalId, locationId) =>
           this.freedSlotBookable(
             cancelled.tenantId,
             cancelled.scheduledDate,
@@ -3270,6 +3282,7 @@ export class AppointmentsService {
             cancelled.serviceId,
             time,
             Number(cancelled.duration) || 0,
+            locationId,
           ),
       })
       .catch((err) =>
@@ -3296,13 +3309,13 @@ export class AppointmentsService {
     serviceId: string,
     time: string | null,
     heldMinutes: number,
+    /** One of the salon's locations (multi-local): bookable there. */
+    locationId?: string,
   ): Promise<boolean | string> {
-    const slots: Array<{ time: string; isAvailable: boolean }> = await this.getAvailableSlots(
-      tenantId,
-      date,
-      professionalId ?? undefined,
-      serviceId,
-    );
+    const who = professionalId ?? undefined;
+    const slots: Array<{ time: string; isAvailable: boolean }> = locationId
+      ? await this.getAvailableSlots(tenantId, date, who, serviceId, undefined, undefined, { locationId })
+      : await this.getAvailableSlots(tenantId, date, who, serviceId);
     const start = time ? minutesOf(time) : null;
     if (start === null) return slots.some((s) => s.isAvailable);
     const exact = slots.find((s) => s.time === time);
@@ -3500,7 +3513,7 @@ export class AppointmentsService {
   async moveVisitService(
     user: any,
     serviceRowId: string,
-    input: { scope: MoveScope; minutesDelta: number; professionalId?: string },
+    input: { scope: MoveScope; minutesDelta: number; professionalId?: string; notifyClient?: boolean },
   ) {
     const visit = await this.loadVisit(user, serviceRowId);
     const staffOwn = await this.staffVisitCheck(user, visit);
@@ -3526,7 +3539,7 @@ export class AppointmentsService {
     if (!dragged) throw new NotFoundException(t("appointment.error.serviceNotInVisit"));
     const newStart = new Date(dragged.start.getTime() + input.minutesDelta * 60_000);
     const after = planVisitMove(visit.services, serviceRowId, newStart, input.scope, input.professionalId);
-    return this.applyVisit(user, visit, after);
+    return this.applyVisit(user, visit, after, new Map(), input.notifyClient === true);
   }
 
   /**
@@ -3729,6 +3742,8 @@ export class AppointmentsService {
     after: VisitService[],
     /** Further columns per row (order, mode), written with the times. */
     rowData: Map<string, Record<string, unknown>> = new Map(),
+    /** Passed to somebody else at the same time: tell her. */
+    notifyClient = false,
   ) {
     const { appointment, timeZone } = visit;
     const changed = changedServices(visit.services, after);
@@ -3836,6 +3851,11 @@ export class AppointmentsService {
     if (dayOf(oldDate) !== day || oldTime !== time) {
       await this.sendAppointmentRescheduledNotifications(updated, oldDate, oldTime);
       this.pushTeam("rescheduled", updated, user?.id, { oldDate, oldTime });
+    } else if (notifyClient) {
+      const clientNotice = await this.tellClientOfNewProfessional(user.tenantId, appointment.id, appointment);
+      if (clientNotice) {
+        return { appointmentId: appointment.id, moved: changed.length, scheduledDate: day, scheduledTime: time, duration, clientNotice };
+      }
     }
     return { appointmentId: appointment.id, moved: changed.length, scheduledDate: day, scheduledTime: time, duration };
   }
@@ -5382,6 +5402,99 @@ export class AppointmentsService {
       this.logger.error(
         `Failed to send appointment rescheduled notifications: ${error.message}`,
       );
+    }
+  }
+
+  /**
+   * Tells the client that somebody else will see her: same day, same time.
+   * By email; by SMS (on a plan with SMS notices) when no email reached her.
+   * Null when nothing changed for her or there is nothing left to tell (the
+   * visit has passed, is over, or is the onboarding's test); otherwise
+   * whether a notice went out, so the panel can say when it did not.
+   * WhatsApp needs a template of its own approved by Meta: not sent there.
+   */
+  private async tellClientOfNewProfessional(
+    tenantId: string,
+    appointmentId: string,
+    before: VisitTeam,
+  ): Promise<{ sent: boolean; channel: "email" | "sms" | null } | null> {
+    try {
+      const stored: any = await this.prisma.appointment.findFirst({
+        where: { id: appointmentId, tenantId },
+        include: {
+          client: true,
+          professional: true,
+          service: true,
+          tenant: true,
+          services: {
+            include: { service: { select: { name: true } }, professional: VISIT_LINE_PROFESSIONAL },
+            orderBy: { order: "asc" },
+          },
+        },
+      });
+      if (!stored || isTestBooking(stored) || !professionalChanged(before, stored)) return null;
+      if (stored.status !== AppointmentStatus.pending && stored.status !== AppointmentStatus.confirmed) return null;
+      const startsAt = salonInstant(
+        stored.scheduledDate,
+        stored.scheduledTime || "23:59",
+        stored.tenant.timezone,
+      );
+      if (startsAt.getTime() <= Date.now()) return null;
+
+      const appointment = withBookedService(stored);
+      const professionalName = visitTeamText(stored) ?? "Profesional";
+      const clientName = appointment.client
+        ? `${appointment.client.firstName} ${appointment.client.lastName}`.trim()
+        : "Cliente";
+      const date = new Date(appointment.scheduledDate).toLocaleDateString(countryPackOf(stored.tenant.country).locale, {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+      const said = {
+        clientName,
+        serviceName: appointment.service?.name || "Servicio",
+        professionalName,
+        date,
+        time: appointment.scheduledTime,
+        salonName: appointment.tenant?.name || "KiraRoom",
+      };
+      const allowed = (channel: "email" | "sms") =>
+        this.notificationsService.shouldSendNotification(appointment.clientId, "appointment_confirmed", channel);
+
+      const email = realEmail(appointment.client?.email);
+      if (email && (await allowed("email"))) {
+        const cancelUrl = liveCancelUrl(appointment);
+        const res: any = await this.emailService.sendAppointmentProfessionalChanged({
+          ...said,
+          ...visitorForEmail(appointment),
+          clientEmail: email,
+          ...(cancelUrl ? { cancelUrl } : {}),
+          ...this.paidMoneyForEmail(appointment),
+          ...(await this.emailPlace(appointment)),
+          ...(await this.cancelDeadlineForEmail(appointment)),
+        });
+        if (res?.success !== false) return { sent: true, channel: "email" };
+        this.logger.warn(`New professional email for appointment ${appointmentId} was not sent: ${res.error}`);
+      }
+      if (
+        appointment.client?.phone &&
+        (await allowed("sms")) &&
+        (await salonHasSmsNotices(this.featureFlags, tenantId, this.logger))
+      ) {
+        const res: any = await this.smsService.sendAppointmentProfessionalChanged({
+          ...said,
+          clientPhone: appointment.client.phone,
+        });
+        if (res?.success !== false) return { sent: true, channel: "sms" };
+        this.logger.warn(`New professional SMS for appointment ${appointmentId} was not sent: ${res.error}`);
+      }
+      return { sent: false, channel: null };
+    } catch (error) {
+      // The change is saved: the salon is told the notice did not go.
+      this.logger.error(`Failed to tell the client of the new professional: ${(error as Error).message}`);
+      return { sent: false, channel: null };
     }
   }
 

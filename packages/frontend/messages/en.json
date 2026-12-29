@@ -2376,6 +2376,15 @@
     "view_profile": "View Profile",
     "load_failed": "Could not load appointments",
     "statusChangeFailed": "The appointment status could not be changed.",
+    "notifyChange": {
+      "label": "Tell the client",
+      "hint": "We email her who will see her now (by SMS if she has no email and your plan includes it).",
+      "passTitle": "Pass the appointment to {name}?",
+      "pass": "Pass on",
+      "sentEmail": "Client told by email",
+      "sentSms": "Client told by SMS",
+      "notSent": "The client could not be told: let her know yourself"
+    },
     "calendarView": {
       "test": "Test",
       "loading": "Loading the calendar...",
@@ -2866,6 +2875,13 @@
     }
   },
   "clients": {
+    "delete_upcoming": {
+      "one": "She has an upcoming appointment:",
+      "many": "She has {count} upcoming appointments:",
+      "stays": "Even if you delete her, it stays in the calendar. If she is not coming, cancel it first.",
+      "when": "{day} at {time}",
+      "with": "{service} with {professional}"
+    },
     "title": "Clients",
     "dashboard": "Clients",
     "new_client": "New client",
@@ -3866,6 +3882,11 @@
     "save": "Save",
     "saving": "Saving…",
     "settings_saved": "Commission settings saved",
+    "rate_change": {
+      "from_today": "The new percentage counts from today. Work done up to yesterday keeps the previous one, even if it is charged later.",
+      "also_pending": "Also apply it to commissions not paid out yet",
+      "also_pending_hint": "To correct a wrong percentage. It changes what you have not paid out yet and had the previous percentage; what has another one and what is already paid stay as they are."
+    },
     "settings_error": "Could not save the settings",
     "settings_load_error": "Could not load the commission settings",
     "invalid_percent": "Enter a percentage between 0 and 100.",
@@ -3879,6 +3900,12 @@
   },
   "description": "Description",
   "email_campaigns": {
+    "sendAllCount": {
+      "counting": "Counting how many will get it…",
+      "none": "No client can receive it right now.",
+      "one": "1 client will get it.",
+      "many": "{count} clients will get it."
+    },
     "title": "Email campaigns",
     "description": "Email promotions and news to clients who have already visited, or let a win-back campaign write on its own to those who have not come back in a while.",
     "activate_campaign": "Activate campaign",
@@ -4510,6 +4537,14 @@
     "products": "Products",
     "own_sales_only": "You only see your own sales today.",
     "cash_session": {
+      "correction_button": "Correct the count",
+      "correction_help": "The close stays as it is. The right amount is added below it, with the date and your name.",
+      "correction_amount": "Cash that was really there ({currency})",
+      "correction_note": "What happened",
+      "correction_save": "Add the correction",
+      "correction_failed": "The correction could not be saved",
+      "correction_title": "Corrected",
+      "corrected_to": "Corrected: {amount} ({difference})",
       "net_of_sales": "Sales net of tax",
       "paid_with_gift_cards": "Paid with gift cards (counted when sold)",
       "sales_total": "Sales total (tax incl.)",
@@ -4966,6 +5001,11 @@
     "all_professionals": "See the whole team",
     "select_service_first": "Choose a service first",
     "select_time": "Choose a time",
+    "salon_clock": {
+      "canary": "Canary Islands time",
+      "mainland": "Mainland Spain time",
+      "other": "Salon's local time"
+    },
     "confirm_booking": "Confirm booking",
     "booking_confirmed": "Booking confirmed",
     "select_professional_first": "Choose a professional to see the free times",
@@ -5424,6 +5464,8 @@
       "providerFailed": "the provider could not send it"
     },
     "notify": {
+      "location": "Location",
+      "noLocation": "Do not say which location",
       "title": "Notify {name}",
       "help": "They will get a message with the slot you give and a link to book it on your website (if the service cannot be booked online, it asks them to call the salon). With no date, the message says there are slots available.",
       "date": "Date",
@@ -5435,6 +5477,8 @@
       "send": "Send notice"
     },
     "addDialog": {
+      "location": "Location",
+      "anyLocation": "Any location",
       "title": "Add to the waiting list",
       "client": "Client:",
       "change": "change",

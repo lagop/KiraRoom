@@ -54,6 +54,7 @@ export class AppointmentServicesController {
       scope: dto.scope,
       minutesDelta: dto.minutesDelta,
       professionalId: dto.professionalId,
+      notifyClient: dto.notifyClient,
     });
   }
 

@@ -2376,6 +2376,15 @@
     "view_profile": "Ver perfil",
     "load_failed": "No se pudieron cargar las citas",
     "statusChangeFailed": "No se ha podido cambiar el estado de la cita.",
+    "notifyChange": {
+      "label": "Avisar a la clienta",
+      "hint": "Le decimos por email quién la atiende ahora (por SMS si no tiene email y tu plan lo incluye).",
+      "passTitle": "¿Pasar la cita a {name}?",
+      "pass": "Pasar",
+      "sentEmail": "Clienta avisada por email",
+      "sentSms": "Clienta avisada por SMS",
+      "notSent": "No se ha podido avisar a la clienta: díselo tú"
+    },
     "calendarView": {
       "test": "Prueba",
       "loading": "Cargando el calendario...",
@@ -2866,6 +2875,13 @@
     }
   },
   "clients": {
+    "delete_upcoming": {
+      "one": "Tiene una cita pendiente:",
+      "many": "Tiene {count} citas pendientes:",
+      "stays": "Aunque la borres, sigue en la agenda. Si no va a venir, cancélala antes.",
+      "when": "{day} a las {time}",
+      "with": "{service} con {professional}"
+    },
     "title": "Clientas",
     "dashboard": "Clientes",
     "new_client": "Nueva clienta",
@@ -3866,6 +3882,11 @@
     "save": "Guardar",
     "saving": "Guardando…",
     "settings_saved": "Ajustes de comisiones guardados",
+    "rate_change": {
+      "from_today": "El porcentaje nuevo cuenta desde hoy. Lo hecho hasta ayer sigue con el anterior, aunque se cobre más tarde.",
+      "also_pending": "Aplicarlo también a las comisiones pendientes de pagar",
+      "also_pending_hint": "Para corregir un porcentaje mal puesto. Cambia lo que aún no has pagado y estaba con el porcentaje anterior; lo que tiene otro y lo ya pagado no se toca."
+    },
     "settings_error": "No se han podido guardar los ajustes",
     "settings_load_error": "No se han podido cargar los ajustes de comisiones",
     "invalid_percent": "Indica un porcentaje entre 0 y 100.",
@@ -3879,6 +3900,12 @@
   },
   "description": "Resumen de comisiones de tu equipo",
   "email_campaigns": {
+    "sendAllCount": {
+      "counting": "Contando cuántas la recibirán…",
+      "none": "Ahora mismo no puede recibirla ninguna clienta.",
+      "one": "La recibirá 1 clienta.",
+      "many": "La recibirán {count} clientas."
+    },
     "title": "Campañas de email",
     "description": "Envía promociones y novedades por email a las clientas que ya han venido, o deja que una campaña de reactivación escriba sola a quien lleva tiempo sin volver.",
     "activate_campaign": "Activar campaña",
@@ -4510,6 +4537,14 @@
     "products": "Productos",
     "own_sales_only": "Solo ves tus ventas de hoy (las que has cobrado tú y las de tus citas).",
     "cash_session": {
+      "correction_button": "Corregir el recuento",
+      "correction_help": "El cierre se queda como está. Debajo se añade el importe correcto, con la fecha y tu nombre.",
+      "correction_amount": "Efectivo que había de verdad ({currency})",
+      "correction_note": "Qué pasó",
+      "correction_save": "Añadir la corrección",
+      "correction_failed": "No se ha podido guardar la corrección",
+      "correction_title": "Corregido",
+      "corrected_to": "Corregido: {amount} ({difference})",
       "net_of_sales": "Base de las ventas (sin impuestos)",
       "paid_with_gift_cards": "Pagado con tarjeta regalo (se contó al venderla)",
       "sales_total": "Total de las ventas (impuestos incl.)",
@@ -4966,6 +5001,11 @@
     "all_professionals": "Ver todo el equipo",
     "select_service_first": "Selecciona primero un servicio",
     "select_time": "Selecciona una hora",
+    "salon_clock": {
+      "canary": "Hora de Canarias",
+      "mainland": "Hora peninsular",
+      "other": "Hora del salón"
+    },
     "confirm_booking": "Confirmar reserva",
     "booking_confirmed": "Reserva confirmada",
     "select_professional_first": "Elige un profesional para ver las horas libres",
@@ -5424,6 +5464,8 @@
       "providerFailed": "el proveedor no ha podido enviarlo"
     },
     "notify": {
+      "location": "Local",
+      "noLocation": "Sin indicar el local",
       "title": "Avisar a {name}",
       "help": "Recibirá un mensaje con el hueco que indiques y un enlace para reservarlo en tu web (si el servicio no se reserva online, le pedirá que llame al salón). Si no indicas fecha, el mensaje dirá que hay huecos disponibles.",
       "date": "Fecha",
@@ -5435,6 +5477,8 @@
       "send": "Enviar aviso"
     },
     "addDialog": {
+      "location": "Local",
+      "anyLocation": "Cualquier local",
       "title": "Añadir a la lista de espera",
       "client": "Cliente:",
       "change": "cambiar",

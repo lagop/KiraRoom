@@ -74,6 +74,9 @@ function setup(
     service?: Record<string, any>;
     tenant?: Record<string, any>;
     now?: Date;
+    /** Open locations, and who works where. */
+    locations?: Array<{ id: string; name: string; phone?: string | null }>;
+    links?: Array<{ professionalId: string; locationId: string; isPrimary: boolean }>;
   } = {},
 ) {
   const entry = {
@@ -142,6 +145,15 @@ function setup(
       findMany: jest.fn(async () => []),
     },
     user: { findMany: jest.fn(async () => [{ id: "u-owner" }]) },
+    location: {
+      findMany: jest.fn(async () => over.locations ?? []),
+      findFirst: jest.fn(async ({ where }: any) => (over.locations ?? []).find((l) => l.id === where.id) ?? null),
+    },
+    professionalLocation: {
+      findMany: jest.fn(async ({ where }: any) =>
+        (over.links ?? []).filter((l) => !where.locationId || l.locationId === where.locationId),
+      ),
+    },
     $executeRaw: jest.fn(async () => 1),
   };
   prisma.$transaction = jest.fn(async (fn: any) => fn(prisma));
@@ -730,5 +742,98 @@ describe("the 'Ya no me interesa' link", () => {
     const { service } = setup({ entries: [] });
     await expect(service.describeLeaveLink("nope")).rejects.toThrow(/Enlace no válido/);
     await expect(service.leaveByToken(waitListLeaveToken(ID, SECRET))).rejects.toThrow(/Enlace no válido/);
+  });
+});
+
+/**
+ * A salon with two locations told a client of a slot without saying where it
+ * was, and offered her the slots of the one across town.
+ */
+describe("a salon with several locations", () => {
+  const two = {
+    locations: [
+      { id: "centro", name: "Marfil Centro", phone: "911111111" },
+      { id: "norte", name: "Marfil Norte", phone: null },
+    ],
+    links: [
+      { professionalId: "p1", locationId: "centro", isPrimary: true },
+      { professionalId: "p2", locationId: "norte", isPrimary: true },
+    ],
+    emailConfigured: true,
+    autoNotify: true,
+  };
+  const freed = { tenantId: "t1", serviceId: "s1", professionalId: "p1", locationId: "centro", date: D("2026-11-08"), time: "10:30" };
+  const waiting = (id: string, locationId: string | null, createdAt: number) => ({
+    id,
+    tenantId: "t1",
+    clientId: `c-${id}`,
+    serviceId: "s1",
+    professionalId: null,
+    locationId,
+    status: "waiting",
+    earliestDate: null,
+    latestDate: null,
+    notifiedAt: null,
+    createdAt,
+    client: { id: `c-${id}`, firstName: id, email: `${id}@example.test`, phone: null, communicationPreferences: {}, status: "active" },
+  });
+  const entries = () => [waiting("norte", "norte", 1), waiting("any", null, 2), waiting("centro", "centro", 3)];
+
+  it("a freed slot goes to who waits for that location or for any, and the notice says which", async () => {
+    const { service, email } = setup({ ...two, entries: entries() });
+    const out = await service.onAppointmentCancelled(freed);
+    expect(email.sendEmail.mock.calls.map((c: any[]) => c[0].to)).toEqual(["any@example.test", "centro@example.test"]);
+    expect(email.sendEmail.mock.calls[0][0].html).toContain("a las 10:30 con Lu en Marfil Centro.");
+    expect(out[0].bookingUrl).toContain("locationId=centro");
+  });
+
+  it("a visit saved without its location: where its professional works", async () => {
+    const { service, email } = setup({ ...two, entries: entries() });
+    await service.onAppointmentCancelled({ ...freed, professionalId: "p2", locationId: null });
+    expect(email.sendEmail.mock.calls.map((c: any[]) => c[0].to)).toEqual(["norte@example.test", "any@example.test"]);
+  });
+
+  it("whether it can be booked is asked at that location, and the managers read which one", async () => {
+    const { service, managerNotes } = setup({ ...two, autoNotify: false, entries: entries() });
+    const slotBookable = jest.fn(async () => true);
+    await service.onAppointmentCancelled({ ...freed, slotBookable });
+    expect(slotBookable).toHaveBeenCalledWith("p1", "centro");
+    expect(managerNotes()[0].message).toContain("en Marfil Centro");
+  });
+
+  it("Avisar names the location she waits for, and its phone when it is not booked online", async () => {
+    const { service, email } = setup({ ...two, entries: entries(), service: { isOnlineBookable: false } });
+    await service.notify("t1", "centro", {});
+    const html = email.sendEmail.mock.calls[0][0].html as string;
+    expect(html).toContain("hay huecos disponibles en Marfil Centro.");
+    expect(html).toContain("911111111");
+  });
+
+  it("Avisar does not name a professional at a location where they do not work", async () => {
+    const { service, email } = setup({ ...two, entries: entries() });
+    await expect(service.notify("t1", "centro", { professionalId: "p2" })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.notify("t1", "any", { professionalId: "p2", locationId: "centro" })).rejects.toBeInstanceOf(BadRequestException);
+    expect(email.sendEmail).not.toHaveBeenCalled();
+    // For any location, theirs is the one named.
+    await service.notify("t1", "any", { professionalId: "p2" });
+    expect(email.sendEmail.mock.calls[0][0].html).toContain("en Marfil Norte");
+  });
+
+  it("she is added for one location, which must be the salon's and where her professional works", async () => {
+    const { service, prisma } = setup({ ...two, entries: [] });
+    await service.add("t1", { clientId: "c1", serviceId: "s1", locationId: "norte" });
+    expect(prisma.waitList.create.mock.calls[0][0].data).toMatchObject({ locationId: "norte" });
+    await expect(service.add("t1", { clientId: "c1", serviceId: "s1", locationId: "otro" })).rejects.toThrow();
+    await expect(
+      service.add("t1", { clientId: "c1", serviceId: "s1", locationId: "norte", professionalId: "p1" }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.waitList.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("booking at one location closes her entries for it and for any, not the other one", async () => {
+    const mine = entries().map((e) => ({ ...e, clientId: "c1" }));
+    const { service } = setup({ ...two, entries: mine });
+    await service.onAppointmentBooked({ tenantId: "t1", clientId: "c1", serviceId: "s1", professionalId: "p1", locationId: "centro" });
+    expect(mine.map((e) => [e.id, e.status])).toEqual([["norte", "waiting"], ["any", "fulfilled"], ["centro", "fulfilled"]]);
   });
 });

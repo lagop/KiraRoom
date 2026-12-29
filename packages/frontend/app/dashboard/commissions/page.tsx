@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import apiClient, { type CommissionPayout, type CommissionSettings } from "@/lib/api";
+import { RateChangeOption } from "@/components/commissions/RateChangeOption";
 import { useTranslations } from "@/lib/use-translation";
 import { useTaxRegime } from "@/lib/use-tax-regime";
 import { HelpHint } from "@/components/help/help-hint";
@@ -160,6 +161,8 @@ export default function CommissionsPage() {
   const [statementError, setStatementError] = useState<string | null>(null);
   // "Ajustes".
   const [settings, setSettings] = useState<CommissionSettings | null>(null);
+  // With new default rates: also for what is not paid out yet (off by default).
+  const [rateToPending, setRateToPending] = useState(false);
   const [settingsForm, setSettingsForm] = useState({ defaultRate: "", productDefaultRate: "", base: "net" as "net" | "gross" });
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -356,6 +359,10 @@ export default function CommissionsPage() {
   const defaultRateValue = percentFromField(settingsForm.defaultRate);
   const productRateValue = percentFromField(settingsForm.productDefaultRate);
   const settingsInvalid = defaultRateValue === null || productRateValue === null;
+  const ratesChanged =
+    !!settings &&
+    !settingsInvalid &&
+    (defaultRateValue !== settings.defaultRate || productRateValue !== settings.productDefaultRate);
 
   const saveSettings = async () => {
     if (settingsInvalid) return;
@@ -365,8 +372,10 @@ export default function CommissionsPage() {
         defaultRate: defaultRateValue,
         productDefaultRate: productRateValue,
         base: settingsForm.base,
+        ...(ratesChanged && rateToPending ? { applyRateToPending: true } : {}),
       });
       setSettings(saved);
+      setRateToPending(false);
       toast({ title: t("commissions.settings_saved") });
       await loadCommissions();
     } catch (error) {
@@ -964,6 +973,9 @@ export default function CommissionsPage() {
                   <p className="mt-1 text-xs text-red-600">{t("commissions.invalid_percent")}</p>
                 )}
               </div>
+              {ratesChanged && (
+                <RateChangeOption checked={rateToPending} onChange={setRateToPending} disabled={savingSettings} />
+              )}
               <fieldset>
                 {/* Floated, so the «?» sits beside it outside the legend (the group's name stays short). */}
                 <legend className="float-left mb-1 mr-1 text-sm font-medium text-gray-700">{t("commissions.base_label")}</legend>

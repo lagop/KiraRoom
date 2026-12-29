@@ -30,6 +30,8 @@ import { CLIENT_POS_SELECT } from "../../clients/client-select";
 import { FeatureFlagService } from "../../common/feature-flags/feature-flag.service";
 import { setProfessionalLocations } from "../../multi-location/professional-locations";
 import { sessionRevocations } from "../../auth/sessions/session-revocations";
+import { applyRateChanges, professionalRateChange } from "../../commissions/commission-rate-change";
+import { commissionTermsOf } from "../../commissions/commission-terms";
 
 /** The most the team list returns at once: every salon's whole team fits. */
 export const MAX_PROFESSIONALS_PAGE = 200;
@@ -40,6 +42,9 @@ export const PROFESSIONAL_EMAIL_TAKEN =
 export const LOGIN_EMAIL_TAKEN =
   "Ese email ya es de otra cuenta de KiraRoom, así que no puede ser con el que este profesional entra al panel. Pon un email propio del profesional.";
 const SERVICE_MISSING = "Alguno de los servicios elegidos ya no existe. Recarga la página y vuelve a elegirlos.";
+
+/** Applying a rate to what is pending may touch months of visits, one by one. */
+const RATE_CHANGE_TX = { timeout: 60_000 };
 
 /** Statuses of an appointment still to happen: what deactivating leaves without a professional. */
 const UPCOMING_STATUSES: AppointmentStatus[] = [
@@ -338,13 +343,27 @@ export class AdminProfessionalsService {
       hireDate,
       terminationDate,
       tenantId: _tenantId,
+      applyRateToPending,
       ...fields
     } = updateProfessionalDto;
     const current = await this.prisma.professional.findFirst({
       where: { id, tenantId },
-      select: { isActive: true, email: true, user: { select: { id: true, role: true, email: true } } },
+      select: {
+        id: true,
+        isActive: true,
+        email: true,
+        commissionRate: true,
+        productCommissionRate: true,
+        user: { select: { id: true, role: true, email: true } },
+      },
     });
     if (!current) throw new NotFoundException(PROFESSIONAL_NOT_FOUND);
+    // A new percentage counts from today: what they already did keeps the
+    // old one, unless the owner asks for the pending too (commission-rate-change.ts).
+    const rateChange =
+      fields.commissionRate !== undefined || fields.productCommissionRate !== undefined
+        ? professionalRateChange(current, fields, await commissionTermsOf(this.prisma, tenantId))
+        : null;
     const serviceIds = await this.salonServiceIds(tenantId, requestedServices);
     const locations = await this.salonLocationIds(tenantId, requestedLocations, primaryLocationId);
     // Their email put on a record nobody signs in with: the owner's own (owner-record.ts).
@@ -387,7 +406,7 @@ export class AdminProfessionalsService {
       // empty list is "none" (it used to be ignored, so the last service
       // could never be unticked).
       const professional =
-        serviceIds === undefined
+        serviceIds === undefined && !rateChange
           ? await this.prisma.professional.update({
               where: { id, tenantId },
               data: professionalData,
@@ -397,6 +416,10 @@ export class AdminProfessionalsService {
                 where: { id, tenantId },
                 data: professionalData,
               });
+              if (rateChange) {
+                await applyRateChanges(tx, tenantId, [rateChange], { includePending: applyRateToPending === true });
+              }
+              if (serviceIds === undefined) return updated;
               await tx.professionalService.deleteMany({
                 where: { professionalId: id },
               });
@@ -409,7 +432,7 @@ export class AdminProfessionalsService {
                 });
               }
               return updated;
-            });
+            }, RATE_CHANGE_TX);
 
       await this.writeLocations(tenantId, id, locations);
       if (moveLogin) {

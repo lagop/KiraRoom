@@ -40,6 +40,7 @@ exports[`commission forms, message by message PayCommissionDto 1`] = `
 
 exports[`commission forms, message by message UpdateCommissionSettingsDto 1`] = `
 [
+  "applyRateToPending must be a boolean value",
   "base must be one of the following values: net, gross",
   "defaultRate must be a number conforming to the specified constraints",
   "defaultRate must not be greater than 100",

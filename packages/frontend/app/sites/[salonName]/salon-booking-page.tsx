@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { SalonClockNote } from "@/components/SalonClockNote";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Calendar,
@@ -1068,7 +1069,10 @@ export default function SalonBookingPage({
                   <dt className="text-gray-500">{t("bookingPublic.summary_date")}</dt>
                   <dd className="font-medium text-gray-900">{formatDate(confirmation.date)}</dd>
                   <dt className="text-gray-500">{t("bookingPublic.summary_time")}</dt>
-                  <dd className="font-medium text-gray-900">{confirmation.time}</dd>
+                  <dd className="font-medium text-gray-900">
+                    {confirmation.time}{" "}
+                    <SalonClockNote t={t} timeZone={salonData.timezone} day={bookingData.date} className="font-normal text-gray-600" />
+                  </dd>
                   {confirmation.price && (
                     <>
                       <dt className="text-gray-500">{t("bookingPublic.summary_price")}</dt>
@@ -1431,6 +1435,7 @@ export default function SalonBookingPage({
                   <Clock className="w-5 h-5 mr-2 text-purple-600" aria-hidden="true" />
                   {t("bookingPublic.select_time")}
                 </h3>
+                <SalonClockNote t={t} timeZone={salonData.timezone} day={bookingData.date} className="block text-sm text-gray-600" />
 
                 {slotGone?.choice === slotChoice && !bookingData.time && (
                   <p role="alert" data-test="slot-gone" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">

@@ -144,6 +144,14 @@ export class ClientsController {
     return this.clientsService.findOne(user.tenantId, id, scope);
   }
 
+  @Get(":id/upcoming-appointments")
+  @Roles(UserRole.owner, UserRole.admin)
+  @ApiOperation({ summary: "The appointments still to happen, shown before deleting a client: { total, appointments } (the next five)" })
+  @ApiResponse({ status: 404, description: "Client not found" })
+  async upcomingAppointments(@CurrentUser() user: any, @Param("id", ParseUUIDPipe) id: string) {
+    return this.clientsService.upcomingAppointments(user.tenantId, id);
+  }
+
   @Put(":id")
   @Roles(UserRole.owner, UserRole.admin, UserRole.staff)
   @ApiOperation({ summary: "Update a client (staff: their own clients, not email or status)" })

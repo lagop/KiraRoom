@@ -16,6 +16,7 @@ import {
 import { CommissionPeriodFilters, commissionPeriodFilters, periodDay } from "./commission-period";
 import { appointmentCommission, commissionCents } from "./appointment-commission";
 import { lockProfessionalCommissions } from "./commission-lock";
+import { applyRateChanges, defaultRateChanges } from "./commission-rate-change";
 import { CommissionBase, CommissionTerms, catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
 import { taxLabelOf } from "@kira/shared";
 import { salonToday } from "../analytics/analytics-metrics";
@@ -1374,9 +1375,11 @@ export class CommissionsService {
 
   /**
    * Changes the salon's commission terms (owner or admin), audit-logged with
-   * the values before and after. They apply to what is not paid out yet:
-   * visits work their commission out when read, till lines keep what they
-   * were sold with; payouts already made are never rewritten.
+   * the values before and after. A new default rate counts from today: the
+   * work already done by whoever has no rate of their own keeps the old one,
+   * unless `applyRateToPending` asks for the pending too
+   * (commission-rate-change.ts). "Comisión sobre" applies to what is not
+   * paid out yet. Payouts already made are never rewritten.
    */
   async updateSettings(
     tenantId: string,
@@ -1391,11 +1394,13 @@ export class CommissionsService {
     if (Object.keys(data).length === 0) return before;
     await this.prisma.$transaction(async (tx: Db) => {
       await tx.tenant.update({ where: { id: tenantId }, data });
+      const changes = await defaultRateChanges(tx, tenantId, before, dto);
+      await applyRateChanges(tx, tenantId, changes, { includePending: dto.applyRateToPending === true });
       await this.audit(tx, "commission.settings.updated", tenantId, actor, {
         before: { defaultRate: before.defaultRate, productDefaultRate: before.productDefaultRate, base: before.base },
         changes: { ...dto },
       });
-    });
+    }, { timeout: 60_000 });
     return this.getSettings(tenantId);
   }
 

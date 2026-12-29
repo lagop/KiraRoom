@@ -292,6 +292,7 @@ model Tenant {
   /// The cash drawer (arqueo): its sessions and the money put in or taken out.
   cashSessions            CashSession[]
   cashMovements           CashMovement[]
+  cashCorrections         CashSessionCorrection[]
 
   /// P1.3 Ã¢â‚¬â€ Onboarding wizard state (one row per tenant)
   onboardingState      OnboardingState?
@@ -2821,6 +2822,7 @@ model Location {
   professionals ProfessionalLocation[]
   /// Closures of this location only.
   timeOff       TimeOff[]
+  waitList      WaitList[]
 
   @@unique([tenantId, slug])
   @@index([tenantId])
@@ -3421,6 +3423,8 @@ model WaitList {
   clientId       String
   serviceId      String
   professionalId String?
+  // The location she waits for (multi-local). Null: any of them.
+  locationId     String?
   // The window when the client is available. Both nullable = "anytime".
   earliestDate   DateTime?
   latestDate     DateTime?
@@ -3445,10 +3449,12 @@ model WaitList {
   notes          String?
   tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location       Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, status])
   @@index([tenantId, serviceId, professionalId])
   @@index([clientId])
+  @@index([locationId])
   @@map("wait_list")
 }
 
@@ -4546,6 +4552,7 @@ model CashSession {
   countBreakdown    Json?
   tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   movements         CashMovement[]
+  corrections       CashSessionCorrection[]
   sales             PosSale[]
   payments          Payment[]
   refunds           Refund[]
@@ -4554,6 +4561,26 @@ model CashSession {
   @@index([tenantId, openedAt])
   @@index([tenantId, status])
   @@map("cash_sessions")
+}
+
+/// "Corregir el recuento": what was really in the drawer at a close counted
+/// wrong, with why. The close keeps its own figures; corrections are only
+/// added (owner), never edited or removed, and the latest one is the good one.
+model CashSessionCorrection {
+  id               String      @id @default(uuid())
+  createdAt        DateTime    @default(now())
+  tenantId         String
+  sessionId        String
+  countedCashCents Int
+  note             String      @db.VarChar(500)
+  /// Who wrote it. Not a relation: the record outlives the account.
+  createdById      String
+  tenant           Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  session          CashSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@index([tenantId])
+  @@map("cash_session_corrections")
 }
 
 enum CashMovementType {

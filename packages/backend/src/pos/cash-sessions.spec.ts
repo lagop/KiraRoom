@@ -30,6 +30,7 @@ function drawer(
   const sales: Row[] = seed.sales ?? [];
   const walletTx: Row[] = seed.walletTx ?? [];
   const locks: string[] = [];
+  const corrections: Row[] = [];
   const audit = { record: jest.fn(async () => ({ id: "a1" })) };
   const prisma: any = {
     $queryRaw: jest.fn(async (sql: any) => {
@@ -66,6 +67,16 @@ function drawer(
         return row;
       }),
     },
+    cashSessionCorrection: {
+      findMany: jest.fn(async ({ where }: any) =>
+        corrections.filter((c) => c.tenantId === where.tenantId && (where.sessionId.in ?? [where.sessionId]).includes(c.sessionId)),
+      ),
+      create: jest.fn(async ({ data }: any) => {
+        const row = { id: `k${corrections.length + 1}`, createdAt: new Date(2026, 10, 2 + corrections.length), ...data };
+        corrections.push(row);
+        return row;
+      }),
+    },
     payment: { findMany: jest.fn(async ({ where }: any) => payments.filter((p) => p.cashSessionId === where.cashSessionId)) },
     refund: {
       findMany: jest.fn(async ({ where }: any) =>
@@ -93,7 +104,7 @@ function drawer(
     },
   };
   prisma.$transaction = jest.fn(async (fn: any) => fn(prisma));
-  return { prisma, sessions, movements, locks, audit, service: new CashSessionsService(prisma, audit as any) };
+  return { prisma, sessions, movements, corrections, locks, audit, service: new CashSessionsService(prisma, audit as any) };
 }
 
 const openSession = (over: Row = {}): Row => ({
@@ -407,5 +418,45 @@ describe("the till: cash needs the drawer open", () => {
     t.sales.$queryRaw.mockImplementationOnce(async () => [{ id: OPEN_CASH_SESSION }]).mockImplementationOnce(async () => []);
     await expect(t.pos.processCheckout(ticket([{ method: "cash", amount: 4000 }]))).rejects.toThrow(/La caja está cerrada/);
     expect(t.sales.store.sales).toHaveLength(0);
+  });
+});
+
+/** A close counted wrong stayed wrong, with nowhere to say so. */
+describe("correcting the count of a close", () => {
+  const closed = () =>
+    openSession({ status: "closed", closedAt: new Date("2026-11-01T19:00:00Z"), closedById: STAFF.id, countedCashCents: 9_000, expectedCashCents: 10_000, discrepancyCents: -1_000 });
+
+  it("is added below the close, signed; the close keeps its figures", async () => {
+    const t = drawer({ sessions: [closed()] });
+    const out = (await t.service.addCorrection(T, "cs1", OWNER, { countedCashCents: 10_000, note: " Faltaba un billete por contar " })) as CashSessionFullView;
+    expect(out).toMatchObject({ countedCashCents: 9_000, discrepancyCents: -1_000, canCorrect: true });
+    expect(out.corrections).toEqual([
+      expect.objectContaining({ countedCashCents: 10_000, discrepancyCents: 0, note: "Faltaba un billete por contar", createdBy: expect.objectContaining({ name: "Ana Prueba" }) }),
+    ]);
+    expect(t.sessions[0]).toMatchObject({ countedCashCents: 9_000, discrepancyCents: -1_000 });
+    expect(t.audit.record).toHaveBeenCalledWith(
+      "pos.cash_session.corrected",
+      expect.objectContaining({ actorId: OWNER.id, metadata: { sessionId: "cs1", countedCashCents: 9_000, correctedCashCents: 10_000 } }),
+      t.prisma,
+    );
+    // The next float offered is what was really there.
+    expect((await t.service.current(T, STAFF)).lastClosed).toMatchObject({ countedCashCents: 10_000 });
+  });
+
+  it("not on an open drawer, nor another salon's, nor without saying what happened", async () => {
+    const t = drawer({ sessions: [openSession(), { ...closed(), id: "cs2" }] });
+    const dto = { countedCashCents: 1, note: "x" };
+    await expect(t.service.addCorrection(T, "cs1", OWNER, dto)).rejects.toBeInstanceOf(ConflictException);
+    await expect(t.service.addCorrection("t2", "cs2", OWNER, dto)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(t.service.addCorrection(T, "cs2", OWNER, { ...dto, note: "  " })).rejects.toBeInstanceOf(BadRequestException);
+    expect(t.corrections).toHaveLength(0);
+  });
+
+  it("only the owner: a manager reads them, staff who closed do not", async () => {
+    expect(Reflect.getMetadata(ROLES_KEY, CashSessionsController.prototype.addCorrection)).toEqual(["owner"]);
+    const t = drawer({ sessions: [closed()] });
+    await t.service.addCorrection(T, "cs1", OWNER, { countedCashCents: 10_000, note: "x" });
+    expect(await t.service.report(T, "cs1", { id: "u-admin", role: "admin" })).toMatchObject({ canCorrect: false, corrections: [{ note: "x" }] });
+    expect(await t.service.report(T, "cs1", STAFF)).not.toHaveProperty("corrections");
   });
 });

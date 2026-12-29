@@ -4,6 +4,7 @@
     "clientRequired": "Elige un cliente",
     "serviceRequired": "Elige un servicio",
     "professionalInvalid": "Profesional no válido",
+    "locationInvalid": "Local no válido",
     "notesTooLong": "La nota no puede pasar de 500 caracteres",
     "statusInvalid": "Estado no válido",
     "timeInvalid": "La hora no es válida (HH:MM)"
@@ -18,6 +19,7 @@
     "clientNotFound": "Cliente no encontrado",
     "serviceNotFound": "Servicio no encontrado",
     "professionalNotFound": "Profesional no encontrado",
+    "professionalNotAtLocation": "Ese profesional no trabaja en el local que pidió el cliente: elige el local del hueco",
     "useNotify": "Usa \"Avisar\" para avisar al cliente",
     "expiresAlone": "Una entrada caduca sola; para cerrarla usa \"Descartar\"",
     "untilPassedReopen": "La fecha \"Hasta\" ya ha pasado: apúntalo de nuevo con otras fechas",

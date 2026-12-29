@@ -18,6 +18,8 @@ interface MoveVisitDialogProps {
   serviceOnly: ServiceOnlyEffect;
   onConfirm: (scope: MoveScope) => void;
   onCancel: () => void;
+  /** Above the buttons: "Avisar a la clienta" when it goes to somebody else. */
+  children?: React.ReactNode;
 }
 
 /**
@@ -25,7 +27,7 @@ interface MoveVisitDialogProps {
  * visit: move the whole visit (default: the client keeps the same flow) or
  * only this service (a wait agreed with her), with its effect spelled out.
  */
-export function MoveVisitDialog({ professionalName, serviceName, when, serviceOnly, onConfirm, onCancel }: MoveVisitDialogProps) {
+export function MoveVisitDialog({ professionalName, serviceName, when, serviceOnly, onConfirm, onCancel, children }: MoveVisitDialogProps) {
   const t = useTranslations();
   const [scope, setScope] = useState<MoveScope>("visit");
   const serviceOnlyBlocked = serviceOnly.kind === "two-places";
@@ -70,6 +72,8 @@ export function MoveVisitDialog({ professionalName, serviceName, when, serviceOn
             </span>
           </span>
         </label>
+
+        {children}
 
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onCancel}>

@@ -15,7 +15,7 @@ import { addDays } from '../analytics/analytics-metrics';
 import { openCashSessionId } from './cash-session-lock';
 import { clientText as t } from '../translations/client-texts';
 import { checkedBreakdown, discrepancyCents, sessionFigures, type SessionFigures } from './cash-session-math';
-import type { CashMovementDto, CashSessionListQueryDto, CloseCashSessionDto, OpenCashSessionDto } from './dto/cash-session.dto';
+import type { CashCorrectionDto, CashMovementDto, CashSessionListQueryDto, CloseCashSessionDto, OpenCashSessionDto } from './dto/cash-session.dto';
 
 export interface CashActor {
   id: string;
@@ -96,6 +96,10 @@ export class CashSessionsService {
           orderBy: { closedAt: 'desc' },
           select: { id: true, closedAt: true, countedCashCents: true },
         });
+    if (lastClosed) {
+      const corrected = await this.lastCorrections(this.prisma, tenantId, [lastClosed.id]);
+      lastClosed.countedCashCents = corrected.get(lastClosed.id)?.countedCashCents ?? lastClosed.countedCashCents;
+    }
     return {
       session: session ? await this.view(this.prisma, tenantId, session, actor) : null,
       /** What was left in the drawer last time: the panel offers it as the new float. */
@@ -219,6 +223,31 @@ export class CashSessionsService {
     return this.view(this.prisma, tenantId, closed, actor);
   }
 
+  /**
+   * `POST /pos/cash-sessions/:id/corrections`: a close that was counted
+   * wrong. It is not rewritten: the owner adds what was really there and
+   * why, dated and signed, under the figures of the day. Never edited or
+   * removed; a second one is added if the first was wrong too.
+   */
+  async addCorrection(tenantId: string, sessionId: string, actor: CashActor, dto: CashCorrectionDto) {
+    const note = dto.note.trim();
+    if (!note) throw new BadRequestException(t('pos.form.correctionNoteRequired'));
+    const session = await this.prisma.cashSession.findFirst({ where: { id: sessionId, tenantId } });
+    if (!session) throw new NotFoundException(t('pos.error.drawerNotFound'));
+    if (session.status !== 'closed') throw new ConflictException(t('pos.error.drawerNotClosed'));
+    await this.prisma.$transaction(async (tx: Db) => {
+      await tx.cashSessionCorrection.create({
+        data: { tenantId, sessionId, countedCashCents: dto.countedCashCents, note, createdById: actor.id },
+      });
+      await this.audit(tx, 'pos.cash_session.corrected', tenantId, actor, {
+        sessionId,
+        countedCashCents: session.countedCashCents,
+        correctedCashCents: dto.countedCashCents,
+      });
+    });
+    return this.view(this.prisma, tenantId, session, actor);
+  }
+
   /** `GET /pos/cash-sessions`: past sessions, newest first, with their differences (owner and managers). */
   async list(tenantId: string, query: CashSessionListQueryDto) {
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
@@ -239,8 +268,15 @@ export class CashSessionsService {
       }),
     ]);
     const names = await this.namesOf(rows.flatMap((r: any) => [r.openedById, r.closedById]));
+    const corrected = await this.lastCorrections(this.prisma, tenantId, rows.map((r: any) => r.id));
     return {
-      sessions: rows.map((r: any) => ({ ...this.summaryOf(r), openedBy: names.of(r.openedById), closedBy: names.of(r.closedById) })),
+      sessions: rows.map((r: any) => ({
+        ...this.summaryOf(r),
+        openedBy: names.of(r.openedById),
+        closedBy: names.of(r.closedById),
+        /** The owner's latest correction of the count; the figures above stay as closed. */
+        correction: this.correctedFigures(r, corrected.get(r.id)),
+      })),
       pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
       totals: {
         closedSessions: sums._count?._all ?? 0,
@@ -337,7 +373,35 @@ export class CashSessionsService {
 
   /** A session as the panel shows it and prints it: in full to the owner and managers, blind to the rest. */
   private async view(db: Db, tenantId: string, session: any, actor: CashActor) {
-    return this.isManager(actor) ? this.fullView(db, tenantId, session) : this.blindView(db, tenantId, session, actor);
+    return this.isManager(actor) ? this.fullView(db, tenantId, session, actor) : this.blindView(db, tenantId, session, actor);
+  }
+
+  /** The latest correction of each session, by session id. */
+  private async lastCorrections(db: Db, tenantId: string, sessionIds: string[]) {
+    const rows: Array<{ sessionId: string; countedCashCents: number }> = sessionIds.length
+      ? await db.cashSessionCorrection.findMany({
+          where: { tenantId, sessionId: { in: sessionIds } },
+          orderBy: { createdAt: 'asc' },
+          select: { sessionId: true, countedCashCents: true },
+        })
+      : [];
+    return new Map(rows.map((r) => [r.sessionId, r]));
+  }
+
+  private correctedFigures(session: any, correction?: { countedCashCents: number }) {
+    if (!correction) return null;
+    return {
+      countedCashCents: correction.countedCashCents,
+      discrepancyCents: discrepancyCents(correction.countedCashCents, session.expectedCashCents ?? 0),
+    };
+  }
+
+  private async correctionsOf(db: Db, tenantId: string, sessionId: string): Promise<any[]> {
+    return db.cashSessionCorrection.findMany({
+      where: { tenantId, sessionId },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, createdAt: true, countedCashCents: true, note: true, createdById: true },
+    });
   }
 
   private async movementsOf(db: Db, tenantId: string, sessionId: string, createdById?: string) {
@@ -365,11 +429,17 @@ export class CashSessionsService {
   }
 
   /** The owner's and managers' view: the figures, what the drawer should hold, the difference. */
-  async fullView(db: Db, tenantId: string, session: any) {
+  async fullView(db: Db, tenantId: string, session: any, actor?: CashActor) {
     const figures = await this.figuresOf(db, tenantId, session);
     const movements = await this.movementsOf(db, tenantId, session.id);
-    const names = await this.namesOf([session.openedById, session.closedById, ...movements.map((m: any) => m.createdById)]);
     const closed = session.status === 'closed';
+    const corrections = closed ? await this.correctionsOf(db, tenantId, session.id) : [];
+    const names = await this.namesOf([
+      session.openedById,
+      session.closedById,
+      ...movements.map((m: any) => m.createdById),
+      ...corrections.map((c) => c.createdById),
+    ]);
     return {
       blind: false as const,
       ...this.summaryOf(session),
@@ -382,6 +452,16 @@ export class CashSessionsService {
       expectedCashCents: closed ? session.expectedCashCents : figures.cash.expectedCents,
       figures,
       movements: movements.map((m: any) => this.movementView(m, names)),
+      /** Notes added after a close counted wrong, oldest first. */
+      corrections: corrections.map((c) => ({
+        id: c.id as string,
+        createdAt: c.createdAt as Date,
+        ...this.correctedFigures(session, c)!,
+        note: c.note as string,
+        createdBy: names.of(c.createdById),
+      })),
+      /** Only the owner adds them. */
+      canCorrect: closed && actor?.role === 'owner',
       salon: await this.salonOf(db, tenantId),
     };
   }
