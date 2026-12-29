@@ -3224,7 +3224,11 @@ export class AppointmentsService {
 
       case AppointmentStatus.confirmed:
         await this.logAppointmentActivity(id, "appointment_status_changed", user, { from, to });
-        await this.sendAppointmentConfirmedNotifications(updated);
+        // Put right after its time ("No vino" marked by mistake): she is not
+        // told "¡Te esperamos!" for an hour that has passed (round 5, 24).
+        if (startsLater(updated, updated.tenant?.timezone || DEFAULT_SALON_TIMEZONE)) {
+          await this.sendAppointmentConfirmedNotifications(updated);
+        }
         break;
 
       default:

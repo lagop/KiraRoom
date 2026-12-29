@@ -95,7 +95,7 @@ function readFromJwt(): TenantContext {
   const plan = normalizePlan(decoded.plan);
   return {
     plan,
-    effectivePlan: inTrial ? "pro" : plan,
+    effectivePlan: inTrial && plan !== "empresa" ? "pro" : plan,
     inTrial,
     trialEnd: decoded.trialEnd ?? null,
     inGrace: inTrialGrace(decoded.subscriptionStatus, decoded.trialEnd, now),
@@ -129,7 +129,7 @@ export interface FeatureAccess {
 /**
  * Single hook the UI uses to ask "is feature X enabled for me?".
  * - cancelled tenants: never enabled (read-only mode)
- * - trialing tenants: behave as `pro` until the trial and its margin end
+ * - trialing tenants: behave as `pro` (or the Empresa they contracted) until the trial and its margin end
  * - add-ons unlock their features on top of the plan
  */
 export function useFeatureAccess(key: FeatureKey): FeatureAccess {

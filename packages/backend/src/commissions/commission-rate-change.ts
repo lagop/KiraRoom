@@ -100,7 +100,7 @@ export async function applyRateChanges(
   tx: Db,
   tenantId: string,
   changes: RateChange[],
-  opts: { includePending?: boolean; now?: Date } = {},
+  opts: { includePending?: boolean; doneOnly?: boolean; now?: Date } = {},
 ): Promise<RateChangeResult> {
   const result: RateChangeResult = { kept: 0, updated: 0 };
   if (changes.length === 0) return result;
@@ -138,6 +138,7 @@ export async function applyRateChanges(
           commissionPaid: false,
           commissionRate: c.service.from,
           isTest: false,
+          ...(opts.doneOnly ? { status: AppointmentStatus.completed } : {}),
         },
         select: { id: true, status: true, paymentStatus: true, totalAmount: true, commissionAmount: true },
       });
@@ -164,6 +165,68 @@ export async function applyRateChanges(
     }
   }
   return result;
+}
+
+/** What a professional has done and not been paid for, at a rate other than today's. */
+export interface OtherRates {
+  /** The rate in force. */
+  rate: number;
+  others: Array<{ rate: number; count: number }>;
+}
+
+/**
+ * The pending commissions left at another percentage: "Aplicar también a lo
+ * pendiente" not ticked when the rate was changed. It was offered only at
+ * that moment, so a box missed could never be ticked again (round 5, 11).
+ */
+export async function pendingAtOtherRates(
+  db: Db,
+  tenantId: string,
+  professional: { id: string; commissionRate: unknown; productCommissionRate: unknown },
+  terms: CommissionTerms,
+): Promise<{ service: OtherRates; product: OtherRates }> {
+  const own = { tenantId, professionalId: professional.id, commissionPaid: false };
+  const rates = {
+    service: effectiveCommissionRate(professional.commissionRate, terms.defaultRate),
+    product: effectiveCommissionRate(professional.productCommissionRate, terms.productDefaultRate),
+  };
+  const visits = await db.appointment.groupBy({
+    by: ["commissionRate"],
+    where: { ...own, isTest: false, status: AppointmentStatus.completed, commissionRate: { not: null } },
+    _count: { _all: true },
+  });
+  const lines = await db.posSaleLine.groupBy({
+    by: ["kind", "commissionRate"],
+    where: { ...own, kind: { in: ["service", "product"] }, commissionRate: { not: null } },
+    _count: { _all: true },
+  });
+  const of = (kind: "service" | "product"): OtherRates => {
+    const counts = new Map<number, number>();
+    for (const g of [...(kind === "service" ? visits : []), ...lines.filter((l: any) => l.kind === kind)]) {
+      const rate = Number(g.commissionRate);
+      if (rate !== rates[kind]) counts.set(rate, (counts.get(rate) ?? 0) + Number(g._count._all));
+    }
+    return {
+      rate: rates[kind],
+      others: [...counts].map(([rate, count]) => ({ rate, count })).sort((a, b) => a.rate - b.rate),
+    };
+  };
+  return { service: of("service"), product: of("product") };
+}
+
+/** Moves them to the rate in force. Inside a transaction, like applyRateChanges. */
+export async function applyRateToOtherPending(
+  tx: Db,
+  tenantId: string,
+  professional: { id: string; commissionRate: unknown; productCommissionRate: unknown },
+  terms: CommissionTerms,
+): Promise<RateChangeResult> {
+  const { service, product } = await pendingAtOtherRates(tx, tenantId, professional, terms);
+  const changes: RateChange[] = [
+    ...service.others.map((o) => ({ professionalId: professional.id, service: { from: o.rate, to: service.rate } })),
+    ...product.others.map((o) => ({ professionalId: professional.id, product: { from: o.rate, to: product.rate } })),
+  ];
+  return applyRateChanges(tx, tenantId, changes, { includePending: true, doneOnly: true });
 }
 
 /** The till lines of a kind sold at the old rate and not paid out yet. */

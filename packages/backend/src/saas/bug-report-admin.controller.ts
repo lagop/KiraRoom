@@ -1,4 +1,4 @@
-import { ParseUUIDPipe, Body, Controller, Get, Param, Patch, Query, UseGuards, HttpCode, HttpStatus, NotFoundException, Req } from "@nestjs/common";
+import { BadGatewayException, ConflictException, ParseUUIDPipe, Body, Controller, Get, Param, Patch, Query, UseGuards, HttpCode, HttpStatus, NotFoundException, Req } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -15,6 +15,8 @@ import {
   UpdateBugReportDto,
 } from "./dto/bug-report.dto";
 import { AuditLogService } from "./audit-log.service";
+import { EmailService } from "../notifications/services/email.service";
+import { clientText as t } from "../translations/client-texts";
 import { UserRole } from "@prisma/client";
 
 interface PaginatedResult<T> {
@@ -36,6 +38,7 @@ export class BugReportAdminController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
+    private readonly email: EmailService,
   ) {}
 
   @Get()
@@ -156,9 +159,33 @@ export class BugReportAdminController {
   ) {
     const existing = await this.prisma.bugReport.findUnique({
       where: { id },
-      select: { id: true, status: true, tenantId: true, resolvedAt: true },
+      select: {
+        id: true,
+        status: true,
+        tenantId: true,
+        resolvedAt: true,
+        subject: true,
+        email: true,
+        author: { select: { email: true } },
+      },
     });
     if (!existing) throw new NotFoundException("Bug report not found");
+
+    // The answer first: if it does not leave, nothing is saved and the
+    // console says so, instead of a report "resolved" nobody heard about.
+    const reply = dto.reply?.trim() || null;
+    if (reply || dto.notifyReporter) {
+      const to = existing.author?.email ?? existing.email;
+      if (!to) throw new ConflictException(t("owner.bugReply.noAddress"));
+      const sent = await this.email.sendBugReportReply({
+        to,
+        reportId: id,
+        subject: existing.subject,
+        resolved: dto.status === "resolved",
+        reply,
+      });
+      if (!sent.success) throw new BadGatewayException(t("owner.bugReply.notSent", { email: to }));
+    }
 
     const isResolvedLike =
       dto.status === "resolved" ||
@@ -174,6 +201,7 @@ export class BugReportAdminController {
         // Closing date: retention counts 12 months from it (D14), so editing
         // the resolution of an already-closed report keeps it.
         resolvedAt: isResolvedLike ? (existing.resolvedAt ?? new Date()) : null,
+        ...(reply || dto.notifyReporter ? { repliedAt: new Date(), ...(reply ? { reply } : {}) } : {}),
       },
     });
 
@@ -186,6 +214,7 @@ export class BugReportAdminController {
         from: existing.status,
         to: dto.status,
         resolution: dto.resolution ?? null,
+        reporterEmailed: !!reply || !!dto.notifyReporter,
       },
     });
 

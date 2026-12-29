@@ -6,6 +6,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { ArrowLeft, Save, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api';
+import { shownEmail } from '@/lib/placeholder-email';
 import { useTranslations } from '@/lib/use-translation';
 import {
   currentSpecialty,
@@ -79,6 +80,7 @@ function EditProfessionalForm() {
   const [services, setServices] = useState<Service[]>([]);
   // The specialty as stored: shown as it is (free text included), required
   // only if there is one, and sent only when changed (lib/professional-specialties).
+  const [hadEmail, setHadEmail] = useState(false);
   const [originalSpecialty, setOriginalSpecialty] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -128,6 +130,7 @@ function EditProfessionalForm() {
           // Extract service IDs from the nested structure
           const serviceIds = (professional as any).services?.map((ps: any) => ps.serviceId || ps.service?.id).filter(Boolean) || [];
            
+          setHadEmail(!!shownEmail(professional.email));
           const specialty = currentSpecialty(professional.specialties);
           setOriginalSpecialty(specialty);
           setWasActive(!!professional.isActive);
@@ -136,7 +139,7 @@ function EditProfessionalForm() {
             webShowPhoto: (professional as any).webShowPhoto !== false,
             firstName: professional.firstName || '',
             lastName: professional.lastName || '',
-            email: professional.email || '',
+            email: shownEmail(professional.email),
             phone: professional.phone || '',
             specialty,
             status: professional.isActive ? 'active' : 'inactive',
@@ -167,12 +170,10 @@ function EditProfessionalForm() {
       newErrors.firstName = t('professionals.validation.firstNameRequired');
     }
 
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = t('professionals.validation.lastNameRequired');
-    }
-
+    // Surname and email are optional (as in the wizard); an email they have
+    // already is not taken away here.
     if (!formData.email.trim()) {
-      newErrors.email = t('professionals.validation.emailRequired');
+      if (hadEmail) newErrors.email = t('professionals.validation.emailRequired');
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = t('professionals.validation.emailInvalid');
     }
@@ -215,7 +216,7 @@ function EditProfessionalForm() {
       const updateData = {
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email,
+        email: formData.email.trim() || undefined,
         phone: formData.phone || undefined,
         specialties: specialtiesForSave(originalSpecialty, formData.specialty),
         bio: formData.bio || undefined,
@@ -328,7 +329,7 @@ function EditProfessionalForm() {
             {/* Last Name */}
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-                {t('professionals.fields.lastName')} *
+                {t('professionals.fields.lastName')} {t('professionals.optional')}
               </label>
               <input
                 type="text"
@@ -349,7 +350,7 @@ function EditProfessionalForm() {
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                {t('professionals.fields.email')} *
+                {t('professionals.fields.email')}{hadEmail ? ' *' : ` ${t('professionals.optional')}`}
               </label>
               <input
                 type="email"

@@ -220,6 +220,20 @@ describe("D6: Cortesía", () => {
   });
 });
 
+describe("a courtesy ends when the salon goes back to its trial (round 5, 9)", () => {
+  it("clears the courtesy and its dates; editing something else leaves it", async () => {
+    const until = new Date(Date.now() + 9 * DAY);
+    const trialEnd = new Date(Date.now() + 5 * DAY);
+    const { svc, tenants } = makeService(tenantRow({ courtesyUntil: until, courtesyPlan: "pro", currentPeriodEnd: until }));
+    await svc.updateTenant("t-1", { name: "Salón Lucía 2" } as any);
+    expect(tenants.get("t-1").courtesyUntil).toEqual(until);
+    await svc.updateTenant("t-1", { subscriptionStatus: "trialing" as any, trialEnd } as any);
+    expect(tenants.get("t-1")).toMatchObject({
+      subscriptionStatus: "trialing", courtesyUntil: null, courtesyPlan: null, courtesyWarnedAt: null, currentPeriodEnd: trialEnd,
+    });
+  });
+});
+
 describe("D4: Suspender ends the subscription", () => {
   it("cancels Stripe, sets cancelledAt and 30 days read-only, and emails the owner in Spanish", async () => {
     const { svc, tenants, audit, stripe, emails } = makeService(tenantRow({ stripeSubscriptionId: "sub_1", courtesyUntil: new Date() }));

@@ -269,6 +269,21 @@
     "cancelAfter": "Ese día tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas. Hasta entonces puedes anular la cancelación desde Facturación.",
     "cancelUndone": "Has anulado la cancelación: tu plan {plan} se renueva como antes, por {price} al mes.",
     "see": "Ver mi plan",
-    "notYou": "Si no has sido tú, responde a este correo y lo miramos."
+    "notYou": "Si no has sido tú, responde a este correo y lo miramos.",
+    "cancelScheduledTrial": "Has cancelado tu plan {plan}. No se te cobrará nada y sigues teniéndolo todo hasta que acabe tu prueba, el {date}.",
+    "cancelAfterData": "Cuando pasen esos 30 días, los datos personales de tu salón (clientas, citas, conversaciones y equipo) se anonimizan y no se pueden recuperar: expórtalos antes si los quieres conservar. Las facturas emitidas se guardan, como exige la ley."
+  },
+  "bugReply": {
+    "subject": {
+      "resolved": "Resuelto: lo que nos contaste ({id})",
+      "answered": "Respuesta a tu reporte ({id})",
+      "closed": "Hemos cerrado tu reporte ({id})"
+    },
+    "resolved": "Ya está resuelto lo que nos contaste: {excerpt}.",
+    "answered": "Te respondemos sobre lo que nos contaste: {excerpt}.",
+    "closed": "Hemos revisado lo que nos contaste y lo damos por cerrado: {excerpt}.",
+    "more": "Si sigue pasando o tienes cualquier duda, responde a este correo.",
+    "noAddress": "Este reporte no tiene ninguna dirección de email a la que responder.",
+    "notSent": "No se ha podido enviar el email a {email}. No se ha guardado ningún cambio: inténtalo de nuevo."
   }
 }

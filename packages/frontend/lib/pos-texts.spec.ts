@@ -49,6 +49,11 @@ const MOVED_GROUPS = ["till", "discount_editor", "gift_card_sale", "tender", "re
 const ADDED_LATER = ["no_answer_title", "already_charged_title", "already_charged_desc", "earlier_sale_title", "earlier_sale_desc"].map(
   (k) => `pos.till.${k}`,
 );
+// Round 5 (29 December 2026): searching a client, who did a quick sale, a doubt that stays on the ticket.
+const ROUND_5 = ["quote_offline", "client_not_found", "cashier", "doubt_desc", "doubt_check", "doubt_checking", "doubt_not_charged_title", "doubt_not_charged_desc", "doubt_still_offline"].map(
+  (k) => `pos.till.${k}`,
+);
+ADDED_LATER.push(...ROUND_5);
 const moved = Object.keys(esPos).filter((k) => MOVED_GROUPS.includes(k.split(".")[1]) && !ADDED_LATER.includes(k));
 
 const root = path.join(__dirname, "..");
@@ -91,6 +96,7 @@ check(
     'page.tsx: t(appointments.length === 1 ? "pos.till.appointments_added_one',
     "page.tsx: t(closedDrawer",
     "page.tsx: t(drawerIssueKey",
+    "page.tsx: t(mustChooseProfessional ? \"pos.till.choose_who_did\" : \"pos.ti",
     "tender-panel.tsx: t(TENDER_LABEL_KEYS[m]",
     "tender-panel.tsx: t(TENDER_LABEL_KEYS[row.method]",
   ].sort(),

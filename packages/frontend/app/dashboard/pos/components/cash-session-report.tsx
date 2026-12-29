@@ -263,6 +263,8 @@ function FullReportBody({ session }: { session: CashSessionFullView }) {
         euros(f.sales.netCents, money),
       )}
       {row(t("pos.cash_session.tax"), euros(f.sales.taxCents, money))}
+      {(f.sales.giftCardsSoldCents ?? 0) > 0 &&
+        row(t("pos.cash_session.gift_cards_sold"), euros(f.sales.giftCardsSoldCents ?? 0, money))}
       {f.refunds.count > 0 && row(`${t("pos.cash_session.refunds")} (${f.refunds.count})`, `−${euros(f.refunds.totalCents, money)}`)}
       {f.walletTopUps.count > 0 &&
         row(`${t("pos.cash_session.wallet_top_ups")} (${f.walletTopUps.count})`, euros(f.walletTopUps.totalCents, money))}

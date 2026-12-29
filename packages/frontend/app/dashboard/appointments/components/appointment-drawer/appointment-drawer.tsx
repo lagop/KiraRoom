@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/drawer";
 import { ConfirmDialog } from "@/src/components/ui/ConfirmDialog";
 import apiClient, { ApiError } from "@/lib/api";
+import { shownEmail } from "@/lib/placeholder-email";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale, useSalonMoney } from "@/lib/salon-money";
 import { currencySymbol } from "@/lib/money-format";
@@ -1397,7 +1398,7 @@ export function AppointmentDrawer({
                             </span>
                           )}
                           <div className="mt-2 space-y-2">
-                            {appointment.professional.email && (
+                            {shownEmail(appointment.professional.email) && (
                               <a
                                 href={`mailto:${appointment.professional.email}`}
                                 className="flex items-center text-sm text-gray-600 hover:text-indigo-600 break-all"

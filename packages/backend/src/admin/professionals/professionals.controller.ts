@@ -114,6 +114,12 @@ export class AdminProfessionalsController {
     return this.adminProfessionalsService.upcomingAppointmentCount(user.tenantId, id);
   }
 
+  @Get(":id/pending-commission-rates")
+  @ApiOperation({ summary: "Their pending commissions at a percentage other than today's" })
+  async pendingCommissionRates(@CurrentUser() user: any, @Param("id", ParseUUIDPipe) id: string) {
+    return this.adminProfessionalsService.pendingCommissionRates(user.tenantId, id);
+  }
+
   @Patch(":id")
   @ApiOperation({ summary: "Update professional by ID" })
   @ApiResponse({

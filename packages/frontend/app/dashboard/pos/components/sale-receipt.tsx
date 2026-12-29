@@ -95,7 +95,7 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
         </div>
       )}
       {l.visitInvoice && <div className="text-xs">  Factura {l.visitInvoice}</div>}
-      {l.kind === "gift_card" && <div className="text-xs">  Sin IVA (tarjeta regalo)</div>}
+      {l.kind === "gift_card" && <div className="text-xs">  Sin impuestos (tarjeta regalo)</div>}
     </div>
   );
   const pointsRow = (cents: number) =>

@@ -143,7 +143,7 @@ function isPlanAtLeast(current: PlanId, required: PlanId): boolean {
   return order.indexOf(current) >= order.indexOf(required);
 }
 
-function humanizeFeature(feature: FeatureKey, t: (key: string) => string): string {
+export function humanizeFeature(feature: FeatureKey, t: (key: string) => string): string {
   const map: Record<FeatureKey, string> = {
     whatsapp_notifications: "upgradeCta.features.whatsapp_notifications",
     sms_notifications: "upgradeCta.features.sms_notifications",

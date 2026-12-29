@@ -15,9 +15,13 @@ import { phoneKey } from "../common/phone";
 import { salonInstant } from "../appointments/salon-time";
 import {
   ClientRow,
+  FileKind,
   ServiceRow,
   ReadInfo,
   clientRowErrors,
+  hasMainColumn,
+  headerScore,
+  isTotalsRow,
   nameCandidates,
   nameKey,
   nameMatches,
@@ -26,8 +30,10 @@ import {
   readClientRows,
   readServiceRows,
   serviceRowErrors,
+  unusedColumns,
 } from "./columns";
-import { MAX_CELL_CHARS, readXlsxRows, SpreadsheetError } from "./spreadsheet";
+import { MAX_CELL_CHARS, MAX_ROWS, readXlsx, SpreadsheetError } from "./spreadsheet";
+import { HEADER_SEARCH_ROWS, Table, TableRow, columnNames, headerPosition, namedRow } from "./table";
 import { appointmentLocations } from "../multi-location/appointment-location";
 import { ConsentService } from "../consent/consent.service";
 import { clientText as t } from "../translations/client-texts";
@@ -171,6 +177,25 @@ function readWarnings(info: ReadInfo, what: "dates" | "birthDates"): string[] {
   return [what === "birthDates" ? t("dataimport.warning.monthFirstBirthDates") : t("dataimport.warning.monthFirstDates")];
 }
 
+/** Columns of the file nothing was read from, so the salon can rename the one it needs. */
+function unusedWarnings(kind: FileKind, rows: Record<string, unknown>[]): string[] {
+  const names = unusedColumns(kind, rows);
+  if (names.length === 0) return [];
+  return [t("dataimport.warning.unusedColumns", { columns: columnList(names) })];
+}
+
+/** «Código», «Alta»…: at most ten, each cut short. */
+function columnList(names: string[]): string {
+  const shown = names.slice(0, 10).map((n) => `«${n.length > 40 ? `${n.slice(0, 40)}…` : n}»`);
+  return shown.join(", ") + (names.length > 10 ? "…" : "");
+}
+
+/** "10:30" -> 630. */
+function minutesOf(time: string): number {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
 /** "10:30" + 45 -> "11:15" (wraps past midnight). */
 function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(":").map(Number);
@@ -218,10 +243,16 @@ export class ImportService {
     dryRun: boolean,
     actorId?: string,
   ) {
-    const raw = await this.readRows(file);
+    const { rows: raw, numbers } = await this.readRows(file, "clients");
     const country = await this.tenantCountry(tenantId);
     const info: ReadInfo = {};
     const rows = readClientRows(raw, country, info);
+    const unused = unusedWarnings("clients", raw);
+    // The sum at the end of the list is not a client.
+    const totals = rows.filter(isTotalsRow).length;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (isTotalsRow(rows[i])) for (const list of [rows, raw, numbers]) list.splice(i, 1);
+    }
     const { index: known, byName } = await this.clientIndex(tenantId);
     // The file's earlier rows, the same way.
     const seen: ClientIndex = new Map();
@@ -239,9 +270,8 @@ export class ImportService {
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-      const rowIndex = i + 2;
-      const dateColumn = Object.keys(raw[i]).find((k) => /nacim|birth|cumple/i.test(k));
-      const rowErrors = clientRowErrors(row, dateColumn ? String(raw[i][dateColumn] ?? "").trim() : undefined);
+      const rowIndex = numbers[i];
+      const rowErrors = clientRowErrors(row, info.birthDateColumn ? String(raw[i][info.birthDateColumn] ?? "").trim() : undefined);
       const keys = contactKeys(row);
       // The same person: the same email, or the same phone AND the same
       // name. A mother who gives her phone for her daughter is two clients
@@ -359,6 +389,8 @@ export class ImportService {
     });
     const warnings = readWarnings(info, "birthDates");
     if (withoutContact > 0) warnings.push(t("dataimport.warning.noContact", { count: withoutContact }));
+    warnings.push(...unused);
+    if (totals > 0) warnings.push(t("dataimport.warning.totalsRow"));
     return { ...result, marketingRefusals, warnings };
   }
 
@@ -417,7 +449,7 @@ export class ImportService {
   }
 
   private async importServices(tenantId: string, file: ImportFile, filename: string, dryRun: boolean) {
-    const source = await this.readRows(file);
+    const { rows: source, numbers } = await this.readRows(file, "services");
     const rows = readServiceRows(source);
     const existing = await this.prisma.service.findMany({ where: { tenantId }, select: { id: true, name: true } });
     const byName = new Map(existing.map((s) => [s.name.trim().toLowerCase(), s.id]));
@@ -432,7 +464,7 @@ export class ImportService {
     let salonCurrencyCached: string | undefined;
     for (let i = 0; i < rows.length; i++) {
       const { row, raw } = rows[i];
-      const rowIndex = i + 2;
+      const rowIndex = numbers[i];
       const rowErrors = serviceRowErrors(row, raw);
       const key = row.name.toLowerCase();
       const existingId = byName.get(key);
@@ -474,11 +506,12 @@ export class ImportService {
       }
     }
 
-    return this.finish(tenantId, ImportType.services, filename, dryRun, rows.length, preview, errors, tally, {
+    const result = await this.finish(tenantId, ImportType.services, filename, dryRun, rows.length, preview, errors, tally, {
       created,
       updated,
       skipped,
     });
+    return { ...result, warnings: unusedWarnings("services", source) };
   }
 
   // ---- Appointments -------------------------------------------------------
@@ -511,7 +544,7 @@ export class ImportService {
     dryRun: boolean,
     options: AppointmentImportOptions,
   ) {
-    const source = await this.readRows(file);
+    const { rows: source, numbers } = await this.readRows(file, "appointments");
     const info: ReadInfo = {};
     const rows = readAppointmentRows(source, await this.tenantCountry(tenantId), info);
     const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
@@ -536,7 +569,15 @@ export class ImportService {
           scheduledDate: { gte: new Date(Date.now() - 86_400_000) },
           status: { not: AppointmentStatus.cancelled },
         },
-        select: { clientId: true, professionalId: true, scheduledDate: true, scheduledTime: true },
+        select: {
+          clientId: true,
+          professionalId: true,
+          scheduledDate: true,
+          scheduledTime: true,
+          duration: true,
+          status: true,
+          client: { select: { firstName: true, lastName: true } },
+        },
       }),
       // Each professional's location, written on the appointment (multi-location report).
       dryRun ? Promise.resolve(new Map<string, string>()) : appointmentLocations(this.prisma, tenantId),
@@ -554,6 +595,20 @@ export class ImportService {
       byName.set(key, [...(byName.get(key) ?? []), c.id]);
     }
     const taken = new Set(booked.map((a) => slotKey(a.professionalId, a.scheduledDate, a.scheduledTime, a.clientId)));
+    // Each professional's day: the agenda is copied as it was, so two visits
+    // at once go in, but they are said (round 5, 5).
+    const agenda = new Map<string, { from: number; to: number; who: string; time: string }[]>();
+    const dayOf = (professionalId: string, date: Date | string) => slotKey(professionalId, date, "", "");
+    const addToAgenda = (day: string, time: string, minutes: number, who: string) => {
+      const from = minutesOf(time);
+      agenda.set(day, [...(agenda.get(day) ?? []), { from, to: from + minutes, who, time }]);
+    };
+    for (const a of booked) {
+      if (a.status === AppointmentStatus.no_show) continue;
+      const who = `${a.client?.firstName ?? ""} ${a.client?.lastName ?? ""}`.trim();
+      addToAgenda(dayOf(a.professionalId, a.scheduledDate), a.scheduledTime, a.duration, who);
+    }
+    const overlapping: number[] = [];
     // The same appointment twice in the file, by the client's name.
     const inFile = new Set<string>();
     // Clients this file creates, by name (for rows with no email or phone).
@@ -569,7 +624,7 @@ export class ImportService {
 
     for (let i = 0; i < rows.length; i++) {
       const { row, raw } = rows[i];
-      const rowIndex = i + 2;
+      const rowIndex = numbers[i];
       const rowErrors: RowErrors = [];
       if (!row.date) rowErrors.push({ col: t("dataimport.column.date"), msg: raw.date ? t("dataimport.reason.dateUnknown") : t("dataimport.reason.dateMissing") });
       if (!row.time) rowErrors.push({ col: t("dataimport.column.time"), msg: raw.time ? t("dataimport.reason.timeUnknown") : t("dataimport.reason.timeMissing") });
@@ -644,7 +699,16 @@ export class ImportService {
         status = "duplicate";
       } else {
         status = "ok";
+        const day = dayOf(professional!.id, row.date!);
+        const from = minutesOf(row.time!);
+        const minutes = row.duration ?? service!.duration;
+        const clash = (agenda.get(day) ?? []).find((v) => v.from < from + minutes && from < v.to);
+        if (clash) overlapping.push(rowIndex);
+        addToAgenda(day, row.time!, minutes, row.clientName);
         const notes = [
+          clash
+            ? t("dataimport.note.overlaps", { professional: professional!.firstName, time: clash.time, name: clash.who })
+            : null,
           !clientId
             ? match.sharesPhoneWith
               ? t("dataimport.note.newClientSharedPhone", { name: match.sharesPhoneWith })
@@ -765,7 +829,12 @@ export class ImportService {
       updated: 0,
       skipped,
     });
-    return { ...result, newClients, warnings: readWarnings(info, "dates") };
+    const warnings = [...readWarnings(info, "dates"), ...unusedWarnings("appointments", source)];
+    if (overlapping.length > 0) {
+      const shown = overlapping.slice(0, 15).join(", ") + (overlapping.length > 15 ? "…" : "");
+      warnings.push(t("dataimport.warning.overlaps", { count: overlapping.length, rows: shown }));
+    }
+    return { ...result, newClients, warnings };
   }
 
   // ---- Shared -------------------------------------------------------------
@@ -850,47 +919,77 @@ export class ImportService {
   }
 
   /** The file's rows, header text -> cell text, whether it came as CSV or .xlsx. */
-  private async readRows(file: ImportFile): Promise<Record<string, string>[]> {
-    if (typeof file === "string") return this.parseCsv(file);
-    let rows: Record<string, string>[];
-    try {
-      rows = await readXlsxRows(file.xlsx);
-    } catch (err) {
-      if (err instanceof SpreadsheetError) throw new BadRequestException(err.message);
-      throw err;
+  private async readRows(file: ImportFile, kind: FileKind): Promise<Table> {
+    let table: Table;
+    if (typeof file === "string") table = this.parseCsv(file, kind);
+    else {
+      try {
+        table = await readXlsx(file.xlsx, (names) => headerScore(kind, names));
+      } catch (err) {
+        if (err instanceof SpreadsheetError) throw new BadRequestException(err.message);
+        throw err;
+      }
     }
-    if (rows.length === 0) throw new BadRequestException(t("dataimport.error.fileEmpty"));
-    return rows;
+    if (table.rows.length === 0) throw new BadRequestException(t("dataimport.error.fileEmpty"));
+    // Said once, with the columns there are, instead of "Falta el nombre" on every row.
+    if (!hasMainColumn(kind, table.rows)) {
+      const columns = columnList(Object.keys(table.rows[0]));
+      throw new BadRequestException(
+        kind === "clients"
+          ? t("dataimport.error.mainColumnMissing.clients", { columns })
+          : kind === "services"
+            ? t("dataimport.error.mainColumnMissing.services", { columns })
+            : t("dataimport.error.mainColumnMissing.appointments", { columns }),
+      );
+    }
+    return table;
   }
 
-  private parseCsv(csvText: string): Record<string, string>[] {
+  private parseCsv(csvText: string, kind: FileKind): Table {
     if (!csvText || !csvText.trim()) {
       throw new BadRequestException(t("dataimport.error.fileEmpty"));
     }
-    // Strip a UTF-8 BOM (Excel adds one); the delimiter (, or ;) is detected.
-    const result = Papa.parse<Record<string, string>>(csvText.replace(/^\uFEFF/, "").trim(), {
-      header: true,
-      skipEmptyLines: "greedy",
-      transformHeader: (h: string) => h.trim(),
-      dynamicTyping: false,
-    });
-    if (result.errors && result.errors.length > 0) {
-      this.logger.warn(`CSV parse warnings: ${JSON.stringify(result.errors.slice(0, 5))}`);
-    }
-    const rows = (result.data ?? []).filter((r) =>
-      Object.values(r).some((v) => (v ?? "").toString().trim().length > 0),
-    );
-    if (rows.length > 5000) {
-      throw new BadRequestException(t("dataimport.error.tooManyRows"));
-    }
-    // Each cell cut as the Excel path cuts them (spreadsheet.ts): a 4 MB
-    // "name" used to reach the database.
-    for (const r of rows) {
-      for (const k of Object.keys(r)) {
-        const v = r[k];
-        if (typeof v === "string" && v.length > MAX_CELL_CHARS) r[k] = v.slice(0, MAX_CELL_CHARS);
+    const score = (names: string[]) => headerScore(kind, names);
+    // Strip a UTF-8 BOM (Excel adds one).
+    const text = csvText.replace(/^\uFEFF/, "").trimEnd();
+    const parse = (delimiter: string, preview = 0): TableRow[] => {
+      const result = Papa.parse<string[]>(text, { delimiter, preview, skipEmptyLines: false });
+      if (result.errors?.length && !preview) {
+        this.logger.warn(`CSV parse warnings: ${JSON.stringify(result.errors.slice(0, 5))}`);
       }
+      return (result.data ?? [])
+        .map((values, i) => ({
+          n: i + 1,
+          // Each cell cut as the Excel path cuts them (spreadsheet.ts): a 4 MB
+          // "name" used to reach the database.
+          cells: new Map(
+            values.map((v, col) => [col, (v ?? "").trim().slice(0, MAX_CELL_CHARS)] as const).filter(([, v]) => v),
+          ),
+        }))
+        .filter((r) => r.cells.size > 0);
+    };
+    // The delimiter is the one that makes a header of some row; a title above
+    // it, or a comma inside the names, misleads papaparse's own guess ("").
+    let delimiter = "";
+    let best = 0;
+    for (const d of [";", ",", "\t", "|"]) {
+      const head = parse(d, HEADER_SEARCH_ROWS * 2);
+      if (head.length === 0) continue;
+      const s = score([...head[headerPosition(head, score)].cells.values()]);
+      if (s > best) [best, delimiter] = [s, d];
     }
-    return rows;
+    const all = parse(delimiter);
+    if (all.length === 0) return { rows: [], numbers: [] };
+    const at = headerPosition(all, score);
+    const names = columnNames(all[at]);
+    const table: Table = { rows: [], numbers: [] };
+    for (const row of all.slice(at + 1)) {
+      const named = namedRow(row, names);
+      if (!named) continue;
+      table.rows.push(named);
+      table.numbers.push(row.n);
+    }
+    if (table.rows.length > MAX_ROWS) throw new BadRequestException(t("dataimport.error.tooManyRows"));
+    return table;
   }
 }

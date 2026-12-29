@@ -323,6 +323,10 @@ export class CashSessionsService {
       where: { tenantId, sale: { cashSessionId: sessionId } },
       _sum: { taxCents: true },
     });
+    const giftCards = await db.posSaleLine.aggregate({
+      where: { tenantId, kind: 'gift_card', sale: { cashSessionId: sessionId } },
+      _sum: { totalCents: true },
+    });
     const movements = await db.cashMovement.findMany({
       where: { tenantId, sessionId },
       select: { type: true, amountCents: true },
@@ -342,6 +346,7 @@ export class CashSessionsService {
       refunds: refunds.map((r: any) => ({ method: String(r.payment?.method ?? ''), amount: r.amount })),
       sales,
       taxCents: tax?._sum?.taxCents ?? 0,
+      giftCardsSoldCents: giftCards?._sum?.totalCents ?? 0,
       movements: movements.map((m: any) => ({ type: m.type, amountCents: m.amountCents })),
       walletTopUps: topUps.map((t: any) => ({ method: String(t.method), amount: t.amount })),
       walletWithdrawals: withdrawals.map((w: any) => ({ method: String(w.method), amount: w.amount })),

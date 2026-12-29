@@ -169,6 +169,18 @@ function build(
 
 const OWNER = { id: "u1", role: "owner", tenantId: "t1" };
 
+describe("confirming again after its time (round 5, 24)", () => {
+  it("a no-show undone once she has come sends no «¡Te esperamos!»; one ahead does", async () => {
+    const late = build(S.no_show, { startsInMs: -60 * 60 * 1000 });
+    await late.service.changeStatus(OWNER, "apt-1", S.confirmed);
+    expect(late.row.status).toBe(S.confirmed);
+    expect(late.sent.sendAppointmentConfirmedNotifications).not.toHaveBeenCalled();
+    const ahead = build(S.pending);
+    await ahead.service.changeStatus(OWNER, "apt-1", S.confirmed);
+    expect(ahead.sent.sendAppointmentConfirmedNotifications).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("the dedicated endpoints", () => {
   it("complete: writes over the status it read, invoices, recomputes the cadence, tells the client", async () => {
     const b = build(S.confirmed);

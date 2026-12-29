@@ -34,6 +34,7 @@ import {
 } from '../components/appointment-drawer.utils';
 import { StatusChangeDialog } from '../components/StatusChangeDialog';
 import { isAwaitingOnlinePayment, onlineRefundNotice, paidOnlineCents } from '@/lib/online-booking-state';
+import { shownEmail } from "@/lib/placeholder-email";
 import { AppointmentStatusBadge } from '../components/appointment-drawer/primitives/AppointmentStatusBadge';
 import { PaymentSummaryCard } from '../components/appointment-drawer/cards/PaymentSummaryCard';
 import { SalonTermsCard } from '../components/appointment-drawer/cards/SalonTermsCard';
@@ -470,7 +471,7 @@ export default function AppointmentDetailPage() {
                     </span>
                   )}
                   <div className="mt-2 space-y-2">
-                    {appointment.professional.email && (
+                    {shownEmail(appointment.professional.email) && (
                       <a
                         href={`mailto:${appointment.professional.email}`}
                         className="flex items-center text-sm text-gray-600 hover:text-indigo-600 break-all"

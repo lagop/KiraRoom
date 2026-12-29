@@ -919,7 +919,9 @@
       "undoError": "The cancellation could not be undone.",
       "scheduledToast": "Subscription cancelled: you keep everything until {date}.",
       "descriptionNow": "You will be in read-only mode from now on for 30 days. You can reactivate it from this page in that time.",
-      "descriptionTrial": "You have no plan: if you cancel, you lose what is left of your trial right now (until {date}) and go read-only for 30 days. If you just don't want to go on, there is no need to cancel: nothing is charged when the trial ends."
+      "descriptionTrial": "You have no plan: if you cancel, you lose what is left of your trial right now (until {date}) and go read-only for 30 days. If you just don't want to go on, there is no need to cancel: nothing is charged when the trial ends.",
+      "descriptionTrialSubscribed": "You keep everything until your trial ends ({date}) and nothing is charged. Then you will be in read-only mode for 30 days. You can undo the cancellation until then.",
+      "afterReadOnly": "When those 30 days end, your salon's personal data (clients, appointments, conversations and team) is anonymised and cannot be recovered. Export it first if you want to keep it. Invoices already issued are kept, as the law requires."
     },
     "reactivate": {
       "cta": "Reactivate plan",
@@ -1028,8 +1030,8 @@
     "graceCheckoutNote": "Your trial has ended. If you subscribe now, your plan starts today and you are charged at once. You have until {date} to choose; after that your account becomes read-only.",
     "checkoutDescription": "You will go to Stripe's secure payment page to enter your card. {price} a month, final price with no taxes added.",
     "checkoutGo": "Go to payment",
-    "switchDescription": "{price} a month, final price with no taxes added. Stripe adjusts your next charge for the days left in the period. If you move down, you lose what the new plan does not include.",
-    "switchDescriptionTrial": "Nothing is charged today: your Pro trial goes on until {date}. That day the new plan starts and {price} per month is charged, final price, no taxes added.",
+    "switchDescription": "{price} a month, final price with no taxes added. Stripe adjusts your next charge for the days left in the period.",
+    "switchDescriptionTrial": "Nothing is charged today: your trial goes on until {date}. That day {price} per month is charged, final price, no taxes added.",
     "back": "Back",
     "trialPlanBadge": "Your trial",
     "checkoutReturn": {
@@ -1045,7 +1047,7 @@
     },
     "finalPrice": "Final prices, no taxes added.",
     "desiredPlanBadge": "Your pick",
-    "trialSubscribedNote": "You have subscribed to {plan}. You keep the Pro trial until {date}; your plan and the first charge start that day.",
+    "trialSubscribedNote": "You have subscribed to {plan}. Your trial goes on until {date}; the first charge is that day.",
     "limits": {
       "title": "Before moving to {plan}",
       "intro": "Your salon has more than that plan allows. Deactivate the rest and try again:",
@@ -1073,7 +1075,14 @@
       "back": "Back to the dashboard"
     },
     "founder_price": "Founding salon price, for as long as you stay subscribed",
-    "noPlan": "No plan"
+    "noPlan": "No plan",
+    "lost": {
+      "intro": "With the {plan} plan you no longer have:",
+      "introTrial": "The {plan} plan does not include these, which you have now in the trial:",
+      "locationsOne": "1 of the locations you pay for: this plan includes only one",
+      "locationsMany": "{count} of the locations you pay for: this plan includes only one",
+      "dataKept": "What you already have saved there is not deleted: it is back if you move up again."
+    }
   },
   "plans": {
     "esencial": "Esencial",
@@ -1643,7 +1652,7 @@
     "active": "Active",
     "inactive": "Inactive",
     "toggleSidebar": "Toggle sidebar",
-    "searchPlaceholder": "Search salons, users...",
+    "searchPlaceholder": "Find a salon…",
     "notifications": "Notifications",
     "adminRole": "SaaS Admin",
     "platformOwner": "Platform Owner",
@@ -1928,7 +1937,8 @@
       "status_buttons_link": "Go to the salon's page",
       "web_address_change_hint": "The previous address ({old}) keeps leading here for 12 months. It does not use up the owner's one-time change.",
       "platform_address": "Platform address",
-      "platform_address_hint": "Only for the platform's own salons: allows words such as “kiraroom” or “demo”. It is recorded in the activity log."
+      "platform_address_hint": "Only for the platform's own salons: allows words such as “kiraroom” or “demo”. It is recorded in the activity log.",
+      "courtesy_running": "It already has a courtesy until {date}: the date you choose replaces it. To remove it, set it back to “Trial” from Edit or use “Suspend” (it becomes read-only)."
     },
     "support": {
       "title": "Open {name}'s panel as support",
@@ -2013,8 +2023,37 @@
         "tenant_block": "Salon blocked",
         "tenant_unblock": "Salon unblocked",
         "tenant_platform_address": "Platform address",
-        "tenant_web_address_changed": "Web address changed"
-      }
+        "tenant_web_address_changed": "Web address changed",
+        "billing_invoices_sync": "KiraRoom invoices synced with Stripe",
+        "client_gdpr_anonymize": "Client anonymised at their request",
+        "client_merge": "Client records merged",
+        "commission_payout_created": "Commissions paid",
+        "commission_payout_undone": "Commission payout undone",
+        "commission_settings_updated": "Commission settings changed",
+        "payments_wallet_top_up": "Client wallet topped up",
+        "payments_wallet_withdrawal": "Client wallet withdrawn",
+        "platform_ai_spend_limit_updated": "AI spend limit changed",
+        "platform_retention_config_updated": "Data retention settings changed",
+        "pos_cash_movement_created": "Cash put in or taken out",
+        "pos_cash_session_closed": "Till closed",
+        "pos_cash_session_corrected": "Till count corrected",
+        "pos_cash_session_opened": "Till opened",
+        "pos_loyalty_not_on_invoice": "Loyalty reward left off the invoice",
+        "receptionist_conversation_attended": "Receptionist conversation marked as attended",
+        "receptionist_conversation_paused": "Receptionist paused in a conversation",
+        "receptionist_conversation_resumed": "Receptionist resumed in a conversation",
+        "tenant_deletion_cancelled": "Salon deletion cancelled",
+        "tenant_deletion_requested": "Salon deletion requested",
+        "tenant_support_access_updated": "Salon support access changed",
+        "tenant_founder_price_change": "Founding-salon price changed",
+        "tenant_internal_change": "Salon marked or unmarked as internal",
+        "user_default_password_reset": "Initial password of an account changed",
+        "user_two_factor_reset": "Two-step verification removed from an account",
+        "review_approved": "Review published",
+        "review_rejected": "Review rejected",
+        "support_request": "Support request sent"
+      },
+      "other_action": "Other action"
     },
     "forgot_password": "Forgot your password?",
     "retention_setting": {
@@ -2070,6 +2109,36 @@
       "saved_on": "Salon marked as founder",
       "saved_off": "Founder price removed",
       "failed": "It could not be changed"
+    },
+    "bug_reports": {
+      "status_open": "Open",
+      "status_triaged": "Triaged",
+      "status_in_progress": "In progress",
+      "status_resolved": "Resolved",
+      "status_wont_fix": "Will not fix",
+      "status_duplicate": "Duplicate",
+      "reply_label": "Reply to whoever sent it",
+      "reply_placeholder": "Sent by email to {email}",
+      "notify_resolved": "Tell them by email that it is resolved",
+      "no_email": "Sent without an account or an email: there is no one to reply to.",
+      "replied_at": "Last reply sent on {date}",
+      "save_and_send": "Save and send"
+    },
+    "users_page": {
+      "role_saas_owner": "Platform",
+      "role_owner": "Owner",
+      "role_admin": "Admin",
+      "role_staff": "Team",
+      "role_client": "Client",
+      "total": "{total} users across all salons",
+      "no_salons": "No salon matches.",
+      "col_user": "User",
+      "col_salon": "Salon",
+      "col_role": "Role",
+      "col_status": "Status",
+      "col_joined": "Joined",
+      "empty": "No users found.",
+      "showing": "{from} to {to} of {total}"
     }
   },
   "dashboard": {
@@ -2263,7 +2332,7 @@
     "reschedule": "Reschedule",
     "mark_completed": "Mark as completed",
     "mark_no_show": "Mark as no-show",
-    "cancel_notice": "The client will be told, and if the slot is still ahead it will be offered to the wait-list.",
+    "cancel_notice": "The client will be told about the cancellation.",
     "cancel_reason": "Reason (optional; the client will read it in the notice)",
     "cancel_reason_placeholder": "For example: she called in sick",
     "keep_appointment": "Keep appointment",
@@ -2549,7 +2618,9 @@
     "booked_for": "Booked in the name of {name}",
     "commission_section": "Commission",
     "deposit_refunded": "refunded",
-    "deposit_refunding": "refund in progress"
+    "deposit_refunding": "refund in progress",
+    "cancel_notice_wait_list": "If the slot is still ahead, it will be offered to the wait-list.",
+    "cancel_notice_wait_list_manual": "The wait-list's automatic notice is off: if someone is waiting for that slot, we will tell you so you can let them know."
   },
   "settings": {
     "title": "Settings",
@@ -2880,7 +2951,9 @@
       "many": "She has {count} upcoming appointments:",
       "stays": "Even if you delete her, it stays in the calendar. If she is not coming, cancel it first.",
       "when": "{day} at {time}",
-      "with": "{service} with {professional}"
+      "with": "{service} with {professional}",
+      "more": "and {count} more",
+      "more_one": "and one more"
     },
     "title": "Clients",
     "dashboard": "Clients",
@@ -3281,7 +3354,7 @@
     "remove": "Remove",
     "services": "Services",
     "specialties": "Specialties",
-    "specialties_comma_separated": "Specialties Comma Separated",
+    "specialties_comma_separated": "Specialties (separated by commas)",
     "title": "Professionals",
     "update_professional": "Update Professional",
     "fields": {
@@ -3438,7 +3511,9 @@
       "shiftStart": "{day}, shift {n}: start",
       "shiftEnd": "{day}, shift {n}: end",
       "removeShift": "Remove shift {n} on {day}"
-    }
+    },
+    "optional": "(optional)",
+    "email_optional_hint": "Only needed to sign in to the panel; you can add it later."
   },
   "services": {
     "addNew": "Add New Service",
@@ -3885,7 +3960,10 @@
     "rate_change": {
       "from_today": "The new percentage counts from today. Work done up to yesterday keeps the previous one, even if it is charged later.",
       "also_pending": "Also apply it to commissions not paid out yet",
-      "also_pending_hint": "To correct a wrong percentage. It changes what you have not paid out yet and had the previous percentage; what has another one and what is already paid stay as they are."
+      "also_pending_hint": "To correct a wrong percentage. It changes what you have not paid out yet and had the previous percentage; what has another one and what is already paid stay as they are. If you do not tick it now, you can do it later on each professional's record.",
+      "other_rates": "Unpaid commissions at another percentage ({rates}): {count}.",
+      "catch_up": "Move them to the current percentage",
+      "catch_up_hint": "It changes every one you have not paid yet, including any you gave its own percentage. What is already paid is not touched."
     },
     "settings_error": "Could not save the settings",
     "settings_load_error": "Could not load the commission settings",
@@ -4662,7 +4740,8 @@
       "wallet_top_ups": "Wallet top-ups",
       "wallet_withdrawals_cash": "Wallet withdrawals in cash",
       "wallet_withdrawn": "handed back from wallets",
-      "wallet_withdrawals": "Wallet withdrawals"
+      "wallet_withdrawals": "Wallet withdrawals",
+      "gift_cards_sold": "Gift cards sold (taxed when used)"
     },
     "loyalty_negative": "Negative balance: {points}",
     "loyalty_negative_help": "A payment whose points they had already redeemed was refunded: they cannot redeem until their next visits pay it off.",
@@ -4724,7 +4803,7 @@
       "one_more": "One more {name}",
       "remove_line": "Remove {name}",
       "gift_card": "Gift card",
-      "no_vat": "· no VAT",
+      "no_vat": "· no tax",
       "gift_for": "· for {name}",
       "gift_sent_to": "· sent to {email}",
       "remove_gift_card": "Remove the gift card",
@@ -4751,7 +4830,16 @@
       "payment_method": "Payment method",
       "did_it_label": "Done by",
       "charge": "Charge",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "client_not_found": "No client matches “{query}”.",
+      "cashier": "Whoever charges",
+      "doubt_desc": "The connection was lost while charging. Check it before charging anything else: if it was charged, it will not be charged twice.",
+      "doubt_check": "Check whether it was charged",
+      "doubt_checking": "Checking…",
+      "doubt_not_charged_title": "It was not charged",
+      "doubt_not_charged_desc": "That charge was never recorded. You can charge it again.",
+      "doubt_still_offline": "There is still no connection. Check again in a moment.",
+      "quote_offline": "No connection: the total could not be worked out. We are trying again."
     },
     "discount_editor": {
       "title_line": "Discount on the line",
@@ -4773,7 +4861,7 @@
       "amount_range": "The amount must be between {min} and {max}.",
       "email_invalid": "The email is not valid.",
       "title": "Sell gift card",
-      "intro": "Charged with the rest of the ticket. No VAT: it applies when it is spent on a service or product.",
+      "intro": "Charged with the rest of the ticket. No tax: it applies when it is spent on a service or product.",
       "amount_label": "Amount ({currency}) *",
       "name_label": "For (name)",
       "email_label": "Recipient's email",

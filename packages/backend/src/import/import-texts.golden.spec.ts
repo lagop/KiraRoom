@@ -21,7 +21,7 @@ import ExcelJS from "exceljs";
 import { clientRowErrors, readClientRows, readServiceRows, serviceRowErrors, ClientRow, ServiceRow } from "./columns";
 import { ImportController } from "./import.controller";
 import { ImportService, dbErrorMessage } from "./import.service";
-import { checkZip, readXlsxRows } from "./spreadsheet";
+import { checkZip, readXlsx } from "./spreadsheet";
 
 type Row = Record<string, any>;
 
@@ -217,7 +217,7 @@ describe("why a file is refused", () => {
     const headerOnly = await xlsx([["Nombre", "Teléfono"]]);
     const long = await xlsx([["Nombre", "Teléfono"], ...Array.from({ length: 5001 }, (_v, i) => [`Clienta ${i}`, `6${String(i).padStart(8, "0")}`])]);
     expect([
-      ["not a zip", await answerOf(() => readXlsxRows(Buffer.from("esto no es un Excel")))],
+      ["not a zip", await answerOf(() => readXlsx(Buffer.from("esto no es un Excel")))],
       ["not a zip, checked alone", await answerOf(() => checkZip(Buffer.from("esto no es un Excel")))],
       ["a zip that is not a workbook's", await answerOf(() => checkZip(Buffer.concat([zip64.subarray(0, 10), Buffer.from([1, 0]), zip64.subarray(12)])))],
       ["zip64", await answerOf(() => checkZip(zip64))],
@@ -226,7 +226,7 @@ describe("why a file is refused", () => {
       ["through the import: too big", await answerOf(() => svc().dryRunServices(T, { xlsx: zip64 }, "x.xlsx"))],
       ["through the import: only a header", await answerOf(() => svc().dryRunClients(T, { xlsx: headerOnly }, "x.xlsx"))],
       ["through the import: 5001 rows", await answerOf(() => svc().dryRunAppointments(T, { xlsx: long }, "x.xlsx"))],
-      ["5001 rows, read alone", await answerOf(() => readXlsxRows(long))],
+      ["5001 rows, read alone", await answerOf(() => readXlsx(long))],
     ]).toMatchSnapshot();
   });
 });

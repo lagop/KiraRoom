@@ -72,8 +72,11 @@ export const Calendar: React.FC<{
   onAppointmentUpdated?: () => void;
   /** The agenda's location filter (multi-local); empty: every location. */
   locationId?: string;
+  /** Changes when an appointment was changed outside (the drawer): the day is redrawn in place. */
+  refreshKey?: number;
 }> = ({
   locationId,
+  refreshKey = 0,
   day: externalDay,
   onDayChange: externalOnDayChange,
   onAppointmentClick,
@@ -204,6 +207,15 @@ export const Calendar: React.FC<{
   }, []);
 
   const fetchData = useCallback(() => load(day, true), [load, day]);
+
+  // What the drawer changed is drawn at once: it kept the old hour until the
+  // page was reloaded, and the next booking was given over it (round 5, 10).
+  const drawnKey = useRef(refreshKey);
+  useEffect(() => {
+    if (drawnKey.current === refreshKey) return;
+    drawnKey.current = refreshKey;
+    void fetchData();
+  }, [refreshKey, fetchData]);
 
   // Only the professionals who work here (an inactive one only while they
   // still have appointments that day), over the hours they and the salon open.
