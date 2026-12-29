@@ -1352,7 +1352,7 @@
   {
     "file": "lib/online-booking-state.ts",
     "line": 72,
-    "text": "La cita se ha cancelado, pero Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos."
+    "text": "Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos."
   },
   {
     "file": "lib/online-booking-state.ts",

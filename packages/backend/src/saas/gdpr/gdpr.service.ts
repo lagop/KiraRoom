@@ -439,6 +439,7 @@ export class GdprService {
           // calendar feeds' version goes up so no old feed link works.
           features: { icsFeed: { version: icsVersion + 1 } },
           deletionRestore: Prisma.DbNull,
+          suspendRestore: Prisma.DbNull,
           anonymizedAt: tenant.anonymizedAt ?? now,
           deletedAt: tenant.deletedAt ?? now,
         },

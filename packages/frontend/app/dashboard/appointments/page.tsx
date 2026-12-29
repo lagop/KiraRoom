@@ -36,6 +36,7 @@ import {
   formatCents,
   formatShortDay,
   sendStatusChange,
+  type OnlinePaymentChoice,
   serverMessage,
   statusActions,
   appointmentStartsAt,
@@ -299,7 +300,7 @@ function AppointmentsPageContent() {
     id: string,
     newStatus: AppointmentStatus,
     reason?: string,
-    opts?: { keepOnlinePayment?: boolean },
+    opts?: OnlinePaymentChoice,
   ) => {
     setUpdatingId(id);
     try {

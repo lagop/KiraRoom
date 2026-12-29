@@ -290,7 +290,16 @@ export interface StatusChangeOptions {
    * that was paid online gives the payment back in full.
    */
   keepOnlinePayment?: boolean;
+  /**
+   * A no-show whose online payment goes back to the client. The other way
+   * round from a cancellation: without it the salon keeps the money.
+   */
+  refundOnlinePayment?: boolean;
 }
+
+/** What the refund of a cancelled booking says in Stripe and Pagos. */
+const cancelledRefundReason = (reason: string | null | undefined): string =>
+  reason?.trim() ? `Cita cancelada: ${reason.trim()}` : "Cita cancelada";
 
 /** Appointments that still hold their time: the ones a time off clash can still move or cancel. */
 const LIVE_APPOINTMENT_STATUSES: string[] = [
@@ -2570,7 +2579,7 @@ export class AppointmentsService {
         // online goes back too (it stayed with the salon, and nobody had chosen that).
         const refund =
           statusTo === AppointmentStatus.cancelled
-            ? await this.refundCancelled(updatedAppointment, dto.cancellationReason, user)
+            ? await this.refundOnline(updatedAppointment, cancelledRefundReason(dto.cancellationReason), user)
             : null;
         await this.afterStatusChange(
           user,
@@ -2986,8 +2995,8 @@ export class AppointmentsService {
     return this.changeStatus(user, id, AppointmentStatus.completed, { notes });
   }
 
-  async markNoShow(user: any, id: string) {
-    return this.changeStatus(user, id, AppointmentStatus.no_show);
+  async markNoShow(user: any, id: string, opts: { refundOnlinePayment?: boolean } = {}) {
+    return this.changeStatus(user, id, AppointmentStatus.no_show, opts);
   }
 
   /**
@@ -3034,8 +3043,10 @@ export class AppointmentsService {
     // Before the notices: the client's says what was given back.
     const onlineRefund =
       to === AppointmentStatus.cancelled && !opts.keepOnlinePayment
-        ? await this.refundCancelled(updated, opts.reason, user)
-        : null;
+        ? await this.refundOnline(updated, cancelledRefundReason(opts.reason), user)
+        : to === AppointmentStatus.no_show && opts.refundOnlinePayment
+          ? await this.refundOnline(updated, "No se presentó", user)
+          : null;
     await this.afterStatusChange(user, updated, from, to, opts, onlineRefund?.refundedCents ?? 0);
     const enriched = this.enrichAppointment(updated, await this.chargeBasisOf(updated.tenantId));
     return onlineRefund ? Object.assign(enriched, { onlineRefund }) : enriched;
@@ -3043,19 +3054,20 @@ export class AppointmentsService {
 
   /**
    * A cancelled booking that was paid online gives the money back (unless
-   * the salon keeps it). A refund that fails never fails the cancellation:
-   * the managers are told (refundForCancellation).
+   * the salon keeps it), and a no-show when the salon chooses to. A refund
+   * that fails never fails the change: the managers are told
+   * (refundForCancellation).
    */
-  private async refundCancelled(appointment: { id: string; tenantId: string }, reason: string | null | undefined, user: any) {
+  private async refundOnline(appointment: { id: string; tenantId: string }, reason: string, user: any) {
     if (!this.onlinePayments) return null;
     return this.onlinePayments
       .refundForCancellation(
         { id: appointment.id, tenantId: appointment.tenantId },
-        reason?.trim() ? `Cita cancelada: ${reason.trim()}` : "Cita cancelada",
+        reason,
         typeof user?.id === "string" ? user.id : null,
       )
       .catch((err) => {
-        this.logger.error(`Refund of cancelled booking ${appointment.id} failed: ${(err as Error).message}`);
+        this.logger.error(`Online refund of booking ${appointment.id} failed: ${(err as Error).message}`);
         return null;
       });
   }

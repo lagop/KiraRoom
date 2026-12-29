@@ -380,6 +380,26 @@
     "text": "No devolver el pago (cancelación tardía)"
   },
   {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 0,
+    "text": "¿Qué hacemos con lo que pagó online?"
+  },
+  {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 0,
+    "text": "Se lo queda el salón"
+  },
+  {
+    "file": "app/dashboard/appointments/components/StatusChangeDialog.tsx",
+    "line": 0,
+    "text": "Devolvérselo a la clienta"
+  },
+  {
+    "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
+    "line": 0,
+    "text": "No se presentó: el salón se queda ¤ que pagó online (¤). Si quieres devolverlo, hazlo desde Pagos."
+  },
+  {
     "file": "app/dashboard/appointments/components/appointment-drawer/appointment-drawer.tsx",
     "line": 566,
     "text": "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"

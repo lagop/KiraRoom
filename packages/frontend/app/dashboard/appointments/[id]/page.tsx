@@ -26,6 +26,7 @@ import {
   formatEuros,
   mergeActivity,
   sendStatusChange,
+  type OnlinePaymentChoice,
   serverMessage,
   appointmentStartsAt,
   statusActions,
@@ -125,7 +126,7 @@ export default function AppointmentDetailPage() {
     }
   };
 
-  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: { keepOnlinePayment?: boolean }) => {
+  const handleStatusChange = async (newStatus: AppointmentStatus, reason?: string, opts?: OnlinePaymentChoice) => {
     setUpdating(true);
     try {
       // Cancel, complete and no-show go to their own routes, which send the
@@ -134,6 +135,11 @@ export default function AppointmentDetailPage() {
       const refundNotice = onlineRefundNotice(result, undefined, money);
       if (refundNotice) toast(refundNotice);
       setAppointment((prev) => (prev ? { ...prev, status: newStatus } : prev));
+      // Money went back: what is paid and what is left are the server's.
+      if (refundNotice) {
+        const data = await apiClient.getAppointment(params.id).catch(() => null);
+        if (data) setAppointment(toDrawerAppointment(data));
+      }
     } catch (error) {
       console.error('Error updating appointment status:', error);
       toast({

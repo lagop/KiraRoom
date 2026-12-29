@@ -30,6 +30,15 @@ export class CancelAppointmentDto {
   keepOnlinePayment?: boolean;
 }
 
+export class NoShowAppointmentDto {
+  @ApiPropertyOptional({
+    description: "Give the client back what she paid online. Without it, the salon keeps it.",
+  })
+  @IsOptional()
+  @IsBoolean({ message: t("appointment.form.refundOnlinePaymentInvalid") })
+  refundOnlinePayment?: boolean;
+}
+
 export class CompleteAppointmentDto {
   @ApiPropertyOptional({ maxLength: COMPLETION_NOTES_MAX })
   @IsOptional()

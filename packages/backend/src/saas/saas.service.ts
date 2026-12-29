@@ -37,7 +37,8 @@ import { supportAccessAllowed, supportAccessOffException } from "../auth/support
 import { isReadOnlyStatus } from "../common/guards/read-only-tenant.guard";
 import { normalizeWebAddress, WEB_ADDRESS_MESSAGES } from "../web-address/web-address-rules";
 import { DAY_MS, READ_ONLY_DAYS } from "./retention/salon-retention";
-import { EmailService } from "../notifications/services/email.service";
+import { EmailService, type ConsoleChange } from "../notifications/services/email.service";
+import { reactivationOf, suspendRestoreOf } from "./reactivation";
 import { ConfigService } from "@nestjs/config";
 import { moveTenantSlug, webAddressTaken } from "../web-address/web-address.service";
 import { COURTESY_MESSAGES, courtesyUntilProblem } from "./retention/courtesy";
@@ -45,6 +46,8 @@ import { planPriceCents } from "../payments/founder-price";
 import {
   CONSOLE_EDIT_MESSAGES,
   CONSOLE_TENANT_SELECT,
+  type ConsoleTenantRow,
+  editNotices,
   PLATFORM_ADDRESS_HINT,
   isPlatformAddress,
   STALE_RETENTION_RESET,
@@ -383,7 +386,7 @@ export class SaasService {
 
     // P2A — Normalize NIF before persisting. Don't accept malformed
     // identifiers because AEAT / diputaciones reject them silently.
-    const { platformAddress, slug: rawSlug, ...fields } = updateTenantDto;
+    const { platformAddress, slug: rawSlug, notifyOwner, ...fields } = updateTenantDto;
     const patch: any = { ...fields };
     if (patch.taxId !== undefined) {
       const { validateNif } = await import("../common/validation/nif.validator");
@@ -421,8 +424,11 @@ export class SaasService {
     const changes = changedFields(existing as unknown as Record<string, unknown>, comparable);
     const taxIdChanged = patch.taxId !== undefined && patch.taxId !== existing.taxId;
     const taxIdBefore = existing.taxId ?? null;
+    // What the owner is told, against the salon as it was.
+    const notices = notifyOwner ? editNotices(existing, patch) : [];
+    let saved: ReturnType<typeof consoleTenantView<ConsoleTenantRow>>;
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      saved = await this.prisma.$transaction(async (tx) => {
         if (newSlug) {
           const oldSlug = existing.slug;
           const redirectsUntil = await moveTenantSlug(tx, { tenantId: id, from: oldSlug, to: newSlug, now, ownerChange: false });
@@ -471,6 +477,8 @@ export class SaasService {
       this.logger.error(`Console update of tenant ${id} by ${actor.id} failed: ${(err as Error).message}`);
       rethrowUniqueConflict(err);
     }
+    if (notices.length === 0) return saved;
+    return { ...saved, ownerEmailed: await this.emailChanges(existing, notices) };
   }
 
   /**
@@ -551,6 +559,7 @@ export class SaasService {
       cancelledAt: null,
       anonymizationWarnedAt: null,
       anonymizationWarnedFor: null,
+      suspendRestore: Prisma.DbNull,
     };
     if (tenant.deletionRequestedAt) {
       if (!cancelDeletion) {
@@ -648,6 +657,8 @@ export class SaasService {
       {
         cancelledAt: now,
         readOnlyUntil,
+        // For "Reactivar" (reactivation.ts).
+        suspendRestore: suspendRestoreOf(tenant, now) as unknown as Prisma.InputJsonValue,
         subscriptionCancelAt: null,
         courtesyUntil: null,
         courtesyPlan: null,
@@ -745,7 +756,7 @@ export class SaasService {
    */
   async courtesyTenant(
     id: string,
-    input: { plan: string; until: Date; cancelDeletion?: boolean },
+    input: { plan: string; until: Date; cancelDeletion?: boolean; notifyOwner?: boolean },
     actor: ConsoleActor,
     now: Date = new Date(),
   ) {
@@ -763,7 +774,7 @@ export class SaasService {
     const extra: Record<string, unknown> = isReadOnlyStatus(tenant.subscriptionStatus)
       ? this.leaveReadOnly(tenant, !!input.cancelDeletion)
       : {};
-    return this.setStatusWithAudit(
+    const view = await this.setStatusWithAudit(
       id,
       tenant.subscriptionStatus,
       "active",
@@ -786,16 +797,82 @@ export class SaasService {
           : {}),
       },
     );
+    if (!input.notifyOwner) return view;
+    return { ...view, ownerEmailed: await this.emailChanges(tenant, [{ kind: "courtesy", plan, date: input.until }]) };
+  }
+
+  /**
+   * "Reactivar": undoes "Suspender" during the 30 days of read-only, with
+   * what the salon had (reactivation.ts). The Stripe subscription stays
+   * cancelled, so a salon that paid gets a week to contract again.
+   */
+  async reactivateTenant(
+    id: string,
+    input: { cancelDeletion?: boolean; notifyOwner?: boolean },
+    actor: ConsoleActor,
+    now: Date = new Date(),
+  ) {
+    const tenant = await getActiveTenant(this.prisma, id);
+    await assertNotPlatformTenant(this.prisma, id);
+    if (tenant.blockedAt) throw new BadRequestException(CONSOLE_EDIT_MESSAGES.blocked);
+    const back = reactivationOf(tenant, now);
+    if (!back) throw new BadRequestException(CONSOLE_EDIT_MESSAGES.notReactivable);
+
+    const extra = this.leaveReadOnly(tenant, !!input.cancelDeletion);
+    const trial = back.kind === "trial";
+    const view = await this.setStatusWithAudit(
+      id,
+      tenant.subscriptionStatus,
+      trial ? "trialing" : "active",
+      "tenant.reactivate",
+      actor,
+      {
+        ...extra,
+        plan: back.plan,
+        ...(trial
+          ? { trialEnd: back.until, courtesyUntil: null, courtesyPlan: null }
+          : { courtesyUntil: back.until, courtesyPlan: back.plan }),
+        courtesyWarnedAt: null,
+        currentPeriodEnd: back.until,
+        // The one it had was cancelled in Stripe.
+        stripeSubscriptionId: null,
+        subscriptionCancelAt: null,
+        paymentFailedAt: null,
+        gracePeriodEndsAt: null,
+      },
+      {
+        reactivation: { kind: back.kind, plan: back.plan, until: back.until.toISOString() },
+        ...(tenant.deletionRequestedAt ? { deletionCancelled: { requestedAt: tenant.deletionRequestedAt.toISOString() } } : {}),
+      },
+    );
+    if (!input.notifyOwner) return view;
+    return {
+      ...view,
+      ownerEmailed: await this.emailChanges(tenant, [
+        { kind: `reactivated_${back.kind}` as const, plan: back.plan, date: back.until, contractAgain: back.contractAgain },
+      ]),
+    };
+  }
+
+  /** What the console changed, to the salon's owner. Whether it left: the console says so if it did not. */
+  private async emailChanges(tenant: Pick<Tenant, "id" | "name" | "blockedAt">, changes: ConsoleChange[]): Promise<boolean> {
+    // A blocked salon is sent nothing.
+    if (tenant.blockedAt) return false;
+    return this.emailOwner(tenant.id, (to) =>
+      this.email!.sendConsoleChange({ to, tenantName: tenant.name, changes, billingUrl: `${this.appBase()}/dashboard/billing` }),
+    );
   }
 
   /** The owner's email, sent best-effort: the console action is already done. */
-  private async emailOwner(tenantId: string, send: (to: string) => Promise<unknown>) {
-    if (!this.email) return;
+  private async emailOwner(tenantId: string, send: (to: string) => Promise<{ success?: boolean } | undefined>): Promise<boolean> {
+    if (!this.email) return false;
     try {
       const owner = await this.prisma.user.findFirst({ where: { tenantId, role: UserRole.owner }, select: { email: true } });
-      if (owner?.email) await send(owner.email);
+      if (!owner?.email) return false;
+      return !!(await send(owner.email))?.success;
     } catch (err) {
       this.logger.warn(`Email to the owner of ${tenantId} not sent: ${(err as Error).message}`);
+      return false;
     }
   }
 
@@ -808,7 +885,7 @@ export class SaasService {
   private setStatusWithAudit(
     id: string,
     before: string,
-    after: "cancelled" | "active",
+    after: "cancelled" | "active" | "trialing",
     action: string,
     actor: ConsoleActor,
     extraData: Record<string, unknown> = {},

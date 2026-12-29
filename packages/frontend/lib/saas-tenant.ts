@@ -127,13 +127,16 @@ export interface TenantActionState {
   blockedAt?: string | null;
   /** The salon pays in Stripe (the API sends a yes/no, never the id). */
   hasStripeSubscription?: boolean;
+  /** What "Reactivar" would give now (the API works it out); null or absent: not offered. */
+  reactivation?: { kind: "trial" | "courtesy" | "margin"; plan: string; until: string; contractAgain?: boolean } | null;
 }
 
-export type TenantAction = "suspend" | "courtesy" | "block" | "unblock";
+export type TenantAction = "suspend" | "reactivate" | "courtesy" | "block" | "unblock";
 
 /**
  * The console's buttons for a salon, in order:
  * - Suspender (ends the subscription) while it is not read-only yet;
+ * - Reactivar, to undo that, during its 30 days of read-only;
  * - Cortesía while it does not pay in Stripe (also to extend one);
  * - Bloquear / Desbloquear.
  * A deleted or anonymised salon has none; a blocked one only Desbloquear.
@@ -144,6 +147,7 @@ export function tenantActions(t: TenantActionState): TenantAction[] {
   const out: TenantAction[] = [];
   const readOnly = isReadOnlyStatus(t.subscriptionStatus);
   if (!readOnly) out.push("suspend");
+  else if (t.reactivation) out.push("reactivate");
   if (readOnly || !t.hasStripeSubscription) out.push("courtesy");
   out.push("block");
   return out;

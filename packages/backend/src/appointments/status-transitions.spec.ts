@@ -373,6 +373,22 @@ describe("PATCH /appointments/:id with a status", () => {
     expect(b.sent.sendAppointmentNoShowNotifications).toHaveBeenCalledTimes(1);
   });
 
+  it("a no-show keeps what was paid online, unless the salon chooses to give it back", async () => {
+    const run = async (opts?: { refundOnlinePayment?: boolean }) => {
+      const b = build(S.confirmed, { startsInMs: -3_600_000 });
+      const refundForCancellation = jest.fn().mockResolvedValue({ refundedCents: 1000, failed: 0 });
+      (b.service as any).onlinePayments = { refundForCancellation };
+      const result: any = await b.service.markNoShow(OWNER, "apt-1", opts);
+      return { calls: refundForCancellation.mock.calls, result };
+    };
+    expect((await run()).calls).toHaveLength(0);
+    expect((await run({ refundOnlinePayment: false })).calls).toHaveLength(0);
+    const back = await run({ refundOnlinePayment: true });
+    expect(back.calls).toHaveLength(1);
+    expect(back.calls[0].slice(0, 2)).toEqual([expect.objectContaining({ id: "apt-1" }), "No se presentó"]);
+    expect(back.result.onlineRefund).toEqual({ refundedCents: 1000, failed: 0 });
+  });
+
   // A no-show two days ahead closed the appointment and its reminder never
   // went out: nobody fails to turn up before the time.
   it("no_show before the appointment's time is a 409 and nothing is written", async () => {

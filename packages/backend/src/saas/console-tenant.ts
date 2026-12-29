@@ -4,6 +4,9 @@ import { RESERVED_SUBDOMAINS } from "@kira/shared";
 import { containsPlatformWord, slugify } from "./saas.helpers";
 import { WEB_ADDRESS_MAX, WEB_ADDRESS_MIN, type WebAddressProblem } from "../web-address/web-address-rules";
 import { anonymizationDate, retentionStep } from "./retention/salon-retention";
+import { normalizePlan } from "@kira/shared";
+import type { ConsoleChange } from "../notifications/services/email.service";
+import { reactivationOf, type ReactivationCandidate } from "./reactivation";
 
 /**
  * What the SaaS console reads and returns of a salon (audit 8 T24): the
@@ -54,6 +57,8 @@ export const CONSOLE_TENANT_SELECT = {
   blockedReason: true,
   courtesyUntil: true,
   courtesyPlan: true,
+  // Only what "Reactivar" would give (consoleTenantView).
+  suspendRestore: true,
   founderPriceCents: true,
   signupSource: true,
   signupMedium: true,
@@ -67,10 +72,17 @@ export const CONSOLE_TENANT_SELECT = {
 
 export type ConsoleTenantRow = Prisma.TenantGetPayload<{ select: typeof CONSOLE_TENANT_SELECT }>;
 
-/** The row as the console gets it: the Stripe subscription id becomes a yes/no. */
-export function consoleTenantView<T extends { stripeSubscriptionId?: string | null }>(row: T) {
-  const { stripeSubscriptionId, ...rest } = row;
-  return { ...rest, hasStripeSubscription: !!stripeSubscriptionId };
+/**
+ * The row as the console gets it: the Stripe subscription id becomes a
+ * yes/no, and what "Suspender" kept becomes what "Reactivar" would give.
+ */
+export function consoleTenantView<T extends { stripeSubscriptionId?: string | null } & ReactivationCandidate>(
+  row: T,
+  now: Date = new Date(),
+) {
+  const { stripeSubscriptionId, suspendRestore: _kept, ...rest } = row;
+  void _kept;
+  return { ...rest, hasStripeSubscription: !!stripeSubscriptionId, reactivation: reactivationOf(row, now) };
 }
 
 /**
@@ -189,12 +201,14 @@ export const CONSOLE_EDIT_MESSAGES = {
   alreadyBlocked: "Este salón ya está bloqueado.",
   notBlocked: "Este salón no está bloqueado.",
   alreadyReadOnly: "Este salón ya está de baja (solo lectura).",
+  notReactivable:
+    "Este salón no se puede reactivar: solo vuelve atrás uno suspendido desde la consola, durante sus 30 días de solo lectura. Para los demás, usa «Cortesía».",
 } as const;
 
 /** Reactivating a salon whose owner asked to delete it (audit 8 T4). */
 export function pendingDeletionMessage(requestedAt: Date): string {
   const day = requestedAt.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
-  return `La dirección del salón pidió borrarlo el ${day}. Darle cortesía anula esa petición: marca «Anular también el borrado pendiente» para confirmarlo.`;
+  return `La dirección del salón pidió borrarlo el ${day}. Darle cortesía o reactivarlo anula esa petición: marca «Anular también el borrado pendiente» para confirmarlo.`;
 }
 
 /**
@@ -209,3 +223,21 @@ export const STALE_RETENTION_RESET = Object.freeze({
   anonymizationWarnedAt: null,
   anonymizationWarnedFor: null,
 });
+
+/** What an edit in the console changed that the salon's owner is told: a new trial end, another plan. */
+export function editNotices(
+  before: { subscriptionStatus: string; plan: string | null; trialEnd: Date | null },
+  patch: { subscriptionStatus?: string; plan?: string | null; trialEnd?: Date },
+): ConsoleChange[] {
+  const out: ConsoleChange[] = [];
+  const status = patch.subscriptionStatus ?? before.subscriptionStatus;
+  const trialEnd = patch.trialEnd ?? before.trialEnd;
+  const backToTrial = status === "trialing" && before.subscriptionStatus !== "trialing";
+  if (status === "trialing" && trialEnd && (backToTrial || trialEnd.getTime() !== before.trialEnd?.getTime())) {
+    out.push({ kind: "trial", date: trialEnd });
+  }
+  // normalizePlan reads "no plan" as Esencial: only a plan that was sent counts.
+  const plan = patch.plan ? normalizePlan(patch.plan) : null;
+  if (plan && plan !== normalizePlan(before.plan)) out.push({ kind: "plan", plan });
+  return out;
+}

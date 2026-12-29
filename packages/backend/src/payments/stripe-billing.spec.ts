@@ -130,6 +130,23 @@ describe("Stripe webhook", () => {
     expect(c.readOnlyNotices.notify).not.toHaveBeenCalled();
   });
 
+  // "Suspender" cancels it in Stripe, "Reactivar" gives the salon back its
+  // days, and Stripe's notice of the first arrives after the second.
+  it("ignores the end of a subscription the salon was already let go of", async () => {
+    for (const t of [
+      { subscriptionStatus: "trialing" },
+      { subscriptionStatus: "active", courtesyUntil: new Date(Date.now() + 86_400_000) },
+    ]) {
+      const c = controller({ id: "t1", stripeSubscriptionId: null, ...t });
+      await c.processStripeEvent({
+        type: "customer.subscription.deleted",
+        data: { object: subscription({ status: "canceled" }) },
+      });
+      expect(c.prisma.tenant.updateMany).not.toHaveBeenCalled();
+      expect(c.readOnlyNotices.notify).not.toHaveBeenCalled();
+    }
+  });
+
   it("ignores an older subscription ending when the salon pays another one", async () => {
     const c = controller({ id: "t1", subscriptionStatus: "active", stripeSubscriptionId: "sub_new" });
     await c.processStripeEvent({

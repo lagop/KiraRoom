@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Ban, Gift, Unlock } from "lucide-react";
+import { AlertTriangle, Ban, Gift, RotateCcw, Unlock } from "lucide-react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -30,6 +30,7 @@ const PLANS = ["esencial", "pro", "empresa"] as const;
 
 const BUTTON_CLASS: Record<TenantAction, string> = {
   suspend: "border-yellow-200 text-yellow-700 hover:bg-yellow-50",
+  reactivate: "border-green-200 text-green-700 hover:bg-green-50",
   courtesy: "border-indigo-200 text-indigo-700 hover:bg-indigo-50",
   block: "border-red-200 text-red-700 hover:bg-red-50",
   unblock: "border-indigo-200 text-indigo-700 hover:bg-indigo-50",
@@ -37,12 +38,13 @@ const BUTTON_CLASS: Record<TenantAction, string> = {
 
 const ICON: Record<TenantAction, typeof AlertTriangle> = {
   suspend: AlertTriangle,
+  reactivate: RotateCcw,
   courtesy: Gift,
   block: Ban,
   unblock: Unlock,
 };
 
-/** The console's status buttons for a salon (audit 8 D4, D6): Suspender, Cortesía, Bloquear / Desbloquear. */
+/** The console's status buttons for a salon (audit 8 D4, D6): Suspender or Reactivar, Cortesía, Bloquear / Desbloquear. */
 export function TenantStatusButtons({
   tenant,
   onAsk,
@@ -129,11 +131,13 @@ export function TenantStatusDialog({
   const [plan, setPlan] = useState("pro");
   const [until, setUntil] = useState("");
   const [cancelDeletion, setCancelDeletion] = useState(false);
+  const [notifyOwner, setNotifyOwner] = useState(true);
 
   useEffect(() => {
     if (!tenant || !action) return;
     setReason("");
     setCancelDeletion(false);
+    setNotifyOwner(true);
     setPlan((PLANS as readonly string[]).includes(tenant.plan) ? tenant.plan : "pro");
     setUntil(dateInputValue(new Date(), 30));
   }, [tenant, action]);
@@ -144,22 +148,35 @@ export function TenantStatusDialog({
 
   const untilProblem = action === "courtesy" ? courtesyUntilProblem(until) : null;
   const needsDeletionChoice =
-    action === "courtesy" && isReadOnlyStatus(tenant.subscriptionStatus) && !!tenant.deletionRequestedAt;
+    (action === "courtesy" || action === "reactivate") && isReadOnlyStatus(tenant.subscriptionStatus) && !!tenant.deletionRequestedAt;
 
   const perform = async () => {
     setBusy(true);
     try {
+      let result: { ownerEmailed?: boolean } | undefined;
       if (action === "suspend") await apiClient.suspendSaasTenant(tenant.id);
       if (action === "block") await apiClient.blockSaasTenant(tenant.id, reason.trim());
       if (action === "unblock") await apiClient.unblockSaasTenant(tenant.id);
       if (action === "courtesy") {
-        await apiClient.courtesySaasTenant(tenant.id, {
+        result = await apiClient.courtesySaasTenant(tenant.id, {
           plan,
           until: courtesyUntilIso(until) ?? "",
           ...(needsDeletionChoice && cancelDeletion ? { cancelDeletion: true } : {}),
+          ...(notifyOwner ? { notifyOwner: true } : {}),
         });
       }
-      toast({ title: t(`saas.console.${action}_ok`) });
+      if (action === "reactivate") {
+        result = await apiClient.reactivateSaasTenant(tenant.id, {
+          ...(needsDeletionChoice && cancelDeletion ? { cancelDeletion: true } : {}),
+          ...(notifyOwner ? { notifyOwner: true } : {}),
+        });
+      }
+      toast({
+        title: t(`saas.console.${action}_ok`),
+        ...(result?.ownerEmailed === undefined
+          ? {}
+          : { description: t(result.ownerEmailed ? "saas.console.owner_emailed" : "saas.console.owner_not_emailed") }),
+      });
       onClose();
       onDone();
     } catch (err) {
@@ -175,6 +192,15 @@ export function TenantStatusDialog({
   const description = (
     <div className="space-y-3">
       <p>{t(`saas.console.${action}_desc`)}</p>
+      {action === "reactivate" && tenant.reactivation && (
+        <p className="font-medium text-gray-900">
+          {t(`saas.console.reactivate_${tenant.reactivation.kind}`, {
+            plan: t(`saas.plan_${tenant.reactivation.plan}`),
+            date: formatDateEs(tenant.reactivation.until),
+          })}
+          {tenant.reactivation.contractAgain && <> {t("saas.console.reactivate_contract_again")}</>}
+        </p>
+      )}
       {action === "courtesy" && tenant.courtesyUntil && (
         <p>{t("saas.console.courtesy_running", { date: formatDateEs(tenant.courtesyUntil) })}</p>
       )}
@@ -225,6 +251,12 @@ export function TenantStatusDialog({
             {t("saas.console.cancel_deletion_checkbox")}
           </label>
         </div>
+      )}
+      {(action === "courtesy" || action === "reactivate") && (
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={notifyOwner} onChange={(e) => setNotifyOwner(e.target.checked)} />
+          {t("saas.console.notify_owner")}
+        </label>
       )}
     </div>
   );

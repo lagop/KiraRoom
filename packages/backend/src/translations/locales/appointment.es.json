@@ -26,7 +26,8 @@
     "widgetInvalid": "El widget de reservas no es válido",
     "marketingChoiceInvalid": "La opción de promociones no es válida",
     "whatsappNoticesChoiceInvalid": "La opción de avisos por WhatsApp no es válida",
-    "whatsappPromotionsChoiceInvalid": "La opción de promociones por WhatsApp no es válida"
+    "whatsappPromotionsChoiceInvalid": "La opción de promociones por WhatsApp no es válida",
+    "refundOnlinePaymentInvalid": "Indica si se devuelve el pago online (sí o no)."
   },
   "status": {
     "pending": "pendiente",
@@ -115,7 +116,7 @@
   },
   "alert": {
     "refundFailedTitle": "No se pudo devolver un pago online",
-    "refundFailedMessage": "Has cancelado una cita pagada online y Stripe no ha podido devolver el dinero a la clienta. Devuélvelo a mano desde Pagos (o desde tu panel de Stripe) para que no se quede sin su dinero.",
+    "refundFailedMessage": "Stripe no ha podido devolver a la clienta lo que pagó online por su cita. Devuélvelo a mano desde Pagos (o desde tu panel de Stripe) para que no se quede sin su dinero.",
     "refundUnclaimedTitle": "Un pago online no se pudo devolver",
     "refundUnclaimedMessage": "Una clienta pagó una reserva que ya no existía y Stripe no ha podido devolverle el dinero. Devuélvelo a mano desde tu panel de Stripe."
   }

@@ -285,5 +285,21 @@
     "more": "Si sigue pasando o tienes cualquier duda, responde a este correo.",
     "noAddress": "Este reporte no tiene ninguna dirección de email a la que responder.",
     "notSent": "No se ha podido enviar el email a {email}. No se ha guardado ningún cambio: inténtalo de nuevo."
+  },
+  "console": {
+    "subjectTrial": "Tu prueba gratis de KiraRoom dura hasta el {date}",
+    "trial": "Hemos cambiado la fecha de tu prueba gratis: ahora termina el {date}. Hasta ese día puedes seguir usando KiraRoom sin pagar nada.",
+    "plan": "Hemos cambiado el plan de tu salón: ahora tienes el plan {plan}.",
+    "subjectCourtesy": "Tienes KiraRoom gratis hasta el {date}",
+    "courtesy": "Te damos KiraRoom gratis, con el plan {plan}, hasta el {date}. No tienes que hacer nada ni poner una tarjeta.",
+    "courtesyEnd": "Te escribiremos tres días antes. Si eliges un plan antes de esa fecha, sigues como hasta ahora, sin perder nada.",
+    "otherwise": "Si no, tu cuenta pasará a modo lectura: podrás entrar y exportar tus datos durante 30 días, pero no crear citas ni recibir reservas.",
+    "subjectReactivated": "Tu salón vuelve a estar activo en KiraRoom",
+    "reactivatedTrial": "Hemos reactivado tu salón. Recuperas los días de prueba que te quedaban: tu prueba termina el {date}.",
+    "reactivatedCourtesy": "Hemos reactivado tu salón. Sigues con KiraRoom gratis, con el plan {plan}, hasta el {date}.",
+    "reactivatedMargin": "Hemos reactivado tu salón, con el plan {plan}. Tu suscripción anterior quedó cancelada, así que ahora mismo no se te cobra nada.",
+    "chooseBefore": "Para seguir, vuelve a elegir tu plan antes del {date}. No pierdes nada de lo que tenías.",
+    "help": "Si tienes cualquier duda, responde a este correo y te ayudamos.",
+    "contractAgain": "El plan que habías contratado quedó cancelado y no se te cobrará. Para seguir cuando acabe la prueba, vuelve a elegir tu plan antes de esa fecha."
   }
 }

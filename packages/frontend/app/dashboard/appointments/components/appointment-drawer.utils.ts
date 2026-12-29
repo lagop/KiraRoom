@@ -541,11 +541,17 @@ export function statusLabelKey(status: string): string | null {
   return status in NEXT_STATUSES ? `appointments.status_${status}` : null;
 }
 
+/** What happens with what the client paid online: a cancellation gives it back unless kept; a no-show keeps it unless given back. */
+export interface OnlinePaymentChoice {
+  keepOnlinePayment?: boolean;
+  refundOnlinePayment?: boolean;
+}
+
 /** The API calls a status change may use (a subset of the panel's client). */
 export interface StatusChangeApi {
   cancelAppointment(id: string, reason?: string, opts?: { keepOnlinePayment?: boolean }): Promise<unknown>;
   completeAppointment(id: string): Promise<unknown>;
-  markAppointmentNoShow(id: string): Promise<unknown>;
+  markAppointmentNoShow(id: string, opts?: { refundOnlinePayment?: boolean }): Promise<unknown>;
   // The panel client types its edit body without `status`; any body will do here.
   updateAppointment(id: string, data: object): Promise<unknown>;
 }
@@ -560,7 +566,7 @@ export function sendStatusChange(
   id: string,
   to: AppointmentStatusValue,
   reason?: string,
-  opts?: { keepOnlinePayment?: boolean },
+  opts?: OnlinePaymentChoice,
 ): Promise<unknown> {
   switch (to) {
     case "cancelled":
@@ -570,7 +576,9 @@ export function sendStatusChange(
     case "completed":
       return api.completeAppointment(id);
     case "no_show":
-      return api.markAppointmentNoShow(id);
+      return opts?.refundOnlinePayment
+        ? api.markAppointmentNoShow(id, { refundOnlinePayment: true })
+        : api.markAppointmentNoShow(id);
     default:
       return api.updateAppointment(id, { status: to });
   }

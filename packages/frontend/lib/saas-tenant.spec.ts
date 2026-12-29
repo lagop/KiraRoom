@@ -94,6 +94,11 @@ console.log("\n=== status buttons and the courtesy date (D4, D6) ===");
 check("an active salon paying in Stripe: Suspender, Bloquear", tenantActions({ subscriptionStatus: "active", hasStripeSubscription: true }), ["suspend", "block"]);
 check("an active salon without Stripe: Suspender, Cortesía, Bloquear", tenantActions({ subscriptionStatus: "active" }), ["suspend", "courtesy", "block"]);
 check("a read-only salon: Cortesía, Bloquear", tenantActions({ subscriptionStatus: "cancelled", hasStripeSubscription: true }), ["courtesy", "block"]);
+check(
+  "one suspended from the console: Reactivar too",
+  tenantActions({ subscriptionStatus: "cancelled", reactivation: { kind: "trial", plan: "pro", until: "2026-11-20T00:00:00Z" } }),
+  ["reactivate", "courtesy", "block"],
+);
 check("a blocked salon: only Desbloquear", tenantActions({ subscriptionStatus: "active", blockedAt: "2026-11-04T00:00:00Z" }), ["unblock"]);
 check("a deleted salon: nothing", tenantActions({ subscriptionStatus: "cancelled", deletedAt: "2026-11-04T00:00:00Z" }), []);
 check("the edit form offers En prueba while not read-only", editableStatuses("active"), ["active", "trialing"]);

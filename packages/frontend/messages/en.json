@@ -1786,7 +1786,7 @@
       "edit": "Edit",
       "suspend_title": "Suspend “{name}”?",
       "suspend_desc": "Ends its subscription: its Stripe billing is cancelled now, the salon is read-only for 30 days (its team can sign in and export) and the owner gets an email. 30 days later its data is anonymised. Appointments already booked keep their reminders; campaigns and marketing messages stop.",
-      "pending_deletion_warning": "The owner asked to delete this salon on {date}. Giving it a courtesy cancels that request.",
+      "pending_deletion_warning": "The owner asked to delete this salon on {date}. Going on cancels that request.",
       "cancel_deletion_checkbox": "Also cancel the pending deletion",
       "suspended_ok": "Salon suspended",
       "delete_failed": "The salon was not deleted",
@@ -1938,7 +1938,19 @@
       "web_address_change_hint": "The previous address ({old}) keeps leading here for 12 months. It does not use up the owner's one-time change.",
       "platform_address": "Platform address",
       "platform_address_hint": "Only for the platform's own salons: allows words such as “kiraroom” or “demo”. It is recorded in the activity log.",
-      "courtesy_running": "It already has a courtesy until {date}: the date you choose replaces it. To remove it, set it back to “Trial” from Edit or use “Suspend” (it becomes read-only)."
+      "courtesy_running": "It already has a courtesy until {date}: the date you choose replaces it. To remove it, set it back to “Trial” from Edit or use “Suspend” (it becomes read-only).",
+      "action_reactivate": "Reactivate",
+      "reactivate_title": "Reactivate “{name}”?",
+      "reactivate_desc": "Undoes the suspension: its team can create appointments and take bookings again.",
+      "reactivate_trial": "It was on trial: it gets back the days it had left, until {date}.",
+      "reactivate_courtesy": "It had a courtesy: it gets it back, on the {plan} plan, until {date}.",
+      "reactivate_margin": "Its Stripe charge was cancelled and cannot be recovered: it goes on without paying, on the {plan} plan, until {date}, so it has time to subscribe again. Otherwise it goes back to read-only.",
+      "reactivate_ok": "Salon reactivated",
+      "reactivate_failed": "The salon was not reactivated",
+      "notify_owner": "Email the salon’s owner",
+      "owner_emailed": "The salon’s owner was emailed",
+      "owner_not_emailed": "The change is done, but the email could not be sent",
+      "reactivate_contract_again": "The plan it had already bought was cancelled in Stripe: it will have to subscribe again."
     },
     "support": {
       "title": "Open {name}'s panel as support",
@@ -2609,7 +2621,11 @@
       "keepLabel": "Don't refund the payment (late cancellation)",
       "awaiting": "Waiting for the client's online payment. It confirms itself when she pays; if she doesn't, the slot is released.",
       "awaitingHeld": "Waiting for the client's online payment (slot held until {time}). It confirms itself when she pays; if she doesn't, the slot is released.",
-      "paidByClient": "The client paid online {kind}: {amount}. Only the rest is charged at the till."
+      "paidByClient": "The client paid online {kind}: {amount}. Only the rest is charged at the till.",
+      "noShowQuestion": "What about what she paid online?",
+      "noShowKeep": "The salon keeps it",
+      "noShowRefund": "Give it back to the client",
+      "noShowKept": "No-show: the salon keeps {kind} paid online ({amount}). To give it back, go to Payments."
     },
     "serviceOption": "{name} - {price} ({minutes} min)",
     "service_timeline": "Order of services",
@@ -7151,7 +7167,7 @@
     },
     "onlineBooking": {
       "refundFailedTitle": "The online payment couldn't be refunded",
-      "refundFailed": "The appointment was cancelled, but Stripe couldn't refund the client. Refund it by hand from Payments.",
+      "refundFailed": "Stripe could not give the money back to the client. Give it back by hand from Payments.",
       "refundedTitle": "Online payment refunded",
       "refunded": "{amount} was refunded to the client (it can take a few days to show on their card).",
       "stateFailed": "The client paid {what} online ({amount}), but Stripe couldn't refund it. Refund it from Payments.",
