@@ -140,6 +140,8 @@ export function publicBooking(appointment: any) {
     // cancel online (public-cancel-link.ts, liveCancelUrl).
     ...(typeof appointment.cancelUrl === "string" ? { cancelUrl: appointment.cancelUrl } : {}),
     ...(typeof appointment.cancelUntil === "string" ? { cancelUntil: appointment.cancelUntil } : {}),
+    // Whether that link also lets her change the day (client-move.ts).
+    ...(appointment.canMove === true ? { canMove: true } : {}),
     // "Añadir a mi calendario" (appointment-calendar.ts).
     ...(typeof appointment.calendar?.google === "string"
       ? { calendar: { google: appointment.calendar.google, file: appointment.calendar.file ?? null } }

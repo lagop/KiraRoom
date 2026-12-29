@@ -2636,7 +2636,8 @@
       "cancelled": "Appointment cancelled",
       "completed": "Appointment completed",
       "no_show": "No-show",
-      "status_changed": "Status changed"
+      "status_changed": "Status changed",
+      "moved_by_client": "The client changed it from her link"
     },
     "suggestions": {
       "findTimes": "Search again",
@@ -2970,7 +2971,7 @@
         "label": "Minimum notice to cancel online",
         "noPolicy": "No policy",
         "hours": "{hours} hours",
-        "description": "With less notice, your clients can no longer cancel from the link in the email and have to call you, except in the 15 minutes after booking, in case they made a mistake. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
+        "description": "With less notice, your clients can no longer cancel or change the appointment from the link in the email and have to call you, except in the 15 minutes after booking, in case they made a mistake. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
       },
       "cancellationPolicyText": {
         "label": "Cancellation policy (for information)",
@@ -5222,7 +5223,10 @@
     "done_cancel_link": "Cancel my appointment",
     "done_phone_change": "To change it, call the salon:",
     "slots_failed": "The free times could not be loaded.",
-    "email_did_you_mean": "Did you mean"
+    "email_did_you_mean": "Did you mean",
+    "done_move": "If you need another day or can no longer come, do it yourself here:",
+    "done_move_link": "Change or cancel my appointment",
+    "done_phone_question": "For any question, call the salon:"
   },
   "sites": {
     "notFoundTitle": "Salon not found",
@@ -6286,7 +6290,30 @@
       "bookAnotherCall": "If you want another appointment, call the salon.",
       "toChangeDayCall": "To move it to another day, call the salon.",
       "cancelYes": "Yes, cancel my appointment",
-      "cancelNo": "No, keep it"
+      "cancelNo": "No, keep it",
+      "moveButton": "Change day or time",
+      "moveOrCancelTitle": "Do you want to change or cancel your appointment?",
+      "moveTitle": "Change your appointment",
+      "moveDay": "New day",
+      "movePickDay": "Choose a day.",
+      "movePickTime": "Choose a time",
+      "moveUntil": "You can only book online until {date}.",
+      "moveNoTimes": "No free times that day. Try another.",
+      "moveSlotsFailed": "The free times could not be loaded. Try again in a moment.",
+      "moveTimes": "Free times",
+      "moveWith": "With {professional}",
+      "moveWithOther": "With somebody else of the team",
+      "moveOnce": "You can only change it yourself once. The service and anything you paid stay the same.",
+      "moveTo": "Change to {date} at {time}",
+      "moveBack": "Go back without changing",
+      "moveLate": "That time is close: if you choose it, you will no longer be able to cancel online.",
+      "moveLatePaid": "That time is close: if you choose it, you will no longer be able to cancel online, and the salon will decide whether to refund what you paid.",
+      "moveTaken": "That time is no longer free. Choose another.",
+      "moveFailed": "The appointment could not be changed. Try again in a moment.",
+      "movedTitle": "Your appointment has changed",
+      "movedPending": "We have told {salon}, who still has to confirm it.",
+      "movedPaid": "The {amount} you paid still counts for this appointment.",
+      "moveUsed": "You have already changed it once: for another change, call the salon."
     },
     "review": {
       "optedOutTitle": "Done",

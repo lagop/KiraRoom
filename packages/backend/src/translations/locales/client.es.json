@@ -92,7 +92,8 @@
         "intro": "Hemos cambiado tu cita. Estos son los nuevos datos:",
         "cardTitle": "✅ Nueva cita",
         "cardTitleText": "Nueva cita",
-        "closing": "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos."
+        "closing": "Te recomendamos llegar 5-10 minutos antes. Si necesitas cambiar algo más, contáctanos.",
+        "pending": "El salón todavía tiene que confirmarla: te avisará."
       },
       "professionalChanged": {
         "subject": "Tu cita en {salon}: ahora te atiende {professional}",
@@ -100,7 +101,9 @@
         "intro": "Ha cambiado quién te atiende en tu cita. El día y la hora son los mismos:",
         "cardTitle": "Tu cita",
         "closing": "Si prefieres otra persona u otro día, contáctanos."
-      }
+      },
+      "moveOrCancelLink": "Cambiar o cancelar mi cita",
+      "moveOrCancelLinkText": "Cambiar o cancelar mi cita: {url}"
     },
     "points": {
       "one": "{n} punto",

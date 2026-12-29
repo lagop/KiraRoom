@@ -2636,7 +2636,8 @@
       "cancelled": "Cita cancelada",
       "completed": "Cita completada",
       "no_show": "No se presentó",
-      "status_changed": "Estado cambiado"
+      "status_changed": "Estado cambiado",
+      "moved_by_client": "La clienta la cambió desde su enlace"
     },
     "suggestions": {
       "findTimes": "Buscar de nuevo",
@@ -2967,10 +2968,10 @@
         "description": "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda"
       },
       "minCancelHours": {
-        "label": "Antelación mínima para cancelar online",
+        "label": "Antelación mínima para cancelar o cambiar online",
         "noPolicy": "Sin política",
         "hours": "{hours} horas",
-        "description": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
+        "description": "Con menos antelación, tus clientas ya no pueden cancelar ni cambiar la cita desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
       },
       "cancellationPolicyText": {
         "label": "Política de cancelación (informativa)",
@@ -5222,7 +5223,10 @@
     "done_cancel_link": "Cancelar mi cita",
     "done_phone_change": "Si necesitas cambiarla, llama al salón:",
     "slots_failed": "No se han podido cargar las horas libres.",
-    "email_did_you_mean": "¿Querías decir"
+    "email_did_you_mean": "¿Querías decir",
+    "done_move": "Si necesitas otro día o ya no puedes venir, hazlo tú aquí:",
+    "done_move_link": "Cambiar o cancelar mi cita",
+    "done_phone_question": "Para cualquier duda, llama al salón:"
   },
   "sites": {
     "notFoundTitle": "Salón no encontrado",
@@ -6286,7 +6290,30 @@
       "bookAnotherCall": "Si quieres otra cita, llama al salón.",
       "toChangeDayCall": "Para cambiarla de día, llama al salón.",
       "cancelYes": "Sí, cancelar mi cita",
-      "cancelNo": "No, la mantengo"
+      "cancelNo": "No, la mantengo",
+      "moveButton": "Cambiar de día u hora",
+      "moveOrCancelTitle": "¿Quieres cambiar o cancelar tu cita?",
+      "moveTitle": "Cambiar tu cita",
+      "moveDay": "Nuevo día",
+      "movePickDay": "Elige un día.",
+      "movePickTime": "Elige una hora",
+      "moveUntil": "Solo se puede reservar online hasta el {date}.",
+      "moveNoTimes": "No quedan horas libres ese día. Prueba con otro.",
+      "moveSlotsFailed": "No se han podido cargar las horas libres. Prueba otra vez en un momento.",
+      "moveTimes": "Horas libres",
+      "moveWith": "Con {professional}",
+      "moveWithOther": "Con otra persona del equipo",
+      "moveOnce": "Solo puedes cambiarla tú una vez. El servicio y lo que hayas pagado se mantienen.",
+      "moveTo": "Cambiar al {date} a las {time}",
+      "moveBack": "Volver sin cambiar",
+      "moveLate": "Queda poco para esa hora: si la eliges, ya no podrás cancelarla online.",
+      "moveLatePaid": "Queda poco para esa hora: si la eliges, ya no podrás cancelarla online y la devolución de lo que has pagado la decidirá el salón.",
+      "moveTaken": "Esa hora ya no está libre. Elige otra.",
+      "moveFailed": "No se ha podido cambiar la cita. Prueba otra vez en un momento.",
+      "movedTitle": "Tu cita ha cambiado",
+      "movedPending": "Hemos avisado a {salon}, que todavía tiene que confirmarla.",
+      "movedPaid": "Los {amount} que pagaste siguen valiendo para esta cita.",
+      "moveUsed": "Ya la has cambiado una vez: si necesitas otro cambio, llama al salón."
     },
     "review": {
       "optedOutTitle": "Hecho",
