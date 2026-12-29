@@ -38,7 +38,7 @@ const COL = {
 };
 
 export function renderCommissionStatementPdf(statement: CommissionStatement, salon: StatementSalon): Buffer {
-  // "1.300,74 €", as the screen: Spanish leaves four figures ungrouped by default.
+  // Thousands grouped, as on the screen: Spanish leaves four figures ungrouped by default.
   const moneyFormat = new Intl.NumberFormat(salon.money.locale, {
     style: "currency",
     currency: salon.money.currency,
