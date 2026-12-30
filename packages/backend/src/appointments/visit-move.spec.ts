@@ -194,6 +194,20 @@ describe("moving one service of a visit (PUT /appointment-services/:id/move)", (
     expect(err.message).toBe("La clienta estaría a la vez en Corte y Color.");
   });
 
+  it("outside the hours: refused, and the owner may confirm it; asking for it is not enough for staff", async () => {
+    const { svc, updates } = salon();
+    const late = { scope: "visit" as const, minutesDelta: 480 };
+    const refused = await svc.moveVisitService(owner, "cut", late).catch((e: any) => e);
+    expect(refused.getResponse()).toMatchObject({ code: "OUTSIDE_HOURS" });
+    const staff = await svc
+      .moveVisitService({ id: "u1", role: "staff", tenantId: "t1" }, "cut", { ...late, allowOutsideHours: true })
+      .catch((e: any) => e);
+    expect(staff).toBeInstanceOf(Error);
+    expect(updates).toHaveLength(0);
+    await svc.moveVisitService(owner, "cut", { ...late, allowOutsideHours: true });
+    expect(updates.find(([k]) => k === "appointment")![1].data).toMatchObject({ scheduledTime: "18:00" });
+  });
+
   it("a professional cannot move a visit shared with a colleague", async () => {
     const { svc } = salon({ ownProfessional: "ana" });
     const err = await svc

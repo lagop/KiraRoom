@@ -65,6 +65,8 @@ export interface CreateClientPayload {
 
 /** PUT /admin/clients/:id (owner/admin) or /clients/:id (staff). null empties. */
 export interface UpdateClientPayload {
+  /** The phone is another client's too, and the team keeps it on both. */
+  allowSamePhone?: boolean;
   firstName?: string;
   lastName?: string;
   email?: string | null;

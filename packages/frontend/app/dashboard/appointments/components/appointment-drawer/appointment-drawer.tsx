@@ -474,7 +474,7 @@ export function AppointmentDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, startInEditMode, appointment, appointmentId]);
 
-  const handleUpdate = async () => {
+  const handleUpdate = async (allowOutsideHours = false) => {
     if (!appointment || !editedAppointment) return;
     // Always sent, empty included: "" is how notes are cleared. An empty
     // field used to fall back to the old notes and was never sent.
@@ -563,11 +563,13 @@ export function AppointmentDrawer({
       }
 
       if (offersNotice && notifyClient) updateData.notifyClient = true;
+      if (allowOutsideHours) updateData.allowOutsideHours = true;
 
       const saved = await apiClient.updateAppointment(appointment.id, updateData);
       const noticeKey = clientNoticeKey(saved?.clientNotice);
       if (noticeKey) toast({ title: t(noticeKey) });
 
+      setOutsideHoursReason(null);
       setEditMode(false);
       setEditedAppointment(null);
       setTerms(null);
@@ -575,6 +577,11 @@ export function AppointmentDrawer({
       onAppointmentUpdated?.();
     } catch (error) {
       console.error("Error updating appointment:", error);
+      if (error instanceof ApiError && error.code === "OUTSIDE_HOURS" && manager && !allowOutsideHours) {
+        setOutsideHoursReason(error.message);
+        return;
+      }
+      setOutsideHoursReason(null);
       toast({
         title: t("appointments.drawer.failedToUpdate"),
         description: serverMessage(error),
@@ -975,7 +982,7 @@ export function AppointmentDrawer({
                 updating={updating}
                 onEnterEdit={handleEditClick}
                 onCancelEdit={leaveEdit}
-                onSave={handleUpdate}
+                onSave={() => handleUpdate()}
                 onStatusChange={requestStatusChange}
                 startsAt={appointment.date && appointment.time ? salonInstant(appointment.date, appointment.time, timezone) : null}
                 labels={{
@@ -1468,7 +1475,7 @@ export function AppointmentDrawer({
                       }
                     }}
                     onCancelEdit={leaveEdit}
-                    onSave={handleUpdate}
+                    onSave={() => handleUpdate()}
                     onNotesChange={(notes) =>
                       setEditedAppointment((prev) => ({ ...(prev ?? appointment), notes }))
                     }
@@ -1510,17 +1517,23 @@ export function AppointmentDrawer({
             could not be clicked. */}
         <ConfirmDialog
           open={outsideHoursReason !== null}
-          title={t("appointments.drawer.outsideHoursTitle")}
+          title={t(appointmentId ? "appointments.calendarView.moveOutsideTitle" : "appointments.drawer.outsideHoursTitle")}
           description={
             <>
               {outsideHoursReason}{" "}
-              {t("appointments.drawer.outsideHoursDescription")}
+              {t(
+                appointmentId
+                  ? "appointments.calendarView.moveOutsideDescription"
+                  : "appointments.drawer.outsideHoursDescription",
+              )}
             </>
           }
-          confirmLabel={t("appointments.drawer.outsideHoursConfirm")}
+          confirmLabel={t(
+            appointmentId ? "appointments.calendarView.moveOutsideConfirm" : "appointments.drawer.outsideHoursConfirm",
+          )}
           loading={updating}
           onCancel={() => setOutsideHoursReason(null)}
-          onConfirm={() => handleCreateAppointment(true)}
+          onConfirm={() => (appointmentId ? handleUpdate(true) : handleCreateAppointment(true))}
         />
       </DrawerContent>
     </Drawer>

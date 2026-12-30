@@ -103,6 +103,16 @@ export class UpdateAppointmentDto {
   @IsBoolean()
   notifyClient?: boolean;
 
+  /**
+   * Move it even though it lands in the past or outside the professional's or
+   * the salon's hours. Owner or manager only, after the panel asked them to
+   * confirm; never past an overlap.
+   */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  allowOutsideHours?: boolean;
+
   @ApiPropertyOptional({ description: 'Cancellation reason' })
   @IsString()
   @MaxLength(1000)

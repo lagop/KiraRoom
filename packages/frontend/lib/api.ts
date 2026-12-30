@@ -969,6 +969,8 @@ export type AppointmentUpdate = Partial<Omit<CreateAppointmentDto, "locationId">
   locationId?: string | null;
   /** Passed to somebody else at the same day and time: tell the client. */
   notifyClient?: boolean;
+  /** An owner or manager confirmed moving it outside the hours. */
+  allowOutsideHours?: boolean;
 };
 
 /** An edit's answer: with `notifyClient`, whether the client was told. */
@@ -3505,7 +3507,7 @@ class ApiClient implements ApiClientInterface {
   async moveAppointmentService(
     id: string,
     /** minutesDelta: how far it moves, not a clock time (see MoveVisitServiceDto). */
-    data: { scope: "visit" | "service"; minutesDelta: number; professionalId?: string; notifyClient?: boolean },
+    data: { scope: "visit" | "service"; minutesDelta: number; professionalId?: string; notifyClient?: boolean; allowOutsideHours?: boolean },
   ): Promise<{
     appointmentId: string;
     moved: number;

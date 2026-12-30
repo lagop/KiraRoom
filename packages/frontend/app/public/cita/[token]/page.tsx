@@ -495,7 +495,10 @@ export default function CancelAppointmentPage() {
       {paid && back === "ok" && <CalendarLinks calendar={safeCalendar(info.calendar)} />}
       <p className="text-sm text-gray-600">
         {sentences(
-          graceUntil && t("publicPages.appointment.graceUntil", { time: graceUntil }),
+          graceUntil &&
+            (mayMove
+              ? t("publicPages.appointment.graceMoveUntil", { time: graceUntil })
+              : t("publicPages.appointment.graceUntil", { time: graceUntil })),
           paid
             ? t("publicPages.appointment.refundIfCancelled", {
                 amount: amount || t("publicPages.appointment.whatYouPaid"),

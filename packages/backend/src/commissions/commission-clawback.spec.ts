@@ -180,7 +180,7 @@ describe("commissions with refund adjustments", () => {
   const FEB = new Date("2026-02-10T10:00:00Z");
 
   /** One walk-in line of 30,00 (commission 3,00) paid in January, refunded a third in February. */
-  function service() {
+  function service({ refundedCents = 1000, adjustment = -100 } = {}) {
     const line = {
       id: "l1",
       createdAt: JAN,
@@ -191,7 +191,7 @@ describe("commissions with refund adjustments", () => {
       commissionPaid: true,
       professionalId: "p1",
       totalCents: 3000,
-      refundedCents: 1000,
+      refundedCents,
     };
     const adjustments = adjustmentsStore([
       {
@@ -203,7 +203,7 @@ describe("commissions with refund adjustments", () => {
         posSaleLineId: "l1",
         appointmentId: null,
         sourceKey: "sale_line:l1",
-        amount: -100,
+        amount: adjustment,
         settled: false,
         settledAt: null,
       },
@@ -268,7 +268,8 @@ describe("commissions with refund adjustments", () => {
   it("the payroll report keeps the paid period as paid and shows the adjustment in its own period", async () => {
     const { svc } = service();
     const january = await svc.getPayrollReport("t1", new Date("2026-01-01"), new Date("2026-01-31"));
-    expect(january.professionals[0]).toMatchObject({ commission: 300, refundAdjustments: 0, adjustments: [] });
+    // The 30,00 it was paid on, not the 20,00 left since.
+    expect(january.professionals[0]).toMatchObject({ totalSales: 3000, salesRate: 10, commission: 300, refundAdjustments: 0, adjustments: [] });
 
     const february = await svc.getPayrollReport("t1", new Date("2026-02-01"), new Date("2026-02-28"));
     expect(february.professionals[0]).toMatchObject({ commission: -100, refundAdjustments: -100 });
@@ -276,5 +277,21 @@ describe("commissions with refund adjustments", () => {
       { id: "adj-1", date: FEB, refundId: "r1", amount: -100, label: REFUND_ADJUSTMENT_LABEL },
     ]);
     expect(february.totalPayroll).toBe(-100);
+  });
+
+  it("the statement says the same: the line and the sales on what was paid then", async () => {
+    const { svc } = service();
+    const january = await svc.getStatement("t1", "p1", new Date("2026-01-01"), new Date("2026-01-31"));
+    expect(january.totals).toMatchObject({ sales: 3000, earned: 300 });
+    expect(january.lines).toEqual([expect.objectContaining({ amount: 3000, commissionAmount: 300, refundedLater: true })]);
+  });
+
+  it("given back in full after it was paid: still 30,00 of sales and 3,00 of commission in January", async () => {
+    const { svc } = service({ refundedCents: 3000, adjustment: -300 });
+    const january = await svc.getPayrollReport("t1", new Date("2026-01-01"), new Date("2026-01-31"));
+    expect(january.professionals[0]).toMatchObject({ totalSales: 3000, commission: 300 });
+    const statement = await svc.getStatement("t1", "p1", new Date("2026-01-01"), new Date("2026-01-31"));
+    expect(statement.totals).toMatchObject({ sales: 3000, earned: 300 });
+    expect(statement.lines).toHaveLength(1);
   });
 });

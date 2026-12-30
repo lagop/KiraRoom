@@ -165,4 +165,10 @@ export class MoveVisitServiceDto {
   @IsOptional()
   @IsBoolean()
   notifyClient?: boolean;
+
+  /** UpdateAppointmentDto.allowOutsideHours. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  allowOutsideHours?: boolean;
 }

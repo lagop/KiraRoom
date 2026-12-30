@@ -142,6 +142,7 @@ describe("InvoiceService: a salon that invoices with another system (externalInv
     };
     store.prisma.service = { findMany: jest.fn(async () => []) };
     store.prisma.posSaleLine = { findMany: jest.fn(async () => []) };
+    store.prisma.payment = { findMany: jest.fn(async () => []) };
     const invoices = new InvoiceService(store.prisma, new InvoiceCalculator(), { dispatchInvoice: jest.fn() } as any);
     jest.spyOn(invoices, "afterIssue").mockImplementation(() => undefined);
     return { invoices, store };
@@ -256,6 +257,7 @@ describe("InvoiceService: issuing without issuer data", () => {
       };
       s.store.prisma.service = { findMany: jest.fn(async () => []) };
       s.store.prisma.posSaleLine = { findMany: jest.fn(async () => []) };
+      s.store.prisma.payment = { findMany: jest.fn(async () => []) };
       return s;
     }
 

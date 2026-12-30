@@ -49,6 +49,7 @@
     "cancelledNoRectify": "La factura {invoice} está anulada: no se puede rectificar",
     "appointmentNotFound": "Cita no encontrada",
     "appointmentNotCompleted": "Solo se puede facturar una cita completada.",
+    "appointmentRefunded": "Se ha devuelto todo lo cobrado de esta cita: no queda nada que facturar.",
     "rateNotInRegime": "El tipo de {tax} del {rate} % no existe. Los tipos de {tax} son: {list} %.",
     "operationDateAhead": "La fecha de la operación no puede ser posterior a hoy."
   },

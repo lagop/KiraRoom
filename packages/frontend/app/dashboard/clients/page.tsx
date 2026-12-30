@@ -175,6 +175,8 @@ function ClientsPageContent() {
 
   // The phone is another client's: the server's message, asked about first.
   const [samePhone, setSamePhone] = useState<string | null>(null);
+  // The same, saving a client who already has a file.
+  const [editSamePhone, setEditSamePhone] = useState<string | null>(null);
 
   const handleAddClient = async (allowSamePhone = false) => {
     try {
@@ -276,7 +278,7 @@ function ClientsPageContent() {
     setIsEditDrawerOpen(true);
   };
 
-  const handleEditClient = async () => {
+  const handleEditClient = async (allowSamePhone = false) => {
     if (!selectedClient) return;
 
     try {
@@ -286,9 +288,10 @@ function ClientsPageContent() {
       // details but not the email or the status (the payload leaves them out).
       const updatedClient = await apiClient.updateClient(
         selectedClient.id,
-        updateClientPayload(editFormData, { canManage: manager }),
+        { ...updateClientPayload(editFormData, { canManage: manager }), ...(allowSamePhone ? { allowSamePhone } : {}) },
         { asStaff: !manager },
       );
+      setEditSamePhone(null);
       setClients((prev) =>
         prev.map((client) =>
           client.id === selectedClient.id ? { ...client, ...updatedClient } : client,
@@ -301,6 +304,11 @@ function ClientsPageContent() {
         variant: "default",
       });
     } catch (err) {
+      if (err instanceof ApiError && err.code === "CLIENT_PHONE_EXISTS") {
+        setEditSamePhone(err.message);
+        return;
+      }
+      setEditSamePhone(null);
       toast({
         title: t("clients.failed_to_update"),
         description: err instanceof Error ? err.message : undefined,
@@ -679,7 +687,7 @@ function ClientsPageContent() {
 
               <DrawerFooter className={DRAWER_FOOTER}>
                 <Button
-                  onClick={handleEditClient}
+                  onClick={() => handleEditClient()}
                   disabled={saving || !editFormData.firstName.trim() || !editFormData.lastName.trim()}
                 >
                   {t("clients.save_changes")}
@@ -688,6 +696,16 @@ function ClientsPageContent() {
                   <Button variant="outline">{t("clients.cancel")}</Button>
                 </DrawerClose>
               </DrawerFooter>
+              <ConfirmDialog
+                open={editSamePhone !== null}
+                title={t("clients.same_phone_title")}
+                description={`${editSamePhone ?? ""} ${t("clients.same_phone_edit_desc")}`}
+                confirmLabel={t("clients.same_phone_edit_confirm")}
+                cancelLabel={t("clients.cancel")}
+                loading={saving}
+                onCancel={() => setEditSamePhone(null)}
+                onConfirm={() => handleEditClient(true)}
+              />
             </>
           )}
         </DrawerContent>

@@ -72,6 +72,7 @@ exports[`appointment forms, message by message CreateAppointmentServiceDto 1`] =
 
 exports[`appointment forms, message by message MoveVisitServiceDto 1`] = `
 [
+  "allowOutsideHours must be a boolean value",
   "minutesDelta must be an integer number",
   "minutesDelta must not be greater than 1440",
   "minutesDelta must not be less than -1440",
@@ -175,6 +176,7 @@ exports[`appointment forms, message by message UpdateAppointmentDto 1`] = `
   "addonId must be a UUID",
   "addons must be an array",
   "addons must contain no more than 50 elements",
+  "allowOutsideHours must be a boolean value",
   "cancellationReason must be a string",
   "cancellationReason must be shorter than or equal to 1000 characters",
   "clientId must be a UUID",
