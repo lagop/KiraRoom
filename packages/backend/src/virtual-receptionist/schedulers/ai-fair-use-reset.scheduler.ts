@@ -2,7 +2,7 @@
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { AiConversationCounterService } from '../services/ai-conversation-counter.service';
-import { MonitoredJob } from "../../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../../common/ops-alerts/ops-alert-sink";
 
 /**
  * Monthly AI fair-use reset cron.
@@ -41,15 +41,18 @@ export class AiFairUseResetScheduler {
     });
     let ok = 0;
     let failed = 0;
+    const failures = new JobFailures('AiFairUseResetScheduler.resetForNewMonth');
     for (const t of tenants) {
       try {
         await this.counter.resetMonthly(t.id, now);
         ok++;
       } catch (err) {
         failed++;
+        failures.add(t.id, err);
         this.logger.error(`Failed to reset AI counter for tenant ${t.id}: ${(err as Error).message}`);
       }
     }
+    await failures.report();
     this.logger.log(`AI fair-use reset complete. ${ok}/${tenants.length} ok, ${failed} failed.`);
   }
 }

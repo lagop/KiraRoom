@@ -260,9 +260,11 @@ const inSpain = (k: string, s: string) =>
   Object.entries(SPAIN_MONEY[k] ?? {}).reduce((t, [n, v]) => t.split(`{${n}}`).join(v), s);
 /** Written after the move, for something the screens did not do before. */
 const ADDED_LATER = new Set(["twoFactor.passwordFirst"]);
+/** Said more than was true: no error report depends on that box. */
+const SHORTENED = new Set(["cookieBanner.analytics"]);
 check(
   "every moved sentence is word for word a text of the screens",
-  moved.filter((k) => !JOINED[k] && !ADDED_LATER.has(k) && !goldenWords.has(words(inSpain(k, esAll[k])))).map((k) => `${k}: ${esAll[k]}`),
+  moved.filter((k) => !JOINED[k] && !ADDED_LATER.has(k) && !SHORTENED.has(k) && !goldenWords.has(words(inSpain(k, esAll[k])))).map((k) => `${k}: ${esAll[k]}`),
   [],
 );
 check(

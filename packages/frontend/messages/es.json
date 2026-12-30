@@ -2115,6 +2115,30 @@
       "other_action": "Otra acción"
     },
     "forgot_password": "¿Has olvidado la contraseña?",
+    "monitoring": {
+      "title": "Avisos de errores",
+      "description": "Qué se vigila solo, cuándo se comprobó por última vez y un botón para probar que los avisos llegan.",
+      "intro": "Lo que falla se avisa por correo a {email}.",
+      "load_error": "No se ha podido cargar el estado de los avisos.",
+      "tracker": "Registro de errores (GlitchTip)",
+      "tracker_on": "Configurado en este servidor.",
+      "tracker_off": "El registro de errores no está configurado en este servidor.",
+      "sums": "Cuentas de los salones, cada noche",
+      "probe": "Reserva de prueba, cada tres horas",
+      "probe_off": "Apagada: falta decir en el servidor qué salón es el de prueba.",
+      "never": "Aún no se ha hecho ninguna comprobación.",
+      "last_ok": "Todo bien el {date}.",
+      "last_bad": "Con problemas el {date}: {detail}",
+      "test_title": "Probar los avisos",
+      "test_body": "Envía un correo de prueba y deja un error de mentira en el registro. No afecta a ningún salón.",
+      "test_button": "Enviar una prueba",
+      "testing": "Enviando…",
+      "test_failed": "No se ha podido hacer la prueba",
+      "email_sent": "Correo enviado a {email}. Mira si ha llegado.",
+      "email_not_sent": "El correo a {email} no ha salido. Revisa el email de la plataforma.",
+      "error_sent": "Error de prueba enviado al registro. Debe aparecer allí en un minuto.",
+      "error_not_sent": "El registro de errores no ha respondido."
+    },
     "retention_setting": {
       "title": "Retención de datos",
       "description": "Interruptor del proceso nocturno que anonimiza los datos de los salones que se dieron de baja.",
@@ -6972,6 +6996,12 @@
     "stepPassword": "Contraseña",
     "stepAddress": "Dirección"
   },
+  "errorScreen": {
+    "title": "Algo ha fallado en esta pantalla",
+    "body": "Prueba a cargarla otra vez. Si sigue igual, escríbenos.",
+    "reload": "Volver a cargar",
+    "home": "Ir al inicio"
+  },
   "cookieBanner": {
     "configure": "Configurar cookies",
     "dialog": "Consentimiento de cookies",
@@ -6980,7 +7010,7 @@
     "body": "Utilizamos cookies propias y de terceros para asegurar el correcto funcionamiento del sitio y, con tu consentimiento, para medir el tráfico y mostrar contenido relevante. Puedes aceptar todas las cookies, rechazar las no esenciales o configurar tus preferencias por categoría, conforme al <b>Art. 22.2 de la LSSI</b> y al RGPD. Más información en nuestra <a>política de privacidad</a>.",
     "necessary": "<b>Necesarias</b> (sesión, autenticación, CSRF)",
     "preferences": "Preferencias (idioma, tema)",
-    "analytics": "Analítica (páginas vistas, errores)",
+    "analytics": "Analítica (páginas vistas)",
     "marketing": "Marketing (píxeles de adquisición)",
     "save": "Guardar preferencias",
     "acceptAll": "Aceptar todo",

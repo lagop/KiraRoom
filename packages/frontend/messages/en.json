@@ -2115,6 +2115,30 @@
       "other_action": "Other action"
     },
     "forgot_password": "Forgot your password?",
+    "monitoring": {
+      "title": "Error alerts",
+      "description": "What is watched automatically, when it was last checked, and a button to test that alerts arrive.",
+      "intro": "Failures are emailed to {email}.",
+      "load_error": "The state of the alerts could not be loaded.",
+      "tracker": "Error log (GlitchTip)",
+      "tracker_on": "Set up on this server.",
+      "tracker_off": "The error log is not set up on this server.",
+      "sums": "Salons' figures, every night",
+      "probe": "Test booking, every three hours",
+      "probe_off": "Off: the server has not been told which salon is the test one.",
+      "never": "No check has run yet.",
+      "last_ok": "All well on {date}.",
+      "last_bad": "Problems on {date}: {detail}",
+      "test_title": "Test the alerts",
+      "test_body": "Sends a test email and leaves a made-up error in the log. It affects no salon.",
+      "test_button": "Send a test",
+      "testing": "Sending…",
+      "test_failed": "The test could not be done",
+      "email_sent": "Email sent to {email}. Check that it arrived.",
+      "email_not_sent": "The email to {email} was not sent. Check the platform email.",
+      "error_sent": "Test error sent to the log. It should appear there within a minute.",
+      "error_not_sent": "The error log did not answer."
+    },
     "retention_setting": {
       "title": "Data retention",
       "description": "Switch for the nightly job that anonymises the data of salons that left.",
@@ -6972,6 +6996,12 @@
     "stepPassword": "Password",
     "stepAddress": "Address"
   },
+  "errorScreen": {
+    "title": "Something went wrong on this screen",
+    "body": "Try loading it again. If it still fails, write to us.",
+    "reload": "Reload",
+    "home": "Go to the start"
+  },
   "cookieBanner": {
     "configure": "Cookie settings",
     "dialog": "Cookie consent",
@@ -6980,7 +7010,7 @@
     "body": "We use our own and third-party cookies to make the site work properly and, with your consent, to measure traffic and show relevant content. You can accept all cookies, reject the non-essential ones or set your preferences by category, under <b>Art. 22.2 of the LSSI</b> and the GDPR. More information in our <a>privacy policy</a>.",
     "necessary": "<b>Necessary</b> (session, authentication, CSRF)",
     "preferences": "Preferences (language, theme)",
-    "analytics": "Analytics (page views, errors)",
+    "analytics": "Analytics (page views)",
     "marketing": "Marketing (acquisition pixels)",
     "save": "Save preferences",
     "acceptAll": "Accept all",

@@ -17,7 +17,9 @@ import { RichText } from "@/components/rich-text";
  * Categories tracked:
  *   - necessary   — always on, no UI toggle. Session, auth, CSRF.
  *   - preferences — language, theme, last-viewed salon.
- *   - analytics   — page views, error reporting (GlitchTip).
+ *   - analytics   — page views. The report of a broken screen
+ *                   (lib/report-error.ts) is not here: it writes and reads
+ *                   nothing on the device and says nothing of who it is.
  *   - marketing   — paid acquisition pixels (Meta, Google Ads). Currently
  *                   unused by the product but reserved so consent is
  *                   explicit before any pixel is added.

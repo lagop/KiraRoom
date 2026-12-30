@@ -14,7 +14,7 @@ import {
 } from "../consent/marketing-consent";
 import { EmailSuppressionService } from "../email-campaigns/email-suppression.service";
 import { EmailUnsubscribeService } from "../email-campaigns/email-unsubscribe.service";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { MARKETING_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
 
 interface SendResult {
@@ -168,13 +168,14 @@ export class RebookingDispatcherService {
     let processed = 0;
     let sent = 0;
     let skipped = 0;
+    const failures = new JobFailures("RebookingDispatcherService.runHourlyTick");
     const tenantIds = [...byTenant.keys()];
     for (let i = 0; i < tenantIds.length; i += CRON_PARALLEL_TENANTS) {
       const slice = tenantIds.slice(i, i + CRON_PARALLEL_TENANTS);
       const results = await Promise.allSettled(
-        slice.map((tenantId) => this.processTenantBatch(tenantId, byTenant.get(tenantId)!)),
+        slice.map((tenantId) => this.processTenantBatch(tenantId, byTenant.get(tenantId)!, failures)),
       );
-      for (const r of results) {
+      for (const [n, r] of results.entries()) {
         if (r.status === "fulfilled") {
           processed += r.value.processed;
           sent += r.value.sent;
@@ -182,10 +183,12 @@ export class RebookingDispatcherService {
         } else {
           skipped++;
           this.logger.warn(`Tenant batch failed: ${(r.reason as Error).message}`);
+          failures.add(slice[n], r.reason);
         }
       }
     }
 
+    await failures.report();
     if (processed > 0 || deferred > 0) {
       this.logger.log(
         `Rebooking tick: processed=${processed} sent=${sent} skipped=${skipped} deferred=${deferred}`,
@@ -197,6 +200,7 @@ export class RebookingDispatcherService {
   private async processTenantBatch(
     tenantId: string,
     rows: Array<{ clientId: string }>,
+    failures?: JobFailures,
   ): Promise<{ processed: number; sent: number; skipped: number }> {
     // Re-check enabled flag at dispatch time — the cadence row may have been
     // computed when the tenant had rebooking enabled, but the owner may have
@@ -220,6 +224,7 @@ export class RebookingDispatcherService {
       } catch (err) {
         skipped++;
         this.logger.warn(`Failed to process cadence ${row.clientId}: ${(err as Error).message}`);
+        failures?.add(`client ${row.clientId}`, err);
       }
     }
     return { processed: rows.length, sent, skipped };

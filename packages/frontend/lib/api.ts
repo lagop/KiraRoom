@@ -80,6 +80,25 @@ export class ApiError extends Error {
   }
 }
 
+/** The last run of an automatic check (GET /saas/monitoring). */
+export interface WatchRun {
+  at: string;
+  ok: boolean;
+  detail?: string;
+}
+export interface MonitoringStatus {
+  recipient: string;
+  errorTracker: boolean;
+  sumsCheck: { last: WatchRun | null };
+  bookingProbe: { salon: string | null; last: WatchRun | null };
+}
+export interface AlertTestResult {
+  recipient: string;
+  emailSent: boolean;
+  /** Null when no error tracker is set up. */
+  errorSent: boolean | null;
+}
+
 /** One row of GET /saas/audit-logs. */
 export interface SaasAuditLogRow {
   id: string;
@@ -7013,6 +7032,15 @@ class ApiClient implements ApiClientInterface {
   /** With typed values (not saved), tests those; else the settings in force. */
   async sendPlatformTestEmail(typed: { apiKey?: string; from?: string } = {}): Promise<{ ok: boolean; message: string }> {
     return this.request(`/platform/email-config/test`, { method: "POST", body: JSON.stringify(typed) });
+  }
+
+  /** What looks for faults on its own, and when it last did (the saas_owner only). */
+  async getMonitoringStatus(): Promise<MonitoringStatus> {
+    return this.request(`/saas/monitoring`);
+  }
+  /** Raises a test error and sends a test email. */
+  async testAlerts(): Promise<AlertTestResult> {
+    return this.request(`/saas/monitoring/test`, { method: "POST" });
   }
 
   /** The retention job's switch (the saas_owner only). */

@@ -10,6 +10,13 @@ import { setOpsAlertSink } from "./ops-alert-sink";
  *   - fiscal_rejected  an invoice the AEAT (Verifactu / TicketBAI / SII)
  *                      finally rejected or that failed for good;
  *   - job_failed       a scheduled job threw (see @MonitoredJob);
+ *   - job_partial      a scheduled job went on, but some of its items failed
+ *                      (JobFailures): one email a day per job;
+ *   - client_error     a screen broke in somebody's browser (client-errors);
+ *   - sums_mismatch    the nightly check found figures that do not add up
+ *                      (monitoring);
+ *   - test_booking     the automatic test booking failed (monitoring);
+ *   - alert_test       the console's "Probar los avisos" button;
  *   - email_bounces    more permanent bounces in a day than the threshold;
  *   - email_complaints more spam complaints in a day than the threshold;
  *   - ai_spend         the month's AI spend passed 50 %, 80 % or 100 % of
@@ -18,7 +25,7 @@ import { setOpsAlertSink } from "./ops-alert-sink";
  *                      reached and every AI call stops.
  *
  * At most one email per kind (and scope, when it has one: one salon's alert
- * must not hide another's) per hour, across instances (Redis SET NX; the
+ * must not hide another's) per hour (a day for those in WINDOW_SECONDS), across instances (Redis SET NX; the
  * in-memory fallback dedupes per instance). The ones held back are counted
  * and mentioned in the next email, so nothing floods the inbox and nothing
  * is silently lost.
@@ -29,6 +36,11 @@ import { setOpsAlertSink } from "./ops-alert-sink";
 export type OpsAlertKind =
   | "fiscal_rejected"
   | "job_failed"
+  | "job_partial"
+  | "client_error"
+  | "sums_mismatch"
+  | "test_booking"
+  | "alert_test"
   | "email_bounces"
   | "email_complaints"
   | "ai_spend"
@@ -36,6 +48,12 @@ export type OpsAlertKind =
 
 export const OPS_ALERT_DEFAULT_EMAIL = "admin@kiraroom.net";
 export const OPS_ALERT_WINDOW_SECONDS = 3600;
+const DAY_SECONDS = 86_400;
+/** Kinds that would repeat the same news every hour until somebody fixes it. */
+const WINDOW_SECONDS: Partial<Record<OpsAlertKind, number>> = {
+  job_partial: DAY_SECONDS,
+  client_error: DAY_SECONDS,
+};
 const DEFAULT_THRESHOLDS = { bounces: 20, complaints: 3 };
 
 export function opsAlertRecipient(env: NodeJS.ProcessEnv = process.env): string {
@@ -50,6 +68,11 @@ function threshold(raw: string | undefined, fallback: number): number {
 const SUBJECTS: Record<OpsAlertKind, string> = {
   fiscal_rejected: "Factura rechazada por Hacienda",
   job_failed: "Ha fallado una tarea programada",
+  job_partial: "Una tarea programada ha fallado en parte",
+  client_error: "Se ha roto una pantalla",
+  sums_mismatch: "Hay cuentas que no cuadran",
+  test_booking: "La reserva de prueba ha fallado",
+  alert_test: "Prueba de los avisos",
   email_bounces: "Muchos rebotes de correo hoy",
   email_complaints: "Quejas de spam hoy",
   ai_spend: "Gasto de IA del mes",
@@ -73,31 +96,36 @@ export class OpsAlertService implements OnModuleInit, OnModuleDestroy {
     setOpsAlertSink(null);
   }
 
-  /** Send one alert of this kind, unless one went out in the last hour. */
+  /** Send one alert of this kind, unless one went out in its last window (an hour, or a day). */
   async notify(kind: OpsAlertKind, title: string, detail: string, scope?: string): Promise<boolean> {
     try {
+      const window = WINDOW_SECONDS[kind] ?? OPS_ALERT_WINDOW_SECONDS;
       const key = scope ? `ops-alert:${kind}:${scope}` : `ops-alert:${kind}`;
       const heldKey = `${key}:held`;
-      const claimed = this.redis ? await this.redis.setIfAbsent(key, new Date().toISOString(), OPS_ALERT_WINDOW_SECONDS) : true;
+      const claimed = this.redis ? await this.redis.setIfAbsent(key, new Date().toISOString(), window) : true;
       if (!claimed) {
-        await this.redis?.increment(heldKey, OPS_ALERT_WINDOW_SECONDS * 24);
-        this.logger.warn(`Ops alert ${kind} held back (one per hour): ${title}${scope ? ` [${scope}]` : ""}`);
+        await this.redis?.increment(heldKey, Math.max(window * 2, OPS_ALERT_WINDOW_SECONDS * 24));
+        this.logger.warn(`Ops alert ${kind} held back (one per ${window === DAY_SECONDS ? "day" : "hour"}): ${title}${scope ? ` [${scope}]` : ""}`);
         return false;
       }
       const heldRaw = this.redis ? await this.redis.get(heldKey) : null;
       const held = Number(heldRaw ?? 0) || 0;
       if (held > 0) await this.redis?.del(heldKey);
 
+      const since = window === DAY_SECONDS ? "en el último día" : "en la última hora";
+      const every = window === DAY_SECONDS ? "al día" : "por hora";
       const subject = `[KiraRoom] ${SUBJECTS[kind]}: ${title}`.slice(0, 200);
-      const more = held > 0 ? `<p>Además, ${held} aviso(s) de este tipo en la última hora que no se enviaron para no saturar el buzón. Mira los logs o GlitchTip.</p>` : "";
+      const more = held > 0 ? `<p>Además, ${held} aviso(s) de este tipo ${since} que no se enviaron para no saturar el buzón. Mira los logs o GlitchTip.</p>` : "";
       const res = await this.email.sendEmail({
         to: opsAlertRecipient(),
         subject,
-        html: `<p><strong>${escapeHtml(title)}</strong></p><pre style="white-space:pre-wrap;font-family:monospace">${escapeHtml(detail).slice(0, 4000)}</pre>${more}<p style="color:#64748b;font-size:12px">Aviso automático de la plataforma (máximo uno de cada tipo por hora).</p>`,
-        text: `${title}\n\n${detail.slice(0, 4000)}${held > 0 ? `\n\n+${held} aviso(s) más en la última hora.` : ""}`,
+        html: `<p><strong>${escapeHtml(title)}</strong></p><pre style="white-space:pre-wrap;font-family:monospace">${escapeHtml(detail).slice(0, 4000)}</pre>${more}<p style="color:#64748b;font-size:12px">Aviso automático de la plataforma (máximo uno de cada tipo ${every}).</p>`,
+        text: `${title}\n\n${detail.slice(0, 4000)}${held > 0 ? `\n\n+${held} aviso(s) más ${since}.` : ""}`,
       });
       if (!res?.success) {
         this.logger.warn(`Ops alert ${kind} not sent: ${res?.error ?? "unknown error"}`);
+        // Not told to anybody: the next one of the day must not be held back.
+        if (window === DAY_SECONDS) await this.redis?.del(key);
         return false;
       }
       return true;
