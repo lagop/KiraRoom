@@ -98,6 +98,7 @@ import { BOOKING_NOTES_MAX, NotesLeft } from "@/components/booking/notes-left";
 import { isLostAnswer } from "@/lib/api-error-message";
 import { newSaleId } from "@/lib/pos-cart";
 import { rememberUnfinished } from "@/lib/unfinished-booking";
+import { EmailSuggestion } from "@/components/booking/email-suggestion";
 import { UnfinishedBookingNotice } from "@/components/booking/unfinished-booking-notice";
 import { dateLocaleOf } from "@/lib/date-format";
 import { ChatWidget } from "@/src/components/virtual-receptionist";
@@ -201,6 +202,8 @@ interface BookedSummary {
   cancelUrl: string | null;
   /** Only the first minutes allow it: until when, on the salon's clock. */
   cancelUntil: string | null;
+  /** That link also lets her change the day. */
+  canMove: boolean;
   calendar: BookingCalendar | null;
 }
 
@@ -765,6 +768,7 @@ export default function SalonBookingPage({
           service && !priceOnRequest(service.price) ? formatPrice(service.price, money.currency, money.locale) : "",
         cancelUrl: safeCancelUrl(answer?.cancelUrl),
         cancelUntil: clockAt(answer?.cancelUntil, dateLocale, salonData.timezone),
+        canMove: answer?.canMove === true,
         calendar: safeCalendar(answer?.calendar),
       });
 
@@ -1107,19 +1111,25 @@ export default function SalonBookingPage({
                   <p className="text-sm text-gray-600">
                     {confirmation.cancelUntil
                       ? t("bookingPublic.done_cancel_until", { time: confirmation.cancelUntil })
-                      : t("bookingPublic.done_cancel")}{" "}
+                      : confirmation.canMove
+                        ? t("bookingPublic.done_move")
+                        : t("bookingPublic.done_cancel")}{" "}
                     <a
                       data-test="booking-done-cancel"
                       href={confirmation.cancelUrl}
                       className="font-medium text-purple-700 underline"
                     >
-                      {t("bookingPublic.done_cancel_link")}
+                      {confirmation.canMove ? t("bookingPublic.done_move_link") : t("bookingPublic.done_cancel_link")}
                     </a>
                   </p>
                 )}
                 {donePhone && (
                   <p data-test="booking-done-phone" className="text-sm text-gray-600">
-                    {confirmation.cancelUrl ? t("bookingPublic.done_phone_change") : t("bookingPublic.done_phone")}{" "}
+                    {confirmation.canMove
+                      ? t("bookingPublic.done_phone_question")
+                      : confirmation.cancelUrl
+                        ? t("bookingPublic.done_phone_change")
+                        : t("bookingPublic.done_phone")}{" "}
                     <a href={`tel:${donePhone.replace(/\s+/g, "")}`} className="font-medium text-purple-700 underline">
                       {donePhone}
                     </a>
@@ -1212,6 +1222,10 @@ export default function SalonBookingPage({
                         autoComplete="email"
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-colors"
                         placeholder={t("bookingPublic.email_placeholder")}
+                      />
+                      <EmailSuggestion
+                        value={bookingData.clientEmail}
+                        onAccept={(clientEmail) => setBookingData((prev) => ({ ...prev, clientEmail }))}
                       />
                     </div>
 

@@ -34,6 +34,7 @@
   },
   "error": {
     "seriesReserved": "La serie \"{series}\" está reservada: R es la de las rectificativas y T la de los tickets. Usa otra serie.",
+    "externalInvoicing": "Tu salón factura con otro sistema, así que KiraRoom no emite facturas nuevas. Haz esta factura en tu programa, o cámbialo en Ajustes > Cumplimiento fiscal español, en «¿Con qué haces tus facturas?».",
     "issueDateToday": "La fecha de expedición de una factura es la de hoy ({today}): no se pueden emitir facturas con otra fecha.",
     "lineQuantity": "La cantidad de la línea \"{line}\" tiene que ser mayor que cero.",
     "clientNotOfSalon": "La clienta no es de este salón.",

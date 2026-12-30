@@ -966,6 +966,9 @@ model Appointment {
   /// When the online payment was taken: a held booking is made then, not when
   /// she started it (public-cancel-link.ts, the 15 minutes to undo it).
   onlinePaidAt           DateTime?
+  /// When the client moved it herself from the link in her notice
+  /// (appointments/client-move.ts): once per booking. Null: she has not.
+  clientMovedAt          DateTime?
   /// The status the booking takes once paid (confirmed, or pending when the
   /// salon approves online bookings itself). While held it is pending.
   statusAfterPayment     AppointmentStatus?

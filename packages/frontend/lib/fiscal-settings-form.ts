@@ -104,6 +104,8 @@ export interface FiscalRiskFields {
   /** Left out by callers that do not change it. */
   fiscalMode?: string;
   zeroRateTreatment?: ZeroRateTreatment;
+  /** «Facturo con otro sistema». Left out by callers that do not change it. */
+  externalInvoicing?: boolean;
 }
 
 const TAX_LABEL: Record<FiscalRiskFields["taxRegime"], string> = { iva: "IVA", igic: "IGIC", ipsi: "IPSI" };
@@ -126,8 +128,9 @@ function clientTotal(rate: number, included: boolean): number {
 
 /**
  * The lines of the confirmation shown before saving a change to the NIF, the
- * default series, the tax regime, whether prices include the tax or what a
- * 0 % line means once Verifactu is on: what
+ * default series, the tax regime, whether prices include the tax, who makes
+ * the invoices (KiraRoom or another system) or what a 0 % line means once
+ * Verifactu is on: what
  * changes for the invoices from now on (the ones already issued keep their
  * values, said by the dialog's intro). Empty when none of those changed, so
  * a save of anything else goes through without a dialog.
@@ -137,6 +140,9 @@ export function fiscalChangeSummary(
   loaded: FiscalRiskFields,
 ): Array<{ key: string; params: Record<string, string> }> {
   const lines: Array<{ key: string; params: Record<string, string> }> = [];
+  if (!!draft.externalInvoicing !== !!loaded.externalInvoicing) {
+    lines.push({ key: `invoices.fiscalSettings.confirmExternal${draft.externalInvoicing ? "On" : "Off"}`, params: {} });
+  }
   if (draft.fiscalMode === "verifactu" && loaded.fiscalMode !== "verifactu") {
     lines.push({ key: "invoices.fiscalSettings.confirmVerifactu", params: {} });
   }

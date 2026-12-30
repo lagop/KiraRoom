@@ -11,3 +11,13 @@ export interface MyReferral {
   earnsNow: boolean;
   maxPerYear: number;
 }
+
+/** The month a salon gets because another one recommended KiraRoom to it. */
+export interface ReceivedReferral {
+  /** The salon that recommended it. */
+  from: string;
+  /** "pending": it comes when this salon pays its first invoice. */
+  status: "pending" | "credited";
+  /** What was credited, in cents. */
+  cents: number | null;
+}

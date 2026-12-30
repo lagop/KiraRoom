@@ -200,6 +200,12 @@ function ProfessionalViewContent() {
               <div>
                 <p className="text-sm text-gray-500">{t('professionals.detailPage.hireDate')}</p>
                 <p className="font-medium text-gray-900">{professionalData.hireDate ? formatDate(professionalData.hireDate) : t('professionals.detailPage.notProvided')}</p>
+                {professionalData.terminationDate && (
+                  <>
+                    <p className="mt-1 text-sm text-gray-500">{t('professionals.list.lastDay')}</p>
+                    <p className="font-medium text-gray-900">{formatDate(professionalData.terminationDate)}</p>
+                  </>
+                )}
               </div>
             </div>
           </div>

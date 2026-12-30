@@ -121,6 +121,15 @@ check(
   ).map((l) => l.key),
   ["invoices.fiscalSettings.confirmVerifactu"],
 );
+check(
+  "who makes the invoices is confirmed, both ways",
+  [
+    fiscalChangeSummary({ ...risk, externalInvoicing: true }, risk),
+    fiscalChangeSummary({ ...risk, externalInvoicing: false }, { ...risk, externalInvoicing: true }),
+    fiscalChangeSummary({ ...risk, externalInvoicing: false }, risk),
+  ].map((lines) => lines.map((l) => l.key)),
+  [["invoices.fiscalSettings.confirmExternalOn"], ["invoices.fiscalSettings.confirmExternalOff"], []],
+);
 check("the rate alone does not ask", fiscalChangeSummary({ ...risk, defaultTaxRate: 10 }, risk), []);
 check(
   "a new NIF and series say what the new invoices carry",

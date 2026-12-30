@@ -206,7 +206,7 @@
       "mode": "Régimen",
       "defaultSeries": "Serie por defecto",
       "defaultTaxRate": "Tipo de {tax} por defecto",
-      "autoInvoiceAppointments": "Generar factura automáticamente al completar citas",
+      "autoInvoiceAppointments": "¿Factura automática de cada cita?",
       "diputacion": "Diputación (solo TicketBAI)",
       "diputacionBizkaia": "Bizkaia",
       "diputacionGipuzkoa": "Gipuzkoa",
@@ -295,7 +295,19 @@
       "certDeactivateTitle": "¿Desactivar el certificado «{alias}»?",
       "certDeactivateBody": "Dejará de usarse para firmar. Si el envío a Hacienda está activo, necesitarás otro certificado.",
       "certDeactivateError": "No se ha desactivado el certificado",
-      "certFileUnreadable": "No se pudo leer el archivo"
+      "certFileUnreadable": "No se pudo leer el archivo",
+      "autoInvoiceYes": "Sí, una por cada cita completada",
+      "autoInvoiceYesHint": "Lleva los servicios de la cita y su fecha. Una factura emitida no se borra: si hay un error, se rectifica.",
+      "autoInvoiceNo": "No, las hago yo",
+      "autoInvoiceNoHint": "Con «Hacer factura» en la cita, cuando la clienta la pida o cuando tú quieras.",
+      "externalInvoicing": "¿Con qué haces tus facturas?",
+      "externalInvoicingNo": "Con KiraRoom",
+      "externalInvoicingNoHint": "La caja hace sola la factura simplificada de los productos y los servicios sin cita. Las de las citas, como elijas abajo.",
+      "externalInvoicingYes": "Facturo con otro sistema",
+      "externalInvoicingYesHint": "KiraRoom cobra y da un recibo, pero no hace ninguna factura: ni en la caja, ni de las citas, ni a mano. Cada venta tienes que facturarla tú en tu otro programa.",
+      "confirmExternalOn": "KiraRoom deja de hacer facturas. Tienes que hacer la factura o el ticket de cada venta en tu otro programa. Las ya emitidas siguen en Facturas, y puedes rectificarlas o anularlas.",
+      "confirmExternalOff": "KiraRoom vuelve a hacer facturas: la caja hará sola la de los productos y los servicios sin cita. Lo cobrado hasta ahora no se factura solo.",
+      "autoInvoiceNeedsIssuer": "Rellena arriba el NIF y la razón social: mientras falten, no se genera ninguna factura automática."
     },
     "errors": {
       "invalidLines": "Cada línea debe tener descripción, una cantidad mayor que cero y valores válidos.",
@@ -387,6 +399,12 @@
       "ipsi": "Tu salón está en Ceuta o Melilla, pero factura con {current}. Allí se aplica el IPSI.",
       "link": "Cambiarlo en Ajustes fiscales"
     },
+    "external": {
+      "title": "Tu salón factura con otro sistema",
+      "body": "KiraRoom no hace facturas nuevas: hazlas en tu otro programa. Las que ya se emitieron aquí se conservan, y puedes descargarlas, rectificarlas o anularlas.",
+      "link": "Cambiarlo en Ajustes fiscales",
+      "empty": "No hay facturas hechas en KiraRoom."
+    },
     "issuerBanner": {
       "title": "Faltan datos del salón para tus facturas",
       "missing": "Toda factura tiene que llevar {fields} del salón.",
@@ -421,6 +439,9 @@
       "match": "Lo cobrado en el trimestre ({charged}) coincide con lo facturado ({invoiced}).",
       "autoOff": "Las citas no se facturan solas en tu salón.",
       "autoLink": "Cambiarlo en Ajustes fiscales",
+      "externalIncome": "Tu salón factura con otro sistema: estas cifras solo suman las facturas hechas en KiraRoom. Usa las de tu otro programa.",
+      "externalTitle": "Tu salón factura con otro sistema: no presentes este borrador",
+      "externalBody": "Solo suma las facturas hechas en KiraRoom ({invoiced}), no las de tu otro programa. En el trimestre has cobrado {charged} en KiraRoom. El modelo sale de tu otro programa o de tu gestoría.",
       "howCounted": "Con impuestos incluidos y restando lo devuelto en el trimestre. No cuenta la venta de tarjetas regalo, sino su uso."
     },
     "title": "Contabilidad",
@@ -721,6 +742,10 @@
       "title": "Falta el email de contacto del salón",
       "text": "Aparece en tu web y en el aviso legal, para que tus clientas puedan escribirte. Las reservas siguen funcionando mientras tanto.",
       "link": "Añadirlo en Ajustes"
+    },
+    "auto_invoice": {
+      "title": "Decide si quieres factura automática",
+      "desc": "Una por cada cita completada, o hacerlas tú a mano."
     }
   },
   "rebooking": {
@@ -1117,6 +1142,11 @@
       "locationsOne": "1 local de los que pagas: este plan incluye uno solo",
       "locationsMany": "{count} locales de los que pagas: este plan incluye uno solo",
       "dataKept": "Lo que ya tengas guardado ahí no se borra: vuelve a estar disponible si subes de plan."
+    },
+    "referral": {
+      "title": "Un mes gratis por venir recomendada",
+      "pending": "{salon} te recomendó KiraRoom. Cuando pagues tu primera factura te apuntamos una cuota de tu plan como saldo, y se descuenta sola de la siguiente. No tienes que hacer nada más.",
+      "credited": "{salon} te recomendó KiraRoom y ya tienes tu mes gratis: te hemos apuntado {amount} de saldo, que se descuentan solos de tu próxima factura."
     }
   },
   "plans": {
@@ -1350,7 +1380,8 @@
       "settings": "Ajustes",
       "security": "Seguridad",
       "activity": "Actividad",
-      "activation": "Activación"
+      "activation": "Activación",
+      "calls": "Para llamar"
     },
     "billing": {
       "title": "Cobros de los salones",
@@ -2190,6 +2221,27 @@
       "col_joined": "Alta",
       "empty": "No hay usuarios.",
       "showing": "Del {from} al {to} de {total}"
+    },
+    "calls": {
+      "title": "Para llamar",
+      "subtitle": "Salones a los que se les terminó la prueba y no han pagado nunca. No salen los que tienen cortesía ni los que pidieron borrar su cuenta.",
+      "from": "Terminó desde",
+      "to": "Hasta",
+      "apply": "Ver",
+      "count": "Salones: {count}",
+      "loading": "Cargando…",
+      "load_error": "No se ha podido cargar la lista.",
+      "empty": "Ninguna prueba terminada sin pagar entre esas fechas.",
+      "col_salon": "Salón",
+      "col_phone": "Teléfono",
+      "col_owner": "Contacto",
+      "col_ended": "Terminó",
+      "col_appointments": "Citas",
+      "col_clients": "Clientas",
+      "col_last_login": "Última entrada",
+      "no_phone": "Sin teléfono",
+      "no_tips": "No quiere consejos por email",
+      "in_grace": "En los días de margen"
     }
   },
   "dashboard": {
@@ -2623,7 +2675,8 @@
       "cancelled": "Cita cancelada",
       "completed": "Cita completada",
       "no_show": "No se presentó",
-      "status_changed": "Estado cambiado"
+      "status_changed": "Estado cambiado",
+      "moved_by_client": "La clienta la cambió desde su enlace"
     },
     "suggestions": {
       "findTimes": "Buscar de nuevo",
@@ -2954,10 +3007,10 @@
         "description": "Cada cuánto se ofrece una hora libre en tu página de reservas, el widget, la recepcionista virtual y las sugerencias de la agenda"
       },
       "minCancelHours": {
-        "label": "Antelación mínima para cancelar online",
+        "label": "Antelación mínima para cancelar o cambiar online",
         "noPolicy": "Sin política",
         "hours": "{hours} horas",
-        "description": "Con menos antelación, tus clientas ya no pueden cancelar desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
+        "description": "Con menos antelación, tus clientas ya no pueden cancelar ni cambiar la cita desde el enlace del email y tienen que llamarte, salvo en los 15 minutos siguientes a reservar, por si se han equivocado. La recepcionista virtual lo explica. KiraRoom no cobra nada por cancelar."
       },
       "cancellationPolicyText": {
         "label": "Política de cancelación (informativa)",
@@ -3550,7 +3603,11 @@
       "othersKeep": "El resto del equipo sigue haciendo: {services}",
       "othersKeepOn": "Hasta ahora los hacía todo el equipo. Las clientas podrán seguir eligiendo a cualquiera.",
       "othersKeepOff": "Las clientas solo podrán reservar estos servicios con esta persona.",
-      "hireDateHint": "No se le puede reservar online antes de esta fecha."
+      "hireDateHint": "No se le puede reservar online antes de esta fecha.",
+      "lastDay": "Último día (si se va)",
+      "lastDayHint": "Se le puede reservar hasta ese día, incluido. Vacío: sigue en el equipo.",
+      "lastDayOn": "Último día: {date}",
+      "leftOn": "Su último día fue el {date}. Desactiva su ficha para liberar la plaza del plan."
     },
     "scheduleProblems": "Revisa el horario: hay tramos que no se pueden guardar.",
     "weeklySchedule": "Horario semanal",
@@ -4036,7 +4093,10 @@
     "my_payouts": "Tus pagos",
     "my_pending_hint": "Pendiente hasta hoy ({date}), con los ajustes por devolución.",
     "my_empty": "No tienes comisiones pendientes",
-    "on_base": "{amount} sin {tax}"
+    "on_base": "{amount} sin {tax}",
+    "download_pdf": "Descargar PDF",
+    "pdf_error": "No se ha podido descargar el PDF",
+    "refunded_later": "Devuelta después de pagarla"
   },
   "description": "Resumen de comisiones de tu equipo",
   "email_campaigns": {
@@ -4813,6 +4873,7 @@
     "promo_remove": "Quitar",
     "promo_code_help": "Se aplica después de los descuentos manuales y antes de los puntos. No cuenta en tu límite de descuento.",
     "promo_line": "Promoción {code}",
+    "external_invoicing_note": "Sin factura de KiraRoom: haz la factura o el ticket en vuestro otro programa.",
     "invoice_skipped_title": "Venta cobrada sin factura",
     "till": {
       "choose_professional": "Elige quién hizo «{name}»: sin profesional, su comisión no sería de nadie.",
@@ -5189,7 +5250,7 @@
     "summary_date": "Fecha",
     "summary_time": "Hora",
     "summary_location": "Local",
-    "done_email": "Te enviaremos los detalles por email. Si ya eres clienta del salón, llegarán al email que tienen en tu ficha.",
+    "done_email": "Te enviaremos los detalles por email a {email}. Si ya eres clienta del salón, llegarán al email que tienen en tu ficha.",
     "done_phone": "Si necesitas cambiarla o cancelarla, llama al salón:",
     "done_ref": "Referencia: {ref}",
     "book_another": "Hacer otra reserva",
@@ -5201,7 +5262,11 @@
     "notes_placeholder": "Algo que el salón deba saber antes de tu cita",
     "done_cancel_link": "Cancelar mi cita",
     "done_phone_change": "Si necesitas cambiarla, llama al salón:",
-    "slots_failed": "No se han podido cargar las horas libres."
+    "slots_failed": "No se han podido cargar las horas libres.",
+    "email_did_you_mean": "¿Querías decir",
+    "done_move": "Si necesitas otro día o ya no puedes venir, hazlo tú aquí:",
+    "done_move_link": "Cambiar o cancelar mi cita",
+    "done_phone_question": "Para cualquier duda, llama al salón:"
   },
   "sites": {
     "notFoundTitle": "Salón no encontrado",
@@ -5948,6 +6013,11 @@
       "titleOne": "1 cita queda fuera del horario nuevo",
       "titleMany": "{count} citas quedan fuera del horario nuevo",
       "hint": "No se cancelan ni se mueven solas: muévelas o avisa a las clientas. Puedes abrir cada una en la agenda antes de guardar."
+    },
+    "lastDay": {
+      "titleOne": "1 cita queda después de su último día",
+      "titleMany": "{count} citas quedan después de su último día",
+      "hint": "No se cancelan ni se mueven solas: pásalas a otra persona del equipo o avisa a las clientas. Puedes abrir cada una en la agenda antes de guardar."
     }
   },
   "publicChat": {
@@ -6260,7 +6330,30 @@
       "bookAnotherCall": "Si quieres otra cita, llama al salón.",
       "toChangeDayCall": "Para cambiarla de día, llama al salón.",
       "cancelYes": "Sí, cancelar mi cita",
-      "cancelNo": "No, la mantengo"
+      "cancelNo": "No, la mantengo",
+      "moveButton": "Cambiar de día u hora",
+      "moveOrCancelTitle": "¿Quieres cambiar o cancelar tu cita?",
+      "moveTitle": "Cambiar tu cita",
+      "moveDay": "Nuevo día",
+      "movePickDay": "Elige un día.",
+      "movePickTime": "Elige una hora",
+      "moveUntil": "Solo se puede reservar online hasta el {date}.",
+      "moveNoTimes": "No quedan horas libres ese día. Prueba con otro.",
+      "moveSlotsFailed": "No se han podido cargar las horas libres. Prueba otra vez en un momento.",
+      "moveTimes": "Horas libres",
+      "moveWith": "Con {professional}",
+      "moveWithOther": "Con otra persona del equipo",
+      "moveOnce": "Solo puedes cambiarla tú una vez. El servicio y lo que hayas pagado se mantienen.",
+      "moveTo": "Cambiar al {date} a las {time}",
+      "moveBack": "Volver sin cambiar",
+      "moveLate": "Queda poco para esa hora: si la eliges, ya no podrás cancelarla online.",
+      "moveLatePaid": "Queda poco para esa hora: si la eliges, ya no podrás cancelarla online y la devolución de lo que has pagado la decidirá el salón.",
+      "moveTaken": "Esa hora ya no está libre. Elige otra.",
+      "moveFailed": "No se ha podido cambiar la cita. Prueba otra vez en un momento.",
+      "movedTitle": "Tu cita ha cambiado",
+      "movedPending": "Hemos avisado a {salon}, que todavía tiene que confirmarla.",
+      "movedPaid": "Los {amount} que pagaste siguen valiendo para esta cita.",
+      "moveUsed": "Ya la has cambiado una vez: si necesitas otro cambio, llama al salón."
     },
     "review": {
       "optedOutTitle": "Hecho",
@@ -6329,9 +6422,9 @@
       "dataUse": "{salon} usará tu nombre, teléfono y email para gestionar tu cita y enviarte avisos sobre ella (confirmación, recordatorios y cambios) y, si no marcas la casilla de arriba, promociones por email. <a>Política de privacidad</a>",
       "doneConfirmed": "¡Cita confirmada!",
       "doneRequested": "Solicitud recibida",
-      "confirmedEmail": "Te hemos enviado un email con los datos de tu cita.",
+      "confirmedEmail": "Te hemos enviado un email a {email} con los datos de tu cita. Si ya eres clienta del salón, llega al que tienen en tu ficha.",
       "confirmedPhone": "El salón te contactará en tu teléfono si hay algún cambio.",
-      "requestedEmail": "Hemos recibido tu solicitud. El salón te confirmará la cita y te llegará un email cuando lo haga.",
+      "requestedEmail": "Hemos recibido tu solicitud. El salón te confirmará la cita y te llegará un email a {email} cuando lo haga. Si ya eres clienta del salón, llega al que tienen en tu ficha.",
       "requestedPhone": "Hemos recibido tu solicitud. El salón te confirmará la cita por teléfono.",
       "ref": "Ref: {ref}",
       "cancelLink": "Cancelar mi cita",
@@ -7214,7 +7307,7 @@
     "readOnlyNotice": {
       "suspendedTitle": "Tu suscripción está suspendida por un pago pendiente.",
       "readOnlyTitle": "Tu cuenta está en modo solo lectura.",
-      "body": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas.",
+      "body": "Puedes consultar y exportar tus datos, pero no crear ni cambiar citas, clientas ni servicios, y tu página no acepta reservas. Las citas ya dadas siguen en pie: salen sus recordatorios y puedes cancelarlas.",
       "exportUntil": "Puedes exportarlos hasta el {date}; 30 días después se anonimizan.",
       "askPayment": "Pide a la dirección del salón que actualice el pago.",
       "askPlan": "Pide a la dirección del salón que elija un plan.",

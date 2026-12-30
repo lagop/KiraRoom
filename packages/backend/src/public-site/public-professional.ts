@@ -1,4 +1,5 @@
 import { professionalImageUrl } from "./public-images";
+import { stillInTeamWhere } from "../appointments/working-hours";
 
 /**
  * How a professional appears to anyone outside the salon: its public page,
@@ -144,7 +145,7 @@ export async function publicProfessionalNames(
   tenantId: string,
 ): Promise<Map<string, PublicProfessionalName>> {
   const rows = await prisma.professional.findMany({
-    where: { tenantId, isActive: true },
+    where: { tenantId, isActive: true, ...stillInTeamWhere() },
     select: { id: true, firstName: true, lastName: true, webNameDisplay: true, webShowPhoto: true },
     orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
   });

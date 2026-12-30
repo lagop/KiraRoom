@@ -40,7 +40,10 @@
     "button": "Ver la cita",
     "buttonText": "Ver la cita: {url}",
     "why": "Te llega porque diriges o administras el salón. Puedes dejar de recibir estos avisos en {settings}.",
-    "whyText": "Puedes dejar de recibir estos avisos en Ajustes > Seguridad: {url}"
+    "whyText": "Puedes dejar de recibir estos avisos en Ajustes > Seguridad: {url}",
+    "subjectMoved": "{client} ha cambiado su cita al {when}",
+    "moved": "{client} ha cambiado de día u hora su cita en {salon} desde el enlace del email.",
+    "before": "Antes: {when}"
   },
   "tips": {
     "footer": "Durante la prueba te mandaremos como mucho unos pocos consejos; puedes darte de baja con un clic.",

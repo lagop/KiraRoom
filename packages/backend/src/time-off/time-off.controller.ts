@@ -22,6 +22,7 @@ import {
   CreateTimeOffRequestDto,
   DecideTimeOffDto,
   HoursPreviewDto,
+  LastDayPreviewDto,
   TimeOffQueryDto,
   TimeOffRequestsQueryDto,
   UpdateTimeOffDto,
@@ -68,6 +69,14 @@ export class TimeOffController {
   @ApiOperation({ summary: "Appointments new opening or working hours would leave outside (nothing is saved)" })
   previewHours(@CurrentUser() user: TimeOffUser, @Body() dto: HoursPreviewDto) {
     return this.timeOff.previewHours(user, dto);
+  }
+
+  @Post("last-day-preview")
+  @HttpCode(200)
+  @Roles(...SALON_MANAGERS)
+  @ApiOperation({ summary: "Appointments a professional's last day would leave behind (nothing is saved)" })
+  previewLastDay(@CurrentUser() user: TimeOffUser, @Body() dto: LastDayPreviewDto) {
+    return this.timeOff.previewLastDay(user, dto);
   }
 
   @Get("conflicts")

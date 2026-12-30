@@ -255,6 +255,13 @@ exports[`time off forms, message by message HoursPreviewDto 1`] = `
 ]
 `;
 
+exports[`time off forms, message by message LastDayPreviewDto 1`] = `
+[
+  "El profesional no es válido.",
+  "Las fechas tienen que ser días válidos (AAAA-MM-DD).",
+]
+`;
+
 exports[`time off forms, message by message TimeOffQueryDto 1`] = `
 [
   "El profesional no es válido.",

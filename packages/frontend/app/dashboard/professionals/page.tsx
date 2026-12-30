@@ -17,6 +17,9 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RateChangeOption } from "@/components/commissions/RateChangeOption";
 import { useTranslations } from "@/lib/use-translation";
 import { HelpHint } from "@/components/help/help-hint";
+import { HoursConflictDialog } from "@/components/time-off/HoursConflictDialog";
+import type { TimeOffConflict } from "@/lib/time-off";
+import { lastDayLabel } from "@/lib/last-day";
 import { PanelAccessBlock } from "@/src/components/team/panel-access";
 import type { PanelAccess } from "@/lib/panel-access";
 import {
@@ -50,6 +53,8 @@ interface Professional {
   /** "Comisión de productos", the same way. */
   productCommissionRate?: number | string | null;
   hireDate?: string;
+  /** Their last day in the salon, when they leave. */
+  terminationDate?: string | null;
   isActive: boolean;
   services?: {
     serviceId: string;
@@ -87,6 +92,7 @@ function ProfessionalsPageContent() {
     commissionRate: "",
     productCommissionRate: "",
     hireDate: "",
+    terminationDate: "",
     isActive: true,
     serviceIds: [] as string[],
   });
@@ -116,6 +122,8 @@ function ProfessionalsPageContent() {
   // error banner is behind it (the drawer covers the whole screen).
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // What they already have after a new last day, before saving it.
+  const [lastDayConflicts, setLastDayConflicts] = useState<TimeOffConflict[] | null>(null);
 
   // Deleting and deactivating are confirmed in the panel's dialog.
   const [confirmDelete, setConfirmDelete] = useState<Professional | null>(null);
@@ -199,11 +207,24 @@ function ProfessionalsPageContent() {
   const onlyTheirs =
     rest.length > 0 ? services.filter((s) => formData.serviceIds.includes(s.id) && !takenAlready.has(s.id)) : [];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    void save(false);
+  };
+
+  const save = async (lastDayAccepted: boolean) => {
     setFormError(null);
     setSaving(true);
     try {
+      const savedLastDay = editingProfessional?.terminationDate?.split("T")[0] ?? "";
+      if (editingProfessional && formData.terminationDate && formData.terminationDate !== savedLastDay && !lastDayAccepted) {
+        const { conflicts } = await apiClient.previewLastDay(editingProfessional.id, formData.terminationDate);
+        if (conflicts.length > 0) {
+          setLastDayConflicts(conflicts);
+          return;
+        }
+      }
+      setLastDayConflicts(null);
       const specialtiesArray = formData.specialties
         .split(",")
         .map((s) => s.trim())
@@ -239,6 +260,8 @@ function ProfessionalsPageContent() {
           updateData.productCommissionRate = productCommissionRate;
         if ((rateChanged || pendingAtOther) && rateToPending) updateData.applyRateToPending = true;
         if (formData.hireDate) updateData.hireDate = formData.hireDate;
+        // Emptied, they stay after all.
+        if (formData.terminationDate !== savedLastDay) updateData.terminationDate = formData.terminationDate || null;
         updateData.isActive = formData.isActive;
         // Always sent, the form having loaded them: an empty list now
         // clears them (the last service could not be unticked).
@@ -262,6 +285,7 @@ function ProfessionalsPageContent() {
           commissionRate: commissionRateForCreate(formData.commissionRate),
           productCommissionRate: commissionRateForCreate(formData.productCommissionRate),
           hireDate: formData.hireDate ? new Date(formData.hireDate) : undefined,
+          terminationDate: formData.terminationDate || undefined,
           serviceIds: formData.serviceIds,
           ...(onlyTheirs.length > 0 ? { othersKeepServices: othersKeep } : {}),
         });
@@ -282,6 +306,7 @@ function ProfessionalsPageContent() {
         commissionRate: "",
         productCommissionRate: "",
         hireDate: "",
+        terminationDate: "",
         isActive: true,
         serviceIds: [],
       });
@@ -336,6 +361,7 @@ function ProfessionalsPageContent() {
       hireDate: professional.hireDate
         ? professional.hireDate.split("T")[0]
         : "",
+      terminationDate: professional.terminationDate?.split("T")[0] ?? "",
       isActive: professional.isActive,
       serviceIds,
     });
@@ -432,6 +458,7 @@ function ProfessionalsPageContent() {
       commissionRate: "",
       productCommissionRate: "",
       hireDate: "",
+      terminationDate: "",
       isActive: true,
       serviceIds: [],
     });
@@ -474,6 +501,16 @@ function ProfessionalsPageContent() {
       });
     }
   };
+
+  const conflictDialog = (
+    <HoursConflictDialog
+      lastDay
+      conflicts={lastDayConflicts}
+      saving={saving}
+      onCancel={() => setLastDayConflicts(null)}
+      onConfirm={() => void save(true)}
+    />
+  );
 
   // One they already have is not taken away here; without one, it can wait.
   const emailNeeded = !!editingProfessional && !!shownEmail(editingProfessional.email);
@@ -556,6 +593,11 @@ function ProfessionalsPageContent() {
                           {t("professionals.position")}:
                         </span>{" "}
                         {professional.position}
+                      </p>
+                    )}
+                    {professional.isActive && professional.terminationDate && (
+                      <p className="mt-1 text-sm text-amber-700 break-words">
+                        {lastDayLabel(professional.terminationDate, rateLocale, t)}
                       </p>
                     )}
                   </div>
@@ -715,6 +757,22 @@ function ProfessionalsPageContent() {
                     }
                   />
                   <p className="mt-1 text-xs text-gray-500">{t("professionals.list.hireDateHint")}</p>
+                </div>
+
+                <div>
+                  <label htmlFor="professional-last-day" className="block text-sm font-medium mb-1">
+                    {t("professionals.list.lastDay")}
+                  </label>
+                  <Input
+                    id="professional-last-day"
+                    type="date"
+                    min={formData.hireDate || undefined}
+                    value={formData.terminationDate}
+                    onChange={(e) =>
+                      setFormData({ ...formData, terminationDate: e.target.value })
+                    }
+                  />
+                  <p className="mt-1 text-xs text-gray-500">{t("professionals.list.lastDayHint")}</p>
                 </div>
               </div>
 
@@ -1071,6 +1129,8 @@ function ProfessionalsPageContent() {
           </div>
         </div>
       )}
+
+      {conflictDialog}
     </div>
   );
 }

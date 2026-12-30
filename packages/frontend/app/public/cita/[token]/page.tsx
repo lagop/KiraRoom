@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { AlertCircle, CalendarX, Check, CreditCard, Loader2, Phone } from "lucide-react";
+import { AlertCircle, CalendarClock, CalendarX, Check, CreditCard, Loader2, Phone } from "lucide-react";
 import { formatBookingDate } from "@/lib/public-booking";
 import { euros, paymentReturn, safeCheckoutUrl } from "@/lib/booking-payment";
 import { publicPageText as t } from "@/lib/translate";
@@ -10,6 +10,7 @@ import { dateLocaleOf } from "@/lib/date-format";
 import { moneyFormatOf } from "@/lib/money-format";
 import { type BookingCalendar, clockAt, safeCalendar } from "@/lib/booking-calendar";
 import { CalendarLinks } from "@/components/booking/calendar-links";
+import { MoveAppointment } from "@/components/booking/move-appointment";
 
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
@@ -18,6 +19,7 @@ const API =
 interface CancelLinkInfo {
   state: "cancellable" | "too_late" | "cancelled" | "closed" | "awaiting_payment";
   canCancel: boolean;
+  status?: string;
   salonName: string;
   salonPhone: string | null;
   /** Which of the salon's locations, when it has several. */
@@ -34,6 +36,8 @@ interface CancelLinkInfo {
   /** Just booked, inside minCancelHours: until when it can be undone. */
   graceUntil?: string | null;
   calendar?: BookingCalendar | null;
+  /** "Cambiar de día": open, already used, only the salon can (call), or nothing to move (off). Absent from older servers. */
+  move?: { state: "open" | "used" | "call" | "off"; firstDay: string | null; lastDay: string | null } | null;
   /** Online payment at booking: held while she pays, paid, or none. */
   payment: {
     state: "none" | "awaiting" | "paid";
@@ -57,7 +61,8 @@ const POLL_TIMES = 20;
  * an online booking opens. The client cancels without an account, outside
  * the salon's minimum notice or in the first minutes after booking; later
  * she is asked to call the salon.
- * No rescheduling here.
+ * With that same notice she may move it once to another day or time
+ * (MoveAppointment), keeping the service and what she paid.
  *
  * Opening it cancels nothing: mail scanners and link previews follow links,
  * so only the button does (POST).
@@ -80,6 +85,9 @@ export default function CancelAppointmentPage() {
   const [goneUrl, setGoneUrl] = useState<string | null>(null);
   // Just paid: a first press on "Cancelar mi cita" asks before cancelling.
   const [asking, setAsking] = useState(false);
+  const [moving, setMoving] = useState(false);
+  // Moved just now, from here.
+  const [moved, setMoved] = useState(false);
 
   useEffect(() => {
     setBack(paymentReturn(window.location.search));
@@ -386,6 +394,27 @@ export default function CancelAppointmentPage() {
     );
   }
 
+  if (moved && (info.state === "cancellable" || info.state === "too_late")) {
+    return shell(
+      <div role="status" data-test="move-done" className="space-y-4">
+        <Check className="w-12 h-12 text-green-600 mx-auto" aria-hidden="true" />
+        <h1 className="text-xl font-semibold">{t("publicPages.appointment.movedTitle")}</h1>
+        {details}
+        <CalendarLinks calendar={safeCalendar(info.calendar)} />
+        <p className="text-sm text-gray-600">
+          {sentences(
+            info.status === "pending"
+              ? t("publicPages.appointment.movedPending", { salon: info.salonName })
+              : t("publicPages.appointment.salonTold", { salon: info.salonName }),
+            paid && amount && t("publicPages.appointment.movedPaid", { amount }),
+            t("publicPages.appointment.moveUsed"),
+          )}
+        </p>
+        {callSalon}
+      </div>,
+    );
+  }
+
   if (info.state === "too_late") {
     return shell(
       <div data-test="cancel-too-late" className="space-y-4">
@@ -424,6 +453,30 @@ export default function CancelAppointmentPage() {
     );
   }
 
+  const mayMove = info.move?.state === "open";
+  if (moving && mayMove) {
+    return shell(
+      <div className="space-y-4">
+        <CalendarClock className="w-10 h-10 text-purple-600 mx-auto" aria-hidden="true" />
+        <h1 className="text-xl font-semibold">{t("publicPages.appointment.moveTitle")}</h1>
+        {details}
+        <MoveAppointment
+          token={token}
+          info={info}
+          dateLocale={dateLocale}
+          onBack={() => setMoving(false)}
+          onMoved={(after) => {
+            const now = after as CancelLinkInfo;
+            // Changed meanwhile (cancelled, moved in another tab): how it stands.
+            setMoved(now.move?.state === "used" || now.state === "too_late");
+            setMoving(false);
+            setInfo(now);
+          }}
+        />
+      </div>,
+    );
+  }
+
   return shell(
     <div data-test="cancel-ready" className="space-y-4">
       {paid && back === "ok" ? (
@@ -432,7 +485,11 @@ export default function CancelAppointmentPage() {
         <CalendarX className="w-10 h-10 text-gray-500 mx-auto" aria-hidden="true" />
       )}
       <h1 className="text-xl font-semibold">
-        {paid && back === "ok" ? t("publicPages.appointment.paidTitle") : t("publicPages.appointment.askTitle")}
+        {paid && back === "ok"
+          ? t("publicPages.appointment.paidTitle")
+          : mayMove
+            ? t("publicPages.appointment.moveOrCancelTitle")
+            : t("publicPages.appointment.askTitle")}
       </h1>
       {details}
       {paid && back === "ok" && <CalendarLinks calendar={safeCalendar(info.calendar)} />}
@@ -444,14 +501,30 @@ export default function CancelAppointmentPage() {
                 amount: amount || t("publicPages.appointment.whatYouPaid"),
               })
             : t("publicPages.appointment.freesSlot", { salon: info.salonName }),
-          info.acceptsBookings === false
-            ? t("publicPages.appointment.toChangeDayCall")
-            : t("publicPages.appointment.toChangeDay"),
+          mayMove
+            ? false
+            : info.move?.state === "used"
+              ? t("publicPages.appointment.moveUsed")
+              : info.acceptsBookings === false || info.move?.state === "call"
+                ? t("publicPages.appointment.toChangeDayCall")
+                : t("publicPages.appointment.toChangeDay"),
           paid && info.payment.kind === "deposit" && t("publicPages.appointment.restAtSalon"),
         )}
       </p>
-      {paid && back === "ok" && !asking ? (
-        // She came to read that it is booked: the button only asks.
+      {mayMove && !asking && (
+        <button
+          type="button"
+          onClick={() => setMoving(true)}
+          disabled={sending}
+          data-test="move-open"
+          className="w-full rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-60"
+        >
+          {t("publicPages.appointment.moveButton")}
+        </button>
+      )}
+      {(mayMove || (paid && back === "ok")) && !asking ? (
+        // She may have come for something else (to change the day, to read
+        // that it is booked): the button only asks.
         <button
           type="button"
           onClick={() => setAsking(true)}

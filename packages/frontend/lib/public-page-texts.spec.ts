@@ -50,7 +50,7 @@ function pageFiles(dir: string): string[] {
     return /\.tsx?$/.test(entry.name) ? [rel] : [];
   });
 }
-const files = [...pageFiles("app/public"), ...pageFiles("app/embed"), ...pageFiles("app/sites"), "components/booking/unfinished-booking-notice.tsx", "components/booking/calendar-links.tsx"];
+const files = [...pageFiles("app/public"), ...pageFiles("app/embed"), ...pageFiles("app/sites"), "components/booking/unfinished-booking-notice.tsx", "components/booking/calendar-links.tsx", "components/booking/move-appointment.tsx"];
 const sources = files.map((file) => ({ file, text: fs.readFileSync(path.join(root, file), "utf8") }));
 
 console.log("\n=== the pages and the catalogue ===");

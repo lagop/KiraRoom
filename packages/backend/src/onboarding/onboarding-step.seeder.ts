@@ -75,8 +75,20 @@ const DEFAULT_STEP_DEFS: Array<{
     detectName: "hasLegalData",
   },
   {
-    key: "branding",
+    // The automatic invoice comes switched off, and salons found out at the
+    // end of the month: asked here, with no answer ticked beforehand. "No"
+    // is an answer too.
+    key: "auto_invoice",
     order: 10,
+    group: OnboardingGroup.checklist_optional,
+    titleI18nKey: "onboarding.auto_invoice.title",
+    descI18nKey: "onboarding.auto_invoice.desc",
+    href: "/dashboard/settings/fiscal#factura-automatica",
+    detectName: "hasInvoiceChoice",
+  },
+  {
+    key: "branding",
+    order: 11,
     group: OnboardingGroup.checklist_optional,
     titleI18nKey: "onboarding.branding.title",
     descI18nKey: "onboarding.branding.desc",

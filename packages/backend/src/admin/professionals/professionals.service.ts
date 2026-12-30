@@ -62,6 +62,14 @@ const UPCOMING_STATUSES: AppointmentStatus[] = [
   AppointmentStatus.in_progress,
 ];
 
+/** The last day may be the first one, never before it. By calendar day: a hire date can carry the hour. */
+function assertLastDayAfterFirst(first: Date | null | undefined, last: Date | null | undefined): void {
+  if (!first || !last) return;
+  if (last.toISOString().slice(0, 10) < first.toISOString().slice(0, 10)) {
+    throw new BadRequestException("El último día no puede ser anterior a la fecha de alta.");
+  }
+}
+
 /** Creating with `isActive: false` (the legacy POST /professionals allows it). */
 type CreateInput = CreateProfessionalDto & { tenantId: string; isActive?: boolean; terminationDate?: string | null };
 
@@ -161,6 +169,10 @@ export class AdminProfessionalsService {
       ...professionalData
     } = createProfessionalDto;
     const isActive = professionalData.isActive ?? true;
+    assertLastDayAfterFirst(
+      requiredDateUpdate(professionalData.hireDate) ?? null,
+      optionalDateUpdate(professionalData.terminationDate) ?? null,
+    );
     const serviceIds = await this.salonServiceIds(professionalData.tenantId, requestedServices);
     const locations = await this.salonLocationIds(professionalData.tenantId, requestedLocations, primaryLocationId);
 
@@ -412,10 +424,18 @@ export class AdminProfessionalsService {
         email: true,
         commissionRate: true,
         productCommissionRate: true,
+        hireDate: true,
+        terminationDate: true,
         user: { select: { id: true, role: true, email: true } },
       },
     });
     if (!current) throw new NotFoundException(PROFESSIONAL_NOT_FOUND);
+    const lastDay = optionalDateUpdate(terminationDate);
+    const firstDay = requiredDateUpdate(hireDate);
+    // Only when one of the two is being changed: an old pair never blocks another edit.
+    if (lastDay !== undefined || (firstDay && current.terminationDate)) {
+      assertLastDayAfterFirst(firstDay ?? current.hireDate, lastDay === undefined ? current.terminationDate : lastDay);
+    }
     // A new percentage counts from today: what they already did keeps the
     // old one, unless the owner asks for the pending too (commission-rate-change.ts).
     const rateChange =
@@ -435,8 +455,8 @@ export class AdminProfessionalsService {
     const professionalData = {
       ...fields,
       ...(ownerUserId ? { userId: ownerUserId } : {}),
-      hireDate: requiredDateUpdate(hireDate),
-      terminationDate: optionalDateUpdate(terminationDate),
+      hireDate: firstDay,
+      terminationDate: lastDay,
     };
 
     // The professional signs in with the email on their record (see

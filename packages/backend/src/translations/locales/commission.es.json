@@ -13,5 +13,32 @@
     "payoutAlreadyUndone": "Este pago ya se ha deshecho.",
     "onlyLatestPayout": "Solo se puede deshacer el último pago de cada profesional. Deshaz primero los posteriores.",
     "periodDatesRequired": "Indica las fechas de inicio y fin del periodo (AAAA-MM-DD)."
+  },
+  "pdf": {
+    "title": "Comisiones de {name}",
+    "period": "Del {start} al {end}",
+    "rates": "Comisión de servicios: {service} · de productos: {product}",
+    "sales": "Ventas (base de la comisión)",
+    "earned": "Comisión generada",
+    "adjustments": "Ajustes por devolución",
+    "adjustment": "Ajuste por devolución",
+    "net": "Neto del período",
+    "paid": "Pagos hechos en el período",
+    "lines": "Citas y ventas",
+    "payouts": "Pagos del período",
+    "payout": "Pago de comisiones",
+    "payoutUpTo": "Pago de lo pendiente hasta el {date}",
+    "product": "Producto: {name}",
+    "withoutTax": "Base sin {tax}; cobrado {amount}",
+    "colDate": "Fecha",
+    "colConcept": "Concepto",
+    "colBase": "Base",
+    "colCommission": "Comisión",
+    "colState": "Estado",
+    "colPaid": "Pagado",
+    "statePaid": "Pagada",
+    "statePending": "Pendiente",
+    "empty": "Sin movimientos en este período.",
+    "refundedLater": "Devuelta después de pagarla: se descuenta en el ajuste por devolución"
   }
 }

@@ -206,7 +206,7 @@
       "mode": "Regime",
       "defaultSeries": "Default series",
       "defaultTaxRate": "Default {tax} rate",
-      "autoInvoiceAppointments": "Auto-generate invoice when appointments complete",
+      "autoInvoiceAppointments": "Automatic invoice for each appointment?",
       "diputacion": "Deputation (TicketBAI only)",
       "diputacionBizkaia": "Bizkaia",
       "diputacionGipuzkoa": "Gipuzkoa",
@@ -295,7 +295,19 @@
       "certDeactivateTitle": "Deactivate the certificate «{alias}»?",
       "certDeactivateBody": "It will no longer be used to sign. If sending to the tax agency is active, you will need another certificate.",
       "certDeactivateError": "The certificate was not deactivated",
-      "certFileUnreadable": "The file could not be read"
+      "certFileUnreadable": "The file could not be read",
+      "autoInvoiceYes": "Yes, one for each completed appointment",
+      "autoInvoiceYesHint": "With the appointment's services and its date. An issued invoice cannot be deleted: a mistake is fixed with a corrective one.",
+      "autoInvoiceNo": "No, I make them",
+      "autoInvoiceNoHint": "With «Issue invoice» on the appointment, when the client asks for it or whenever you like.",
+      "externalInvoicing": "What do you make your invoices with?",
+      "externalInvoicingNo": "With KiraRoom",
+      "externalInvoicingNoHint": "The till makes the simplified invoice of products and services without an appointment by itself. For appointments, as you choose below.",
+      "externalInvoicingYes": "I invoice with another system",
+      "externalInvoicingYesHint": "KiraRoom takes the payment and gives a receipt, but makes no invoice: not at the till, not for appointments, not by hand. You have to invoice every sale in your other program.",
+      "confirmExternalOn": "KiraRoom stops making invoices. You have to make the invoice or ticket of every sale in your other program. The ones already issued stay in Invoices, and you can rectify or cancel them.",
+      "confirmExternalOff": "KiraRoom makes invoices again: the till will make the one for products and services without an appointment by itself. What was charged until now is not invoiced automatically.",
+      "autoInvoiceNeedsIssuer": "Fill in the tax ID and legal name above: while they are missing, no automatic invoice is made."
     },
     "errors": {
       "invalidLines": "Each line must have a description, a quantity greater than zero, and valid values.",
@@ -387,6 +399,12 @@
       "ipsi": "Your salon is in Ceuta or Melilla, but it invoices with {current}. IPSI applies there.",
       "link": "Change it in Tax settings"
     },
+    "external": {
+      "title": "Your salon invoices with another system",
+      "body": "KiraRoom makes no new invoices: make them in your other program. The ones already issued here are kept, and you can download, rectify or cancel them.",
+      "link": "Change it in Tax settings",
+      "empty": "There are no invoices made in KiraRoom."
+    },
     "issuerBanner": {
       "title": "Your salon's details are missing from your invoices",
       "missing": "Every invoice must show the salon's {fields}.",
@@ -421,6 +439,9 @@
       "match": "What was charged in the quarter ({charged}) matches what was invoiced ({invoiced}).",
       "autoOff": "Appointments are not invoiced automatically in your salon.",
       "autoLink": "Change it in Tax settings",
+      "externalIncome": "Your salon invoices with another system: these figures only add up the invoices made in KiraRoom. Use the ones in your other program.",
+      "externalTitle": "Your salon invoices with another system: do not file this draft",
+      "externalBody": "It only adds up the invoices made in KiraRoom ({invoiced}), not the ones in your other program. In the quarter you charged {charged} in KiraRoom. The return comes from your other program or your accountant.",
       "howCounted": "Taxes included, less what was refunded in the quarter. Selling a gift card does not count; using it does."
     },
     "title": "Accounting",
@@ -721,6 +742,10 @@
       "title": "The salon's contact email is missing",
       "text": "It appears on your website and in the legal notice, so your clients can write to you. Bookings keep working in the meantime.",
       "link": "Add it in Settings"
+    },
+    "auto_invoice": {
+      "title": "Decide on automatic invoices",
+      "desc": "One for each completed appointment, or make them by hand."
     }
   },
   "rebooking": {
@@ -1117,6 +1142,11 @@
       "locationsOne": "1 of the locations you pay for: this plan includes only one",
       "locationsMany": "{count} of the locations you pay for: this plan includes only one",
       "dataKept": "What you already have saved there is not deleted: it is back if you move up again."
+    },
+    "referral": {
+      "title": "A free month for coming recommended",
+      "pending": "{salon} recommended KiraRoom to you. When you pay your first invoice we credit you one month of your plan, taken off the next one by itself. There is nothing else to do.",
+      "credited": "{salon} recommended KiraRoom to you and you have your free month: we credited {amount}, taken off your next invoice by itself."
     }
   },
   "plans": {
@@ -1350,7 +1380,8 @@
       "settings": "Settings",
       "security": "Security",
       "activity": "Activity",
-      "activation": "Activation"
+      "activation": "Activation",
+      "calls": "To call"
     },
     "billing": {
       "title": "Salon billing",
@@ -2190,6 +2221,27 @@
       "col_joined": "Joined",
       "empty": "No users found.",
       "showing": "{from} to {to} of {total}"
+    },
+    "calls": {
+      "title": "To call",
+      "subtitle": "Salons whose trial ended and that never paid. Those with a courtesy plan or that asked to delete their account are left out.",
+      "from": "Ended from",
+      "to": "To",
+      "apply": "Show",
+      "count": "Salons: {count}",
+      "loading": "Loading…",
+      "load_error": "The list could not be loaded.",
+      "empty": "No unpaid trial ended between those dates.",
+      "col_salon": "Salon",
+      "col_phone": "Phone",
+      "col_owner": "Contact",
+      "col_ended": "Ended",
+      "col_appointments": "Appointments",
+      "col_clients": "Clients",
+      "col_last_login": "Last sign-in",
+      "no_phone": "No phone",
+      "no_tips": "Wants no advice by email",
+      "in_grace": "In the days of margin"
     }
   },
   "dashboard": {
@@ -2623,7 +2675,8 @@
       "cancelled": "Appointment cancelled",
       "completed": "Appointment completed",
       "no_show": "No-show",
-      "status_changed": "Status changed"
+      "status_changed": "Status changed",
+      "moved_by_client": "The client changed it from her link"
     },
     "suggestions": {
       "findTimes": "Search again",
@@ -2957,7 +3010,7 @@
         "label": "Minimum notice to cancel online",
         "noPolicy": "No policy",
         "hours": "{hours} hours",
-        "description": "With less notice, your clients can no longer cancel from the link in the email and have to call you, except in the 15 minutes after booking, in case they made a mistake. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
+        "description": "With less notice, your clients can no longer cancel or change the appointment from the link in the email and have to call you, except in the 15 minutes after booking, in case they made a mistake. The virtual receptionist explains it. KiraRoom charges nothing for cancelling."
       },
       "cancellationPolicyText": {
         "label": "Cancellation policy (for information)",
@@ -3550,7 +3603,11 @@
       "othersKeep": "The rest of the team keeps doing: {services}",
       "othersKeepOn": "Until now the whole team did them. Clients can still choose anyone.",
       "othersKeepOff": "Clients will only be able to book these services with this person.",
-      "hireDateHint": "They cannot be booked online before this date."
+      "hireDateHint": "They cannot be booked online before this date.",
+      "lastDay": "Last day (if leaving)",
+      "lastDayHint": "Bookable up to and including that day. Empty: stays in the team.",
+      "lastDayOn": "Last day: {date}",
+      "leftOn": "Their last day was {date}. Deactivate their record to free the place in the plan."
     },
     "scheduleProblems": "Check the schedule: some time slots can't be saved.",
     "weeklySchedule": "Weekly schedule",
@@ -4036,7 +4093,10 @@
     "my_payouts": "Your payouts",
     "my_pending_hint": "Pending up to today ({date}), refund adjustments included.",
     "my_empty": "You have no pending commissions",
-    "on_base": "{amount} without {tax}"
+    "on_base": "{amount} without {tax}",
+    "download_pdf": "Download PDF",
+    "pdf_error": "The PDF could not be downloaded",
+    "refunded_later": "Refunded after it was paid"
   },
   "description": "Description",
   "email_campaigns": {
@@ -4813,6 +4873,7 @@
     "promo_remove": "Remove",
     "promo_code_help": "Applied after the manual discounts and before the points. It does not count towards your discount limit.",
     "promo_line": "Promotion {code}",
+    "external_invoicing_note": "No invoice from KiraRoom: make the invoice or ticket in your other program.",
     "invoice_skipped_title": "Sale charged without an invoice",
     "till": {
       "choose_professional": "Choose who did «{name}»: with no professional, the commission would go to nobody.",
@@ -5189,7 +5250,7 @@
     "summary_date": "Date",
     "summary_time": "Time",
     "summary_location": "Location",
-    "done_email": "We will email you the details. If you are already a client of the salon, they go to the email address it has on file for you.",
+    "done_email": "We will email the details to {email}. If you are already a client of the salon, they go to the email address it has on file for you.",
     "done_phone": "To change or cancel it, call the salon:",
     "done_ref": "Reference: {ref}",
     "book_another": "Make another booking",
@@ -5201,7 +5262,11 @@
     "notes_placeholder": "Anything the salon should know before your appointment",
     "done_cancel_link": "Cancel my appointment",
     "done_phone_change": "To change it, call the salon:",
-    "slots_failed": "The free times could not be loaded."
+    "slots_failed": "The free times could not be loaded.",
+    "email_did_you_mean": "Did you mean",
+    "done_move": "If you need another day or can no longer come, do it yourself here:",
+    "done_move_link": "Change or cancel my appointment",
+    "done_phone_question": "For any question, call the salon:"
   },
   "sites": {
     "notFoundTitle": "Salon not found",
@@ -5948,6 +6013,11 @@
       "titleOne": "1 appointment falls outside the new hours",
       "titleMany": "{count} appointments fall outside the new hours",
       "hint": "They are not cancelled or moved on their own: move them or tell the clients. You can open each one in the calendar before saving."
+    },
+    "lastDay": {
+      "titleOne": "1 appointment falls after their last day",
+      "titleMany": "{count} appointments fall after their last day",
+      "hint": "They are not cancelled or moved on their own: give them to someone else in the team or tell the clients. You can open each one in the calendar before saving."
     }
   },
   "publicChat": {
@@ -6260,7 +6330,30 @@
       "bookAnotherCall": "If you want another appointment, call the salon.",
       "toChangeDayCall": "To move it to another day, call the salon.",
       "cancelYes": "Yes, cancel my appointment",
-      "cancelNo": "No, keep it"
+      "cancelNo": "No, keep it",
+      "moveButton": "Change day or time",
+      "moveOrCancelTitle": "Do you want to change or cancel your appointment?",
+      "moveTitle": "Change your appointment",
+      "moveDay": "New day",
+      "movePickDay": "Choose a day.",
+      "movePickTime": "Choose a time",
+      "moveUntil": "You can only book online until {date}.",
+      "moveNoTimes": "No free times that day. Try another.",
+      "moveSlotsFailed": "The free times could not be loaded. Try again in a moment.",
+      "moveTimes": "Free times",
+      "moveWith": "With {professional}",
+      "moveWithOther": "With somebody else of the team",
+      "moveOnce": "You can only change it yourself once. The service and anything you paid stay the same.",
+      "moveTo": "Change to {date} at {time}",
+      "moveBack": "Go back without changing",
+      "moveLate": "That time is close: if you choose it, you will no longer be able to cancel online.",
+      "moveLatePaid": "That time is close: if you choose it, you will no longer be able to cancel online, and the salon will decide whether to refund what you paid.",
+      "moveTaken": "That time is no longer free. Choose another.",
+      "moveFailed": "The appointment could not be changed. Try again in a moment.",
+      "movedTitle": "Your appointment has changed",
+      "movedPending": "We have told {salon}, who still has to confirm it.",
+      "movedPaid": "The {amount} you paid still counts for this appointment.",
+      "moveUsed": "You have already changed it once: for another change, call the salon."
     },
     "review": {
       "optedOutTitle": "Done",
@@ -6329,9 +6422,9 @@
       "dataUse": "{salon} will use your name, phone and email to manage your appointment and send you notices about it (confirmation, reminders and changes) and, unless you tick the box above, promotions by email. <a>Privacy policy</a>",
       "doneConfirmed": "Appointment confirmed!",
       "doneRequested": "Request received",
-      "confirmedEmail": "We have sent you an email with the details of your appointment.",
+      "confirmedEmail": "We have emailed the details of your appointment to {email}. If you are already a client of the salon, they go to the address it has on file for you.",
       "confirmedPhone": "The salon will contact you by phone if anything changes.",
-      "requestedEmail": "We have received your request. The salon will confirm the appointment and you will get an email when it does.",
+      "requestedEmail": "We have received your request. The salon will confirm the appointment and you will get an email at {email} when it does. If you are already a client of the salon, it goes to the address it has on file for you.",
       "requestedPhone": "We have received your request. The salon will confirm the appointment by phone.",
       "ref": "Ref: {ref}",
       "cancelLink": "Cancel my appointment",
@@ -7214,7 +7307,7 @@
     "readOnlyNotice": {
       "suspendedTitle": "Your subscription is suspended because of a pending payment.",
       "readOnlyTitle": "Your account is in read-only mode.",
-      "body": "You can view and export your data, but not create or change appointments, clients or services, and your page doesn't accept bookings.",
+      "body": "You can view and export your data, but not create or change appointments, clients or services, and your page doesn't accept bookings. The appointments you already have stand: their reminders go out and you can cancel them.",
       "exportUntil": "You can export it until {date}; 30 days later it is anonymised.",
       "askPayment": "Ask the salon's management to update the payment.",
       "askPlan": "Ask the salon's management to choose a plan.",

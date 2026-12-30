@@ -352,6 +352,56 @@ describe("the sale's invoice", () => {
   });
 });
 
+describe("a salon that invoices with another system (externalInvoicing)", () => {
+  const external = { ...TAX_INCLUDED, externalInvoicing: true };
+
+  it("charges services and products with no invoice, no number used and no warning", async () => {
+    const t = harness({ fiscal: external });
+    const out = await t.sell({
+      items: [{ serviceId: "svc1", quantity: 1 }, { productId: "prod1", quantity: 2 }],
+      payments: [{ method: "card", amount: 6000 }],
+    });
+    expect(out).toMatchObject({ status: "completed", total: 6000, invoice: null, externalInvoicing: true });
+    expect(out.invoiceSkipped).toBeUndefined();
+    expect(t.payments.reduce((sum, p) => sum + p.amount, 0)).toBe(6000);
+    expect(t.tables.store.sales).toHaveLength(1);
+    expect(t.tables.store.lines).toHaveLength(2);
+    expect(t.issued()).toHaveLength(0);
+  });
+
+  it("over 3.000 EUR without a NIF: charged, that limit is the other program's", async () => {
+    const t = harness({ fiscal: external });
+    const out = await t.sell({ clientId: "c1", items: [{ serviceId: "svc-big", quantity: 1 }], payments: [{ method: "card", amount: 310000 }] });
+    expect(out).toMatchObject({ total: 310000, invoice: null });
+    expect(t.issued()).toHaveLength(0);
+  });
+
+  it("the quote tells the till there is no invoice from here", async () => {
+    const body: any = { tenantId: "t1", actor: OWNER, items: [{ serviceId: "svc1", quantity: 1 }] };
+    expect((await harness({ fiscal: external }).pos.quote(body)).invoice).toEqual({ kind: "none", external: true });
+    expect((await harness().pos.quote(body)).invoice).toEqual({ kind: "simplified" });
+  });
+
+  it("the receipt says it is no invoice, also after going back to invoicing here", async () => {
+    const t = harness({ fiscal: { ...external } });
+    const out = await t.sell({ items: [{ serviceId: "svc1", quantity: 1 }], payments: [{ method: "card", amount: 4000 }] });
+    t.prisma.tenant.findUnique = jest.fn(async () => ({ name: "Salón Prueba", timezone: "Europe/Madrid", fiscalSettings: TAX_INCLUDED }));
+    const receipt = await t.pos.getReceipt("t1", out.saleId, OWNER);
+    expect(receipt).toMatchObject({ invoice: null, externalInvoicing: true, totalCents: 4000 });
+    const usual = harness();
+    const sale = await usual.sell({ items: [{ serviceId: "svc1", quantity: 1 }], payments: [{ method: "card", amount: 4000 }] });
+    usual.prisma.invoice.findFirst = jest.fn(async () => ({ ...usual.issued()[0] }));
+    expect(await usual.pos.getReceipt("t1", sale.saleId, OWNER)).toMatchObject({ externalInvoicing: false });
+  });
+
+  it("the setting off is a salon as always", async () => {
+    const t = harness({ fiscal: { ...TAX_INCLUDED, externalInvoicing: false } });
+    const out = await t.sell({ items: [{ serviceId: "svc1", quantity: 1 }], payments: [{ method: "card", amount: 4000 }] });
+    expect(t.issued()).toHaveLength(1);
+    expect(out.externalInvoicing).toBeUndefined();
+  });
+});
+
 describe("idempotency: the client's saleId", () => {
   const body = { saleId: SALE_ID, items: [{ serviceId: "svc1", quantity: 1 }], payments: [{ method: "cash", amount: 4000 }] };
 

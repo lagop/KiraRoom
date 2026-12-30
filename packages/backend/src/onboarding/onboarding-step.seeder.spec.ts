@@ -61,7 +61,7 @@ describe('OnboardingStepSeeder', () => {
     const listed = [...rows.values()].filter((r) => r.enabled !== false).sort((a, b) => a.order - b.order);
     expect(listed.map((r) => [r.order, r.key])).toEqual([
       [1, 'workspace_business'], [2, 'service_create'], [3, 'schedule_set'], [4, 'widget_qr_setup'], [5, 'clients_import'],
-      [6, 'first_booking'], [7, 'reminders_enabled'], [8, 'whatsapp_business'], [9, 'legal_data'], [10, 'branding'],
+      [6, 'first_booking'], [7, 'reminders_enabled'], [8, 'whatsapp_business'], [9, 'legal_data'], [10, 'auto_invoice'], [11, 'branding'],
     ]);
     expect(listed.every((r) => r.href !== '/old')).toBe(true);
     expect(rows.get('payment_method')).toMatchObject({ enabled: false, order: -1 });

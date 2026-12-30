@@ -1,5 +1,6 @@
 import type { SalonToolContext } from './salon-tools';
 import { publicFullName, publicProfessionalNames } from '../../public-site/public-professional';
+import { stillInTeamWhere } from '../../appointments/working-hours';
 
 /**
  * Turns what the model passes as serviceId / professionalId into a real id.
@@ -73,7 +74,7 @@ export async function resolveIds(
 
   if (typeof args.professionalId === 'string' && args.professionalId.trim()) {
     const rows = await ctx.prisma.professional.findMany({
-      where: { tenantId: ctx.tenantId, isActive: true },
+      where: { tenantId: ctx.tenantId, isActive: true, ...stillInTeamWhere() },
       select: { id: true, services: { select: { serviceId: true } } },
     });
     // Named as the public page names them; a hidden one is never called by her real name.

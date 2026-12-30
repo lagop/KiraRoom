@@ -19,6 +19,7 @@ import {
   History,
   Receipt,
   Rocket,
+  PhoneCall,
 } from "lucide-react";
 import apiClient from "@/lib/api";
 import { removeToken } from "@/lib/api";
@@ -72,6 +73,8 @@ export function SaasSidebar({
     { href: "/saas/tenants", icon: Building2, labelKey: "saas.nav.salons" },
     // Signup → wizard → link → bookings → paid, per signup week.
     { href: "/saas/activacion", icon: Rocket, labelKey: "saas.nav.activation" },
+    // Trials that ended unpaid, with their phone.
+    { href: "/saas/llamadas", icon: PhoneCall, labelKey: "saas.nav.calls" },
     { href: "/saas/cobros", icon: Receipt, labelKey: "saas.nav.billing" },
     { href: "/saas/users", icon: Users, labelKey: "saas.nav.users" },
     { href: "/saas/analytics", icon: BarChart2, labelKey: "saas.nav.analytics" },

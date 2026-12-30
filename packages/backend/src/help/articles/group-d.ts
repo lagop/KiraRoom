@@ -189,7 +189,11 @@ Al cobrar en [Caja](/dashboard/pos) servicios sin cita o productos, KiraRoom emi
 
 ## Citas
 
-La factura de una cita se emite cuando la cita se marca como **completada**, si tienes activado **Generar factura automáticamente al completar citas** en [Cumplimiento fiscal español](/dashboard/settings/fiscal). Cobrar la cita en caja no la completa. Si lo tienes desactivado, KiraRoom no factura las citas: puedes hacer la factura con **Nueva factura**.
+La factura de una cita se emite cuando la cita se marca como **completada**, si has elegido **Sí, una por cada cita completada** en [Cumplimiento fiscal español](/dashboard/settings/fiscal). Cobrar la cita en caja no la completa. Si no, KiraRoom no factura las citas: haz la factura con **Hacer factura** en la cita, o con **Nueva factura**.
+
+## Si facturas con otro sistema
+
+No tienes que facturar con KiraRoom: mira [Cómo usar KiraRoom si facturas con otro sistema](/dashboard/ayuda/facturo-con-otro-sistema).
 
 ## Datos del salón
 
@@ -267,8 +271,9 @@ Si dudas entre rectificar o anular, consúltalo con tu gestoría.`,
 4. **Régimen fiscal del territorio**: IVA en península y Baleares, IGIC en Canarias, IPSI en Ceuta y Melilla. Al cambiarlo se ajusta el tipo por defecto.
 5. **Tipo de IVA por defecto** (o de IGIC o IPSI, según tu régimen). Si es el 0 %, aparece **Qué significa el 0 % en tus facturas**: la exención que elijas sale escrita en las facturas nuevas. Pregunta a tu gestoría cuál es la tuya.
 6. **Mis precios ya incluyen el impuesto**: se aplica a las facturas de citas y de caja. Ojo: cambiarlo cambia lo que pagan tus clientas, y el aviso de confirmación te muestra el antes y el después.
-7. **Generar factura automáticamente al completar citas**.
-8. Pulsa **Guardar**. Si cambias el NIF, la serie, el régimen o los precios con impuesto, te pide confirmarlo con **Guardar cambios**.
+7. **¿Con qué haces tus facturas?**: **Con KiraRoom**, o **Facturo con otro sistema** si las haces en otro programa. En ese caso KiraRoom no hace ninguna factura nueva.
+8. **¿Factura automática de cada cita?** (solo si facturas con KiraRoom): elige si KiraRoom hace una factura por cada cita completada o si las haces a mano. Una factura emitida no se borra: se rectifica.
+9. Pulsa **Guardar**. Si cambias el NIF, la serie, el régimen, los precios con impuesto o con qué facturas, te pide confirmarlo con **Guardar cambios**.
 
 Las facturas ya emitidas no cambian: conservan su NIF, su serie, su impuesto y sus importes.
 
@@ -305,6 +310,43 @@ En la misma página, quien dirige el salón puede subir ya el certificado del sa
 Se podrá elegir **Verifactu (nacional)** en **Régimen**. Para activarlo hará falta el NIF del salón, un certificado electrónico propio y elegir qué significa el 0 % en tus facturas. Una vez activado, se mantiene hasta el 31 de diciembre, y las facturas emitidas antes no se envían.
 
 Qué obligaciones y plazos tienes tú con Verifactu o TicketBAI: consúltalo con tu gestoría.`,
+  },
+  {
+    slug: 'facturo-con-otro-sistema',
+    category: 'facturas',
+    title: 'Cómo usar KiraRoom si facturas con otro sistema',
+    summary: 'No es obligatorio facturar con KiraRoom: qué cambia al elegir «Facturo con otro sistema» y qué te toca hacer a ti.',
+    pages: ['/dashboard/settings/fiscal'],
+    keywords: ['desactivar facturas', 'desactivar facturación', 'otro programa', 'asesor', 'gestoría', 'sin factura', 'obligatorio facturar', 'recibo', 'factura duplicada'],
+    audience: 'managers',
+    body: `No es obligatorio facturar con KiraRoom. Puedes usarlo para la agenda, las clientas y los cobros, y seguir haciendo tus facturas con otro programa o con tu asesor.
+
+## Cómo se activa
+
+Solo puede hacerlo quien dirige el salón.
+
+1. Abre [Cumplimiento fiscal español](/dashboard/settings/fiscal).
+2. En **¿Con qué haces tus facturas?**, elige **Facturo con otro sistema**.
+3. Pulsa **Guardar** y confirma con **Guardar cambios**.
+
+## Qué cambia
+
+- La **caja** cobra igual, pero no hace factura. En su lugar da un **Recibo de cobro** que dice que no es una factura.
+- Las **citas** completadas no se facturan y desaparece **Hacer factura**.
+- En [Facturas](/dashboard/billing/invoices) no se pueden crear facturas nuevas. Las que ya se emitieron se conservan: puedes descargarlas, rectificarlas o anularlas.
+- Los borradores del modelo 303 o 420 y los ingresos del 130 no incluyen las facturas de tu otro programa: no los uses para presentar.
+
+## Qué te toca a ti
+
+Cada venta sigue necesitando su factura o su ticket: hazlo en tu otro programa. El recibo de KiraRoom no lo sustituye.
+
+## Si solo quieres que tu asesor tenga las facturas
+
+No hace falta desactivar nada: factura con KiraRoom y pásale el libro de facturas. Mira [Cómo pasar las facturas a tu gestoría](/dashboard/ayuda/contabilidad-y-gestoria).
+
+## Volver a facturar con KiraRoom
+
+Elige **Con KiraRoom** en el mismo sitio. Lo que cobraste mientras tanto no se factura solo.`,
   },
   {
     slug: 'contabilidad-y-gestoria',

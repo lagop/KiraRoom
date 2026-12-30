@@ -22,6 +22,14 @@ export class ReferralsController {
     return this.referrals.mine(req.user.tenantId);
   }
 
+  @Get("received")
+  @Roles("owner")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "The free month this salon gets because another one recommended KiraRoom" })
+  async received(@Req() req: any) {
+    return { received: await this.referrals.received(req.user.tenantId) };
+  }
+
   @Get("code/:code")
   @Public()
   @Throttle({ default: { ttl: 60_000, limit: 20 } })

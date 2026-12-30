@@ -167,6 +167,23 @@ describe("Recomienda un salón", () => {
     expect(JSON.stringify(first)).not.toContain("Salón b");
   });
 
+  it("the recommended salon sees its month: to come, then credited", async () => {
+    const b = salon("b", { referredByTenantId: "a", firstPaidAt: null });
+    const s = setup([salon("a"), b]);
+    expect(await s.service.received("b")).toEqual({ from: "Salón a", status: "pending", cents: null });
+    b.firstPaidAt = PAID;
+    await s.service.settle("b");
+    expect(await s.service.received("b")).toEqual({ from: "Salón a", status: "credited", cents: 7900 });
+    expect(await s.service.received("a")).toBeNull();
+  });
+
+  it("no month is promised to the same business, before or after paying", async () => {
+    const s = setup([salon("a"), salon("b", { referredByTenantId: "a", taxId: "NIF-a" })]);
+    expect(await s.service.received("b")).toBeNull();
+    await s.service.settle("b");
+    expect(await s.service.received("b")).toBeNull();
+  });
+
   it("recognises the same owner behind an address with a plus, or the same phone", () => {
     const side = (email: string, phone: string | null = null) => ({ taxId: null, phone, users: [{ email, firstName: null }] });
     expect(sameBusiness(side("ana@salon.es"), side("Ana+2@salon.es"))).toBe("same_email");

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import apiClient from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { useExternalInvoicing } from "@/lib/use-external-invoicing";
 
 type InvoiceRef = { id: string; series: string; number: string };
 
@@ -11,7 +12,8 @@ type InvoiceRef = { id: string; series: string; number: string };
  * «Hacer factura» of a charged visit, for a client who asks for one while
  * the automatic invoices are off. A visit that has its invoice (its own, or
  * the ticket of its till sale) shows it instead; asked for twice, the server
- * answers with the same one.
+ * answers with the same one. A salon that invoices with another system gets
+ * no button, only the invoice a visit already has.
  */
 export function AppointmentInvoiceButton({
   appointmentId,
@@ -24,6 +26,7 @@ export function AppointmentInvoiceButton({
   className?: string;
 }) {
   const t = useTranslations();
+  const external = useExternalInvoicing();
   const [invoice, setInvoice] = useState<InvoiceRef | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(eager);
@@ -91,6 +94,8 @@ export function AppointmentInvoiceButton({
       failed(err);
     }
   };
+
+  if (external && !invoice) return null;
 
   return (
     <span className="inline-flex flex-col items-end gap-1">

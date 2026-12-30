@@ -127,6 +127,27 @@ export class CommissionsController {
     return csv;
   }
 
+  /** The same statement as a PDF, to hand to the professional. */
+  @Get("statement/:professionalId/pdf")
+  @Roles(UserRole.owner, UserRole.admin)
+  async getStatementPdf(
+    @CurrentUser() user: any,
+    @Param("professionalId", ParseUUIDPipe) professionalId: string,
+    @Query() query: CommissionPeriodQueryDto,
+    @Res() res: Response,
+  ) {
+    const { filename, pdf } = await this.commissionsService.getStatementPdf(
+      user.tenantId,
+      professionalId,
+      query.startDate,
+      query.endDate,
+    );
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(pdf);
+  }
+
   /** "Ver extracto": a professional's period, line by line, with adjustments and payouts. */
   @Get("statement/:professionalId")
   @Roles(UserRole.owner, UserRole.admin)

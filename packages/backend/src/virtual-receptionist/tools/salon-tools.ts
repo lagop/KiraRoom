@@ -10,7 +10,7 @@ import { taxIncludedNote } from '../../common/public-price';
 import { publicProfessionalNames } from '../../public-site/public-professional';
 import { dayBlocks, salonClosedOn } from '../../time-off/time-off-rules';
 import { timeOffBetween } from '../../time-off/time-off-query';
-import { salonOpenShifts } from '../../appointments/working-hours';
+import { salonOpenShifts, stillInTeamWhere } from '../../appointments/working-hours';
 
 /**
  * Tools the Virtual Receptionist exposes to the LLM.
@@ -443,7 +443,7 @@ export class SalonToolsService {
     totalMatching: number;
   }> {
     const rawProfessionals = await ctx.prisma.professional.findMany({
-      where: { tenantId: ctx.tenantId, isActive: true },
+      where: { tenantId: ctx.tenantId, isActive: true, ...stillInTeamWhere() },
       orderBy: [{ isOwner: 'desc' }, { firstName: 'asc' }],
       select: {
         id: true,

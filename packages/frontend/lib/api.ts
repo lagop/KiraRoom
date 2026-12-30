@@ -18,7 +18,8 @@ import type { CreateClientPayload, UpdateClientPayload } from "./client-form";
 import type { RefundableSaleLine } from "./payments-format";
 import type { InvoiceIssuerStatus } from "./invoice-issuer";
 import type { ActivationFunnel } from "./console-activation";
-import type { MyReferral } from "./referral";
+import type { MyReferral, ReceivedReferral } from "./referral";
+import type { TrialCalls } from "./trial-calls";
 import type { InboxConversation, InboxFilters, InboxPage } from "./receptionist-inbox";
 import { inboxQuery } from "./receptionist-inbox";
 import { NETWORK_ERROR_CODE, apiErrorMessage, isApiAnswer, networkErrorMessage } from "./api-error-message";
@@ -855,6 +856,8 @@ export interface Modelo130Income {
     cumulativeCents: number;
   }>;
   note: string;
+  /** The salon invoices with another system: that income is not here. */
+  externalInvoicing?: boolean;
 }
 
 export type WhatsAppCampaignStatus = "draft" | "scheduled" | "sending" | "paused" | "completed" | "failed" | "cancelled";
@@ -2178,6 +2181,10 @@ export interface FiscalSettings {
     enabled?: boolean;
     syncOnIssue?: boolean;
     autoInvoiceAppointments?: boolean;
+    /** The salon answered whether it wants them, yes or no. */
+    autoInvoiceDecided?: boolean;
+    /** «Facturo con otro sistema»: KiraRoom issues no new invoices. */
+    externalInvoicing?: boolean;
     defaultSeries?: string;
     defaultTaxRate?: number;
     zeroRateTreatment?: ZeroRateTreatment;
@@ -2375,6 +2382,8 @@ export interface ApiClientInterface {
     professionalId?: string | null;
     hours: Array<{ day: string; openTime: string; closeTime: string }>;
   }): Promise<{ conflicts: TimeOffConflict[] }>;
+  /** The appointments a professional already has after `lastDay` ("YYYY-MM-DD"). */
+  previewLastDay(professionalId: string, lastDay: string): Promise<{ conflicts: TimeOffConflict[] }>;
   createTimeOff(input: TimeOffInput): Promise<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }>;
   deleteTimeOff(id: string): Promise<{ deleted: boolean }>;
   previewUpdateTimeOff(id: string, input: Omit<TimeOffInput, "professionalId">): Promise<{ conflicts: TimeOffConflict[] }>;
@@ -2752,6 +2761,9 @@ export interface ApiClientInterface {
     /** What a 0 % line is for the AEAT; needed to activate Verifactu. */
     zeroRateTreatment?: ZeroRateTreatment;
     autoInvoiceAppointments?: boolean;
+    /** The salon answered whether it wants them, yes or no. */
+    autoInvoiceDecided?: boolean;
+    externalInvoicing?: boolean;
     diputacion?: "bizkaia" | "gipuzkoa" | "alava" | null;
     /** Territory tax regime: iva (peninsula/Baleares), igic (Canarias), ipsi (Ceuta/Melilla). */
     taxRegime?: TaxRegime;
@@ -3774,6 +3786,13 @@ class ApiClient implements ApiClientInterface {
     });
   }
 
+  async previewLastDay(professionalId: string, lastDay: string): Promise<{ conflicts: TimeOffConflict[] }> {
+    return this.request<{ conflicts: TimeOffConflict[] }>("/time-off/last-day-preview", {
+      method: "POST",
+      body: JSON.stringify({ professionalId, lastDay }),
+    });
+  }
+
   async createTimeOff(input: TimeOffInput): Promise<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }> {
     return this.request<{ timeOff: TimeOff; conflicts: TimeOffConflict[] }>("/time-off", {
       method: "POST",
@@ -4696,6 +4715,19 @@ class ApiClient implements ApiClientInterface {
     );
   }
 
+  /** "Ver extracto" as a PDF, to hand to the professional. */
+  async downloadCommissionStatement(
+    professionalId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<{ blob: Blob; filename: string }> {
+    const qs = new URLSearchParams({ startDate, endDate });
+    return this.downloadWithToken(
+      `${API_BASE_URL}/commissions/statement/${encodeURIComponent(professionalId)}/pdf?${qs}`,
+      `comisiones_${startDate}_${endDate}.pdf`,
+    );
+  }
+
   /** "Comisión por defecto", products by default and "Comisión sobre". */
   async getCommissionSettings(): Promise<CommissionSettings> {
     return this.request<CommissionSettings>("/commissions/settings");
@@ -4923,6 +4955,11 @@ class ApiClient implements ApiClientInterface {
   /** «Recomienda un salón»: the owner's link and how it has gone. */
   async getMyReferral(): Promise<MyReferral> {
     return this.request("/referrals/mine");
+  }
+
+  /** The free month this salon has coming (or got) because another recommended KiraRoom. */
+  async getReceivedReferral(): Promise<{ received: ReceivedReferral | null }> {
+    return this.request("/referrals/received");
   }
 
   /** Who recommends with this code, for the signup form (public). */
@@ -5913,6 +5950,14 @@ class ApiClient implements ApiClientInterface {
   }
 
   /** «Activación» in the console: the funnel from signup to the first payment. */
+  /** «Para llamar»: trials that ended unpaid, between two days. */
+  async getTrialCalls(range: { from?: string; to?: string } = {}): Promise<TrialCalls> {
+    const qs = new URLSearchParams();
+    if (range.from) qs.set("from", range.from);
+    if (range.to) qs.set("to", range.to);
+    return this.request(`/platform/trial-calls${qs.size ? `?${qs}` : ""}`);
+  }
+
   async getPlatformActivation(): Promise<ActivationFunnel> {
     return this.request("/platform/activation");
   }
@@ -6711,6 +6756,10 @@ class ApiClient implements ApiClientInterface {
     /** What a 0 % line is for the AEAT; needed to activate Verifactu. */
     zeroRateTreatment?: ZeroRateTreatment;
     autoInvoiceAppointments?: boolean;
+    /** The salon answered whether it wants them, yes or no. */
+    autoInvoiceDecided?: boolean;
+    /** «Facturo con otro sistema»: KiraRoom issues no new invoices. */
+    externalInvoicing?: boolean;
     diputacion?: "bizkaia" | "gipuzkoa" | "alava" | null;
     /** Territory tax regime: iva (peninsula/Baleares), igic (Canarias), ipsi (Ceuta/Melilla). */
     taxRegime?: TaxRegime;
@@ -7537,7 +7586,8 @@ export interface PosQuote {
   loyalty: { discount: number; pointsSpent: number; rewardName: string } | null;
   total: number;
   tax: { label: string; cents: number; included: boolean; note: string };
-  invoice: { kind: "none" | "simplified" | "full"; problem?: string };
+  /** external: the salon invoices with another system, so there is none from here. */
+  invoice: { kind: "none" | "simplified" | "full"; problem?: string; external?: boolean };
 }
 
 /** A sale recorded at the till (POST /pos/checkout, /pos/quick-sale). */
@@ -7558,6 +7608,8 @@ export interface PosSale {
   loyaltyNotOnInvoice?: Array<{ appointmentId: string; invoiceId?: string; invoice: string; amountCents: number }>;
   /** The sale was charged without its invoice: the salon is missing its issuer data (NIF, razón social, address). */
   invoiceSkipped?: { reason: string; missing: string[] };
+  /** Charged while the salon invoiced with another system: no invoice from here. */
+  externalInvoicing?: boolean;
   /** True when this answer is the first one of a sale sent again. */
   replayed?: boolean;
   /** How it was paid. */
@@ -7592,6 +7644,8 @@ export interface PosReceipt {
     totalCents?: number;
     taxBreakdown?: Array<{ rate: number; baseCents: number; taxCents: number }>;
   } | null;
+  /** Charged while the salon invoiced with another system: a receipt, not an invoice. */
+  externalInvoicing?: boolean;
   date: string;
   time: string;
   lines: Array<{

@@ -24,6 +24,7 @@ import { PublicViewerService } from "../common/tenancy/public-viewer.service";
 import { ScrubSecretsInterceptor, publicBooking } from "./appointment-response";
 import { Public } from "../auth/decorators/public.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
+import { AllowWhenReadOnly } from "../common/decorators/allow-when-read-only.decorator";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { RolesGuard } from "../auth/guards/roles.guard";
 import { UserRole } from "@prisma/client";
@@ -244,8 +245,11 @@ export class AppointmentsController {
     return this.appointmentsService.update(req.user, id, updateAppointmentDto);
   }
 
+  // A read-only salon too: its clients hold appointments given before, are
+  // still reminded of them, and somebody has to be able to call them off.
   @Put(":id/cancel")
   @Roles(UserRole.owner, UserRole.admin, UserRole.staff) // staff: their own, via findOne
+  @AllowWhenReadOnly()
   @ApiOperation({ summary: "Cancel an appointment" })
   @ApiResponse({
     status: 200,
