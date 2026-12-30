@@ -142,7 +142,7 @@ describe("DTOs", () => {
   });
 
   it("the admin DTOs keep the tax id and its type (the panel edits through them)", () => {
-    for (const cls of [AdminCreateClientDto, AdminUpdateClientDto]) {
+    for (const cls of [AdminCreateClientDto, AdminUpdateClientDto] as Array<new () => object>) {
       const dto = plainToInstance(cls, { firstName: "Ana", lastName: "Ruiz", taxId: VALID_NIF, taxIdType: "nif" });
       expect(validateSync(dto, { whitelist: true })).toEqual([]);
       expect(dto).toMatchObject({ taxId: VALID_NIF, taxIdType: "nif" });
