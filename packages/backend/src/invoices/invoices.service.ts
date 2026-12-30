@@ -15,7 +15,7 @@ import { runUnscoped } from "../common/tenancy/tenant.context";
 import { ISSUE_TRANSACTION, VerifactuRecordsService } from "./fiscal/verifactu/verifactu-records.service";
 import { VerifactuDispatcher } from "./fiscal/verifactu/verifactu-dispatcher.service";
 import { appointmentInvoiceLines } from "./appointment-invoice-pricing";
-import { pricesIncludeTaxOf } from "./salon-tax-settings";
+import { externalInvoicingOf, pricesIncludeTaxOf } from "./salon-tax-settings";
 import { addonServices } from "../appointments/visit-sync";
 import { randomUUID } from "crypto";
 import { TAX_REGIME_LABELS, TAX_REGIME_RATES, taxRegimeOf } from "@kira/shared";
@@ -236,6 +236,11 @@ export class InvoiceService {
     // INVOICE_ISSUER_BLOCK_FROM, warned about until then (invoice-issuer.ts).
     // A rectificativa corrects an invoice already issued and is never held up.
     if (!options.rectification) {
+      // The salon invoices with another program: one from here would be the
+      // same sale twice. A rectificativa corrects an invoice of ours, and goes on.
+      if (externalInvoicingOf(tenant.fiscalSettings)) {
+        throw new BadRequestException(t("invoice.error.externalInvoicing"));
+      }
       const missing = issuerProblem(tenant);
       if (missing) throw new IssuerIncompleteException(missing);
     }
@@ -279,6 +284,8 @@ export class InvoiceService {
    * `hasInvoices`: the salon has issued at least one invoice. During the
    * trial the home leaves the warning out until then (the checklist's «Datos
    * legales» covers it); Facturas, the invoice form and the till keep it.
+   * `externalInvoicing`: the salon invoices with another program, so the
+   * panel shows neither the warning nor the buttons to make an invoice.
    */
   async issuerStatus(tenantId: string) {
     const [tenant, invoice] = await Promise.all([
@@ -288,7 +295,11 @@ export class InvoiceService {
       }),
       this.prisma.invoice.findFirst({ where: { tenantId }, select: { id: true } }),
     ]);
-    return { ...issuerStatus(tenant), hasInvoices: !!invoice };
+    return {
+      ...issuerStatus(tenant),
+      hasInvoices: !!invoice,
+      externalInvoicing: externalInvoicingOf(tenant?.fiscalSettings),
+    };
   }
 
   /**
@@ -1032,7 +1043,9 @@ export class InvoiceService {
     }
     const settings =
       (appt.tenant.fiscalSettings as Record<string, unknown>) ?? {};
-    if (!settings.autoInvoiceAppointments && !options.requested) return null;
+    // «Facturo con otro sistema» wins over the automatic invoice; asked for by
+    // hand, prepare() refuses it and says why.
+    if (!options.requested && (!settings.autoInvoiceAppointments || externalInvoicingOf(settings))) return null;
     // The automatic invoice is skipped, not failed, while the salon has no
     // issuer data and invoices are refused for it. Asked for by hand, the
     // 422 from prepare() says what is missing.

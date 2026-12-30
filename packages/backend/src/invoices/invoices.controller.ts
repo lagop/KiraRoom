@@ -51,7 +51,7 @@ import { PlatformStripeConfigService } from "../platform/platform-stripe-config.
 import { livemodeOf, sameStripeMode } from "../platform/stripe-settings";
 import { BILLING_IDENTITY_SELECT, syncBillingCustomer } from "../payments/billing-customer";
 import { taxLabelOf, taxRegimeOf, TAX_REGIME_DEFAULT_RATE } from "@kira/shared";
-import { territoryTaxRegime } from "./salon-tax-settings";
+import { externalInvoicingOf, territoryTaxRegime } from "./salon-tax-settings";
 import { NotDuringSupport } from "../common/decorators/not-during-support.decorator";
 
 interface AuthedRequest extends Request {
@@ -349,6 +349,7 @@ export class InvoicesController {
     });
     await this.checkFiscalModeChange(tenantId, current, dto, identity.taxId);
     const taxIdBefore = current?.taxId ?? null;
+    const externalBefore = externalInvoicingOf(current?.fiscalSettings);
     const merged = {
       ...((current?.fiscalSettings as Record<string, unknown>) ?? {}),
       ...(defaultSeries !== undefined ? { defaultSeries } : {}),
@@ -357,6 +358,7 @@ export class InvoicesController {
         ? // Answered, whichever way: the set-up checklist stops asking.
           { autoInvoiceAppointments: dto.autoInvoiceAppointments, autoInvoiceDecided: true }
         : {}),
+      ...(typeof dto.externalInvoicing === "boolean" ? { externalInvoicing: dto.externalInvoicing } : {}),
       ...(dto.diputacion !== undefined ? { diputacion: dto.diputacion } : {}),
       ...(identity.taxId !== undefined ? { tenantNif: identity.taxId } : {}),
       ...(dto.taxRegime !== undefined ? { taxRegime: dto.taxRegime } : {}),
@@ -400,6 +402,9 @@ export class InvoicesController {
     const zeroRateBefore = zeroRateTreatmentOf(current?.fiscalSettings);
     if (dto.zeroRateTreatment && dto.zeroRateTreatment !== zeroRateBefore) {
       await this.auditFiscalChange(req, tenantId, "tenant.zeroRateTreatment.change", zeroRateBefore, dto.zeroRateTreatment);
+    }
+    if (typeof dto.externalInvoicing === "boolean" && dto.externalInvoicing !== externalBefore) {
+      await this.auditFiscalChange(req, tenantId, "tenant.externalInvoicing.change", String(externalBefore), String(dto.externalInvoicing));
     }
     if (Object.keys(identity).length > 0) {
       // Not awaited: Stripe's answer must not slow the save, and it never fails it.

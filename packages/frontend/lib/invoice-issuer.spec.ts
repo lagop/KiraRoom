@@ -57,6 +57,12 @@ check(
 check("after the trial: shown", issuerBannerStateOnHome(status({ hasInvoices: false }), false) === "warn");
 check("an older backend without hasInvoices: shown", issuerBannerStateOnHome(status({}), true) === "warn");
 check("complete: nothing", issuerBannerStateOnHome(status({ complete: true, missing: [] }), false) === "none");
+check(
+  "the salon invoices with another system: nothing, on any screen",
+  issuerBannerState(status({ externalInvoicing: true })) === "none" &&
+    issuerBannerState(status({ externalInvoicing: true, blockFrom: "2026-01-01", blocking: true })) === "none" &&
+    issuerBannerStateOnHome(status({ externalInvoicing: true, hasInvoices: true }), false) === "none",
+);
 check("not read yet: nothing", issuerBannerStateOnHome(undefined, true) === "none");
 
 console.log("links");

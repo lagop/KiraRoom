@@ -11,6 +11,7 @@ import { aggregateModelo303, invoiceBases } from "./modelo-303";
 import { aggregateModelo420 } from "./modelo-420";
 import { effectiveTaxBreakdown } from "../invoice-calculator.service";
 import { dayOfIssueDate } from "../invoice-numbering";
+import { externalInvoicingOf } from "../salon-tax-settings";
 import { validateNif } from "../../common/validation/nif.validator";
 import { DEFAULT_TIMEZONE } from "../pdf/invoice-document";
 import { chargedInPeriod, type ChargedVsInvoiced } from "./charged-vs-invoiced";
@@ -100,7 +101,7 @@ export class TaxReportsService {
       throw new BadRequestException(unknownReportType(type));
     }
 
-    const { timeZone, autoInvoiceAppointments } = await this.assertReportMatchesRegime(tenantId, type);
+    const { timeZone, autoInvoiceAppointments, externalInvoicing } = await this.assertReportMatchesRegime(tenantId, type);
 
     const { start, end } = TaxReportsService.quarterRange(year, quarter);
 
@@ -185,6 +186,7 @@ export class TaxReportsService {
         invoicedCents,
         differenceCents: chargedCents - invoicedCents,
         autoInvoiceAppointments,
+        externalInvoicing,
       },
     };
   }
@@ -204,7 +206,7 @@ export class TaxReportsService {
   private async assertReportMatchesRegime(
     tenantId: string,
     type: TaxReportType,
-  ): Promise<{ timeZone: string; autoInvoiceAppointments: boolean }> {
+  ): Promise<{ timeZone: string; autoInvoiceAppointments: boolean; externalInvoicing: boolean }> {
     const tenant = await this.prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { fiscalSettings: true, timezone: true },
@@ -231,6 +233,7 @@ export class TaxReportsService {
     return {
       timeZone: tenant?.timezone || DEFAULT_TIMEZONE,
       autoInvoiceAppointments: settings.autoInvoiceAppointments === true,
+      externalInvoicing: externalInvoicingOf(settings),
     };
   }
 
@@ -286,7 +289,14 @@ export class TaxReportsService {
       cumulativeCents += incomeCents;
       return { quarter: i + 1, invoicedCents, rectifiedCents, incomeCents, cumulativeCents };
     });
-    return { applies: true as const, year, taxIdType: type, quarters, note: MODELO_130_INCOME_NOTE };
+    return {
+      applies: true as const,
+      year,
+      taxIdType: type,
+      quarters,
+      note: MODELO_130_INCOME_NOTE,
+      externalInvoicing: externalInvoicingOf(settings),
+    };
   }
 
   /**

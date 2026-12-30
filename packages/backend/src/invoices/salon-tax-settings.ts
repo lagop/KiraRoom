@@ -45,6 +45,17 @@ export function pricesIncludeTaxOf(fiscalSettings: unknown): boolean {
 }
 
 /**
+ * Whether the salon makes its invoices with another program («Facturo con
+ * otro sistema», `fiscalSettings.externalInvoicing`). KiraRoom then issues no
+ * new invoice of its own: not at the till, not for a visit, not by hand, or
+ * the same sale would be invoiced twice. What it already issued stays, and
+ * can still be rectified or cancelled. Missing or not a boolean: false.
+ */
+export function externalInvoicingOf(fiscalSettings: unknown): boolean {
+  return (fiscalSettings as { externalInvoicing?: unknown } | null)?.externalInvoicing === true;
+}
+
+/**
  * The salon's `fiscalSettings.defaultTaxRate`. None set: its regime's
  * general rate (IVA 21, IGIC 7, IPSI 10), what the panel's invoice form
  * offers too. It used to be 21 whatever the regime, so a Canarian salon with

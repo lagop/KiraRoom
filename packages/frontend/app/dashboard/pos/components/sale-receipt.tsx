@@ -24,6 +24,8 @@ interface SaleReceiptProps {
  * number, date and time, the lines, the VAT rate and amount, the total).
  * "Imprimir" prints only the ticket, 80 mm wide (thermal printers);
  * "Enviar por email" sends the sale's invoice (POST /invoices/:id/email).
+ * Charged while the salon invoiced with another system, it is a "Recibo de
+ * cobro" and says it is no invoice.
  */
 export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: SaleReceiptProps) {
   const t = useTranslations();
@@ -78,6 +80,8 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
     }
   };
 
+  // The salon invoices with another system: this only says what was paid.
+  const notAnInvoice = !!receipt?.externalInvoicing && !receipt.invoice;
   const parts = receipt ? receiptParts(receipt) : null;
   const printLine = (l: ReceiptLine, i: number) => (
     <div key={i} className="mb-1">
@@ -151,6 +155,8 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                   <>
                     {receipt.invoice.full ? "Factura" : "Factura simplificada"} {receipt.invoice.number}
                   </>
+                ) : receipt.externalInvoicing ? (
+                  "Recibo de cobro"
                 ) : (
                   "Ticket de venta"
                 )}
@@ -193,7 +199,8 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                 <span>{parts?.split ? "TOTAL COBRADO" : "TOTAL"}</span>
                 <span>{euros(receipt.totalCents, money)}</span>
               </div>
-              {!parts?.split && receipt.taxBreakdown.map(taxRow)}
+              {/* A receipt that is no invoice does not break the tax down as one. */}
+              {!parts?.split && !notAnInvoice && receipt.taxBreakdown.map(taxRow)}
               {receipt.taxNote && <div className="text-xs">{receipt.taxNote}</div>}
               <div className="my-2 border-t border-dashed" />
               {receipt.payments.map((p, i) => (
@@ -234,6 +241,9 @@ export default function SaleReceipt({ saleId, clientEmail, canEmail, onClose }: 
                   </div>
                   {receipt.loyalty.expiryRule && <div className="text-xs">{receipt.loyalty.expiryRule}</div>}
                 </>
+              )}
+              {notAnInvoice && (
+                <div className="mt-3 text-center text-xs font-bold">Este recibo no es una factura. Pídela en el salón.</div>
               )}
               <div className="mt-3 text-center text-xs">Gracias por tu visita</div>
             </>

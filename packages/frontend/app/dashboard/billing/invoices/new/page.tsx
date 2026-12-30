@@ -1,10 +1,13 @@
 "use client";
 
 import { InvoiceForm } from "./components/invoice-form";
+import { ExternalInvoicingNotice } from "@/components/invoices/external-invoicing-notice";
+import { useExternalInvoicing } from "@/lib/use-external-invoicing";
 import { useTranslations } from "@/lib/use-translation";
 
 export default function NewInvoicePage() {
   const t = useTranslations();
+  const external = useExternalInvoicing();
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -17,7 +20,7 @@ export default function NewInvoicePage() {
         </p>
       </div>
 
-      <InvoiceForm />
+      {external ? <ExternalInvoicingNotice /> : <InvoiceForm />}
     </div>
   );
 }
