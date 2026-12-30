@@ -81,6 +81,8 @@ export default function FiscalSettingsPage() {
       apiClient.updateFiscalSettings(patch),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["invoices", "fiscal-settings"] });
+      // Who invoices, and the NIF warning, on the other screens.
+      qc.invalidateQueries({ queryKey: ["invoices", "issuer-status"] });
       qc.invalidateQueries({ queryKey: ["verifactu"] });
       toast({ title: t("invoices.fiscalSettings.saved") });
     },
@@ -152,6 +154,8 @@ export default function FiscalSettingsPage() {
     defaultTaxRate: number;
     /** Null: the salon has not said yet. Never sent until it answers. */
     autoInvoiceAppointments: boolean | null;
+    /** «Facturo con otro sistema»: KiraRoom issues no new invoices. */
+    externalInvoicing: boolean;
     diputacion: "bizkaia" | "gipuzkoa" | "alava" | null;
     taxRegime: TaxRegime;
     pricesIncludeTax: boolean;
@@ -165,6 +169,7 @@ export default function FiscalSettingsPage() {
     defaultSeries: "A",
     defaultTaxRate: 21,
     autoInvoiceAppointments: null,
+    externalInvoicing: false,
     diputacion: null,
     taxRegime: "iva",
     pricesIncludeTax: false,
@@ -191,6 +196,7 @@ export default function FiscalSettingsPage() {
         defaultTaxRate: (fs.defaultTaxRate as number) ?? 21,
         autoInvoiceAppointments:
           fs.autoInvoiceAppointments === true ? true : fs.autoInvoiceDecided === true ? false : null,
+        externalInvoicing: fs.externalInvoicing === true,
         diputacion:
           (fs.diputacion as "bizkaia" | "gipuzkoa" | "alava" | null) ?? null,
         taxRegime: taxRegimeOf(fs),
@@ -501,6 +507,32 @@ export default function FiscalSettingsPage() {
             </p>
           </div>
 
+          <fieldset id="quien-factura" className="scroll-mt-24 rounded-md border border-gray-200 p-4">
+            <legend className="px-1 text-sm font-medium text-gray-900">
+              {t("invoices.fiscalSettings.externalInvoicing")}
+            </legend>
+            <div className="space-y-2 text-sm text-gray-900">
+              {([false, true] as const).map((external) => (
+                <label key={String(external)} className="flex items-start gap-2">
+                  <input
+                    type="radio"
+                    name="external-invoicing"
+                    checked={draft.externalInvoicing === external}
+                    onChange={() => setDraft((d) => ({ ...d, externalInvoicing: external }))}
+                    className="mt-0.5 h-4 w-4 shrink-0 border-gray-300 text-violet-600"
+                  />
+                  <span>
+                    {t(`invoices.fiscalSettings.externalInvoicing${external ? "Yes" : "No"}`)}
+                    <span className="block text-xs text-gray-500">
+                      {t(`invoices.fiscalSettings.externalInvoicing${external ? "Yes" : "No"}Hint`)}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {!draft.externalInvoicing && (
           <fieldset
             id="factura-automatica"
             className={`scroll-mt-24 rounded-md border p-4 ${
@@ -544,6 +576,7 @@ export default function FiscalSettingsPage() {
               </p>
             )}
           </fieldset>
+          )}
 
           {draft.fiscalMode === "ticketbai" && (
             <div>

@@ -16,6 +16,15 @@ export function ChargedNotice({ charged }: { charged: ChargedVsInvoiced | null |
     invoiced: formatMoneyCents(charged.invoicedCents),
     amount: formatMoneyCents(Math.abs(charged.differenceCents)),
   };
+  if (state === "external") {
+    return (
+      <div data-test="charged-notice" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="font-semibold">{t("accounting.charged.externalTitle")}</p>
+        <p className="mt-1">{t("accounting.charged.externalBody", figures)}</p>
+        <p className="mt-2 text-xs">{t("accounting.charged.howCounted")}</p>
+      </div>
+    );
+  }
   if (state === "match") {
     return (
       <p data-test="charged-notice" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">

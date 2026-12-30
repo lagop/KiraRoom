@@ -277,6 +277,12 @@ export class UpdateTenantFiscalSettingsDto {
   @IsBoolean()
   autoInvoiceAppointments?: boolean;
 
+  /** The salon invoices with another program: KiraRoom issues none (externalInvoicingOf). */
+  @ApiPropertyOptional({ description: "The salon invoices with another system: KiraRoom issues no new invoices" })
+  @IsOptional()
+  @IsBoolean()
+  externalInvoicing?: boolean;
+
   @ApiPropertyOptional({ enum: ["bizkaia", "gipuzkoa", "alava"] })
   @IsOptional()
   @IsEnum(["bizkaia", "gipuzkoa", "alava"])

@@ -277,6 +277,13 @@
       "autoInvoiceYesHint": "With the appointment's services and its date. An issued invoice cannot be deleted: a mistake is fixed with a corrective one.",
       "autoInvoiceNo": "No, I make them",
       "autoInvoiceNoHint": "With «Issue invoice» on the appointment, when the client asks for it or whenever you like.",
+      "externalInvoicing": "What do you make your invoices with?",
+      "externalInvoicingNo": "With KiraRoom",
+      "externalInvoicingNoHint": "The till makes the simplified invoice of products and services without an appointment by itself. For appointments, as you choose below.",
+      "externalInvoicingYes": "I invoice with another system",
+      "externalInvoicingYesHint": "KiraRoom takes the payment and gives a receipt, but makes no invoice: not at the till, not for appointments, not by hand. You have to invoice every sale in your other program.",
+      "confirmExternalOn": "KiraRoom stops making invoices. You have to make the invoice or ticket of every sale in your other program. The ones already issued stay in Invoices, and you can rectify or cancel them.",
+      "confirmExternalOff": "KiraRoom makes invoices again: the till will make the one for products and services without an appointment by itself. What was charged until now is not invoiced automatically.",
       "autoInvoiceNeedsIssuer": "Fill in the tax ID and legal name above: while they are missing, no automatic invoice is made."
     },
     "errors": {
@@ -369,6 +376,12 @@
       "ipsi": "Your salon is in Ceuta or Melilla, but it invoices with {current}. IPSI applies there.",
       "link": "Change it in Tax settings"
     },
+    "external": {
+      "title": "Your salon invoices with another system",
+      "body": "KiraRoom makes no new invoices: make them in your other program. The ones already issued here are kept, and you can download, rectify or cancel them.",
+      "link": "Change it in Tax settings",
+      "empty": "There are no invoices made in KiraRoom."
+    },
     "issuerBanner": {
       "title": "Your salon's details are missing from your invoices",
       "missing": "Every invoice must show the salon's {fields}.",
@@ -403,6 +416,9 @@
       "match": "What was charged in the quarter ({charged}) matches what was invoiced ({invoiced}).",
       "autoOff": "Appointments are not invoiced automatically in your salon.",
       "autoLink": "Change it in Tax settings",
+      "externalIncome": "Your salon invoices with another system: these figures only add up the invoices made in KiraRoom. Use the ones in your other program.",
+      "externalTitle": "Your salon invoices with another system: do not file this draft",
+      "externalBody": "It only adds up the invoices made in KiraRoom ({invoiced}), not the ones in your other program. In the quarter you charged {charged} in KiraRoom. The return comes from your other program or your accountant.",
       "howCounted": "Taxes included, less what was refunded in the quarter. Selling a gift card does not count; using it does."
     },
     "title": "Accounting",
@@ -4840,6 +4856,7 @@
     "promo_remove": "Remove",
     "promo_code_help": "Applied after the manual discounts and before the points. It does not count towards your discount limit.",
     "promo_line": "Promotion {code}",
+    "external_invoicing_note": "No invoice from KiraRoom: make the invoice or ticket in your other program.",
     "invoice_skipped_title": "Sale charged without an invoice",
     "till": {
       "choose_professional": "Choose who did «{name}»: with no professional, the commission would go to nobody.",

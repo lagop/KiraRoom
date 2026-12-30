@@ -1341,6 +1341,9 @@ export default function POSPage() {
                     <span>{formatEuros(quote!.tax.cents, money)}</span>
                   </div>
                 )}
+                {!empty && quoteFresh && quote!.invoice.external && (
+                  <div className="mt-1 text-xs text-gray-600">{t("pos.external_invoicing_note")}</div>
+                )}
                 {!empty && !quoteFresh && !quoteError && !issue && <div className="text-xs text-gray-400">{t("pos.till.calculating")}</div>}
                 {(issue || professionalIssue || quoteError || invoiceProblem) && (
                   <div role="alert" className="mt-2 rounded border border-red-200 bg-red-50 p-2 text-xs text-red-700">

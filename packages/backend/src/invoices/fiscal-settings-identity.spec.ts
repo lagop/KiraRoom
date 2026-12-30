@@ -180,6 +180,22 @@ describe("PATCH /invoices/settings/fiscal: the NIF is validated and audited", ()
     expect(record).not.toHaveBeenCalled();
   });
 
+  it("«Facturo con otro sistema» is saved beside the other settings and audited when it changes", async () => {
+    const { controller, req, dto, update, record } = withAudit();
+    await controller.updateFiscalSettings(req, dto({ externalInvoicing: true }));
+    expect((update.mock.calls[0][0].data as any).fiscalSettings).toMatchObject({ externalInvoicing: true, defaultSeries: "A", defaultTaxRate: 21 });
+    expect(record).toHaveBeenCalledWith("tenant.externalInvoicing.change", {
+      actorId: "owner-1",
+      actorRole: "owner",
+      tenantId: "tenant-1",
+      metadata: { before: "false", after: "true" },
+    });
+    await controller.updateFiscalSettings(req, dto({ externalInvoicing: true }));
+    await controller.updateFiscalSettings(req, dto({ defaultSeries: "B" }));
+    expect(record).toHaveBeenCalledTimes(1);
+    expect((update.mock.calls[2][0].data as any).fiscalSettings).toMatchObject({ externalInvoicing: true });
+  });
+
   it("a failed audit write does not undo or fail the save", async () => {
     const { controller, req, dto, update, record } = withAudit();
     record.mockRejectedValueOnce(new Error("db down"));

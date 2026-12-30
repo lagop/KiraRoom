@@ -277,6 +277,13 @@
       "autoInvoiceYesHint": "Lleva los servicios de la cita y su fecha. Una factura emitida no se borra: si hay un error, se rectifica.",
       "autoInvoiceNo": "No, las hago yo",
       "autoInvoiceNoHint": "Con «Hacer factura» en la cita, cuando la clienta la pida o cuando tú quieras.",
+      "externalInvoicing": "¿Con qué haces tus facturas?",
+      "externalInvoicingNo": "Con KiraRoom",
+      "externalInvoicingNoHint": "La caja hace sola la factura simplificada de los productos y los servicios sin cita. Las de las citas, como elijas abajo.",
+      "externalInvoicingYes": "Facturo con otro sistema",
+      "externalInvoicingYesHint": "KiraRoom cobra y da un recibo, pero no hace ninguna factura: ni en la caja, ni de las citas, ni a mano. Cada venta tienes que facturarla tú en tu otro programa.",
+      "confirmExternalOn": "KiraRoom deja de hacer facturas. Tienes que hacer la factura o el ticket de cada venta en tu otro programa. Las ya emitidas siguen en Facturas, y puedes rectificarlas o anularlas.",
+      "confirmExternalOff": "KiraRoom vuelve a hacer facturas: la caja hará sola la de los productos y los servicios sin cita. Lo cobrado hasta ahora no se factura solo.",
       "autoInvoiceNeedsIssuer": "Rellena arriba el NIF y la razón social: mientras falten, no se genera ninguna factura automática."
     },
     "errors": {
@@ -369,6 +376,12 @@
       "ipsi": "Tu salón está en Ceuta o Melilla, pero factura con {current}. Allí se aplica el IPSI.",
       "link": "Cambiarlo en Ajustes fiscales"
     },
+    "external": {
+      "title": "Tu salón factura con otro sistema",
+      "body": "KiraRoom no hace facturas nuevas: hazlas en tu otro programa. Las que ya se emitieron aquí se conservan, y puedes descargarlas, rectificarlas o anularlas.",
+      "link": "Cambiarlo en Ajustes fiscales",
+      "empty": "No hay facturas hechas en KiraRoom."
+    },
     "issuerBanner": {
       "title": "Faltan datos del salón para tus facturas",
       "missing": "Toda factura tiene que llevar {fields} del salón.",
@@ -403,6 +416,9 @@
       "match": "Lo cobrado en el trimestre ({charged}) coincide con lo facturado ({invoiced}).",
       "autoOff": "Las citas no se facturan solas en tu salón.",
       "autoLink": "Cambiarlo en Ajustes fiscales",
+      "externalIncome": "Tu salón factura con otro sistema: estas cifras solo suman las facturas hechas en KiraRoom. Usa las de tu otro programa.",
+      "externalTitle": "Tu salón factura con otro sistema: no presentes este borrador",
+      "externalBody": "Solo suma las facturas hechas en KiraRoom ({invoiced}), no las de tu otro programa. En el trimestre has cobrado {charged} en KiraRoom. El modelo sale de tu otro programa o de tu gestoría.",
       "howCounted": "Con impuestos incluidos y restando lo devuelto en el trimestre. No cuenta la venta de tarjetas regalo, sino su uso."
     },
     "title": "Contabilidad",
@@ -4840,6 +4856,7 @@
     "promo_remove": "Quitar",
     "promo_code_help": "Se aplica después de los descuentos manuales y antes de los puntos. No cuenta en tu límite de descuento.",
     "promo_line": "Promoción {code}",
+    "external_invoicing_note": "Sin factura de KiraRoom: haz la factura o el ticket en vuestro otro programa.",
     "invoice_skipped_title": "Venta cobrada sin factura",
     "till": {
       "choose_professional": "Elige quién hizo «{name}»: sin profesional, su comisión no sería de nadie.",

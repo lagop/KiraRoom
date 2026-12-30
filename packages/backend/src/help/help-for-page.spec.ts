@@ -119,7 +119,7 @@ describe('help for the screen (the «?» panel)', () => {
     expect(slugs('/dashboard/clients')).toEqual(['anadir-clienta-y-ver-su-ficha', 'importar-clientas']);
     expect(slugs(`/dashboard/appointments/${UUID}`)[0]).toBe('cancelar-cita-o-marcar-no-presentada');
     expect(slugs('/dashboard/billing/invoices/new')[0]).toBe('hacer-una-factura-a-mano');
-    expect(slugs('/dashboard/settings/fiscal')).toEqual(['datos-fiscales-del-salon', 'verifactu-y-ticketbai']);
+    expect(slugs('/dashboard/settings/fiscal')).toEqual(['datos-fiscales-del-salon', 'verifactu-y-ticketbai', 'facturo-con-otro-sistema']);
     // An article's main screen first: Servicios opens on how to create one, not on importing.
     expect(slugs('/dashboard/services')[0]).toBe('crear-servicio');
     expect(slugs('/dashboard', 'owner')).toEqual(['lista-optimiza-tu-salon', 'lista-para-la-primera-reserva-online', 'crear-una-cita']);
