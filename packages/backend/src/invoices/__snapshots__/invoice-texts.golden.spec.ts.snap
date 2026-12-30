@@ -1304,6 +1304,7 @@ exports[`invoice forms, message by message UpdateTenantFiscalSettingsDto 1`] = `
   "La serie tiene que tener de 1 a 4 letras o números, sin espacios ni símbolos (por ejemplo A o 2026).",
   "autoInvoiceAppointments must be a boolean value",
   "diputacion must be one of the following values: ",
+  "externalInvoicing must be a boolean value",
   "fiscalMode must be one of the following values: ",
   "pricesIncludeTax must be a boolean value",
   "taxIdType must be one of the following values: ",

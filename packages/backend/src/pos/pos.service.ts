@@ -56,7 +56,7 @@ import {
   type IssuedInvoice,
   type SimplifiedSaleInvoice,
 } from '../invoices/invoices.service';
-import { productTaxRatePercent, salonTaxRate } from '../invoices/salon-tax-settings';
+import { externalInvoicingOf, productTaxRatePercent, salonTaxRate } from '../invoices/salon-tax-settings';
 import { issuerSkippedMessage } from '../invoices/invoice-issuer';
 import { ISSUE_TRANSACTION } from '../invoices/fiscal/verifactu/verifactu-records.service';
 import { taxLabelOf } from '@kira/shared';
@@ -174,6 +174,8 @@ interface Salon {
   maxStaffDiscountPercent: number;
   timezone: string;
   taxLabel: string;
+  /** It invoices with another program: its sales get no invoice from here. */
+  externalInvoicing: boolean;
 }
 
 type ChargeableApt = PayableAppointment & {
@@ -270,6 +272,7 @@ export class PosService {
       maxStaffDiscountPercent: tenant?.maxStaffDiscountPercent ?? 0,
       timezone: safeTimeZone(tenant?.timezone),
       taxLabel: taxLabelOf(fiscalSettings),
+      externalInvoicing: externalInvoicingOf(fiscalSettings),
     };
   }
 
@@ -645,13 +648,15 @@ export class PosService {
   /**
    * Which invoice the sale gets: simplified up to 3.000 EUR; above, a full
    * one when the client has a NIF, else refused (a Spanish message the
-   * till shows).
+   * till shows). None, whatever the amount, when the salon invoices with
+   * another program: the limit is then that program's business.
    */
   private invoiceKind(
+    salon: Salon,
     invoiceableCents: number,
     client: { taxId?: string | null } | null,
   ): { kind: 'none' | 'simplified' | 'full'; problem?: string } {
-    if (invoiceableCents <= 0) return { kind: 'none' };
+    if (salon.externalInvoicing || invoiceableCents <= 0) return { kind: 'none' };
     if (invoiceableCents <= SIMPLIFIED_INVOICE_MAX_CENTS) return { kind: 'simplified' };
     if (client?.taxId?.trim()) return { kind: 'full' };
     return {
@@ -701,7 +706,7 @@ export class PosService {
       loyalty = { discount: preview.discountCents, pointsSpent: preview.pointsSpent, rewardName: preview.rewardName };
     }
     const invoiceable = this.invoiceableLines(p.ticket.lines).reduce((s, l) => s + l.netCents, 0);
-    const invoice = this.invoiceKind(invoiceable, client);
+    const invoice = this.invoiceKind(salon, invoiceable, client);
     return {
       lines: this.linesOut(p.ticket.lines),
       giftCards: p.giftCards,
@@ -712,7 +717,12 @@ export class PosService {
       loyalty,
       total: p.ticket.totalCents + p.giftCardsCents - (loyalty?.discount ?? 0),
       tax: { label: salon.taxLabel, cents: this.taxOf(p.ticket.lines, loyaltyOfLine), included: true, note: `${salon.taxLabel} incluido` },
-      invoice: { kind: invoice.kind, ...(invoice.problem ? { problem: invoice.problem } : {}) },
+      invoice: {
+        kind: invoice.kind,
+        ...(invoice.problem ? { problem: invoice.problem } : {}),
+        /** The salon invoices with another program: the till reminds whoever charges. */
+        ...(salon.externalInvoicing ? { external: true } : {}),
+      },
     };
   }
 
@@ -802,6 +812,7 @@ export class PosService {
     // The sale's own invoice: checked before anything is written.
     const invoiceable = this.invoiceableLines(items);
     const invoiceKind = this.invoiceKind(
+      salon,
       invoiceable.reduce((s, l) => s + l.netCents, 0),
       client,
     );
@@ -1331,6 +1342,9 @@ export class PosService {
             invoice: invoice
               ? { id: (invoice as SimplifiedSaleInvoice).id, series: (invoice as SimplifiedSaleInvoice).series, number: `${(invoice as SimplifiedSaleInvoice).series}${(invoice as SimplifiedSaleInvoice).number}`, full: invoiceKind.kind === 'full' }
               : null,
+            // Kept with the sale: its receipt says it is no invoice even if
+            // the salon goes back to invoicing here.
+            ...(salon.externalInvoicing ? { externalInvoicing: true } : {}),
             ...(issuerMissing && invoiceKind.kind !== 'none'
               ? { invoiceSkipped: { reason: issuerSkippedMessage(issuerMissing), missing: issuerMissing } }
               : {}),
@@ -2166,6 +2180,8 @@ export class PosService {
             taxBreakdown: receiptTaxes(lines.filter(onInvoice)),
           }
         : null,
+      /** Charged while the salon invoiced with another program: a receipt, not an invoice. */
+      externalInvoicing: result.externalInvoicing === true,
       date: at.day,
       time: at.time,
       createdAt: sale.createdAt,

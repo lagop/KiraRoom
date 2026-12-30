@@ -856,6 +856,8 @@ export interface Modelo130Income {
     cumulativeCents: number;
   }>;
   note: string;
+  /** The salon invoices with another system: that income is not here. */
+  externalInvoicing?: boolean;
 }
 
 export type WhatsAppCampaignStatus = "draft" | "scheduled" | "sending" | "paused" | "completed" | "failed" | "cancelled";
@@ -2181,6 +2183,8 @@ export interface FiscalSettings {
     autoInvoiceAppointments?: boolean;
     /** The salon answered whether it wants them, yes or no. */
     autoInvoiceDecided?: boolean;
+    /** «Facturo con otro sistema»: KiraRoom issues no new invoices. */
+    externalInvoicing?: boolean;
     defaultSeries?: string;
     defaultTaxRate?: number;
     zeroRateTreatment?: ZeroRateTreatment;
@@ -2759,6 +2763,7 @@ export interface ApiClientInterface {
     autoInvoiceAppointments?: boolean;
     /** The salon answered whether it wants them, yes or no. */
     autoInvoiceDecided?: boolean;
+    externalInvoicing?: boolean;
     diputacion?: "bizkaia" | "gipuzkoa" | "alava" | null;
     /** Territory tax regime: iva (peninsula/Baleares), igic (Canarias), ipsi (Ceuta/Melilla). */
     taxRegime?: TaxRegime;
@@ -6753,6 +6758,8 @@ class ApiClient implements ApiClientInterface {
     autoInvoiceAppointments?: boolean;
     /** The salon answered whether it wants them, yes or no. */
     autoInvoiceDecided?: boolean;
+    /** «Facturo con otro sistema»: KiraRoom issues no new invoices. */
+    externalInvoicing?: boolean;
     diputacion?: "bizkaia" | "gipuzkoa" | "alava" | null;
     /** Territory tax regime: iva (peninsula/Baleares), igic (Canarias), ipsi (Ceuta/Melilla). */
     taxRegime?: TaxRegime;
@@ -7579,7 +7586,8 @@ export interface PosQuote {
   loyalty: { discount: number; pointsSpent: number; rewardName: string } | null;
   total: number;
   tax: { label: string; cents: number; included: boolean; note: string };
-  invoice: { kind: "none" | "simplified" | "full"; problem?: string };
+  /** external: the salon invoices with another system, so there is none from here. */
+  invoice: { kind: "none" | "simplified" | "full"; problem?: string; external?: boolean };
 }
 
 /** A sale recorded at the till (POST /pos/checkout, /pos/quick-sale). */
@@ -7600,6 +7608,8 @@ export interface PosSale {
   loyaltyNotOnInvoice?: Array<{ appointmentId: string; invoiceId?: string; invoice: string; amountCents: number }>;
   /** The sale was charged without its invoice: the salon is missing its issuer data (NIF, razón social, address). */
   invoiceSkipped?: { reason: string; missing: string[] };
+  /** Charged while the salon invoiced with another system: no invoice from here. */
+  externalInvoicing?: boolean;
   /** True when this answer is the first one of a sale sent again. */
   replayed?: boolean;
   /** How it was paid. */
@@ -7634,6 +7644,8 @@ export interface PosReceipt {
     totalCents?: number;
     taxBreakdown?: Array<{ rate: number; baseCents: number; taxCents: number }>;
   } | null;
+  /** Charged while the salon invoiced with another system: a receipt, not an invoice. */
+  externalInvoicing?: boolean;
   date: string;
   time: string;
   lines: Array<{

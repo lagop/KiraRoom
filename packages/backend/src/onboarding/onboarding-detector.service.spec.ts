@@ -477,6 +477,7 @@ describe("auto_invoice: whether visits are invoiced on their own", () => {
     [{ autoInvoiceAppointments: false }, false],
     [{ autoInvoiceAppointments: false, autoInvoiceDecided: true }, true],
     [{ autoInvoiceAppointments: true }, true], // switched on before the question existed
+    [{ externalInvoicing: true }, true], // it invoices with another program: nothing to ask
     [null, false],
   ])("%j is answered: %s", async (fiscalSettings, answered) => {
     const m = buildPrismaMock();

@@ -124,6 +124,63 @@ describe("InvoiceService.issuerStatus: hasInvoices (the home hides the warning u
   });
 });
 
+describe("InvoiceService: a salon that invoices with another system (externalInvoicing)", () => {
+  function service(fiscalSettings: Record<string, unknown>, appointmentSettings = fiscalSettings) {
+    const store = invoiceStore();
+    store.prisma.tenant.findUnique = jest.fn(async () => ({ ...COMPLETE, fiscalMode: "none", name: "Salón Prueba", fiscalSettings }));
+    store.prisma.appointment = {
+      findUnique: jest.fn(async () => ({
+        id: "apt-1",
+        tenantId: "t1",
+        status: "completed",
+        price: "30.00",
+        client: { id: "c1", firstName: "Ana", lastName: "Prueba", taxId: null },
+        service: { id: "svc1", name: "Corte", price: "30.00" },
+        services: [],
+        tenant: { fiscalSettings: appointmentSettings },
+      })),
+    };
+    store.prisma.service = { findMany: jest.fn(async () => []) };
+    store.prisma.posSaleLine = { findMany: jest.fn(async () => []) };
+    const invoices = new InvoiceService(store.prisma, new InvoiceCalculator(), { dispatchInvoice: jest.fn() } as any);
+    jest.spyOn(invoices, "afterIssue").mockImplementation(() => undefined);
+    return { invoices, store };
+  }
+  const external = { externalInvoicing: true, autoInvoiceAppointments: true, defaultTaxRate: 21 };
+  const manual = {
+    tenantId: "t1",
+    recipientName: "Ana Prueba",
+    lines: [{ description: "Corte", quantity: 1, unitPriceCents: 3000, taxRate: 21 }],
+  };
+
+  it("an invoice by hand is refused, and the message says where to change it", async () => {
+    const { invoices, store } = service(external);
+    await expect(invoices.createManual(manual)).rejects.toThrow(/factura con otro sistema.*Cumplimiento fiscal español/);
+    expect(store.invoices.size).toBe(0);
+  });
+
+  it("completing a visit issues nothing, even with the automatic invoice on; asked for, it is refused", async () => {
+    const { invoices, store } = service(external);
+    await expect(invoices.fromAppointment("apt-1")).resolves.toBeNull();
+    await expect(invoices.fromAppointment("apt-1", { tenantId: "t1", requested: true })).rejects.toThrow(/otro sistema/);
+    expect(store.invoices.size).toBe(0);
+  });
+
+  it("an invoice from before can still be rectified", async () => {
+    const { invoices, store } = service({ defaultTaxRate: 21 });
+    const { id } = await invoices.createManual(manual);
+    store.prisma.tenant.findUnique = jest.fn(async () => ({ ...COMPLETE, fiscalMode: "none", name: "Salón Prueba", fiscalSettings: external }));
+    await invoices.emitRectification("t1", id, undefined, "Error en el servicio");
+    expect(store.invoices.size).toBe(2);
+  });
+
+  it("the status the panel reads says so", async () => {
+    await expect(service(external).invoices.issuerStatus("t1")).resolves.toMatchObject({ externalInvoicing: true });
+    await expect(service({}).invoices.issuerStatus("t1")).resolves.toMatchObject({ externalInvoicing: false });
+    await expect(service({ externalInvoicing: "true" }).invoices.issuerStatus("t1")).resolves.toMatchObject({ externalInvoicing: false });
+  });
+});
+
 describe("InvoiceService: issuing without issuer data", () => {
   const saved = process.env.INVOICE_ISSUER_BLOCK_FROM;
   afterEach(() => {

@@ -20,6 +20,8 @@ export interface InvoiceIssuerStatus {
   message: string | null;
   /** The salon has issued at least one invoice (absent from an older backend). */
   hasInvoices?: boolean;
+  /** «Facturo con otro sistema»: KiraRoom issues no new invoices for this salon. */
+  externalInvoicing?: boolean;
 }
 
 /** Where each missing piece is filled in. */
@@ -44,9 +46,9 @@ export function issuerBlockDate(day: string): string {
   return `${d}/${m}/${y}`;
 }
 
-/** Whether to show the banner, and in which tone. */
+/** Whether to show the banner, and in which tone. None for a salon that invoices with another program: it issues none here. */
 export function issuerBannerState(status: InvoiceIssuerStatus | null | undefined): "none" | "warn" | "scheduled" | "blocking" {
-  if (!status || status.complete || status.missing.length === 0) return "none";
+  if (!status || status.externalInvoicing || status.complete || status.missing.length === 0) return "none";
   if (status.blocking) return "blocking";
   return status.blockFrom ? "scheduled" : "warn";
 }

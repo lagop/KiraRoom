@@ -31,6 +31,8 @@ import {
   INVOICE_PAGE_SIZE,
 } from "@/lib/invoice-list";
 import { IssuerDataBanner } from "@/components/invoices/issuer-data-banner";
+import { ExternalInvoicingNotice } from "@/components/invoices/external-invoicing-notice";
+import { useExternalInvoicing } from "@/lib/use-external-invoicing";
 import { CancelInvoiceDialog, EmailInvoiceDialog, RectifyInvoiceDialog } from "./components/invoice-dialogs";
 
 function formatMoney(cents: number, currency?: string | null) {
@@ -57,6 +59,7 @@ export default function InvoicesPage() {
     setRole(getCurrentUser()?.role ?? null);
   }, []);
   const manager = isManager(role);
+  const external = useExternalInvoicing();
 
   const [status, setStatus] = useState<InvoiceStatusFilter>("all");
   const [searchText, setSearchText] = useState("");
@@ -158,7 +161,7 @@ export default function InvoicesPage() {
           <h1 className="text-2xl font-bold text-gray-900">{t("invoices.title")}</h1>
           <p className="mt-1 text-sm text-gray-600">{t("invoices.subtitle")}</p>
         </div>
-        {manager && (
+        {manager && !external && (
           <a
             href="/dashboard/billing/invoices/new"
             className="inline-flex items-center gap-2 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-violet-700"
@@ -169,6 +172,7 @@ export default function InvoicesPage() {
       </header>
 
       <IssuerDataBanner />
+      <ExternalInvoicingNotice />
 
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="space-y-3 border-b border-gray-200 p-4">
@@ -272,7 +276,7 @@ export default function InvoicesPage() {
           <p className="p-8 text-center text-sm text-red-600">{t("invoices.loadError")}</p>
         ) : items.length === 0 ? (
           <p className="p-8 text-center text-sm text-gray-500">
-            {filtered || page > 1 ? t("invoices.emptyFiltered") : t("invoices.empty")}
+            {filtered || page > 1 ? t("invoices.emptyFiltered") : t(external ? "invoices.external.empty" : "invoices.empty")}
           </p>
         ) : (
           // The dashboard's <main> hides horizontal overflow: the table scrolls

@@ -18,6 +18,8 @@ export interface ChargedVsInvoiced {
   differenceCents: number;
   /** Whether completing a visit issues its invoice by itself (Ajustes fiscales). */
   autoInvoiceAppointments: boolean;
+  /** The salon invoices with another program: the draft misses those invoices, so it is not one to file. */
+  externalInvoicing: boolean;
 }
 
 /**

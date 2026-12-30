@@ -69,6 +69,7 @@ describe("TaxReportsService.generate, beside the draft", () => {
       invoicedCents: 25_000,
       differenceCents: 65_000,
       autoInvoiceAppointments: false,
+      externalInvoicing: false,
     });
     expect(JSON.stringify(upsert.mock.calls[0][0])).not.toContain("chargedCents");
   });
