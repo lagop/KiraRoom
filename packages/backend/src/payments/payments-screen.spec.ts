@@ -724,5 +724,45 @@ describe("B4: the payments CSV", () => {
   it("names a till sale's concept", () => {
     expect(paymentConcept({ description: "POS Sale: Corte, Tinte" })).toBe("Venta en caja: Corte, Tinte");
     expect(paymentConcept({ appointment: { service: { name: "Manicura" } } })).toBe("Manicura");
+    // A visit of several services names them all.
+    const services = [{ order: 1, service: { name: "Corte" } }, { order: 0, service: { name: "Color raíz" } }];
+    expect(paymentConcept({ appointment: { service: { name: "Color raíz" }, services } })).toBe("Color raíz + Corte");
+  });
+});
+
+describe("Pagos names every service of the visit", () => {
+  const row = (services: any[]) => ({
+    id: PAY,
+    amount: 3650,
+    status: "paid",
+    refunds: [{ amount: 500 }],
+    appointment: { id: APT, status: "completed", serviceName: null, service: { name: "Color raíz" }, services },
+  });
+  const listed = async (services: any[]) => {
+    const findMany = jest.fn(async () => [row(services)]);
+    const prisma = {
+      payment: { findMany, count: jest.fn(async () => 1) },
+      tenant: { findUnique: jest.fn(async () => ({ timezone: "Europe/Madrid" })) },
+    };
+    const service = new (PaymentsService as any)(prisma) as PaymentsService;
+    const [list, today] = [await service.getPayments(T, null, {}), await service.getTodayPayments(T, null)];
+    return [list.payments[0], today[0]] as any[];
+  };
+
+  it("in the list and in today's: «Color raíz + Corte», without the cancelled ones or the waiting time", async () => {
+    const services = [
+      { order: 2, status: "completed", type: "service", service: { name: "Corte" } },
+      { order: 0, status: "completed", type: "service", service: { name: "Color raíz" } },
+      { order: 1, status: "completed", type: "processing", service: { name: "Color raíz" } },
+      { order: 3, status: "cancelled", type: "service", service: { name: "Peinado" } },
+    ];
+    for (const p of await listed(services)) {
+      expect(p.appointment).toEqual({ id: APT, status: "completed", service: { name: "Color raíz + Corte" } });
+      expect(p.refundedAmount).toBe(500);
+    }
+  });
+
+  it("a visit of one service keeps its name", async () => {
+    for (const p of await listed([])) expect(p.appointment.service).toEqual({ name: "Color raíz" });
   });
 });

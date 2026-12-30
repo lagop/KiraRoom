@@ -9,7 +9,7 @@ import { scheduledDateRange } from "../analytics/analytics-metrics";
 import { LocationScope, appointmentLocationWhere } from "../analytics/analytics-location";
 import { moneyFormatOf } from "@kira/shared";
 import { CSV_FORMULA_START } from "../common/csv-cell";
-import { bookedServiceName } from "../appointments/appointment-snapshot";
+import { bookedServiceName, VISIT_NAME_ROWS, visitServiceName, type VisitNameRow } from "../appointments/appointment-snapshot";
 import { clientsWhoRefusedMarketing } from "../consent/marketing-consent";
 import { clientText as t } from "../translations/client-texts";
 
@@ -165,13 +165,17 @@ export function appointmentDayFilter(dateFrom?: string, dateTo?: string): { gte?
   };
 }
 
-/** What a payment was for: its appointment's service, else a till sale. */
+/** What a payment was for: its visit's services, else a till sale. */
 export function paymentConcept(p: {
   description?: string | null;
   metadata?: unknown;
-  appointment?: { service?: { name?: string | null } | null } | null;
+  appointment?: {
+    serviceName?: string | null;
+    service?: { name?: string | null } | null;
+    services?: ReadonlyArray<VisitNameRow> | null;
+  } | null;
 }): string {
-  const service = p.appointment?.service?.name;
+  const service = visitServiceName(p.appointment, "");
   if (service) return service;
   const desc = (p.description ?? "").trim();
   // The till writes "Venta en caja: Corte" or "Venta rápida: Champú" itself.
@@ -339,7 +343,13 @@ export class ExportsService {
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       include: {
         client: { select: { firstName: true, lastName: true } },
-        appointment: { select: { service: { select: { name: true } } } },
+        appointment: {
+          select: {
+            serviceName: true,
+            service: { select: { name: true } },
+            services: { ...VISIT_NAME_ROWS, orderBy: [...VISIT_NAME_ROWS.orderBy] },
+          },
+        },
         refunds: { where: { status: "succeeded" }, select: { amount: true } },
       },
     });

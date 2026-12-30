@@ -225,6 +225,7 @@
       "pricesIncludeTaxExampleIncluded": "Un servicio de {price} se factura como {base} + {tax} de {label}",
       "pricesIncludeTaxExampleOnTop": "Un servicio de {price} se factura como {base} + {tax} de {label} = {total}",
       "submissionUnavailable": "El envío de facturas a la AEAT (Verifactu, TicketBAI o SII) todavía no está disponible. Puedes emitir facturas desde KiraRoom, pero no se envían a Hacienda.",
+      "submissionUnavailableExternal": "El envío de facturas a la AEAT (Verifactu, TicketBAI o SII) todavía no está disponible. Como facturas con otro sistema, KiraRoom no emite facturas: de enviarlas se encarga ese sistema.",
       "taxIdPassport": "Pasaporte",
       "taxIdOther": "Otro",
       "legalNamePlaceholder": "Razón social del emisor",
@@ -2445,6 +2446,7 @@
     "no_show_notice": "Solo lo verá tu equipo: a la clienta no se le envía nada. Si llega tarde, podrás volver a confirmar la cita.",
     "complete_confirm": "¿Marcar la cita como completada?",
     "complete_notice": "Si el salón emite facturas automáticas, se generará la factura. Una cita completada ya no puede cambiar de estado.",
+    "complete_notice_external": "Una cita completada ya no puede cambiar de estado.",
     "complete_early": "Esta cita todavía no ha empezado: es el {when}. Si la completas ahora, no podrás deshacerlo.",
     "not_yet": "Todavía no",
     "filter_by_status": "Filtrar por estado",
@@ -2473,7 +2475,7 @@
       "chooseClient": "Elige primero la clienta",
       "chooseService": "Elige al menos un servicio",
       "failedToCreate": "No se ha podido crear la cita",
-      "outsideHoursTitle": "¿Crear la cita fuera de horario?",
+      "outsideHoursTitle": "¿Crear la cita a esa hora?",
       "outsideHoursDescription": "Puedes crearla igualmente, por ejemplo para una clienta sin cita o una visita que apuntas después.",
       "outsideHoursConfirm": "Crear igualmente",
       "failedToUpdateStatus": "No se ha podido cambiar el estado de la cita",
@@ -2589,8 +2591,8 @@
       "noneScheduled": "Sin citas programadas",
       "noAppointmentsThisDay": "No hay citas para este día",
       "notMoved": "No se ha movido",
-      "moveOutsideTitle": "¿Mover la cita fuera de horario?",
-      "moveOutsideDescription": "Puedes moverla igualmente, por ejemplo si abres un rato ese día.",
+      "moveOutsideTitle": "¿Mover la cita a esa hora?",
+      "moveOutsideDescription": "Puedes moverla igualmente, por ejemplo si abres un rato ese día o apuntas la visita después.",
       "moveOutsideConfirm": "Mover igualmente",
       "visitMoved": "Visita movida",
       "serviceMoved": "Servicio movido",
@@ -2647,7 +2649,7 @@
         "move": "Mover"
       },
       "outsideHours": {
-        "title": "¿Crear la cita fuera de horario?",
+        "title": "¿Crear la cita a esa hora?",
         "hint": "Puedes crearla igualmente, por ejemplo para una clienta sin cita o una visita que apuntas después.",
         "confirm": "Crear igualmente"
       },
@@ -3855,6 +3857,8 @@
     "appointment_status": "Estado de las citas",
     "appointment_status_evolution": "Evolución del estado de las citas",
     "appointments": "Citas",
+    "appointments_count_one": "{count} cita",
+    "appointments_count_other": "{count} citas",
     "appointments_trend": "Tendencia de citas",
     "avg_order_value": "Valor medio por cita",
     "cancellation_rate": "Tasa de cancelación",
@@ -5193,7 +5197,7 @@
     },
     "create_account": "Crear cuenta gratis",
     "failed": "No se pudo iniciar sesión",
-    "invalid_credentials": "Email o contraseña incorrectos",
+    "invalid_credentials": "Email o contraseña incorrectos.",
     "server_error": "Error del servidor. Inténtalo de nuevo más tarde.",
     "support_ended": "La sesión de soporte ha terminado: dura como máximo 2 horas y se cierra si cierras tus sesiones de la consola. Vuelve a abrir el salón desde la consola si lo necesitas.",
     "footerPrivacy": "Privacidad",
@@ -7003,6 +7007,11 @@
     "redirecting": "Te llevamos a tu panel para configurar el salón…",
     "stepPassword": "Contraseña",
     "stepAddress": "Dirección"
+  },
+  "notFoundPage": {
+    "title": "Esta página no existe",
+    "body": "Puede que la dirección esté mal escrita o que la página se haya quitado.",
+    "home": "Ir al inicio"
   },
   "errorScreen": {
     "title": "Algo ha fallado en esta pantalla",

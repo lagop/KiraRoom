@@ -93,8 +93,10 @@ describe("PATCH /invoices/settings/fiscal: pricesIncludeTax", () => {
       fiscalMode: "none",
       fiscalSettings: args.data.fiscalSettings,
     }));
-    const prisma = {
+    const prisma: any = {
       tenant: { findUnique: jest.fn(async () => ({ fiscalSettings })), update },
+      $executeRaw: jest.fn(async () => 1),
+      $transaction: async (work: (tx: any) => Promise<unknown>) => work(prisma),
     };
     const controller = new InvoicesController({} as any, {} as any, {} as any, prisma as any, {} as any);
     const req = { user: { tenantId: "tenant-1" } } as any;

@@ -130,7 +130,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Datos de facturación</strong>: importes, fechas, NIF
-            del receptor, número de serie de facturas. Conservados durante
+            del receptor, número de serie de facturas. Conservados durante{" "}
             <strong>4 años</strong> conforme al Art. 66 del Reglamento
             General Tributario.
           </li>

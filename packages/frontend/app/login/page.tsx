@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import apiClient, { ApiError, setToken, removeRefreshToken, isTwoFactorRequired } from "@/lib/api";
+import { loginErrorText } from "@/lib/api-error-message";
 import { CAPTCHA_REQUIRED_CODE } from "@/lib/signup-form";
 import { TurnstileWidget, isTurnstileConfigured } from "@/src/components/auth/turnstile-widget";
 import { TwoFactorStep } from "@/src/components/auth/two-factor-step";
@@ -99,7 +100,7 @@ function LoginPageContent() {
       }
       signedIn(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.error"));
+      setError(loginErrorText(err, t));
       if (err instanceof ApiError && err.code === CAPTCHA_REQUIRED_CODE && isTurnstileConfigured()) {
         setCaptchaNeeded(true);
       }

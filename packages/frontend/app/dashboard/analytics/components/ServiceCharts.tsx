@@ -3,6 +3,7 @@
 import { BarChart3 } from "lucide-react";
 import { barWidth } from "@/lib/analytics-charts";
 import { formatCents } from "@/lib/analytics-format";
+import { countKey } from "@/lib/home-dashboard";
 import type { ServicePopularity, TopService, Translate } from "../analytics-types";
 import { Bar, ChartCard, EmptyState, InfoHint } from "./ui";
 import { useSalonMoney } from "@/lib/salon-money";
@@ -22,7 +23,7 @@ export function ServicePopularityCard({ t, rows }: { t: Translate; rows: Service
               <div className="flex items-baseline justify-between gap-3 mb-1">
                 <span className="text-sm font-medium text-gray-700 min-w-0 break-words">{service.name}</span>
                 <span className="text-sm text-gray-500 whitespace-nowrap">
-                  {service.count} {t("analytics.appointments")}
+                  {t(countKey("analytics.appointments_count", service.count), { count: service.count })}
                 </span>
               </div>
               <Bar width={service.percentage} />
@@ -64,7 +65,7 @@ export function TopServicesCard({ t, rows }: { t: Translate; rows: TopService[] 
               </div>
               <Bar width={barWidth(service.revenue, max)} color="#059669" />
               <p className="text-xs text-gray-500 mt-1">
-                {service.count} {t("analytics.appointments").toLowerCase()}
+                {t(countKey("analytics.appointments_count", service.count), { count: service.count })}
               </p>
             </li>
           ))}

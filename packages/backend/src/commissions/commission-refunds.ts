@@ -1,3 +1,6 @@
+import { commissionCents } from "./appointment-commission";
+import { numberOrNull } from "./commission-rate";
+
 /**
  * Refunds and commissions: what was given back no longer earns a commission.
  *
@@ -37,9 +40,31 @@ export function roundCommission(value: number): number {
   return rounded === 0 ? 0 : rounded;
 }
 
+/** What a commission was worked out on: its base in cents and its percentage. */
+export interface WorkedOutOn {
+  baseCents: number;
+  rate: number | null;
+}
+
+/**
+ * What is left of a commission (`full`, whole cents) when the salon kept
+ * `kept` of what was charged: the percentage of the base that is left, as
+ * the rows show it. Scaling the commission itself rounded it twice, and
+ * 30 % of 2211 cents said 664. A commission that is not that percentage of
+ * that base today (paid out with other terms) is scaled.
+ */
+export function commissionAfterRefunds(full: number, kept: number, on?: WorkedOutOn): number {
+  if (kept < 1 && on?.rate != null && commissionCents(on.baseCents, on.rate) === full) {
+    return commissionCents(Math.round(on.baseCents * kept), on.rate);
+  }
+  return roundCommission(full * kept);
+}
+
 /** A till sale line's commission figures after its refunds. */
 export function saleLineAfterRefunds(line: {
   commissionBaseCents: number;
+  /** The line's percentage as sold; without it the commission is scaled. */
+  commissionRate?: unknown;
   commissionAmount: number;
   totalCents: number;
   refundedCents?: number | null;
@@ -47,7 +72,10 @@ export function saleLineAfterRefunds(line: {
   const kept = keptShare(line.totalCents, line.refundedCents ?? 0);
   return {
     baseCents: Math.round(line.commissionBaseCents * kept),
-    commission: roundCommission(line.commissionAmount * kept),
+    commission: commissionAfterRefunds(line.commissionAmount, kept, {
+      baseCents: line.commissionBaseCents,
+      rate: numberOrNull(line.commissionRate),
+    }),
     kept,
   };
 }

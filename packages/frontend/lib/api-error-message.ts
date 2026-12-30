@@ -66,3 +66,16 @@ export function apiErrorMessage(status: number, raw: unknown, fallback: string):
   if (status === 429 && (!message || DEFAULT_TOO_MANY.test(message))) return TOO_MANY_REQUESTS_MESSAGE;
   return message || fallback;
 }
+
+/** The server's answer to a wrong password, or to an address with no account (backend auth.es.json). */
+export const INVALID_CREDENTIALS_MESSAGE = "Email o contraseña incorrectos.";
+
+/**
+ * What the sign-in form says when it is refused. The server answers in
+ * Spanish; its most common refusal is said in the form's own language.
+ */
+export function loginErrorText(error: unknown, t: (key: string) => string): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message === INVALID_CREDENTIALS_MESSAGE) return t("login.invalid_credentials");
+  return message || t("common.error");
+}

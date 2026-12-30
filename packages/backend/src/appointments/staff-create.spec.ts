@@ -425,7 +425,7 @@ describe("the professional's agenda and hours", () => {
 
     const staff = build();
     await expect(staff.service.createByStaff(past as any, STAFF)).rejects.toMatchObject({
-      response: { code: OUTSIDE_HOURS, message: "No se puede crear una cita en un momento que ya ha pasado." },
+      response: { code: OUTSIDE_HOURS, message: "Esa hora ya ha pasado." },
     });
 
     const owner = build();
