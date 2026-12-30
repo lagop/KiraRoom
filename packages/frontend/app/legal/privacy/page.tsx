@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         Política de Privacidad
       </h1>
       <p style={{ color: "#64748b", marginBottom: 16 }}>
-        Última actualización: 19 de diciembre de 2026
+        Última actualización: 30 de diciembre de 2026
       </p>
       {/* This page is the only source of the privacy policy: docs/privacy.md
           just points here. Keep it, the terms and SUB_PROCESSORS
@@ -76,8 +76,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Datos de clientes finales</strong>: nombre, apellidos,
-            email, teléfono, NIF (opcional), historial de citas y compras,
-            consentimientos registrados (RGPD + LSSI).
+            email, teléfono, NIF y fecha de nacimiento (opcionales),
+            historial de citas y compras, consentimientos registrados (RGPD +
+            LSSI) y, solo si el salón los anota o los pide, datos de salud que
+            afectan al servicio (alergias y condiciones médicas).
           </li>
           <li>
             <strong>Conversaciones con la recepcionista virtual</strong>:
@@ -90,6 +92,22 @@ export default function PrivacyPage() {
             Para contestar, el Copiloto consulta la agenda y la ficha de los
             clientes (nombre, alergias, historial de citas e importes), sin
             sus datos de contacto ni su fecha de nacimiento.
+          </li>
+          <li>
+            <strong>Preguntas al asistente de Ayuda</strong>: las responde la
+            misma inteligencia artificial que el Copiloto y KiraRoom no guarda
+            la conversación, salvo que decidas enviarla al equipo de KiraRoom.
+          </li>
+          <li>
+            <strong>Reportes de problemas</strong>: lo que nos escribes desde
+            el panel, tu email, la pantalla en la que estabas y, si la envías,
+            la conversación con el asistente de Ayuda.
+          </li>
+          <li>
+            <strong>Errores de la aplicación</strong>: si una pantalla falla,
+            el navegador nos envía el error y qué pantalla era, sin decir
+            quién la usaba. Antes de guardarlo se quitan los emails, los
+            teléfonos y las claves que pudiera contener.
           </li>
           <li>
             <strong>Dirección IP y fecha de aceptación</strong>: al aceptar
@@ -237,8 +255,11 @@ export default function PrivacyPage() {
           </li>
           <li>
             Conversaciones con el Copiloto: se borran cuando llevan{" "}
-            {COPILOT_CONVERSATION_RETENTION_DAYS} días sin actividad.
+            {COPILOT_CONVERSATION_RETENTION_DAYS} días sin actividad. El
+            registro de lo que el Copiloto hizo con tu aprobación se borra al
+            año.
           </li>
+          <li>Reportes de problemas: sus datos personales se borran 12 meses después de cerrarlos.</li>
           <li>Versión aceptada, fecha e IP de la aceptación de los Términos: mientras dure la cuenta; al anonimizarla se borra la IP y queda constancia de la aceptación.</li>
           <li>Correos que nos envías: el tiempo necesario para atender tu consulta.</li>
           <li>
@@ -251,10 +272,12 @@ export default function PrivacyPage() {
           <li>Registros fiscales de las facturas: mientras esté vigente la obligación fiscal.</li>
         </ul>
         <p>
-          <strong>Si un salón cancela, termina su prueba o borra su cuenta</strong>:
+          <strong>Si un salón cancela, termina su prueba, deja de pagar o borra su cuenta</strong>:
           durante <strong>30 días</strong> la cuenta queda en solo lectura para
-          que pueda exportar sus datos. <strong>60 días en total</strong>{" "}
-          después del final se anonimizan los datos personales del salón, de
+          que pueda exportar sus datos (al terminar la prueba hay antes 3 días
+          de margen con todo funcionando).{" "}
+          <strong>60 días en total</strong> después de empezar la solo lectura
+          se anonimizan los datos personales del salón, de
           su equipo y de sus clientes (le avisamos por email 7 días antes).
           Las facturas emitidas y sus datos fiscales no se anonimizan: se
           conservan por obligación legal.

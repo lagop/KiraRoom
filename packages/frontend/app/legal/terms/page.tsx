@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { CONVERSATION_RETENTION_MONTHS, KIRAROOM_OWNER, SUB_PROCESSORS } from "@/lib/salon-legal";
+import {
+  CONVERSATION_RETENTION_MONTHS,
+  COPILOT_CONVERSATION_RETENTION_DAYS,
+  KIRAROOM_OWNER,
+  SUB_PROCESSORS,
+} from "@/lib/salon-legal";
 
 // Its own title: it showed the root layout's, in English.
 export const metadata: Metadata = { title: "Términos del servicio · KiraRoom" };
@@ -11,8 +16,20 @@ export default function TermsPage() {
         Términos del Servicio
       </h1>
       <p style={{ color: "#64748b", marginBottom: 16 }}>
-        Última actualización: 5 de noviembre de 2026
+        Última actualización: 30 de diciembre de 2026
       </p>
+      {/* The figures below (days, messages, months) are written out on
+          purpose: changing one is a new version of the terms.
+          signup-audit.spec.ts compares them with the code. */}
+      <Section title="Qué cambia respecto a la versión del 5 de noviembre de 2026">
+        <ul>
+          <li>Hay 3 días de margen al terminar la prueba, y se explica desde cuándo cuentan los plazos al cancelar o al no pagar (apartados 3 y 7).</li>
+          <li>Se añaden las reglas del precio de salón fundador y del mes gratis por recomendar (apartado 3).</li>
+          <li>Se aclara qué ocurre si el salón factura con otro programa (apartado 4).</li>
+          <li>El encargo del tratamiento detalla los datos que se tratan, incluidos los de salud, y los 90 días de las conversaciones del Copiloto (apartado 11).</li>
+          <li>Son nuevos los apartados sobre cobros online, inteligencia artificial y acceso de soporte (12, 13 y 14).</li>
+        </ul>
+      </Section>
 
       <Section title="1. Aceptación">
         <p>
@@ -33,14 +50,16 @@ export default function TermsPage() {
         <p>
           KiraRoom es una plataforma SaaS de gestión de citas,
           profesionales, clientes y facturación para negocios de belleza y
-          bienestar en España. Incluye:
+          bienestar en España. Según el plan contratado, incluye:
         </p>
         <ul>
           <li>Agenda de citas y gestión de profesionales y servicios.</li>
-          <li>Emisión de facturas con numeración correlativa y facturas rectificativas.</li>
+          <li>Web de reservas, widget para la web del salón y, si el salón lo activa, cobro online de señales y pagos.</li>
+          <li>Caja y emisión de facturas con numeración correlativa y facturas rectificativas.</li>
+          <li>Recepcionista virtual y asistentes con inteligencia artificial (apartado 13).</li>
           <li>Sincronización opcional con Holded (software contable).</li>
-          <li>Recordatorios automáticos por email/WhatsApp.</li>
-          <li>Panel SaaS para multi-tenant y multi-localización.</li>
+          <li>Recordatorios automáticos por email y, si el salón conecta su número, por WhatsApp.</li>
+          <li>Gestión de varios locales.</li>
         </ul>
       </Section>
 
@@ -58,8 +77,23 @@ export default function TermsPage() {
         <p>
           Durante el período de prueba (14 días) están disponibles sin
           coste las funciones del plan Pro, con 500 mensajes de la
-          recepcionista IA. Transcurrido el período, la cuenta
-          pasa a modo lectura si no se ha confirmado un método de pago.
+          recepcionista IA. Si al terminar no se ha contratado un plan, hay
+          3 días de margen en los que todo sigue funcionando igual. Pasado el
+          margen, la cuenta pasa a modo de solo lectura (apartado 7).
+        </p>
+        <p>
+          <strong>Salón fundador</strong>: el salón al que KiraRoom concede
+          este precio paga por el plan Pro el importe reducido que ve en su
+          panel mientras mantenga la suscripción. Vale solo para el plan Pro.
+        </p>
+        <p>
+          <strong>Mes gratis por recomendar</strong>: cuando un salón nuevo se
+          da de alta con el enlace de otro y paga su primera factura, los dos
+          reciben como saldo una cuota de su propio plan (en Empresa, la de un
+          local), que se descuenta de su próxima factura. Quien recomienda
+          necesita un plan activo en ese momento y puede ganar hasta 12 meses
+          al año. No se aplica entre salones del mismo negocio, y el saldo no
+          se cambia por dinero.
         </p>
       </Section>
 
@@ -71,7 +105,18 @@ export default function TermsPage() {
           <li>No intentar acceder a datos de otros tenants del sistema.</li>
           <li>Respetar los límites técnicos (rate limiting, almacenamiento) contratados.</li>
           <li>Realizar las obligaciones legales (fiscales, laborales, RGPD) que correspondan a su actividad.</li>
+          <li>Tener el consentimiento necesario para guardar datos de salud de sus clientes (por ejemplo, alergias) y para enviarles promociones.</li>
         </ul>
+        <p>
+          <strong>Facturación</strong>: el salón es quien emite sus facturas y
+          responde de ellas. Puede hacerlas con KiraRoom o indicar en Ajustes
+          que factura con otro sistema: desde ese momento KiraRoom no emite
+          facturas nuevas (sí las rectificativas de las que ya emitió), los recibos de la caja no son facturas y el salón
+          tiene que facturar cada venta en su programa. KiraRoom no envía las
+          facturas a la AEAT ni a las haciendas forales (Verifactu,
+          TicketBAI) mientras ese envío no figure como disponible en los
+          ajustes fiscales del salón.
+        </p>
       </Section>
 
       <Section title="5. Obligaciones de KiraRoom">
@@ -107,17 +152,22 @@ export default function TermsPage() {
           KiraRoom puede suspender o terminar el servicio en caso de:
         </p>
         <ul>
-          <li>Impago que siga pendiente 7 días después del primer cobro fallido.</li>
+          <li>Impago que siga pendiente 7 días después del primer cobro fallido: la cuenta pasa a modo de solo lectura.</li>
           <li>Incumplimiento material de estos Términos.</li>
           <li>Actividad fraudulenta o ilegal detectada.</li>
         </ul>
         <p>
           El cliente puede cancelar el servicio en cualquier momento
-          desde <code>/dashboard/billing</code>. Tras la cancelación:
+          desde <code>/dashboard/billing</code>. Si paga una suscripción, lo
+          mantiene todo hasta el final del período ya pagado. Los plazos
+          siguientes cuentan desde el día en que la cuenta pasa a modo de solo
+          lectura: al terminar ese período, al acabar los 3 días de margen de
+          la prueba, al cancelar durante la prueba sin haber contratado un
+          plan o al suspenderse por impago.
         </p>
         <ul>
-          <li>Acceso de lectura durante 30 días desde la cancelación o el fin de la prueba: puedes exportar tus datos hasta el final de ese plazo.</li>
-          <li>Después se anonimizan: 30 días más tarde (60 días en total desde la cancelación o el fin de la prueba) se borran los datos personales del salón, de su equipo y de sus clientes. Te avisamos por email 7 días antes.</li>
+          <li>Durante 30 días puedes consultar y exportar tus datos, pero no crear citas ni recibir reservas. Las citas ya dadas siguen en pie: salen sus recordatorios y puedes cancelarlas.</li>
+          <li>Después se anonimizan: 30 días más tarde (60 días en total desde que empieza el modo de solo lectura) se borran los datos personales del salón, de su equipo y de sus clientes. Te avisamos por email 7 días antes.</li>
           <li>Lo mismo si borras tu salón desde Ajustes &gt; Seguridad: 30 días para exportar y la anonimización 30 días después. Mientras tanto puedes anular el borrado.</li>
           <li>Las facturas emitidas y sus datos fiscales no se anonimizan: se conservan 4 años, como exige la normativa fiscal.</li>
           <li>Las copias de seguridad pueden conservar datos de ese salón hasta 400 días (las diarias, 35; la del día 1 de cada mes, 400) y solo se usan para recuperar el servicio ante un fallo.</li>
@@ -154,9 +204,7 @@ export default function TermsPage() {
 
       <Section title="11. Encargo del tratamiento (artículo 28 RGPD)">
         <p>
-          De los datos personales de los clientes del salón (sus datos de
-          contacto, sus citas, sus mensajes con la recepcionista virtual, sus
-          elecciones de avisos y promociones), el <strong>salón es el
+          De los datos personales de los clientes del salón, el <strong>salón es el
           responsable del tratamiento</strong> y KiraRoom el{" "}
           <strong>encargado del tratamiento</strong>. Al aceptar estos
           Términos, el salón y KiraRoom acuerdan este encargo, con el
@@ -168,6 +216,16 @@ export default function TermsPage() {
             (agenda, web de reservas, widget, recepcionista virtual, avisos,
             facturación) mientras dure la suscripción y el período de lectura
             posterior.
+          </li>
+          <li>
+            <strong>Personas y datos</strong>: los clientes del salón y quienes
+            reservan o escriben por sus canales. De ellos se tratan sus datos
+            de contacto e identificación (incluidos el NIF y la fecha de
+            nacimiento, si se anotan), sus citas, compras y pagos, sus
+            mensajes, sus consentimientos firmados y sus elecciones de avisos y
+            promociones. También <strong>datos de salud</strong>, solo si el
+            salón los anota o los pide en sus formularios: alergias y
+            condiciones médicas que afectan al servicio.
           </li>
           <li>
             <strong>Instrucciones</strong>: KiraRoom trata los datos solo para
@@ -207,14 +265,58 @@ export default function TermsPage() {
             <strong>Fin del encargo</strong>: al terminar el servicio, el
             salón puede exportar sus datos durante los 30 días de lectura;
             30 días después KiraRoom los anonimiza, salvo los que la ley
-            obligue a conservar (las facturas emitidas). Las conversaciones de la recepcionista virtual se
-            borran a los {CONVERSATION_RETENTION_MONTHS} meses.
+            obligue a conservar (las facturas emitidas). Durante el servicio, las conversaciones se
+            borran solas cuando llevan un tiempo sin actividad: las de la
+            recepcionista virtual, {CONVERSATION_RETENTION_MONTHS} meses; las
+            del Copiloto, {COPILOT_CONVERSATION_RETENTION_DAYS} días.
           </li>
           <li>
             <strong>Auditoría</strong>: KiraRoom pondrá a disposición del
             salón la información necesaria para demostrar el cumplimiento de
             estas obligaciones.
           </li>
+        </ul>
+      </Section>
+
+      <Section title="12. Cobros online a los clientes del salón">
+        <p>
+          Si el salón conecta su cuenta de Stripe, sus clientes pueden pagar
+          una señal o el servicio al reservar. El dinero va directamente a la
+          cuenta de Stripe del salón: KiraRoom no lo recibe ni cobra comisión
+          por esos pagos. Stripe aplica sus propias condiciones y comisiones.
+        </p>
+        <p>
+          El salón decide qué servicios piden señal y con cuánta antelación se
+          puede cancelar, informa de ello a sus clientes y responde de las
+          devoluciones y de las reclamaciones por esos pagos.
+        </p>
+      </Section>
+
+      <Section title="13. Inteligencia artificial">
+        <p>
+          La recepcionista virtual, el Copiloto y el asistente de Ayuda
+          responden con inteligencia artificial y{" "}
+          <strong>pueden equivocarse</strong>. El salón debe revisar la
+          información importante antes de usarla y mantener al día sus
+          servicios, precios y horarios, que es de donde salen las respuestas.
+          No sustituyen el consejo médico, legal ni fiscal.
+        </p>
+        <ul>
+          <li>El Copiloto solo crea, cambia o envía algo cuando una persona del salón lo aprueba.</li>
+          <li>Cada plan incluye un número de mensajes al mes para la recepcionista virtual, y los asistentes del panel tienen límites de uso diarios y mensuales. Al alcanzarlos dejan de responder con inteligencia artificial hasta que se renuevan; el resto del servicio sigue igual.</li>
+          <li>El proveedor de inteligencia artificial figura entre los subencargados del apartado 11.</li>
+        </ul>
+      </Section>
+
+      <Section title="14. Acceso de soporte al panel">
+        <p>
+          Para resolver una incidencia, el equipo de soporte de KiraRoom puede
+          entrar en el panel del salón. La dirección del salón puede impedirlo
+          en cualquier momento en Ajustes &gt; Seguridad.
+        </p>
+        <ul>
+          <li>Cada entrada se avisa por email, queda registrada con su motivo en ese mismo apartado y se cierra sola como máximo a las 2 horas.</li>
+          <li>Soporte no puede pagar ni cambiar el plan, tocar los datos fiscales, las contraseñas o los accesos, ni exportar los clientes del salón.</li>
         </ul>
       </Section>
     </main>
