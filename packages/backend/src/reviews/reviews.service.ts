@@ -34,7 +34,7 @@ import {
 } from "./review-rules";
 import { googleWriteReviewLink, isGoogleReviewUrl } from "./google-review-link";
 export { googleWriteReviewLink, isGoogleReviewUrl } from "./google-review-link";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 import { publicNameOf } from "../public-site/public-professional";
 import { MARKETING_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
 import { clientText as t } from "../translations/client-texts";
@@ -563,9 +563,11 @@ export class ReviewsService {
   @Cron(CronExpression.EVERY_HOUR)
   @MonitoredJob("ReviewsService.dispatchReviewRequests")
   async dispatchReviewRequests(now: Date = new Date()) {
-    await this.publishUnmoderated(now).catch((err) =>
-      this.logger.error(`Publishing unmoderated reviews failed: ${err.message}`),
-    );
+    const failures = new JobFailures("ReviewsService.dispatchReviewRequests");
+    await this.publishUnmoderated(now).catch((err) => {
+      this.logger.error(`Publishing unmoderated reviews failed: ${err.message}`);
+      failures.add("publishUnmoderated", err);
+    });
     try {
       const profiles = await this.prisma.googleBusinessProfile.findMany({
         // Not for a deleted, blocked or read-only salon (audit 8 D5).
@@ -577,13 +579,15 @@ export class ReviewsService {
           this.logger.log(`Review requests on for tenant ${tenantId} but the ${REVIEW_ADDON_KEY} add-on is not active: skipped`);
           continue;
         }
-        await this.dispatchForTenant(tenantId, now).catch((err) =>
-          this.logger.error(`Review requests for tenant ${tenantId} failed: ${err.message}`),
-        );
+        await this.dispatchForTenant(tenantId, now).catch((err) => {
+          this.logger.error(`Review requests for tenant ${tenantId} failed: ${err.message}`);
+          failures.add(tenantId, err);
+        });
       }
     } catch (err: any) {
-      this.logger.error(`Review dispatcher failed: ${err.message}`);
+      await reportJobFailure("ReviewsService.dispatchReviewRequests", err);
     }
+    await failures.report();
   }
 
   /**

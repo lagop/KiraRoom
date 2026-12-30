@@ -93,8 +93,17 @@ export function weeklyAllClear(d: WeeklyDigest): boolean {
   );
 }
 
+/** The console is read by the platform owner: one language, one clock. */
+const CONSOLE_DAY: [string, Intl.DateTimeFormatOptions] = ["es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" }];
+
 /** "9 nov" on the Madrid calendar; a dash when there is no date. */
 export function weeklyDate(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(...CONSOLE_DAY);
+}
+
+/** The hour of the same moment, on the same clock. */
+export function weeklyTime(iso: string): string {
+  const [locale, { timeZone }] = CONSOLE_DAY;
+  return new Date(iso).toLocaleTimeString(locale, { timeZone, hour: "2-digit", minute: "2-digit" });
 }

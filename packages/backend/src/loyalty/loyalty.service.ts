@@ -19,7 +19,7 @@ import {
   discountValueProblem,
 } from "./loyalty.dto";
 import { expiryRun, graceAfterChange } from "./loyalty-expiry";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 import { clientText as t } from "../translations/client-texts";
 import { clientIdsMatching } from "../clients/client-search";
 
@@ -1130,6 +1130,7 @@ export class LoyaltyService {
     const since = new Date(Date.now() - SWEEP_LOOKBACK_MS);
     let settled = 0;
     let reversed = 0;
+    const failures = new JobFailures("LoyaltyService.sweepRecentAppointments");
     try {
       const completed = await this.prisma.appointment.findMany({
         where: {
@@ -1146,7 +1147,10 @@ export class LoyaltyService {
       const done = await this.settledIds(completed.map((a) => a.id), "earn");
       for (const a of completed) {
         if (done.has(a.id)) continue;
-        const r = await this.settleAppointment(a.tenantId, a.id).catch(() => null);
+        const r = await this.settleAppointment(a.tenantId, a.id).catch((err) => {
+          failures.add(`appointment ${a.id}`, err);
+          return null;
+        });
         if (r?.awarded) settled++;
       }
       const undone = await this.prisma.appointment.findMany({
@@ -1162,12 +1166,16 @@ export class LoyaltyService {
       const alreadyBack = await this.settledIds(undone.map((a) => a.id), "reversal");
       for (const a of undone) {
         if (!earned.has(a.id) || alreadyBack.has(a.id)) continue;
-        const n = await this.reverseAppointment(a.tenantId, a.id, "Cita cancelada").catch(() => 0);
+        const n = await this.reverseAppointment(a.tenantId, a.id, "Cita cancelada").catch((err) => {
+          failures.add(`appointment ${a.id}`, err);
+          return 0;
+        });
         if (n) reversed++;
       }
     } catch (err) {
-      this.logger.warn(`loyalty sweep failed: ${(err as Error).message}`);
+      await reportJobFailure("LoyaltyService.sweepRecentAppointments", err);
     }
+    await failures.report();
     if (settled || reversed) this.logger.log(`loyalty sweep: settled=${settled} reversed=${reversed}`);
     return { settled, reversed };
   }

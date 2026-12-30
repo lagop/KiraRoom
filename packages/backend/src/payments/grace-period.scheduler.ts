@@ -4,7 +4,7 @@ import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const READ_ONLY_DAYS = 30;
@@ -79,6 +79,7 @@ export class GracePeriodScheduler {
     // skipped — we never re-flip the row even if the email bounces.
     const updatePaymentUrl = `${appBaseUrl((k) => this.config.get<string>(k))}/dashboard/billing`;
 
+    const failures = new JobFailures("GracePeriodScheduler.suspendExpiredGraces");
     for (const tenant of expired) {
       try {
         const owner = await this.prisma.user.findFirst({
@@ -99,7 +100,9 @@ export class GracePeriodScheduler {
         this.logger.error(
           `Failed to send suspended email for ${tenant.name} (${tenant.id}): ${(err as Error).message}`,
         );
+        failures.add(tenant.id, err);
       }
     }
+    await failures.report();
   }
 }

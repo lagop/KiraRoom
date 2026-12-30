@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { BadRequestException, InternalServerErrorException } from "@nestjs/common";
 import * as Sentry from "@sentry/node";
 import { OpsAlertService, opsAlertRecipient } from "./ops-alert.service";
-import { MonitoredJob, reportJobFailure, setOpsAlertSink } from "./ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure, setOpsAlertSink } from "./ops-alert-sink";
 import { SentryExceptionFilter, statusOf } from "../observability/sentry-exception.filter";
 import { scrubEvent } from "../../instrument";
 
@@ -181,5 +181,35 @@ describe("SentryExceptionFilter", () => {
     } as any);
     expect(event.request).toEqual({ url: "https://api.example.com/clients", headers: { "user-agent": "ua" } });
     expect(event.user).toEqual({ id: "u1" });
+  });
+});
+
+describe("JobFailures", () => {
+  afterEach(() => setOpsAlertSink(null));
+
+  it("tells which items failed, without people's data, once the job is over", async () => {
+    const sink = jest.fn(async (..._: any[]) => undefined);
+    setOpsAlertSink(sink as any);
+    const failures = new JobFailures("Letters.hourly");
+    await failures.report();
+    expect(sink).not.toHaveBeenCalled();
+    for (let i = 0; i < 25; i++) failures.add(`t${i}`, new Error("cannot email ana@example.test"));
+    await failures.report();
+    expect(sink).toHaveBeenCalledTimes(1);
+    const [kind, title, detail, scope] = sink.mock.calls[0];
+    expect([kind, title, scope]).toEqual(["job_partial", "Letters.hourly: 25 con error", "Letters.hourly"]);
+    expect(detail).toContain("t0: cannot email [email]");
+    expect(detail).toContain("y 5 más");
+  });
+
+  it("is told once a day per job, and again if the email did not go out", async () => {
+    const email = { sendEmail: jest.fn().mockResolvedValueOnce({ success: false, error: "down" }).mockResolvedValue({ success: true }) };
+    const redis = memoryRedis();
+    const svc = new OpsAlertService(email as any, redis as any);
+    expect(await svc.notify("job_partial", "a", "x", "a")).toBe(false);
+    expect(await svc.notify("job_partial", "a", "x", "a")).toBe(true);
+    expect(await svc.notify("job_partial", "a", "x", "a")).toBe(false);
+    expect((redis.setIfAbsent.mock.calls as any[]).map((c) => c[2])).toEqual([86400, 86400, 86400]);
+    expect(email.sendEmail.mock.calls[1][0].html).toContain("máximo uno de cada tipo al día");
   });
 });

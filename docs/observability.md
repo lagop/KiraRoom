@@ -83,6 +83,36 @@ curl -s https://glitchtip.kiraroom.com/api/0/projects/ \
 Pino is the source of truth for "what happened". Sentry is the source
 of truth for "what went wrong + how often + where".
 
+## What is watched, and who is told
+
+Emails go to `OPS_ALERT_EMAIL` (else `FOUNDER_EMAIL`, else admin@kiraroom.net): at most one of each kind an hour, or a day where noted. The ones held back are counted in the next.
+
+| What | How it is noticed | Email |
+|---|---|---|
+| The API answers 5xx | `SentryExceptionFilter` | no: GlitchTip only |
+| A scheduled job throws | `@MonitoredJob` | yes |
+| A job goes on but some salons fail | `JobFailures` (`common/ops-alerts`) | yes, one a day per job |
+| A screen breaks in the browser, or cannot be made on the server | `app/**/error.tsx`, `instrumentation.ts` -> `POST /client-errors` | yes, one a day per failure |
+| Something fails in the background of a page | `ErrorReporter` -> `POST /client-errors` | from the fifth time in a day |
+| The salons' figures do not add up | `SumsCheckService`, 02:45 UTC (`src/monitoring`) | yes, each case once in 30 days |
+| A booking cannot be made | `BookingProbeService`, every three hours; needs `BOOKING_PROBE_SALON` | yes |
+
+`/saas/settings/avisos` in the console shows when the last two ran and has a button that sends a test email and a test error.
+
+**Browser errors.** The report has the error and the screen (`/dashboard/clients/:id`), with emails, phones, links' queries and tokens taken out on arrival; no account, IP or device is kept. Lost connections, extensions and tabs left open across a deploy are dropped. `/client-errors` is public, so it is limited to 10 a minute per address and to 10 emails a day in all.
+
+**The sums check** only reads. A new check is one entry in `sums-check.ts` and one broken case in `sums-check.l2.spec.ts`, which fails while a check has none.
+
+**The test booking.** Set `BOOKING_PROBE_SALON` to the slug of a salon of our own with a service offered online, somebody to do it and no payment asked to book, then recreate the backend container. It opens the salon's page, books as a test client (nothing is sent to anybody, it counts nowhere), cancels with the client's link and deletes the appointment. An alert means it failed twice in a row, and says at which step.
+
+### From outside
+
+All of the above runs on our own server: if the server is down, nothing is sent. That needs a service somewhere else (UptimeRobot, Better Stack, Healthchecks...), with an account of the platform owner:
+
+1. An HTTP check every 5 minutes of `https://api.kiraroom.net/api/v1/ping`, expecting 200.
+2. Another of `https://app.kiraroom.net/login`, and another of a salon's page.
+3. Alerts by push or SMS besides email: ours leave by the same provider as the salons' emails.
+
 ## Operating GlitchTip
 
 ```bash

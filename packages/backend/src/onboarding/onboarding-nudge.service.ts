@@ -8,7 +8,7 @@ import { runUnscoped } from "../common/tenancy/tenant.context";
 import { EmailService } from "../notifications/services/email.service";
 import { OnboardingService } from "./onboarding.service";
 import { appBaseUrl } from "../common/app-base-url";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 
 const HOUR_MS = 3_600_000;
 /** Day 2 after signup: from 48 hours, for one day (the job runs hourly). */
@@ -74,7 +74,8 @@ export class OnboardingNudgeService {
     try {
       return await this.run(new Date());
     } catch (err) {
-      this.logger.error(`Onboarding reminders failed: ${(err as Error).message}`);
+      // Caught to return 0, so report it here.
+      await reportJobFailure("OnboardingNudgeService.hourly", err);
       return 0;
     }
   }
@@ -99,13 +100,16 @@ export class OnboardingNudgeService {
       }),
     );
     let sent = 0;
+    const failures = new JobFailures("OnboardingNudgeService.hourly");
     for (const t of tenants) {
       try {
         if (await this.nudge(t, now)) sent += 1;
       } catch (err) {
         this.logger.warn(`Onboarding reminder for ${t.id} failed: ${(err as Error).message}`);
+        failures.add(t.id, err);
       }
     }
+    await failures.report();
     if (sent) this.logger.log(`Onboarding reminders: ${sent} sent`);
     return sent;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Settings as SettingsIcon, Key, Mail, CreditCard, ArrowRight, MessageCircle, ShieldAlert } from "lucide-react";
+import { Settings as SettingsIcon, Key, Mail, CreditCard, ArrowRight, MessageCircle, ShieldAlert, BellRing } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "@/lib/use-translation";
 
@@ -45,6 +45,13 @@ export default function SaasSettingsPage() {
       title: t("saas.retention_setting.title"),
       description: t("saas.retention_setting.description"),
       badge: "RGPD",
+    },
+    {
+      href: "/saas/settings/avisos",
+      icon: BellRing,
+      title: t("saas.monitoring.title"),
+      description: t("saas.monitoring.description"),
+      badge: "",
     },
   ];
 
