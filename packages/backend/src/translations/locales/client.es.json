@@ -36,6 +36,7 @@
       "cancelDeadlineHours": "Puedes cancelar online hasta {hours} h antes.",
       "cancelDeadlineNow": "Puedes cancelar online hasta la hora de la cita.",
       "cancelUntil": "Si te has equivocado al reservar, puedes cancelarla online hasta las {time}. Después, llama al salón.",
+      "moveOrCancelUntil": "Si te has equivocado al reservar, puedes cambiarla o cancelarla online hasta las {time}. Después, llama al salón.",
       "calendar": "Añadir a mi calendario:",
       "calendarGoogle": "Google Calendar",
       "calendarFile": "iPhone, Outlook y otros",

@@ -1,5 +1,4 @@
 import {
-  ConflictException,
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -28,7 +27,8 @@ import {
   type ClientListQuery,
   type ClientPage,
 } from "./client-search";
-import { countryForPhone, findClientIdByPhone, normalizeClientEmail } from "./client-contact";
+import { countryForPhone, normalizeClientEmail } from "./client-contact";
+import { assertPhoneIsNew } from "./same-phone";
 import { clientAsStaffSees, clientReachWhere } from "./client-reach";
 import { salonToday } from "../analytics/analytics-metrics";
 import { salonInstant } from "../appointments/salon-time";
@@ -93,19 +93,7 @@ export class ClientsService {
    */
   async create(tenantId: string, input: CreateClientDto, opts: { nameHer?: boolean } = {}) {
     const { allowSamePhone, ...dto } = input;
-    if (dto.phone && !allowSamePhone) {
-      const id = await findClientIdByPhone(this.prisma, tenantId, dto.phone);
-      if (id) {
-        const other = opts.nameHer
-          ? await this.prisma.client.findFirst({ where: { id, tenantId }, select: { firstName: true, lastName: true } })
-          : null;
-        const name = `${other?.firstName ?? ""} ${other?.lastName ?? ""}`.trim();
-        throw new ConflictException({
-          code: "CLIENT_PHONE_EXISTS",
-          message: name ? t("clientfile.error.phoneOfNamed", { name }) : t("clientfile.error.phoneExists"),
-        });
-      }
-    }
+    if (dto.phone && !allowSamePhone) await assertPhoneIsNew(this.prisma, tenantId, dto.phone, opts);
     const country = await countryForPhone(this.prisma, tenantId, dto.phone);
     const data = buildClientCreateData(tenantId, dto, country);
     try {
@@ -292,12 +280,13 @@ export class ClientsService {
   async update(
     tenantId: string,
     id: string,
-    updateClientDto: UpdateClientDto,
+    input: UpdateClientDto,
     scope: ClientScope = {},
   ) {
+    const { allowSamePhone, ...updateClientDto } = input;
     const client = await this.prisma.client.findFirst({
       where: { id, tenantId, ...this.scopeWhere(scope) },
-      select: { email: true, status: true, taxId: true, taxIdType: true },
+      select: { email: true, phone: true, status: true, taxId: true, taxIdType: true },
     });
 
     if (!client) {
@@ -316,6 +305,12 @@ export class ClientsService {
       }
     }
 
+    if (!allowSamePhone) {
+      await assertPhoneIsNew(this.prisma, tenantId, updateClientDto.phone, {
+        nameHer: !scope.professionalId,
+        editing: { id, phone: client.phone },
+      });
+    }
     const country = await countryForPhone(this.prisma, tenantId, updateClientDto.phone);
     const data = buildClientUpdateData(updateClientDto, client, country);
     try {

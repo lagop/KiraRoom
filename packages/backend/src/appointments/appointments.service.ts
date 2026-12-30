@@ -457,6 +457,11 @@ const PUBLIC_BOOKING_INCLUDE = {
 /** The visit's rows for a notice: its name, and who does each (clientMoveState). */
 const VISIT_NOTICE_ROWS = { ...VISIT_NAME_ROWS, select: { ...VISIT_NAME_ROWS.select, professionalId: true } } as const;
 
+/** Outside the hours only for an owner or manager who confirmed it, as when booking (createByStaff). */
+function mayForceHours(user: { role?: string } | null | undefined, asked: boolean | undefined): boolean {
+  return asked === true && (user?.role === "owner" || user?.role === "admin");
+}
+
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
@@ -2393,6 +2398,7 @@ export class AppointmentsService {
     // lock as online and panel bookings (lockBookingDays): checked first and
     // written after, a drag to 10:00 and an online booking for 10:00 could
     // both pass and overlap.
+    const allowOutsideHours = mayForceHours(user, dto.allowOutsideHours);
     const slotChecks: Array<(db: any) => Promise<void>> = [];
     const lockDays = new Set<string>();
     if (holdsSlot) {
@@ -2428,7 +2434,7 @@ export class AppointmentsService {
               cleanupMinutes: i === cleanup.index ? cleanup.minutes : 0,
             };
             lockDays.add(at.day);
-            slotChecks.push((db) => assertCanReschedule(db, check));
+            slotChecks.push((db) => assertCanReschedule(db, check, undefined, { allowOutsideHours }));
           }
         }
       } else {
@@ -2445,7 +2451,7 @@ export class AppointmentsService {
             cleanupMinutes: cleanupAfter,
           };
           lockDays.add(target.day);
-          slotChecks.push((db) => assertCanReschedule(db, check));
+          slotChecks.push((db) => assertCanReschedule(db, check, undefined, { allowOutsideHours }));
         }
       }
     }
@@ -3721,7 +3727,13 @@ export class AppointmentsService {
   async moveVisitService(
     user: any,
     serviceRowId: string,
-    input: { scope: MoveScope; minutesDelta: number; professionalId?: string; notifyClient?: boolean },
+    input: {
+      scope: MoveScope;
+      minutesDelta: number;
+      professionalId?: string;
+      notifyClient?: boolean;
+      allowOutsideHours?: boolean;
+    },
   ) {
     const visit = await this.loadVisit(user, serviceRowId);
     const staffOwn = await this.staffVisitCheck(user, visit);
@@ -3747,7 +3759,14 @@ export class AppointmentsService {
     if (!dragged) throw new NotFoundException(t("appointment.error.serviceNotInVisit"));
     const newStart = new Date(dragged.start.getTime() + input.minutesDelta * 60_000);
     const after = planVisitMove(visit.services, serviceRowId, newStart, input.scope, input.professionalId);
-    return this.applyVisit(user, visit, after, new Map(), input.notifyClient === true);
+    return this.applyVisit(
+      user,
+      visit,
+      after,
+      new Map(),
+      input.notifyClient === true,
+      mayForceHours(user, input.allowOutsideHours),
+    );
   }
 
   /**
@@ -3952,6 +3971,8 @@ export class AppointmentsService {
     rowData: Map<string, Record<string, unknown>> = new Map(),
     /** Passed to somebody else at the same time: tell her. */
     notifyClient = false,
+    /** An owner or manager confirmed it outside the hours (mayForceHours). */
+    allowOutsideHours = false,
   ) {
     const { appointment, timeZone } = visit;
     const changed = changedServices(visit.services, after);
@@ -4016,7 +4037,7 @@ export class AppointmentsService {
           new Date(oldDate).toISOString().slice(0, 10),
           ...checks.map((c) => c.day),
         ]);
-        for (const check of checks) await assertCanReschedule(tx, check);
+        for (const check of checks) await assertCanReschedule(tx, check, undefined, { allowOutsideHours });
       }
       const changedIds = new Set(changed.map((s) => s.id));
       for (const s of after) {

@@ -49,6 +49,12 @@ describe("the commission statement's PDF", () => {
     expect(text).toContain("(5,17 €)");
   });
 
+  it("shows the base it was paid on when it is known", () => {
+    const text = textOf(renderCommissionStatementPdf(statement({ lines: [line({ amount: 2067, base: 2067, refundedLater: true, paid: true })] }), salon));
+    expect(text).toContain("20,67 €");
+    expect(text).toContain("Devuelta después de pagarla");
+  });
+
   it("groups thousands as the screen", () => {
     expect(textOf(renderCommissionStatementPdf(statement({ totals: { sales: 130074, earned: 0, adjustments: 0, net: 0, paid: 0 } }), salon))).toContain("1.300,74 €");
   });

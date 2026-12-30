@@ -461,7 +461,7 @@ export default function PaymentsPage() {
                           </td>
                           {manager && (
                             <td className="space-x-3 whitespace-nowrap px-4 py-3 text-right">
-                              {canInvoice && payment.appointmentId && payment.status === "paid" && refunded === 0 && (
+                              {canInvoice && payment.appointmentId && payment.status === "paid" && (
                                 <AppointmentInvoiceButton appointmentId={payment.appointmentId} />
                               )}
                               {canRefund && (

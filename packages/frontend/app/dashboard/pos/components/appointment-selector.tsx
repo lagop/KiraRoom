@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import apiClient from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
-import { visitorName } from "@/lib/appointment-visitor";
+import { visitorName, visitProfessionalNames, visitServiceNames, type VisitServices } from "@/lib/appointment-visitor";
 import { dayInZone } from "@/lib/invoice-list";
 
 interface Appointment {
@@ -23,6 +23,8 @@ interface Appointment {
   depositRequired: boolean;
   depositAmount: number | null;
   depositPaid: boolean;
+  /** Its services when it has several, each with who does it. */
+  services?: VisitServices["services"];
   /** Who is coming, when an online booking was made for somebody else. */
   bookedForName?: string | null;
   client: {
@@ -305,7 +307,7 @@ export default function AppointmentSelector({
                                {visitorName(appointment)}
                              </div>
                              <div className="text-sm text-gray-500">
-                               {appointment.service.name}
+                               {visitServiceNames(appointment)}
                              </div>
                            </div>
                            {getPaymentStatusBadge(appointment)}
@@ -321,7 +323,7 @@ export default function AppointmentSelector({
                            </div>
                            <div>
                              <span className="font-medium">{t("pos.professional")}:</span>{" "}
-                             {appointment.professional.firstName} {appointment.professional.lastName}
+                             {visitProfessionalNames(appointment)}
                            </div>
                          </div>
                          <div className="mt-2 flex justify-between items-center">

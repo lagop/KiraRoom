@@ -1116,9 +1116,11 @@ export default function CommissionsPage() {
                               </span>
                               <span className="flex items-center gap-3 whitespace-nowrap">
                                 <span className="text-gray-500">
-                                  {l.refundedLater
-                                    ? t("commissions.refunded_later")
-                                    : `${onBase(l) ?? formatCurrency(l.amount)} × ${formatPercent(l.commissionRate, dateLocale)}`}
+                                  {(!l.refundedLater || (l.base ?? l.amount) > 0) &&
+                                    `${onBase(l) ?? formatCurrency(l.amount)} × ${formatPercent(l.commissionRate, dateLocale)}`}
+                                  {l.refundedLater && (
+                                    <span className="block text-xs">{t("commissions.refunded_later")}</span>
+                                  )}
                                 </span>
                                 <span className="font-medium">{formatCurrency(l.commissionAmount)}</span>
                                 {statusBadge(l.paid)}

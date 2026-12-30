@@ -365,25 +365,49 @@ describe("a phone already on file", () => {
   const BODY = { firstName: "Ana", lastName: "Ruiz", phone: "600 111 222" };
   function setup(found: string | null) {
     const create = jest.fn(async (_args: any) => ({ id: "c2" }));
+    const update = jest.fn(async (_args: any) => ({ id: "c2" }));
     const prisma: any = {
-      $queryRaw: jest.fn(async () => (found ? [{ id: found }] : [])),
+      $queryRaw: jest.fn(async () => (found ? [{ id: found, firstName: "Lola", lastName: "Gil" }] : [])),
       tenant: { findUnique: async () => ({ country: "ES" }) },
-      client: { create, findFirst: jest.fn(async () => ({ firstName: "Lola", lastName: "Gil" })) },
+      client: { create, update, findFirst: jest.fn(async () => ({ email: null, phone: "+34 600 999 888", status: "active", taxId: null, taxIdType: null })) },
     };
-    return { service: new ClientsService(prisma), create, prisma };
+    return { service: new ClientsService(prisma), admin: new AdminClientsService(prisma), create, update, prisma };
   }
   const refusal = (p: Promise<unknown>) => p.then(() => null, (e) => e.getResponse?.() ?? e);
 
   it("is asked about: the salon's managers are told whose it is, staff are not", async () => {
-    const { service, create, prisma } = setup("c1");
+    const { service, create } = setup("c1");
     expect(await refusal(service.create("t1", BODY as any, { nameHer: true }))).toEqual({
       code: "CLIENT_PHONE_EXISTS",
       message: "Ya tienes una ficha con este teléfono: Lola Gil.",
     });
-    prisma.client.findFirst.mockClear();
     expect((await refusal(service.create("t1", BODY as any)))?.message).toBe("Ya hay una ficha con este teléfono en el salón.");
-    expect(prisma.client.findFirst).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("is asked about too when it is put on a file that exists, from the panel and from the admin", async () => {
+    const { service, admin, update } = setup("c1");
+    const named = { code: "CLIENT_PHONE_EXISTS", message: "Ya tienes una ficha con este teléfono: Lola Gil." };
+    expect(await refusal(service.update("t1", "c2", { phone: "600 111 222" }))).toEqual(named);
+    expect(await refusal(admin.update("t1", "c2", { phone: "600 111 222" }))).toEqual(named);
+    // A professional is not told whose: it may be a client they do not see.
+    expect((await refusal(service.update("t1", "c2", { phone: "600 111 222" }, { professionalId: "p1" })))?.message).toBe(
+      "Ya hay una ficha con este teléfono en el salón.",
+    );
+    expect(update).not.toHaveBeenCalled();
+
+    await service.update("t1", "c2", { phone: "600 111 222", allowSamePhone: true });
+    await admin.update("t1", "c2", { phone: "600 111 222", allowSamePhone: true });
+    expect(update).toHaveBeenCalledTimes(2);
+    for (const [args] of update.mock.calls) expect(args.data).not.toHaveProperty("allowSamePhone");
+  });
+
+  it("saving a file without touching its phone does not ask", async () => {
+    const { service, update, prisma } = setup("c1");
+    await service.update("t1", "c2", { firstName: "Ana", phone: "600999888" });
+    await service.update("t1", "c2", { phone: null });
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
   });
 
   it("goes ahead once confirmed, and without asking when nobody has it", async () => {

@@ -79,6 +79,7 @@ exports[`the client forms, message by message CreateClientDto 1`] = `
 
 exports[`the client forms, message by message UpdateClientDto 1`] = `
 [
+  "allowSamePhone must be a boolean value",
   "communicationPreferences must be an object",
   "dateOfBirth must be a valid ISO 8601 date string",
   "email must be an email",

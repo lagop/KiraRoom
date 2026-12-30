@@ -7,7 +7,7 @@ import { NewClientForm } from "../appointments/components/appointment-drawer/sec
 import type { ClientLoyaltySummary, PosQuote, PosSale, PosSaleProduct, Professional } from "@/lib/api";
 import { useTranslations } from "@/lib/use-translation";
 import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
-import { visitorName } from "@/lib/appointment-visitor";
+import { visitorName, visitServiceNames } from "@/lib/appointment-visitor";
 import { useToast } from "@/components/ui/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RefundPaymentDialog } from "@/components/payments/RefundPaymentDialog";
@@ -764,7 +764,7 @@ export default function POSPage() {
           kind: "appointment",
           serviceId: a.service?.id,
           appointmentId: a.id,
-          name: `${a.service?.name ?? t("pos.till.appointment_fallback")} (${visitorName(a)})`,
+          name: `${visitServiceNames(a, t("pos.till.appointment_fallback"))} (${visitorName(a)})`,
           // What is still owed, tax included (a deposit already counts).
           unitCents: a.amountDue ?? a.chargeTotal ?? a.totalAmount,
         });

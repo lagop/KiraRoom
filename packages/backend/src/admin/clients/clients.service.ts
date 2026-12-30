@@ -15,6 +15,7 @@ import {
   rethrowClientWriteError,
 } from '../../clients/client-write';
 import { countryForPhone } from '../../clients/client-contact';
+import { assertPhoneIsNew } from '../../clients/same-phone';
 
 @Injectable()
 export class AdminClientsService {
@@ -94,15 +95,22 @@ export class AdminClientsService {
     return client;
   }
 
-  async update(tenantId: string, id: string, updateClientDto: UpdateClientDto) {
+  async update(tenantId: string, id: string, input: UpdateClientDto) {
+    const { allowSamePhone, ...updateClientDto } = input;
     const current = await this.prisma.client.findFirst({
       where: { id, tenantId },
-      select: { taxId: true, taxIdType: true, email: true },
+      select: { taxId: true, taxIdType: true, email: true, phone: true },
     });
     if (!current) {
       throw new NotFoundException('Cliente no encontrado');
     }
 
+    if (!allowSamePhone) {
+      await assertPhoneIsNew(this.prisma, tenantId, updateClientDto.phone, {
+        nameHer: true,
+        editing: { id, phone: current.phone },
+      });
+    }
     const country = await countryForPhone(this.prisma, tenantId, updateClientDto.phone);
     const data = buildClientUpdateData(updateClientDto, current, country);
     try {

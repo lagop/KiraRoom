@@ -22,8 +22,9 @@ import { timeOffBetween } from "../time-off/time-off-query";
  * so an appointment could be dropped on top of another one of the same
  * professional, outside their hours or in the past, and was saved.
  *
- * Moves are refused, not warned about: an overlap made by mistake is a double
- * booking the salon finds out about when two clients arrive.
+ * An overlap is refused, not warned about: made by mistake, it is a double
+ * booking the salon finds out about when two clients arrive. Outside the
+ * hours, an owner or manager may confirm it (assertCanReschedule).
  *
  * The same rules as online availability (getAvailableSlots), on 15-minute
  * steps rather than its 30-minute slots: the professional's schedule (none
@@ -105,7 +106,7 @@ export function rescheduleProblem(input: {
   /**
    * Why time off or a salon closure blocks this slot (timeOffProblem), if it
    * does. One of "the hours": an owner may confirm a booking past it, as
-   * outside a shift; a move never.
+   * outside a shift, and a move too.
    */
   timeOff?: string | null;
   others: Busy[];
@@ -233,19 +234,30 @@ export async function professionalBusyTime(
   );
 }
 
-/** Throws a 409 with the reason when the move is not possible. */
+/**
+ * Throws a 409 with the reason when the move is not possible. As for a new
+ * appointment (assertCanBook): an overlap always (SCHEDULE_CONFLICT); the
+ * past, the hours, time off and closures (OUTSIDE_HOURS) unless
+ * `allowOutsideHours`, granted only to owners and managers who confirmed it.
+ * On a closed day a visit could be created and then not moved.
+ */
 export async function assertCanReschedule(
   prisma: PrismaLike,
   target: RescheduleTarget,
   now: Date = new Date(),
+  opts: { allowOutsideHours?: boolean } = {},
 ): Promise<void> {
-  const problem = rescheduleProblem(await scheduleCheckInput(prisma, target, now));
-  if (problem) throw new ConflictException(problem);
+  const input = await scheduleCheckInput(prisma, target, now);
+  const clash = rescheduleProblem({ ...input, skipHours: true });
+  if (clash) throw new ConflictException({ code: SCHEDULE_CONFLICT, message: clash });
+  if (opts.allowOutsideHours) return;
+  const outside = rescheduleProblem(input);
+  if (outside) throw new ConflictException({ code: OUTSIDE_HOURS, message: outside });
 }
 
-/** A new appointment overlaps another of the professional's (or cannot be at that time at all). */
+/** An appointment, new or moved, overlaps another of the professional's (or cannot be at that time at all). */
 export const SCHEDULE_CONFLICT = "SCHEDULE_CONFLICT";
-/** A new appointment is in the past or outside the hours: an owner or manager may confirm it. */
+/** An appointment, new or moved, is in the past or outside the hours: an owner or manager may confirm it. */
 export const OUTSIDE_HOURS = "OUTSIDE_HOURS";
 
 /**

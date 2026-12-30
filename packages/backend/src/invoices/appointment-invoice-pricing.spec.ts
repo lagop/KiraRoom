@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { appointmentInvoiceLine, appointmentInvoiceLines } from "./appointment-invoice-pricing";
+import { appointmentInvoiceLine, appointmentInvoiceLines, linesForMoneyKept } from "./appointment-invoice-pricing";
 import { InvoiceCalculator } from "./invoice-calculator.service";
 
 const calc = new InvoiceCalculator();
@@ -148,5 +148,36 @@ describe("appointmentInvoiceLines: a visit of several services", () => {
 
   it("a single service stays the one line it was", () => {
     expect(appointmentInvoiceLines(appt, {})).toEqual([appointmentInvoiceLine(appt, {})]);
+  });
+});
+
+/** A visit charged and partly given back before its invoice was asked for. */
+describe("linesForMoneyKept", () => {
+  const line = (cents: number, taxIncluded: boolean, taxRate = 21) => ({ description: "Corte", quantity: 1, unitPriceCents: cents, taxRate, taxIncluded });
+
+  it("50,00 € with 20,00 € given back is an invoice of 30,00 €", () => {
+    const r = calc.compute(linesForMoneyKept([line(5000, true)], 3000));
+    expect(r.totalCents).toBe(3000);
+    expect(r.subtotalCents).toBe(2479);
+  });
+
+  it("comes to the money kept to the cent, over several lines, with the tax included or on top", () => {
+    for (const included of [true, false]) {
+      for (const rate of [21, 10, 7, 0]) {
+        const lines = [line(3333, included, rate), line(1999, included, rate), line(1, included, rate)];
+        const total = calc.compute(lines).totalCents;
+        for (const kept of [1, 777, 2500, total - 1]) {
+          const r = calc.compute(linesForMoneyKept(lines, kept));
+          expect([included, rate, kept, r.totalCents]).toEqual([included, rate, kept, kept]);
+          expect(r.subtotalCents + r.taxBreakdown.reduce((s, x) => s + x.taxCents, 0)).toBe(kept);
+          expect(r.subtotalCents).toBeGreaterThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  it("nothing given back: the lines as they were", () => {
+    const lines = [line(5000, true)];
+    expect(linesForMoneyKept(lines, 5000)).toBe(lines);
   });
 });

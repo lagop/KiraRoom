@@ -484,7 +484,11 @@ export class EmailService {
 
   /** "Puedes cancelar online hasta 24 h antes.", when the email has a cancel link and the salon no policy text. */
   private cancelDeadline(data: AppointmentEmailData): string {
-    if (data.cancelUrl && data.cancelUntil) return t("email.appointment.cancelUntil", { time: data.cancelUntil });
+    if (data.cancelUrl && data.cancelUntil) {
+      return data.canMove
+        ? t("email.appointment.moveOrCancelUntil", { time: data.cancelUntil })
+        : t("email.appointment.cancelUntil", { time: data.cancelUntil });
+    }
     if (!data.cancelUrl || data.minCancelHours === undefined || data.minCancelHours === null) return "";
     const hours = Math.max(0, Math.round(Number(data.minCancelHours)));
     if (!Number.isFinite(hours)) return "";

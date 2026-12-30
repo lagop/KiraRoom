@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsEmail, IsOptional, IsIn, IsDateString, IsArray, IsNotEmpty, ValidateIf } from 'class-validator';
+import { IsString, IsEmail, IsOptional, IsIn, IsDateString, IsArray, IsBoolean, IsNotEmpty, ValidateIf } from 'class-validator';
 import { ClientStatus, Gender, NifType } from '@prisma/client';
 import {
   CLIENT_GENDERS,
@@ -13,6 +13,12 @@ import {
  * cannot be emptied: null there is a 400.
  */
 export class UpdateClientDto {
+  /** As clients/dto/update-client.dto.ts: the phone is another client's too, and it stays on both files. */
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  allowSamePhone?: boolean;
+
   @ApiProperty({ description: 'First name', required: false })
   @ValidateIf((_, v) => v !== undefined)
   @IsString()

@@ -167,6 +167,17 @@ describe("assertCanReschedule", () => {
     expect(err.message).toBe("Está fuera del horario de Ana (10:00–14:00 y 17:00–20:00).");
   });
 
+  it("outside the hours it may be confirmed; over another appointment, never", async () => {
+    const late = { ...target, time: "18:00" };
+    const refused = await assertCanReschedule(prismaWith({}), late, NOW).catch((e) => e);
+    expect(refused.getResponse()).toMatchObject({ code: "OUTSIDE_HOURS" });
+    await assertCanReschedule(prismaWith({}), late, NOW, { allowOutsideHours: true });
+
+    const others = [{ professionalId: "p1", scheduledTime: "18:15", duration: 45, client: { firstName: "Lucía", lastName: "Pérez" } }];
+    const clash = await assertCanReschedule(prismaWith({ others }), late, NOW, { allowOutsideHours: true }).catch((e) => e);
+    expect(clash.getResponse()).toMatchObject({ code: "SCHEDULE_CONFLICT" });
+  });
+
   describe("the salon's own hours (Tenant.openingHours)", () => {
     const at = (openingHours: unknown, time: string, day = DAY) =>
       assertCanReschedule(prismaWith({ openingHours, workingHours: [] }), { ...target, day, time }, NOW).then(

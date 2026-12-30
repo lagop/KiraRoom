@@ -168,6 +168,29 @@ function toMoneyCharged(
   return lines;
 }
 
+/**
+ * The visit's lines brought down to `keptCents`: what was charged for it less
+ * what was already given back when the invoice is asked for. A visit charged
+ * 50,00 with 20,00 refunded could not be invoiced from the panel, and the
+ * API invoiced the 50,00. The money returned comes off the lines in proportion to
+ * their totals, as a discount on each, and the invoice comes to keptCents
+ * exactly (where the tax goes on top, the rounding cent goes on the tax, as
+ * in toMoneyCharged).
+ */
+export function linesForMoneyKept(lines: InvoiceLineInput[], keptCents: number): InvoiceLineInput[] {
+  const computed = calculator.compute(lines);
+  const back = computed.totalCents - Math.max(0, Math.round(keptCents));
+  if (back <= 0) return lines;
+  const shares = prorateCapped(back, computed.lines.map((l) => ({ weight: l.totalCents, cap: l.totalCents })));
+  return lines.map((l, i) => {
+    if (shares[i] === 0) return l;
+    const cut = l.taxIncluded ? shares[i] : Math.round(shares[i] / (1 + l.taxRate / 100));
+    const line = { ...l, discountCents: Math.min(l.unitPriceCents * l.quantity, (l.discountCents ?? 0) + cut) };
+    const off = computed.lines[i].totalCents - shares[i] - calculator.compute([line]).totalCents;
+    return off === 0 ? line : { ...line, roundingCents: (l.roundingCents ?? 0) + off };
+  });
+}
+
 function linesBeforeRounding(appointment: VisitToInvoice, fiscalSettings: Record<string, unknown>): InvoiceLineInput[] {
   const tax = { taxRate: salonTaxRate(fiscalSettings), taxIncluded: pricesIncludeTaxOf(fiscalSettings) };
   const off = tillDiscountCents(appointment.discount);

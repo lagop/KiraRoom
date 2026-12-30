@@ -14,7 +14,7 @@ import { FiscalMode, InvoiceSource, InvoiceStatus, Prisma } from "@prisma/client
 import { runUnscoped } from "../common/tenancy/tenant.context";
 import { ISSUE_TRANSACTION, VerifactuRecordsService } from "./fiscal/verifactu/verifactu-records.service";
 import { VerifactuDispatcher } from "./fiscal/verifactu/verifactu-dispatcher.service";
-import { appointmentInvoiceLines } from "./appointment-invoice-pricing";
+import { appointmentInvoiceLines, linesForMoneyKept } from "./appointment-invoice-pricing";
 import { pricesIncludeTaxOf } from "./salon-tax-settings";
 import { addonServices } from "../appointments/visit-sync";
 import { randomUUID } from "crypto";
@@ -1046,6 +1046,18 @@ export class InvoiceService {
       }
     }
 
+    let lines = appointmentInvoiceLines(
+      { ...appt, addons: await addonServices(this.prisma, appt.tenantId, (appt as any).addons) },
+      settings,
+    );
+    // Part of it given back already: the invoice is for what the salon kept.
+    const kept = await this.moneyKept(appt, this.calculator.compute(lines).totalCents);
+    if (kept === 0) {
+      if (options.requested) throw new BadRequestException(t("invoice.error.appointmentRefunded"));
+      return null;
+    }
+    if (kept !== null) lines = linesForMoneyKept(lines, kept);
+
     try {
       return await this.create({
         tenantId: appt.tenantId,
@@ -1056,10 +1068,7 @@ export class InvoiceService {
           : "Consumidor final",
         // The client's NIF, as a manual invoice for her would carry it.
         recipientTaxId: appt.client?.taxId ?? undefined,
-        lines: appointmentInvoiceLines(
-          { ...appt, addons: await addonServices(this.prisma, appt.tenantId, (appt as any).addons) },
-          settings,
-        ),
+        lines,
         notes: `Generada desde cita ${appt.id}`,
         operationDate: appt.scheduledDate?.toISOString?.().slice(0, 10),
         source: { type: InvoiceSource.appointment, id: appt.id },
@@ -1073,6 +1082,36 @@ export class InvoiceService {
       }
       throw err;
     }
+  }
+
+  /**
+   * What the salon kept of a visit charged and refunded since, in cents of
+   * money; null when nothing was given back, or when the visit is not charged
+   * yet (a refunded deposit says nothing about its price). A discount at the
+   * till charges less than its lines: being "paid" is what tells.
+   */
+  private async moneyKept(
+    appt: { id: string; tenantId: string; paymentStatus?: string | null },
+    totalCents: number,
+  ): Promise<number | null> {
+    const payments = await this.prisma.payment.findMany({
+      where: {
+        tenantId: appt.tenantId,
+        appointmentId: appt.id,
+        status: { in: ["paid", "refunded"] },
+        method: { not: "loyalty_points" },
+      },
+      select: { amount: true, status: true, refunds: { where: { status: "succeeded" }, select: { amount: true } } },
+    });
+    let charged = 0;
+    let refunded = 0;
+    for (const p of payments) {
+      charged += p.amount;
+      // Refunded before refunds were recorded one by one: all of it.
+      refunded += p.refunds.length > 0 ? p.refunds.reduce((s, r) => s + r.amount, 0) : p.status === "refunded" ? p.amount : 0;
+    }
+    if (refunded <= 0 || (appt.paymentStatus !== "paid" && charged < totalCents)) return null;
+    return Math.min(totalCents, Math.max(0, charged - refunded));
   }
 
   /** The live invoice a visit already has: its own, or the one of the till sale it was charged in. */

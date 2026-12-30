@@ -199,6 +199,7 @@ describe("InvoiceService: issuing without issuer data", () => {
       };
       s.store.prisma.service = { findMany: jest.fn(async () => []) };
       s.store.prisma.posSaleLine = { findMany: jest.fn(async () => []) };
+      s.store.prisma.payment = { findMany: jest.fn(async () => []) };
       return s;
     }
 
