@@ -3,7 +3,8 @@ import { format } from "date-fns";
 import { X, Search, CheckCircle, Loader2, Zap, Euro, Percent } from "lucide-react";
 import { SlotClickData } from "./TimeSlot";
 import { Professional } from "./types";
-import apiClient, { ApiError } from "../../lib/api";
+import apiClient from "../../lib/api";
+import { mayConfirmOutsideHours } from "./drag-move";
 import { getCurrentUser } from "../../lib/utils";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
@@ -139,6 +140,9 @@ export const NewAppointmentPopover: React.FC<NewAppointmentPopoverProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
+      // «¿Crear la cita fuera de horario?» is drawn outside the popover: the
+      // press on its button closed the popover, and the booking was never sent.
+      if (outsideHoursReason !== null) return;
       if (
         popoverRef.current &&
         !popoverRef.current.contains(e.target as Node)
@@ -148,7 +152,7 @@ export const NewAppointmentPopover: React.FC<NewAppointmentPopoverProps> = ({
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose]);
+  }, [onClose, outsideHoursReason]);
 
   const handleClientSelect = (client: ClientOption) => {
     setClientId(client.id);
@@ -192,14 +196,8 @@ export const NewAppointmentPopover: React.FC<NewAppointmentPopoverProps> = ({
     } catch (err) {
       // It used to fail silently: the popover stayed open with no word why.
       console.error("Error creating appointment:", err);
-      const role = getCurrentUser()?.role;
-      if (
-        err instanceof ApiError &&
-        err.code === "OUTSIDE_HOURS" &&
-        (role === "owner" || role === "admin") &&
-        !allowOutsideHours
-      ) {
-        setOutsideHoursReason(err.message);
+      if (!allowOutsideHours && mayConfirmOutsideHours(err, getCurrentUser()?.role)) {
+        setOutsideHoursReason((err as Error).message);
         return;
       }
       setOutsideHoursReason(null);

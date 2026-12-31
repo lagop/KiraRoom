@@ -58,6 +58,6 @@ import { PushModule } from "../push/push.module";
     OnlinePaymentEventsBridge,
     OnlinePaymentHoldScheduler,
   ],
-  exports: [AppointmentsService, AppointmentServicesService, HomeSummaryService],
+  exports: [AppointmentsService, AppointmentServicesService, HomeSummaryService, OnlineBookingPaymentService],
 })
 export class AppointmentsModule {}

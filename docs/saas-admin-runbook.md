@@ -72,6 +72,10 @@ A morning email to the platform owner (08:10 Europe/Madrid, same address as the 
 
 ---
 
+### Error alerts
+
+`/saas/settings/avisos` shows what is watched automatically (the salons' figures every night, a test booking every three hours), when it last ran, and a button that sends a test alert. Press it after touching the email or GlitchTip settings of the server. What each alert means: [observability.md](observability.md).
+
 ## 5. Entering a salon as support (impersonation)
 
 The "external-link" button on a tenant row opens that salon's panel as its owner, to investigate a problem from her seat. Since audit 8 (console access):

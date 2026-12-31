@@ -10,7 +10,7 @@ import { EmailPacer } from "./email-pacer";
 import { EmailSuppressionService } from "./email-suppression.service";
 import { EmailUnsubscribeService } from "./email-unsubscribe.service";
 import { EmailQuotaService } from "./email-quota.service";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 import { MARKETING_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
 import { clientText as t } from "../translations/client-texts";
 
@@ -127,7 +127,7 @@ export class EmailCampaignSender {
       await this.quota.resumePaused(now);
       await this.sendBatches(now);
     } catch (err) {
-      this.logger.error(`Email campaign dispatcher failed: ${(err as Error).message}`);
+      await reportJobFailure("EmailCampaignSender.dispatch", err);
     } finally {
       this.running = false;
       if (this.again) {
@@ -192,6 +192,7 @@ export class EmailCampaignSender {
     const perTenant = new Map<string, number>();
     for (const c of sending) perTenant.set(c.tenantId, (perTenant.get(c.tenantId) ?? 0) + 1);
     const tenantShare = Math.max(1, Math.ceil(budget / perTenant.size));
+    const failures = new JobFailures("EmailCampaignSender.dispatch");
     for (const campaign of sending) {
       if (budget <= 0) break;
       const share = Math.max(1, Math.ceil(tenantShare / (perTenant.get(campaign.tenantId) ?? 1)));
@@ -205,8 +206,10 @@ export class EmailCampaignSender {
       } catch (err) {
         // Left "sending": the next run picks it up again.
         this.logger.error(`Campaign ${campaign.id}: batch failed: ${(err as Error).message}`);
+        failures.add(`campaign ${campaign.id}`, err);
       }
     }
+    await failures.report();
   }
 
   /** Sends up to `limit` of a campaign's due recipients; finishes it when nobody is left. */

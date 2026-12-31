@@ -1019,7 +1019,12 @@ export default function EmbedWidgetPage() {
             <CalendarLinks calendar={bookedCalendar} />
             {bookedCancelUrl && (
               <p className="text-sm text-gray-600">
-                {bookedCancelUntil && `${t("bookingPublic.done_cancel_until", { time: bookedCancelUntil })} `}
+                {bookedCancelUntil &&
+                  `${
+                    bookedCanMove
+                      ? t("bookingPublic.done_move_until", { time: bookedCancelUntil })
+                      : t("bookingPublic.done_cancel_until", { time: bookedCancelUntil })
+                  } `}
                 <a
                   data-test="widget-cancel-link"
                   href={bookedCancelUrl}

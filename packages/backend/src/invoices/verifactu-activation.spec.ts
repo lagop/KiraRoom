@@ -14,7 +14,9 @@ function setup(row: Record<string, unknown> = {}, counts: { certificates?: numbe
     timezone: "Europe/Madrid",
     ...row,
   };
-  const prisma = {
+  const prisma: any = {
+    $executeRaw: jest.fn(async () => 1),
+    $transaction: async (work: (tx: any) => Promise<unknown>) => work(prisma),
     tenant: {
       findUnique: jest.fn(async () => ({ ...stored })),
       update: jest.fn(async (args: { data: Record<string, unknown> }) => Object.assign(stored, args.data)),

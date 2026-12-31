@@ -15,7 +15,7 @@ import { publicBookingSmsHeld } from '../appointments/public-booking-sms-cap';
 import { NOT_TEST_APPOINTMENT } from '../onboarding/test-booking';
 import { FeatureFlagService } from '../common/feature-flags/feature-flag.service';
 import { salonHasSmsNotices } from './sms-plan-gate';
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 import { REMINDER_SENDS_TENANT_WHERE } from "../common/tenancy/send-policy";
 
 const MINUTE = 60 * 1000;
@@ -192,6 +192,7 @@ export class NotificationsScheduler {
       const appointments = await this.dueReminders(kind, now);
       this.logger.log(`Found ${appointments.length} appointments for ${label} reminders`);
 
+      const failures = new JobFailures(`NotificationsScheduler.${label}`);
       for (const appointment of appointments) {
         try {
           const outcome = await this.remind(appointment, kind);
@@ -199,14 +200,16 @@ export class NotificationsScheduler {
         } catch (error) {
           this.logger.error(`Failed to process ${label} reminder for appointment ${appointment.id}: ${error.message}`);
           counts.failed++;
+          failures.add(`appointment ${appointment.id}`, error);
         }
       }
+      await failures.report();
 
       this.logger.log(
         `${label} reminder job completed: ${counts.sent} sent, ${counts.failed} failed, ${counts.skipped} without a channel`,
       );
     } catch (error) {
-      this.logger.error(`${label} reminder job failed: ${error.message}`);
+      await reportJobFailure(`NotificationsScheduler.${label}`, error);
     }
     return counts;
   }

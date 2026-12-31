@@ -1110,7 +1110,9 @@ export default function SalonBookingPage({
                 {confirmation.cancelUrl && (
                   <p className="text-sm text-gray-600">
                     {confirmation.cancelUntil
-                      ? t("bookingPublic.done_cancel_until", { time: confirmation.cancelUntil })
+                      ? confirmation.canMove
+                        ? t("bookingPublic.done_move_until", { time: confirmation.cancelUntil })
+                        : t("bookingPublic.done_cancel_until", { time: confirmation.cancelUntil })
                       : confirmation.canMove
                         ? t("bookingPublic.done_move")
                         : t("bookingPublic.done_cancel")}{" "}

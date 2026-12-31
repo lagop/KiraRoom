@@ -54,3 +54,6 @@ e3468b53eeacf6d3f83e609ab1f19362e88b4feb:packages/backend/src/payments/services/
 
 # Made-up client id in a support-assistant spec (replaced by a placeholder in the next commit).
 e5dfffe4d9da23f5a8c19d20f768cb2bffd428f8:packages/backend/src/help/support-assistant.service.spec.ts:generic-api-key:87
+
+# Made-up token in a test that error reports never show one (the spec now builds it at runtime).
+bf6f85c3663820be6186098d2ba28a36247533d1:packages/backend/src/client-errors/client-errors.spec.ts:jwt:35

@@ -305,6 +305,9 @@ services:
       OPS_ALERT_COMPLAINTS_PER_DAY: ${OPS_ALERT_COMPLAINTS_PER_DAY:-}
       # The daily briefing email (docs/saas-admin-runbook.md). Off unless "true".
       OWNER_BRIEFING_ENABLED: ${OWNER_BRIEFING_ENABLED:-}
+      # The slug of our own test salon, where a booking is made and cancelled
+      # every three hours (docs/observability.md). Empty: off.
+      BOOKING_PROBE_SALON: ${BOOKING_PROBE_SALON:-}
 
       # Salons' own domains (docs/custom-domains.md)
       CUSTOM_DOMAIN_TARGET: ${CUSTOM_DOMAIN_TARGET:-}

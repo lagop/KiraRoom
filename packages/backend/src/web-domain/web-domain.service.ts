@@ -15,7 +15,7 @@ import {
 } from "./custom-domain";
 import { normaliseSubdomainBase, salonSubdomainHost } from "@kira/shared";
 import { traefikDynamicConfig } from "./traefik-provider";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 
 export interface DnsRecordInstruction {
   type: "CNAME" | "A" | "TXT";
@@ -279,13 +279,16 @@ export class WebDomainService {
     const rows = await runUnscoped(() =>
       this.prisma.customDomain.findMany({ where: { verifiedAt: { not: null } } }),
     );
+    const failures = new JobFailures("WebDomainService.recheckVerified");
     for (const row of rows) {
       try {
         await this.check(row, { manual: false });
       } catch (err) {
         this.logger.warn(`Custom domain recheck failed for ${row.domain}: ${(err as Error).message}`);
+        failures.add(row.tenantId, err);
       }
     }
+    await failures.report();
   }
 
   private async check(

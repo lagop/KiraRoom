@@ -72,6 +72,7 @@ exports[`appointment forms, message by message CreateAppointmentServiceDto 1`] =
 
 exports[`appointment forms, message by message MoveVisitServiceDto 1`] = `
 [
+  "allowOutsideHours must be a boolean value",
   "minutesDelta must be an integer number",
   "minutesDelta must not be greater than 1440",
   "minutesDelta must not be less than -1440",
@@ -175,6 +176,7 @@ exports[`appointment forms, message by message UpdateAppointmentDto 1`] = `
   "addonId must be a UUID",
   "addons must be an array",
   "addons must contain no more than 50 elements",
+  "allowOutsideHours must be a boolean value",
   "cancellationReason must be a string",
   "cancellationReason must be shorter than or equal to 1000 characters",
   "clientId must be a UUID",
@@ -302,8 +304,8 @@ exports[`why an appointment cannot be put at a time every reason 1`] = `
   "outsideShift": "Está fuera del horario de Ana (10:00–14:00 y 17:00–20:00).",
   "ownCleanup": "Ana ya tiene una cita a las 12:05: no quedarían los 15 min de limpieza después de esta.",
   "ownCleanupNamed": "Ana ya tiene una cita con Marta a las 12:05: no quedarían los 15 min de limpieza después de esta.",
-  "pastCreate": "No se puede crear una cita en un momento que ya ha pasado.",
-  "pastMove": "No se puede mover una cita a un momento que ya ha pasado.",
+  "pastCreate": "Esa hora ya ha pasado.",
+  "pastMove": "Esa hora ya ha pasado.",
   "pastSkipped": null,
   "salonClosed": "El salón está cerrado ese día.",
   "timeOff": "Ana está de vacaciones ese día.",

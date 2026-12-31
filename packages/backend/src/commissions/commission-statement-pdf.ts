@@ -157,14 +157,16 @@ export function renderCommissionStatementPdf(statement: CommissionStatement, sal
         for (const l of lines) {
           const what = l.kind === "product" ? t("commission.pdf.product", { name: l.serviceName }) : l.serviceName;
           const net = Boolean(l.baseWithoutTax) && typeof l.base === "number";
+          const base = net ? l.base! : l.amount;
+          // Refunded after it was paid, with nothing left to show of its price.
+          const unexplained = Boolean(l.refundedLater) && !(base > 0);
           row(
             at(l.date),
             [l.clientName, what].filter(Boolean).join(" · "),
             COL.whatWidth,
             [
-              // Refunded after it was paid: what is left of the price does not explain the commission.
-              [COL.base, l.refundedLater ? "—" : money(net ? l.base! : l.amount)],
-              [COL.rate, l.refundedLater ? "—" : percent(l.commissionRate)],
+              [COL.base, unexplained ? "—" : money(base)],
+              [COL.rate, unexplained ? "—" : percent(l.commissionRate)],
               [COL.amount, money(l.commissionAmount), true],
               [COL.state, stateOf(l.paid)],
             ],

@@ -27,7 +27,7 @@ import { Request } from "express";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { Roles, SALON_MANAGERS } from "../auth/decorators/roles.decorator";
 import { RolesGuard } from "../auth/guards/roles.guard";
-import { UserRole, InvoiceSource, FiscalMode } from "@prisma/client";
+import { UserRole, InvoiceSource, FiscalMode, Prisma } from "@prisma/client";
 import { InvoiceService } from "./invoices.service";
 import { InvoiceRenderService } from "./pdf/invoice-render.service";
 import { InvoiceEmailService } from "./invoice-email.service";
@@ -344,68 +344,74 @@ export class InvoicesController {
         `La serie "${defaultSeries}" está reservada: R es la de las rectificativas y T la de los tickets. Usa otra serie.`,
       );
     }
-    const current = await this.prisma.tenant.findUnique({
-      where: { id: tenantId },
-      select: { fiscalSettings: true, fiscalMode: true, taxId: true, timezone: true },
+    // One at a time per salon: the settings are one JSON, read, merged and
+    // written back, and of two saves at the same moment one was lost.
+    const { current, updated } = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`fiscal-settings:${tenantId}`}))`;
+      const current = await tx.tenant.findUnique({
+        where: { id: tenantId },
+        select: { fiscalSettings: true, fiscalMode: true, taxId: true, timezone: true },
+      });
+      await this.checkFiscalModeChange(tx, tenantId, current, dto, identity.taxId);
+      const merged = {
+        ...((current?.fiscalSettings as Record<string, unknown>) ?? {}),
+        ...(defaultSeries !== undefined ? { defaultSeries } : {}),
+        ...(dto.defaultTaxRate !== undefined ? { defaultTaxRate: dto.defaultTaxRate } : {}),
+        ...(dto.autoInvoiceAppointments !== undefined
+          ? // Answered, whichever way: the set-up checklist stops asking.
+            { autoInvoiceAppointments: dto.autoInvoiceAppointments, autoInvoiceDecided: true }
+          : {}),
+        ...(typeof dto.externalInvoicing === "boolean" ? { externalInvoicing: dto.externalInvoicing } : {}),
+        ...(dto.diputacion !== undefined ? { diputacion: dto.diputacion } : {}),
+        ...(identity.taxId !== undefined ? { tenantNif: identity.taxId } : {}),
+        ...(dto.taxRegime !== undefined ? { taxRegime: dto.taxRegime } : {}),
+        ...(typeof dto.pricesIncludeTax === "boolean" ? { pricesIncludeTax: dto.pricesIncludeTax } : {}),
+        ...(dto.zeroRateTreatment !== undefined ? { zeroRateTreatment: dto.zeroRateTreatment } : {}),
+      };
+
+      // Switching regime without touching the rate would leave a Canarian salon
+      // invoicing at 21 %, which no IGIC rate matches -- and the quarterly
+      // report buckets by rate. So when the regime changes and the caller did
+      // not also send a rate, move the default to that regime's usual one
+      // (IVA 21, IGIC 7). An explicit defaultTaxRate in the same request always
+      // wins: the operator may have a reason.
+      if (
+        dto.taxRegime !== undefined &&
+        dto.defaultTaxRate === undefined &&
+        dto.taxRegime !== taxRegimeOf(current?.fiscalSettings)
+      ) {
+        (merged as Record<string, unknown>).defaultTaxRate =
+          TAX_REGIME_DEFAULT_RATE[dto.taxRegime];
+      }
+
+      // E7 and E8 exist only under IGIC. Chosen for another regime: refused.
+      // Left over from when the salon was under IGIC: forgotten, unless
+      // Verifactu is on, where the 0 % always needs an answer.
+      const regime = taxRegimeOf(merged);
+      const treatment = zeroRateTreatmentOf(merged);
+      if (treatment && !zeroRateFitsRegime(treatment, regime)) {
+        if (dto.zeroRateTreatment !== undefined || (dto.fiscalMode ?? current?.fiscalMode) === FiscalMode.verifactu) {
+          throw new BadRequestException(t("invoice.form.zeroRateRegime"));
+        }
+        delete (merged as Record<string, unknown>).zeroRateTreatment;
+      }
+
+      // fiscalSettings.tenantNif feeds the VERI*FACTU / TicketBAI blocks; the
+      // Tenant columns are what invoices copy and the page shows. Both get the
+      // same NIF. Fields that were not sent are left as they are.
+      const saved = await tx.tenant.update({
+        where: { id: tenantId },
+        data: {
+          fiscalMode: dto.fiscalMode as FiscalMode | undefined,
+          fiscalSettings: merged as any,
+          ...identity,
+        },
+        select: FISCAL_SETTINGS_SELECT,
+      });
+      return { current, updated: saved };
     });
-    await this.checkFiscalModeChange(tenantId, current, dto, identity.taxId);
     const taxIdBefore = current?.taxId ?? null;
     const externalBefore = externalInvoicingOf(current?.fiscalSettings);
-    const merged = {
-      ...((current?.fiscalSettings as Record<string, unknown>) ?? {}),
-      ...(defaultSeries !== undefined ? { defaultSeries } : {}),
-      ...(dto.defaultTaxRate !== undefined ? { defaultTaxRate: dto.defaultTaxRate } : {}),
-      ...(dto.autoInvoiceAppointments !== undefined
-        ? // Answered, whichever way: the set-up checklist stops asking.
-          { autoInvoiceAppointments: dto.autoInvoiceAppointments, autoInvoiceDecided: true }
-        : {}),
-      ...(typeof dto.externalInvoicing === "boolean" ? { externalInvoicing: dto.externalInvoicing } : {}),
-      ...(dto.diputacion !== undefined ? { diputacion: dto.diputacion } : {}),
-      ...(identity.taxId !== undefined ? { tenantNif: identity.taxId } : {}),
-      ...(dto.taxRegime !== undefined ? { taxRegime: dto.taxRegime } : {}),
-      ...(typeof dto.pricesIncludeTax === "boolean" ? { pricesIncludeTax: dto.pricesIncludeTax } : {}),
-      ...(dto.zeroRateTreatment !== undefined ? { zeroRateTreatment: dto.zeroRateTreatment } : {}),
-    };
-
-    // Switching regime without touching the rate would leave a Canarian salon
-    // invoicing at 21 %, which no IGIC rate matches -- and the quarterly
-    // report buckets by rate. So when the regime changes and the caller did
-    // not also send a rate, move the default to that regime's usual one
-    // (IVA 21, IGIC 7). An explicit defaultTaxRate in the same request always
-    // wins: the operator may have a reason.
-    if (
-      dto.taxRegime !== undefined &&
-      dto.defaultTaxRate === undefined &&
-      dto.taxRegime !== taxRegimeOf(current?.fiscalSettings)
-    ) {
-      (merged as Record<string, unknown>).defaultTaxRate =
-        TAX_REGIME_DEFAULT_RATE[dto.taxRegime];
-    }
-
-    // E7 and E8 exist only under IGIC. Chosen for another regime: refused.
-    // Left over from when the salon was under IGIC: forgotten, unless
-    // Verifactu is on, where the 0 % always needs an answer.
-    const regime = taxRegimeOf(merged);
-    const treatment = zeroRateTreatmentOf(merged);
-    if (treatment && !zeroRateFitsRegime(treatment, regime)) {
-      if (dto.zeroRateTreatment !== undefined || (dto.fiscalMode ?? current?.fiscalMode) === FiscalMode.verifactu) {
-        throw new BadRequestException(t("invoice.form.zeroRateRegime"));
-      }
-      delete (merged as Record<string, unknown>).zeroRateTreatment;
-    }
-
-    // fiscalSettings.tenantNif feeds the VERI*FACTU / TicketBAI blocks; the
-    // Tenant columns are what invoices copy and the page shows. Both get the
-    // same NIF. Fields that were not sent are left as they are.
-    const updated = await this.prisma.tenant.update({
-      where: { id: tenantId },
-      data: {
-        fiscalMode: dto.fiscalMode as FiscalMode | undefined,
-        fiscalSettings: merged as any,
-        ...identity,
-      },
-      select: FISCAL_SETTINGS_SELECT,
-    });
     if (identity.taxId !== undefined && identity.taxId !== taxIdBefore) {
       await this.auditTaxIdChange(req, tenantId, taxIdBefore, identity.taxId);
     }
@@ -498,6 +504,7 @@ export class InvoicesController {
    * (Orden HAC/1177/2024 art. 17.2). TicketBAI and SII are not available.
    */
   private async checkFiscalModeChange(
+    db: Prisma.TransactionClient,
     tenantId: string,
     current: { fiscalMode: FiscalMode; fiscalSettings: unknown; taxId: string | null; timezone: string } | null,
     dto: UpdateTenantFiscalSettingsDto,
@@ -508,7 +515,7 @@ export class InvoicesController {
 
     if (current?.fiscalMode === FiscalMode.verifactu) {
       const thisYear = salonDay(new Date(), current.timezone).slice(0, 4);
-      const records = await this.prisma.verifactuRecord.count({
+      const records = await db.verifactuRecord.count({
         where: { tenantId, fecha: { endsWith: `-${thisYear}` } },
       });
       if (records > 0) {
@@ -523,7 +530,7 @@ export class InvoicesController {
       if (!normaliseNif(newTaxId ?? current?.taxId)) {
         throw new BadRequestException("Para activar Verifactu, indica el NIF del salón.");
       }
-      const certificates = await this.prisma.fiscalCertificate.count({
+      const certificates = await db.fiscalCertificate.count({
         where: { tenantId, isActive: true, notAfter: { gt: new Date() } },
       });
       if (certificates === 0) {
@@ -543,7 +550,7 @@ export class InvoicesController {
           "Tu tipo por defecto es el 0 %, así que no puedes elegir «No uso el 0 %». Indica qué significa el 0 % en tus facturas, o cambia el tipo por defecto.",
         );
       }
-      await this.prisma.verifactuChain.upsert({
+      await db.verifactuChain.upsert({
         where: { tenantId },
         create: { tenantId, installationNumber: installationNumberFor(tenantId) },
         update: {},

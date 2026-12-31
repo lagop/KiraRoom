@@ -94,6 +94,8 @@ import { TurnstileService } from "./auth/abuse/turnstile.service";
 import { AuthRateLimitsService } from "./auth/abuse/auth-rate-limits.service";
 import { RolesGuard } from "./auth/guards/roles.guard";
 import { ReadOnlyTenantGuard } from "./common/guards/read-only-tenant.guard";
+import { ClientErrorsModule } from "./client-errors/client-errors.module";
+import { MonitoringModule } from "./monitoring/monitoring.module";
 import { BugReportModule } from "./bug-reports/bug-report.module";
 import { HelpModule } from "./help/help.module";
 import { GrowthModule } from "./growth/growth.module";
@@ -262,6 +264,8 @@ import { OpsAlertsModule } from "./common/ops-alerts/ops-alerts.module";
 
     // Zero-budget launch â€” bug reports endpoint
     BugReportModule,
+    ClientErrorsModule,
+    MonitoringModule,
     HelpModule,
     GrowthModule,
 

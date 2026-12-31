@@ -1,10 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { numberOrNull } from "./commission-rate";
-import { keptShare, roundCommission } from "./commission-refunds";
+import { WorkedOutOn, commissionAfterRefunds, keptShare, roundCommission } from "./commission-refunds";
 import { shareCommission } from "./appointment-commission";
 import { COMMISSION_SHARE_SELECT, commissionShares } from "./commission-shares";
 import { lockProfessionalCommissions } from "./commission-lock";
-import { commissionTermsOf } from "./commission-terms";
+import { catalogueCommissionBase, commissionTermsOf } from "./commission-terms";
 
 /** The till line kinds that earn a commission (services and products). */
 const COMMISSION_LINE_KINDS = ["service", "product"];
@@ -55,18 +55,22 @@ export const saleLineSourceKey = (id: string) => `sale_line:${id}`;
 
 /**
  * What a refund takes off a commission: negative, whole cents; 0 when it
- * takes nothing (nothing charged, nothing left to give back).
+ * takes nothing (nothing charged, nothing left to give back). It is the
+ * difference between what was left of it before and after the refund, so
+ * what is left and what was taken back always add up to what was paid.
  */
 export function clawbackAmount(
   commission: number,
   chargedCents: number,
   refundedBeforeCents: number,
   refundedAfterCents: number,
+  on?: WorkedOutOn,
 ): number {
   if (!(commission > 0) || !(chargedCents > 0)) return 0;
-  const taken = commission * (keptShare(chargedCents, refundedBeforeCents) - keptShare(chargedCents, refundedAfterCents));
-  const rounded = roundCommission(taken);
-  return rounded > 0 ? -rounded : 0;
+  const left = (refundedCents: number) =>
+    commissionAfterRefunds(commission, keptShare(chargedCents, refundedCents), on);
+  const taken = left(refundedBeforeCents) - left(refundedAfterCents);
+  return taken > 0 ? -taken : 0;
 }
 
 type Db = Prisma.TransactionClient | any;
@@ -121,11 +125,13 @@ export async function recordRefundClawbacks(db: Db, refund: RefundForClawback): 
       const { charged, refunded } = await appointmentMoney(db, refund.tenantId, apt.id);
       const terms = await commissionTermsOf(db, refund.tenantId);
       for (const share of paid) {
+        const figures = shareCommission(apt, share, share.main ? apt.professional?.commissionRate : null, terms);
         const amount = clawbackAmount(
-          shareCommission(apt, share, share.main ? apt.professional?.commissionRate : null, terms).amount,
+          figures.amount,
           charged,
           Math.max(0, refunded - refund.amount),
           refunded,
+          { baseCents: catalogueCommissionBase(share.totalAmount, terms), rate: figures.rate },
         );
         if (amount < 0) {
           rows.push({
@@ -148,6 +154,8 @@ export async function recordRefundClawbacks(db: Db, refund: RefundForClawback): 
       id: string;
       professionalId: string | null;
       commissionPaid: boolean;
+      commissionBaseCents: number;
+      commissionRate: unknown;
       commissionAmount: unknown;
       totalCents: number;
       refundedCents: number | null;
@@ -163,6 +171,8 @@ export async function recordRefundClawbacks(db: Db, refund: RefundForClawback): 
         id: true,
         professionalId: true,
         commissionPaid: true,
+        commissionBaseCents: true,
+        commissionRate: true,
         commissionAmount: true,
         totalCents: true,
         refundedCents: true,
@@ -176,6 +186,7 @@ export async function recordRefundClawbacks(db: Db, refund: RefundForClawback): 
         line.totalCents,
         Math.max(0, after - (centsOf.get(line.id) ?? 0)),
         after,
+        { baseCents: line.commissionBaseCents, rate: numberOrNull(line.commissionRate) },
       );
       if (amount < 0 && line.professionalId) {
         rows.push({

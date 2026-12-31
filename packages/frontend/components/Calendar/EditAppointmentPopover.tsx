@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, Search, CheckCircle, Loader2, Zap, Euro, Percent, Ban } from "lucide-react";
 import { Professional } from "./types";
 import apiClient from "../../lib/api";
+import { mayConfirmOutsideHours } from "./drag-move";
 import { getCurrentUser } from "../../lib/utils";
 import { Appointment } from "./types";
 import { salonInstant, salonTime } from "./salon-time";
@@ -86,6 +87,8 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
   // (the popover is translated, which would trap a fixed overlay), so a click
   // in it must not count as a click outside the popover.
   const [confirmCancel, setConfirmCancel] = useState(false);
+  // The server's reason when it no longer fits the hours: an owner or manager may confirm it.
+  const [outsideHoursReason, setOutsideHoursReason] = useState<string | null>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const clientSearchRef = useRef<HTMLDivElement>(null);
 
@@ -212,7 +215,8 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (confirmCancel) return;
+      // The dialogs are drawn outside the popover.
+      if (confirmCancel || outsideHoursReason !== null) return;
       if (
         popoverRef.current &&
         !popoverRef.current.contains(e.target as Node)
@@ -222,7 +226,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose, confirmCancel]);
+  }, [onClose, confirmCancel, outsideHoursReason]);
 
   const handleClientSelect = (client: ClientOption) => {
     setClientId(client.id);
@@ -248,7 +252,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (allowOutsideHours = false) => {
     if (!clientId || !serviceId) return;
     const terms = { commission: commissionRate, depositRequired, deposit: depositAmount };
     if (salonTermsInvalid(terms)) {
@@ -274,6 +278,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
         depositAmount?: number;
         commissionRate?: number | null;
         locationId?: string;
+        allowOutsideHours?: boolean;
       }> = {
         clientId,
         serviceId,
@@ -289,6 +294,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
       // Only when moved to another of the professional's locations.
       const movedTo = locationForEdit(bookingLocations, locationBefore, locationId);
       if (movedTo) updateData.locationId = movedTo;
+      if (allowOutsideHours) updateData.allowOutsideHours = true;
 
       if (currentUser?.role === "staff") {
         await apiClient.updateAppointment(appointmentId, updateData);
@@ -296,10 +302,16 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
         await apiClient.updateAppointment(appointmentId, updateData);
       }
 
+      setOutsideHoursReason(null);
       onSuccess();
     } catch (err) {
       // It used to say nothing: the server's reason never reached the owner.
       console.error("Error updating appointment:", err);
+      if (!allowOutsideHours && mayConfirmOutsideHours(err, getCurrentUser()?.role)) {
+        setOutsideHoursReason((err as Error).message);
+        return;
+      }
+      setOutsideHoursReason(null);
       toast({
         title: t("appointments.calendarView.updateFailed"),
         description: err instanceof Error && err.message ? err.message : undefined,
@@ -443,7 +455,7 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
 
               <div className="flex gap-2 pt-1">
                 <button
-                  onClick={handleSubmit}
+                  onClick={() => handleSubmit()}
                   disabled={!clientId || !serviceId || loading}
                   className="flex-1 px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5"
                 >
@@ -553,6 +565,23 @@ export const EditAppointmentPopover: React.FC<EditAppointmentPopoverProps> = ({
               loading={deleting}
               onCancel={() => setConfirmCancel(false)}
               onConfirm={performCancel}
+            />,
+            document.body,
+          )}
+        {outsideHoursReason !== null &&
+          createPortal(
+            <ConfirmDialog
+              open
+              title={t("appointments.calendarView.moveOutsideTitle")}
+              description={
+                <>
+                  {outsideHoursReason} {t("appointments.calendarView.moveOutsideDescription")}
+                </>
+              }
+              confirmLabel={t("appointments.calendarView.moveOutsideConfirm")}
+              loading={loading}
+              onCancel={() => setOutsideHoursReason(null)}
+              onConfirm={() => handleSubmit(true)}
             />,
             document.body,
           )}

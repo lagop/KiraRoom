@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Store } from "lucide-react";
+import { reportError } from "@/lib/report-error";
 import { translatorFor } from "@/lib/use-translation";
 
 /**
@@ -16,6 +17,7 @@ export default function SalonPageError({ error, reset }: { error: Error & { dige
   const t = translatorFor("es");
   useEffect(() => {
     console.error(error);
+    reportError("render", error);
   }, [error]);
 
   return (

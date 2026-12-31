@@ -76,6 +76,14 @@ export function moveErrorText(error: unknown, t: Translate = spanish): string {
   return t("appointments.calendarView.drag.moveFailed");
 }
 
+/**
+ * Whether the server's refusal is one an owner or manager may confirm: in
+ * the past, outside the hours, on a closed day (never an overlap).
+ */
+export function mayConfirmOutsideHours(error: unknown, role: string | null | undefined): boolean {
+  return (role === "owner" || role === "admin") && (error as { code?: string } | null)?.code === "OUTSIDE_HOURS";
+}
+
 /** One service block of a multi-service visit, as the calendar holds it. */
 export interface VisitBlock {
   id: string;

@@ -4,7 +4,7 @@ import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../common/prisma/prisma.service";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { isSalonLocalHour } from "../common/salon-clock";
 import { salonToday } from "../analytics/analytics-metrics";
 import { DEFAULT_COUNTRY_PACK } from "@kira/shared";
@@ -127,9 +127,11 @@ export class TrialExpiryScheduler {
   async sendTrialWarnings(): Promise<void> {
     const now = this.now();
     const results = { t3: 0, t1: 0, skipped: 0, errors: 0 };
+    const failures = new JobFailures("TrialExpiryScheduler.sendTrialWarnings");
 
-    await this.sendForWindow(now, 3, WINDOW_MS, results);
-    await this.sendForWindow(now, 1, WINDOW_MS, results);
+    await this.sendForWindow(now, 3, WINDOW_MS, results, failures);
+    await this.sendForWindow(now, 1, WINDOW_MS, results, failures);
+    await failures.report();
 
     if (results.t3 + results.t1 + results.skipped + results.errors > 0) {
       this.logger.log(
@@ -174,6 +176,7 @@ export class TrialExpiryScheduler {
 
     let sent = 0;
     let errors = 0;
+    const failures = new JobFailures("TrialExpiryScheduler.sendGraceNotices");
     for (const tenant of tenants) {
       if (!tenant.trialEnd) continue;
       const due = graceNoticeDue(tenant.trialEnd, now);
@@ -182,11 +185,13 @@ export class TrialExpiryScheduler {
         if (await this.sendGraceOne({ ...tenant, trialEnd: tenant.trialEnd }, due, now)) sent++;
       } catch (err) {
         errors++;
+        failures.add(`${due} ${tenant.id}`, err);
         this.logger.error(
           `Failed trial margin email (${due}) for ${tenant.name} (${tenant.id}): ${(err as Error).message}`,
         );
       }
     }
+    await failures.report();
     if (sent + errors > 0) {
       this.logger.log(`Trial margin emails: sent=${sent}, errors=${errors}`);
     }
@@ -289,6 +294,7 @@ export class TrialExpiryScheduler {
     daysLeft: 1 | 3,
     windowMs: number,
     results: { t3: number; t1: number; skipped: number; errors: number },
+    failures: JobFailures,
   ): Promise<void> {
     const lower = new Date(now.getTime() + (daysLeft * DAY_MS) - windowMs);
     const upper = new Date(now.getTime() + (daysLeft * DAY_MS) + windowMs);
@@ -321,6 +327,7 @@ export class TrialExpiryScheduler {
         else results.t1++;
       } catch (err) {
         results.errors++;
+        failures.add(`T-${daysLeft} ${tenant.id}`, err);
         this.logger.error(
           `Failed T-${daysLeft} trial-expiry email for ${tenant.name} (${tenant.id}): ${(err as Error).message}`,
         );

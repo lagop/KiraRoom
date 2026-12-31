@@ -24,7 +24,7 @@ import { phoneKey } from "../common/phone";
 import { optOutIntent } from "./opt-out-words";
 import { WhatsAppReceptionistService } from "./whatsapp-receptionist.service";
 import { WhatsAppTemplateService } from "./whatsapp-template.service";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 import { clientText as t } from "../translations/client-texts";
 
 /** A campaign message's progress, in order. */
@@ -916,7 +916,7 @@ export class WhatsAppService implements OnModuleInit {
         }
       }
     } catch (err) {
-      this.logger.error(`WhatsApp opt-out retry failed: ${(err as Error).message}`);
+      await reportJobFailure("WhatsAppService.retryPendingOptOuts", err);
     }
     return applied;
   }

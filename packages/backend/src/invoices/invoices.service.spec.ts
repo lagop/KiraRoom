@@ -89,6 +89,7 @@ function makePrismaMock() {
     appointment: { findUnique: jest.fn(async () => null as any) },
     verifactuRecord: { count: async () => 0, findFirst: async () => null },
     posSaleLine: { findMany: jest.fn(async () => [] as any[]) },
+    payment: { findMany: jest.fn(async () => [] as any[]) },
   };
 
   // Invoice number and invoice are created in one transaction. Like Postgres,
@@ -219,6 +220,32 @@ describe("InvoiceService.fromAppointment", () => {
     const { m, svc } = setup({ scheduledDate: new Date("2026-03-05T00:00:00.000Z") });
     await svc.fromAppointment("appt-1");
     expect(m.invoices[0].operationDate.toISOString().slice(0, 10)).toBe("2026-03-05");
+  });
+
+  it("charged 50,00 € and 20,00 € given back: the invoice is of 30,00 €", async () => {
+    const paid = { price: new Prisma.Decimal("50.00"), paymentStatus: "paid" };
+    const { m, svc } = setup(paid, { pricesIncludeTax: true });
+    m.prisma.payment.findMany.mockResolvedValue([{ amount: 5000, status: "paid", refunds: [{ amount: 2000 }] }]);
+    await svc.fromAppointment("appt-1", { requested: true });
+    expect(m.invoices[0]).toMatchObject({ totalCents: 3000, subtotalCents: 2479 });
+    expect(m.prisma.payment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ tenantId: "tenant-1", appointmentId: "appt-1" }) }),
+    );
+  });
+
+  it("all of it given back: there is nothing to invoice", async () => {
+    const { m, svc } = setup({ price: new Prisma.Decimal("50.00"), paymentStatus: "refunded" }, { pricesIncludeTax: true });
+    m.prisma.payment.findMany.mockResolvedValue([{ amount: 5000, status: "refunded", refunds: [{ amount: 5000 }] }]);
+    await expect(svc.fromAppointment("appt-1", { requested: true })).rejects.toThrow(/no queda nada que facturar/);
+    expect(await svc.fromAppointment("appt-1")).toBeNull();
+    expect(m.invoices).toHaveLength(0);
+  });
+
+  it("only a deposit given back, the visit not charged: the whole visit", async () => {
+    const { m, svc } = setup({ price: new Prisma.Decimal("50.00"), paymentStatus: "refunded" }, { pricesIncludeTax: true });
+    m.prisma.payment.findMany.mockResolvedValue([{ amount: 1500, status: "refunded", refunds: [{ amount: 1500 }] }]);
+    await svc.fromAppointment("appt-1", { requested: true });
+    expect(m.invoices[0].totalCents).toBe(5000);
   });
 
   it("finds the invoice of a visit, also when it was charged and invoiced at the till", async () => {

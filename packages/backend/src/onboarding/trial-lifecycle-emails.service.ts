@@ -8,7 +8,7 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { runUnscoped } from "../common/tenancy/tenant.context";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 import { mintEmailVerificationToken, verifyEmailUrl } from "../auth/email-verification-token";
 import { salonPublicUrlFromEnv } from "../web-domain/public-url";
 import { OnboardingDetectorService } from "./onboarding-detector.service";
@@ -95,7 +95,8 @@ export class TrialLifecycleEmailsService {
     try {
       return await this.run(new Date());
     } catch (err) {
-      this.logger.error(`Trial lifecycle emails failed: ${(err as Error).message}`);
+      // Caught to return 0, so report it here.
+      await reportJobFailure("TrialLifecycleEmailsService.hourly", err);
       return 0;
     }
   }
@@ -103,6 +104,7 @@ export class TrialLifecycleEmailsService {
   /** Returns how many were sent. */
   async run(now: Date = new Date()): Promise<number> {
     let sent = 0;
+    const failures = new JobFailures("TrialLifecycleEmailsService.hourly");
     for (const { kind, afterHours } of LIFECYCLE_EMAILS) {
       const tenants = await this.candidates(kind, afterHours, now);
       for (const t of tenants) {
@@ -111,9 +113,11 @@ export class TrialLifecycleEmailsService {
           if (await this.sendOne(kind, t, now)) sent += 1;
         } catch (err) {
           this.logger.warn(`Trial email ${kind} for ${t.id} failed: ${(err as Error).message}`);
+          failures.add(`${kind} ${t.id}`, err);
         }
       }
     }
+    await failures.report();
     if (sent) this.logger.log(`Trial lifecycle emails: ${sent} sent`);
     return sent;
   }

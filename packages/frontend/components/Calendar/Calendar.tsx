@@ -25,7 +25,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useTranslations } from "@/lib/use-translation";
 import apiClient from "../../lib/api";
 import { SlotClickData } from "./TimeSlot";
-import { DRAG_START, droppedOnProfessional, minutesFromDrag, moveErrorText, planMove, serviceOnlyEffect, type MovePlan, type ServiceOnlyEffect } from "./drag-move";
+import { DRAG_START, droppedOnProfessional, mayConfirmOutsideHours, minutesFromDrag, moveErrorText, planMove, serviceOnlyEffect, type MovePlan, type ServiceOnlyEffect } from "./drag-move";
 import { MoveVisitDialog, type MoveScope } from "./MoveVisitDialog";
 import { NotifyClientOption } from "./NotifyClientOption";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -127,6 +127,15 @@ export const Calendar: React.FC<{
     plan: Extract<MovePlan, { kind: "move" }>;
   } | null>(null);
   const [notifyClient, setNotifyClient] = useState(true);
+  // Refused for the hours, a closed day or the past: an owner or manager may
+  // confirm it, as when booking. `scope`: one service of a visit.
+  const [pendingOutside, setPendingOutside] = useState<{
+    reason: string;
+    moving: Appointment;
+    plan: Extract<MovePlan, { kind: "move" }>;
+    scope?: MoveScope;
+    tellClient: boolean;
+  } | null>(null);
   // Mobile-first calendar: prefer the chronological list (agenda) on
   // phones, the multi-column day grid on tablets/desktops. Falls back
   // to agenda during SSR (window undefined) so the initial markup
@@ -286,7 +295,13 @@ export const Calendar: React.FC<{
 
   /** Moves one service of a multi-service visit on the server, then redraws the day. */
   const moveVisit = useCallback(
-    async (moving: Appointment, plan: Extract<MovePlan, { kind: "move" }>, scope: MoveScope, tellClient = false) => {
+    async (
+      moving: Appointment,
+      plan: Extract<MovePlan, { kind: "move" }>,
+      scope: MoveScope,
+      tellClient = false,
+      allowOutsideHours = false,
+    ) => {
       try {
         setIsUpdating(true);
         // How far, not where to: the server moves every service of the visit
@@ -294,6 +309,7 @@ export const Calendar: React.FC<{
         const moved = await apiClient.moveAppointmentService(moving.appointmentServiceId as string, {
           scope,
           ...(tellClient ? { notifyClient: true } : {}),
+          ...(allowOutsideHours ? { allowOutsideHours: true } : {}),
           minutesDelta: Math.round((plan.start.getTime() - new Date(moving.start).getTime()) / 60_000),
           professionalId: plan.professionalId,
         });
@@ -305,6 +321,10 @@ export const Calendar: React.FC<{
         await fetchData();
         onAppointmentUpdated?.();
       } catch (error) {
+        if (!allowOutsideHours && mayConfirmOutsideHours(error, getCurrentUser()?.role)) {
+          setPendingOutside({ reason: moveErrorText(error, t), moving, plan, scope, tellClient });
+          return;
+        }
         toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error, t), variant: "destructive" });
       } finally {
         setIsUpdating(false);
@@ -317,7 +337,12 @@ export const Calendar: React.FC<{
 
   /** Moves a whole appointment, drawn at once and put back if the server refuses. */
   const moveAppointment = useCallback(
-    async (moving: Appointment, plan: Extract<MovePlan, { kind: "move" }>, tellClient = false) => {
+    async (
+      moving: Appointment,
+      plan: Extract<MovePlan, { kind: "move" }>,
+      tellClient = false,
+      allowOutsideHours = false,
+    ) => {
       // Optimistic: the block moves now and comes back if the server refuses.
       const original = { ...moving };
       setAppointments((prev) =>
@@ -341,6 +366,7 @@ export const Calendar: React.FC<{
           scheduledDate: at.day,
           scheduledTime: at.time,
           ...(tellClient ? { notifyClient: true } : {}),
+          ...(allowOutsideHours ? { allowOutsideHours: true } : {}),
         });
         toast({
           title: t("appointments.calendarView.appointmentMoved"),
@@ -349,6 +375,10 @@ export const Calendar: React.FC<{
         onAppointmentUpdated?.();
       } catch (error) {
         setAppointments((prev) => prev.map((a) => (a.id === moving.id ? original : a)));
+        if (!allowOutsideHours && mayConfirmOutsideHours(error, getCurrentUser()?.role)) {
+          setPendingOutside({ reason: moveErrorText(error, t), moving, plan, tellClient });
+          return;
+        }
         toast({ title: t("appointments.calendarView.notMoved"), description: moveErrorText(error, t), variant: "destructive" });
       } finally {
         setIsUpdating(false);
@@ -591,6 +621,24 @@ export const Calendar: React.FC<{
             const { moving, plan } = pendingPass;
             setPendingPass(null);
             void moveAppointment(moving, plan, notifyClient);
+          }}
+        />
+        <ConfirmDialog
+          open={!!pendingOutside}
+          title={t("appointments.calendarView.moveOutsideTitle")}
+          description={
+            <>
+              {pendingOutside?.reason} {t("appointments.calendarView.moveOutsideDescription")}
+            </>
+          }
+          confirmLabel={t("appointments.calendarView.moveOutsideConfirm")}
+          onCancel={() => setPendingOutside(null)}
+          onConfirm={() => {
+            if (!pendingOutside) return;
+            const { moving, plan, scope, tellClient } = pendingOutside;
+            setPendingOutside(null);
+            if (scope) void moveVisit(moving, plan, scope, tellClient, true);
+            else void moveAppointment(moving, plan, tellClient, true);
           }}
         />
         <DragOverlay>

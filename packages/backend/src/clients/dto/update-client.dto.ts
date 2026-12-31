@@ -4,6 +4,7 @@ import {
   IsEmail,
   IsOptional,
   IsArray,
+  IsBoolean,
   IsObject,
   IsIn,
   IsDateString,
@@ -18,6 +19,12 @@ import { CLIENT_GENDERS, CLIENT_STATUSES, CLIENT_TAX_ID_TYPES } from './create-c
  * panel). The name and the status cannot be emptied: null is a 400.
  */
 export class UpdateClientDto {
+  /** The team saw that the phone is already another client's and keeps it on both files. Never stored. */
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  allowSamePhone?: boolean;
+
   @ApiProperty({ description: 'First name', required: false })
   @ValidateIf((_, v) => v !== undefined)
   @IsString()

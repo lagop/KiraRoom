@@ -3,7 +3,7 @@
  *
  * Run: npx ts-node --project tsconfig.test.json --transpile-only components/Calendar/drag-move.spec.ts
  */
-import { DRAG_START, PX_PER_QUARTER, droppedOnProfessional, minutesFromDrag, moveErrorText, planMove, serviceOnlyEffect, serviceOnlyText } from "./drag-move";
+import { DRAG_START, PX_PER_QUARTER, droppedOnProfessional, mayConfirmOutsideHours, minutesFromDrag, moveErrorText, planMove, serviceOnlyEffect, serviceOnlyText } from "./drag-move";
 
 let pass = 0;
 let fail = 0;
@@ -62,6 +62,14 @@ check(
 );
 check("a network failure gets a plain message", /No se ha podido mover/.test(moveErrorText(new Error("Failed to fetch"))));
 check("so does anything without a message", /No se ha podido mover/.test(moveErrorText(null)));
+
+const outside = Object.assign(new Error("Ese día el salón está cerrado."), { code: "OUTSIDE_HOURS" });
+check("an owner or a manager may confirm a move outside the hours", mayConfirmOutsideHours(outside, "owner") && mayConfirmOutsideHours(outside, "admin"));
+check("staff may not", !mayConfirmOutsideHours(outside, "staff") && !mayConfirmOutsideHours(outside, undefined));
+check(
+  "nobody may over another appointment",
+  !mayConfirmOutsideHours(Object.assign(new Error("Ana ya tiene una cita"), { code: "SCHEDULE_CONFLICT" }), "owner"),
+);
 
 // A visit: cut with Ana 10:00-10:30, colour with Bea 10:30-11:30 (Madrid).
 const visit = [

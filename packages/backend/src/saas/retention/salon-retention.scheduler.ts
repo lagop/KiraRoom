@@ -8,7 +8,7 @@ import { EmailService } from "../../notifications/services/email.service";
 import { GdprService } from "../gdpr/gdpr.service";
 import { PlatformRetentionConfigService } from "../../platform/platform-retention-config.service";
 import { RetentionCandidate, RetentionStep, retentionStep } from "./salon-retention";
-import { MonitoredJob, reportJobFailure } from "../../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../../common/ops-alerts/ops-alert-sink";
 
 /** Who the GdprRequest of an automatic anonymisation names as its actor (not a user id). */
 export const RETENTION_ACTOR = "system:retention";
@@ -99,6 +99,7 @@ export class SalonRetentionScheduler {
       }),
     );
 
+    const failures = new JobFailures("SalonRetentionScheduler.daily");
     for (const t of candidates) {
       const step = retentionStep(t, now);
       if (!step) continue;
@@ -119,10 +120,12 @@ export class SalonRetentionScheduler {
         }
       } catch (err) {
         out.failed.push(t.id);
+        failures.add(`${step.kind} ${t.id}`, err);
         this.logger.error(`Retention ${step.kind} for ${t.id} failed: ${(err as Error).message}`);
       }
     }
 
+    await failures.report();
     if (out.warned.length || out.anonymized.length || out.failed.length) {
       this.logger.log(
         `Retention: ${out.warned.length} warned, ${out.anonymized.length} anonymised, ${out.failed.length} failed`,

@@ -6,7 +6,7 @@ import { PrismaService } from "../common/prisma/prisma.service";
 import { runUnscoped } from "../common/tenancy/tenant.context";
 import { EmailService } from "../notifications/services/email.service";
 import { appBaseUrl } from "../common/app-base-url";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
 import { TRIAL_GRACE_DAYS } from "@kira/shared";
 import { NOT_TEST_APPOINTMENT } from "./test-booking";
 import { OnboardingNudgeService } from "./onboarding-nudge.service";
@@ -86,6 +86,7 @@ export class FounderLettersService {
   /** Returns how many were sent. */
   async run(now: Date): Promise<number> {
     let sent = 0;
+    const failures = new JobFailures("FounderLettersService.hourly");
     for (const rule of FOUNDER_LETTERS) {
       for (const tenant of await this.candidates(rule, now)) {
         if (!withinSendingHours(now, tenant.timezone)) continue;
@@ -93,9 +94,11 @@ export class FounderLettersService {
           if (await this.sendOne(rule.kind, tenant, now)) sent += 1;
         } catch (err) {
           this.logger.warn(`Letter ${rule.kind} for ${tenant.id} failed: ${(err as Error).message}`);
+          failures.add(`${rule.kind} ${tenant.id}`, err);
         }
       }
     }
+    await failures.report();
     if (sent) this.logger.log(`Founder letters: ${sent} sent`);
     return sent;
   }

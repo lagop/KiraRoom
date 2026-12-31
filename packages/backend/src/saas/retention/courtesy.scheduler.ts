@@ -4,7 +4,7 @@ import { Cron } from "@nestjs/schedule";
 import { PrismaService } from "../../common/prisma/prisma.service";
 import { runUnscoped } from "../../common/tenancy/tenant.context";
 import { EmailService } from "../../notifications/services/email.service";
-import { MonitoredJob } from "../../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob } from "../../common/ops-alerts/ops-alert-sink";
 import { DAY_MS, READ_ONLY_DAYS } from "./salon-retention";
 import { withinSendingHours } from "../../onboarding/sending-hours";
 import { CourtesyCandidate, courtesyStep } from "./courtesy";
@@ -67,6 +67,7 @@ export class CourtesyScheduler {
         take: BATCH,
       }),
     );
+    const failures = new JobFailures("CourtesyScheduler.hourly");
     for (const t of rows) {
       const step = courtesyStep(t, now);
       if (!step || !withinSendingHours(now, t.timezone)) continue;
@@ -76,9 +77,11 @@ export class CourtesyScheduler {
         if (step === "warn" && (await this.warn(t, now))) out.warned.push(t.id);
       } catch (err) {
         out.failed.push(t.id);
+        failures.add(`${step} ${t.id}`, err);
         this.logger.error(`Courtesy ${step} for ${t.id} failed: ${(err as Error).message}`);
       }
     }
+    await failures.report();
     if (out.warned.length || out.expired.length || out.converted.length || out.failed.length) {
       this.logger.log(
         `Courtesy: ${out.warned.length} warned, ${out.expired.length} ended, ${out.converted.length} now paying, ${out.failed.length} failed`,

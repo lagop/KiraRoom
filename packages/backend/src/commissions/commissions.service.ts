@@ -6,7 +6,7 @@ import { AuditLogService } from "../saas/audit-log.service";
 import { csvNumberCell, csvTextCell } from "../common/csv-cell";
 import { PayCommissionDto, UpdateCommissionSettingsDto } from "./dto/commission.dto";
 import { effectiveCommissionRate, numberOrNull } from "./commission-rate";
-import { appointmentKeptShares, roundCommission, saleLineAfterRefunds } from "./commission-refunds";
+import { appointmentKeptShares, commissionAfterRefunds, roundCommission, saleLineAfterRefunds } from "./commission-refunds";
 import {
   REFUND_ADJUSTMENT_LABEL,
   appointmentSourceKey,
@@ -67,7 +67,7 @@ export interface CommissionEntry {
    * settled by the next payout.
    */
   source?: "appointment" | "sale" | "refund_adjustment";
-  /** Statement: refunded after its commission was paid. The base is what is left; the commission, what was paid. */
+  /** Statement: refunded after its commission was paid. Base and commission are what was paid then. */
   refundedLater?: boolean;
   /** "sale": a service or a product. */
   kind?: "service" | "product";
@@ -222,10 +222,37 @@ function visitBase(
   return { base: Math.round(base * share), baseWithoutTax: terms.base !== "gross" };
 }
 
+/** What is left of a professional's commission for a visit after its refunds. */
+function keptVisitCommission(
+  own: CommissionShare,
+  figures: { rate: number; amount: number },
+  terms: CommissionTerms,
+  kept: number,
+): number {
+  return commissionAfterRefunds(figures.amount, kept, {
+    baseCents: catalogueCommissionBase(own.totalAmount, terms),
+    rate: figures.rate,
+  });
+}
+
 /** A paid share's key in the refund adjustments, null while it is not paid out. */
 function paidShareKey(apt: any, share: CommissionShare): string | null {
   if (share.main) return apt.commissionPaid ? appointmentSourceKey(apt.id) : null;
   return share.part?.commissionPaid ? commissionPartSourceKey(share.part.id) : null;
+}
+
+/**
+ * The share of a sale its commission stands on in its own period: what is
+ * left after its refunds, plus what a refund given after the payout took
+ * back later (`clawedBack` of the full `commission`). Its commission stays
+ * in the period, so its base does too: "Ventas" left it out, and the
+ * commission shown was not that share of the sales shown. Paid whole (what
+ * is `left` of it plus what was taken back is all of it), it is all of the
+ * base: dividing cents could take one or two off it.
+ */
+function shareWhenPaid(kept: number, clawedBack: number, commission: number, left: number): number {
+  if (!(clawedBack > 0 && commission > 0)) return kept;
+  return left + clawedBack >= commission ? 1 : kept + clawedBack / commission;
 }
 
 /** A visit completed and charged, or with a commission paid out before it was refunded. */
@@ -241,11 +268,12 @@ function lineFigures(l: SaleLineRow, defaultRate: number) {
   const commission = numberOrNull(l.commissionAmount) ?? commissionCents(l.commissionBaseCents, rate);
   const after = saleLineAfterRefunds({
     commissionBaseCents: l.commissionBaseCents,
+    commissionRate: l.commissionRate,
     commissionAmount: commission,
     totalCents: Number(l.totalCents ?? 0),
     refundedCents: l.refundedCents ?? 0,
   });
-  return { rate, amount: after.baseCents, commission: after.commission, kept: after.kept };
+  return { rate, amount: after.baseCents, commission: after.commission, kept: after.kept, full: commission };
 }
 
 /** A professional's own rates, with the salon's defaults behind them. */
@@ -287,9 +315,9 @@ export interface PayrollReport {
     refundAdjustments: number;
     adjustments: PayrollAdjustment[];
     /**
-     * "% sobre ventas": the commission of what is left of the sales after
-     * refunds. `commission` keeps what was paid before a later refund, so
-     * dividing it by the sales gave 41,1 % to someone on 40 %.
+     * "% sobre ventas": the commission of the sales over the sales, both
+     * without the period's refund adjustments (which `commission` includes).
+     * A sale refunded after its commission was paid counts in both.
      */
     salesRate: number;
     /** What the period's payouts paid (by payout date), undone ones left out. */
@@ -323,12 +351,25 @@ export class CommissionsService {
     return model.findMany({ where: { kind: { in: COMMISSION_LINE_KINDS }, ...where }, orderBy: { createdAt: "desc" } });
   }
 
-  private saleEntries(lines: SaleLineRow[], rates: { service: number; product: number }): CommissionEntry[] {
-    // A line given back in full earns nothing: it is not listed.
+  private saleEntries(
+    lines: SaleLineRow[],
+    rates: { service: number; product: number },
+    /** Statement: what later refunds took back of the paid lines (clawedBackBySource). */
+    clawedBack: Map<string, number> = new Map(),
+  ): CommissionEntry[] {
+    // A line given back in full earns nothing: it is not listed, unless its
+    // commission had been paid (it stays in its period, as in the report).
     return lines
-      .map((l) => ({ l, f: lineFigures(l, l.kind === "product" ? rates.product : rates.service) }))
-      .filter(({ f }) => f.kept > 0)
-      .map(({ l, f }) => ({
+      .map((l) => {
+        const f = lineFigures(l, l.kind === "product" ? rates.product : rates.service);
+        const back = l.commissionPaid ? (clawedBack.get(saleLineSourceKey(l.id)) ?? 0) : 0;
+        if (back <= 0) return { l, f, back };
+        const share = shareWhenPaid(f.kept, back, f.full, f.commission);
+        return { l, back, f: { ...f, amount: Math.round(l.commissionBaseCents * share), commission: f.commission + back } };
+      })
+      .filter(({ f, back }) => f.kept > 0 || back > 0)
+      .map(({ l, f, back }) => ({
+        ...(back > 0 ? { refundedLater: true } : {}),
         id: l.id,
         date: l.createdAt,
         clientName: "Venta en caja",
@@ -532,7 +573,7 @@ export class CommissionsService {
       amount: Math.round(own.totalAmount * kept),
       ...visitBase(own.totalAmount, terms, kept, figures),
       commissionRate: figures.rate,
-      commissionAmount: roundCommission(figures.amount * kept),
+      commissionAmount: keptVisitCommission(own, figures, terms, kept),
       paid: own.main ? !!apt.commissionPaid : !!own.part?.commissionPaid,
       source: "appointment" as const,
     };
@@ -1229,8 +1270,9 @@ export class CommissionsService {
     // Update with actual appointment data: what was refunded of a visit
     // counts neither as a sale nor for its commission (commission-refunds.ts).
     // A refund given after the commission was paid does not rewrite this
-    // period: what its adjustment took back is added back here and counted
-    // in the period the adjustment was recorded in (commission-clawback.ts).
+    // period: what its adjustment took back is added back here, with the
+    // sales it came from (shareWhenPaid), and counted in the period the
+    // adjustment was recorded in (commission-clawback.ts).
     const kept = await appointmentKeptShares(this.prisma, tenantId, appointments.map((a) => a.id));
     const periodLines = await this.saleLines({ tenantId, createdAt });
     const clawedBack = await clawedBackBySource(this.prisma, tenantId, {
@@ -1238,7 +1280,7 @@ export class CommissionsService {
       partIds: paidPartIds(appointments),
       lineIds: periodLines.filter((l) => l.commissionPaid).map((l) => l.id),
     });
-    // What the sales left after refunds earn, for "% sobre ventas".
+    // What those sales earn, without the adjustments, for "% sobre ventas".
     const earned = new Map<string, number>();
     const earn = (id: string, cents: number) => earned.set(id, (earned.get(id) ?? 0) + cents);
     for (const apt of appointments) {
@@ -1247,15 +1289,19 @@ export class CommissionsService {
         const existing = rowOf(own.professionalId);
         if (!existing) continue;
         const professional = own.main ? apt.professional : professionalById.get(own.professionalId);
-        const { amount } = shareCommission(apt, own, professional?.commissionRate, terms);
+        const figures = shareCommission(apt, own, professional?.commissionRate, terms);
+        const left = keptVisitCommission(own, figures, terms, share);
         // On the salon's "Comisión sobre" (with or without the tax), as the
         // till's lines below: a visit's catalogue price added to them summed
         // figures with the tax and without it, and the share of them was wrong.
-        existing.totalSales += Math.round(catalogueCommissionBase(own.totalAmount, terms) * share);
-        earn(own.professionalId, roundCommission(amount * share));
-        existing.commission += roundCommission(amount * share);
         const key = paidShareKey(apt, own);
-        if (key) existing.commission += clawedBack.get(key) ?? 0;
+        const back = key ? (clawedBack.get(key) ?? 0) : 0;
+        existing.totalSales += Math.round(
+          catalogueCommissionBase(own.totalAmount, terms) * shareWhenPaid(share, back, figures.amount, left),
+        );
+        const commission = left + back;
+        earn(own.professionalId, commission);
+        existing.commission += commission;
       }
     }
 
@@ -1264,6 +1310,7 @@ export class CommissionsService {
     for (const line of periodLines) {
       const after = saleLineAfterRefunds({
         commissionBaseCents: line.commissionBaseCents,
+        commissionRate: line.commissionRate,
         commissionAmount: numberOrNull(line.commissionAmount) ?? 0,
         totalCents: Number(line.totalCents ?? 0),
         refundedCents: line.refundedCents ?? 0,
@@ -1277,11 +1324,13 @@ export class CommissionsService {
       }
       const existing = rowOf(line.professionalId);
       if (existing) {
-        existing.totalSales += after.baseCents;
-        if (line.kind === "product") existing.productSales += after.baseCents;
-        existing.commission += after.commission;
-        earn(line.professionalId, after.commission);
-        if (line.commissionPaid) existing.commission += clawedBack.get(saleLineSourceKey(line.id)) ?? 0;
+        const back = line.commissionPaid ? (clawedBack.get(saleLineSourceKey(line.id)) ?? 0) : 0;
+        const share = shareWhenPaid(after.kept, back, numberOrNull(line.commissionAmount) ?? 0, after.commission);
+        const base = back > 0 ? Math.round(line.commissionBaseCents * share) : after.baseCents;
+        existing.totalSales += base;
+        if (line.kind === "product") existing.productSales += base;
+        existing.commission += after.commission + back;
+        earn(line.professionalId, after.commission + back);
       }
     }
 
@@ -1445,32 +1494,32 @@ export class CommissionsService {
       const share = commissionShareOf(apt, professionalId);
       return share ? [{ apt, share, kept: kept.get(apt.id) ?? 1 }] : [];
     });
-    // A visit paid out keeps what it was paid with, even if refunded since
-    // (the refund's adjustment counts in its own period), as the report.
-    const visits: CommissionEntry[] = own.map((o) =>
-      this.visitEntry(o.apt, o.share, professional.commissionRate, terms, o.kept),
-    );
     const periodLines = await this.saleLines({ tenantId, professionalId, createdAt: range.createdAt });
     const clawedBack = await clawedBackBySource(this.prisma, tenantId, {
       appointmentIds: appointments.filter((a) => a.commissionPaid).map((a) => a.id),
       partIds: paidPartIds(appointments),
       lineIds: periodLines.filter((l) => l.commissionPaid).map((l) => l.id),
     });
-    // As the payroll report: what a later refund took back of a paid item
-    // is added back here (it counts in the period of its adjustment).
-    const addBack = (entry: CommissionEntry, cents: number | undefined) => {
-      if (!cents) return;
-      entry.commissionAmount += cents;
-      entry.refundedLater = true;
-    };
-    own.forEach((o, i) => {
+    // A visit paid out keeps what it was paid with, even if refunded since:
+    // its commission and its base, as the report. The refund's adjustment
+    // counts in its own period.
+    let visitSales = 0;
+    const visits: CommissionEntry[] = own.map((o) => {
       const key = paidShareKey(o.apt, o.share);
-      addBack(visits[i], key ? clawedBack.get(key) : 0);
+      const back = key ? (clawedBack.get(key) ?? 0) : 0;
+      const figures = shareCommission(o.apt, o.share, professional.commissionRate, terms);
+      const left = keptVisitCommission(o.share, figures, terms, o.kept);
+      const share = shareWhenPaid(o.kept, back, figures.amount, left);
+      // On the salon's "Comisión sobre", visits and till alike, as the payroll
+      // report's sales: it added the visits' prices with the tax to the till's
+      // lines without it, and the two pages gave different figures.
+      visitSales += Math.round(catalogueCommissionBase(o.share.totalAmount, terms) * share);
+      const entry = this.visitEntry(o.apt, o.share, professional.commissionRate, terms, share);
+      return back > 0
+        ? { ...entry, commissionAmount: left + back, refundedLater: true }
+        : entry;
     });
-    const sales = this.saleEntries(periodLines, rates).reverse();
-    for (const s of sales) {
-      if (s.paid) addBack(s, clawedBack.get(saleLineSourceKey(s.id)));
-    }
+    const sales = this.saleEntries(periodLines, rates, clawedBack).reverse();
     const adjustments = (
       await this.adjustmentEntries(tenantId, professionalId, { createdAt: range.createdAt, settled: undefined })
     ).reverse();
@@ -1487,13 +1536,6 @@ export class CommissionsService {
     const sum = (list: Array<{ commissionAmount: number }>) => list.reduce((s, e) => s + e.commissionAmount, 0);
     const earned = sum(lines);
     const adjustmentsTotal = sum(adjustments);
-    // On the salon's "Comisión sobre", visits and till alike, as the payroll
-    // report's sales: it added the visits' prices with the tax to the till's
-    // lines without it, and the two pages gave different figures.
-    const visitSales = own.reduce(
-      (s, o) => s + Math.round(catalogueCommissionBase(o.share.totalAmount, terms) * o.kept),
-      0,
-    );
     return {
       professional: {
         id: professional.id,

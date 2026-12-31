@@ -5,7 +5,7 @@ import { salonToday } from "../analytics/analytics-metrics";
 import { safeTimeZone } from "../gift-cards/gift-card-expiry";
 import { deleteAppointmentRow } from "../appointments/appointment-delete";
 import { clientHasHistory, isForeignKeyViolation } from "../common/prisma/history-deletes";
-import { MonitoredJob } from "../common/ops-alerts/ops-alert-sink";
+import { JobFailures, MonitoredJob, reportJobFailure } from "../common/ops-alerts/ops-alert-sink";
 
 /** Rows looked at per run: the wizard makes at most one per salon. */
 const BATCH = 200;
@@ -46,7 +46,7 @@ export class TestBookingCleanupService {
         );
       }
     } catch (err) {
-      this.logger.error(`test booking cleanup failed: ${(err as Error).message}`);
+      await reportJobFailure("TestBookingCleanupService.runScheduled", err);
     }
   }
 
@@ -70,6 +70,7 @@ export class TestBookingCleanupService {
       },
     });
 
+    const failures = new JobFailures("TestBookingCleanupService.runScheduled");
     for (const row of rows) {
       const tz = safeTimeZone(row.tenant?.timezone);
       // Made today (the salon's day): it stays until tomorrow.
@@ -91,8 +92,10 @@ export class TestBookingCleanupService {
         }
       } catch (err) {
         this.logger.warn(`test booking ${row.id} not cleaned up: ${(err as Error).message}`);
+        failures.add(row.id, err);
       }
     }
+    await failures.report();
     return result;
   }
 

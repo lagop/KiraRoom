@@ -60,7 +60,9 @@ export function ConfirmDialog({
     >
       <div
         className={cn(
-          "w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-xl",
+          // Its own wrapping and alignment: opened from a table cell it took
+          // the cell's (nowrap, right) and its text ran out of the box.
+          "w-full max-w-md whitespace-normal rounded-lg border border-gray-200 bg-white p-6 text-left shadow-xl",
           "animate-in fade-in zoom-in-95",
         )}
       >

@@ -55,6 +55,7 @@ export class AppointmentServicesController {
       minutesDelta: dto.minutesDelta,
       professionalId: dto.professionalId,
       notifyClient: dto.notifyClient,
+      allowOutsideHours: dto.allowOutsideHours,
     });
   }
 

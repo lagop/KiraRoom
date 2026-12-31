@@ -18,6 +18,7 @@ import { LoyaltyService } from "../loyalty/loyalty.service";
 import { AppointmentStatus, InvoiceSource, PaymentMethod, PaymentStatus, Prisma } from "@prisma/client";
 import { applyStatusIfAllowed, canTransition } from "../appointments/appointment-status";
 import { AppointmentsService } from "../appointments/appointments.service";
+import { VISIT_NAME_ROWS, visitServiceName } from "../appointments/appointment-snapshot";
 import { refreshClientStats } from "../clients/client-stats";
 import { salonToday } from "../analytics/analytics-metrics";
 import { WalletService } from "./services/wallet.service";
@@ -49,7 +50,14 @@ const euros = (cents: number) => formatMoneyCents(cents);
 const LIST_INCLUDE = {
   client: { select: { id: true, firstName: true, lastName: true, email: true } },
   appointment: {
-    select: { id: true, scheduledDate: true, status: true, service: { select: { name: true } } },
+    select: {
+      id: true,
+      scheduledDate: true,
+      status: true,
+      serviceName: true,
+      service: { select: { name: true } },
+      services: { ...VISIT_NAME_ROWS, orderBy: [...VISIT_NAME_ROWS.orderBy] },
+    },
   },
   refunds: { where: { status: "succeeded" as const }, select: { amount: true } },
 } satisfies Prisma.PaymentInclude;
@@ -58,6 +66,18 @@ const LIST_INCLUDE = {
 function withRefunded<P extends { refunds?: { amount: number }[] }>(payment: P) {
   const { refunds, ...rest } = payment;
   return { ...rest, refundedAmount: (refunds ?? []).reduce((s, r) => s + r.amount, 0) };
+}
+
+/**
+ * A list row: withRefunded, its visit's service named after all of them
+ * ("Color + Corte"), as its ticket, not only the first.
+ */
+function listRow(payment: Prisma.PaymentGetPayload<{ include: typeof LIST_INCLUDE }>) {
+  const { appointment, ...rest } = withRefunded(payment);
+  if (!appointment) return { ...rest, appointment };
+  const { services, serviceName, service, ...visit } = appointment;
+  const name = visitServiceName({ services, serviceName, service }, "");
+  return { ...rest, appointment: { ...visit, service: name ? { name } : null } };
 }
 
 /** InvoiceSource "pos_sale" (invoices.service.ts POS_SALE_SOURCE), spelled out to keep this module free of the invoices one. */
@@ -268,7 +288,7 @@ export class PaymentsService {
     ]);
 
     return {
-      payments: payments.map(withRefunded),
+      payments: payments.map(listRow),
       pagination: {
         page,
         limit,
@@ -1037,7 +1057,7 @@ export class PaymentsService {
       orderBy: { createdAt: "desc" },
     });
 
-    return payments.map(withRefunded);
+    return payments.map(listRow);
   }
 
   async getPaymentsByAppointment(tenantId: string, appointmentId: string, professionalId?: string | null) {

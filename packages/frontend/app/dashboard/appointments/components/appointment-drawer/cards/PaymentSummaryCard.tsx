@@ -65,6 +65,10 @@ export function PaymentSummaryCard({
       ? appointment.amountDue
       : Math.max(0, (taxOnTop ? chargeCents : catalogueCents) - paid);
 
+  // Charged in full and part of it given back since: what is missing from
+  // the total is the refund, not something still to be charged.
+  const refundedPart = appointment.paymentStatus === "paid" && dueCents > 0;
+
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
       <h2 className="text-lg font-semibold text-gray-900 mb-4">{t("appointments.payment_summary")}</h2>
@@ -122,11 +126,15 @@ export function PaymentSummaryCard({
           )}
           {!editMode && paid > 0 && dueCents > 0 && (
             <div className="flex items-center justify-between text-sm mt-2">
-              <span className="text-gray-600">{t("appointments.amount_pending")}</span>
-              <span className="font-medium text-amber-700">{formatCents(dueCents, money)}</span>
+              <span className="text-gray-600">
+                {t(refundedPart ? "appointments.amount_refunded" : "appointments.amount_pending")}
+              </span>
+              <span className={`font-medium ${refundedPart ? "text-gray-700" : "text-amber-700"}`}>
+                {formatCents(dueCents, money)}
+              </span>
             </div>
           )}
-          {canInvoice && !editMode && appointment.status === "completed" && paid > 0 && dueCents === 0 && (
+          {canInvoice && !editMode && appointment.status === "completed" && paid > 0 && (dueCents === 0 || refundedPart) && (
             <div className="mt-3 flex justify-end">
               <AppointmentInvoiceButton appointmentId={appointment.id} eager />
             </div>
