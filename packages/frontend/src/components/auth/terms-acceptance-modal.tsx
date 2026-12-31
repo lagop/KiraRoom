@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import apiClient, { decodeJwtToken, getToken } from "@/lib/api";
 import { getCurrentUser } from "@/lib/utils";
 import { signOut } from "@/lib/sign-out";
@@ -13,6 +13,10 @@ import { Button } from "@/components/ui/Button";
  * version changes) is asked once, on entering the panel. The panel waits
  * behind the dialog until the box is ticked and accepted; the only other way
  * out is signing out. Nothing shows for the team or for support.
+ *
+ * A native modal dialog: the browser itself makes the rest of the page inert.
+ * As a plain layer on top, Tab went on to the panel behind it and Enter
+ * confirmed an appointment without the terms accepted.
  */
 export function TermsAcceptanceModal() {
   const t = useTranslations();
@@ -21,6 +25,14 @@ export function TermsAcceptanceModal() {
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  const open = () => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+  };
+  useEffect(() => {
+    if (required) open();
+  }, [required]);
 
   useEffect(() => {
     const role = getCurrentUser()?.role ?? null;
@@ -53,11 +65,14 @@ export function TermsAcceptanceModal() {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog}
       aria-labelledby="terms-update-title"
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      // Escape does not close it; a browser that closes it all the same
+      // (Chrome does, at the second Escape in a row) finds it open again.
+      onCancel={(e) => e.preventDefault()}
+      onClose={open}
+      className="m-0 h-full max-h-none w-full max-w-none bg-transparent p-4 backdrop:bg-black/50 open:flex open:items-center open:justify-center"
     >
       <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-xl">
         <h2 id="terms-update-title" className="mb-2 text-base font-semibold text-gray-900">
@@ -94,6 +109,6 @@ export function TermsAcceptanceModal() {
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

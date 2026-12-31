@@ -29,18 +29,21 @@ function setup(row: Partial<Row> = {}) {
     legalName: "Peluquería Ejemplo S.L.",
     ...row,
   };
-  const findUnique = jest.fn(async () => stored);
+  const findUnique = jest.fn(async () => ({ ...stored }));
   const update = jest.fn(async (args: { data: Record<string, unknown> }) => {
     const { fiscalMode, ...rest } = args.data;
     Object.assign(stored, rest, fiscalMode ? { fiscalMode } : {});
     return stored;
   });
-  const prisma = { tenant: { findUnique, update } };
+  const prisma: any = { tenant: { findUnique, update }, $executeRaw: jest.fn(async () => 1) };
+  // One transaction after another, as the salon's lock makes them.
+  let last: Promise<unknown> = Promise.resolve();
+  prisma.$transaction = (work: (tx: any) => Promise<unknown>) => (last = last.catch(() => undefined).then(() => work(prisma)));
   const controller = new InvoicesController({} as any, {} as any, {} as any, prisma as any, {} as any);
   const req = { user: { tenantId: "tenant-1" } } as any;
   const dto = (fields: Record<string, unknown>) =>
     Object.assign(new UpdateTenantFiscalSettingsDto(), fields);
-  return { controller, req, dto, findUnique, update, stored };
+  return { controller, req, dto, findUnique, update, stored, prisma };
 }
 
 describe("GET /invoices/settings/fiscal", () => {
@@ -69,6 +72,19 @@ describe("GET /invoices/settings/fiscal", () => {
     );
     expect(fiscalSettingsView({ ...base, taxId: null, fiscalSettings: { tenantNif: "" } }).taxId).toBeNull();
     expect(fiscalSettingsView(null)).toMatchObject({ fiscalMode: "none", taxId: null, legalName: null });
+  });
+});
+
+describe("PATCH /invoices/settings/fiscal: two saves at the same moment", () => {
+  it("both stay: each reads the settings under the salon's lock, after the other wrote", async () => {
+    const { controller, req, dto, stored, prisma, findUnique } = setup();
+    await Promise.all([
+      controller.updateFiscalSettings(req, dto({ defaultSeries: "B" })),
+      controller.updateFiscalSettings(req, dto({ externalInvoicing: true })),
+    ]);
+    expect(stored.fiscalSettings).toMatchObject({ defaultSeries: "B", externalInvoicing: true, defaultTaxRate: 21 });
+    expect(prisma.$executeRaw.mock.calls[0][1]).toBe("fiscal-settings:tenant-1");
+    expect(prisma.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(findUnique.mock.invocationCallOrder[0]);
   });
 });
 
@@ -133,7 +149,7 @@ describe("PATCH /invoices/settings/fiscal: the NIF is validated and audited", ()
       {} as any,
       {} as any,
       {} as any,
-      { tenant: { findUnique: s.findUnique, update: s.update } } as any,
+      s.prisma as any,
       {} as any,
       { record } as any,
     );

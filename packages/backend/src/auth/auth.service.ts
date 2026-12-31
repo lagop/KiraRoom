@@ -489,11 +489,15 @@ export class AuthService {
     if (!row || row.role !== "owner") {
       throw new ForbiddenException(t("auth.error.onlyOwnerAcceptsTerms"));
     }
-    const already = await this.prisma.legalAcceptance.count({
-      where: { tenantId: row.tenantId, termsVersion: TERMS_VERSION },
-    });
-    if (already === 0) {
-      await this.prisma.legalAcceptance.create({
+    // One at a time per salon: accepted twice at once (a double press, two
+    // tabs), each found none yet and left its own record.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`terms:${row.tenantId}`}))`;
+      const already = await tx.legalAcceptance.count({
+        where: { tenantId: row.tenantId, termsVersion: TERMS_VERSION },
+      });
+      if (already > 0) return;
+      await tx.legalAcceptance.create({
         data: {
           tenantId: row.tenantId,
           acceptedByUserId: userId,
@@ -502,7 +506,7 @@ export class AuthService {
           source: "login_prompt",
         },
       });
-    }
+    });
     return { accepted: true, version: TERMS_VERSION };
   }
 

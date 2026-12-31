@@ -1,4 +1,6 @@
-import { appointmentKeptShares, keptShare, saleLineAfterRefunds } from "./commission-refunds";
+import { commissionCents } from "./appointment-commission";
+import { clawbackAmount } from "./commission-clawback";
+import { appointmentKeptShares, commissionAfterRefunds, keptShare, saleLineAfterRefunds } from "./commission-refunds";
 import { CommissionsService } from "./commissions.service";
 
 /** What was refunded no longer earns a commission: in proportion, then none. */
@@ -21,6 +23,34 @@ describe("commissions after refunds", () => {
     expect(saleLineAfterRefunds({ commissionBaseCents: 3000, commissionAmount: 300, totalCents: 3000, refundedCents: 3000 }).commission).toBe(0);
     // Lines from before the column: nothing refunded.
     expect(saleLineAfterRefunds({ commissionBaseCents: 3000, commissionAmount: 300, totalCents: 3000 }).commission).toBe(300);
+  });
+
+  it("the commission is the percentage of the base that is left, to the cent", () => {
+    // 31 € with the tax, 25,62 € without it, at 30 %: 7,69 €. Of 73 € charged, 10 € were given back.
+    const kept = keptShare(7300, 1000);
+    expect(Math.round(2562 * kept)).toBe(2211);
+    expect(commissionAfterRefunds(769, kept, { baseCents: 2562, rate: 30 })).toBe(663); // it said 664
+    expect(
+      saleLineAfterRefunds({ commissionBaseCents: 2562, commissionRate: "30", commissionAmount: 769, totalCents: 7300, refundedCents: 1000 }),
+    ).toMatchObject({ baseCents: 2211, commission: 663 });
+    // Nothing given back: as it was worked out.
+    expect(commissionAfterRefunds(769, 1, { baseCents: 2562, rate: 30 })).toBe(769);
+    // Paid out with other terms than today's: scaled.
+    expect(commissionAfterRefunds(900, 0.5, { baseCents: 2562, rate: 30 })).toBe(450);
+  });
+
+  it("what is left and what refunds took back add up to what was paid, for any amounts", () => {
+    for (let base = 1000; base < 9000; base += 37) {
+      for (const rate of [5, 30, 33.3, 40]) {
+        const on = { baseCents: base, rate };
+        const full = commissionCents(base, rate);
+        const [charged, first, second] = [base + 210, Math.round(base / 7), Math.round(base / 3)];
+        const back = clawbackAmount(full, charged, 0, first, on) + clawbackAmount(full, charged, first, second, on);
+        const left = commissionAfterRefunds(full, keptShare(charged, second), on);
+        expect(left - back).toBe(full);
+        expect(left).toBe(commissionCents(Math.round(base * keptShare(charged, second)), rate));
+      }
+    }
   });
 
   it("an appointment: the share of its money payments the salon kept, only for those with a refund", async () => {

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Calendar, Star, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { formatRate } from "@/lib/analytics-format";
+import { countKey } from "@/lib/home-dashboard";
 import type { ClientInsights, Translate } from "../analytics-types";
 import { ChartCard, EmptyState, InfoHint, InlineError, LoadingBlock } from "./ui";
 import { useSalonMoney } from "@/lib/salon-money";
@@ -69,7 +70,7 @@ export function ClientsTab({
             label={t("analytics.clients_served")}
             hint={t("analytics.clients_served_hint")}
             hintLabel={t("analytics.what_counts", { metric: t("analytics.clients_served") })}
-            footnote={`${insights.totalAppointments} ${t("analytics.appointments").toLowerCase()}`}
+            footnote={t(countKey("analytics.appointments_count", insights.totalAppointments), { count: insights.totalAppointments })}
           />
           <ClientStat
             tone="bg-purple-50"

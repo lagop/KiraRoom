@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "@/lib/use-translation";
+import { useExternalInvoicing } from "@/lib/use-external-invoicing";
 import { useSalonDateLocale, useSalonMoney, useSalonZone } from "@/lib/salon-money";
 import type { AskedStatus, OnlinePaymentChoice } from "./appointment-drawer.utils";
 import { euros } from "@/lib/booking-payment";
@@ -44,6 +45,8 @@ export function StatusChangeDialog({
   const money = useSalonMoney();
   const dateLocale = useSalonDateLocale();
   const timeZone = useSalonZone();
+  // A salon that invoices with another system gets no invoice from here.
+  const completeNotice = useExternalInvoicing() ? "appointments.complete_notice_external" : "appointments.complete_notice";
   const [reason, setReason] = useState("");
   const [keepPayment, setKeepPayment] = useState(false);
   const [refundNoShow, setRefundNoShow] = useState(false);
@@ -143,10 +146,10 @@ export function StatusChangeDialog({
                   }),
                 })}
               </p>
-              <p>{t("appointments.complete_notice")}</p>
+              <p>{t(completeNotice)}</p>
             </div>
           ) : (
-            t("appointments.complete_notice")
+            t(completeNotice)
           )
         }
         confirmLabel={t("appointments.mark_completed")}

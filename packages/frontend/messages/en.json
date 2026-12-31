@@ -225,6 +225,7 @@
       "pricesIncludeTaxExampleIncluded": "A {price} service is invoiced as {base} + {tax} {label}",
       "pricesIncludeTaxExampleOnTop": "A {price} service is invoiced as {base} + {tax} {label} = {total}",
       "submissionUnavailable": "Sending invoices to the tax agency (Verifactu, TicketBAI or SII) is not available yet. You can issue invoices in KiraRoom, but they are not sent.",
+      "submissionUnavailableExternal": "Sending invoices to the tax agency (Verifactu, TicketBAI or SII) is not available yet. As you invoice with another system, KiraRoom issues no invoices: that system takes care of sending them.",
       "taxIdPassport": "Passport",
       "taxIdOther": "Other",
       "legalNamePlaceholder": "Issuer's legal name",
@@ -2445,6 +2446,7 @@
     "no_show_notice": "Only your team will see it: nothing is sent to the client. If they arrive late, you can confirm the appointment again.",
     "complete_confirm": "Mark the appointment as completed?",
     "complete_notice": "If the salon issues invoices automatically, the invoice will be generated. A completed appointment cannot change status again.",
+    "complete_notice_external": "A completed appointment cannot change status again.",
     "complete_early": "This appointment has not started yet: it is on {when}. If you complete it now, you cannot undo it.",
     "not_yet": "Not yet",
     "filter_by_status": "Filter by status",
@@ -2473,7 +2475,7 @@
       "chooseClient": "Choose the client first",
       "chooseService": "Choose at least one service",
       "failedToCreate": "Could not create the appointment",
-      "outsideHoursTitle": "Create the appointment outside hours?",
+      "outsideHoursTitle": "Create the appointment at that time?",
       "outsideHoursDescription": "You can create it anyway, for example for a walk-in or a visit you are entering afterwards.",
       "outsideHoursConfirm": "Create anyway",
       "failedToUpdateStatus": "Could not change the appointment's status",
@@ -2589,8 +2591,8 @@
       "noneScheduled": "No appointments scheduled",
       "noAppointmentsThisDay": "No appointments this day",
       "notMoved": "Not moved",
-      "moveOutsideTitle": "Move the appointment outside opening hours?",
-      "moveOutsideDescription": "You can move it anyway, for example if you are opening for a while that day.",
+      "moveOutsideTitle": "Move the appointment to that time?",
+      "moveOutsideDescription": "You can move it anyway, for example if you are opening for a while that day or noting the visit down afterwards.",
       "moveOutsideConfirm": "Move anyway",
       "visitMoved": "Visit moved",
       "serviceMoved": "Service moved",
@@ -2647,7 +2649,7 @@
         "move": "Move"
       },
       "outsideHours": {
-        "title": "Create the appointment outside opening hours?",
+        "title": "Create the appointment at that time?",
         "hint": "You can create it anyway, for example for a walk-in client or a visit you note down afterwards.",
         "confirm": "Create anyway"
       },
@@ -3855,6 +3857,8 @@
     "appointment_status": "Appointment Status",
     "appointment_status_evolution": "Appointment Status Evolution",
     "appointments": "Appointments",
+    "appointments_count_one": "{count} appointment",
+    "appointments_count_other": "{count} appointments",
     "appointments_trend": "Appointments Trend",
     "avg_order_value": "Avg Order Value",
     "cancellation_rate": "Cancellation Rate",
@@ -7003,6 +7007,11 @@
     "redirecting": "Taking you to your panel to set up the salon…",
     "stepPassword": "Password",
     "stepAddress": "Address"
+  },
+  "notFoundPage": {
+    "title": "This page does not exist",
+    "body": "The address may be misspelled, or the page may have been removed.",
+    "home": "Go to the start"
   },
   "errorScreen": {
     "title": "Something went wrong on this screen",

@@ -1402,7 +1402,7 @@
   {
     "file": "components/Calendar/NewAppointmentPopover.tsx",
     "line": 431,
-    "text": "¿Crear la cita fuera de horario?"
+    "text": "¿Crear la cita a esa hora?"
   },
   {
     "file": "components/Calendar/NewAppointmentPopover.tsx",
