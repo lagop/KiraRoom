@@ -1,6 +1,7 @@
 import { Logger } from "@nestjs/common";
 import * as Sentry from "@sentry/node";
 import type { OpsAlertKind } from "./ops-alert.service";
+import { jobEnded, jobStarted } from "../running-jobs";
 import { scrubText } from "./scrub-text";
 
 /**
@@ -119,11 +120,14 @@ export function MonitoredJob(job: string): MethodDecorator {
   return (_target, _key, descriptor: PropertyDescriptor) => {
     const original = descriptor.value as (...args: unknown[]) => unknown;
     const wrapped = async function (this: unknown, ...args: unknown[]) {
+      jobStarted();
       try {
         return await original.apply(this, args);
       } catch (err) {
         await reportJobFailure(job, err);
         return undefined;
+      } finally {
+        jobEnded();
       }
     };
     for (const key of Reflect.getMetadataKeys(original)) {

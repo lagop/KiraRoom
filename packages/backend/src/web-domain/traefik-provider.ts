@@ -31,9 +31,19 @@ type Router = {
   rule: string;
   entryPoints: string[];
   service: string;
+  middlewares: string[];
   priority?: number;
   tls: { certResolver: string; domains?: Array<{ main: string; sans?: string[] }> };
 };
+
+/**
+ * Try again when the web server is not there: for a moment during a deploy
+ * one of the two is going away (ops/deploy/switch-version.sh). Traefik only
+ * repeats a request that never reached the server, so nothing is done twice.
+ * The app and api routers have the same in docker-compose.prod.yml.
+ */
+const RETRY_NAME = "kiraroom-domains-retry";
+const RETRY = { retry: { attempts: 4, initialInterval: "100ms" } };
 
 /** Priority of the wildcard router: below the app/api routers (their rule length) and below the apex redirector. */
 export const SUBDOMAIN_ROUTER_PRIORITY = 2;
@@ -41,7 +51,7 @@ export const SUBDOMAIN_ROUTER_PRIORITY = 2;
 export function traefikDynamicConfig(
   domains: string[],
   s: TraefikProviderSettings,
-): { http?: { routers: Record<string, Router> } } {
+): { http?: { routers: Record<string, Router>; middlewares: Record<string, typeof RETRY> } } {
   const routers: Record<string, Router> = {};
 
   for (const domain of [...new Set(domains)].sort()) {
@@ -50,6 +60,7 @@ export function traefikDynamicConfig(
       rule: `Host(\`${domain}\`)`,
       entryPoints: [s.entryPoint],
       service: s.service,
+      middlewares: [RETRY_NAME],
       tls: { certResolver: s.certResolver },
     };
   }
@@ -63,6 +74,7 @@ export function traefikDynamicConfig(
           : `HostRegexp(\`{salon:[a-z0-9-]+}.${s.subdomainBase}\`)`,
       entryPoints: [s.entryPoint],
       service: s.service,
+      middlewares: [RETRY_NAME],
       // Below app.<base> / api.<base> (whose priority is their rule's length)
       // and the apex/www redirector, so those keep their own routers.
       priority: SUBDOMAIN_ROUTER_PRIORITY,
@@ -75,5 +87,5 @@ export function traefikDynamicConfig(
 
   // Traefik rejects an empty "routers" ("routers cannot be a standalone
   // element"); an empty configuration is valid.
-  return Object.keys(routers).length ? { http: { routers } } : {};
+  return Object.keys(routers).length ? { http: { routers, middlewares: { [RETRY_NAME]: RETRY } } } : {};
 }

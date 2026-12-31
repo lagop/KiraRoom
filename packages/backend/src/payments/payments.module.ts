@@ -1,5 +1,6 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { ScheduleModule } from "@nestjs/schedule";
+import { scheduleOptions } from "../common/scheduling";
 import { PaymentsController } from "./payments.controller";
 import { WebhooksController } from "./webhooks.controller";
 import { ConnectWebhooksController } from "./connect-webhooks.controller";
@@ -38,7 +39,7 @@ import { ReferralsController } from "./controllers/referrals.controller";
     GiftCardsModule,
     NotificationsModule,
     forwardRef(() => MessageBundlesModule),
-    ScheduleModule.forRoot(),
+    ScheduleModule.forRoot(scheduleOptions()),
     // KiraRoom's Stripe account, set in the platform console (else .env).
     PlatformModule,
   ],

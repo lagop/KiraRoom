@@ -21,6 +21,44 @@
 | Sentry-compatible error tracking | GlitchTip self-hosted at `https://glitchtip.kiraroom.net` |
 | Status page | TBD (free tier: Instatus or BetterStack) |
 
+## Publishing a version without a cut
+
+How production is updated today, over SSH. The Hostinger flow further down
+still works, but it replaces each container with nothing in its place: some
+15 to 25 s in which KiraRoom does not answer.
+
+1. Before: a database dump, and the running images tagged as
+   `kiraroom-<service>:rollback-<time>`.
+2. Check out the commit in `/opt/kiraroom` and build `kiraroom-backend:local`
+   and `kiraroom-frontend:local` (the `docker build` lines of
+   `ops/deploy/build-images.sh`; not that script, which then recreates the
+   whole stack). The running containers are not touched by a build.
+3. `ops/deploy/switch-version.sh backend frontend` (or only one of them).
+
+The script starts the new version next to the old one, moves the traffic over
+and only then stops the old one; its header explains each step. If the new
+version does not start, the old one goes on as if nothing had happened.
+
+What makes it work, and should not be undone by accident:
+
+- the healthcheck fails when `/tmp/draining` exists, which is how Traefik is
+  told to stop sending requests to an instance;
+- `common/graceful-shutdown.ts`: on SIGTERM the backend finishes the requests
+  and jobs in hand. `stop_grace_period` must stay longer than its times;
+- `RELIEF_INSTANCE=true`: the second backend runs no scheduled jobs, so no
+  reminder goes out twice;
+- **the old version runs for about a minute on the new database.** A migration
+  only adds: a column is removed in a later release than the one that stops
+  using it. The script looks for the usual offenders and refuses; it does not
+  replace reading the migration.
+
+When it refuses, it says why and changes nothing. `--with-cut` replaces the
+container the old way: needed the first time (the version before this script
+cannot be drained), and whenever the Traefik labels change.
+
+Going back is the same: tag the `rollback-<time>` images as `:local` and run
+the script again (`--with-cut` if they are older than it).
+
 ## Deploy flow
 
 Every push to `main` deploys via **Hostinger Docker Manager** with zero CI deploy steps:

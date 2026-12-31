@@ -1,6 +1,7 @@
 import { Module, forwardRef } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { ScheduleModule } from "@nestjs/schedule";
+import { scheduleOptions } from "../common/scheduling";
 import { NotificationsService } from "./notifications.service";
 import { NotificationsController } from "./notifications.controller";
 import { WebhooksController } from "./webhooks.controller";
@@ -19,7 +20,7 @@ import { PlatformModule } from "../platform/platform.module";
   imports: [
     PrismaModule,
     ConfigModule,
-    ScheduleModule.forRoot(),
+    ScheduleModule.forRoot(scheduleOptions()),
     TranslationsModule,
     MessageBundlesModule,
     // Reminders through the salon's WhatsApp Business number (templates).

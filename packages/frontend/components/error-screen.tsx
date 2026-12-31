@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { reportError } from "@/lib/report-error";
+import { shouldReloadForNewVersion } from "@/lib/stale-version";
 import { useTranslations } from "@/lib/use-translation";
 
 /**
@@ -12,6 +13,10 @@ import { useTranslations } from "@/lib/use-translation";
 export function ErrorScreen({ error, home }: { error: Error & { digest?: string }; home: string }) {
   const t = useTranslations();
   useEffect(() => {
+    if (shouldReloadForNewVersion(error)) {
+      window.location.reload();
+      return;
+    }
     console.error(error);
     reportError("render", error);
   }, [error]);
