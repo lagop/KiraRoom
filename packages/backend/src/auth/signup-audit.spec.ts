@@ -7,6 +7,13 @@ import { AuthService, hashVerificationToken } from "./auth.service";
 import { PasswordResetService } from "./password-reset.service";
 import { bodyParser } from "../common/validation/validated-body.testing";
 import { TERMS_LAST_UPDATED_LABEL, TERMS_VERSION } from "./legal-terms";
+import { SUPPORT_SESSION_MAX_SECONDS } from "./session-token";
+import { TRIAL_AI_MESSAGES, TRIAL_GRACE_DAYS } from "@kira/shared";
+import { COPILOT_ACTION_RETENTION_DAYS } from "../assistant/copilot-retention.scheduler";
+import { BUG_REPORT_RETENTION_MONTHS } from "../bug-reports/bug-report-retention";
+import { MAX_REWARDS_A_YEAR } from "../payments/services/referral-rewards.service";
+import { ANONYMIZE_AFTER_READ_ONLY_DAYS, ANONYMIZE_WARNING_DAYS, READ_ONLY_DAYS } from "../saas/retention/salon-retention";
+import { TRIAL_DAYS } from "../saas/saas.constants";
 import { DISPOSABLE_EMAIL_DOMAINS, isDisposableEmail } from "./abuse/disposable-email-domains";
 import { AUTH_LIMITS, AuthRateLimitsService } from "./abuse/auth-rate-limits.service";
 import { CAPTCHA_MESSAGE, CAPTCHA_REQUIRED_CODE, TurnstileService } from "./abuse/turnstile.service";
@@ -137,6 +144,32 @@ describe("the terms version matches the terms page (S3)", () => {
     const [d, , m, , y] = TERMS_LAST_UPDATED_LABEL.split(" ");
     const iso = `${y}-${String(months.indexOf(m) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
     expect(TERMS_VERSION).toBe(iso);
+  });
+
+  it("the periods and limits it promises are the code's", () => {
+    const read = (page: string) =>
+      fs
+        .readFileSync(path.resolve(__dirname, "..", "..", "..", "frontend", "app", "legal", page, "page.tsx"), "utf8")
+        .replace(/<[^>]+>|\{" "\}/g, "")
+        .replace(/\s+/g, " ");
+    const terms = read("terms");
+    const total = READ_ONLY_DAYS + ANONYMIZE_AFTER_READ_ONLY_DAYS;
+    for (const said of [
+      `período de prueba (${TRIAL_DAYS} días)`,
+      `con ${TRIAL_AI_MESSAGES} mensajes de la recepcionista IA`,
+      `hay ${TRIAL_GRACE_DAYS} días de margen`,
+      `Durante ${READ_ONLY_DAYS} días puedes consultar y exportar`,
+      `${ANONYMIZE_AFTER_READ_ONLY_DAYS} días más tarde (${total} días en total desde que empieza el modo de solo lectura)`,
+      `Te avisamos por email ${ANONYMIZE_WARNING_DAYS} días antes`,
+      `hasta ${MAX_REWARDS_A_YEAR} meses al año`,
+      `como máximo a las ${SUPPORT_SESSION_MAX_SECONDS / 3600} horas`,
+    ]) {
+      expect(terms).toContain(said);
+    }
+    const privacy = read("privacy");
+    expect(privacy).toContain(`${total} días en total después de empezar la solo lectura`);
+    expect(privacy).toContain(`se borran ${BUG_REPORT_RETENTION_MONTHS} meses después de cerrarlos`);
+    expect(COPILOT_ACTION_RETENTION_DAYS).toBe(365);
   });
 });
 
