@@ -14,6 +14,7 @@ import { ActivationFunnelController } from "./activation-funnel.controller";
 import { ActivationFunnelService } from "./activation-funnel.service";
 import { TrialCallsController, TrialCallsService } from "./trial-calls";
 import { TenantFounderController } from "./tenant-founder.controller";
+import { TenantOnlineBookingsController } from "./tenant-online-bookings.controller";
 import { GrowthModule } from "../growth/growth.module";
 import { WeeklyDigestService } from "./weekly/weekly-digest.service";
 import { WeeklyDigestScheduler } from "./weekly/weekly-digest.scheduler";
@@ -66,6 +67,7 @@ import { AuthRateLimitsService } from "../auth/abuse/auth-rate-limits.service";
     WeeklyDigestController,
     TenantInternalController,
     TenantFounderController,
+    TenantOnlineBookingsController,
     ActivationFunnelController,
     TrialCallsController,
   ],

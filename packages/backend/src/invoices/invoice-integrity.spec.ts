@@ -43,7 +43,7 @@ describe("cancelling an invoice", () => {
     const original = await t.issue();
     const rect = t.invoices.get((await t.svc.emitRectification("t1", original.id, undefined, "Error")).id);
     expect(await message(t.svc.cancel("t1", original.id, "Cliente equivocada"))).toBe(
-      `La factura A000001 tiene rectificativas emitidas (R${rect.number}). ` +
+      `La factura A${original.number} tiene rectificativas emitidas (R${rect.number}). ` +
         "Anula antes las rectificativas, o emite una rectificativa en lugar de anular la factura.",
     );
     expect(await message(t.svc.anulate("t1", original.id, "Cliente equivocada"))).toMatch(/tiene rectificativas/);

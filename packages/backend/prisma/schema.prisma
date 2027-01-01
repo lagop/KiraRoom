@@ -163,6 +163,9 @@ model Tenant {
   /// instead of the list price. Null: the list price. Set from the console
   /// before it contracts a plan, audit-logged.
   founderPriceCents      Int?
+  /// The most online bookings (page and widget) in 24 hours, set from the
+  /// console for this salon. Null: by its professionals (public-booking-caps.ts).
+  publicBookingsPerDay   Int?
   /// P2A-ia-fairuse - virtual receptionist usage counter (Esencial cap)
   /// Messages in `aiConversationsPeriod` (YYYY-MM, UTC); another month reads as 0.
   aiConversationsUsed    Int                @default(0)

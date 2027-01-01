@@ -13,6 +13,7 @@ import { OnlinePaymentHoldScheduler } from "./online-payment-hold.scheduler";
 import { PlatformModule } from "../platform/platform.module";
 import { PaymentsModule } from "../payments/payments.module";
 import { SalonBookingAlertsService } from "./salon-booking-alerts.service";
+import { PublicBookingNoticesService } from "./public-booking-notices.service";
 import { AnalyticsModule } from "../analytics/analytics.module";
 import { NotificationsModule } from "../notifications/notifications.module";
 import { TranslationsModule } from "../translations/translations.module";
@@ -54,6 +55,7 @@ import { PushModule } from "../push/push.module";
     HomeSummaryService,
     PendingBookingExpiryScheduler,
     SalonBookingAlertsService,
+    PublicBookingNoticesService,
     OnlineBookingPaymentService,
     OnlinePaymentEventsBridge,
     OnlinePaymentHoldScheduler,
