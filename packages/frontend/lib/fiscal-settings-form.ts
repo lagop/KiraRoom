@@ -44,7 +44,28 @@ export function changedFiscalFields<T extends Record<string, unknown>>(draft: T,
 }
 
 /** The choices for the 0 %, in the order the page lists them. */
-export const ZERO_RATE_TREATMENTS: readonly ZeroRateTreatment[] = ["none", "S1", "E1", "E2", "E3", "E4", "E5", "E6", "N1", "N2"];
+export const ZERO_RATE_TREATMENTS: readonly ZeroRateTreatment[] = ["none", "S1", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "N1", "N2"];
+
+/** The choices that exist under a regime: the AEAT only takes E7 and E8 with IGIC. */
+export function zeroRateOptionsFor(regime: "iva" | "igic" | "ipsi"): ZeroRateTreatment[] {
+  return ZERO_RATE_TREATMENTS.filter((t) => regime === "igic" || (t !== "E7" && t !== "E8"));
+}
+
+/** The message of a choice: each regime's exemptions are in its own law. */
+export function zeroRateOptionKey(regime: "iva" | "igic" | "ipsi", option: ZeroRateTreatment): string {
+  const own = option.startsWith("E") || option === "N1";
+  const group = own && regime !== "iva" ? (regime === "igic" ? "zeroRateOptionIgic" : "zeroRateOptionIpsi") : "zeroRateOption";
+  return `invoices.fiscalSettings.${group}.${option}`;
+}
+
+/**
+ * Whether the page asks what the 0 % means: to activate Verifactu, and also
+ * without it when the salon charges 0 % by default, because its invoices have
+ * to say which exemption applies.
+ */
+export function asksZeroRate(draft: { fiscalMode?: string; defaultTaxRate: number }): boolean {
+  return draft.fiscalMode === "verifactu" || draft.defaultTaxRate === 0;
+}
 
 /** The salon's stored choice, if it has made one. */
 export function zeroRateTreatmentFrom(settings: { zeroRateTreatment?: unknown } | null | undefined): ZeroRateTreatment | undefined {

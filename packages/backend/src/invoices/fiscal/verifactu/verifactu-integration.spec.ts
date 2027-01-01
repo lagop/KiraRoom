@@ -874,6 +874,28 @@ describeDb("VERI*FACTU with a database", () => {
       expect(row.cuotaTotal).toBe("2.10");
     });
 
+    it("the Canary small-business scheme: E7 to the AEAT, its wording on the invoice, and kept there", async () => {
+      const settings = { defaultSeries: "A", taxRegime: "igic", zeroRateTreatment: "E7" };
+      const tenantId = await salon({ fiscalSettings: settings });
+      const { id } = await issue(tenantId, { lines: [{ description: "Corte", quantity: 1, unitPriceCents: 2500, taxRate: 0 }] });
+      const [row] = await expectValidChain(tenantId);
+      expect(row.xml).toContain("<sum1:Impuesto>03</sum1:Impuesto><sum1:ClaveRegimen>01</sum1:ClaveRegimen><sum1:OperacionExenta>E7</sum1:OperacionExenta>");
+      // DLeg. 1/2025 art. 91.d: the invoice must contain this very expression.
+      const note = async () => (await prisma.invoice.findUniqueOrThrow({ where: { id } })).exemptionNote;
+      expect(await note()).toBe("Exención franquicia fiscal");
+      await prisma.tenant.update({ where: { id: tenantId }, data: { fiscalSettings: { ...settings, zeroRateTreatment: "E8" } } });
+      expect(await note()).toBe("Exención franquicia fiscal");
+      const taxed = await issue(tenantId, { lines: [{ description: "Corte", quantity: 1, unitPriceCents: 2500, taxRate: 7 }] });
+      expect((await prisma.invoice.findUniqueOrThrow({ where: { id: taxed.id } })).exemptionNote).toBeNull();
+    });
+
+    it("an invoice states its exemption with Verifactu off too", async () => {
+      const tenantId = await salon({ fiscalMode: "none", fiscalSettings: { defaultSeries: "A", taxRegime: "igic", zeroRateTreatment: "E7" } });
+      const { id } = await issue(tenantId, { lines: [{ description: "Corte", quantity: 1, unitPriceCents: 2500, taxRate: 0 }] });
+      expect((await prisma.invoice.findUniqueOrThrow({ where: { id } })).exemptionNote).toBe("Exención franquicia fiscal");
+      expect(await chainOf(tenantId)).toHaveLength(0);
+    });
+
     it("not subject, and subject at 0 %", async () => {
       const notSubject = await salonWith("N1");
       await withZero(notSubject);

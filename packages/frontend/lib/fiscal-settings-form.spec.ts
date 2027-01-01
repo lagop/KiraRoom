@@ -13,7 +13,10 @@ import {
   issuerFieldsFromSettings,
   pollVerifactuStatus,
   VERIFACTU_IDLE_POLL_MS,
+  asksZeroRate,
   zeroRateMissing,
+  zeroRateOptionKey,
+  zeroRateOptionsFor,
   zeroRateTreatmentFrom,
 } from "./fiscal-settings-form";
 
@@ -91,6 +94,13 @@ check(
   changedFiscalFields({ ...loaded, legalName: "", pricesIncludeTax: true }, { ...loaded, legalName: "" }),
   { pricesIncludeTax: true },
 );
+
+check("0 % by default asks what it means, with no Verifactu", asksZeroRate({ fiscalMode: "none", defaultTaxRate: 0 }), true);
+check("any other rate does not ask", asksZeroRate({ fiscalMode: "none", defaultTaxRate: 7 }), false);
+check("E7 and E8 are offered under IGIC", zeroRateOptionsFor("igic").filter((o) => o === "E7" || o === "E8"), ["E7", "E8"]);
+check("and under no other regime", zeroRateOptionsFor("iva").some((o) => o === "E7" || o === "E8"), false);
+check("each regime names its own law", zeroRateOptionKey("igic", "E1"), "invoices.fiscalSettings.zeroRateOptionIgic.E1");
+check("what is the same everywhere has one text", zeroRateOptionKey("igic", "S1"), "invoices.fiscalSettings.zeroRateOption.S1");
 
 // The confirmation before risky fiscal changes (C12).
 const risk = { tenantNif: "B12345674", defaultSeries: "A", defaultTaxRate: 21, taxRegime: "iva" as const, pricesIncludeTax: true };
