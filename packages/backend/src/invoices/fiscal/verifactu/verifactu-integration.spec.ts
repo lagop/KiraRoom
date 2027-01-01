@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { randomUUID } from "crypto";
 import { InvoiceCalculator } from "../../invoice-calculator.service";
+import { formatInvoiceNumber } from "../../invoice-numbering";
 import { InvoiceService } from "../../invoices.service";
 import { GdprService } from "../../../saas/gdpr/gdpr.service";
 import { currentTenantStore, tenantStorage } from "../../../common/tenancy/tenant.context";
@@ -11,6 +12,9 @@ import { VerifactuRecordsService } from "./verifactu-records.service";
 import { VerifactuController } from "./verifactu.controller";
 import { NS, regFactu } from "./xml";
 import { validateAgainstXsd } from "./xsd.test";
+
+/** The nth number of an invoice issued today: from 2027 it carries the year. */
+const nth = (n: number) => formatInvoiceNumber(new Date().getFullYear(), n);
 
 /**
  * VERI*FACTU against a real PostgreSQL with the migrations applied: the
@@ -125,14 +129,16 @@ describeDb("VERI*FACTU with a database", () => {
 
     const rows = await expectValidChain(tenantId);
     expect(rows.map((r) => [r.kind, r.tipoFactura, r.numSerie, r.importeTotal])).toEqual([
-      ["alta", "F2", "A000001", "30.25"],
-      ["alta", "F1", "A000002", "30.25"],
+      ["alta", "F2", `A${nth(1)}`, "30.25"],
+      ["alta", "F1", `A${nth(2)}`, "30.25"],
     ]);
     expect(rows[0].xml).toContain("<sum1:PrimerRegistro>S</sum1:PrimerRegistro>");
     expect(rows[1].xml).toContain("<sum1:NIF>B87654323</sum1:NIF>");
     const invoice = await prisma.invoice.findUniqueOrThrow({ where: { id: first.id } });
     expect(invoice).toMatchObject({ fiscalStatus: "pending", fiscalHash: rows[0].hash, issuerTaxIdAtIssue: NIF });
-    expect(invoice.fiscalQrUrl).toMatch(/^https:\/\/prewww2\.aeat\.es\/wlpl\/TIKE-CONT\/ValidarQR\?nif=12345678Z&numserie=A000001&fecha=\d\d-\d\d-\d{4}&importe=30\.25$/);
+    expect(invoice.fiscalQrUrl).toMatch(
+      new RegExp(String.raw`^https://prewww2\.aeat\.es/wlpl/TIKE-CONT/ValidarQR\?nif=12345678Z&numserie=A${nth(1)}&fecha=\d\d-\d\d-\d{4}&importe=30\.25$`),
+    );
   });
 
   it("does not issue what cannot be recorded, and does not use up its number", async () => {
@@ -142,7 +148,7 @@ describeDb("VERI*FACTU with a database", () => {
     await expect(issue(tenantId, {}, 300_000)).rejects.toThrow(/3\.000/);
     const second = await issue(tenantId);
     const number = (await prisma.invoice.findUniqueOrThrow({ where: { id: second.id } })).number;
-    expect(number).toBe("000002");
+    expect(number).toBe(nth(2));
     expect(await prisma.invoice.count({ where: { tenantId } })).toBe(2);
     await expectValidChain(tenantId);
   });
@@ -390,7 +396,7 @@ describeDb("VERI*FACTU with a database", () => {
     await activate(tenantId);
     await issue(tenantId);
     const rows = await expectValidChain(tenantId);
-    expect(rows.map((r) => r.numSerie)).toEqual(["A000002"]);
+    expect(rows.map((r) => r.numSerie)).toEqual([`A${nth(2)}`]);
     expect(rows[0].xml).toContain("<sum1:PrimerRegistro>S</sum1:PrimerRegistro>");
   });
 
@@ -407,9 +413,9 @@ describeDb("VERI*FACTU with a database", () => {
     const rows = await expectValidChain(tenantId);
     expect(rows.map((r) => r.tipoFactura)).toEqual(["R5", "R1"]);
     expect(rows[0].xml).toContain(
-      `<sum1:IDFacturaRectificada><sum1:IDEmisorFactura>${NIF}</sum1:IDEmisorFactura><sum1:NumSerieFactura>A000001</sum1:NumSerieFactura><sum1:FechaExpedicionFactura>01-04-2026</sum1:FechaExpedicionFactura></sum1:IDFacturaRectificada>`,
+      `<sum1:IDFacturaRectificada><sum1:IDEmisorFactura>${NIF}</sum1:IDEmisorFactura><sum1:NumSerieFactura>A${nth(1)}</sum1:NumSerieFactura><sum1:FechaExpedicionFactura>01-04-2026</sum1:FechaExpedicionFactura></sum1:IDFacturaRectificada>`,
     );
-    expect(rows[1].xml).toContain("<sum1:NumSerieFactura>A000002</sum1:NumSerieFactura>");
+    expect(rows[1].xml).toContain(`<sum1:NumSerieFactura>A${nth(2)}</sum1:NumSerieFactura>`);
     expect(rows[1].xml).toContain("<sum1:NIF>B87654323</sum1:NIF>");
   });
 
@@ -467,7 +473,7 @@ describeDb("VERI*FACTU with a database", () => {
     const issued = await prisma.$transaction((tx) => invoices.issueSimplifiedInvoiceForSale(tx, sale(randomUUID())));
     expect(issued).toMatchObject({ created: true, series: "T" });
     const rows = await expectValidChain(tenantId);
-    expect(rows.map((r) => [r.tipoFactura, r.numSerie])).toEqual([["F2", "T000001"]]);
+    expect(rows.map((r) => [r.tipoFactura, r.numSerie])).toEqual([["F2", `T${nth(1)}`]]);
   });
 
   it("a ticket naming a client: F1 flagged art. 7.2 with a valid NIF, a plain F2 with one that does not parse", async () => {
