@@ -2107,6 +2107,7 @@
         "tenant_support_access_updated": "Acceso de soporte del salón cambiado",
         "tenant_founder_price_change": "Precio de salón fundador cambiado",
         "tenant_internal_change": "Salón marcado o desmarcado como interno",
+        "tenant_online_bookings_limit_change": "Límite de reservas online del salón cambiado",
         "user_default_password_reset": "Contraseña inicial de una cuenta cambiada",
         "user_two_factor_reset": "Verificación en dos pasos quitada a una cuenta",
         "review_approved": "Reseña publicada",
@@ -2164,6 +2165,25 @@
       "list_empty": "Ningún salón a la vista esta semana.",
       "list_load_error": "No se pudo cargar la lista de salones.",
       "open_weekly": "Ver también en «Esta semana»"
+    },
+    "online_bookings": {
+      "title": "Reservas online al día",
+      "used": "{made} de {limit} en las últimas 24 horas.",
+      "automatic": "Límite automático: 30 por cada profesional activo, con un mínimo de 150. Profesionales activos ahora: {professionals}.",
+      "manual": "Límite puesto a mano. El automático sería {automatic}.",
+      "detail": "{people} personas distintas ({newPeople} nuevas), {cancelled} anuladas, {lastHour} en la última hora.",
+      "high": "Ha pasado de la mitad del límite.",
+      "reached": "Ha llegado al límite: ahora mismo no entran más reservas online.",
+      "change": "Cambiar el límite",
+      "input": "Reservas online en 24 horas",
+      "hint": "Un número entre 10 y 5000. Se aplica a la siguiente reserva y queda registrado.",
+      "save": "Guardar",
+      "back_to_automatic": "Volver al automático",
+      "saved": "Límite cambiado a {limit} reservas al día",
+      "invalid": "Escribe un número entero entre 10 y 5000.",
+      "failed": "No se pudo cambiar. Inténtalo de nuevo.",
+      "load_failed": "No se pudo cargar.",
+      "retry": "Reintentar"
     },
     "internal_salon": {
       "title": "Salón interno o de pruebas",

@@ -6,15 +6,18 @@ import {
   assertPublicBookingAllowed,
   PublicBookingLimitException,
   publicBookingLimits,
+  salonDailyCap,
 } from "./public-booking-caps";
 
 /** Security audit 2026-12-26: one computer could fill a salon's diary and email anyone through it. */
 describe("caps on public bookings", () => {
   const NOW = new Date("2026-12-26T10:00:00Z");
-  const LIMITS = { perAddressSalonDay: 3, perAddressDay: 5, perPersonPending: 2, perPersonDay: 3, perSalonDay: 10 };
+  const LIMITS = { perAddressSalonDay: 3, perAddressDay: 5, perPersonPending: 2, perPersonDay: 3, perSalonDay: 10, perProfessionalDay: 4 };
   const her = { email: "ana@example.test", phone: "+34600111222" };
 
-  function world(opts: { madeToday?: number; pending?: any[]; recent?: any[] } = {}) {
+  function world(
+    opts: { madeToday?: number; pending?: any[]; recent?: any[]; professionals?: number; override?: number | null } = {},
+  ) {
     const counts = new Map<string, number>();
     const redis = {
       increment: jest.fn(async (key: string) => {
@@ -29,9 +32,17 @@ describe("caps on public bookings", () => {
           (where.status ? (opts.pending ?? []) : (opts.recent ?? [])).map((client: any) => ({ client })),
         ),
       },
+      tenant: {
+        findUnique: jest.fn(async (_args: any) => ({
+          publicBookingsPerDay: opts.override ?? null,
+          _count: { professionals: opts.professionals ?? 1 },
+        })),
+      },
     };
-    const book = (who: any = {}) => assertPublicBookingAllowed(db, redis, { tenantId: "t1", ...who }, LIMITS, NOW);
-    return { db, redis, counts, book };
+    const notice = jest.fn();
+    const book = (who: any = {}) =>
+      assertPublicBookingAllowed(db, redis, { tenantId: "t1", ...who }, { limits: LIMITS, now: NOW, notice });
+    return { db, redis, counts, book, notice };
   }
 
   it("an address: per salon, then across salons; the address itself is not kept", async () => {
@@ -43,6 +54,9 @@ describe("caps on public bookings", () => {
     await expect(book({ ip: "203.0.113.7", tenantId: "t3" })).rejects.toBeInstanceOf(PublicBookingLimitException);
     await book({ ip: "203.0.113.8" });
     expect([...counts.keys()].join()).not.toContain("203.0.113");
+    // How many different ones tried in each salon: four tries from one address are one.
+    expect(counts.get("pubbook:addresses:2026-12-26:t1")).toBe(2);
+    expect(counts.get("pubbook:addresses:2026-12-26:t2")).toBe(1);
   });
 
   it("an IPv6 customer's whole /64 is one address", async () => {
@@ -73,10 +87,44 @@ describe("caps on public bookings", () => {
     expect(db.appointment.count.mock.calls[0][0].where).toMatchObject({ tenantId: "t1", source: { in: ["online", "widget"] } });
   });
 
-  it("answers 429 with a message for the client", async () => {
-    const err: any = await world({ madeToday: 10 }).book(her).catch((e) => e);
-    expect(err.getStatus()).toBe(429);
-    expect(err.getResponse().message).toMatch(/Llama al salón/);
+  it("a salon's grows with its active professionals, and the console's number wins", async () => {
+    await expect(world({ madeToday: 11, professionals: 3 }).book(her)).resolves.toBeUndefined();
+    await expect(world({ madeToday: 12, professionals: 3 }).book(her)).rejects.toBeInstanceOf(PublicBookingLimitException);
+    await expect(world({ madeToday: 19, professionals: 3, override: 20 }).book(her)).resolves.toBeUndefined();
+    await expect(world({ madeToday: 11, professionals: 3, override: 11 }).book(her)).rejects.toBeInstanceOf(PublicBookingLimitException);
+    const { db, book } = world();
+    await book(her);
+    expect(db.tenant.findUnique.mock.calls[0][0].select._count.select.professionals).toEqual({ where: { isActive: true } });
+  });
+
+  it("tells at half of it without refusing, and when it refuses", async () => {
+    const calls = async (madeToday: number) => {
+      const w = world({ madeToday });
+      await w.book(her).catch(() => undefined);
+      return w.notice.mock.calls.map(([level, cap]) => [level, cap.limit]);
+    };
+    expect(await calls(4)).toEqual([]);
+    expect(await calls(5)).toEqual([["high", 10]]);
+    expect(await calls(9)).toEqual([["high", 10]]);
+    expect(await calls(10)).toEqual([["reached", 10]]);
+  });
+
+  it("answers 429 with a message for the client: hers, or the salon's", async () => {
+    const full: any = await world({ madeToday: 10 }).book(her).catch((e) => e);
+    expect(full.getStatus()).toBe(429);
+    expect(full.getResponse()).toMatchObject({ code: "PUBLIC_BOOKING_LIMIT", message: expect.stringMatching(/^El salón .*Llama al salón/) });
+    const hers: any = await world({ pending: [her, her] }).book(her).catch((e) => e);
+    expect(hers.getResponse().message).toMatch(/^Has llegado al máximo.*Llama al salón/);
+  });
+
+  it("with the real numbers: 150 up to five professionals, then 30 each", () => {
+    const real = publicBookingLimits({});
+    const cap = (professionals: number, override?: number) => {
+      const c = salonDailyCap({ professionals, override }, real);
+      return [c.warnAt, c.limit];
+    };
+    expect([cap(0), cap(1), cap(5), cap(6), cap(10), cap(30)]).toEqual([[75, 150], [75, 150], [75, 150], [90, 180], [150, 300], [450, 900]]);
+    expect(cap(10, 501)).toEqual([251, 501]);
   });
 
   it("limits come from the environment; anything odd falls back", () => {

@@ -56,7 +56,10 @@ function build({
       fn({ ...prisma, $executeRaw: async (_s: TemplateStringsArray, key: string) => { locks.push(key); return 0; } }),
     ),
     tenant: {
-      findUnique: async () => ({ timezone: "Europe/Madrid", country: "ES", subscriptionStatus, autoConfirmOnlineBookings }),
+      findUnique: async () => ({
+        timezone: "Europe/Madrid", country: "ES", subscriptionStatus, autoConfirmOnlineBookings,
+        publicBookingsPerDay: null, _count: { professionals: 1 },
+      }),
     },
     // findOrCreateClient's phone lookup: tenant and last nine digits.
     $queryRaw: jest.fn(async (_s: TemplateStringsArray, tenantId: string, key: string) =>

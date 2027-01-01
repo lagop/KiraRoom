@@ -53,6 +53,7 @@ import { refreshClientStats } from "../clients/client-stats";
 import { salonInstant } from "./salon-time";
 import { NO_SHOW_BEFORE_START_MESSAGE, startsLater } from "./no-show-timing";
 import { SalonBookingAlertsService } from "./salon-booking-alerts.service";
+import { PublicBookingNoticesService } from "./public-booking-notices.service";
 import { PushService } from "../push/push.service";
 import type { PushEvent } from "../push/push-message";
 import { assertCanBook, assertCanReschedule, salonDayAndTime } from "./reschedule-check";
@@ -492,6 +493,8 @@ export class AppointmentsService {
     @Optional() private readonly push?: PushService,
     // Counts public bookings per address (public-booking-caps.ts). Global RedisCacheModule.
     @Optional() private readonly redis?: RedisService,
+    // Who is told when a salon nears or reaches its online bookings of the day.
+    @Optional() private readonly bookingCapNotices?: PublicBookingNoticesService,
   ) {}
 
   /**
@@ -700,12 +703,13 @@ export class AppointmentsService {
     if (made) return this.replayedBooking(made);
 
     // Before anything is looked up for her, held or emailed.
-    await assertPublicBookingAllowed(this.prisma, this.redis, {
-      tenantId,
-      ip: meta.ip,
-      email: dto.clientInfo?.email,
-      phone: dto.clientInfo?.phone,
-    });
+    await assertPublicBookingAllowed(
+      this.prisma,
+      this.redis,
+      { tenantId, ip: meta.ip, email: dto.clientInfo?.email, phone: dto.clientInfo?.phone },
+      // Not awaited: she does not wait for our emails, and it never throws.
+      { notice: (level, cap) => void this.bookingCapNotices?.notify(level, tenantId, cap) },
+    );
     return this.bookOnline(tenantId, dto, widgetProfessionals, meta);
   }
 

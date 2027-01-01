@@ -6,6 +6,7 @@
 import { Prisma } from "@prisma/client";
 import { InvoiceService } from "./invoices.service";
 import { InvoiceCalculator } from "./invoice-calculator.service";
+import { formatInvoiceNumber } from "./invoice-numbering";
 
 function makePrismaMock() {
   const tenant: any = {
@@ -498,8 +499,8 @@ describe("InvoiceService.fromAppointment: client NIF, salon scope, invoicing aga
     m.invoices[0].status = "cancelled";
     expect(await svc.fromAppointment("appt-1", { tenantId: "tenant-1", requested: true })).toEqual({ id: "inv-2" });
     expect(m.invoices.map((i: any) => [i.number, i.status])).toEqual([
-      ["000001", "cancelled"],
-      ["000002", "issued"],
+      [formatInvoiceNumber(new Date().getFullYear(), 1), "cancelled"],
+      [formatInvoiceNumber(new Date().getFullYear(), 2), "issued"],
     ]);
     // And the live one is the one returned from then on.
     expect(await svc.fromAppointment("appt-1")).toEqual({ id: "inv-2" });

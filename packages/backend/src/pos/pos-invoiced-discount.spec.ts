@@ -150,13 +150,13 @@ describe("a till discount on an appointment already invoiced", () => {
     const [rect] = t.rectificativas();
     expect(rect).toMatchObject({
       series: "R",
-      number: "000001",
+      number: t.original.number,
       totalCents: -400,
       subtotalCents: -331,
       taxBreakdown: [{ rate: 21, baseCents: -331, taxCents: -69 }],
       recipientName: "Ana Prueba",
     });
-    expect(rect.notes).toBe(`Rectificación de A000001: Descuento en caja (venta ${sale.saleId})`);
+    expect(rect.notes).toBe(`Rectificación de A${t.original.number}: Descuento en caja (venta ${sale.saleId})`);
     expect(rect.lines).toHaveLength(1);
     expect(rect.lines[0]).toMatchObject({
       description: "Descuento: Corte",
@@ -238,7 +238,7 @@ describe("a till discount on an appointment already invoiced", () => {
       code: "APPOINTMENT_INVOICE_NOT_CREDITABLE",
       appointmentId: "a1",
       message:
-        "La factura de esta cita (A000001) ya está emitida y el descuento no cabe en una rectificativa: El abono (4,00 €) supera lo que queda por abonar de la factura (2,00 €). Cóbrala sin descuento o con uno menor.",
+        `La factura de esta cita (A${t.original.number}) ya está emitida y el descuento no cabe en una rectificativa: El abono (4,00 €) supera lo que queda por abonar de la factura (2,00 €). Cóbrala sin descuento o con uno menor.`,
     });
     expect(t.rectificativas()).toHaveLength(1);
     expect(t.payments).toHaveLength(0);
@@ -262,7 +262,7 @@ describe("a till discount on an appointment already invoiced", () => {
     expect(err).toBeInstanceOf(ConflictException);
     expect(err.getResponse()).toMatchObject({
       code: "APPOINTMENT_INVOICE_CANCELLED",
-      message: "La factura de esta cita (A000001) está anulada: no se le puede aplicar un descuento en caja. Cóbrala sin descuento.",
+      message: `La factura de esta cita (A${t.original.number}) está anulada: no se le puede aplicar un descuento en caja. Cóbrala sin descuento.`,
     });
     expect(t.rectificativas()).toHaveLength(0);
   });

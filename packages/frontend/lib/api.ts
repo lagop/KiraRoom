@@ -27,6 +27,7 @@ import { readJsonBody } from "./response-body";
 import type { ClientNotice } from "./professional-change";
 import { authStorage, endSupportTab, supportTab } from "./auth-storage";
 import type { HelpArticleFull, HelpArticleSummary, HelpIndex, SupportAssistantReply, SupportCaseProposal, SupportChatMessage } from "./help";
+import type { SalonOnlineBookings } from "./salon-online-bookings";
 
 /** A GDPR request of a salon, for the console's history (audit 8 T12). */
 export interface SaasGdprRequest {
@@ -5859,6 +5860,19 @@ class ApiClient implements ApiClientInterface {
     return this.request(`/saas/tenants/${id}/internal`, {
       method: "PATCH",
       body: JSON.stringify({ isInternal }),
+    });
+  }
+
+  /** A salon's online bookings of the last 24 hours and its limit. */
+  async getSaasTenantOnlineBookings(id: string): Promise<SalonOnlineBookings> {
+    return this.request(`/saas/tenants/${id}/online-bookings`);
+  }
+
+  /** Sets that limit; null goes back to the automatic one. Audit-logged. */
+  async setSaasTenantOnlineBookings(id: string, perDay: number | null): Promise<SalonOnlineBookings> {
+    return this.request(`/saas/tenants/${id}/online-bookings`, {
+      method: "PATCH",
+      body: JSON.stringify({ perDay }),
     });
   }
 

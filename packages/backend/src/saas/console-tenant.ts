@@ -60,6 +60,7 @@ export const CONSOLE_TENANT_SELECT = {
   // Only what "Reactivar" would give (consoleTenantView).
   suspendRestore: true,
   founderPriceCents: true,
+  isInternal: true,
   signupSource: true,
   signupMedium: true,
   signupCampaign: true,

@@ -27,6 +27,7 @@ import { GrowthIndicator } from "../../components/metric-card";
 import { SharedIdentityNotice } from "../../components/shared-identity-notice";
 import { InternalSalonCard } from "../../components/internal-salon-card";
 import { FounderSalonCard } from "../../components/founder-salon-card";
+import { OnlineBookingsCard } from "../../components/online-bookings-card";
 import { channelLabel, signupChannel } from "@/lib/console-activation";
 import type { SharedIdentityWarning } from "@/lib/shared-identity";
 import { saveBlob } from "@/lib/share-download";
@@ -345,6 +346,7 @@ export default function TenantDetailPage() {
           onChange={(founderPriceCents) => setTenant((cur) => (cur ? { ...cur, founderPriceCents } : cur))}
         />
       )}
+      {!deleted && <OnlineBookingsCard tenantId={tenant.id} />}
       <p className="text-sm text-gray-500">
         {t("saas.activation.came_from", { channel: channelLabel(signupChannel(tenant), t) })}
         {tenant.signupCampaign ? ` · ${tenant.signupCampaign}` : ""}

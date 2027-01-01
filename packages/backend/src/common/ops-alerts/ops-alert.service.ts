@@ -21,6 +21,9 @@ import { setOpsAlertSink } from "./ops-alert-sink";
  *   - email_complaints more spam complaints in a day than the threshold;
  *   - ai_spend         the month's AI spend passed 50 %, 80 % or 100 % of
  *                      the limit set in Anthropic (AiSpendService);
+ *   - online_bookings_high    a salon has had half the online bookings it may
+ *                      take in a day (public-booking-caps.ts);
+ *   - online_bookings_stopped  a salon reached them: clients are being refused;
  *   - ai_spend_limit_reached  Anthropic refused a call: its spend limit was
  *                      reached and every AI call stops.
  *
@@ -44,7 +47,9 @@ export type OpsAlertKind =
   | "email_bounces"
   | "email_complaints"
   | "ai_spend"
-  | "ai_spend_limit_reached";
+  | "ai_spend_limit_reached"
+  | "online_bookings_high"
+  | "online_bookings_stopped";
 
 export const OPS_ALERT_DEFAULT_EMAIL = "admin@kiraroom.net";
 export const OPS_ALERT_WINDOW_SECONDS = 3600;
@@ -53,6 +58,8 @@ const DAY_SECONDS = 86_400;
 const WINDOW_SECONDS: Partial<Record<OpsAlertKind, number>> = {
   job_partial: DAY_SECONDS,
   client_error: DAY_SECONDS,
+  online_bookings_high: DAY_SECONDS,
+  online_bookings_stopped: DAY_SECONDS,
 };
 const DEFAULT_THRESHOLDS = { bounces: 20, complaints: 3 };
 
@@ -77,6 +84,8 @@ const SUBJECTS: Record<OpsAlertKind, string> = {
   email_complaints: "Quejas de spam hoy",
   ai_spend: "Gasto de IA del mes",
   ai_spend_limit_reached: "La IA está parada: límite de gasto de Anthropic",
+  online_bookings_high: "Muchas reservas online en un salón",
+  online_bookings_stopped: "Un salón ha llegado al máximo de reservas online",
 };
 
 @Injectable()

@@ -334,7 +334,7 @@ describe("cancelling from the link (D3)", () => {
 describe("'Cualquier profesional' from the salon page (D4)", () => {
   function onlineHarness(tenant: any) {
     const prisma: any = {
-      tenant: { findFirst: jest.fn(async () => tenant) },
+      tenant: { findFirst: jest.fn(async () => tenant), findUnique: jest.fn(async () => null) },
       widgetInstance: { findUnique: jest.fn() },
       appointment: { count: jest.fn(async () => 0), findMany: jest.fn(async () => []) },
     };

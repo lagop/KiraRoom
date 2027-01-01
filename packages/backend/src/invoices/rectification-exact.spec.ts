@@ -59,7 +59,7 @@ describe("a full rectification nets the original to zero", () => {
     const rect = invoices.get((await svc.emitRectification("tenant-1", id, undefined, "Anulada")).id);
     expectNetZero(original, rect);
     expect(rect).toMatchObject({ subtotalCents: -826, totalCents: -1000 });
-    expect(rect.notes).toMatch(/Rectificación de A000001: Anulada/);
+    expect(rect.notes).toContain(`Rectificación de A${original.number}: Anulada`);
   });
 
   it("recomputing from the stored unit price is what left the cent", async () => {

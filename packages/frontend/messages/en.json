@@ -2107,6 +2107,7 @@
         "tenant_support_access_updated": "Salon support access changed",
         "tenant_founder_price_change": "Founding-salon price changed",
         "tenant_internal_change": "Salon marked or unmarked as internal",
+        "tenant_online_bookings_limit_change": "Salon's online booking limit changed",
         "user_default_password_reset": "Initial password of an account changed",
         "user_two_factor_reset": "Two-step verification removed from an account",
         "review_approved": "Review published",
@@ -2164,6 +2165,25 @@
       "list_empty": "No salon in sight this week.",
       "list_load_error": "Could not load the list of salons.",
       "open_weekly": "Also see \"This week\""
+    },
+    "online_bookings": {
+      "title": "Online bookings a day",
+      "used": "{made} of {limit} in the last 24 hours.",
+      "automatic": "Automatic limit: 30 for each active professional, and at least 150. Active professionals now: {professionals}.",
+      "manual": "Limit set by hand. The automatic one would be {automatic}.",
+      "detail": "{people} different people ({newPeople} new), {cancelled} cancelled, {lastHour} in the last hour.",
+      "high": "It has gone past half its limit.",
+      "reached": "It has reached its limit: no more online bookings get in right now.",
+      "change": "Change the limit",
+      "input": "Online bookings in 24 hours",
+      "hint": "A number between 10 and 5000. It applies from the next booking and is logged.",
+      "save": "Save",
+      "back_to_automatic": "Back to automatic",
+      "saved": "Limit changed to {limit} bookings a day",
+      "invalid": "Enter a whole number between 10 and 5000.",
+      "failed": "Could not change it. Try again.",
+      "load_failed": "Could not load.",
+      "retry": "Try again"
     },
     "internal_salon": {
       "title": "Internal or test salon",

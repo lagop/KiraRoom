@@ -91,7 +91,7 @@ describe("partial credits across rectificativas", () => {
     const t = setup();
     const original = await t.issue([{ description: "Corte", quantity: 1, unitPriceCents: 1000, taxRate: 21 }]);
     await t.svc.cancel("t1", original.id, "error");
-    expect(await message(t.rectify(original.id))).toBe("La factura A000001 está anulada: no se puede rectificar");
+    expect(await message(t.rectify(original.id))).toBe(`La factura A${original.number} está anulada: no se puede rectificar`);
   });
 
   it("locks the original while it is rectified, so two at once cannot both pass", async () => {
@@ -177,7 +177,7 @@ describe("a credit by amount (a discount after the invoice)", () => {
     const original = await t.issue([{ description: "Corte", quantity: 1, unitPriceCents: 4000, taxRate: 21, taxIncluded: true }]);
     const rect = await byAmount(t, original.id, 500);
     expect(rect).toMatchObject({ series: "R", totalCents: -500, subtotalCents: -413 });
-    expect(rect.notes).toBe("Rectificación de A000001: Descuento en caja");
+    expect(rect.notes).toBe(`Rectificación de A${original.number}: Descuento en caja`);
     expect(rect.lines[0]).toMatchObject({
       description: "Descuento: Corte",
       quantity: 1,
