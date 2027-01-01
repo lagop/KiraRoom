@@ -195,9 +195,13 @@ const MANAGER_AREAS = ["/dashboard/settings", "/dashboard/billing"];
 /**
  * Pages under a managers' entry that staff open from their own screens: a
  * professional's profile ("Ver perfil" in an appointment), not the list,
- * the new form or the edit form.
+ * the new form or the edit form; and how their own device talks and listens,
+ * opened from the Copilot.
  */
-const STAFF_PAGES_UNDER_MANAGERS = [/^\/dashboard\/professionals\/(?!new$)[^/]+$/];
+const STAFF_PAGES_UNDER_MANAGERS = [
+  /^\/dashboard\/professionals\/(?!new$)[^/]+$/,
+  /^\/dashboard\/settings\/copiloto-voz$/,
+];
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + "/");
 

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Prueba de voz</title>
+<style>
+  :root { color-scheme: light; --ink: #1f1633; --soft: #6b6280; --line: #e3deee; --accent: #6d28d9; --ok: #166534; --bad: #b42318; }
+  * { box-sizing: border-box; }
+  #heard { min-height: 1.5em; font-weight: 600; color: var(--ok); }
+  #heard.flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: #dcfce7; } to { background: transparent; } }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: #f7f5fb; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .soft { color: var(--soft); font-size: .92rem; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+  button { font: inherit; min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  button.plain { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .45; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  label { display: block; margin-top: 12px; }
+  select, textarea { font: inherit; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: inherit; }
+  meter { width: 100%; height: 14px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
+  dt { color: var(--soft); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .result { border-top: 1px solid var(--line); padding: 10px 0; overflow-wrap: anywhere; }
+  .result strong { display: block; }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prueba de voz</h1>
+  <p class="soft">Nada de esto toca KiraRoom. Las grabaciones no se guardan y los nombres son inventados.</p>
+
+  <section>
+    <h2>1. Micrófono</h2>
+    <p class="soft">Conecta los auriculares antes de empezar y comprueba cuál se usa.</p>
+    <div class="row">
+      <button id="mic">Encender micrófono</button>
+      <button id="mic-off" class="plain" disabled>Apagar</button>
+    </div>
+    <p id="mic-name" role="status">Apagado.</p>
+    <meter id="level" min="0" max="60" value="0" aria-label="Volumen"></meter>
+    <label class="soft" for="devices">Cambiar de micrófono</label>
+    <select id="devices" disabled><option>Enciende el micrófono para verlos</option></select>
+    <label class="soft"><input type="checkbox" id="raw"> Sin los filtros del navegador (eco, ruido y volumen).</label>
+  </section>
+
+  <section>
+    <h2>2. «Oye Kira»</h2>
+    <p class="soft">No hace falta enseñarle tu voz. Toca Escuchar y deja la página abierta mientras trabajas; la primera vez tarda unos segundos en prepararse. Di «Oye Kira» de vez en cuando: si te oye, pita y aparece «Te ha oído». Si la dices y no te oye, o salta sin que nadie la diga, apúntalo con los botones. Al terminar, descarga lo que ha oído <strong>antes de cerrar la página</strong>: guarda unos segundos de cada aviso y de cada fallo, y solo se queda en tu ordenador.</p>
+    <div class="row">
+      <button id="listen" disabled>Escuchar</button>
+      <button id="missed" class="plain" disabled>La he dicho y no me ha oído</button>
+      <button id="false" class="plain" disabled>Ha saltado sola</button>
+      <button id="download-heard" class="plain" disabled>Descargar lo que ha oído</button>
+    </div>
+    <label class="soft"><input type="checkbox" id="near"> Solo voz cercana (en pruebas): no cuenta si la frase no suena al menos 4 dB más fuerte que el ruido de alrededor. Pensado para un micrófono de diadema. Esté o no marcado, cada aviso apunta cuánto destacaba tu voz.</label>
+    <p id="heard" role="status" aria-live="polite"></p>
+    <dl>
+      <dt>Tiempo escuchando</dt><dd id="w-time">0 min</dd>
+      <dt>Veces que ha saltado</dt><dd id="w-hits">0</dd>
+      <dt>Ha saltado sola</dt><dd id="w-false">0</dd>
+      <dt>No me ha oído</dt><dd id="w-missed">0</dd>
+      <dt>No contó por lejana</dt><dd id="w-ignored">0</dd>
+      <dt>Puntuación de la última vez</dt><dd id="w-near">—</dd>
+      <dt>Lo más alto en los últimos 6 s</dt><dd id="w-recent">—</dd>
+      <dt>Ruido del sitio</dt><dd id="w-noise">—</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Grabaciones para mejorar «Oye Kira»</h2>
+    <p class="soft">Para entrenarlo con voces de verdad. Toca, di «Oye Kira» y espera; repítelo unas 20 veces, cada una un poco distinta: más alto, más bajo, más deprisa, desde más lejos. Pide permiso antes de grabar a otra persona.</p>
+    <div class="row">
+      <button id="teach" disabled>Grabar «Oye Kira» (0)</button>
+      <button id="forget" class="plain" disabled>Borrar las grabaciones</button>
+      <button id="download" class="plain" disabled>Descargar mis grabaciones</button>
+    </div>
+    <p id="teach-note" role="status"></p>
+    <p class="soft">La descarga guarda en tu ordenador estas veces y lo que oyó en cada acierto, en cada «no me ha oído» y en cada vez que saltó sola (8 s). No se envía a ningún sitio.</p>
+  </section>
+
+  <section>
+    <h2>3. Hablar sin tocar la pantalla</h2>
+    <p class="soft">Toca, deja el móvil en la mesa y espera cinco segundos. Debería hablar solo.</p>
+    <div class="row"><button id="speak" class="plain">Probar después de un toque</button></div>
+    <p id="speak-note" role="status"></p>
+    <p class="soft">Al abrir la página, sin ningún toque: <span id="speak-load">probando…</span></p>
+  </section>
+
+  <section>
+    <h2>4. Transcripción</h2>
+    <p class="soft" id="providers">Mirando qué proveedores hay…</p>
+    <label class="soft" for="phrase">Frase que vas a leer</label>
+    <select id="phrase"></select>
+    <label class="soft" for="terms">Palabras que debería conocer, separadas por comas</label>
+    <textarea id="terms" rows="3"></textarea>
+    <div class="row" style="margin-top:12px"><button id="record" disabled>Grabar frase</button></div>
+    <div id="results" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>Resultados</h2>
+    <p class="soft">Copia el resumen y guárdalo con el nombre del móvil y de los auriculares.</p>
+    <div class="row"><button id="copy" class="plain">Copiar resumen</button></div>
+    <textarea id="summary" rows="8" readonly aria-label="Resumen"></textarea>
+  </section>
+</main>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

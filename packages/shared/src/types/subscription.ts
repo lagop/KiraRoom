@@ -138,6 +138,8 @@ export const FEATURE_KEYS = [
   'advanced_analytics',
   'copilot_read',
   'copilot_write',
+  // Add-on, in no plan: «Copiloto por voz» (it needs copilot_read too).
+  'copilot_voice',
   // Built but not sold. Filtered out of every public catalogue and UI.
   'api_access',
   'white_label',

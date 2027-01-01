@@ -29,6 +29,8 @@ export interface CreatePendingInput {
   toolName: string;
   toolInput: unknown;
   preview: string;
+  /** Asked for by voice («Copiloto por voz»). */
+  viaVoice?: boolean;
 }
 
 export interface ResolvedApproval {
@@ -72,6 +74,7 @@ export class ActionApprovalService {
         preview: input.preview,
         expiresAt,
         status: 'pending',
+        ...(input.viaVoice ? { viaVoice: true } : {}),
       },
       select: { id: true, expiresAt: true },
     });

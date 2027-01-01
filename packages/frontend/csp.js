@@ -51,7 +51,9 @@ function buildCsp({ apiUrl, dev = false } = {}) {
   const directives = {
     'default-src': ["'self'"],
     // 'unsafe-eval' only for next dev (React Refresh evaluates modules).
-    'script-src': ["'self'", "'unsafe-inline'", TURNSTILE_ORIGIN, ...(dev ? ["'unsafe-eval'"] : [])],
+    // 'wasm-unsafe-eval' lets the page compile WebAssembly, and nothing else:
+    // «Oye Kira» runs its models with it (lib/voice/wake-model.ts).
+    'script-src': ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", TURNSTILE_ORIGIN, ...(dev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'font-src': ["'self'", 'data:'],

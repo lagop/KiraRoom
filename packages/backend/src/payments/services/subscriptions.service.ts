@@ -142,6 +142,8 @@ export type FeatureKey =
   // Pro tier gets copilot_read; Premium and Empresa get both.
   | 'copilot_read'
   | 'copilot_write'
+  // Add-on «Copiloto por voz», in no plan.
+  | 'copilot_voice'
   // Aparcados (no se exponen comercialmente, sÃ³lo compat)
   | 'api_access'
   | 'white_label'

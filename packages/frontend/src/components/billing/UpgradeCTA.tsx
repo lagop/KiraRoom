@@ -162,6 +162,7 @@ export function humanizeFeature(feature: FeatureKey, t: (key: string) => string)
     google_reviews_auto: "upgradeCta.features.google_reviews_auto",
     copilot_read: "upgradeCta.features.copilot_read",
     copilot_write: "upgradeCta.features.copilot_write",
+    copilot_voice: "upgradeCta.features.copilot_voice",
     loyalty: "upgradeCta.features.loyalty",
     promotions: "upgradeCta.features.promotions",
     gift_cards: "upgradeCta.features.gift_cards",

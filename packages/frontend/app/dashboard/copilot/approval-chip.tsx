@@ -188,6 +188,8 @@ function actionLabel(
       return state === "pending" ? t("copilot.approval.pendingNoShow") : t("copilot.approval.doneNoShow");
     case "create_coupon":
       return state === "pending" ? t("copilot.approval.pendingCoupon") : t("copilot.approval.doneCoupon");
+    case "annotate_client":
+      return state === "pending" ? t("copilot.approval.pendingAnnotate") : t("copilot.approval.doneAnnotate");
     default:
       return state === "pending" ? t("copilot.approval.pendingOther") : t("copilot.approval.done");
   }

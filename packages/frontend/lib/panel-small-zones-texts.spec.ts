@@ -158,7 +158,11 @@ const MOVED_KEYS = [
   "professionals.editPage.timeOffHint",
   "professionals.newForm.createError",
 ];
-const moved = Object.keys(esAll).filter((k) => MOVED_PREFIXES.some((p) => k.startsWith(p)) || MOVED_KEYS.includes(k));
+/** Written after the move: no screen said them before. */
+const NEW_SINCE = ["copilot.approval.pendingAnnotate", "copilot.approval.doneAnnotate"];
+const moved = Object.keys(esAll).filter(
+  (k) => (MOVED_PREFIXES.some((p) => k.startsWith(p)) || MOVED_KEYS.includes(k)) && !NEW_SINCE.includes(k),
+);
 check("the move added sentences", moved.length > 150, true);
 check("every listed sentence is in the catalogue", MOVED_KEYS.filter((k) => !(k in esAll)), []);
 

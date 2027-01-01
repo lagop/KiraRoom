@@ -85,6 +85,12 @@ const BLOCKED_DURING_SUPPORT = [
   "PATCH /web-address",
   // Copilot actions run in the owner's name: support may read, not approve (Copilot audit D7)
   "POST /assistant/approvals/:id/resolve",
+  // Voice orders spend what the salon paid for, and its keys speak for a person
+  "POST /voice/orders",
+  "POST /voice/approvals/:id/decision",
+  "POST /voice/pack-checkout",
+  "POST /voice/keys",
+  "DELETE /voice/keys/:id",
 ];
 
 interface Route {

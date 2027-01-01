@@ -16,7 +16,7 @@ import {
 } from '@kira/shared';
 import { SalonCopilotToolsService, COPILOT_TOOLS } from './tools/salon-copilot-tools';
 import { ActionApprovalService } from './action-approval.service';
-import { AssistantTierService } from './assistant-tier.service';
+import { AssistantTierService, type CopilotLimit } from './assistant-tier.service';
 import { VISIT_ROW_ORDER, VISIT_ROW_SELECT } from '../appointments/visit-totals';
 import { VISIT_BUSY_SELECT, visitBusy } from './tools/copilot-gaps';
 import { addDays, salonToday } from '../analytics/analytics-metrics';
@@ -58,7 +58,20 @@ const WRITE_TOOLS = new Set<string>([
   'mark_no_show',
   'create_coupon',
   'close_waitlist_slot',
+  'annotate_client',
 ]);
+
+/**
+ * How to answer an order given aloud: the reply is read out to someone
+ * working. It goes with the turn's notes, not in the cached prompt.
+ */
+export const VOICE_TURN_NOTE =
+  'Esta orden se ha dicho en voz alta y tu respuesta se leerá en voz alta a alguien que está atendiendo. ' +
+  'Responde en una o dos frases cortas, sin listas, sin negritas, sin enlaces y sin ofrecer más cosas. ' +
+  'El texto viene de una transcripción: un nombre puede venir mal escrito, así que búscalo con find_client ' +
+  'y, si hay varias clientas posibles o dudas entre dos, pregunta cuál es diciendo algo que las distinga. ' +
+  'Nunca elijas tú. Si propones una acción, di en una frase qué vas a hacer, con el nombre de la clienta, el ' +
+  'día y la hora, y no digas que la apruebe en el panel: la pregunta de confirmación la hace el panel.';
 
 // The approval card's text is built from the database by
 // SalonCopilotToolsService.approvalPreview, never from the model's words
@@ -270,7 +283,18 @@ export class AssistantService {
     // day (fewer in the free trial) and the month's real model cost. It
     // used to add to Tenant.aiConversationsUsed, the counter that cuts the
     // clients' virtual receptionist off, and to cap an estimate of messages.
-    const limit = await this.tiers.claimQuestion(user.tenantId);
+    //
+    // An order given by voice was already counted as such (its month's
+    // orders): it is not one of the day's questions too.
+    const voice = !!dto.voiceOrderId;
+    if (dto.voiceOrderId && !(await this.tiers.takeVoiceOrder(dto.voiceOrderId, user))) {
+      throw new ForbiddenException({ code: 'VOICE_ORDER_INVALID', message: t('voice.error.orderExpired') });
+    }
+    const giveBack = () =>
+      dto.voiceOrderId
+        ? this.tiers.refundVoiceOrder(dto.voiceOrderId, user.tenantId)
+        : this.tiers.releaseQuestion(user.tenantId);
+    const limit: CopilotLimit = voice ? { ok: true } : await this.tiers.claimQuestion(user.tenantId);
     if (limit.ok === false && "reason" in limit) {
       this.logger.warn(`Copilot ${limit.reason} cap reached for tenant=${user.tenantId}`);
       return this.replyWithoutModel(user, dto, limit.message, true);
@@ -322,7 +346,7 @@ export class AssistantService {
     // user must NOT see mark_no_show / create_coupon / close_waitlist_slot.
     const [tierRead, tierWrite] = await Promise.all([
       this.tiers.allowedReadTools(user.tenantId),
-      this.tiers.allowedWriteTools(user.tenantId),
+      this.tiers.allowedWriteTools(user.tenantId, { voice }),
     ]);
     const roleWrite = new Set(this.writeToolsForRole(this.normaliseRole(user.role)));
     const allowedRead = tierRead;
@@ -346,6 +370,7 @@ export class AssistantService {
       toolName: string;
       preview: string;
       expiresAt: string;
+      byVoice?: boolean;
     }> = [];
 
     // Set once the turn has been answered with the timeout message: a model
@@ -396,12 +421,22 @@ export class AssistantService {
           toolName: name,
           toolInput: input,
           preview,
+          viaVoice: voice,
         });
+        const byVoice =
+          voice &&
+          (await this.salonTools.canConfirmByVoice(name, input, {
+            prisma: this.prisma,
+            tenantId: user.tenantId,
+            userId: user.id,
+            role: user.role as any,
+          }));
         pendingApprovals.push({
           id,
           toolName: name,
           preview,
           expiresAt: expiresAt.toISOString(),
+          ...(voice ? { byVoice } : {}),
         });
         // Persist an AssistantMessage of role=approval so the panel
         // can render the chip inline. We do this here (not in a
@@ -447,6 +482,7 @@ export class AssistantService {
     // system prompt (Copilot audit B10): inside the prompt, every new
     // booking changed it and the cache was never hit.
     const briefing = ctx.todayBriefingSummary;
+    const notes = [briefing ? `Resumen de hoy: ${briefing}` : '', voice ? VOICE_TURN_NOTE : ''].filter(Boolean).join('\n\n');
     const promptCtx = { ...ctx, todayBriefingSummary: undefined };
     let generation: Awaited<ReturnType<LLMService['generateResponse']>>;
     let timer: NodeJS.Timeout | undefined;
@@ -465,7 +501,7 @@ export class AssistantService {
             maxToolIterations: 5,
             toolChoice: 'auto',
             systemPromptOverride: buildCopilotSystemPrompt(promptCtx),
-            ...(briefing ? { systemNotes: `Resumen de hoy: ${briefing}` } : {}),
+            ...(notes ? { systemNotes: notes } : {}),
           },
         ),
         new Promise<never>((_, reject) => {
@@ -484,7 +520,7 @@ export class AssistantService {
       );
       const spent = err as { usage?: TokenCounts; model?: string };
       if (spent?.usage) await this.tiers.recordCost(user.tenantId, spent.model, spent.usage);
-      await this.tiers.releaseQuestion(user.tenantId);
+      await giveBack();
       const msg = await this.prisma.assistantMessage.create({
         data: {
           conversationId: conversation.id,
@@ -658,6 +694,7 @@ export class AssistantService {
       'mark_no_show',
       'create_coupon',
       'close_waitlist_slot',
+      'annotate_client',
     ];
     if (['owner', 'admin'].includes(role)) return all;
     // Booking and cancelling go through the agenda's routes, which only the
@@ -668,7 +705,7 @@ export class AssistantService {
       return all.filter((name) => name !== 'create_coupon' && !agenda.has(name));
     }
     if (role === 'staff') {
-      return ['send_message', 'reschedule_appointment', 'create_appointment', 'cancel_appointment'];
+      return ['send_message', 'reschedule_appointment', 'create_appointment', 'cancel_appointment', 'annotate_client'];
     }
     return [];
   }

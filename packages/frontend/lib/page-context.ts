@@ -49,6 +49,7 @@ export const PANEL_SCREENS: ReadonlyArray<readonly [string, string]> = [
   ["/dashboard/onboarding", "Primeros pasos"],
   ["/dashboard/copilot", "Copiloto"],
   ["/dashboard/copilot/usage", "Uso del copiloto"],
+  ["/dashboard/settings/copiloto-voz", "Copiloto por voz"],
   ["/dashboard/ayuda", "Ayuda"],
   ["/dashboard/ayuda/[id]", "Artículo de ayuda"],
   ["/dashboard/settings", "Ajustes generales"],

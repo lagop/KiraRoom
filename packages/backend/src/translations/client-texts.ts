@@ -39,6 +39,7 @@ import esCopilot from "./locales/copilot.es.json";
 import esHelp from "./locales/help.es.json";
 import esReceptionist from "./locales/receptionist.es.json";
 import esGrowth from "./locales/growth.es.json";
+import esVoice from "./locales/voice.es.json";
 
 /**
  * What we write to people: a salon's client (her emails, her SMS, her notices)
@@ -142,8 +143,11 @@ const CATALOGUES: Readonly<Record<string, Catalogue>> = {
   // growth.es.json, under `growth.`: what KiraRoom's founder writes to whoever
   // asked for the kit at kiraroom.com, and to a salon that left, that could
   // recommend another or that has earned a free month.
+  // voice.es.json, under `voice.`: what «Copiloto por voz» answers with, the
+  // sentences Siri reads out included.
   es: {
     ...esClient,
+    voice: esVoice,
     owner: esOwner,
     invoice: esInvoice,
     appointment: esAppointment,

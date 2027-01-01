@@ -128,3 +128,6 @@ test-cert.password.hint
 
 # Next.js / TypeScript incremental build cache -- a build artifact, not source.
 packages/frontend/tsconfig.tsbuildinfo
+
+# onnxruntime-web, copied at dev/build time (packages/frontend/scripts/copy-wake-runtime.mjs)
+packages/frontend/public/voice/wake/ort*

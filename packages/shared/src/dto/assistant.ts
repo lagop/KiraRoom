@@ -24,6 +24,8 @@ export const SendAssistantMessageSchema = z.object({
   sessionId: z.string().optional(),  // null/undefined = use the persistent thread
   /** The screen the question was asked from: a hint for the model, never an authorization. */
   pageContext: PageContextSchema.optional(),
+  /** Said aloud: the order POST /voice/orders returned for these words. */
+  voiceOrderId: z.string().max(40).optional(),
 });
 export type SendAssistantMessageDto = z.infer<typeof SendAssistantMessageSchema>;
 
@@ -85,6 +87,8 @@ export const AssistantSendResponseSchema = z.object({
       toolName: z.string(),
       preview: z.string().nullable().optional(),
       expiresAt: z.string(),
+      /** It may be answered aloud («sí, confirma»); false = only with the button. */
+      byVoice: z.boolean().optional(),
     }),
   ).default([]),
   toolsExecuted: z.array(

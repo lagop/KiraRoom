@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-wake-runtime.mjs",
     "dev": "next dev -p 3000",
+    "prebuild": "node scripts/copy-wake-runtime.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=999",
@@ -14,7 +16,8 @@
     "test:accents": "ts-node --project tsconfig.test.json --transpile-only lib/spanish-accents.spec.ts",
     "test:signup": "ts-node --project tsconfig.test.json --transpile-only lib/signup-session.spec.ts",
     "test:timezone": "ts-node --project tsconfig.test.json --transpile-only lib/salon-timezone.spec.ts",
-    "test:no-fakes": "ts-node --project tsconfig.test.json --transpile-only lib/no-simulated-writes.spec.ts"
+    "test:no-fakes": "ts-node --project tsconfig.test.json --transpile-only lib/no-simulated-writes.spec.ts",
+    "pretest": "ts-node --project tsconfig.test.json --transpile-only lib/voice/voice.spec.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -46,6 +49,7 @@
     "date-fns": "^2.30.0",
     "lucide-react": "^0.469.0",
     "next": "16.5.3",
+    "onnxruntime-web": "1.31.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-day-picker": "^8.9.1",

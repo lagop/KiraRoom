@@ -81,6 +81,9 @@ export class CopilotRetentionScheduler {
         if (batch.length < BATCH || count === 0) break;
       }
     });
+    // Who gave a voice order and when: no words in it, and no use after the
+    // conversation it became is gone.
+    await runUnscoped(async () => this.prisma.voiceOrder.deleteMany({ where: { createdAt: { lt: conversationCutoff } } }));
     if (conversations + actions > 0) {
       this.logger.log(`Copilot retention: ${conversations} conversation(s), ${actions} action record(s) deleted`);
     }

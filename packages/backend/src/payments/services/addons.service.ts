@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type Stripe from 'stripe';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { VOICE_ADDON_KEY } from '@kira/shared';
 import { FeatureFlagService } from '../../common/feature-flags/feature-flag.service';
 import { FeatureKey, SubscriptionsService, PlanId } from './subscriptions.service';
 import { MetricsService, COUNTERS } from '../../common/observability/metrics.service';
@@ -543,6 +544,8 @@ export class AddOnsService {
     if (entry.metered) return true;
     if (entry.unlocks.length === 0) return true;
     const planFeatures = this.subs.plans[plan]?.featureKeys ?? [];
+    // The voice speaks to the Copilot: nothing to speak to without it.
+    if (entry.key === VOICE_ADDON_KEY && !(planFeatures as string[]).includes('copilot_read')) return false;
     const alreadyCovered = entry.unlocks.every((k) =>
       (planFeatures as string[]).includes(k),
     );
