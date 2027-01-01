@@ -32,8 +32,11 @@ describe("traefikDynamicConfig", () => {
       rule: "Host(`reservas.salonluna.es`)",
       entryPoints: ["websecure"],
       service: "kiraroom-app@docker",
+      middlewares: ["kiraroom-domains-retry"],
       tls: { certResolver: "mytlschallenge" },
     });
+    // Defined here too: a router naming a middleware Traefik does not know stops working.
+    expect(http.middlewares).toEqual({ "kiraroom-domains-retry": { retry: { attempts: 4, initialInterval: "100ms" } } });
   });
 
   it("adds the wildcard router only with a DNS resolver and a base", () => {

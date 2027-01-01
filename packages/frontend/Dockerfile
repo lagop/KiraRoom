@@ -98,5 +98,7 @@ EXPOSE 3000
 
 USER nodejs
 
-# `next start` reads /app/.next and listens on PORT (default 3000).
-CMD ["npx", "--", "next", "start", "-p", "3000"]
+# `next start` reads /app/.next and listens on PORT (default 3000). Straight
+# from node, not through npx: Docker's stop notice has to reach Next, which
+# then ends the pages in hand.
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "3000"]

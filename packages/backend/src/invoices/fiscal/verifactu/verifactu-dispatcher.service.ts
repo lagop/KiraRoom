@@ -3,6 +3,7 @@ import { Interval } from "@nestjs/schedule";
 import { InvoiceFiscalStatus, VerifactuRecord, VerifactuRecordKind, VerifactuRecordStatus } from "@prisma/client";
 import { EncryptionService } from "../../../common/encryption/encryption.service";
 import { OpsAlertService } from "../../../common/ops-alerts/ops-alert.service";
+import { jobEnded, jobStarted } from "../../../common/running-jobs";
 import { PrismaService } from "../../../common/prisma/prisma.service";
 import { openPkcs12 } from "./certificate";
 import { fiscalSubmissionAvailable } from "../fiscal-availability";
@@ -54,6 +55,8 @@ export class VerifactuDispatcher {
   async tick(): Promise<void> {
     if (this.running || !fiscalSubmissionAvailable()) return;
     this.running = true;
+    // Counted, so the orderly stop never leaves a submission half way.
+    jobStarted();
     try {
       const due = await this.dueTenants();
       for (const tenantId of due) {
@@ -63,6 +66,7 @@ export class VerifactuDispatcher {
       }
     } finally {
       this.running = false;
+      jobEnded();
     }
   }
 

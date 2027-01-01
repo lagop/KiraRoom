@@ -8,6 +8,8 @@ import { json, urlencoded } from "express";
 import { NestFactory } from "@nestjs/core";
 import { Logger as PinoLogger } from "nestjs-pino";
 import { AppModule } from "./app.module";
+import { installGracefulShutdown } from "./common/graceful-shutdown";
+import { isReliefInstance } from "./common/scheduling";
 import { applyHttpHardening, swaggerEnabled } from "./common/http-hardening";
 import {
   validateJwtSecretOrExit,
@@ -150,8 +152,11 @@ async function bootstrap(): Promise<void> {
 
   const port = process.env.PORT || 3001;
   await app.listen(port);
+  // Docker's stop notice: finish what is in hand instead of being killed.
+  installGracefulShutdown(app);
 
   logger.log(`Kira Room Backend running on port ${port}`);
+  if (isReliefInstance()) logger.log("Relief instance: answers requests, runs no scheduled jobs");
   if (swaggerEnabled()) {
     logger.log(`API Documentation: http://localhost:${port}/api/docs`);
   }

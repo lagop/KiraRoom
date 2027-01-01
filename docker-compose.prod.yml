@@ -339,9 +339,20 @@ services:
       - "traefik.http.routers.kiraroom-api.tls=true"
       - "traefik.http.routers.kiraroom-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:-mytlschallenge}"
       - "traefik.http.services.kiraroom-api.loadbalancer.server.port=3001"
+      # If a request finds nobody at that address (an instance that has just
+      # gone), it is tried again, on the other one when there are two.
+      # Traefik only repeats what never reached the server.
+      - "traefik.http.routers.kiraroom-api.middlewares=kiraroom-api-retry"
+      - "traefik.http.middlewares.kiraroom-api-retry.retry.attempts=4"
+      - "traefik.http.middlewares.kiraroom-api-retry.retry.initialinterval=100ms"
+    # Time to finish what is in hand (common/graceful-shutdown.ts).
+    stop_grace_period: 45s
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3001/api/v1/ping"]
-      interval: 30s
+      # /tmp/draining: ops/deploy/switch-version.sh is about to stop this one.
+      # It turns unhealthy, so Traefik sends it nothing more, and goes on
+      # answering what it has. Every 5 s, so that takes 15 s at most.
+      test: ["CMD-SHELL", "[ ! -e /tmp/draining ] && wget --spider -q http://localhost:3001/api/v1/ping"]
+      interval: 5s
       timeout: 10s
       retries: 3
       start_period: 60s
@@ -380,9 +391,15 @@ services:
       - "traefik.http.routers.kiraroom-app.tls=true"
       - "traefik.http.routers.kiraroom-app.tls.certresolver=${TRAEFIK_CERTRESOLVER:-mytlschallenge}"
       - "traefik.http.services.kiraroom-app.loadbalancer.server.port=3000"
+      # As in the backend: see kiraroom-api-retry.
+      - "traefik.http.routers.kiraroom-app.middlewares=kiraroom-app-retry"
+      - "traefik.http.middlewares.kiraroom-app-retry.retry.attempts=4"
+      - "traefik.http.middlewares.kiraroom-app-retry.retry.initialinterval=100ms"
+    stop_grace_period: 20s
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
-      interval: 30s
+      # See the backend's.
+      test: ["CMD-SHELL", "[ ! -e /tmp/draining ] && wget --spider -q http://localhost:3000"]
+      interval: 5s
       timeout: 10s
       retries: 3
       start_period: 60s
